@@ -91,7 +91,11 @@ export function FederationReadiness({ selected }: { selected?: string }) {
         </p>
       </fieldset>
 
-      <div className="tw" role="region" tabIndex={0} aria-labelledby="fed-participants-caption">
+      <p id="fed-participants-scroll-hint" className="xs mu">
+        On narrow screens this table scrolls sideways: focus it and use the arrow keys, or swipe. The Participant column
+        stays in view and never covers the other columns.
+      </p>
+      <div className={`tw ${styles.roster}`} role="region" tabIndex={0} aria-labelledby="fed-participants-caption" aria-describedby="fed-participants-scroll-hint" data-testid="federation-roster">
         <table className={`tbl ${styles.table}`}>
           <caption id="fed-participants-caption" className="sm mu">
             Participants for {POLICY.model} / {POLICY.configuration} under {POLICY.id} (fixture policy dated {POLICY.date})

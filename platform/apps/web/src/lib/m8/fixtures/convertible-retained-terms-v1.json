@@ -1,0 +1,516 @@
+{
+  "format": "gfm59-terms-readback-fixtures-v1",
+  "scope": "synthetic_metadata_validation_not_valuation_or_empirical_scoring",
+  "sourcePins": {
+    "platform/services/quant-engine/gefi_quant/convertible_arb.py": "e4fd5f48e64968136f5f3b30b8de927ed6f56846fb75d7c73f2fb2d04791be53",
+    "platform/services/quant-engine/declarations/convertible-arb-1.0.0.json": "0190d1cf61aed6946771fb290a41e6578ac7f3142c3c0e6f8a84f0f1e15cedd3",
+    "platform/services/quant-engine/declarations/convertible-arb-1.0.0-example.json": "8186aef70840ffdad6f6ccee1f6ef8f7dd2c725871feff52f1325844379751bc",
+    "platform/services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba"
+  },
+  "referenceContext": {
+    "pr": 832,
+    "head": "59ca8aec77fd3621a86ad9c02bcd38a03bee654e",
+    "operation": "read_only_not_replayed",
+    "runtimeDependency": false,
+    "protocol": {
+      "path": "platform/evaluation/protocols/gfm59-convertible-paper-stress-v1.json",
+      "bytes": 4650,
+      "sha256": "231c60b5f6ad03d1a0f4138119ff0373f9dd317be981b2dc15bee4189b237d0d"
+    },
+    "report": {
+      "path": "platform/evaluation/results/gfm59-convertible-paper-stress-v1.json",
+      "bytes": 6982,
+      "sha256": "7ec56051a7d7d72397ea286cc3d2f7cf8074648466eb3c046fab0612d6872638"
+    }
+  },
+  "assumptions": [
+    "Original conversion ratio and coupon amounts copied from the unchanged accepted worked input; version IDs, dates, amendment and missing-term cases are authored synthetic metadata, not authenticated contractual terms.",
+    "Coupon amounts are currency units per bond at relative producer years. No currency code, coupon rate, schedule frequency or absolute payment date is inferred.",
+    "No option, Greek or paper P&L scorer is executed. Full GF-M59 remains not_run."
+  ],
+  "cases": [
+    {
+      "id": "original-with-later-amendments",
+      "parameters": {
+        "format": "convertible-retained-terms-v1",
+        "dataClass": "public_synthetic_terms_fixture",
+        "valuationDate": "2026-01-10",
+        "selectedTerms": {
+          "securityId": "SYN-CB59",
+          "versionId": "terms-v1",
+          "sha256": "70608db09c759e43214bdce7b8e9063eec9c67d749b6d6444c1f564d8d45943c"
+        },
+        "records": [
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-v1",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "supersedes": null,
+            "effectiveDate": {
+              "state": "known",
+              "value": "2026-01-01"
+            },
+            "conversionRatio": {
+              "state": "known",
+              "value": "0"
+            },
+            "coupons": {
+              "state": "known",
+              "value": [
+                {
+                  "amount": "5",
+                  "timeYears": "1"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "2"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "3"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "4"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "5"
+                }
+              ]
+            }
+          },
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-v2",
+            "recordedAt": "2026-01-20T00:00:00Z",
+            "supersedes": "terms-v1",
+            "effectiveDate": {
+              "state": "known",
+              "value": "2026-02-01"
+            },
+            "conversionRatio": {
+              "state": "known",
+              "value": "2"
+            },
+            "coupons": {
+              "state": "known",
+              "value": [
+                {
+                  "timeYears": "1",
+                  "amount": "0"
+                }
+              ]
+            }
+          },
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-v3",
+            "recordedAt": "2026-02-20T00:00:00Z",
+            "supersedes": "terms-v2",
+            "effectiveDate": {
+              "state": "unknown",
+              "reason": "Amendment effective date has not been supplied."
+            },
+            "conversionRatio": {
+              "state": "unknown",
+              "reason": "Amended conversion ratio has not been supplied."
+            },
+            "coupons": {
+              "state": "unknown",
+              "reason": "Amended coupon schedule has not been supplied."
+            }
+          }
+        ],
+        "recordedBond": {
+          "conversionRatio": "0",
+          "coupons": [
+            {
+              "amount": "5",
+              "timeYears": "1"
+            },
+            {
+              "amount": "5",
+              "timeYears": "2"
+            },
+            {
+              "amount": "5",
+              "timeYears": "3"
+            },
+            {
+              "amount": "5",
+              "timeYears": "4"
+            },
+            {
+              "amount": "5",
+              "timeYears": "5"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "selectedVersion": "terms-v1",
+        "ratioText": "0",
+        "effectiveText": "2026-01-01",
+        "couponAmounts": [
+          "5",
+          "5",
+          "5",
+          "5",
+          "5"
+        ]
+      }
+    },
+    {
+      "id": "amended-zero-coupon",
+      "parameters": {
+        "format": "convertible-retained-terms-v1",
+        "dataClass": "public_synthetic_terms_fixture",
+        "valuationDate": "2026-02-10",
+        "selectedTerms": {
+          "securityId": "SYN-CB59",
+          "versionId": "terms-v2",
+          "sha256": "5a01b450177601a01ee267635e97a43f8c3b2ab7a4e58be89dcfbe71762f0c4f"
+        },
+        "records": [
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-v1",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "supersedes": null,
+            "effectiveDate": {
+              "state": "known",
+              "value": "2026-01-01"
+            },
+            "conversionRatio": {
+              "state": "known",
+              "value": "0"
+            },
+            "coupons": {
+              "state": "known",
+              "value": [
+                {
+                  "amount": "5",
+                  "timeYears": "1"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "2"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "3"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "4"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "5"
+                }
+              ]
+            }
+          },
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-v2",
+            "recordedAt": "2026-01-20T00:00:00Z",
+            "supersedes": "terms-v1",
+            "effectiveDate": {
+              "state": "known",
+              "value": "2026-02-01"
+            },
+            "conversionRatio": {
+              "state": "known",
+              "value": "2"
+            },
+            "coupons": {
+              "state": "known",
+              "value": [
+                {
+                  "timeYears": "1",
+                  "amount": "0"
+                }
+              ]
+            }
+          },
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-v3",
+            "recordedAt": "2026-02-20T00:00:00Z",
+            "supersedes": "terms-v2",
+            "effectiveDate": {
+              "state": "unknown",
+              "reason": "Amendment effective date has not been supplied."
+            },
+            "conversionRatio": {
+              "state": "unknown",
+              "reason": "Amended conversion ratio has not been supplied."
+            },
+            "coupons": {
+              "state": "unknown",
+              "reason": "Amended coupon schedule has not been supplied."
+            }
+          }
+        ],
+        "recordedBond": {
+          "conversionRatio": "2",
+          "coupons": [
+            {
+              "timeYears": "1",
+              "amount": "0"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "selectedVersion": "terms-v2",
+        "ratioText": "2",
+        "effectiveText": "2026-02-01",
+        "couponAmounts": [
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "unknown-amendment",
+      "parameters": {
+        "format": "convertible-retained-terms-v1",
+        "dataClass": "public_synthetic_terms_fixture",
+        "valuationDate": "2026-03-10",
+        "selectedTerms": {
+          "securityId": "SYN-CB59",
+          "versionId": "terms-v3",
+          "sha256": "9a64cb7ae43b4204f1d84d44fac62b208e9ee9fa8b3facdb8f38a8c09f395806"
+        },
+        "records": [
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-v1",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "supersedes": null,
+            "effectiveDate": {
+              "state": "known",
+              "value": "2026-01-01"
+            },
+            "conversionRatio": {
+              "state": "known",
+              "value": "0"
+            },
+            "coupons": {
+              "state": "known",
+              "value": [
+                {
+                  "amount": "5",
+                  "timeYears": "1"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "2"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "3"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "4"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "5"
+                }
+              ]
+            }
+          },
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-v2",
+            "recordedAt": "2026-01-20T00:00:00Z",
+            "supersedes": "terms-v1",
+            "effectiveDate": {
+              "state": "known",
+              "value": "2026-02-01"
+            },
+            "conversionRatio": {
+              "state": "known",
+              "value": "2"
+            },
+            "coupons": {
+              "state": "known",
+              "value": [
+                {
+                  "timeYears": "1",
+                  "amount": "0"
+                }
+              ]
+            }
+          },
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-v3",
+            "recordedAt": "2026-02-20T00:00:00Z",
+            "supersedes": "terms-v2",
+            "effectiveDate": {
+              "state": "unknown",
+              "reason": "Amendment effective date has not been supplied."
+            },
+            "conversionRatio": {
+              "state": "unknown",
+              "reason": "Amended conversion ratio has not been supplied."
+            },
+            "coupons": {
+              "state": "unknown",
+              "reason": "Amended coupon schedule has not been supplied."
+            }
+          }
+        ],
+        "recordedBond": {
+          "conversionRatio": null,
+          "coupons": null
+        }
+      },
+      "expected": {
+        "selectedVersion": "terms-v3",
+        "ratioText": "Unknown",
+        "effectiveText": "Unknown",
+        "couponAmounts": null
+      }
+    },
+    {
+      "id": "known-no-payments",
+      "parameters": {
+        "format": "convertible-retained-terms-v1",
+        "dataClass": "public_synthetic_terms_fixture",
+        "valuationDate": "2026-02-10",
+        "selectedTerms": {
+          "securityId": "SYN-CB59",
+          "versionId": "terms-no-coupons",
+          "sha256": "7033443a57fe1a39cbcef682e24205042a03ed25bb309347438402ac55da5f50"
+        },
+        "records": [
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-no-coupons",
+            "recordedAt": "2026-01-20T00:00:00Z",
+            "supersedes": null,
+            "effectiveDate": {
+              "state": "known",
+              "value": "2026-02-01"
+            },
+            "conversionRatio": {
+              "state": "known",
+              "value": "2"
+            },
+            "coupons": {
+              "state": "known",
+              "value": []
+            }
+          }
+        ],
+        "recordedBond": {
+          "conversionRatio": "2",
+          "coupons": []
+        }
+      },
+      "expected": {
+        "selectedVersion": "terms-no-coupons",
+        "ratioText": "2",
+        "effectiveText": "2026-02-01",
+        "couponAmounts": []
+      }
+    },
+    {
+      "id": "unknown-effective-date",
+      "parameters": {
+        "format": "convertible-retained-terms-v1",
+        "dataClass": "public_synthetic_terms_fixture",
+        "valuationDate": "2026-01-10",
+        "selectedTerms": {
+          "securityId": "SYN-CB59",
+          "versionId": "terms-undated",
+          "sha256": "12b516fa290705c9892578169eb829004f1104f933c46da379ecc241232c317b"
+        },
+        "records": [
+          {
+            "securityId": "SYN-CB59",
+            "versionId": "terms-undated",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "supersedes": null,
+            "effectiveDate": {
+              "state": "unknown",
+              "reason": "The accepted producer has no absolute effective-date field."
+            },
+            "conversionRatio": {
+              "state": "known",
+              "value": "0"
+            },
+            "coupons": {
+              "state": "known",
+              "value": [
+                {
+                  "amount": "5",
+                  "timeYears": "1"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "2"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "3"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "4"
+                },
+                {
+                  "amount": "5",
+                  "timeYears": "5"
+                }
+              ]
+            }
+          }
+        ],
+        "recordedBond": {
+          "conversionRatio": "0",
+          "coupons": [
+            {
+              "amount": "5",
+              "timeYears": "1"
+            },
+            {
+              "amount": "5",
+              "timeYears": "2"
+            },
+            {
+              "amount": "5",
+              "timeYears": "3"
+            },
+            {
+              "amount": "5",
+              "timeYears": "4"
+            },
+            {
+              "amount": "5",
+              "timeYears": "5"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "selectedVersion": "terms-undated",
+        "ratioText": "0",
+        "effectiveText": "Unknown",
+        "couponAmounts": [
+          "5",
+          "5",
+          "5",
+          "5",
+          "5"
+        ]
+      }
+    }
+  ]
+}

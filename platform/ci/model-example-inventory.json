@@ -1,0 +1,3723 @@
+{
+ "schema": "gefi-model-example-inventory-v1",
+ "about": "One row per declared model version (#1232). Regenerate with `python3 ci/model_example_inventory.py generate` from platform/; `check` compares this file with the tree. 'replayed' means a test module in a counted CI group opened the example and imported the producer module while it ran, and passed when this was generated; 'replayed_outside_counted_groups' the same outside any counted group; 'read_not_replayed' a Python test opened the example without importing the producer; 'named_by_node_test_only' only a Node test names the file (reading, writing or structure checks, not a replay); 'unread' nothing names it; 'no_executable_example' no example names the version. A row's status is its best example's.",
+ "totals": {
+  "declarations": 104,
+  "replayed": 87,
+  "no_executable_example": 15,
+  "unread": 1,
+  "named_by_node_test_only": 1
+ },
+ "rows": [
+  {
+   "declaration": "services/quant-engine/declarations/avellaneda-stoikov-replay-1.0.0.json",
+   "sha256": "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
+   "version": "avellaneda-stoikov-replay-1.0.0",
+   "modelVersionId": "avellaneda-stoikov-replay-1_0_0",
+   "producerModule": "gefi_quant.market_making",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/avellaneda-stoikov-replay-1.0.0-example.json",
+     "sha256": "3cc95c4d098a9fc3c2b25f8044c7acdc348a0f372c13a6be5b9a0165f6c92f61",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_phase_b_remaining_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 11,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/basel-rwa-1.0.0.json",
+   "sha256": "cba6fa324da6b5cb5ec4a8a9c6f9c73a131f91c5a3c54e8188d9741e12a5d6ad",
+   "version": "basel-rwa-1.0.0",
+   "modelVersionId": "basel-rwa-1_0_0",
+   "producerModule": "gefi_quant.basel_rwa",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/basel-rwa-1.0.0-example.json",
+     "sha256": "d3bd49e8a315fd008a34fb7f328dc98df9d70498757b3560fc2d4d08d56e2fb8",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_basel_rwa_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 14,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/basel-rwa-controls-1.0.0.json",
+   "sha256": "ca14e327171341ca4c48cdaf5f63c7a12b20a4bffdca85826fe8af96783371e6",
+   "version": "basel-rwa-controls-1.0.0",
+   "modelVersionId": "basel-rwa-controls-1_0_0",
+   "producerModule": "gefi_quant.basel_rwa_controls",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/basel-rwa-controls-1.0.0-example.json",
+     "sha256": "ed759516e5bbba6831f21c9329291b5b124e97f3e26e94c9d91e2a01d02f5b91",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_basel_controls_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 5,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/black76-forward-greeks-1.0.0.json",
+   "sha256": "1dc785a0c8caeb4f348a206ecab8f8c02bf0b18830a13a6da8eb753ad02fb58f",
+   "version": "black76-forward-greeks-1.0.0",
+   "modelVersionId": "black76-forward-greeks-1_0_0",
+   "producerModule": "gefi_quant.black76_greeks",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/black76-forward-greeks-1.0.0-example.json",
+     "sha256": "52ecb10d59b6d4382012a7861dc2366822bb66e419db061b2bbfc8bc63be3c06",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_black76_greeks_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/breakout-1.0.0.json",
+   "sha256": "d4056c458cbe54b6dc42ca0aafbcf5f9df61f89f669ae26a1599e641e196dde5",
+   "version": "breakout-1.0.0",
+   "modelVersionId": "breakout-1_0_0",
+   "producerModule": "gefi_quant.breakout",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/breakout-1.0.0-example.json",
+     "sha256": "f0b5961fcd1360283fbc79443cdac45a6c2bf999faceb7a3b831184a0e57fd21",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_breakout_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/carry-trade-1.0.0.json",
+   "sha256": "5244145f56e255fd0e402b9dda4108dd1be7f7476aba56979415bb574a6f3c42",
+   "version": "carry-trade-1.0.0",
+   "modelVersionId": "carry-trade-1_0_0",
+   "producerModule": "gefi_quant.carry_trade",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/carry-trade-1.0.0-example.json",
+     "sha256": "4d1798f1ede8f9bdc1f54e5272c6e10e9d63b904804a3ec73f0415de42a42250",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_carry_trade_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/carve-out-1.0.0.json",
+   "sha256": "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73",
+   "version": "carve-out-1.0.0",
+   "modelVersionId": "carve-out-1_0_0",
+   "producerModule": "gefi_quant.carve_out",
+   "examples": [
+    {
+     "path": "docs/financial/examples/carve-out-worked-example.json",
+     "sha256": "e9baf4ff6ca84aba868f5ce8199c8f884dc87ae17fd2d771d57f44c6a6ad11c5",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_separation_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts"
+     ],
+     "status": "replayed"
+    },
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M26-request.json",
+     "sha256": "ab7e99b24df5a93281942b865cf4f039d26f7164ad60737c16054a7029b493ca",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    },
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M26-response.json",
+     "sha256": "aed52fac554448b7cb6e5da919a76e6e17e6a151c0bd98114e2a55f5891af618",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "apps/web/src/lib/m8/dataset-run-selection.test.mjs (directory and suffix only; templated name possible)",
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/separation-models.md:67",
+     "docs/financial/valuation-api.md:27"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/carve-out-1.1.0.json",
+   "sha256": "fdd707c643ccb3c9e026484f86c35f5cb2dab7c25945683667ff3f8f8088877d",
+   "version": "carve-out-1.1.0",
+   "modelVersionId": "carve-out-1_1_0",
+   "producerModule": "gefi_quant.carve_out_bridge",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/carve-out-1.1.0-example.json",
+     "sha256": "53fa9a8497064eada267f141bf8939fd9daac40f4e427debc9381bc4c9642612",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_carve_out_bridge_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 10,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/carve-out-intercompany-1.0.0.json",
+   "sha256": "568897c6f1be9a3c3af7a6c581b5e8991069e6082c492293fda76cc9f299b01c",
+   "version": "carve-out-intercompany-1.0.0",
+   "modelVersionId": "carve-out-intercompany-1_0_0",
+   "producerModule": "gefi_quant.carve_out_intercompany",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/carve-out-intercompany-1.0.0-example.json",
+     "sha256": "b175b3b3a7fe47181545660fd656b67a056d03e5335c5bfea5b111758c9338cf",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_carve_out_intercompany_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/claim-anomaly-1.0.0.json",
+   "sha256": "e9adf101ae62bca951e7de652c60778d665ee2a2b98f08bdad5bc1a3a6b6e003",
+   "version": "claim-anomaly-1.0.0",
+   "modelVersionId": "claim-anomaly-1_0_0",
+   "producerModule": "gefi_quant.claim_anomaly",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/claim-anomaly-1.0.0-example.json",
+     "sha256": "14eb6a11b45d3ae82dd5bcd1719c3521e69c67fd0717a6355f07fb0ac7692f96",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_claim_anomaly_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/commodity-flow-interface-1.0.0.json",
+   "sha256": "86ef78c8e167370b608a3ad7071546e3896a4aceb8b93baa54b9d57e034c7737",
+   "version": "commodity-flow-interface-1.0.0",
+   "modelVersionId": "commodity-flow-interface-1_0_0",
+   "producerModule": "gefi_quant.commodity_flow_interface",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/commodity-flow-interface-1.0.0-example.json",
+     "sha256": "a716c98db2ee4dcd8606cb300fcdc73d47b91d1c7cdbb859b58319aa9faea09f",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm05_flow_interface_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 1,
+        "failed": 0
+       }
+      },
+      {
+       "test": "services/quant-engine/tests/test_commodity_flow_interface.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/convertible-arb-1.0.0.json",
+   "sha256": "0190d1cf61aed6946771fb290a41e6578ac7f3142c3c0e6f8a84f0f1e15cedd3",
+   "version": "convertible-arb-1.0.0",
+   "modelVersionId": "convertible-arb-1_0_0",
+   "producerModule": "gefi_quant.convertible_arb",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/convertible-arb-1.0.0-example.json",
+     "sha256": "8186aef70840ffdad6f6ccee1f6ef8f7dd2c725871feff52f1325844379751bc",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_convertible_paper_stress.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_phase_b_remaining_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 11,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/credit-memo-facts-1.1.0.json",
+   "sha256": "9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610",
+   "version": "credit-memo-facts-1.1.0",
+   "modelVersionId": "credit-memo-facts-1_1_0",
+   "producerModule": "gefi_quant.credit_memo_thresholds",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/credit-memo-facts-1.1.0-example.json",
+     "sha256": "0eee974745746a3f9e89cc0f990311eaf4dc9956f759e7ad14f7e4f4ec2ad425",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_credit_memo_thresholds_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/credit-oracle-1.0.0.json",
+   "sha256": "2f961bd5a04eb5b5725396acabfa248d5983e2ffb20af993937b78e9196978c1",
+   "version": "credit-oracle-1.0.0",
+   "modelVersionId": "credit-oracle-1_0_0",
+   "producerModule": "gefi_quant.credit_oracle",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/credit-oracle-1.0.0-example.json",
+     "sha256": "bbaeda4ce230c71680ae0428e230dd59bcae7330cc824f4f904c43be587b0714",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_credit_calibration_experiment.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 13,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_credit_mortgage_retained_acceptance.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_credit_mortgage_strict_projection.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_gfm06_credit_cohorts.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      },
+      {
+       "test": "services/quant-engine/tests/test_credit_decision_review.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 14,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/credit-oracle-missing-1.0.0.json",
+   "sha256": "141624e25bc0a8e8620bbe0e111bc2f7157b350c30ab175cadedb610b2a08975",
+   "version": "credit-oracle-missing-1.0.0",
+   "modelVersionId": "credit-oracle-missing-1_0_0",
+   "producerModule": "gefi_quant.credit_oracle_missing",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/credit-oracle-missing-1.0.0-example.json",
+     "sha256": "fccd4f9a02a11684be3fb999fd1b53461c9a9233643538b161cc162bc5fad2ae",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_credit_missing_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/cross-sectional-reversion-1.0.0.json",
+   "sha256": "c51d3874cfa4f10f62024d6b8c17b7b7e118a8c2f9207b75e8069dd2bb2113f9",
+   "version": "cross-sectional-reversion-1.0.0",
+   "modelVersionId": "cross-sectional-reversion-1_0_0",
+   "producerModule": "gefi_quant.cross_sectional_reversion",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/cross-sectional-reversion-1.0.0-example.json",
+     "sha256": "1472b362f0293327c7d27a4f71826ce219e30e4422b435374181e7d0ec466734",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_cross_sectional_reversion_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/debt-1.0.0.json",
+   "sha256": "faf50ffcd564ab5130707b3aba532ca498077b41a2a51b0382115180e4ecece2",
+   "version": "debt-1.0.0",
+   "modelVersionId": "debt-1_0_0",
+   "producerModule": "gefi_quant.debt",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/debt-1.0.0-example.json",
+     "sha256": "fe126ff6cda776b0d1f8523b02763d36d18aa6265d3ccd9e4aab74bd3e421992",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_debt_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/deposit-behavior-1.0.0.json",
+   "sha256": "e9e5728c48da2dc8f45527802372236372b4f8f7614299090428d174cd72fcde",
+   "version": "deposit-behavior-1.0.0",
+   "modelVersionId": "deposit-behavior-1_0_0",
+   "producerModule": "gefi_quant.deposit_behavior",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/deposit-retention-grouped-1.0.0.json",
+   "sha256": "1dded4ab9a9115db7894e8a4d7dee47be23a0f9145d8722618c5085fb42d3eb6",
+   "version": "deposit-retention-grouped-1.0.0",
+   "modelVersionId": "deposit-retention-grouped-1_0_0",
+   "producerModule": "gefi_quant.deposit_retention",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/deposit-retention-grouped-1.0.0-example.json",
+     "sha256": "63d257ab4501545e0a27de58ea1ab9f0e4d9dea35ef160ac45359acc77bd6763",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_deposit_readback_cohort_reference.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 3,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_deposit_retention_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "apps/api/src/model-results/deposit-readback.test.ts",
+      "packages/db/tests/deposit-retention-evidence.test.ts"
+     ],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/disclosure-facts-1.1.0.json",
+   "sha256": "fb45d7cf8f27d2f6306687e37d967349c5e7379972a112632c989dee5a0b2249",
+   "version": "disclosure-facts-1.1.0",
+   "modelVersionId": "disclosure-facts-1_1_0",
+   "producerModule": "gefi_quant.disclosure_facts",
+   "examples": [
+    {
+     "path": "docs/financial/examples/disclosure-approved-chain.json",
+     "sha256": "4ec1821235db9257490715d042f327568f8b92bd9b1540b91ebd1918c1f1d9e2",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_disclosure_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "apps/api/src/generative/disclosure-lineage-route.test.ts",
+      "apps/api/src/generative/disclosure-review-evaluation.test.ts"
+     ],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/disclosure-model.md:13"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/ecl-1.0.0.json",
+   "sha256": "e01ce7f5e296c4c8c73e525f2f9f6f4a6a7124e94014c07c47d4d92b9abd0525",
+   "version": "ecl-1.0.0",
+   "modelVersionId": "ecl-1_0_0",
+   "producerModule": "gefi_quant.ecl",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/execution-completion-policy-1.0.0.json",
+   "sha256": "81c2404e3554485ce9c7786f8bc39b2081726c4c089560dda9aec2c578a37a61",
+   "version": "execution-completion-policy-1.0.0",
+   "modelVersionId": "execution-completion-policy-1_0_0",
+   "producerModule": "gefi_quant.execution_completion_policy",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json",
+     "sha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_execution_completion_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 3,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [
+      {
+       "test": "evaluation/tests/test_execution_comparison_parity.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 1,
+        "failed": 0
+       }
+      }
+     ],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/filing-sentiment-1.0.0.json",
+   "sha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c",
+   "version": "filing-sentiment-1.0.0",
+   "modelVersionId": "filing-sentiment-1_0_0",
+   "producerModule": "gefi_quant.filing_sentiment",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/filing-sentiment-1.0.0-example.json",
+     "sha256": "c0f1055098dd6c70b47ed3859159e167df325eddb2a1da156dc3e73543a2de3d",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm03_filing_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/financed-startup-1.0.0.json",
+   "sha256": "c463d7928be6ea36e29c4481a7080fb9ea8ee8447c2647bcffad7c8b24e05a58",
+   "version": "financed-startup-1.0.0",
+   "modelVersionId": "financed-startup-1_0_0",
+   "producerModule": "gefi_quant.financed_startup",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/financed-startup-1.0.0-example.json",
+     "sha256": "fbafe9e0ad16d7f71d6bdf0ad462f3975455c838a28dc2557ea3d9ad54e85560",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_financed_startup_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 13,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/fixed-income-arb-1.0.0.json",
+   "sha256": "f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6",
+   "version": "fixed-income-arb-1.0.0",
+   "modelVersionId": "fixed-income-arb-1_0_0",
+   "producerModule": "gefi_quant.fixed_income_arb",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/fixed-income-arb-1.0.0-example.json",
+     "sha256": "9e047fad860b7cd8bb34bef3fb82814bdd6c9d70d83b0830bbb1bc71d130a3bc",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_fixed_income_calendar_fixtures.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 16,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_fixed_income_paper_stress.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_gfm60_input_contract.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_phase_b_remaining_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 11,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/fraud-graph-1.0.0.json",
+   "sha256": "de9daf9845a19e0dc894f7a8ea26a55a1f81e92cad7e33984a15e404784c2b81",
+   "version": "fraud-graph-1.0.0",
+   "modelVersionId": "fraud-graph-1_0_0",
+   "producerModule": "gefi_quant.fraud_graph",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/fraud-graph-1.0.0-example.json",
+     "sha256": "65b542e38badf316df7fe9bc44d104b9707ae560f290cdd27bcb835a6aa72092",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_fraud_graph_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 14,
+        "failed": 0
+       }
+      },
+      {
+       "test": "services/quant-engine/tests/test_fraud_graph_transaction.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/fund-cash-dispersion-1.0.0.json",
+   "sha256": "5a095176a76a3ff6a03c82b71c032d1a9181422150b716c43773347357878ddd",
+   "version": "fund-cash-dispersion-1.0.0",
+   "modelVersionId": "fund-cash-dispersion-1_0_0",
+   "producerModule": "gefi_quant.fund_cash_dispersion",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/fund-cash-dispersion-1.1.0.json",
+   "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c",
+   "version": "fund-cash-dispersion-1.1.0",
+   "modelVersionId": "fund-cash-dispersion-1_1_0",
+   "producerModule": "gefi_quant.fund_cash_dispersion_text_seed",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/futures-calendar-marks-1.0.0.json",
+   "sha256": "4afef997e6d0e2aeb6b695407a1452aa022ef6c57083df66740fe0b6c1968a08",
+   "version": "futures-calendar-marks-1.0.0",
+   "modelVersionId": "futures-calendar-marks-1_0_0",
+   "producerModule": "gefi_quant.futures_calendar_marks",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/futures-calendar-marks-1.0.0-example.json",
+     "sha256": "03cefbe596aa6e99ae1fde56a3f638446e4ed727e373ef2e710939848a3a68a4",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_futures_calendar_marks_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/fx-triangular-cycle-1.0.0.json",
+   "sha256": "83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04",
+   "version": "fx-triangular-cycle-1.0.0",
+   "modelVersionId": "fx-triangular-cycle-1_0_0",
+   "producerModule": "gefi_quant.fx_triangular",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/fx-triangular-cycle-1.0.0-example.json",
+     "sha256": "06e0cbb638193b5df476b8b0073e1ee78cd2b4b8ef565951c337408a39c25492",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_fx_triangular_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 10,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/growth-equity-1.0.0.json",
+   "sha256": "c99c5d0af9a179375b68c613a7d9da5f645189f623b7c818100f860f0fd08de3",
+   "version": "growth-equity-1.0.0",
+   "modelVersionId": "growth-equity-1_0_0",
+   "producerModule": "gefi_quant.growth_equity",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/growth-equity-1.0.0-example.json",
+     "sha256": "84c8e76fae61a694d991880ad9457aff2347079779ca9ae78e66982bfd2c5f18",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_growth_equity_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 10,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/growth-equity-exit-1.0.0.json",
+   "sha256": "62d4e65da7fa248e70a8502983143847dc7f5f262393ee79d429c14c059c7a86",
+   "version": "growth-equity-exit-1.0.0",
+   "modelVersionId": "growth-equity-exit-1_0_0",
+   "producerModule": "gefi_quant.growth_equity_exit",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/growth-equity-exit-1.0.0-example.json",
+     "sha256": "a91632489ad9bc51802d768ad46f5723f36bd3d1bc840c7156743b164521ad63",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_growth_equity_exit_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/infrastructure-1.0.0.json",
+   "sha256": "d23edaf1024a842c6ad87bb82160b9a93e684f1205ec8bbdaca110cd09868c16",
+   "version": "infrastructure-1.0.0",
+   "modelVersionId": "infrastructure-1_0_0",
+   "producerModule": "gefi_quant.infrastructure",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/infrastructure-1.0.0-example.json",
+     "sha256": "ff2f868ba9e5c2e1abcdfb01c747516d808d5eb432c8046015902355ffeaefd3",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_infrastructure_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/infrastructure-indexed-tariffs-1.0.0.json",
+   "sha256": "70c0f0ff4ff06f1a7293f045be1657f78983492ae113fdf4777df1b1ca7531e6",
+   "version": "infrastructure-indexed-tariffs-1.0.0",
+   "modelVersionId": "infrastructure-indexed-tariffs-1_0_0",
+   "producerModule": "gefi_quant.infrastructure_indexed_tariffs",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/infrastructure-indexed-tariffs-1.0.0-example.json",
+     "sha256": "77bb13c607851e7c37de764d3e44b8d55fe123f3c175cea7f2e3dde551a56134",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_infrastructure_indexed_tariffs_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 11,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/ipo-1.0.0.json",
+   "sha256": "d86c45eabb42654a8dd199fd7b989330953086450796a2e3b4a792bae06e825b",
+   "version": "ipo-1.0.0",
+   "modelVersionId": "ipo-1_0_0",
+   "producerModule": "gefi_quant.ipo",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/ipo-1.0.0-example.json",
+     "sha256": "e326923fa8c14f052bc46270a710088b7e77a8aa1f778b3eeb4c9b3318f722d5",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_ipo_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/ipo-comparables-1.0.0.json",
+   "sha256": "e7134903642542766b709a39054c42bfeddb836fefa486d4dd1e4ec20a26f16c",
+   "version": "ipo-comparables-1.0.0",
+   "modelVersionId": "ipo-comparables-1_0_0",
+   "producerModule": "gefi_quant.ipo_comparables",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/ipo-comparables-1.0.0-example.json",
+     "sha256": "9faba8acf56debd5ab40a8ee171baa0dd409b5821a8371c8bdcd64b4bf3782d4",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_ipo_comparables_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 10,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/irrbb-1.0.0.json",
+   "sha256": "8c30a2799fe67f545da0def004f3e98a81490818414ec18c5f86488e56aa2ce7",
+   "version": "irrbb-1.0.0",
+   "modelVersionId": "irrbb-1_0_0",
+   "producerModule": "gefi_quant.irrbb",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/irrbb-gap-ledger-1.0.0.json",
+   "sha256": "abf033db69d4c5df10a315541bf1e8b297658db2abaabd3bbf2cdead7434fad4",
+   "version": "irrbb-gap-ledger-1.0.0",
+   "modelVersionId": "irrbb-gap-ledger-1_0_0",
+   "producerModule": "gefi_quant.irrbb_gap_ledger",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/irrbb-gap-ledger-1.0.0-example.json",
+     "sha256": "953d1b5e9c540138e85b4f23ae840f9e1e6d2c56302b5db3ab28e1fe18370661",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_irrbb_gap_ledger_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/kyb-graph-1.0.0.json",
+   "sha256": "504e672f0ca5176591841d81b9ca8af5c95977b6ed7b9995a3c9221c664083aa",
+   "version": "kyb-graph-1.0.0",
+   "modelVersionId": "kyb-graph-1_0_0",
+   "producerModule": "gefi_quant.kyb_graph",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/kyb-graph-1.0.0-example.json",
+     "sha256": "6c614d71525a3eaefc5e6a0570c290aeb000358f52b782a92930b4e503b27b8c",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_kyb_graph_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 11,
+        "failed": 0
+       }
+      },
+      {
+       "test": "services/quant-engine/tests/test_kyb_graph_110.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/l2-replay-exact-clock-1.0.0.json",
+   "sha256": "aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1",
+   "version": "l2-replay-exact-clock-1.0.0",
+   "modelVersionId": "l2-replay-exact-clock-1_0_0",
+   "producerModule": "gefi_quant.hft_exact_clock",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/l2-replay-exact-clock-1.0.0-example.json",
+     "sha256": "38bc5f0c43dbea715206ef07b45ef8c67697969d2c9afde5690aad6f8817e489",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_hft_exact_clock_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/lease-buy-1.0.0.json",
+   "sha256": "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
+   "version": "lease-buy-1.0.0",
+   "modelVersionId": "lease-buy-1_0_0",
+   "producerModule": "gefi_quant.lease_buy",
+   "examples": [
+    {
+     "path": "docs/financial/examples/lease-buy-worked-example.json",
+     "sha256": "3cfecffab239c75638989c47dd833d4a2eed54c7578408d6bcf6f5841b44d22a",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_lease_buy_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/lease-buy-model.md:15"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/liquidation-1.0.0.json",
+   "sha256": "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
+   "version": "liquidation-1.0.0",
+   "modelVersionId": "liquidation-1_0_0",
+   "producerModule": "gefi_quant.liquidation",
+   "examples": [
+    {
+     "path": "docs/financial/examples/gfm19-worked-example.json",
+     "sha256": "ad4e6061715d479cabcb1433f35abfd1cfca01e84ab4039ae25935a54c74b901",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "services/quant-engine/declaration-tests/test_m19_liquidation_declaration.py",
+       "group": "python-valuation-model-tests",
+       "observed": {
+        "tests": 10,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts"
+     ],
+     "status": "replayed"
+    },
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M19-request.json",
+     "sha256": "3fd6f46b8c2895e723ccb736e010091acc5d9e6e2f313c3ce6c7a837eacea251",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    },
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M19-response.json",
+     "sha256": "dee77a21559d2db68906e55e0364a03f9af4ad8b616194a30970cb21f77cabd1",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "apps/web/src/lib/m8/dataset-run-selection.test.mjs (directory and suffix only; templated name possible)",
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/valuation-api.md:24",
+     "docs/financial/valuation-models.md:16",
+     "docs/financial/valuation-models.md:18"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/liquidity-stress-1.0.0.json",
+   "sha256": "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
+   "version": "liquidity-stress-1.0.0",
+   "modelVersionId": "liquidity-stress-1_0_0",
+   "producerModule": "gefi_quant.liquidity_stress",
+   "examples": [],
+   "published": {
+    "guides": [
+     "docs/financial/portfolio-liquidity-models.md:10"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/lp-report-facts-1.0.0.json",
+   "sha256": "823b7ac93ec48abddf54e80db4ab6d7a4233bf6be18b4d06c6e31b3afe653eee",
+   "version": "lp-report-facts-1.0.0",
+   "modelVersionId": "lp-report-facts-1_0_0",
+   "producerModule": "gefi_quant.lp_report_facts",
+   "examples": [
+    {
+     "path": "docs/financial/examples/lp-report-worked-correction.json",
+     "sha256": "c188d99d169ba7b4b03310c37fce7a5d95c9bf9f94bd30e101cb29bc7850955e",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_lp_report_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/lp-report-model.md:21"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/lp-treasury-1.0.0.json",
+   "sha256": "f635e7b420dfefa462d5a4eae06a8051284d786c7cc486b520e43056588d9da0",
+   "version": "lp-treasury-1.0.0",
+   "modelVersionId": "lp-treasury-1_0_0",
+   "producerModule": "gefi_quant.lp_treasury",
+   "examples": [],
+   "published": {
+    "guides": [
+     "docs/financial/lp-treasury-run-acceptance.md:4"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/macro-factor-bridge-1.0.0.json",
+   "sha256": "02199f3c07854c20d568373da37d2efe56a3b0d1bade3becf996592199a2b900",
+   "version": "macro-factor-bridge-1.0.0",
+   "modelVersionId": "macro-factor-bridge-1_0_0",
+   "producerModule": "gefi_quant.macro_factor_bridge",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/macro-factor-bridge-1.0.0-example.json",
+     "sha256": "800146e75c406348e3320b9b4c6525fdcd083f9576656000eb283194a7761cc3",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm01_factor_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 5,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/macro-signal-1.0.0.json",
+   "sha256": "2a186898b390afa9acc0ae2e19fabbd3e012b36b760f1bcf0fd1702b6cb197ec",
+   "version": "macro-signal-1.0.0",
+   "modelVersionId": "macro-signal-1_0_0",
+   "producerModule": "gefi_quant.macro_signal",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/macro-signal-1.0.0-example.json",
+     "sha256": "d8437dcc12895071686c2ec3402a6456ba6262d82ff062e1933242ab0cfd1c5f",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_macro_signal_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/mbo-1.1.0.json",
+   "sha256": "ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8",
+   "version": "mbo-1.1.0",
+   "modelVersionId": "mbo-1_1_0",
+   "producerModule": "gefi_quant.mbo",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/merger-arbitrage-spread-1.0.0.json",
+   "sha256": "f4d49c5d115cc8c3b21a662e3c5a97c6f973365b783b47a4927985bede2c0f89",
+   "version": "merger-arbitrage-spread-1.0.0",
+   "modelVersionId": "merger-arbitrage-spread-1_0_0",
+   "producerModule": "gefi_quant.merger_arbitrage",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/merger-arbitrage-spread-1.0.0-example.json",
+     "sha256": "4919ab0201fdace8b67821a7fbf508a7ed78095ac5fb315f7cf84671dbd882e5",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_phase_b_remaining_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 11,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/momentum-pit-availability-1.0.0.json",
+   "sha256": "aa3f4dd8da63df999898934eceb179baac777e7b38b2b4c4c336627e4c31abc2",
+   "version": "momentum-pit-availability-1.0.0",
+   "modelVersionId": "momentum-pit-availability-1_0_0",
+   "producerModule": "gefi_quant.momentum_point_in_time",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/momentum-pit-availability-1.0.0-example.json",
+     "sha256": "fdf1c355227df0d959156228a85fa2e9d27566a940dbdbb374903ab2b77645c0",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_momentum_screener_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/momentum-screener-1.0.0.json",
+   "sha256": "ede54c4285550cf61546812f2fb293d45987894039a3b0ecd466436eb00e84be",
+   "version": "momentum-screener-1.0.0",
+   "modelVersionId": "momentum-screener-1_0_0",
+   "producerModule": "gefi_quant.momentum_screener",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/momentum-screener-1.0.0-example.json",
+     "sha256": "2aa80f7008e25a48340ce6a6739a4b55ea1c4d3e4cedeeb6effe2e77aa2332bc",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_momentum_screener_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/monte-carlo-run-1.0.0.json",
+   "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e",
+   "version": "monte-carlo-run-1.0.0",
+   "modelVersionId": "monte-carlo-run-1_0_0",
+   "producerModule": "gefi_quant.monte_carlo_run",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/monte-carlo-run-1.0.0-example.json",
+     "sha256": "18b8ae2f872423f847ae42190e23ccfdfc61a34cf3f4ceb53cccd58fe0e17c32",
+     "kind": "declaration-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "unread"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "unread",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/mortgage-hazard-1.0.0.json",
+   "sha256": "178350489ac1dd30bda0051db717a73afc13a17f1ef64b350275b79bbbae6caf",
+   "version": "mortgage-hazard-1.0.0",
+   "modelVersionId": "mortgage-hazard-1_0_0",
+   "producerModule": "gefi_quant.mortgage_hazard",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/mortgage-hazard-1.0.0-example.json",
+     "sha256": "0b9b12671a9878d1ee5dac62166af95210802abffd0178b0a52b79537299d828",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_credit_mortgage_retained_acceptance.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_credit_mortgage_strict_projection.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_mortgage_competing_risk_experiment.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 13,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/multifactor-ranking-1.0.0.json",
+   "sha256": "c1f188f1843426ffe2b8123403085e3f9e9fe73e1fa8cb200d1547ff479fa0b6",
+   "version": "multifactor-ranking-1.0.0",
+   "modelVersionId": "multifactor-ranking-1_0_0",
+   "producerModule": "gefi_quant.multifactor_ranking",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/multifactor-ranking-1.0.0-example.json",
+     "sha256": "e8ffd8a480fb7e223e9de3aa0113288897a45016f3ba7c6cd43e0e679748c846",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_multifactor_ranking_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/pairs-financing-ledger-1.0.0.json",
+   "sha256": "cd4c7fb6c98c210f7c32b9f215f7271c40edc757650c5709629606b2171ae0db",
+   "version": "pairs-financing-ledger-1.0.0",
+   "modelVersionId": "pairs-financing-ledger-1_0_0",
+   "producerModule": "gefi_quant.pairs_financing",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/pairs-financing-ledger-1.0.0-example.json",
+     "sha256": "a94157e475e15875e0084faf8874ff43b1d4ac20b21944b226ae041f45846306",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_pairs_financing_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/paper-book-execution-1.0.0.json",
+   "sha256": "7cdbc4633fd4de2255033d381dd60af2506f553df9e6a13a985a90b0cff30f17",
+   "version": "paper-book-execution-1.0.0",
+   "modelVersionId": "paper-book-execution-1_0_0",
+   "producerModule": "gefi_quant.paper_book_execution",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/paper-book-execution-1.0.0-example.json",
+     "sha256": "2323c7883f7fb2ea5741ecfc4c02f33f34c427133b996001612b956fcbb260ca",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_paper_book_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 3,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/payment-router-1.0.0.json",
+   "sha256": "83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518",
+   "version": "payment-router-1.0.0",
+   "modelVersionId": "payment-router-1_0_0",
+   "producerModule": "gefi_quant.payment_router",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/payment-router-1.0.0-example.json",
+     "sha256": "656c89c799b8c142980ae81730d0a4c987ecac1f831e59eb099d42c6d596c8f3",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_payment_router_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/portfolio-optimiser-1.0.0.json",
+   "sha256": "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466",
+   "version": "portfolio-optimiser-1.0.0",
+   "modelVersionId": "portfolio-optimiser-1_0_0",
+   "producerModule": "gefi_quant.portfolio_optimiser",
+   "examples": [],
+   "published": {
+    "guides": [
+     "docs/financial/portfolio-liquidity-models.md:9",
+     "docs/financial/portfolio-optimiser-research.md:211"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/project-finance-1.0.0.json",
+   "sha256": "e9809350428e5c9276804e10efadc62aa9d81b87163c23c7736a999126131d8b",
+   "version": "project-finance-1.0.0",
+   "modelVersionId": "project-finance-1_0_0",
+   "producerModule": "gefi_quant.project_finance",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/project-finance-1.0.0-example.json",
+     "sha256": "5f36ff39604313029441a776b69b21048092f1a5291d734f91a7b93df5556f16",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_project_finance_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 11,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/project-finance-joint-stress-1.0.0.json",
+   "sha256": "920ead59301f476292990060af5e2351843c16f2549cb4c18b6f45cb8f18f157",
+   "version": "project-finance-joint-stress-1.0.0",
+   "modelVersionId": "project-finance-joint-stress-1_0_0",
+   "producerModule": "gefi_quant.project_finance_joint_stress",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/project-finance-joint-stress-1.0.0-example.json",
+     "sha256": "dd9a35fc72863c3d9688b11d81e5e4d429235368883396d1066849627409cc0c",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_project_finance_sensitivity_joint_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 14,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/project-finance-sensitivity-1.0.0.json",
+   "sha256": "76699aac913a2daf2d12841612a854c2424e97a6c89201eb3da9f036e7fc16f5",
+   "version": "project-finance-sensitivity-1.0.0",
+   "modelVersionId": "project-finance-sensitivity-1_0_0",
+   "producerModule": "gefi_quant.project_finance_sensitivity",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/project-finance-sensitivity-1.0.0-example.json",
+     "sha256": "06e33d98807f0abfdfa946221fd9c4188ead9d1ed4785c55aeb308f2600e69b1",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_project_finance_sensitivity_joint_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 14,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/purchase-allocation-1.0.0.json",
+   "sha256": "db4bb350afb1df5de172c4e4952775237e7f777fe8adbef169c1f2d39254b5d5",
+   "version": "purchase-allocation-1.0.0",
+   "modelVersionId": "purchase-allocation-1_0_0",
+   "producerModule": "gefi_quant.purchase_allocation",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/purchase-allocation-1.0.0-example.json",
+     "sha256": "390416ab7d3d5cd314f84bc80886435ea6462b035c44ffd61fc96b755ebf1f14",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_purchase_allocation_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/purchase-allocation-stepup-1.0.0.json",
+   "sha256": "6348ed4aec8327953e9565ca1db11027130faca0b7d48e0928f58f6cf7489e70",
+   "version": "purchase-allocation-stepup-1.0.0",
+   "modelVersionId": "purchase-allocation-stepup-1_0_0",
+   "producerModule": "gefi_quant.purchase_allocation_stepup",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/purchase-allocation-stepup-1.0.0-example.json",
+     "sha256": "0432496a86f1a9931b8c0be2f783de7d3cb9bb247bdb6fcc661f5b8c3abce50c",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_purchase_stepup_journals_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/purchase-policy-journals-1.0.0.json",
+   "sha256": "13c19a8799783d7976a5ef17f00a330f1f07a9dc0cf1467f900422b6ec47fadd",
+   "version": "purchase-policy-journals-1.0.0",
+   "modelVersionId": "purchase-policy-journals-1_0_0",
+   "producerModule": "gefi_quant.purchase_journals",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/purchase-policy-journals-1.0.0-example.json",
+     "sha256": "9722722a7b5e481c8f0cb08cd0a49ac631c1000cd4206a44667da8b77a9e1867",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_purchase_stepup_journals_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/re-development-1.0.0.json",
+   "sha256": "becda54657aad6cd5a19f3131e0c4b7290db02c8d85019fec78cd5083f6b808e",
+   "version": "re-development-1.0.0",
+   "modelVersionId": "re-development-1_0_0",
+   "producerModule": "gefi_quant.re_development",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/re-development-1.0.0-example.json",
+     "sha256": "75758638bae8b6ad316d31bc468d98d7666da5a65a114d3333d1821fa21b0c54",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_re_development_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/re-development-appraisal-1.0.0.json",
+   "sha256": "429f2f305a2c76df358a288efba0b853c5b7d4426ddb023cca912717b87e2800",
+   "version": "re-development-appraisal-1.0.0",
+   "modelVersionId": "re-development-appraisal-1_0_0",
+   "producerModule": "gefi_quant.re_development_appraisal",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/re-development-appraisal-1.0.0-example.json",
+     "sha256": "50b4979cbfad48db68a9af9b2c1b50fc72d7194c641cd3f5f296e50d5fc9de46",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_re_development_appraisal_stress_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 15,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/re-development-phase-stress-1.0.0.json",
+   "sha256": "494874565f8b68712b89d64bf6f6248a08f9754adad52e0ce78e1db28c70b037",
+   "version": "re-development-phase-stress-1.0.0",
+   "modelVersionId": "re-development-phase-stress-1_0_0",
+   "producerModule": "gefi_quant.re_development_phase_stress",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/re-development-phase-stress-1.0.0-example.json",
+     "sha256": "539aa15b75c5fb82f4e5a59772618bbd10ba0f90f640721ef80a68be4db2da99",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_re_development_appraisal_stress_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 15,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/re-underwriting-1.0.0.json",
+   "sha256": "f29127e1745394285f2df380507555ff770780d732be8893bcd449f57c10070c",
+   "version": "re-underwriting-1.0.0",
+   "modelVersionId": "re-underwriting-1_0_0",
+   "producerModule": "gefi_quant.real_estate",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/re-underwriting-1.0.0-example.json",
+     "sha256": "88dd2250fb9e8ab1842973baeb33aeaebbaa45f328259bd8b9faa388591487e3",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_re_underwriting_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/re-underwriting-comparables-1.0.0.json",
+   "sha256": "8baba5499727fa2d4d31dd558f166df2387cd37d062cf000d9c73dbb9bb6537e",
+   "version": "re-underwriting-comparables-1.0.0",
+   "modelVersionId": "re-underwriting-comparables-1_0_0",
+   "producerModule": "gefi_quant.real_estate_comparables",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/re-underwriting-comparables-1.0.0-example.json",
+     "sha256": "763dbd1a56c08baa1f9fe202b1ce6847a30d127f6e00f21f22eee3134fd585f7",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_re_comparable_corrections_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_re_comparables_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/re-underwriting-comparables-1.1.0.json",
+   "sha256": "ccb901666bfdc48db369d9e8e8688fdcd523b930119f6dafbf61723112851582",
+   "version": "re-underwriting-comparables-1.1.0",
+   "modelVersionId": "re-underwriting-comparables-1_1_0",
+   "producerModule": "gefi_quant.real_estate_comparable_corrections",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/re-underwriting-comparables-1.1.0-example.json",
+     "sha256": "58129573109975e23f004d423a1566b90a05ee39741796f842e3ca007476629a",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_re_comparable_corrections_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/real-options-1.0.0.json",
+   "sha256": "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
+   "version": "real-options-1.0.0",
+   "modelVersionId": "real-options-1_0_0",
+   "producerModule": "gefi_quant.real_options",
+   "examples": [
+    {
+     "path": "docs/financial/examples/gfm20-worked-example.json",
+     "sha256": "2dc53863270ca7f7086676fd7d638ffc236c3a38cbb1d24ac2208679f1571df9",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "services/quant-engine/declaration-tests/test_m20_real_options_declaration.py",
+       "group": "python-valuation-model-tests",
+       "observed": {
+        "tests": 12,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts"
+     ],
+     "status": "replayed"
+    },
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M20-request.json",
+     "sha256": "4ed346e44cd8149bf88035a696cdbd8747cc5bd353659a3e0c0ebcdced12e715",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    },
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M20-response.json",
+     "sha256": "5b78078f681e1574bc40fce781247d59069c1adb31d6735092ce8d1387204efd",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "apps/web/src/lib/m8/dataset-run-selection.test.mjs",
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/valuation-api.md:25",
+     "docs/financial/valuation-models.md:16",
+     "docs/financial/valuation-models.md:18"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/recapitalization-1.0.0.json",
+   "sha256": "89ebe4b7c47ddbfca5d9c8d940134fe79850358634224356017b640ee34445e8",
+   "version": "recapitalization-1.0.0",
+   "modelVersionId": "recapitalization-1_0_0",
+   "producerModule": "gefi_quant.recapitalization",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/recapitalization-1.1.0.json",
+   "sha256": "f0e7e511515eca15b29c966259481a6b3fde40d97415a857c28d5722feefab9c",
+   "version": "recapitalization-1.1.0",
+   "modelVersionId": "recapitalization-1_1_0",
+   "producerModule": "gefi_quant.recapitalization",
+   "examples": [],
+   "published": {
+    "guides": [
+     "docs/financial/corporate-owner-acceptance.md:13"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/recapitalization-equity-rounds-1.0.0.json",
+   "sha256": "e84b0a796230bc0f0056f6d85b0235a50392058a25031e4d601ff00cb07f93c9",
+   "version": "recapitalization-equity-rounds-1.0.0",
+   "modelVersionId": "recapitalization-equity-rounds-1_0_0",
+   "producerModule": "gefi_quant.recapitalization_equity_rounds",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/recapitalization-equity-rounds-1.0.0-example.json",
+     "sha256": "aec42c2e64c0b2e5446c564cb903159c87c86a2292a3af9b8d63c2742794c2cd",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_recapitalization_equity_rounds_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/renewable-1.1.0.json",
+   "sha256": "a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405",
+   "version": "renewable-1.1.0",
+   "modelVersionId": "renewable-1_1_0",
+   "producerModule": "gefi_quant.renewable",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/renewable-ppa-project-1.0.0.json",
+   "sha256": "77ec6d28553ac0b182a359e7b8f12a6680c6849f8bbd441bc22dfe8360291109",
+   "version": "renewable-ppa-project-1.0.0",
+   "modelVersionId": "renewable-ppa-project-1_0_0",
+   "producerModule": "gefi_quant.renewable_ppa_project",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/renewable-ppa-project-1.0.0-example.json",
+     "sha256": "86310322f5ef1388444d7794ea5dab02ac76485473afb3f54c1c893c756a1631",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_renewable_ppa_project_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 11,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/reserving-intervals-1.0.0.json",
+   "sha256": "46836b61a4cb9e6e92f667ce645521e2dbe2e33b8beb8c3ea7a3a40abe493f25",
+   "version": "reserving-intervals-1.0.0",
+   "modelVersionId": "reserving-intervals-1_0_0",
+   "producerModule": "gefi_quant.reserving_intervals",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/reserving-intervals-1.0.0-example.json",
+     "sha256": "8f64cfecc8f241f0ab5b62e68df790620d71b31780458c4ec297af937e9f01f2",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_reserving_interval_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 3,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/reversal-detector-1.0.0.json",
+   "sha256": "5bdbf4fd7825bfb49226b70889e9a23ca0cb08a668a266d04f9850ab8695e80c",
+   "version": "reversal-detector-1.0.0",
+   "modelVersionId": "reversal-detector-1_0_0",
+   "producerModule": "gefi_quant.reversal_detector",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/reversal-detector-1.0.0-example.json",
+     "sha256": "907552967d55a92e6edaa7a208f0eaa3b9c8b0d67b7c4b85fd17ace021fd233b",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_reversal_detector_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/runway-1.0.0.json",
+   "sha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+   "version": "runway-1.0.0",
+   "modelVersionId": "runway-1_0_0",
+   "producerModule": "gefi_quant.runway",
+   "examples": [
+    {
+     "path": "docs/financial/examples/gfm38-authorized-readonly.json",
+     "sha256": "9fc450e6b1e296d0f1dea37828560d81cac3450d0b3ba5eacc286b1d7458dde3",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/cash-runs.test.ts"
+     ],
+     "status": "named_by_node_test_only"
+    },
+    {
+     "path": "docs/financial/examples/gfm38-authorized.json",
+     "sha256": "39fd06f0e97be5a2d3671c046e8f4805a748e7951281ac2563b6ded311ed64cc",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/cash-runs.test.ts"
+     ],
+     "status": "named_by_node_test_only"
+    },
+    {
+     "path": "docs/financial/examples/gfm38-revoked-activation.json",
+     "sha256": "db316594d80e152bc5d691b8c302e54cd82bb51f3cdfd200f9675dde1adb9249",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/cash-runs.test.ts"
+     ],
+     "status": "named_by_node_test_only"
+    },
+    {
+     "path": "docs/financial/examples/gfm38-superseded.json",
+     "sha256": "729c7287343e65e2f82240cbd2e2bd4f1064cbf10910d52f06a34b7ac205102b",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/cash-runs.test.ts"
+     ],
+     "status": "named_by_node_test_only"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/model-capabilities.md:182",
+     "docs/financial/model-capabilities.md:185",
+     "docs/financial/model-capabilities.md:188",
+     "docs/financial/model-capabilities.md:190",
+     "docs/financial/runway-assumption-versions.md:93"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "named_by_node_test_only",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/scenario-comparison-1.0.0.json",
+   "sha256": "efd57db281c20d640a71fa02dc99399a5707bec5715d0ce8a21e588107bfce9b",
+   "version": "scenario-comparison-1.0.0",
+   "modelVersionId": "scenario-comparison-1_0_0",
+   "producerModule": "gefi_quant.scenario_comparison",
+   "examples": [
+    {
+     "path": "docs/financial/examples/scenario-identified-comparison.json",
+     "sha256": "1a4b2c82c67732c5a4f50a48a5629b02056dc9d4e2a4ece3a129c3f244978d66",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_scenario_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/scenario-comparison-model.md:10"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/scenario-comparison-1.1.0.json",
+   "sha256": "62508e26d5b4cd4a8a5f383362f775af7deb547b599df7814826baf60c8c78cb",
+   "version": "scenario-comparison-1.1.0",
+   "modelVersionId": "scenario-comparison-1_1_0",
+   "producerModule": "gefi_quant.scenario_comparison_bound",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/scenario-comparison-1.1.0-example.json",
+     "sha256": "f2ddeea11152b8b50907688e7b3b9977b1fdc5fd268b9ad162fb93b00e4af0ad",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_scenario_comparison_bound_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/securitization-stress-1.1.0.json",
+   "sha256": "acbc11f3008bcbb3092def32723691c905db3dba82aa53f075f4bf379a6a1e62",
+   "version": "securitization-1.1.0",
+   "modelVersionId": "securitization-1_1_0",
+   "producerModule": "gefi_quant.securitization",
+   "examples": [
+    {
+     "path": "docs/financial/examples/gfm50-sc-stress-worked.json",
+     "sha256": "ce5dc4b3a13cfcc50ca5b309384fdc04242593d91fbed87653f27e55ccf43f74",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_securitization_waterfall_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      },
+      {
+       "test": "services/quant-engine/declaration-tests/test_study_execution_declarations.py",
+       "group": "python-study-execution-declaration-tests",
+       "observed": {
+        "tests": 5,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/securitization-waterfall-1.1.0.json",
+   "sha256": "1e2d209e5993d061b204cee30d27906180bae7ff201fc35aeae59713a722020f",
+   "version": "securitization-waterfall-1.1.0",
+   "modelVersionId": "securitization-waterfall-1_1_0",
+   "producerModule": "gefi_quant.securitization",
+   "examples": [],
+   "published": {
+    "guides": [
+     "docs/financial/securitization-waterfall-evaluation.md:18"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/signal-composition-1.0.0.json",
+   "sha256": "768d96f4f7715bca8b4abf9ea86689fee1e1fb496854a4a3c59d826ff3e4f763",
+   "version": "signal-composition-1.0.0",
+   "modelVersionId": "signal-composition-1_0_0",
+   "producerModule": "gefi_quant.signal_composition",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/signal-composition-1.0.0-example.json",
+     "sha256": "6119ff0b6d2c567e4070dcb557fe8c4c15040c92ee1cf75d0f8ebe554f3a0514",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_signal_composition_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 3,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/spin-off-1.0.0.json",
+   "sha256": "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386",
+   "version": "spin-off-1.0.0",
+   "modelVersionId": "spin-off-1_0_0",
+   "producerModule": "gefi_quant.spin_off",
+   "examples": [
+    {
+     "path": "docs/financial/examples/spin-off-worked-example.json",
+     "sha256": "6c9dadffd43831060490b0b5a5d839a592b1e627b98133f82d904e891a5f50bc",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_separation_declarations.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts"
+     ],
+     "status": "replayed"
+    },
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M25-request.json",
+     "sha256": "90ae2ad58a142bba1aca63c9df1c3f031de6f0ff9a74e86ae99725d4242b14cd",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    },
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M25-response.json",
+     "sha256": "8f396f55f2c472b547a598ace38949c634cccc3eaee4df9c04040f7535b0a433",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "apps/web/src/lib/m8/dataset-run-selection.test.mjs (directory and suffix only; templated name possible)",
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/separation-models.md:66",
+     "docs/financial/valuation-api.md:26"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/spin-off-1.1.0.json",
+   "sha256": "860a889551f19b0096ffc053821e3a865b167f4ce7db82331ec64a3bf799d083",
+   "version": "spin-off-1.1.0",
+   "modelVersionId": "spin-off-1_1_0",
+   "producerModule": "gefi_quant.spin_off_perimeter",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/spin-off-1.1.0-example.json",
+     "sha256": "1894c65e3bbfcfe1ab83e64361f1e6186686770860cb9ce4a724ec46d094cabd",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_spin_off_perimeter_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 10,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/startup-1.0.0.json",
+   "sha256": "639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c",
+   "version": "startup-1.0.0",
+   "modelVersionId": "startup-1_0_0",
+   "producerModule": "gefi_quant.startup",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/startup-unit-economics-1.0.0.json",
+   "sha256": "232f721cf59d9c688f2f23d4ca19904798602eba0a079ad6ab3c38b2f704cda9",
+   "version": "startup-unit-economics-1.0.0",
+   "modelVersionId": "startup-unit-economics-1_0_0",
+   "producerModule": "gefi_quant.startup_unit_economics",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/startup-unit-economics-1.0.0-example.json",
+     "sha256": "755ee88b4d5c1a6590244a899c2ffd86727dadfb6f0f26943edfcda98c58eab9",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_startup_unit_economics_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 2,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/stat-arb-causal-1.0.0.json",
+   "sha256": "7050aa5e257e84073ade247f343ceef8cc80a4fed54006f586f7943f5aa2afbe",
+   "version": "stat-arb-causal-1.0.0",
+   "modelVersionId": "stat-arb-causal-1_0_0",
+   "producerModule": "gefi_quant.stat_arb_causal",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/stat-arb-causal-1.0.0-example.json",
+     "sha256": "26837441ba66bf4d2df00089c61f25df18005a32fb194a6d92d0edd62920e71a",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_stat_arb_causal_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/strategy-joint-lots-1.0.0.json",
+   "sha256": "7b97d1bb9eb07886162f8b76c7dd8073ff8ae014b078ee29c218fa772e8ec184",
+   "version": "strategy-joint-lots-1.0.0",
+   "modelVersionId": "strategy-joint-lots-1_0_0",
+   "producerModule": "gefi_quant.strategy_joint_lots",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/strategy-joint-lots-1.0.0-example.json",
+     "sha256": "e3faeadc95d658e833d63d0c6f143151a67fdf645efafcacf163262486fcb61a",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm75_joint_lot_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/strategy-nonlinear-costs-1.0.0.json",
+   "sha256": "e72ec5580e7c08450986594d3f2db6386b173a90a0ace756be556092b95d2f2e",
+   "version": "strategy-nonlinear-costs-1.0.0",
+   "modelVersionId": "strategy-nonlinear-costs-1_0_0",
+   "producerModule": "gefi_quant.strategy_nonlinear_costs",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/strategy-nonlinear-costs-1.0.0-example.json",
+     "sha256": "d167d3b0f6a4fa1cfe122c85129a05c048e07caefd94a44811249ad370df4c20",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm75_strategy_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/tax-residency-1.0.0.json",
+   "sha256": "071ccf95b7fd8140ef90fbe26208050fdddc1f5356274dd148dd17939b105744",
+   "version": "tax-residency-1.0.0",
+   "modelVersionId": "tax-residency-1_0_0",
+   "producerModule": "gefi_quant.tax_residency",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/tax-residency-1.0.0-example.json",
+     "sha256": "561f00bc0734af3a8cb4e27c4c49a50c2c6b803362e4c628efb0114e550a749b",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_tax_residency_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 12,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/tm-explainer-claim-review-1.0.0.json",
+   "sha256": "6d7aa9225683924b0b35ed3c7f3affd2e412464c3d038d295efd9318707c44ed",
+   "version": "tm-explainer-claim-review-1.0.0",
+   "modelVersionId": "tm-explainer-claim-review-1_0_0",
+   "producerModule": "gefi_quant.tm_claim_review",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/tm-explainer-claim-review-1.0.0-example.json",
+     "sha256": "80df6c4596591b19ea506b85fa59a99eb7c3bcfca9366cff633530469912b3d1",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm11_claim_review_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/trade-doc-ocr-recovery-1.0.0.json",
+   "sha256": "cd77d2045f8d1153901f8e9d7292ab6b813a326a8564162e4a2eb2a3f7b1aa66",
+   "version": "trade-doc-ocr-recovery-1.0.0",
+   "modelVersionId": "trade-doc-ocr-recovery-1_0_0",
+   "producerModule": "gefi_quant.trade_doc_ocr_recovery",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/trade-doc-ocr-recovery-1.0.0-example.json",
+     "sha256": "b2c4540b5255c507f83f07527103ec6841a0f7b43d2f4b28a8f314f68baa74c0",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm13_ocr_recovery_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 1,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/trade-document-review-1.0.0.json",
+   "sha256": "ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d",
+   "version": "trade-document-review-1.0.0",
+   "modelVersionId": "trade-document-review-1_0_0",
+   "producerModule": "gefi_quant.trade_document_review",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/trade-document-review-1.0.0-example.json",
+     "sha256": "e2dd95247bf7c7a58e75f295e34e22152849c6d047fac178b3e6754015af0392",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm13_review_contract.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 9,
+        "failed": 0
+       }
+      },
+      {
+       "test": "evaluation/tests/test_gfm13_review_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 1,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/trend-following-1.0.0.json",
+   "sha256": "04baf31441915e62805e3b525d469303cb3e003359f90dc6e28baa447f2ef468",
+   "version": "trend-following-1.0.0",
+   "modelVersionId": "trend-following-1_0_0",
+   "producerModule": "gefi_quant.trend_following",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/trend-following-1.0.0-example.json",
+     "sha256": "c6fd4a7a9b33ae103cae6f0a635ae56cacad2bf12933c384d9ba1b73430ec77d",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_trend_following_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/underwriting-pricing-1.0.0.json",
+   "sha256": "772b2ead246f1aacd27ff76ace0e4803235bfaa60ef58735649aeed377e00cef",
+   "version": "underwriting-pricing-1.0.0",
+   "modelVersionId": "underwriting-pricing-1_0_0",
+   "producerModule": "gefi_quant.underwriting_pricing",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/underwriting-pricing-1.0.0-example.json",
+     "sha256": "73c23bd3b0693fcacd293e1bb2776f3f3c7356431f5711e4458a454e78e8fd58",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_underwriting_pricing_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 3,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/vc-valuation-1.0.0.json",
+   "sha256": "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
+   "version": "vc-valuation-1.0.0",
+   "modelVersionId": "vc-valuation-1_0_0",
+   "producerModule": "gefi_quant.vc_valuation",
+   "examples": [],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "no_executable_example",
+   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+  },
+  {
+   "declaration": "services/quant-engine/declarations/vendor-identity-review-1.0.0.json",
+   "sha256": "6637e73cc5119a9f90f88b242efb6c8cb82f5697b3e36efd25200b942a51cea5",
+   "version": "vendor-identity-review-1.0.0",
+   "modelVersionId": "vendor-identity-review-1_0_0",
+   "producerModule": "gefi_quant.vendor_identity_review",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/vendor-identity-review-1.0.0-example.json",
+     "sha256": "80cd41b51de9c98b5b01fa8187b76e4040abf988d789594362ec8e9e56688116",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm09_identity_review_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 1,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/vendor-risk-1.0.0.json",
+   "sha256": "f63e40ca46f164b728c83d5bf929b4a76c4cea07bcf9728ef325f95834bab6d7",
+   "version": "vendor-risk-1.0.0",
+   "modelVersionId": "vendor-risk-1_0_0",
+   "producerModule": "gefi_quant.vendor_risk",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/vendor-risk-1.0.0-example.json",
+     "sha256": "0e003b68c8664808dff1aeb2d56f3208a7d5615d7a40fb4461cb853702b6344c",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_vendor_risk_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/vol-arb-black76-residual-1.0.0.json",
+   "sha256": "f2ad3e6f00bc1e1e1205f187f45e7a5f2b8716361290c0bcd0e094cb8265f147",
+   "version": "vol-arb-black76-residual-1.0.0",
+   "modelVersionId": "vol-arb-black76-residual-1_0_0",
+   "producerModule": "gefi_quant.vol_arb",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/vol-arb-black76-residual-1.0.0-example.json",
+     "sha256": "ddf6a5da5fe1d3dd34d017551720627475dbd87d34e4d60905d2664a0dace058",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_vol_arb_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/working-capital-accounting-1.0.0.json",
+   "sha256": "73c4afc7375e14f3d0a634a4a0de84f4a904532e12515854c64285752034af12",
+   "version": "working-capital-1.0.0",
+   "modelVersionId": "working-capital-1_0_0",
+   "producerModule": "gefi_quant.working_capital",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/working-capital-accounting-1.0.0-example.json",
+     "sha256": "635a08184258a91f69d206e75b7008fdc7048889f82371a9e80bd668e9d7a729",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_working_capital_accounting_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/working-capital-schedule-1.0.0.json",
+   "sha256": "73741659f4e925528f4e0f4a20aa046d08e6e1466135a338291936f0e22bcaf0",
+   "version": "working-capital-1.0.0",
+   "modelVersionId": "working-capital-1_0_0",
+   "producerModule": "gefi_quant.working_capital",
+   "examples": [
+    {
+     "path": "docs/financial/examples/gfm49-fa-schedule-worked.json",
+     "sha256": "ca346a4a1bb0c68e8fc0347596e4e0bd9029ab26453cc605ce312ea12377703c",
+     "kind": "published-example",
+     "replayedBy": [
+      {
+       "test": "services/quant-engine/declaration-tests/test_study_execution_declarations.py",
+       "group": "python-study-execution-declaration-tests",
+       "observed": {
+        "tests": 5,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/yield-curve-1.0.0.json",
+   "sha256": "7bbbf40bda96045178dec14b25114ef61d72b75edadd7af3263c60871ad1ce00",
+   "version": "yield-curve-1.0.0",
+   "modelVersionId": "yield-curve-1_0_0",
+   "producerModule": "gefi_quant.yield_curve",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/yield-curve-1.0.0-example.json",
+     "sha256": "efd821bc866d32fe53b9ef63f3b86654b50d63e9a9d0020c9d55c5a7cda32dbb",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_yield_curve_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 5,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  }
+ ],
+ "unboundExamples": [
+  {
+   "path": "docs/financial/examples/cash-journey-approved-run.json",
+   "sha256": "ee56fa093f45597fd5ec0f1ec52e5846319b1b983f8ee7a0fd433ab9f8b77d66",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "apps/web/src/lib/m8/authorized-cash.test.mjs (directory and suffix only; templated name possible)",
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/cash-journey-explanation-after-edit.json",
+   "sha256": "a17b2379c8898f98ff12c291d74bc9490f84bf460b802fc680a0df20c4788646",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "apps/web/src/lib/m8/authorized-cash.test.mjs",
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/cash-journey-explanation-before-edit.json",
+   "sha256": "fa1fe13471164755fe939724a01d1128d52db67d50c3bf1864cfb45e07726acf",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "apps/web/src/lib/m8/authorized-cash.test.mjs",
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/cash-journey-export-revoked.json",
+   "sha256": "4bd37649ca3e5805c966768d3fb8888db33aa615dc2a811250912cdd729dea7f",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/cash-journey-recalculated-run.json",
+   "sha256": "8922814067a28ac9b437c24cf404de19373c54ff153ea5615c7b12b37f84cd37",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "apps/web/src/lib/m8/authorized-cash.test.mjs (directory and suffix only; templated name possible)",
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/cash-journey-recalculation-conflict.json",
+   "sha256": "4563ee06aaf4120cd14758159a3d4127375ae27bfb41ef1e0b337c7f4d5112bc",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/cash-journey-review-approved.json",
+   "sha256": "7b80ae2032ff407d3c4be92fe320dad63520cbc510169c40b10f60ca7b4d49eb",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/cash-journey-stale-run.json",
+   "sha256": "caf114ecf5780551e63c8f501d74a54efccb84104d91341653baec88767f4691",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "apps/web/src/lib/m8/authorized-cash.test.mjs",
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/gfm38-adoption.json",
+   "sha256": "dbb7e2396ae08c9281b5efd83d75e6bfdaf747f7698fc8256b7a5ca22f1e60bb",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/gfm38-after-revocation.json",
+   "sha256": "f6eebf3b032372dd54ece8b81502786b29af69403f5144a4cf5b4952c7d6263c",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  },
+  {
+   "path": "docs/financial/examples/gfm38-origin.json",
+   "sha256": "ed19254a01900e096bb339c79433947e5c423f8ce345bcf96b5255b9e9e84887",
+   "reason": "names no declared model version",
+   "nodeTestsNaming": [
+    "packages/db/tests/cash-runs.test.ts"
+   ],
+   "readBy": []
+  }
+ ],
+ "learning": [
+  {
+   "location": "apps/web/src/lib/m8/learning-content.ts:8",
+   "id": "runway",
+   "contract": "MDL-0007 v1.3 \u00b7 browser demo graph",
+   "namesDeclaredVersion": [],
+   "fixture": null
+  },
+  {
+   "location": "apps/web/src/lib/m8/learning-content.ts:15",
+   "id": "cash-review",
+   "contract": "Owner API v1 \u00b7 cashflow-1-0-0",
+   "namesDeclaredVersion": [],
+   "fixture": null
+  },
+  {
+   "location": "apps/web/src/lib/m8/learning-content.ts:22",
+   "id": "data",
+   "contract": "DS-0102 v3 \u00b7 labelled metadata examples",
+   "namesDeclaredVersion": [],
+   "fixture": null
+  },
+  {
+   "location": "apps/web/src/lib/m8/learning-content.ts:29",
+   "id": "scenarios",
+   "contract": "MDL-0007 v1.3 \u00b7 labelled scenario examples",
+   "namesDeclaredVersion": [],
+   "fixture": null
+  },
+  {
+   "location": "apps/web/src/lib/m8/learning-content.ts:36",
+   "id": "evidence",
+   "contract": "gefi.contracts.v1 \u00b7 exact statement and workload scope",
+   "namesDeclaredVersion": [],
+   "fixture": null
+  },
+  {
+   "location": "apps/web/src/lib/m8/learning-content.ts:43",
+   "id": "release",
+   "contract": "Labelled review/release examples \u00b7 current service authority required",
+   "namesDeclaredVersion": [],
+   "fixture": null
+  }
+ ]
+}

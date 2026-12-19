@@ -198,5 +198,29 @@
     "command": "WEB_TEST_URL=<next start of main 7a6ce559 + #1033 register edits> apps/api/node_modules/.bin/tsx ../web/scripts/scenario-narrative-scope-browser-check.mjs",
     "result": "passed",
     "summary": "The API's in-process scenario-lifecycle fixture behind the built workspace reader: board and specialist views with their comparison manifest and warning artifact digests at each width the check runs. Not a provisioned owner API."
+  },
+  {
+    "capability": "audit-activity",
+    "revision": "7ea8ec55",
+    "date": "2026-12-14",
+    "command": "pnpm --filter @gefi/api exec tsx ../web/scripts/audit-activity-fixture-server.mts 4404; API_INTERNAL_URL=http://127.0.0.1:4404 next start of main 7ea8ec55; WEB_TEST_URL=… FIXTURE_URL=http://127.0.0.1:4404 node scripts/audit-activity-browser-check.mjs",
+    "result": "passed",
+    "summary": "21 observations at 1440/1024/390 against the real GET /v1/audit handler on an in-memory store with synthetic identities: entry from /admin by keyboard, allowed (3 of 154 events), empty, 403 role, 403 membership, 401, 503 then recovered. Not a provisioned owner API or real sign-in."
+  },
+  {
+    "capability": "dataset-versions",
+    "revision": "7ea8ec55",
+    "date": "2026-12-14",
+    "command": "WEB_TEST_URL=<next start of main 7ea8ec55> node scripts/dataset-versions-browser-check.mjs",
+    "result": "passed",
+    "summary": "22 checks, 1 run. Browser-local fixture versions; no dataset registry service."
+  },
+  {
+    "capability": "shared-reflow",
+    "revision": "7ea8ec55",
+    "date": "2026-12-14",
+    "command": "WEB_TEST_URL=<next start of main 7ea8ec55> node scripts/reflow-browser-check.mjs",
+    "result": "passed",
+    "summary": "165 route and width combinations at 1440/1024/720/390/320 px, 0 failures; 1 deferred unreachable table region on /evaluation (#771, #898, #927, #949). Native zoom and speech output not performed."
   }
 ]

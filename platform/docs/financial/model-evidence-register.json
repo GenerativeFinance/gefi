@@ -1,0 +1,4658 @@
+{
+  "view": "model-evidence-register-v1",
+  "sources": [
+    "ci/experiment-coverage.mts",
+    "ci/registered-studies.mts",
+    "packages/schemas/src/domain/catalogue.v1.json",
+    "ci/financial-owner-reference-plans.json",
+    "services/quant-engine/declarations/",
+    "apps/api/src/valuation-producer.ts"
+  ],
+  "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
+  "totals": {
+    "models": 92,
+    "withExperiment": 47,
+    "experimentPassed": 46,
+    "experimentFailed": 1,
+    "experimentInconclusive": 0,
+    "experimentNotRun": 0,
+    "experimentBlocked": 0,
+    "referenceStudiesOnly": 14,
+    "noAdmittedEvidence": 31,
+    "declaredVersions": 107,
+    "registeredStudiesOfCatalogueModels": 67,
+    "studiesResultsUnread": 18,
+    "studiesNoResults": 3,
+    "studyOutcomeDisagreementModels": 4,
+    "studyOutcomeDisagreementPairs": 4,
+    "modelsWithRoutedApiVersion": 9,
+    "ownersAssigned": 0
+  },
+  "models": [
+    {
+      "definitionId": "model-macro-nowcast",
+      "sourceId": "model-macro-nowcast",
+      "slug": "macro-nowcast",
+      "experimentId": "GF-M01",
+      "name": "Macro Nowcast",
+      "family": "Macro / Investing",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "macro-factor-bridge-1.0.0",
+          "file": "macro-factor-bridge-1.0.0.json",
+          "sha256": "02199f3c07854c20d568373da37d2efe56a3b0d1bade3becf996592199a2b900",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm01-factor-walk-forward",
+          "experimentId": "GF-M01",
+          "protocolFile": "gfm01-factor-walk-forward-v1.json",
+          "protocolSha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292",
+          "discovery": "results_unread",
+          "outcome": null
+        },
+        {
+          "studyId": "gfm01-vintage-replay",
+          "experimentId": "GF-M01",
+          "protocolFile": "gfm01-vintage-replay-v1.json",
+          "protocolSha256": "354db135a2a62e1d998416e6cfa5e778079593372fb1301064d5c7e83ad45291",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "failed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 114,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-portfolio-optimiser",
+      "sourceId": "model-portfolio-optimiser",
+      "slug": "portfolio-optimiser",
+      "experimentId": "GF-M02",
+      "name": "Portfolio Optimiser",
+      "family": "Optimisation / Investing",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "portfolio-2026-12-03",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "portfolio-2026-12-03"
+      ],
+      "declaredVersions": [
+        {
+          "version": "portfolio-optimiser-1.0.0",
+          "file": "portfolio-optimiser-1.0.0.json",
+          "sha256": "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466",
+          "relation": "no_registered_experiment",
+          "importClosure": "incomplete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm02-min-variance",
+          "experimentId": "GF-M02",
+          "protocolFile": "gfm02-min-variance-v1.json",
+          "protocolSha256": "87da55dc5e33f811ccc4c29d3f7459e3d7c81ad276127b54879a061aefd61e7a",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        },
+        {
+          "studyId": "gfm02-regime-distribution",
+          "experimentId": "GF-M02-RD",
+          "protocolFile": "gfm02-regime-distribution-v1.json",
+          "protocolSha256": "fc5690056127314732281a1107e8d44e7af21266368ac47bca3fbd78e9a08049",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "inconclusive"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 115,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-sentiment-from-filings",
+      "sourceId": "model-sentiment-from-filings",
+      "slug": "sentiment-from-filings",
+      "experimentId": "GF-M03",
+      "name": "Sentiment from Filings",
+      "family": "NLP / Investing",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "filing-sentiment-1.0.0",
+          "file": "filing-sentiment-1.0.0.json",
+          "sha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 116,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-yield-curve-forecaster",
+      "sourceId": "model-yield-curve-forecaster",
+      "slug": "yield-curve-forecaster",
+      "experimentId": "GF-M04",
+      "name": "Yield-Curve Forecaster",
+      "family": "Investing",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "yield-curve-1.0.0",
+          "file": "yield-curve-1.0.0.json",
+          "sha256": "7bbbf40bda96045178dec14b25114ef61d72b75edadd7af3263c60871ad1ce00",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm04-joint-scenarios",
+          "experimentId": "GF-M04-JS",
+          "protocolFile": "gfm04-joint-scenarios-v1.json",
+          "protocolSha256": "0b16194e6641bb53c4611f38acb48a443b860384527aaae51bfbe48bdce40b64",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        },
+        {
+          "studyId": "gfm04-publication-qualification",
+          "experimentId": "GF-M04",
+          "protocolFile": "gfm04-publication-qualification-v1.json",
+          "protocolSha256": "3c3eb52320bd34d7faa1cedb1db2ac335538729391dcc58615a2a7238e0ab678",
+          "discovery": "no_results",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 117,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-commodities-flow-nowcast",
+      "sourceId": "model-commodities-flow-nowcast",
+      "slug": "commodities-flow-nowcast",
+      "experimentId": "GF-M05",
+      "name": "Commodities Flow Nowcast",
+      "family": "Macro",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "commodity-flow-interface-1.0.0",
+          "file": "commodity-flow-interface-1.0.0.json",
+          "sha256": "86ef78c8e167370b608a3ad7071546e3896a4aceb8b93baa54b9d57e034c7737",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm05-missing-quantity",
+          "experimentId": "GF-M05-MQ",
+          "protocolFile": "gfm05-missing-quantity-v1.json",
+          "protocolSha256": "4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        },
+        {
+          "studyId": "gfm05-source-vintage",
+          "experimentId": "GF-M05",
+          "protocolFile": "gfm05-source-vintage-v1.json",
+          "protocolSha256": "1c6ccac3b5ff8589226b3debcec45ecd11fcb269cb5049542ef1387e0e14a34b",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 118,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-credit-oracle",
+      "sourceId": "model-credit-oracle",
+      "slug": "credit-oracle",
+      "experimentId": "GF-M06",
+      "name": "Credit Oracle",
+      "family": "Credit / Risk",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "credit-oracle-1.0.0",
+          "file": "credit-oracle-1.0.0.json",
+          "sha256": "2f961bd5a04eb5b5725396acabfa248d5983e2ffb20af993937b78e9196978c1",
+          "relation": "no_registered_experiment",
+          "importClosure": "not_pinned"
+        },
+        {
+          "version": "credit-oracle-missing-1.0.0",
+          "file": "credit-oracle-missing-1.0.0.json",
+          "sha256": "141624e25bc0a8e8620bbe0e111bc2f7157b350c30ab175cadedb610b2a08975",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm06-credit-calibration",
+          "experimentId": "GF-M06",
+          "protocolFile": "gfm06-credit-calibration-v1.json",
+          "protocolSha256": "a9e2e0533af376fdb480bbce7f47b694f08555a9b92763496866b2231b361f5e",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "inconclusive"
+          }
+        },
+        {
+          "studyId": "gfm06-policy-threshold-sensitivity",
+          "experimentId": "GF-M06",
+          "protocolFile": "gfm06-policy-threshold-sensitivity-v1.json",
+          "protocolSha256": "92a8a2a1c8a65862f50efad02d0397f8e85a0caae82045d1a274fd0ac15b8290",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 119,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-liquidity-stress-engine",
+      "sourceId": "model-liquidity-stress-engine",
+      "slug": "liquidity-stress-engine",
+      "experimentId": "GF-M07",
+      "name": "Liquidity Stress Engine",
+      "family": "Risk",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "liquidity-2026-12-03",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "liquidity-2026-12-03"
+      ],
+      "declaredVersions": [
+        {
+          "version": "liquidity-stress-1.0.0",
+          "file": "liquidity-stress-1.0.0.json",
+          "sha256": "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
+          "relation": "no_registered_experiment",
+          "importClosure": "incomplete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm07-liquidity-early-warning",
+          "experimentId": "GF-M07",
+          "protocolFile": "gfm07-liquidity-early-warning-v1.json",
+          "protocolSha256": "8a0a38e080c02e4fecc61314e57ad7815ca652acd7613acd2120ac7937aae882",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "inconclusive"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 120,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-mortgage-default-prepay",
+      "sourceId": "model-mortgage-default-prepay",
+      "slug": "mortgage-default-prepay",
+      "experimentId": "GF-M08",
+      "name": "Mortgage Default & Prepay",
+      "family": "Credit",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "mortgage-hazard-1.0.0",
+          "file": "mortgage-hazard-1.0.0.json",
+          "sha256": "178350489ac1dd30bda0051db717a73afc13a17f1ef64b350275b79bbbae6caf",
+          "relation": "no_registered_experiment",
+          "importClosure": "not_pinned"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm08-mortgage-competing-risk",
+          "experimentId": "GF-M08",
+          "protocolFile": "gfm08-mortgage-competing-risk-v1.json",
+          "protocolSha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "failed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 121,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-vendor-risk-aiops",
+      "sourceId": "model-vendor-risk-aiops",
+      "slug": "vendor-risk-aiops",
+      "experimentId": "GF-M09",
+      "name": "Vendor Risk AIOps",
+      "family": "Ops / Risk",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "vendor-dependencies-1.0.0",
+          "file": "vendor-dependencies-1.0.0.json",
+          "sha256": "eb2a2bdc60ce6b129dc0e8b92a87ecf091c9d64c31e2bc18ae1fefdf03d006f5",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "vendor-identity-review-1.0.0",
+          "file": "vendor-identity-review-1.0.0.json",
+          "sha256": "6637e73cc5119a9f90f88b242efb6c8cb82f5697b3e36efd25200b942a51cea5",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "vendor-risk-1.0.0",
+          "file": "vendor-risk-1.0.0.json",
+          "sha256": "f63e40ca46f164b728c83d5bf929b4a76c4cea07bcf9728ef325f95834bab6d7",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm09-reviewer-case",
+          "experimentId": "GF-M09",
+          "protocolFile": "gfm09-reviewer-case-v1.json",
+          "protocolSha256": "8e30485791db52131d3a460675cb58cc1da971cfeba32b0a57cacddac1d0a82e",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "failed"
+          }
+        },
+        {
+          "studyId": "gfm09-vendor-incident-replay",
+          "experimentId": "GF-M09",
+          "protocolFile": "gfm09-vendor-incident-replay-v1.json",
+          "protocolSha256": "40024d3765e72830976c9b2678840fb8dc5d89794874b293dcb5f9ec0f94e360",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "inconclusive"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 122,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-fraud-graph",
+      "sourceId": "model-fraud-graph",
+      "slug": "fraud-graph",
+      "experimentId": "GF-M10",
+      "name": "Fraud Graph",
+      "family": "Fraud / AML",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "fraud-graph-1.0.0",
+          "file": "fraud-graph-1.0.0.json",
+          "sha256": "de9daf9845a19e0dc894f7a8ea26a55a1f81e92cad7e33984a15e404784c2b81",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm10-development-trace",
+          "experimentId": "GF-M10",
+          "protocolFile": "gfm10-development-trace-v1.json",
+          "protocolSha256": "fda5352fc857ece1bacbc385f9d7bcadb17bc724118e8bee7eb554fef951c5e2",
+          "discovery": "results_unread",
+          "outcome": null
+        },
+        {
+          "studyId": "gfm10-fraud-graph",
+          "experimentId": "GF-M10",
+          "protocolFile": "gfm10-fraud-graph-v1.json",
+          "protocolSha256": "b7fe55f994f90330dcc82bc0a932c2b07e7a6e513c5a9600153a09c4d51b0757",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "failed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 123,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-transaction-monitoring-explainer",
+      "sourceId": "model-transaction-monitoring-explainer",
+      "slug": "transaction-monitoring-explainer",
+      "experimentId": "GF-M11",
+      "name": "Transaction Monitoring Explainer",
+      "family": "AML",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "tm-explainer-claim-review-1.0.0",
+          "file": "tm-explainer-claim-review-1.0.0.json",
+          "sha256": "6d7aa9225683924b0b35ed3c7f3affd2e412464c3d038d295efd9318707c44ed",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 124,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-claim-fraud-vision",
+      "sourceId": "model-claim-fraud-vision",
+      "slug": "claim-fraud-vision",
+      "experimentId": "GF-M12",
+      "name": "Claim Fraud Vision",
+      "family": "Insurance",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "claim-anomaly-1.0.0",
+          "file": "claim-anomaly-1.0.0.json",
+          "sha256": "e9adf101ae62bca951e7de652c60778d665ee2a2b98f08bdad5bc1a3a6b6e003",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "claim-anomaly-1.1.0",
+          "file": "claim-anomaly-1.1.0.json",
+          "sha256": "73123b23aa4bf77c0377d97e337a3b41c6dde6c7df925aa3534cb2a8ba9a2ee1",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm12-claim-image-reuse",
+          "experimentId": "GF-M12",
+          "protocolFile": "gfm12-claim-image-reuse-v1.json",
+          "protocolSha256": "c220f48df659e25774a07aaaa1efda8e83e34e81713a74b3128a09051ee032b9",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "failed"
+          }
+        },
+        {
+          "studyId": "gfm12-development-trace",
+          "experimentId": "GF-M12",
+          "protocolFile": "gfm12-development-trace-v1.json",
+          "protocolSha256": "35e784167bdaaff21491e03268cdd1f84e8e207acb53ec24493a0c52cfb01a34",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 125,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-trade-finance-doc-ai",
+      "sourceId": "model-trade-finance-doc-ai",
+      "slug": "trade-finance-doc-ai",
+      "experimentId": "GF-M13",
+      "name": "Trade Finance Doc AI",
+      "family": "Trade Finance / Compliance",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "trade-doc-ocr-recovery-1.0.0",
+          "file": "trade-doc-ocr-recovery-1.0.0.json",
+          "sha256": "cd77d2045f8d1153901f8e9d7292ab6b813a326a8564162e4a2eb2a3f7b1aa66",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-document-review-1.0.0",
+          "file": "trade-document-review-1.0.0.json",
+          "sha256": "ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm13-independent-review",
+          "experimentId": "GF-M13",
+          "protocolFile": "gfm13-independent-review-v1.json",
+          "protocolSha256": "a74b4cae57920e50a1c11f5b06301b762f07031bac56eacb9fa21e390efbf8bd",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        },
+        {
+          "studyId": "gfm13-synthetic-full-page-ocr",
+          "experimentId": "GF-M13",
+          "protocolFile": "gfm13-synthetic-full-page-ocr-v1.json",
+          "protocolSha256": "028f41ea5614c2842f662485299bec728c3772213fcc6d700303f9e47a1298d2",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        },
+        {
+          "studyId": "gfm13-synthetic-ocr-probe",
+          "experimentId": "GF-M13",
+          "protocolFile": "gfm13-synthetic-ocr-probe-v1.json",
+          "protocolSha256": "5d2af92cbd5c13151d24a5910373b6ffbd9be51eb3aeece8ca12e4181519f191",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": null
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 126,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-cross-border-payment-router",
+      "sourceId": "model-cross-border-payment-router",
+      "slug": "cross-border-payment-router",
+      "experimentId": "GF-M14",
+      "name": "Cross-Border Payment Router",
+      "family": "Payments",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "payment-router-1.0.0",
+          "file": "payment-router-1.0.0.json",
+          "sha256": "83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm14-payment-routing",
+          "experimentId": "GF-M14",
+          "protocolFile": "gfm14-payment-routing-v1.json",
+          "protocolSha256": "a5f20690e89d254d9b0a1fd95e9ab7de4e753e2a55054784b8944af473f837e7",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        },
+        {
+          "studyId": "gfm14-quote-decision",
+          "experimentId": "GF-M14",
+          "protocolFile": "gfm14-quote-decision-v1.json",
+          "protocolSha256": "bb1b24b1bb09ca46b64a8fa85e085f7aef36036042838fbafca32ae5b08b7d75",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 127,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-kyb-graph",
+      "sourceId": "model-kyb-graph",
+      "slug": "kyb-graph",
+      "experimentId": "GF-M15",
+      "name": "KYB Graph",
+      "family": "Compliance",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "kyb-graph-1.0.0",
+          "file": "kyb-graph-1.0.0.json",
+          "sha256": "504e672f0ca5176591841d81b9ca8af5c95977b6ed7b9995a3c9221c664083aa",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm15-kyb-entity-resolution",
+          "experimentId": "GF-M15",
+          "protocolFile": "gfm15-kyb-entity-resolution-v1.json",
+          "protocolSha256": "ee1e435c6f56942a2f5d1041ec80880a5d7a6118c78f112c4473c051ff64cd26",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        },
+        {
+          "studyId": "gfm15-kyb-registry-corrections",
+          "experimentId": "GF-M15",
+          "protocolFile": "gfm15-kyb-registry-corrections-v1.json",
+          "protocolSha256": "caf1b7896fa974b6c7a4356490c0b97ed8efe3e33e67e7be43e74d3703888a70",
+          "discovery": "no_results",
+          "outcome": null
+        },
+        {
+          "studyId": "gfm15-review-trace",
+          "experimentId": "GF-M15",
+          "protocolFile": "gfm15-review-trace-v1.json",
+          "protocolSha256": "dbca2b0cdab9dc2b42d75c0d7f2c4c75cc9ff9f91381520ae6d75274118033a4",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 128,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-tax-residency-classifier",
+      "sourceId": "model-tax-residency-classifier",
+      "slug": "tax-residency-classifier",
+      "experimentId": "GF-M16",
+      "name": "Tax Residency Classifier",
+      "family": "Compliance",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "tax-residency-1.0.0",
+          "file": "tax-residency-1.0.0.json",
+          "sha256": "071ccf95b7fd8140ef90fbe26208050fdddc1f5356274dd148dd17939b105744",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm16-boundary-matrix",
+          "experimentId": "GF-M16",
+          "protocolFile": "gfm16-boundary-matrix-v1.json",
+          "protocolSha256": "ce468ac969af61f562aa5844dbeb4ba06cf53a046faab097b3089e6fad41d681",
+          "discovery": "results_unread",
+          "outcome": null
+        },
+        {
+          "studyId": "gfm16-saved-rule-context",
+          "experimentId": "GF-M16",
+          "protocolFile": "gfm16-saved-rule-context-v1.json",
+          "protocolSha256": "8b279fb276b3c7d119194ee3b46548422548f00e8f7b5be78cb3985b58bd994c",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 129,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-regulatory-change-summariser",
+      "sourceId": "model-regulatory-change-summariser",
+      "slug": "regulatory-change-summariser",
+      "experimentId": "GF-M17",
+      "name": "Regulatory Change Summariser",
+      "family": "Compliance / NLP",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "4a6a02c8bb685a36d7bfda26cd47cd3a8fcf073d9826869e4684916cde51a8b0",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "regulatory-change-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "regulatory-change-2026-12-04"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 130,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-esg-materiality-scorer",
+      "sourceId": "model-esg-materiality-scorer",
+      "slug": "esg-materiality-scorer",
+      "experimentId": "GF-M18",
+      "name": "ESG Materiality Scorer",
+      "family": "ESG",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "ebd576e0ca69f4d94f26b52b0178619cc784b20f8c6e252794573acdbbd4c4a9",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "esg-materiality-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "esg-materiality-2026-12-04"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 131,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-liquidation-valuation",
+      "sourceId": "model-liquidation-valuation",
+      "slug": "liquidation-valuation",
+      "experimentId": "GF-M19",
+      "name": "Liquidation Valuation",
+      "family": "Valuation",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "208c185b4974936447cd856a9cd004fae8957fe307ea4d2b69c20bf2241a0947",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "liquidation-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "liquidation-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "liquidation-1.0.0",
+          "file": "liquidation-1.0.0.json",
+          "sha256": "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
+          "relation": "admitted_version",
+          "importClosure": "not_pinned"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [
+        "liquidation-1_0_0"
+      ],
+      "issue": 132,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-real-options-valuation",
+      "sourceId": "model-real-options-valuation",
+      "slug": "real-options-valuation",
+      "experimentId": "GF-M20",
+      "name": "Real Options Valuation",
+      "family": "Valuation",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "5f0359a0671a4164755ff3438c96ca85c4954e1afd82d99b82a6092206648ab8",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "real-options-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "real-options-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "real-options-1.0.0",
+          "file": "real-options-1.0.0.json",
+          "sha256": "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
+          "relation": "admitted_version",
+          "importClosure": "not_pinned"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [
+        "real-options-1_0_0"
+      ],
+      "issue": 133,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-merger-model",
+      "sourceId": "model-merger-model",
+      "slug": "merger-model",
+      "experimentId": "GF-M21",
+      "name": "Merger Model",
+      "family": "M&A",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "010357bbb2c1209e68e73a4456c284450a99af8bd11d47815ee5ba168640dbcf",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "merger-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "merger-accrual-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "merger-forecast-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "merger-2026-12-04",
+        "merger-accrual-2026-12-04",
+        "merger-forecast-2026-12-04"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 134,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-accretion-dilution",
+      "sourceId": "model-accretion-dilution",
+      "slug": "accretion-dilution",
+      "experimentId": "GF-M22",
+      "name": "Accretion / Dilution",
+      "family": "M&A",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "c1cbb5c3e19845129d1b2306d1111fad27a21a1d82d7096d533f718da9174c95",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "accretion-dated-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "accretion-dated-sensitivity-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "accretion-dilution-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "accretion-forecast-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "accretion-sensitivity-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "accretion-dated-2026-12-04",
+        "accretion-dated-sensitivity-2026-12-04",
+        "accretion-dilution-2026-12-04",
+        "accretion-forecast-2026-12-04",
+        "accretion-sensitivity-2026-12-04"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 135,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-lbo-model",
+      "sourceId": "model-lbo-model",
+      "slug": "lbo-model",
+      "experimentId": "GF-M23",
+      "name": "LBO Model",
+      "family": "M&A",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "ceb38822fba609155bac356a9da6339e0c61b1f553f5b54ce4622d84ce14be5a",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "lbo-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "lbo-2026-12-04"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 136,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-mbo-model",
+      "sourceId": "model-mbo-model",
+      "slug": "mbo-model",
+      "experimentId": "GF-M24",
+      "name": "MBO Model",
+      "family": "M&A",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "1cd846f0530ba75edf738468c27a2c59344b00f2cf9e1b2b3b0088c19d7308f8",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "mbo-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "mbo-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "mbo-1.1.0",
+          "file": "mbo-1.1.0.json",
+          "sha256": "ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8",
+          "relation": "revision_of_admitted",
+          "importClosure": "incomplete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 137,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-spin-off-model",
+      "sourceId": "model-spin-off-model",
+      "slug": "spin-off-model",
+      "experimentId": "GF-M25",
+      "name": "Spin-Off Model",
+      "family": "M&A",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "8c6acf7adc6333cdcd529a5253eb72fc6fb1a34669133379646084145b1688bf",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "spin-off-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "spin-off-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "spin-off-1.0.0",
+          "file": "spin-off-1.0.0.json",
+          "sha256": "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386",
+          "relation": "admitted_version",
+          "importClosure": "incomplete"
+        },
+        {
+          "version": "spin-off-1.1.0",
+          "file": "spin-off-1.1.0.json",
+          "sha256": "860a889551f19b0096ffc053821e3a865b167f4ce7db82331ec64a3bf799d083",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm25-transition-stranded-sensitivity",
+          "experimentId": "GF-M25",
+          "protocolFile": "gfm25-transition-stranded-sensitivity-v1.json",
+          "protocolSha256": "9adee840c3d92fe7972202d60231b509941cc553c9f2dfb8c172ee5c42578c36",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [
+        "spin-off-1_0_0"
+      ],
+      "issue": 138,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-carve-out-model",
+      "sourceId": "model-carve-out-model",
+      "slug": "carve-out-model",
+      "experimentId": "GF-M26",
+      "name": "Carve-Out Model",
+      "family": "M&A",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "cff3cf419703d81b0f916ced21aac3651b7f7f4adc71ce2ce565fe6f28a2147f",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "carve-out-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "carve-out-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "carve-out-1.0.0",
+          "file": "carve-out-1.0.0.json",
+          "sha256": "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73",
+          "relation": "admitted_version",
+          "importClosure": "incomplete"
+        },
+        {
+          "version": "carve-out-1.1.0",
+          "file": "carve-out-1.1.0.json",
+          "sha256": "fdd707c643ccb3c9e026484f86c35f5cb2dab7c25945683667ff3f8f8088877d",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "carve-out-intercompany-1.0.0",
+          "file": "carve-out-intercompany-1.0.0.json",
+          "sha256": "568897c6f1be9a3c3af7a6c581b5e8991069e6082c492293fda76cc9f299b01c",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [
+        "carve-out-1_0_0"
+      ],
+      "issue": 139,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-recapitalization-model",
+      "sourceId": "model-recapitalization-model",
+      "slug": "recapitalization-model",
+      "experimentId": "GF-M27",
+      "name": "Recapitalization",
+      "family": "M&A",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "6945f138bee982002946f9977386921863ea86eee9786b9dea1f6d6047e346a5",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "recapitalization-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "recapitalization-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "recapitalization-1.0.0",
+          "file": "recapitalization-1.0.0.json",
+          "sha256": "89ebe4b7c47ddbfca5d9c8d940134fe79850358634224356017b640ee34445e8",
+          "relation": "admitted_version",
+          "importClosure": "incomplete"
+        },
+        {
+          "version": "recapitalization-1.1.0",
+          "file": "recapitalization-1.1.0.json",
+          "sha256": "f0e7e511515eca15b29c966259481a6b3fde40d97415a857c28d5722feefab9c",
+          "relation": "revision_of_admitted",
+          "importClosure": "incomplete"
+        },
+        {
+          "version": "recapitalization-equity-rounds-1.0.0",
+          "file": "recapitalization-equity-rounds-1.0.0.json",
+          "sha256": "e84b0a796230bc0f0056f6d85b0235a50392058a25031e4d601ff00cb07f93c9",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm27-funding-priority",
+          "experimentId": "GF-M27-FP",
+          "protocolFile": "gfm27-funding-priority-v1.json",
+          "protocolSha256": "ad9670e6b8f116d69f79290706649ff0cc3888d0b84c1c3a4e8d4374643e9368",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [
+        "recapitalization-1_0_0"
+      ],
+      "issue": 140,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-purchase-price-allocation",
+      "sourceId": "model-purchase-price-allocation",
+      "slug": "purchase-price-allocation",
+      "experimentId": "GF-M28",
+      "name": "Purchase Price Allocation",
+      "family": "M&A",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "5957510ca3297aa9ba5de284d0940a9f5e80fdf4ccf831a8fcc40f19ff4f8496",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "purchase-allocation-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "purchase-allocation-stepup-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "purchase-journals-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "purchase-allocation-2026-12-04",
+        "purchase-allocation-stepup-2026-12-04",
+        "purchase-journals-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "purchase-allocation-1.0.0",
+          "file": "purchase-allocation-1.0.0.json",
+          "sha256": "db4bb350afb1df5de172c4e4952775237e7f777fe8adbef169c1f2d39254b5d5",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "purchase-allocation-stepup-1.0.0",
+          "file": "purchase-allocation-stepup-1.0.0.json",
+          "sha256": "6348ed4aec8327953e9565ca1db11027130faca0b7d48e0928f58f6cf7489e70",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "purchase-policy-journals-1.0.0",
+          "file": "purchase-policy-journals-1.0.0.json",
+          "sha256": "13c19a8799783d7976a5ef17f00a330f1f07a9dc0cf1467f900422b6ec47fadd",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm28-measurement-period-fixture",
+          "experimentId": "GF-M28",
+          "protocolFile": "gfm28-measurement-period-fixture-v1.json",
+          "protocolSha256": "f647a8a77af5cf2ff6ac52b5aafb6a121ebac6f5b62dda9df07f81c374957d18",
+          "discovery": "no_results",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 141,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-growth-equity-model",
+      "sourceId": "model-growth-equity-model",
+      "slug": "growth-equity-model",
+      "experimentId": "GF-M29",
+      "name": "Growth Equity Model",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "bd5d92b67fa60bd81b0e249813555f9911d99c373d7c0166312d1fabef2ff9de",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "growth-equity-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "growth-equity-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "growth-equity-1.0.0",
+          "file": "growth-equity-1.0.0.json",
+          "sha256": "c99c5d0af9a179375b68c613a7d9da5f645189f623b7c818100f860f0fd08de3",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "growth-equity-exit-1.0.0",
+          "file": "growth-equity-exit-1.0.0.json",
+          "sha256": "62d4e65da7fa248e70a8502983143847dc7f5f262393ee79d429c14c059c7a86",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 142,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-ipo-model",
+      "sourceId": "model-ipo-model",
+      "slug": "ipo-model",
+      "experimentId": "GF-M30",
+      "name": "IPO Model",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "28783ae4c02d6f2654bae124e40afa1216b5db9952b35459b75c7ad8887506a7",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "ipo-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "ipo-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "ipo-1.0.0",
+          "file": "ipo-1.0.0.json",
+          "sha256": "d86c45eabb42654a8dd199fd7b989330953086450796a2e3b4a792bae06e825b",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "ipo-comparables-1.0.0",
+          "file": "ipo-comparables-1.0.0.json",
+          "sha256": "e7134903642542766b709a39054c42bfeddb836fefa486d4dd1e4ec20a26f16c",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 143,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-startup-financial-model",
+      "sourceId": "model-startup-financial-model",
+      "slug": "startup-financial-model",
+      "experimentId": "GF-M31",
+      "name": "Startup Financial Model",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "8ea056179de86bfc23e6fa1e47404d34213e67ab8618230850d1ba7be349d4cb",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "financed-startup-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "startup-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "financed-startup-2026-12-04",
+        "startup-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "financed-startup-1.0.0",
+          "file": "financed-startup-1.0.0.json",
+          "sha256": "c463d7928be6ea36e29c4481a7080fb9ea8ee8447c2647bcffad7c8b24e05a58",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "startup-1.0.0",
+          "file": "startup-1.0.0.json",
+          "sha256": "639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "startup-unit-economics-1.0.0",
+          "file": "startup-unit-economics-1.0.0.json",
+          "sha256": "232f721cf59d9c688f2f23d4ca19904798602eba0a079ad6ab3c38b2f704cda9",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [
+        "startup-1_0_0"
+      ],
+      "issue": 144,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-vc-method-valuation",
+      "sourceId": "model-vc-method-valuation",
+      "slug": "vc-method-valuation",
+      "experimentId": "GF-M32",
+      "name": "VC Method Valuation",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "de3ae0359922a65c796a4ce5cd3cd0fa763ef53cb0f2543d134dda35ff4e536d",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "vc-valuation-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "vc-valuation-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "vc-valuation-1.0.0",
+          "file": "vc-valuation-1.0.0.json",
+          "sha256": "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [
+        "vc-valuation-1_0_0"
+      ],
+      "issue": 145,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-vc-portfolio-tracker",
+      "sourceId": "model-vc-portfolio-tracker",
+      "slug": "vc-portfolio-tracker",
+      "experimentId": "GF-M33",
+      "name": "VC Portfolio Tracker",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "vc-portfolio-owner-reference",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "vc-portfolio-owner-reference"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-cap-table-manager",
+      "sourceId": "model-cap-table-manager",
+      "slug": "cap-table-manager",
+      "experimentId": "GF-M34",
+      "name": "Cap Table Manager",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-waterfall-distribution",
+      "sourceId": "model-waterfall-distribution",
+      "slug": "waterfall-distribution",
+      "experimentId": "GF-M35",
+      "name": "Waterfall Distribution Engine",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-safe-note-conversion",
+      "sourceId": "model-safe-note-conversion",
+      "slug": "safe-note-conversion",
+      "experimentId": "GF-M36",
+      "name": "SAFE & Note Conversion",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-follow-on-advisor",
+      "sourceId": "model-follow-on-advisor",
+      "slug": "follow-on-advisor",
+      "experimentId": "GF-M37",
+      "name": "Follow-On Advisor",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-startup-runway-tracker",
+      "sourceId": "model-startup-runway-tracker",
+      "slug": "startup-runway-tracker",
+      "experimentId": "GF-M38",
+      "name": "Startup Runway Tracker",
+      "family": "Venture / Growth",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "runway-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "runway-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "runway-1.0.0",
+          "file": "runway-1.0.0.json",
+          "sha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+          "relation": "admitted_version",
+          "importClosure": "incomplete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm38-receipt-timing",
+          "experimentId": "GF-M38-RT",
+          "protocolFile": "gfm38-receipt-timing-v1.json",
+          "protocolSha256": "5170a24d27792f2840540e9ca814cde98dbe363f79160688c5d0709c3963c6e3",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [
+        "runway-1_0_0"
+      ],
+      "issue": 113,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-fund-cash-flow-modeler",
+      "sourceId": "model-fund-cash-flow-modeler",
+      "slug": "fund-cash-flow-modeler",
+      "experimentId": "GF-M39",
+      "name": "Fund Cash-Flow Modeler",
+      "family": "Private Funds",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "fund-cash-dispersion-1.0.0",
+          "file": "fund-cash-dispersion-1.0.0.json",
+          "sha256": "5a095176a76a3ff6a03c82b71c032d1a9181422150b716c43773347357878ddd",
+          "relation": "no_registered_experiment",
+          "importClosure": "not_pinned"
+        },
+        {
+          "version": "fund-cash-dispersion-1.1.0",
+          "file": "fund-cash-dispersion-1.1.0.json",
+          "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c",
+          "relation": "no_registered_experiment",
+          "importClosure": "not_pinned"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm39-fund-cash-conformance",
+          "experimentId": "GF-M39",
+          "protocolFile": "gfm39-fund-cash-conformance-v1.json",
+          "protocolSha256": "4e9ac8317fef55e36b2db8db3203b17805448dc6b4bc78946ba9567db6ee7989",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-fund-performance-engine",
+      "sourceId": "model-fund-performance-engine",
+      "slug": "fund-performance-engine",
+      "experimentId": "GF-M40",
+      "name": "Fund Performance Engine",
+      "family": "Private Funds",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-capital-budgeting-engine",
+      "sourceId": "model-capital-budgeting-engine",
+      "slug": "capital-budgeting-engine",
+      "experimentId": "GF-M41",
+      "name": "Capital Budgeting Engine",
+      "family": "Capital Budgeting",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-project-finance-modeler",
+      "sourceId": "model-project-finance-modeler",
+      "slug": "project-finance-modeler",
+      "experimentId": "GF-M42",
+      "name": "Project Finance Modeler",
+      "family": "Project Finance",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "4b9d86100164cec3540e3747eac71c5a5ff5b68099d0e50f0d1688d8625cb137",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "project-finance-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "project-finance-sensitivity-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "project-finance-2026-12-04",
+        "project-finance-sensitivity-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "project-finance-1.0.0",
+          "file": "project-finance-1.0.0.json",
+          "sha256": "e9809350428e5c9276804e10efadc62aa9d81b87163c23c7736a999126131d8b",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "project-finance-joint-stress-1.0.0",
+          "file": "project-finance-joint-stress-1.0.0.json",
+          "sha256": "920ead59301f476292990060af5e2351843c16f2549cb4c18b6f45cb8f18f157",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "project-finance-sensitivity-1.0.0",
+          "file": "project-finance-sensitivity-1.0.0.json",
+          "sha256": "76699aac913a2daf2d12841612a854c2424e97a6c89201eb3da9f036e7fc16f5",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm42-project-finance-readback",
+          "experimentId": "GF-M42",
+          "protocolFile": "gfm42-project-finance-readback-v1.json",
+          "protocolSha256": "2d4aee3be173819441aa212c2d49c47cf29274f0acea639ea16f01fef03865e2",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 154,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-infrastructure-investment-modeler",
+      "sourceId": "model-infrastructure-investment-modeler",
+      "slug": "infrastructure-investment-modeler",
+      "experimentId": "GF-M43",
+      "name": "Infrastructure Investment Modeler",
+      "family": "Project Finance",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "c17cf02e2348f65054039e98ec19cf1df48ae03c0b376a0ce609c72dc2ad7fa3",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "infrastructure-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "tariff-escalation-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "infrastructure-2026-12-04",
+        "tariff-escalation-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "infrastructure-1.0.0",
+          "file": "infrastructure-1.0.0.json",
+          "sha256": "d23edaf1024a842c6ad87bb82160b9a93e684f1205ec8bbdaca110cd09868c16",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "infrastructure-indexed-tariffs-1.0.0",
+          "file": "infrastructure-indexed-tariffs-1.0.0.json",
+          "sha256": "70c0f0ff4ff06f1a7293f045be1657f78983492ae113fdf4777df1b1ca7531e6",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 155,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-renewable-project-modeler",
+      "sourceId": "model-renewable-project-modeler",
+      "slug": "renewable-project-modeler",
+      "experimentId": "GF-M44",
+      "name": "Renewable Project Modeler",
+      "family": "Project Finance",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "7b450d12e1fb0316d27b1d309410d7901125ca4c70f918ebff67089f18c9cce7",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "ppa-settlement-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "renewable-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "renewable-v1-1-2026-12-09",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "ppa-settlement-2026-12-04",
+        "renewable-2026-12-04",
+        "renewable-v1-1-2026-12-09"
+      ],
+      "declaredVersions": [
+        {
+          "version": "renewable-1.1.0",
+          "file": "renewable-1.1.0.json",
+          "sha256": "a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405",
+          "relation": "revision_of_admitted",
+          "importClosure": "incomplete"
+        },
+        {
+          "version": "renewable-ppa-project-1.0.0",
+          "file": "renewable-ppa-project-1.0.0.json",
+          "sha256": "77ec6d28553ac0b182a359e7b8f12a6680c6849f8bbd441bc22dfe8360291109",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm44-renewable-v1-1",
+          "experimentId": "GF-M44-V11",
+          "protocolFile": "gfm44-renewable-v1-1-v1.json",
+          "protocolSha256": "dc36debf520761bc8f5c5c3cfbe9ac22251c49fcb0132bcd5c560052f5da5361",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 156,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-re-development-modeler",
+      "sourceId": "model-re-development-modeler",
+      "slug": "re-development-modeler",
+      "experimentId": "GF-M45",
+      "name": "RE Development Modeler",
+      "family": "Real Estate",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "900d842f7259a4e2ac2027aea7a8871239f5af8cb85e06f5b2282bc11d85b4c5",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "re-development-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "re-development-appraisal-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "re-development-2026-12-04",
+        "re-development-appraisal-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "re-development-1.0.0",
+          "file": "re-development-1.0.0.json",
+          "sha256": "becda54657aad6cd5a19f3131e0c4b7290db02c8d85019fec78cd5083f6b808e",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "re-development-appraisal-1.0.0",
+          "file": "re-development-appraisal-1.0.0.json",
+          "sha256": "429f2f305a2c76df358a288efba0b853c5b7d4426ddb023cca912717b87e2800",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "re-development-phase-stress-1.0.0",
+          "file": "re-development-phase-stress-1.0.0.json",
+          "sha256": "494874565f8b68712b89d64bf6f6248a08f9754adad52e0ce78e1db28c70b037",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm45-result-readback",
+          "experimentId": "GF-M45",
+          "protocolFile": "gfm45-result-readback-v1.json",
+          "protocolSha256": "18a548f037df4a6243f8047ff093a314f39c569094de802475865ff802b45bd0",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 157,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-re-acquisition-underwriter",
+      "sourceId": "model-re-acquisition-underwriter",
+      "slug": "re-acquisition-underwriter",
+      "experimentId": "GF-M46",
+      "name": "RE Acquisition Underwriter",
+      "family": "Real Estate",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "76010bc594ede091efe6333526685a327188c6b43fbdb681440a557563797ae0",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "real-estate-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "real-estate-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "re-underwriting-1.0.0",
+          "file": "re-underwriting-1.0.0.json",
+          "sha256": "f29127e1745394285f2df380507555ff770780d732be8893bcd449f57c10070c",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "re-underwriting-comparables-1.0.0",
+          "file": "re-underwriting-comparables-1.0.0.json",
+          "sha256": "8baba5499727fa2d4d31dd558f166df2387cd37d062cf000d9c73dbb9bb6537e",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "re-underwriting-comparables-1.1.0",
+          "file": "re-underwriting-comparables-1.1.0.json",
+          "sha256": "ccb901666bfdc48db369d9e8e8688fdcd523b930119f6dafbf61723112851582",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 158,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-lease-vs-buy-analyzer",
+      "sourceId": "model-lease-vs-buy-analyzer",
+      "slug": "lease-vs-buy-analyzer",
+      "experimentId": "GF-M47",
+      "name": "Lease vs. Buy Analyzer",
+      "family": "Real Estate",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "290465be2bf3006c880bb0e0efb3746170aa7e60f5af54fccbea0f002549197a",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "lease-buy-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "lease-buy-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "lease-buy-1.0.0",
+          "file": "lease-buy-1.0.0.json",
+          "sha256": "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
+          "relation": "admitted_version",
+          "importClosure": "incomplete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 159,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-debt-schedule-engine",
+      "sourceId": "model-debt-schedule-engine",
+      "slug": "debt-schedule-engine",
+      "experimentId": "GF-M48",
+      "name": "Debt Schedule Engine",
+      "family": "Treasury",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "450a55fd342e3b8006360a0d4dfbd7baf7bc16395ee2d59121cd1eac3d6cc3d4",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "debt-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "debt-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "debt-1.0.0",
+          "file": "debt-1.0.0.json",
+          "sha256": "faf50ffcd564ab5130707b3aba532ca498077b41a2a51b0382115180e4ecece2",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm48-construction-capitalization",
+          "experimentId": "GF-M48",
+          "protocolFile": "gfm48-construction-capitalization-v1.json",
+          "protocolSha256": "0bcfb674b58593475b0c622f0eae6079c7f83ad6e9af9dc428efd130c366644a",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 160,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-working-capital-forecaster",
+      "sourceId": "model-working-capital-forecaster",
+      "slug": "working-capital-forecaster",
+      "experimentId": "GF-M49",
+      "name": "Working Capital Forecaster",
+      "family": "Treasury",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "7483f3736f46e30601924308f6a9e6cb75d2cbe2bcec563dc814aae340b489d4",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "working-capital-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "working-capital-forecast-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "working-capital-2026-12-04",
+        "working-capital-forecast-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "working-capital-1.0.0",
+          "file": "working-capital-accounting-1.0.0.json",
+          "sha256": "73c4afc7375e14f3d0a634a4a0de84f4a904532e12515854c64285752034af12",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "working-capital-1.0.0",
+          "file": "working-capital-schedule-1.0.0.json",
+          "sha256": "73741659f4e925528f4e0f4a20aa046d08e6e1466135a338291936f0e22bcaf0",
+          "relation": "no_registered_experiment",
+          "importClosure": "incomplete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm49-forecast-accuracy",
+          "experimentId": "GF-M49-FA",
+          "protocolFile": "gfm49-forecast-accuracy-v1.json",
+          "protocolSha256": "f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "failed"
+          }
+        }
+      ],
+      "disagreements": [
+        {
+          "studyId": "gfm49-forecast-accuracy",
+          "studyExperimentId": "GF-M49-FA",
+          "studyProtocolSha256": "f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1",
+          "studyStatus": "failed",
+          "experimentStatus": "passed",
+          "experimentProtocolSha256": "7483f3736f46e30601924308f6a9e6cb75d2cbe2bcec563dc814aae340b489d4",
+          "direction": "experiment_passed_study_failed"
+        }
+      ],
+      "routedApiVersions": [],
+      "issue": 161,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-securitization-modeler",
+      "sourceId": "model-securitization-modeler",
+      "slug": "securitization-modeler",
+      "experimentId": "GF-M50",
+      "name": "Securitization Modeler",
+      "family": "Structured Finance",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "securitization-1.1.0",
+          "file": "securitization-stress-1.1.0.json",
+          "sha256": "acbc11f3008bcbb3092def32723691c905db3dba82aa53f075f4bf379a6a1e62",
+          "relation": "no_registered_experiment",
+          "importClosure": "incomplete"
+        },
+        {
+          "version": "securitization-waterfall-1.1.0",
+          "file": "securitization-waterfall-1.1.0.json",
+          "sha256": "1e2d209e5993d061b204cee30d27906180bae7ff201fc35aeae59713a722020f",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm50-stress-conservation",
+          "experimentId": "GF-M50-SC",
+          "protocolFile": "gfm50-stress-conservation-v1.json",
+          "protocolSha256": "869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        },
+        {
+          "studyId": "gfm50-waterfall",
+          "experimentId": "GF-M50-WF",
+          "protocolFile": "gfm50-waterfall-v1.json",
+          "protocolSha256": "e142f091c69cfc28f4d51fe13a1719e1237ddcd4f9e9d6aeff3249bda2358e2a",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 162,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-trend-following-engine",
+      "sourceId": "model-trend-following-engine",
+      "slug": "trend-following-engine",
+      "experimentId": "GF-M51",
+      "name": "Trend Following Engine",
+      "family": "Trading / Directional",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "trend-following-1.0.0",
+          "file": "trend-following-1.0.0.json",
+          "sha256": "04baf31441915e62805e3b525d469303cb3e003359f90dc6e28baa447f2ef468",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm51-roll-development",
+          "experimentId": "GF-M51",
+          "protocolFile": "gfm51-roll-development-v1.json",
+          "protocolSha256": "30acf42c8b064da1940b2f6b0fbd04a04c4d00bfaff212cd701acccac7d69f9e",
+          "discovery": "results_unread",
+          "outcome": null
+        },
+        {
+          "studyId": "gfm51-trend-following",
+          "experimentId": "GF-M51",
+          "protocolFile": "gfm51-trend-following-v1.json",
+          "protocolSha256": "e211a4030183334c9aae7ddd0ab3393d967306d52b46dca0331f2bc5128c161e",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "inconclusive"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 163,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-cross-sectional-mean-reversion",
+      "sourceId": "model-cross-sectional-mean-reversion",
+      "slug": "cross-sectional-mean-reversion",
+      "experimentId": "GF-M52",
+      "name": "Cross-Sectional Mean Reversion",
+      "family": "Trading / Directional",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "cross-sectional-reversion-1.0.0",
+          "file": "cross-sectional-reversion-1.0.0.json",
+          "sha256": "c51d3874cfa4f10f62024d6b8c17b7b7e118a8c2f9207b75e8069dd2bb2113f9",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm52-nested-replay",
+          "experimentId": "GF-M52-NESTED",
+          "protocolFile": "gfm52-nested-replay-v1.json",
+          "protocolSha256": "92c64d2ccc6ef6ae77f35c5e485ea771c7e888a263b9ab94b2b3e7962ad5e690",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 164,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-breakout-signal-engine",
+      "sourceId": "model-breakout-signal-engine",
+      "slug": "breakout-signal-engine",
+      "experimentId": "GF-M53",
+      "name": "Breakout Signal Engine",
+      "family": "Trading / Directional",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "breakout-1.0.0",
+          "file": "breakout-1.0.0.json",
+          "sha256": "d4056c458cbe54b6dc42ca0aafbcf5f9df61f89f669ae26a1599e641e196dde5",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm53-event-replay",
+          "experimentId": "GF-M53-EVENT",
+          "protocolFile": "gfm53-event-replay-v1.json",
+          "protocolSha256": "943ab8414447d43d833a5013b854444e9c26ce04de42d69a31d6f6fe5c699eda",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 165,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-reversal-detector",
+      "sourceId": "model-reversal-detector",
+      "slug": "reversal-detector",
+      "experimentId": "GF-M54",
+      "name": "Reversal Detector",
+      "family": "Trading / Directional",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "reversal-detector-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "reversal-detector-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "reversal-detector-1.0.0",
+          "file": "reversal-detector-1.0.0.json",
+          "sha256": "5bdbf4fd7825bfb49226b70889e9a23ca0cb08a668a266d04f9850ab8695e80c",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm54-alarm-threshold-development",
+          "experimentId": "GF-M54-THRESHOLD-DEV",
+          "protocolFile": "gfm54-alarm-threshold-development-v1.json",
+          "protocolSha256": "0694288d4d06a1a6c0a655f77ee3292310e5362074a85369abed170c40137515",
+          "discovery": "results_unread",
+          "outcome": null
+        },
+        {
+          "studyId": "gfm54-purged-replay",
+          "experimentId": "GF-M54-PURGED",
+          "protocolFile": "gfm54-purged-replay-v1.json",
+          "protocolSha256": "0cac16e3028c549eb7791aae7a70c379d758024c616b0044ebed675df453d5ac",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 166,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-global-macro-signal-engine",
+      "sourceId": "model-global-macro-signal-engine",
+      "slug": "global-macro-signal-engine",
+      "experimentId": "GF-M55",
+      "name": "Global Macro Signal Engine",
+      "family": "Trading / Directional",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "macro-signal-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "macro-signal-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "macro-signal-1.0.0",
+          "file": "macro-signal-1.0.0.json",
+          "sha256": "2a186898b390afa9acc0ae2e19fabbd3e012b36b760f1bcf0fd1702b6cb197ec",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm55-release-replay",
+          "experimentId": "GF-M55-CALENDAR",
+          "protocolFile": "gfm55-release-replay-v1.json",
+          "protocolSha256": "da20923c19de6cb4060f9af9b171b36923f964d0b1f9b8c687c0ba5f4b15c856",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "failed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 167,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-carry-trade-optimizer",
+      "sourceId": "model-carry-trade-optimizer",
+      "slug": "carry-trade-optimizer",
+      "experimentId": "GF-M56",
+      "name": "Carry Trade Optimizer",
+      "family": "Trading / Directional",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "carry-trade-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "carry-trade-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "carry-trade-1.0.0",
+          "file": "carry-trade-1.0.0.json",
+          "sha256": "5244145f56e255fd0e402b9dda4108dd1be7f7476aba56979415bb574a6f3c42",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm56-carry-paper",
+          "experimentId": "GF-M56-PAPER",
+          "protocolFile": "gfm56-carry-paper-v1.json",
+          "protocolSha256": "e2f999b9cf335074ce267af00ec21e04f2411783b0c7d2ba5520fa70eec2dab0",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 168,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-statistical-arbitrage-engine",
+      "sourceId": "model-statistical-arbitrage-engine",
+      "slug": "statistical-arbitrage-engine",
+      "experimentId": "GF-M57",
+      "name": "Statistical Arbitrage Engine",
+      "family": "Trading / Arbitrage",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "stat-arb-causal-2026-12-09",
+          "status": "passed"
+        },
+        {
+          "studyId": "stat-arb-deterministic-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "stat-arb-causal-2026-12-09",
+        "stat-arb-deterministic-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "stat-arb-causal-1.0.0",
+          "file": "stat-arb-causal-1.0.0.json",
+          "sha256": "7050aa5e257e84073ade247f343ceef8cc80a4fed54006f586f7943f5aa2afbe",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "stat-arb-selection-synthetic-v1-study",
+          "experimentId": "GF-M57-SYN-SELECT1",
+          "protocolFile": "stat-arb-selection-synthetic-v1-study-v1.json",
+          "protocolSha256": "4cfbfb31043bee9a3a15af13b8ae88781be219fd3e5052cadf89c263a3e8dfaf",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-2.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 169,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-pairs-trading-engine",
+      "sourceId": "model-pairs-trading-engine",
+      "slug": "pairs-trading-engine",
+      "experimentId": "GF-M58",
+      "name": "Pairs Trading Engine",
+      "family": "Trading / Arbitrage",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "pairs-trading-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "pairs-trading-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "pairs-financing-ledger-1.0.0",
+          "file": "pairs-financing-ledger-1.0.0.json",
+          "sha256": "cd4c7fb6c98c210f7c32b9f215f7271c40edc757650c5709629606b2171ae0db",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm58-frozen-pairs",
+          "experimentId": "GF-M58",
+          "protocolFile": "gfm58-frozen-pairs-v1.json",
+          "protocolSha256": "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "inconclusive"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 170,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-convertible-arbitrage-modeler",
+      "sourceId": "model-convertible-arbitrage-modeler",
+      "slug": "convertible-arbitrage-modeler",
+      "experimentId": "GF-M59",
+      "name": "Convertible Arbitrage Modeler",
+      "family": "Trading / Arbitrage",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "convertible-arb-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "convertible-arb-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "convertible-arb-1.0.0",
+          "file": "convertible-arb-1.0.0.json",
+          "sha256": "0190d1cf61aed6946771fb290a41e6578ac7f3142c3c0e6f8a84f0f1e15cedd3",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm59-convertible-paper-stress",
+          "experimentId": "GF-M59",
+          "protocolFile": "gfm59-convertible-paper-stress-v1.json",
+          "protocolSha256": "231c60b5f6ad03d1a0f4138119ff0373f9dd317be981b2dc15bee4189b237d0d",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 171,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-fixed-income-arbitrage-engine",
+      "sourceId": "model-fixed-income-arbitrage-engine",
+      "slug": "fixed-income-arbitrage-engine",
+      "experimentId": "GF-M60",
+      "name": "Fixed Income Arbitrage Engine",
+      "family": "Trading / Arbitrage",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "fixed-income-arb-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "fixed-income-arb-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "fixed-income-arb-1.0.0",
+          "file": "fixed-income-arb-1.0.0.json",
+          "sha256": "f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm60-fixed-income-paper-stress",
+          "experimentId": "GF-M60",
+          "protocolFile": "gfm60-fixed-income-paper-stress-v1.json",
+          "protocolSha256": "836b53d34948d21993ff7e38af4155f006fc9a2e6358d48f110b2727c4239f02",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 172,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-merger-arbitrage-tracker",
+      "sourceId": "model-merger-arbitrage-tracker",
+      "slug": "merger-arbitrage-tracker",
+      "experimentId": "GF-M61",
+      "name": "Merger Arbitrage Tracker",
+      "family": "Trading / Arbitrage",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "4dfae9d61d41b72d996a9814feff0dfda24b5138031ead4a7378982d9018eb92",
+        "registeredAt": "2026-12-09",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "merger-arbitrage-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "merger-arbitrage-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "merger-arbitrage-spread-1.0.0",
+          "file": "merger-arbitrage-spread-1.0.0.json",
+          "sha256": "f4d49c5d115cc8c3b21a662e3c5a97c6f973365b783b47a4927985bede2c0f89",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm61-merger-availability",
+          "experimentId": "GF-M61",
+          "protocolFile": "gfm61-merger-availability-v1.json",
+          "protocolSha256": "6da379fc2d0cc9b8e7ea4ef8502e52df1d3288c4cfdf33cac7b168dbacae6879",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 173,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-fx-triangular-arbitrage-scanner",
+      "sourceId": "model-fx-triangular-arbitrage-scanner",
+      "slug": "fx-triangular-arbitrage-scanner",
+      "experimentId": "GF-M62",
+      "name": "FX Triangular Arbitrage Scanner",
+      "family": "Trading / Arbitrage",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "1573e3a8c852b038c5844263fcb2febe5c8b9dacb261e9446df5b989c287c1f0",
+        "registeredAt": "2026-12-09",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "fx-triangular-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "fx-triangular-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "fx-triangular-cycle-1.0.0",
+          "file": "fx-triangular-cycle-1.0.0.json",
+          "sha256": "83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm62-fx-paper-replay",
+          "experimentId": "GF-M62",
+          "protocolFile": "gfm62-fx-paper-replay-v1.json",
+          "protocolSha256": "dd4b01035a68b1a48fb35ce182d5a72e3adf9314a63572ce42d2671568984c64",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 174,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-calendar-spread-optimizer",
+      "sourceId": "model-calendar-spread-optimizer",
+      "slug": "calendar-spread-optimizer",
+      "experimentId": "GF-M63",
+      "name": "Calendar Spread Optimizer",
+      "family": "Trading / Arbitrage",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "1a80a59b82b4ac2d81c331f7a345a2a713e0989e9023bdad1c67f72cb23ea935",
+        "registeredAt": "2026-12-09",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "calendar-spread-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "calendar-spread-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "futures-calendar-marks-1.0.0",
+          "file": "futures-calendar-marks-1.0.0.json",
+          "sha256": "4afef997e6d0e2aeb6b695407a1452aa022ef6c57083df66740fe0b6c1968a08",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm63-fixed-calendar-replay",
+          "experimentId": "GF-M63-SYN-ROLL",
+          "protocolFile": "gfm63-fixed-calendar-replay-v1.json",
+          "protocolSha256": "70381ccf1cf6948cec0833d72e812bf9b4270a1332c90639114f4b1d0eac570c",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 175,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-options-vol-arb-engine",
+      "sourceId": "model-options-vol-arb-engine",
+      "slug": "options-vol-arb-engine",
+      "experimentId": "GF-M64",
+      "name": "Options Volatility Arbitrage Engine",
+      "family": "Trading / Arbitrage",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_failed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",
+        "registeredAt": "2026-12-09",
+        "status": "failed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "failed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "vol-arb-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "vol-arb-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "black76-forward-greeks-1.0.0",
+          "file": "black76-forward-greeks-1.0.0.json",
+          "sha256": "1dc785a0c8caeb4f348a206ecab8f8c02bf0b18830a13a6da8eb753ad02fb58f",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "vol-arb-black76-residual-1.0.0",
+          "file": "vol-arb-black76-residual-1.0.0.json",
+          "sha256": "f2ad3e6f00bc1e1e1205f187f45e7a5f2b8716361290c0bcd0e094cb8265f147",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "vol-arb-black76-residual-1.1.0",
+          "file": "vol-arb-black76-residual-1.1.0.json",
+          "sha256": "f9e2f08b2466df9754a1ab02c6dcef7e7c0367fbd5cda6798733ad7e1b713fb3",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm64-dated-paper-hedge",
+          "experimentId": "GF-M64-HEDGE",
+          "protocolFile": "gfm64-dated-paper-hedge-v1.json",
+          "protocolSha256": "8ab9503ec998a7e66dce98acbbe135512a268ba5bdd9f9185242df9c174a48c3",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [
+        {
+          "studyId": "gfm64-dated-paper-hedge",
+          "studyExperimentId": "GF-M64-HEDGE",
+          "studyProtocolSha256": "8ab9503ec998a7e66dce98acbbe135512a268ba5bdd9f9185242df9c174a48c3",
+          "studyStatus": "passed",
+          "experimentStatus": "failed",
+          "experimentProtocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",
+          "direction": "experiment_failed_study_passed"
+        }
+      ],
+      "routedApiVersions": [],
+      "issue": 176,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-market-making-engine",
+      "sourceId": "model-market-making-engine",
+      "slug": "market-making-engine",
+      "experimentId": "GF-M65",
+      "name": "Market Making Engine",
+      "family": "Trading / Microstructure",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "ea200fae7771608ccd2bb53aacac05a00ab88c562831149369c28a54a04f1dec",
+        "registeredAt": "2026-12-09",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "market-making-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "market-making-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "avellaneda-stoikov-replay-1.0.0",
+          "file": "avellaneda-stoikov-replay-1.0.0.json",
+          "sha256": "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm65-paper-quoting",
+          "experimentId": "GF-M65",
+          "protocolFile": "gfm65-paper-quoting-v1.json",
+          "protocolSha256": "e05b1e9ca45fb4400d783eb29e5b2352e15a2106de430942a486e4a7d7872362",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 177,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-hft-signal-research-engine",
+      "sourceId": "model-hft-signal-research-engine",
+      "slug": "hft-signal-research-engine",
+      "experimentId": "GF-M66",
+      "name": "HFT Signal Research Engine",
+      "family": "Trading / Microstructure",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "4bab5f0674a1de0bf8d69cb3003a5e03e17ac3410cfab406374fa7ed5ac97072",
+        "registeredAt": "2026-12-09",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "hft-signal-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "hft-signal-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "l2-replay-exact-clock-1.0.0",
+          "file": "l2-replay-exact-clock-1.0.0.json",
+          "sha256": "aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm66-exact-clock-benchmark",
+          "experimentId": "GF-M66",
+          "protocolFile": "gfm66-exact-clock-benchmark-v1.json",
+          "protocolSha256": "ec83ce34f4b96d808c16a8827cb3fbf78e771ee8b7fa00c6f1b0432fc705c322",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 178,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-multifactor-ranking-engine",
+      "sourceId": "model-multifactor-ranking-engine",
+      "slug": "multifactor-ranking-engine",
+      "experimentId": "GF-M67",
+      "name": "Multifactor Ranking Engine",
+      "family": "Trading / Factor",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "multifactor-ranking-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "multifactor-ranking-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "multifactor-ranking-1.0.0",
+          "file": "multifactor-ranking-1.0.0.json",
+          "sha256": "c1f188f1843426ffe2b8123403085e3f9e9fe73e1fa8cb200d1547ff479fa0b6",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm67-ranking-walk-forward",
+          "experimentId": "GF-M67-WF",
+          "protocolFile": "gfm67-ranking-walk-forward-v1.json",
+          "protocolSha256": "fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 179,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-momentum-factor-screener",
+      "sourceId": "model-momentum-factor-screener",
+      "slug": "momentum-factor-screener",
+      "experimentId": "GF-M68",
+      "name": "Momentum Factor Screener",
+      "family": "Trading / Factor",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "momentum-screener-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "momentum-screener-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "momentum-pit-availability-1.0.0",
+          "file": "momentum-pit-availability-1.0.0.json",
+          "sha256": "aa3f4dd8da63df999898934eceb179baac777e7b38b2b4c4c336627e4c31abc2",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "momentum-screener-1.0.0",
+          "file": "momentum-screener-1.0.0.json",
+          "sha256": "ede54c4285550cf61546812f2fb293d45987894039a3b0ecd466436eb00e84be",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm68-point-in-time-replay",
+          "experimentId": "GF-M68",
+          "protocolFile": "gfm68-point-in-time-replay-v1.json",
+          "protocolSha256": "e3136d701ec423de50c2f1a0c852ec973b26ab8aaf071929aca330fb2cbcb45e",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-2.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 180,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-value-low-vol-screener",
+      "sourceId": "model-value-low-vol-screener",
+      "slug": "value-low-vol-screener",
+      "experimentId": "GF-M69",
+      "name": "Value & Low-Volatility Screener",
+      "family": "Trading / Factor",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-risk-parity-allocator",
+      "sourceId": "model-risk-parity-allocator",
+      "slug": "risk-parity-allocator",
+      "experimentId": "GF-M70",
+      "name": "Risk Parity Allocator",
+      "family": "Trading / Factor",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "risk-parity-scaled-2026-12-03",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "risk-parity-scaled-2026-12-03"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-gradient-boosted-alpha-engine",
+      "sourceId": "model-gradient-boosted-alpha-engine",
+      "slug": "gradient-boosted-alpha-engine",
+      "experimentId": "GF-M71",
+      "name": "Gradient-Boosted Alpha Engine",
+      "family": "Trading / ML & Alt-Data",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-transformer-sentiment-alpha",
+      "sourceId": "model-transformer-sentiment-alpha",
+      "slug": "transformer-sentiment-alpha",
+      "experimentId": "GF-M72",
+      "name": "Transformer Sentiment Alpha",
+      "family": "Trading / ML & Alt-Data",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-rl-execution-agent",
+      "sourceId": "model-rl-execution-agent",
+      "slug": "rl-execution-agent",
+      "experimentId": "GF-M73",
+      "name": "RL Execution Agent",
+      "family": "Trading / ML & Alt-Data",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "reference_studies_only",
+      "experiment": null,
+      "referenceStudies": [
+        {
+          "studyId": "execution-policy-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "execution-sim-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "execution-stress-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "execution-policy-2026-12-04",
+        "execution-sim-2026-12-04",
+        "execution-stress-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "execution-completion-policy-1.0.0",
+          "file": "execution-completion-policy-1.0.0.json",
+          "sha256": "81c2404e3554485ce9c7786f8bc39b2081726c4c089560dda9aec2c578a37a61",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "paper-book-execution-1.0.0",
+          "file": "paper-book-execution-1.0.0.json",
+          "sha256": "7cdbc4633fd4de2255033d381dd60af2506f553df9e6a13a985a90b0cff30f17",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm73-paper-transfer",
+          "experimentId": "GF-M73",
+          "protocolFile": "gfm73-paper-transfer-v1.json",
+          "protocolSha256": "11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b",
+          "discovery": "results_unread",
+          "outcome": null
+        },
+        {
+          "studyId": "gfm73-synthetic-execution",
+          "experimentId": "GF-M73-SYN1",
+          "protocolFile": "gfm73-synthetic-execution-v1.json",
+          "protocolSha256": "e9268aa891f722b9e5dffd650e5877a5c73333e0893d2a567c53baa44f344e5e",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 185,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-alt-data-alpha-scanner",
+      "sourceId": "model-alt-data-alpha-scanner",
+      "slug": "alt-data-alpha-scanner",
+      "experimentId": "GF-M74",
+      "name": "Alternative Data Alpha Scanner",
+      "family": "Trading / ML & Alt-Data",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-strategy-construction-engine",
+      "sourceId": "model-strategy-construction-engine",
+      "slug": "strategy-construction-engine",
+      "experimentId": "GF-M75",
+      "name": "Strategy Construction Engine",
+      "family": "Trading / Infrastructure",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [
+        {
+          "version": "signal-composition-1.0.0",
+          "file": "signal-composition-1.0.0.json",
+          "sha256": "768d96f4f7715bca8b4abf9ea86689fee1e1fb496854a4a3c59d826ff3e4f763",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "strategy-joint-lots-1.0.0",
+          "file": "strategy-joint-lots-1.0.0.json",
+          "sha256": "7b97d1bb9eb07886162f8b76c7dd8073ff8ae014b078ee29c218fa772e8ec184",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "strategy-nonlinear-costs-1.0.0",
+          "file": "strategy-nonlinear-costs-1.0.0.json",
+          "sha256": "e72ec5580e7c08450986594d3f2db6386b173a90a0ace756be556092b95d2f2e",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm75-cost-mechanics",
+          "experimentId": "GF-M75",
+          "protocolFile": "gfm75-cost-mechanics-v1.json",
+          "protocolSha256": "3e7c55ce2cbfe56bd1cecfee3b198c18714a6db1ad0222e08934e5eadf39c082",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 187,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-gefi-copilot",
+      "sourceId": "model-gefi-copilot",
+      "slug": "gefi-copilot",
+      "experimentId": "GF-M76",
+      "name": "GeFi Copilot",
+      "family": "Generative / Copilot",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "no_admitted_evidence",
+      "experiment": null,
+      "referenceStudies": [],
+      "referencePlans": [],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": null,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-ic-credit-memo-generator",
+      "sourceId": "model-ic-credit-memo-generator",
+      "slug": "ic-credit-memo-generator",
+      "experimentId": "GF-M77",
+      "name": "IC & Credit Memo Generator",
+      "family": "Generative / Documents",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "credit-memo-facts-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "credit-memo-facts-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "credit-memo-facts-1.1.0",
+          "file": "credit-memo-facts-1.1.0.json",
+          "sha256": "9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm77-memo-review",
+          "experimentId": "GF-M77",
+          "protocolFile": "gfm77-memo-review-v1.json",
+          "protocolSha256": "1f354d9e4fda5d32911cd3d7e192cecacf7fcdccb9401074db60ffc4c40dd61d",
+          "discovery": "results_unread",
+          "outcome": null
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 189,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-board-lp-report-generator",
+      "sourceId": "model-board-lp-report-generator",
+      "slug": "board-lp-report-generator",
+      "experimentId": "GF-M78",
+      "name": "Board & LP Report Generator",
+      "family": "Generative / Documents",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "80dec14af1b89dac0cc20c0cf8ea7618915b26bc344e93fded32598f8efa9bc2",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "lp-report-facts-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "lp-report-facts-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "lp-report-facts-1.0.0",
+          "file": "lp-report-facts-1.0.0.json",
+          "sha256": "823b7ac93ec48abddf54e80db4ab6d7a4233bf6be18b4d06c6e31b3afe653eee",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 190,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-scenario-narrative-engine",
+      "sourceId": "model-scenario-narrative-engine",
+      "slug": "scenario-narrative-engine",
+      "experimentId": "GF-M79",
+      "name": "Scenario Narrative Engine",
+      "family": "Generative / Narrative",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "c9238277d537cbc112b4e2976004912f44dbc267c609c027903586f5266eaedc",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "scenario-comparison-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "scenario-comparison-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "scenario-comparison-1.0.0",
+          "file": "scenario-comparison-1.0.0.json",
+          "sha256": "efd57db281c20d640a71fa02dc99399a5707bec5715d0ce8a21e588107bfce9b",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "scenario-comparison-1.1.0",
+          "file": "scenario-comparison-1.1.0.json",
+          "sha256": "62508e26d5b4cd4a8a5f383362f775af7deb547b599df7814826baf60c8c78cb",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 191,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-disclosure-drafter",
+      "sourceId": "model-disclosure-drafter",
+      "slug": "disclosure-drafter",
+      "experimentId": "GF-M80",
+      "name": "Disclosure Drafter",
+      "family": "Generative / Documents",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "daa4f7364a25ab0008e710ae2c09e9c24e2755e04c2081f2ef1fe66ad6e1edd4",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "disclosure-facts-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "disclosure-facts-supersession-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "disclosure-facts-2026-12-04",
+        "disclosure-facts-supersession-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "disclosure-facts-1.1.0",
+          "file": "disclosure-facts-1.1.0.json",
+          "sha256": "fb45d7cf8f27d2f6306687e37d967349c5e7379972a112632c989dee5a0b2249",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm80-deterministic-review",
+          "experimentId": "GF-M80",
+          "protocolFile": "gfm80-deterministic-review-v1.json",
+          "protocolSha256": "65dc2fd8490f6e2feedf8e2eac1b2372cef385d54e5f576172dab66ed52da307",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-2.json",
+            "kind": "single",
+            "recordedStatus": "failed"
+          }
+        }
+      ],
+      "disagreements": [
+        {
+          "studyId": "gfm80-deterministic-review",
+          "studyExperimentId": "GF-M80",
+          "studyProtocolSha256": "65dc2fd8490f6e2feedf8e2eac1b2372cef385d54e5f576172dab66ed52da307",
+          "studyStatus": "failed",
+          "experimentStatus": "passed",
+          "experimentProtocolSha256": "daa4f7364a25ab0008e710ae2c09e9c24e2755e04c2081f2ef1fe66ad6e1edd4",
+          "direction": "experiment_passed_study_failed"
+        }
+      ],
+      "routedApiVersions": [],
+      "issue": 192,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-cecl-ifrs9-ecl-engine",
+      "sourceId": "model-cecl-ifrs9-ecl-engine",
+      "slug": "cecl-ifrs9-ecl-engine",
+      "experimentId": "GF-M81",
+      "name": "CECL / IFRS 9 ECL Engine",
+      "family": "Banking / Provisioning",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "8490e2473c078701b96d3c8a7f7e555eb4597e8cc9ac109bb4e74a86fe841e90",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "ecl-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "ecl-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "ecl-1.0.0",
+          "file": "ecl-1.0.0.json",
+          "sha256": "e01ce7f5e296c4c8c73e525f2f9f6f4a6a7124e94014c07c47d4d92b9abd0525",
+          "relation": "admitted_version",
+          "importClosure": "incomplete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 193,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-irrbb-alm-modeler",
+      "sourceId": "model-irrbb-alm-modeler",
+      "slug": "irrbb-alm-modeler",
+      "experimentId": "GF-M82",
+      "name": "IRRBB / ALM Modeler",
+      "family": "Banking / ALM",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "3fd9b195f5629a7329b71347562e880517159590e55a197d6d0484d7b7f33741",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "irrbb-2026-12-04",
+          "status": "passed"
+        },
+        {
+          "studyId": "irrbb-nmd-stress-2026-12-05",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "irrbb-2026-12-04",
+        "irrbb-nmd-stress-2026-12-05"
+      ],
+      "declaredVersions": [
+        {
+          "version": "irrbb-1.0.0",
+          "file": "irrbb-1.0.0.json",
+          "sha256": "8c30a2799fe67f545da0def004f3e98a81490818414ec18c5f86488e56aa2ce7",
+          "relation": "admitted_version",
+          "importClosure": "incomplete"
+        },
+        {
+          "version": "irrbb-gap-ledger-1.0.0",
+          "file": "irrbb-gap-ledger-1.0.0.json",
+          "sha256": "abf033db69d4c5df10a315541bf1e8b297658db2abaabd3bbf2cdead7434fad4",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm82-irrbb-fixed-floating-replay",
+          "experimentId": "GF-M82",
+          "protocolFile": "gfm82-irrbb-fixed-floating-replay-v1.json",
+          "protocolSha256": "a65febd41aee072dcf898e58e6457e7066fde85b9fbf3d7f1c2f8132f081f17b",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-2.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        }
+      ],
+      "disagreements": [],
+      "routedApiVersions": [
+        "irrbb-1_0_0"
+      ],
+      "issue": 194,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-deposit-behavior-model",
+      "sourceId": "model-deposit-behavior-model",
+      "slug": "deposit-behavior-model",
+      "experimentId": "GF-M83",
+      "name": "Deposit Behavior Model",
+      "family": "Banking / ALM",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "cc6cd8939f93f13aef0f0adcf95ba4728bba3f3f1f15e9db58f0005c55488782",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "deposit-behavior-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "deposit-behavior-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "deposit-behavior-1.0.0",
+          "file": "deposit-behavior-1.0.0.json",
+          "sha256": "e9e5728c48da2dc8f45527802372236372b4f8f7614299090428d174cd72fcde",
+          "relation": "admitted_version",
+          "importClosure": "incomplete"
+        },
+        {
+          "version": "deposit-retention-grouped-1.0.0",
+          "file": "deposit-retention-grouped-1.0.0.json",
+          "sha256": "1dded4ab9a9115db7894e8a4d7dee47be23a0f9145d8722618c5085fb42d3eb6",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 195,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-basel-rwa-capital-calculator",
+      "sourceId": "model-basel-rwa-capital-calculator",
+      "slug": "basel-rwa-capital-calculator",
+      "experimentId": "GF-M84",
+      "name": "Basel RWA & Capital Calculator",
+      "family": "Banking / Capital",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "c253c668e72d7c8283519b27762687fe00bdba0685737f3a6e6c929badf24e50",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "basel-rwa-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "basel-rwa-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "basel-rwa-1.0.0",
+          "file": "basel-rwa-1.0.0.json",
+          "sha256": "cba6fa324da6b5cb5ec4a8a9c6f9c73a131f91c5a3c54e8188d9741e12a5d6ad",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "basel-rwa-controls-1.0.0",
+          "file": "basel-rwa-controls-1.0.0.json",
+          "sha256": "ca14e327171341ca4c48cdaf5f63c7a12b20a4bffdca85826fe8af96783371e6",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 196,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-wallet-risk-scorer",
+      "sourceId": "model-wallet-risk-scorer",
+      "slug": "wallet-risk-scorer",
+      "experimentId": "GF-M85",
+      "name": "Wallet Risk Scorer",
+      "family": "Crypto / Compliance",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "31fdd5309fab3da59e772a1a19e8818e0897719d6b2a1adf0795b94822cfdcc2",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "wallet-risk-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "wallet-risk-2026-12-04"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 197,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-stablecoin-depeg-monitor",
+      "sourceId": "model-stablecoin-depeg-monitor",
+      "slug": "stablecoin-depeg-monitor",
+      "experimentId": "GF-M86",
+      "name": "Stablecoin Depeg Monitor",
+      "family": "Crypto / Risk",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "83abe2b3d5efb10bae886555ad84b3291598ae41565aea157e0b4c2ab4c16569",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "depeg-monitor-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "depeg-monitor-2026-12-04"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 198,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-defi-protocol-risk-scorer",
+      "sourceId": "model-defi-protocol-risk-scorer",
+      "slug": "defi-protocol-risk-scorer",
+      "experimentId": "GF-M87",
+      "name": "DeFi Protocol Risk Scorer",
+      "family": "Crypto / Risk",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "52416a7402fa9161e8fb9e2957e92bcb2ef29efa003c317597b936585a460849",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "defi-protocol-risk-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "defi-protocol-risk-2026-12-04"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 199,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-monte-carlo-simulation-service",
+      "sourceId": "model-monte-carlo-simulation-service",
+      "slug": "monte-carlo-simulation-service",
+      "experimentId": "GF-M88",
+      "name": "Monte Carlo Simulation Service",
+      "family": "Primitives / Simulation",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "8cd2d6ef22122f223c9df2f2993c693469615e9034b17417511744adb6c78fc5",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "reproduced_except_wall_clock",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "monte-carlo-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "monte-carlo-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "monte-carlo-run-1.0.0",
+          "file": "monte-carlo-run-1.0.0.json",
+          "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e",
+          "relation": "separate_producer",
+          "importClosure": "not_pinned"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 200,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-volatility-surface-service",
+      "sourceId": "model-volatility-surface-service",
+      "slug": "volatility-surface-service",
+      "experimentId": "GF-M89",
+      "name": "Volatility Surface Service",
+      "family": "Primitives / Volatility",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "4b765a1682461173dfd1f8c997d62a099e0f9b33468110f6c7eb347a2467a09c",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "reproduced_except_wall_clock",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "black-variance-curve-2026-12-03",
+          "status": "passed"
+        },
+        {
+          "studyId": "quote-iv-2026-12-03",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "black-variance-curve-2026-12-03",
+        "quote-iv-2026-12-03"
+      ],
+      "declaredVersions": [],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 201,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-lp-treasury-cash-management",
+      "sourceId": "model-lp-treasury-cash-management",
+      "slug": "lp-treasury-cash-management",
+      "experimentId": "GF-M90",
+      "name": "LP Treasury & Cash Management",
+      "family": "Primitives / Treasury",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "1f98aa06ce4b9702588ff2173a49e6384968c59a6b3b796bd53b4eeb2cdb953d",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "treasury-2026-12-03",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "treasury-2026-12-03"
+      ],
+      "declaredVersions": [
+        {
+          "version": "lp-treasury-1.0.0",
+          "file": "lp-treasury-1.0.0.json",
+          "sha256": "f635e7b420dfefa462d5a4eae06a8051284d786c7cc486b520e43056588d9da0",
+          "relation": "admitted_version",
+          "importClosure": "incomplete"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 202,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-underwriting-pricing-engine",
+      "sourceId": "model-underwriting-pricing-engine",
+      "slug": "underwriting-pricing-engine",
+      "experimentId": "GF-M91",
+      "name": "Underwriting Pricing Engine",
+      "family": "Insurance / Pricing",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "c8ece32b913ba21d3c98fec585b13fb1fdec56edac8134ddb5da5e8018058558",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "underwriting-pricing-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "underwriting-pricing-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "underwriting-pricing-1.0.0",
+          "file": "underwriting-pricing-1.0.0.json",
+          "sha256": "772b2ead246f1aacd27ff76ace0e4803235bfaa60ef58735649aeed377e00cef",
+          "relation": "admitted_version",
+          "importClosure": "not_pinned"
+        }
+      ],
+      "registeredStudies": [],
+      "disagreements": [],
+      "routedApiVersions": [],
+      "issue": 203,
+      "owner": "unassigned"
+    },
+    {
+      "definitionId": "model-reserving-engine",
+      "sourceId": "model-reserving-engine",
+      "slug": "reserving-engine",
+      "experimentId": "GF-M92",
+      "name": "Reserving Engine",
+      "family": "Insurance / Reserving",
+      "availability": {
+        "catalogue": "planned",
+        "catalogueExperimentStatus": "not_run"
+      },
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce",
+        "registeredAt": "2026-12-04",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "reserving-gap-2026-12-03",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "reserving-gap-2026-12-03"
+      ],
+      "declaredVersions": [
+        {
+          "version": "reserving-intervals-1.0.0",
+          "file": "reserving-intervals-1.0.0.json",
+          "sha256": "46836b61a4cb9e6e92f667ce645521e2dbe2e33b8beb8c3ea7a3a40abe493f25",
+          "relation": "separate_producer",
+          "importClosure": "incomplete"
+        }
+      ],
+      "registeredStudies": [
+        {
+          "studyId": "gfm92-truncation-intervals",
+          "experimentId": "GF-M92",
+          "protocolFile": "gfm92-truncation-intervals-v1.json",
+          "protocolSha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "failed"
+          }
+        }
+      ],
+      "disagreements": [
+        {
+          "studyId": "gfm92-truncation-intervals",
+          "studyExperimentId": "GF-M92",
+          "studyProtocolSha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197",
+          "studyStatus": "failed",
+          "experimentStatus": "passed",
+          "experimentProtocolSha256": "3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce",
+          "direction": "experiment_passed_study_failed"
+        }
+      ],
+      "routedApiVersions": [],
+      "issue": 204,
+      "owner": "unassigned"
+    }
+  ]
+}
