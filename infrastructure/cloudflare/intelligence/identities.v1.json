@@ -1,0 +1,101 @@
+{
+  "schema": "gefi.intel-infra.identities.v1",
+  "account_ref": "intelligence",
+  "cloudflare_tokens": [
+    {
+      "id": "provisioner",
+      "role": "provision",
+      "purpose": "Create the D1 database, R2 bucket, Queue and Access application once, after owner authorization.",
+      "holder_role": "intelligence-operator",
+      "approver_role": "intelligence-owner",
+      "standing": false,
+      "max_ttl_hours": 4,
+      "secret_ref": { "store": "github_environment", "environment": "intelligence-provision", "name": "INTEL_CF_PROVISION_TOKEN" },
+      "permissions": [
+        { "group": "D1 Write", "scope": "account" },
+        { "group": "Workers R2 Storage Write", "scope": "account" },
+        { "group": "Queues Write", "scope": "account" },
+        { "group": "Access: Apps and Policies Write", "scope": "account" }
+      ]
+    },
+    {
+      "id": "deployer",
+      "role": "deploy",
+      "purpose": "Upload the three intelligence Workers, attach the reader route and apply D1 migrations.",
+      "holder_role": "intelligence-operator",
+      "approver_role": "intelligence-owner",
+      "standing": false,
+      "max_ttl_hours": 2,
+      "secret_ref": { "store": "github_environment", "environment": "intelligence-deploy", "name": "INTEL_CF_DEPLOY_TOKEN" },
+      "permissions": [
+        { "group": "Individual Workers Editor", "scope": "workers", "workers": ["collector", "indexer", "reader"] },
+        { "group": "D1 Write", "scope": "account" },
+        { "group": "Workers Routes Write", "scope": "zone" }
+      ]
+    },
+    {
+      "id": "emergency",
+      "role": "emergency",
+      "purpose": "Take the system offline: detach the reader route, pause queue delivery and revoke Access sessions.",
+      "holder_role": "intelligence-break-glass",
+      "approver_role": "intelligence-owner",
+      "standing": true,
+      "max_ttl_hours": 2160,
+      "secret_ref": { "store": "operator_vault", "environment": "intelligence-break-glass", "name": "INTEL_CF_EMERGENCY_TOKEN" },
+      "permissions": [
+        { "group": "Workers Routes Write", "scope": "zone" },
+        { "group": "Individual Workers Editor", "scope": "workers", "workers": ["reader"] },
+        { "group": "Queues Write", "scope": "account" },
+        { "group": "Access: Apps and Policies Revoke", "scope": "account" }
+      ]
+    },
+    {
+      "id": "auditor",
+      "role": "audit",
+      "purpose": "Read configuration and usage for review and for the cost evidence of #1608.",
+      "holder_role": "intelligence-reviewer",
+      "approver_role": "intelligence-owner",
+      "standing": true,
+      "max_ttl_hours": 2160,
+      "secret_ref": { "store": "operator_vault", "environment": "intelligence-audit", "name": "INTEL_CF_AUDIT_TOKEN" },
+      "permissions": [
+        { "group": "Individual Workers Metadata Read-Only", "scope": "workers", "workers": ["collector", "indexer", "reader"] },
+        { "group": "D1 Read", "scope": "account" },
+        { "group": "Workers R2 Storage Read", "scope": "account" },
+        { "group": "Queues Read", "scope": "account" },
+        { "group": "Access: Apps and Policies Read", "scope": "account" },
+        { "group": "Account Analytics Read", "scope": "account" },
+        { "group": "Zone Read", "scope": "zone" }
+      ]
+    }
+  ],
+  "runtime_credentials": [
+    {
+      "id": "collector-github",
+      "worker": "collector",
+      "secret": "INTEL_GITHUB_TOKEN",
+      "kind": "github_app_installation",
+      "max_ttl_hours": 1,
+      "repositories": ["GenerativeFinance/gefi"],
+      "permissions": { "actions": "read", "contents": "read", "metadata": "read" }
+    }
+  ],
+  "access": {
+    "default_decision": "deny",
+    "groups": [
+      { "id": "intelligence-engineers", "source": "identity_provider_group" }
+    ],
+    "applications": [
+      {
+        "id": "reader-api",
+        "worker": "reader",
+        "subdomain": "intel",
+        "path": "/api/*",
+        "session_duration_hours": 8,
+        "policies": [
+          { "decision": "allow", "include_groups": ["intelligence-engineers"], "require_mfa": true }
+        ]
+      }
+    ]
+  }
+}

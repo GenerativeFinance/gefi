@@ -260,6 +260,33 @@ class DifferenceTests(unittest.TestCase):
         self.assertIn("**No test file or declared test was removed, renamed or deselected** in 14 measured groups", text)
         self.assertNotIn("###", text)
 
+    def test_additions_are_counted_and_a_rename_is_not_an_addition(self):
+        result = changed(**{"ci/tests/test_new.py": "import unittest\nclass New(unittest.TestCase):\n    def test_n(self): pass\n",
+                            "apps/api/src/route.test.ts": NODE + 'test("one more", () => {});'})
+        self.assertEqual(result["added"], {"files": 1, "tests": 2})
+        self.assertIn("1 test file(s) and 2 declared test(s) added; additions are not listed", suite_inventory.markdown(result))
+        moved = FILES["services/engine/tests/test_cash.py"]
+        result = changed(**{"services/engine/tests/test_cash.py": None, "services/engine/tests/test_cash_flow.py": moved})
+        self.assertEqual(result["added"], {"files": 0, "tests": 0})
+
+    def test_a_side_that_could_not_be_read_is_never_reported_as_nothing_removed(self):
+        # The base's python_tests() table is unreadable, so its groups are absent from the base inventory. Nothing
+        # can then be compared for them: the summary must say so, not "No test file ... was removed" (#1224).
+        unreadable = RUNNER.replace('ROOT / "ci/tests", "test_*.py"', 'folder(), "test_*.py"')
+        base = inventory({**FILES, "ci/run.py": unreadable})
+        head = inventory({path: text for path, text in FILES.items() if path != "ci/tests/test_runner.py"})
+        result = suite_inventory.compare(base, head)
+        self.assertEqual(result["incomplete"], {"base": [base["notes"][0]], "head": []})
+        text = suite_inventory.markdown(result)
+        self.assertNotIn("**No test file or declared test was removed", text)
+        self.assertIn("**Incomplete: 1 part(s) of the base could not be read**", text)
+        # A file the head cannot parse is listed with no tests: the incompleteness is stated next to the removals.
+        result = changed(**{"ci/tests/test_runner.py": "def broken(:\n"})
+        self.assertEqual(result["incomplete"], {"base": [], "head": ["ci/tests/test_runner.py: not parsed; listed with no declared tests"]})
+        self.assertIn("**Incomplete: 1 part(s) of the head could not be read**", suite_inventory.markdown(result))
+        # An assumption is a note, not an unread part.
+        self.assertEqual(changed()["incomplete"], {"base": [], "head": []})
+
     def test_a_deleted_file_and_a_deleted_test_are_listed_under_their_group(self):
         result = changed(**{"services/engine/tests/test_cash.py": None,
                             "ci/tests/test_runner.py": PYTHON.replace("    def test_counts(self): pass\n", "")})
