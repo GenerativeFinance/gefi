@@ -180,13 +180,13 @@ try {
     await open("/portfolio#pf-steps");
     const steps = page.locator("#pf-steps");
     await steps.getByLabel("Only trade holdings further from target than (percentage points)").fill("1");
-    await steps.getByRole("button", { name: "Preview whole-share rebalance" }).click();
+    await steps.getByRole("button", { name: "Preview with a drift threshold" }).click();
     await steps.getByText("Your preview · 2 whole-share orders at 10 bps").waitFor();
     assert.match(await steps.innerText(), /12\.4832/);
     assert.match(await steps.innerText(), /VTI, MSFT, AAPL, GOOGL left alone/);
     const fee = steps.getByLabel("Illustrative transaction-fee assumption (basis points)");
     await fee.fill("101");
-    await steps.getByRole("button", { name: "Preview whole-share rebalance" }).click();
+    await steps.getByRole("button", { name: "Preview with a drift threshold" }).click();
     await steps.getByText("101 basis points is above the 100 basis-point maximum", { exact: false }).first().waitFor();
     assert.equal(await fee.evaluate(el => el === document.activeElement), true);
     assert.equal(await fee.inputValue(), "101");
