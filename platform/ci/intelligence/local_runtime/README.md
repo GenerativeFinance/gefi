@@ -12,6 +12,7 @@ records each decision so it can be reproduced. It performs **no inference**.
 | `common.py` | #1601 | Canonical JSON (no floats), domain-tagged SHA-256 digests, named `Refusal` |
 | `hardware.py` | #1647 | `gefi.intel-local.hardware.v1` hardware snapshot; offline local probe |
 | `runtime.py` | #1647 | `gefi.intel-local.runtime.v1` runtime spec, compatibility check, `MockAdapter`; `gefi.intel-local.capability-receipt.v1` |
+| `registry.py` | #1648 | `gefi.intel-local.model-entry.v1` model entry, acquisition and routing decisions; `gefi.intel-local.revocations.v1` |
 
 Tests: `platform/ci/tests/test_intelligence_local_runtime_*.py`, collected by the existing `python-ci-tests` group.
 Synthetic fixtures live in `fixtures/`. No fixture describes a real machine.
@@ -73,10 +74,44 @@ A capability receipt binds one decision to:
 
 `verify_capability_receipt` recomputes the digest, so an edited status or reason list is detected.
 
+## Model registry (`registry.py`)
+
+An entry names one exact model revision. The revision is a 40-hex commit or `sha256:<64 hex>`. A branch, tag or
+`latest` is refused with `model_revision_not_exact`. Each entry records the following:
+
+- **Format and quantization.** The format is `gguf`, `mlx` or `safetensors`. Quantization is a scheme plus bits per weight, in thousandths of a bit.
+- **Every weight file.** Each file has a relative path, a SHA-256 and a byte count. These give a `weight_digest`.
+- **Architecture.** `total_params` and `active_params` are stored separately.
+  - A dense model must have equal values.
+  - An MoE model must declare `experts {total, active_per_token}`, and its active parameters must be below its total.
+  - Layers, KV heads, head dimension and maximum context are stored for the budget calculator (#1649).
+- **Licence.** `status` is `resolved` or `unresolved`, with an SPDX id and an evidence reference.
+- **Rights.** A decision (`approved`, `denied` or `unresolved`) and its reference, plus one grant per use: `local_inference`, `commercial_use`, `redistribution`, `training` and `fine_tuning`. Grants without an approval are refused.
+
+`acquisition_decision(entry)` reports `eligible` or `blocked`. It always reports `authorization: "not_granted"`:
+eligibility is a precondition for an acquisition request, not permission to download.
+
+`Registry.route_decision(...)` routes only when every input is present and clean. Otherwise it refuses with every reason:
+
+| Missing or failing input | Reason |
+|---|---|
+| No revocation state (#1628 not yet available) | `revocation_state_unavailable:#1628` |
+| Revoked by weight digest, by revision or by model | `model_revoked:<reason>` |
+| Licence not resolved | `license_unresolved` |
+| Rights decision missing (#1623 not yet available) | `rights_unresolved:#1623` |
+| Rights denied, or this use not granted | `rights_denied`, `use_not_granted:<use>` |
+| Weights not observed, or observed weights differ | `weights_unverified`, `weight_digest_mismatch` |
+| No qualification, one for another entry, or not passed | `qualification_missing`, `qualification_not_for_this_entry`, `qualification_not_passed:<status>` |
+
+Registering the same model and revision with different content is refused with `revision_content_conflict`.
+
+The fixtures in `fixtures/models/` are synthetic. Their model names, digests and licence references describe no real model.
+
 ## Limits
 
 - **Requirements are stated, not measured.** The table above is this contract's statement of what each runtime needs. It was not checked against a real MLX, llama.cpp, CUDA or ROCm install.
 - **Mock latency is not a measurement.** `MockAdapter` latency is a declared per-token constant, marked `measurement: "simulated"`. Energy is `None` unless a constant is declared. Neither is a measurement.
+- **Revocation and rights are interfaces only.** Revocation sync (#1628) and the rights policy (#1623) are not implemented. Without their data, routing refuses; nothing treats their absence as approval.
 - **Token counts are word counts.** The mock adapter counts whitespace-separated words, not a tokenizer's output.
 
 ## Rollback
