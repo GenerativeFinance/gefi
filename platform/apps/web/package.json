@@ -39,6 +39,7 @@
     "test:fraud-alert-review-browser": "node scripts/fraud-alert-review-browser-check.mjs",
     "test:admin-security-case-browser": "node scripts/admin-security-case-browser-check.mjs",
     "test:payment-quote-states-browser": "node scripts/payment-quote-states-browser-check.mjs",
+    "test:g10-components-browser": "node --import ./scripts/ts-extension-hook.mjs scripts/g10-components-browser-check.mjs",
     "test:admin-casework-browser": "node scripts/admin-casework-browser-check.mjs",
     "test:landing-result-browser": "node scripts/landing-result-browser-check.mjs",
     "test:design-system-metrics-browser": "node scripts/design-system-metrics-browser-check.mjs",
