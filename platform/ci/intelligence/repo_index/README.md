@@ -263,4 +263,58 @@ Reading the results:
 - A digest that does not match the content means the file was edited or truncated. Discard it and rebuild.
 - When the extractor version changes, every index built with the older version reports `extractor_version_differs` on
   verify. Rebuild those indexes, because the symbol sets may differ.
-- Generation storage with atomic switch and rollback is in `store.py` (#1634).
+- Generation storage with an atomic switch and rollback is in `store.py` (#1634); see the next section.
+
+## Incremental indexing and generations (#1634)
+
+`incremental.build_generation(repo, commit, include, exclude, previous, memo)` builds a generation:
+`{index, graph, stats}`.
+
+- **Changes** come from `git diff-tree --no-renames old new`. A rename is a delete plus an add. Rename detection is
+  heuristic, so it is not used for invalidation.
+- **Index.** A file record is reused only when `(path, blob, extractorVersion, maxBlobBytes)` matches a record in the
+  previous index. Every other file is read and parsed. A changed include/exclude, extractor version or resolver
+  version forces a full rebuild, recorded in `stats.fullRebuildReason`.
+- **Graph.** The graph is re-resolved for every generation, because an unchanged file's import can start or stop
+  resolving when another file is added or deleted. Per-blob extraction is memoised (`memo`), resolution is not. This is
+  a deliberate trade: correctness over speed.
+- **Equivalence.** Tests replay a history with a changed interface, a renamed symbol, a renamed file, a deleted file
+  and an added file that resolves an import in an unchanged file. At every step the incremental index and graph are
+  byte-identical to a full rebuild, and the number of parsed files equals the number independently expected.
+- **Real repository.** From 4583b4ff to 6958fd36 over `platform/` (30 added, 7 modified, 0 deleted), the incremental
+  generation reused 8,239 records, parsed 30, and was byte-identical to a full rebuild (index and graph). It took 13 s
+  against 27 s for the full build, measured on one machine and one run.
+
+### Claim invalidation
+
+`invalidate_claims(generation, claims)` checks each claim's locators against the new generation:
+
+| Status | Meaning |
+|---|---|
+| `missing_path` | a cited path no longer exists |
+| `stale_blob` | a cited file changed |
+| `dependency_changed` | a cited file is unchanged but a file it depends on (resolved edges, transitively) changed |
+| `valid` | nothing it cites or depends on changed |
+
+Only `resolved` edges count as dependencies. External and unresolved edges are not followed, so a claim that depends
+on an unresolved import is not proven valid by this check; the edge is listed in the graph for review.
+
+### Store
+
+`store.Store(root)` keeps `generations/<commit>-<digest12>/`, `tmp/`, `CURRENT` and `HISTORY`. The module docstring
+lists the publish steps.
+
+- `publish` writes the files into `tmp/` and fsyncs them. It then writes a manifest of sha256 digests and renames the
+  directory into `generations/`. Next it replaces `CURRENT` through a temporary file and a rename. Last, it appends
+  the name to `HISTORY`.
+- A crash at any point leaves `CURRENT` naming either the old or the new generation, and both are complete. Tests
+  inject a crash after each step.
+- `read_current` verifies the manifest and raises `generation_corrupt` on a mismatch. It never returns partial data.
+- `rollback(to)` points `CURRENT` at an earlier generation after verifying it. With no argument, it uses the newest
+  earlier `HISTORY` entry that verifies. If there is none, it raises `no_earlier_generation`. It deletes nothing.
+- `recover` removes unfinished writes in `tmp/` and appends a valid `CURRENT` that is missing from `HISTORY`. It
+  reports a corrupt `CURRENT` but does not roll back on its own, because rollback is an explicit decision.
+- `prune(keep)` deletes the generations that are not among the last `keep` in history. It never deletes the current
+  one.
+
+The store is local and single-writer. It takes no lock, so two concurrent writers on one root are not supported.
