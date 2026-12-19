@@ -1,0 +1,40 @@
+{
+  "_about": "#970: the action pins a workflow may use, one version per action. Each external `uses:` must name an action and version listed here, at exactly this commit SHA. The native workflows moved to the versions #1159 brought to every other workflow, so no action is listed at two versions. A bump edits this file and the workflow in the same PR, replacing the old version, so the change is reviewed as a pin, not as a moved tag. Approval is the repository owner's (#970).",
+  "recorded_from": "f4c7776f4f0c14daa4a964b28b773a7eebb8860a",
+  "approval": {
+    "status": "pending",
+    "owner": "repository owner (#970)"
+  },
+  "actions": {
+    "actions/checkout": {
+      "v7.0.1": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+    },
+    "actions/download-artifact": {
+      "v8.0.2": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
+    },
+    "actions/setup-node": {
+      "v7.2.0": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
+    },
+    "actions/setup-python": {
+      "v7.1.0": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+    },
+    "actions/upload-artifact": {
+      "v7.0.2": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+    },
+    "dtolnay/rust-toolchain": {
+      "stable": "39008827e6b4319a349e9a42dfc90579dd25f1ca"
+    },
+    "github/codeql-action/analyze": {
+      "v4": "85fbd84f16fa50e45d9220231f4d97196476e3bf"
+    },
+    "github/codeql-action/init": {
+      "v4": "85fbd84f16fa50e45d9220231f4d97196476e3bf"
+    },
+    "pnpm/action-setup": {
+      "v4.0.0": "fe02b34f77f8bc703788d5817da081398fad5dd2"
+    },
+    "ruby/setup-ruby": {
+      "v1": "d04e0ade5751d863a3a446549819cebffb0a6973"
+    }
+  }
+}
