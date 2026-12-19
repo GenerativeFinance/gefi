@@ -48,3 +48,14 @@ test("the same scope and content retains as one brief, whatever the spacing or a
   assert.equal(draftSignature(draft({ ...EXAMPLE_BRIEF, amount: "4,000.00", reviewer: ` ${EXAMPLE_BRIEF.reviewer} ` })), first);
   assert.notEqual(draftSignature(draft({ ...EXAMPLE_BRIEF, amount: "4001" })), first);
 });
+
+test("G09-S02: the subject is a required label on the brief and shows in review", async () => {
+  const { SUBJECT_LABELS } = await import("./funding-brief.ts");
+  assert.equal(briefErrors({ ...EXAMPLE_BRIEF, subject: "" }).subject, "Choose what the work is about.");
+  assert.equal(briefErrors({ ...EXAMPLE_BRIEF, subject: "bot" }).subject, undefined);
+  const row = briefRows(briefPayload({ ...EXAMPLE_BRIEF, subject: "bot" })).find((r) => r.name === "subject");
+  assert.equal(row.value, SUBJECT_LABELS.bot);
+  const errors = briefErrors({ ...EXAMPLE_BRIEF, rights: "", amount: "-5" });
+  assert.deepEqual(Object.keys(errors), ["amount", "rights"]);
+  assert.equal(errors.amount, "Enter an amount in US dollars above 0 and at most 1,000,000,000, for example 4000 or 4,000.50.");
+});
