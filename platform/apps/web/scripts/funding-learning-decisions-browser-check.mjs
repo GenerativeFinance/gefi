@@ -62,6 +62,20 @@ try {
     await page.goto(`${base}/funding?state=hub.unavailable`);
     assert.match(await text("funding-overview-state"), /Demo state · no service exists[\s\S]*Totals could not be read/);
     assert.match(await overview.innerText(), /Unavailable · records did not load/);
+    // The records below the overview are withheld too, so the page never shows totals its notice says are absent.
+    for (const hub of ["unavailable", "nomember", "empty"]) {
+      if (hub !== "unavailable") await page.goto(`${base}/funding?state=hub.${hub}`);
+      await page.getByTestId("funding-programme-hidden").waitFor();
+      assert.equal(await page.getByTestId("funding-programme").count(), 0, `hub.${hub}: no sponsorship or bounty records`);
+      assert.doesNotMatch(await page.locator("main:has(h1)").innerText(), /USD 9,000\.00|USD 12,500\.00|Platform: 5 bounties/, `hub.${hub}: no totals`);
+    }
+    if (width === 1440) await layout(page, `/funding?state=hub.empty ${width}`);
+    // A real reload clears briefs kept in tab memory, and the brief says so (G09-S02 "After a refresh", live).
+    await page.goto(`${base}/funding`);
+    assert.equal(await page.getByTestId("brief-state").count(), 0, "a first load is not reported as a refresh");
+    await page.reload();
+    await page.getByTestId("brief-state").filter({ hasText: "Retained briefs for PRJ-014: none" }).waitFor();
+    assert.doesNotMatch(await text("brief-state"), /Demo state/);
 
     // G09-S02 brief: the subject field is pre-chosen from a bot card; invalid brief keeps the rest.
     await page.goto(`${base}/funding/investment`);
@@ -118,6 +132,9 @@ try {
     await page.getByLabel("Pledge amount (USD)").fill("2500");
     await page.getByRole("button", { name: "Keep a draft pledge" }).click();
     assert.match(await text("pledge-status"), /Draft pledge kept in this tab\. The totals above did not change\.[\s\S]*committed would be USD 15,000\.00 \(50% of target\)/);
+    assert.match(await text("amount-committed"), /USD 12,500\.00/);
+    await page.goto(`${base}/funding?state=sponsorship.recorded`);
+    assert.match(await text("sponsorship-recorded-note"), /PLG-05 was not recorded[\s\S]*committed USD 12,500\.00 \(42% of target\)/);
     assert.match(await text("amount-committed"), /USD 12,500\.00/);
     await page.goto(`${base}/funding?state=sponsorship.denied`);
     assert.match(await text("sponsorship-state"), /You cannot open this sponsorship/);
@@ -211,7 +228,11 @@ try {
     await page.waitForURL(/doc=scenarios/);
     await page.getByTestId("reference-path-step").getByRole("button", { name: "Mark read in this session" }).click();
     await page.goto(`${base}/learn/paths`);
-    assert.match(await text("paths-state"), /No steps marked in this session/, "a reload keeps no marks and invents no history");
+    assert.match(await text("paths-state"), /No steps marked in this session/, "a new load keeps no marks and invents no history");
+    await page.reload();
+    await page.getByTestId("paths-state").filter({ hasText: "Progress was not saved" }).waitFor();
+    assert.match(await text("paths-state"), /0 of 5 steps are marked/);
+    assert.doesNotMatch(await text("paths-state"), /Demo state/);
     await page.goto(`${base}/learn/paths?state=saved`);
     assert.match(await text("paths-state"), /Demo state · no service exists[\s\S]*Progress saved to your account/);
 
@@ -220,7 +241,10 @@ try {
       await page.goto(base + path);
       await layout(page, `${path} ${width}`);
       await heldInert(page, path);
+      // Read marks on the certificates page are this tab's own count (a fresh load holds none), never an example.
+      if (path === "/learn/certificates") assert.match(await text("certs-read-marks"), /^0 of 5 steps · this session only/);
     }
+    assert.match(await page.locator("main:has(h1) dl").first().innerText(), /Report drafts\s+0 · kept in page memory only/);
     // The report draft stays in page memory.
     await page.getByRole("button", { name: /Prepare a report draft for “Why did this changed-assumption/ }).click();
     await page.getByRole("button", { name: "Keep an unsubmitted report draft" }).click();
@@ -228,6 +252,7 @@ try {
     await page.getByLabel("Report concern").fill("The prompt does not say which growth rates were compared.");
     await page.getByRole("button", { name: "Keep an unsubmitted report draft" }).click();
     await page.getByText("Kept in page memory only. No moderator was contacted; reloading clears this draft.").waitFor();
+    assert.match(await page.locator("main:has(h1) dl").first().innerText(), /Report drafts\s+1 · kept in page memory only/);
     if (width !== 1440) await page.screenshot({ path: `${output}/groups-${width}.png`, fullPage: true });
 
     // No learning page names a data-sharing method.
