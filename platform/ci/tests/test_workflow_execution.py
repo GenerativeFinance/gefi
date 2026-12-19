@@ -129,7 +129,10 @@ class ExecutedCommandTests(unittest.TestCase):
             (["if x; then exit 1; fi", "pnpm test"], "runs"), (["pnpm build || exit 1", "pnpm test"], "runs"),
             (["for a in 1 2; do", "if curl x; then break; fi", "done", "pnpm test"], "runs"),
             (["f() { echo; }", "pnpm test"], "runs"), (["{ pnpm build; }", "pnpm test"], "runs"),
-            (["pnpm build && pnpm test"], "runs"), (["true && pnpm test"], "runs"), (["if pnpm test; then x; fi"], "runs"),
+            (["pnpm build && pnpm test"], "runs"), (["true && pnpm test"], "runs"),
+            # A condition's failure only picks a branch, so it never fails the step.
+            (["if pnpm test; then x; fi"], "failure ignored"), (["while pnpm test; do x; done"], "failure ignored"),
+            (["if pnpm test; then", "  x", "fi", "echo done"], "failure ignored"), (["if x && pnpm test; then y; fi", "z"], "failure ignored"),
         ]:
             with self.subTest(lines):
                 self.assertEqual(state(lines), expected)
@@ -141,6 +144,43 @@ class ExecutedCommandTests(unittest.TestCase):
                 self.assertEqual(state(["pnpm test"], shell), "undecided shell")
                 self.assertEqual(execution(["echo pnpm test"], shell), [("echo pnpm test", ("", "", "echo pnpm test"))])
         self.assertEqual((ignored, undecided), (1, 2))
+
+    def test_errexit_pipefail_background_negation_and_and_lists(self):
+        # #968: constructs the 14 Dec checker still read as "runs" although bash -e never fails the step on them.
+        def state(lines, shell=None, command="pnpm test"):
+            found = [index for _, texts in execution(list(lines), shell) for index, ran in enumerate(texts) if command in ran]
+            return STATES[min(found)] if found else None
+
+        for lines, shell, expected in [
+            # GitHub runs an unnamed shell as `bash -e {0}` and `sh -e {0}`: a pipeline's status is its last command.
+            (["pnpm test | tee log"], None, "failure ignored"), (["pnpm test | tee log"], "sh", "failure ignored"),
+            (["pnpm test 2>&1 | tee log", "echo done"], None, "failure ignored"), (["pnpm test 2>&1", "echo done"], None, "runs"),
+            (["pnpm test &> log", "echo done"], None, "runs"), (["pnpm test 2>&1 | tee log"], "bash", "runs"),
+            # `shell: bash` adds -o pipefail, and so does `set -o pipefail` or `set -euo pipefail` that surely runs.
+            (["pnpm test | tee log"], "bash", "runs"), (["set -o pipefail", "pnpm test | tee log"], None, "runs"),
+            (["set -euo pipefail", "pnpm test | tee log"], None, "runs"), (["set -eo pipefail; pnpm test | tee log"], "sh", "runs"),
+            (["set +o pipefail", "pnpm test | tee log"], "bash", "failure ignored"),
+            (["if x; then set -o pipefail; fi", "pnpm test | tee log"], None, "failure ignored"),
+            (["cat list | pnpm test"], None, "runs"),
+            # `set +e` until `set -e`: only the step's last command still sets its status.
+            (["set +e", "pnpm test", "echo done"], None, "failure ignored"), (["set +e", "pnpm test"], None, "runs"),
+            (["set +e", "pnpm test", "set -e", "pnpm build"], None, "failure ignored"),
+            (["set +e", "pnpm lint", "set -e", "pnpm test", "echo done"], None, "runs"),
+            (["set +o errexit", "pnpm test", "echo done"], None, "failure ignored"),
+            (["if x; then set +e; fi", "pnpm test", "echo done"], None, "failure ignored"),
+            (["if x; then set +e; fi", "set -e", "pnpm test", "echo done"], None, "runs"),
+            # A background job's status is never read; `!` inverts it, and errexit ignores a negated pipeline.
+            (["pnpm test &", "wait"], None, "failure ignored"), (["pnpm test & pnpm build"], None, "failure ignored"),
+            (["! pnpm test"], None, "failure ignored"), (["! pnpm test", "echo done"], None, "failure ignored"),
+            # A failing command before `&&` never ends the shell under -e; it only sets the step's status when its
+            # list is the step's last.
+            (["pnpm test && echo ok", "echo done"], None, "failure ignored"),
+            (["pnpm test && pnpm build; echo done"], None, "failure ignored"),
+            (["pnpm test && echo ok"], None, "runs"), (["pnpm test && pnpm build", "# trailing comment", ""], None, "runs"),
+            (["pnpm build && pnpm test", "echo done"], None, "runs"),
+        ]:
+            with self.subTest(lines=lines, shell=shell):
+                self.assertEqual(state(lines, shell), expected)
 
     def test_a_line_of_many_quote_pairs_is_read_in_linear_time(self):
         # Alternatives that overlapped on `"` backtracked exponentially: 20 pairs took about 20 seconds.
