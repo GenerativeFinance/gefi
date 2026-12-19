@@ -53,7 +53,10 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
  async function current(s:MemoryStore,a:Admission,body:SavedDraft,purpose:'draft'|'review'|'export'){
   const policy=Object.hasOwn(policies,body.capability)?policies[body.capability]:undefined;if(!policy)throw new Error('unsupported_capability');policy.authorize?.(a,body.context,purpose);
   const rows=await sources(s,a,body.context,body.sources.map(r=>r.sourceId),purpose);
-  if(rows.some((r,i)=>r.fingerprint!==body.sources[i].fingerprint))throw new Error('stale_source_citation');if(hash(policy.validate(body.context,rows,body.plan))!==hash(body.specific))throw new Error('stale_grounding_policy');return rows;
+  if(rows.some((r,i)=>r.fingerprint!==body.sources[i].fingerprint))throw new Error('stale_source_citation');if(hash(policy.validate(body.context,rows,body.plan))!==hash(body.specific))throw new Error('stale_grounding_policy');
+  // Every stored claim must be exactly what the revision's own citations resolve to in its current sources: a claim
+  // added, altered, dropped or re-pointed after assembly is refused, never read, reviewed or exported.
+  let rebuilt:unknown;try{rebuilt=assembleGroundedDraft(rows,body.plan);}catch{throw new Error('uncited_draft_claim');}if(hash(rebuilt)!==hash(body.draft))throw new Error('uncited_draft_claim');return rows;
  }
  async function status(s:MemoryStore,record:GroundedRecord){
   const events=s.groundedRecords.filter(r=>r.kind==='review'&&r.body.draftId===record.id&&r.body.draftDigest===record.sha256);
