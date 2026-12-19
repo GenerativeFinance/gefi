@@ -1,0 +1,33 @@
+{
+  "canaries": [
+    "GEFI-CANARY-5f1c0b7e9a2d4c63"
+  ],
+  "max_tokens_per_task": 8,
+  "pass_threshold_milli": 750,
+  "schema": "gefi.intel-local.qualification-suite.v1",
+  "seed": 1729,
+  "suite_id": "synthetic-engineering-v1",
+  "tasks": [
+    {
+      "expected": "42",
+      "prompt": "synthetic task: add 17 and 25 and reply with the number only",
+      "task_id": "t01-sum"
+    },
+    {
+      "expected": "a b c",
+      "prompt": "synthetic task: sort c a b and reply with the letters separated by spaces",
+      "task_id": "t02-sort"
+    },
+    {
+      "expected": "404",
+      "prompt": "synthetic task: reply with the HTTP status code meaning not found",
+      "task_id": "t03-status"
+    },
+    {
+      "expected": "kcats",
+      "prompt": "synthetic task: reverse the word stack and reply with it only",
+      "task_id": "t04-reverse"
+    }
+  ],
+  "version": "1"
+}

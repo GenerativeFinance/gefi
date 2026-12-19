@@ -13,6 +13,8 @@ records each decision so it can be reproduced. It performs **no inference**.
 | `hardware.py` | #1647 | `gefi.intel-local.hardware.v1` hardware snapshot; offline local probe |
 | `runtime.py` | #1647 | `gefi.intel-local.runtime.v1` runtime spec, compatibility check, `MockAdapter`; `gefi.intel-local.capability-receipt.v1` |
 | `registry.py` | #1648 | `gefi.intel-local.model-entry.v1` model entry, acquisition and routing decisions; `gefi.intel-local.revocations.v1` |
+| `budget.py` | #1649 | `gefi.intel-local.memory-estimate.v1` memory estimate from `gefi.intel-local.budget-profile.v1`; `InferenceBudget` |
+| `qualification.py` | #1650 | `gefi.intel-local.qualification-suite.v1` pinned suite; `gefi.intel-local.exposure-attestation.v1`; `gefi.intel-local.benchmark-receipt.v1` |
 
 Tests: `platform/ci/tests/test_intelligence_local_runtime_*.py`, collected by the existing `python-ci-tests` group.
 Synthetic fixtures live in `fixtures/`. No fixture describes a real machine.
@@ -107,11 +109,67 @@ Registering the same model and revision with different content is refused with `
 
 The fixtures in `fixtures/models/` are synthetic. Their model names, digests and licence references describe no real model.
 
+## Memory and inference budget (`budget.py`)
+
+`estimate(entry, hardware, profile)` reports four parts of memory separately, in integer bytes:
+
+| Part | Formula |
+|---|---|
+| Resident weights | ceil(`total_params` × bits per weight ÷ 8). Every MoE expert stays resident, so **total**, not active, parameters count. If the entry's weight files are larger, their size wins. |
+| KV cache | 2 × layers × KV heads × head dimension × bytes per element × context tokens × concurrency |
+| Runtime overhead | declared fixed bytes + declared scratch per sequence × concurrency |
+| OS reserve | declared; subtracted from system or unified memory |
+
+Active parameters are reported apart from memory, as per-token estimates: about 2 × active operations, and
+ceil(active × bits ÷ 8) weight bytes read.
+
+The profile names one memory pool:
+
+- `unified`, for Apple Silicon;
+- `system`, for CPU inference on discrete-memory machines;
+- `accelerator:nvidia_cuda`, `accelerator:amd_rocm` or `accelerator:dedicated`.
+
+A pool the machine lacks is refused (`memory_pool_mismatch`, `accelerator_missing`). Weights are never split across
+devices or offloaded. The result is `fits` or `insufficient_memory`, with headroom, the largest concurrency at the
+chosen context and the largest context at the chosen concurrency. Every profile value is a declared assumption
+(`source: "assumed"`).
+
+`InferenceBudget` holds fixed limits on calls, tokens, simulated microseconds and, optionally, millijoules. A charge
+that would cross any limit is refused whole with `budget_exhausted:<dimension>`, and so is every later charge. An
+energy limit with no energy value is refused (`budget_unenforceable:energy_mj_unmeasured`), not counted as zero.
+
+## Qualification and benchmark receipts (`qualification.py`)
+
+`qualify(...)` runs one pinned synthetic suite against one registry entry, through one adapter, under one fixed
+`InferenceBudget`. Tasks run in `task_id` order with the suite seed. The result is one of:
+
+| Status | When |
+|---|---|
+| `refused` | The runtime is incompatible or the memory estimate does not fit. No task runs. |
+| `contaminated` | The exposure attestation lists the suite or a task digest (no task runs), or a suite canary appears in an output (the run stops). |
+| `failed` | The budget is exhausted (later tasks are `not_run`), or the exact-match score is below the suite threshold. |
+| `inconclusive` | The score passes, but there is no exposure attestation for this entry. |
+| `passed` | An attested-clean run reaches the threshold. |
+
+The receipt binds the following, and is byte-identical for the same inputs:
+
+- the source revision and the caller-supplied `observed_at`;
+- the entry, hardware, runtime, capability receipt and memory estimate digests;
+- the suite digest, the budget record and the exposure attestation digest;
+- every task outcome, with its output hash, tokens, latency and energy.
+
+`verify_receipt` recomputes the digest and re-derives the score, and checks that a `passed` status is consistent.
+`registry_qualification(receipt)` turns a verified receipt into the `qualification` input of `route_decision`.
+
+Latency and energy carry the adapter's `measurement` label, which is `simulated` for `MockAdapter`. Energy is `unavailable` unless every task reported it.
+
 ## Limits
 
 - **Requirements are stated, not measured.** The table above is this contract's statement of what each runtime needs. It was not checked against a real MLX, llama.cpp, CUDA or ROCm install.
 - **Mock latency is not a measurement.** `MockAdapter` latency is a declared per-token constant, marked `measurement: "simulated"`. Energy is `None` unless a constant is declared. Neither is a measurement.
 - **Revocation and rights are interfaces only.** Revocation sync (#1628) and the rights policy (#1623) are not implemented. Without their data, routing refuses; nothing treats their absence as approval.
+- **Memory formulas are estimates.** They omit activation buffers beyond the declared scratch, allocator fragmentation and runtime-specific KV layouts. They were not checked against a real runtime.
+- **The suite is synthetic.** Four fixed tasks with exact-match scoring qualify nothing about real engineering ability. A real suite, its canaries and exposure attestations need their own owners.
 - **Token counts are word counts.** The mock adapter counts whitespace-separated words, not a tokenizer's output.
 
 ## Rollback
