@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'platform/services/zk-verifier/**'
+      - 'platform/packages/service-contracts/**'
       - '.github/workflows/admitted-native-artifact.yml'
   workflow_dispatch:
   workflow_call:

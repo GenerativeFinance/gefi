@@ -65,6 +65,82 @@ struct Authority {
     // Diagnostic only: when each counted broker call arrived, so a call-count
     // mismatch shows whether the extra call was a lease renewal during native work.
     arrivals: Mutex<Vec<std::time::Instant>>,
+    // Where native work stood when each counted broker call arrived (#1221):
+    // the barrier, not the runner's speed, decides which authorization this is.
+    phases: Mutex<Vec<&'static str>>,
+    stage: Arc<AtomicUsize>,
+}
+const BEFORE_NATIVE: usize = 0;
+const DURING_NATIVE: usize = 1;
+const AFTER_NATIVE: usize = 2;
+fn phase(stage: usize) -> &'static str {
+    match stage {
+        BEFORE_NATIVE => "before_native",
+        DURING_NATIVE => "during_native",
+        _ => "after_native",
+    }
+}
+/// How long a verification is held open before the real native verifier runs.
+#[derive(Clone, Copy)]
+enum Hold {
+    Pass,
+    Sleep(Duration),
+    /// Until the test adds a permit to `HeldNative::release`.
+    Barrier,
+}
+/// The real in-process verifier behind a test-controlled hold. It records when
+/// native work starts and ends; the proof is still checked by `NativeContext`.
+struct HeldNative {
+    inner: Arc<NativeContext>,
+    stage: Arc<AtomicUsize>,
+    hold: Mutex<Hold>,
+    release: Arc<Semaphore>,
+    entries: AtomicUsize,
+}
+#[async_trait]
+impl NativeExecutor for HeldNative {
+    fn key(&self) -> Result<Value, Fault> {
+        Ok(self.inner.key())
+    }
+    fn descriptor(&self) -> Value {
+        NativeExecutor::descriptor(&*self.inner)
+    }
+    async fn prove(
+        self: Arc<Self>,
+        statement: Value,
+        lease: std::time::Instant,
+        control: Control,
+        permit: tokio::sync::OwnedSemaphorePermit,
+    ) -> Result<Value, Fault> {
+        NativeExecutor::prove(self.inner.clone(), statement, lease, control, permit).await
+    }
+    async fn verify(
+        self: Arc<Self>,
+        statement: Value,
+        proof: Vec<u8>,
+        lease: std::time::Instant,
+        control: Control,
+        permit: tokio::sync::OwnedSemaphorePermit,
+    ) -> Result<bool, Fault> {
+        self.entries.fetch_add(1, Ordering::SeqCst);
+        self.stage.store(DURING_NATIVE, Ordering::SeqCst);
+        let hold = *self.hold.lock().unwrap();
+        match hold {
+            Hold::Pass => {}
+            Hold::Sleep(period) => tokio::time::sleep(period).await,
+            Hold::Barrier => self
+                .release
+                .acquire()
+                .await
+                .map_err(|_| Fault::Internal)?
+                .forget(),
+        }
+        let verified =
+            NativeExecutor::verify(self.inner.clone(), statement, proof, lease, control, permit)
+                .await;
+        self.stage.store(AFTER_NATIVE, Ordering::SeqCst);
+        verified
+    }
 }
 async fn broker(
     State(authority): State<Arc<Authority>>,
@@ -97,6 +173,11 @@ async fn broker(
         .lock()
         .unwrap()
         .push(std::time::Instant::now());
+    authority
+        .phases
+        .lock()
+        .unwrap()
+        .push(phase(authority.stage.load(Ordering::SeqCst)));
     let Some(mut record) = authority.records.lock().unwrap().get(&id).cloned() else {
         return StatusCode::NOT_FOUND.into_response();
     };
@@ -111,6 +192,9 @@ async fn broker(
 struct Fixture {
     authority: Arc<Authority>,
     native: Arc<NativeContext>,
+    held: Arc<HeldNative>,
+    renewals: tokio::sync::mpsc::UnboundedSender<()>,
+    broker_url: String,
     service: Arc<Service>,
     client: reqwest::Client,
     url: String,
@@ -134,8 +218,16 @@ impl Fixture {
         let broker_task =
             tokio::spawn(async move { axum::serve(broker_listener, broker_app).await.unwrap() });
         let native = Arc::new(NativeContext::setup().unwrap());
+        let held = Arc::new(HeldNative {
+            inner: native.clone(),
+            stage: authority.stage.clone(),
+            hold: Mutex::new(Hold::Pass),
+            release: Arc::new(Semaphore::new(0)),
+            entries: AtomicUsize::new(0),
+        });
         let resolver =
             Arc::new(HttpAdmissionBroker::new(&broker_url, BROKER_TOKEN.into()).unwrap());
+        let broker_url_kept = broker_url.clone();
         let source = String::from_utf8(
             std::process::Command::new("git")
                 .args(["rev-parse", "HEAD"])
@@ -146,14 +238,19 @@ impl Fixture {
         .unwrap()
         .trim()
         .to_string();
-        let service = Service::configured(
-            native.clone(),
+        let mut service = Service::configured(
+            held.clone(),
             resolver,
             SERVICE_TOKEN.into(),
             source,
             Arc::new(SystemClock),
         )
         .unwrap();
+        // Production renews on a 100 ms wall-clock interval; these tests send
+        // each renewal explicitly, so a slow runner cannot add one (#1221).
+        let (renewals, driven) = tokio::sync::mpsc::unbounded_channel();
+        Arc::get_mut(&mut service).unwrap().renewal =
+            Renewal::Driven(tokio::sync::Mutex::new(driven));
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
         let app = router(service.clone());
@@ -161,6 +258,9 @@ impl Fixture {
         Self {
             authority,
             native,
+            held,
+            renewals,
+            broker_url: broker_url_kept,
             service,
             client: reqwest::Client::builder()
                 .timeout(Duration::from_secs(60))
@@ -175,6 +275,14 @@ impl Fixture {
         self.authority.revoke_on.store(0, Ordering::SeqCst);
         self.authority.expire_on.store(0, Ordering::SeqCst);
         self.authority.arrivals.lock().unwrap().clear();
+        self.authority.phases.lock().unwrap().clear();
+        self.authority.stage.store(BEFORE_NATIVE, Ordering::SeqCst);
+        *self.held.hold.lock().unwrap() = Hold::Pass;
+        // A refused renewal leaves its release permit unused; drop it so the
+        // next held verification waits for its own barrier.
+        while let Ok(permit) = self.held.release.try_acquire() {
+            permit.forget();
+        }
         self.authority.records.lock().unwrap().insert(
             request["expected"]["admissionContextId"]
                 .as_str()
@@ -188,9 +296,10 @@ impl Fixture {
             },
         );
     }
-    /// Broker calls since `authorize`, with arrival offsets from the first call.
-    /// `execute` admits before native work, renews every 100 ms while native
-    /// work runs, then admits again: two calls means no renewal tick fired.
+    /// Broker calls since `authorize`, with arrival offsets from the first call
+    /// and where native work stood at each. `execute` admits before native
+    /// work, once per renewal while native work runs, then once after it.
+    /// Renewals here are only the ones the test sent, never wall-clock ticks.
     fn broker_diagnostic(&self) -> String {
         let arrivals = self.authority.arrivals.lock().unwrap();
         let offsets: Vec<u128> = arrivals
@@ -198,10 +307,68 @@ impl Fixture {
             .map(|at| at.duration_since(arrivals[0]).as_millis())
             .collect();
         format!(
-            "broker_calls={} offsets_ms={offsets:?} native_calls={} renewal_interval_ms=100",
+            "broker_calls={} phases={:?} offsets_ms={offsets:?} native_entries={} native_calls={} renewal=driven production_renewal_interval_ms={}",
             self.authority.calls.load(Ordering::SeqCst),
-            self.native.calls.load(Ordering::SeqCst)
+            self.authority.phases.lock().unwrap(),
+            self.held.entries.load(Ordering::SeqCst),
+            self.native.calls.load(Ordering::SeqCst),
+            RENEWAL_INTERVAL.as_millis()
         )
+    }
+    fn phases(&self) -> Vec<&'static str> {
+        self.authority.phases.lock().unwrap().clone()
+    }
+    /// Starts a verification without waiting for its response.
+    fn start(&self, request: &Value) -> tokio::task::JoinHandle<(u16, Value)> {
+        let call = self
+            .client
+            .post(format!("{}{PATH}", self.url))
+            .header("content-type", "application/json")
+            .bearer_auth(SERVICE_TOKEN)
+            .body(request.to_string());
+        tokio::spawn(async move {
+            let response = call.send().await.unwrap();
+            let status = response.status().as_u16();
+            (
+                status,
+                serde_json::from_slice(&response.bytes().await.unwrap()).unwrap(),
+            )
+        })
+    }
+    /// Barrier: waits until `condition` holds, failing with the diagnostic.
+    async fn until(&self, what: &str, condition: impl Fn(&Self) -> bool) {
+        if tokio::time::timeout(Duration::from_secs(30), async {
+            while !condition(self) {
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+        })
+        .await
+        .is_err()
+        {
+            panic!("timed out waiting for {what}: {}", self.broker_diagnostic());
+        }
+    }
+    fn broker_calls(&self) -> usize {
+        self.authority.calls.load(Ordering::SeqCst)
+    }
+    /// Holds native work open, sends `renewals` renewals one at a time (each
+    /// waits for its broker call), then releases native work.
+    async fn verify_with_renewals(&self, request: &Value, renewals: usize) -> (u16, Value) {
+        *self.held.hold.lock().unwrap() = Hold::Barrier;
+        let response = self.start(request);
+        self.until("native work to start", |f| {
+            f.authority.stage.load(Ordering::SeqCst) == DURING_NATIVE
+        })
+        .await;
+        for renewal in 1..=renewals {
+            self.renewals.send(()).unwrap();
+            self.until(&format!("renewal {renewal}"), |f| {
+                f.broker_calls() == 1 + renewal
+            })
+            .await;
+        }
+        self.held.release.add_permits(1);
+        response.await.unwrap()
     }
     async fn send(&self, request: &Value, credential: bool) -> (u16, Value) {
         let mut call = self
@@ -277,7 +444,37 @@ async fn native_proof_and_independent_broker_over_real_http() {
         2,
         "{diagnostic}"
     );
+    assert_eq!(
+        fixture.phases(),
+        ["before_native", "after_native"],
+        "{diagnostic}"
+    );
     println!("V2_CASE real_numeric_positive status=200 verified=true");
+    // #1221: with no renewal sent, the count stays exactly two however long
+    // native work takes (150 ms reproduced `left: 3 right: 2` on the wall clock).
+    for held_ms in [150u64, 1000] {
+        fixture.authorize(&request);
+        *fixture.held.hold.lock().unwrap() = Hold::Sleep(Duration::from_millis(held_ms));
+        let entries = fixture.held.entries.load(Ordering::SeqCst);
+        let (status, held) = fixture.send(&request, true).await;
+        let diagnostic = fixture.broker_diagnostic();
+        println!("V2_DIAG real_numeric_positive_held_{held_ms}ms {diagnostic}");
+        assert_eq!(status, 200, "{held}");
+        assert_eq!(held, result, "{diagnostic}");
+        assert_eq!(fixture.broker_calls(), 2, "{diagnostic}");
+        assert_eq!(
+            fixture.phases(),
+            ["before_native", "after_native"],
+            "{diagnostic}"
+        );
+        assert_eq!(
+            fixture.held.entries.load(Ordering::SeqCst),
+            entries + 1,
+            "{diagnostic}"
+        );
+        println!("V2_CASE real_numeric_positive_held_{held_ms}ms status=200 verified=true broker_calls=2");
+    }
+    fixture.authorize(&request);
     let (_, retry) = fixture.send(&request, true).await;
     assert_eq!(retry, result);
     println!("V2_CASE identical_numeric_retry status=200 verified=true acceptance=not_claimed");
@@ -471,20 +668,70 @@ async fn native_proof_and_independent_broker_over_real_http() {
     fixture
         .rejection("overlong_deadline", &changed, "deadline_exceeded")
         .await;
-    fixture.authorize(&request);
-    fixture.authority.revoke_on.store(2, Ordering::SeqCst);
-    fixture
-        .rejection(
+    // #1221: each case names the authorization that must refuse. Call 2 is the
+    // renewal only when a renewal is sent while native work is held, and the
+    // post-work check only when none is; the recorded phase proves which.
+    for (name, at_renewal, revoke, code) in [
+        ("revoked_at_renewal", true, true, "key_context_unavailable"),
+        ("expired_at_renewal", true, false, "deadline_exceeded"),
+        (
             "revoked_after_native_work",
-            &request,
+            false,
+            true,
             "key_context_unavailable",
-        )
-        .await;
-    fixture.authorize(&request);
-    fixture.authority.expire_on.store(2, Ordering::SeqCst);
-    fixture
-        .rejection("expired_after_native_work", &request, "deadline_exceeded")
-        .await;
+        ),
+        (
+            "expired_after_native_work",
+            false,
+            false,
+            "deadline_exceeded",
+        ),
+    ] {
+        fixture.authorize(&request);
+        let trigger = if revoke {
+            &fixture.authority.revoke_on
+        } else {
+            &fixture.authority.expire_on
+        };
+        trigger.store(2, Ordering::SeqCst);
+        let entries = fixture.held.entries.load(Ordering::SeqCst);
+        let native_calls = fixture.native.calls.load(Ordering::SeqCst);
+        let (status, refused) = fixture
+            .verify_with_renewals(&request, usize::from(at_renewal))
+            .await;
+        let diagnostic = fixture.broker_diagnostic();
+        println!("V2_DIAG {name} {diagnostic}");
+        assert!(status >= 400, "{name}: {refused} {diagnostic}");
+        assert_eq!(refused["code"], code, "{name}: {refused} {diagnostic}");
+        assert!(validate("Error", &refused), "{name}: {refused}");
+        assert!(
+            refused.get("verified") != Some(&json!(true)),
+            "{name}: {refused}"
+        );
+        assert!(refused.get("proofDigest").is_none(), "{name}: {refused}");
+        let refusing = if at_renewal {
+            "during_native"
+        } else {
+            "after_native"
+        };
+        assert_eq!(
+            fixture.phases(),
+            ["before_native", refusing],
+            "{name}: the {refusing} authorization must be the one that refuses; {diagnostic}"
+        );
+        assert_eq!(
+            fixture.held.entries.load(Ordering::SeqCst),
+            entries + 1,
+            "{name}: {diagnostic}"
+        );
+        // Refused at renewal: native work is cancelled before the verifier runs.
+        assert_eq!(
+            fixture.native.calls.load(Ordering::SeqCst),
+            native_calls + usize::from(!at_renewal),
+            "{name}: {diagnostic}"
+        );
+        println!("V2_CASE {name} status={status} code={code} refused_by={refusing}");
+    }
     fixture.authorize(&request);
     let permit = fixture
         .service
@@ -603,6 +850,103 @@ async fn native_proof_and_independent_broker_over_real_http() {
         )
         .unwrap();
     }
+}
+/// Builds and proves the fixture request against this fixture's native key.
+async fn proved_request(fixture: &Fixture) -> Value {
+    let mut request = template();
+    request["deadlineAt"] = json!(timestamp(120));
+    request["expected"]["key"] = fixture.native.key();
+    let proof = NativeContext::prove(&fixture.native, &request["statement"]).unwrap();
+    let bytes = STANDARD.decode(proof["bytes"].as_str().unwrap()).unwrap();
+    request["proof"] = proof;
+    request["expected"]["proofArtifact"]["sha256"] = json!(sha(&bytes));
+    request
+}
+/// #1221: renewals are counted exactly, in order, around one native execution.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn renewals_during_native_work_are_exact_and_ordered() {
+    let fixture = Fixture::new().await;
+    let request = proved_request(&fixture).await;
+    for renewals in [0usize, 1, 3] {
+        fixture.authorize(&request);
+        let entries = fixture.held.entries.load(Ordering::SeqCst);
+        let native_calls = fixture.native.calls.load(Ordering::SeqCst);
+        let (status, result) = fixture.verify_with_renewals(&request, renewals).await;
+        let diagnostic = fixture.broker_diagnostic();
+        println!("V2_DIAG renewals_{renewals} {diagnostic}");
+        assert_eq!(status, 200, "{result} {diagnostic}");
+        assert_eq!(result["verified"], true, "{diagnostic}");
+        let mut expected = vec!["before_native"];
+        expected.extend(std::iter::repeat_n("during_native", renewals));
+        expected.push("after_native");
+        assert_eq!(fixture.phases(), expected, "{diagnostic}");
+        assert_eq!(fixture.broker_calls(), renewals + 2, "{diagnostic}");
+        assert_eq!(
+            fixture.held.entries.load(Ordering::SeqCst),
+            entries + 1,
+            "{diagnostic}"
+        );
+        assert_eq!(
+            fixture.native.calls.load(Ordering::SeqCst),
+            native_calls + 1,
+            "{diagnostic}"
+        );
+        println!(
+            "V2_CASE renewals_{renewals} status=200 broker_calls={} native_executions=1",
+            renewals + 2
+        );
+    }
+}
+/// The production source is the 100 ms wall-clock interval, and it does renew
+/// while native work runs. Only "at least one" is asserted: the exact count of
+/// a wall-clock source depends on the runner, which is what #1221 removes from
+/// the other tests.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn production_renewal_source_is_the_100ms_interval() {
+    assert_eq!(RENEWAL_INTERVAL, Duration::from_millis(100));
+    assert!(matches!(
+        Service::unavailable().renewal,
+        Renewal::Interval(period) if period == RENEWAL_INTERVAL
+    ));
+    let native = Arc::new(NativeContext::setup().unwrap());
+    let configured = Service::configured(
+        native.clone(),
+        Arc::new(HttpAdmissionBroker::new("http://127.0.0.1:9/", BROKER_TOKEN.into()).unwrap()),
+        SERVICE_TOKEN.into(),
+        "0".repeat(40),
+        Arc::new(SystemClock),
+    )
+    .unwrap();
+    assert!(matches!(
+        configured.renewal,
+        Renewal::Interval(period) if period == RENEWAL_INTERVAL
+    ));
+    let fixture = Fixture::new().await;
+    let request = proved_request(&fixture).await;
+    fixture.authorize(&request);
+    let wall_clock = Service::configured(
+        fixture.held.clone(),
+        Arc::new(HttpAdmissionBroker::new(&fixture.broker_url, BROKER_TOKEN.into()).unwrap()),
+        SERVICE_TOKEN.into(),
+        "0".repeat(40),
+        Arc::new(SystemClock),
+    )
+    .unwrap();
+    *fixture.held.hold.lock().unwrap() = Hold::Sleep(Duration::from_millis(450));
+    let verified = wall_clock.execute(&request).await.unwrap();
+    let diagnostic = fixture.broker_diagnostic();
+    // This case uses the wall-clock interval; `renewal=driven` in the shared
+    // diagnostic describes the fixture service, not this one.
+    println!("V2_DIAG production_interval source=interval_100ms {diagnostic}");
+    assert_eq!(verified["verified"], true, "{diagnostic}");
+    let phases = fixture.phases();
+    assert_eq!(phases.first(), Some(&"before_native"), "{diagnostic}");
+    assert_eq!(phases.last(), Some(&"after_native"), "{diagnostic}");
+    assert!(
+        phases.iter().filter(|p| **p == "during_native").count() >= 1,
+        "the 100 ms interval must renew during 450 ms of native work: {diagnostic}"
+    );
+    println!("V2_CASE production_interval_renews status=200 renewal_interval_ms=100");
 }
 #[tokio::test]
 async fn absent_backend_never_satisfies_genuine_gate() {
