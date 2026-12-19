@@ -15,6 +15,7 @@
     "test:security": "node --test scripts/image-compatibility.test.mjs",
     "test:production": "node --test scripts/production-compatibility.test.mjs",
     "test:browser": "node scripts/workspace-browser-check.mjs",
+    "test:g06-regulator-browser": "node scripts/g06-regulator-browser-check.mjs",
     "test:financial-browser": "node scripts/financial-browser-check.mjs",
     "test:data-browser": "node scripts/data-browser-check.mjs",
     "test:modules-browser": "node scripts/modules-browser-check.mjs",
