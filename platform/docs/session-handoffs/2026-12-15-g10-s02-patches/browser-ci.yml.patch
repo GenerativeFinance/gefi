@@ -1,0 +1,95 @@
+diff --git a/.github/workflows/browser-ci.yml b/.github/workflows/browser-ci.yml
+new file mode 100644
+index 0000000..e6e4e7d
+--- /dev/null
++++ b/.github/workflows/browser-ci.yml
+@@ -0,0 +1,89 @@
++name: Browser CI (informational)
++# #1230 / S02-T19. Informational only: not in Platform / Required, no ruleset entry, contents: read, no secrets.
++# Selection and the nightly inventory live in platform/ci/browser/selection.py (tested in python-ci-tests).
++on:
++  pull_request:
++  schedule:
++    - cron: "41 2 * * *" # OPEN (#1230 step 3, #971): nightly time; freshness is read from the previous report.
++  workflow_dispatch: {}
++permissions:
++  contents: read
++concurrency:
++  group: browser-ci-${{ github.event.pull_request.number || github.ref }}
++  cancel-in-progress: true
++jobs:
++  select:
++    name: Browser / Select
++    runs-on: ubuntu-24.04
++    timeout-minutes: 5
++    outputs:
++      applies: ${{ steps.pr.outputs.applies }}
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          fetch-depth: 2
++          persist-credentials: false
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
++        with:
++          python-version: "3.12.14"
++      - name: Changed paths (same rule as Platform / Lane applicability)
++        if: github.event_name == 'pull_request'
++        working-directory: platform
++        run: python3 ci/lane_gate.py changes --out "$RUNNER_TEMP/changes.json" || true # a failed diff is read as "applies"
++      - id: pr
++        name: Decide whether the browser job applies
++        working-directory: platform
++        run: |
++          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
++            python3 ci/browser/selection.py pr --changes "$RUNNER_TEMP/changes.json" --output "$RUNNER_TEMP/browser-selection.json"
++          else
++            echo "applies=true" >> "$GITHUB_OUTPUT"
++          fi
++      - name: Nightly coverage inventory (informational)
++        if: github.event_name != 'pull_request'
++        working-directory: platform
++        run: python3 ci/browser/selection.py nightly --output "$RUNNER_TEMP/browser-nightly.json" && cat "$RUNNER_TEMP/browser-nightly.json" >> "$GITHUB_STEP_SUMMARY"
++
++  preview:
++    name: Browser / Preview and journeys
++    needs: select
++    if: needs.select.outputs.applies == 'true'
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++        with:
++          node-version: "24.22.3"
++      - uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
++        with:
++          version: "10.33.3"
++      - run: pnpm install --frozen-lockfile
++        working-directory: platform
++      - name: Browser (OPEN, #1230 owner decision 3: download or runner image)
++        working-directory: platform
++        run: pnpm exec playwright install --with-deps chromium
++      - name: Build the web app once
++        working-directory: platform
++        run: pnpm --filter @gefi/web build
++      - name: Built-preview smoke (desktop, phone, keyboard)
++        working-directory: platform/apps/web
++        run: |
++          GEFI_MODE=demo NEXT_TELEMETRY_DISABLED=1 ./node_modules/.bin/next start -H 127.0.0.1 -p 3917 > "$RUNNER_TEMP/next.log" 2>&1 &
++          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:3917/home && break; sleep 1; done
++          node ../../ci/browser/preview-browser-smoke.mjs http://127.0.0.1:3917 "$RUNNER_TEMP/preview-browser"
++      - name: Five journeys
++        if: always()
++        working-directory: platform
++        run: node ci/browser/run-journeys.mjs --evidence "$RUNNER_TEMP/journeys" --revision "$GITHUB_SHA"
++      - name: Evidence on failure only
++        if: failure()
++        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: browser-ci-evidence
++          path: |
++            ${{ runner.temp }}/preview-browser
++            ${{ runner.temp }}/journeys
++          retention-days: 7 # OPEN (#970)

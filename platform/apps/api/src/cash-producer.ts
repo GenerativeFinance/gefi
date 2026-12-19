@@ -33,6 +33,9 @@ export type CashProducer = {
   engineDigest: string;
   engineBytes: number;
   environmentDigest: string;
+  /** Manifest v2 identity (#1263, #1266): the interpreter this producer runs and the exact module bytes it loads. */
+  runtimeProfile: { interpreter: string; executableSha256: string; arch: string; platform: string; imageDigest: null };
+  dependencies: { kind: "stdlib_only"; modules: { name: string; sha256: string }[] };
   produce(input: z.infer<typeof CashInputV1>, bindings: Binding): Promise<CashProduction>;
 };
 
@@ -89,6 +92,11 @@ export async function pinnedCashProducer(python: string): Promise<CashProducer> 
     engineDigest: await bytesDigest(Buffer.from(engine)),
     engineBytes: Buffer.byteLength(engine),
     environmentDigest,
+    // `-I -S` with the pinned module copies below: no site-packages, so the modules are the whole dependency set.
+    runtimeProfile: { interpreter: runtime.stdout.trim(), executableSha256: binaryDigest, arch: process.arch, platform: process.platform, imageDigest: null },
+    dependencies: { kind: "stdlib_only", modules: Object.entries(moduleHashes)
+      .map(([file, sha256]) => ({ name: file === "__init__.py" ? "gefi_quant" : `gefi_quant.${file.replace(/\.py$/, "")}`, sha256 }))
+      .sort((a, b) => a.name.localeCompare(b.name)) },
     async produce(input, bindings) {
       if (await bytesDigest(await readFile(python)) !== binaryDigest) {
         return { reason: "cash_python_changed", exitCode: null };
