@@ -16,6 +16,9 @@ const TIMING = new Set(["eventTime", "availableAt", "vintageId"]);
 
 export { generatorProviderId };
 
+/** The ENG-28 generator's entry in `platform/data-sources/` (#1252). */
+export const GENERATOR_SOURCE = { id: "eng28-synthetic-cashflow-generator", termsVersion: "repository-generator-v1" } as const;
+
 function reject(reason: string): never {
   throw new Error(`generated_snapshot_rejected:${reason}`);
 }
@@ -47,7 +50,7 @@ function fieldsOf(content: Record<string, unknown>[]) {
  * the snapshot body, so the platform snapshot digest binds it.
  */
 export async function admitGeneratedSnapshot(datasets: Datasets, scope: Scope, input: {
-  manifest: unknown; records: string;
+  manifest: unknown; records: string; retrievedAt?: Date;
   policy: { id: string; version: number; validFrom: string; expiresAt: string; retentionUntil: string;
     existingArtifactAction: DataPolicy["existingArtifactAction"] };
 }) {
@@ -88,7 +91,11 @@ export async function admitGeneratedSnapshot(datasets: Datasets, scope: Scope, i
   const snapshot = await datasets.snapshot({ schemaVersion: "gefi.domain.v1", id: handoff.snapshotId, datasetId: dataset.id, scope,
     providerId, contentDigest, schemaDigest: await digest("data-schema", dataset.fields), policyDigest,
     asOf: handoff.snapshot.asOf, interval: handoff.snapshot.interval, records: meta,
-    quality: [...handoff.snapshot.quality, provenance], parentSnapshotId: null, correctionReason: null });
+    quality: [...handoff.snapshot.quality, provenance], parentSnapshotId: null, correctionReason: null },
+  // #1252: the generator's register entry; the retrieved bytes are the handoff's records file.
+  { sourceId: GENERATOR_SOURCE.id, termsVersion: GENERATOR_SOURCE.termsVersion, retrieval: {
+    retrievedAt: (input.retrievedAt ?? new Date()).toISOString(), retrievedBy: "operator-generated-snapshot-admission",
+    locator: `eng28-handoff:${handoff.version}:${handoff.snapshotId}/snapshot-records.jsonl`, sha256: recordsSha256 } });
   return {
     snapshot: { id: handoff.snapshotId, snapshotDigest: snapshot.snapshotDigest, records: meta.length },
     dataset: { id: dataset.id, providerId, fields: dataset.fields }, policyDigest,

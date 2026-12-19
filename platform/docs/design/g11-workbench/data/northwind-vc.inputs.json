@@ -1,0 +1,422 @@
+{
+  "fixture": "northwind-vc",
+  "label": "Fictional fixture",
+  "notice": "Fictional inputs entered for design and test. Northwind Analytics, PRJ-014 and every figure here are invented; they describe no real company, round or person.",
+  "company": "Northwind Analytics",
+  "project": {
+    "id": "PRJ-014",
+    "name": "Atlas Runway Plan"
+  },
+  "case": "Northwind Series A",
+  "dataset": null,
+  "datasetStatement": "No dataset: every input entered by you",
+  "inputOrigin": "analyst_entered_fictional",
+  "valuation": {
+    "modelVersionId": "vc-valuation-1_0_0",
+    "base": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "valuationDate": "2027-01-01",
+      "exitDate": "2032-12-31",
+      "investmentMinor": "500000000",
+      "exitMetricMinor": "2500000000",
+      "metricBasis": "revenue",
+      "exitMultiplePpm": 6000000,
+      "exitNetDebtMinor": "150000000",
+      "equityPolicy": "enterprise_less_net_debt_floor_zero",
+      "target": {
+        "kind": "moic",
+        "valuePpm": 10000000,
+        "dayCount": "not_applicable"
+      },
+      "dilutionRounds": [
+        {
+          "date": "2028-07-01",
+          "dilutionPpm": 200000
+        },
+        {
+          "date": "2030-01-01",
+          "dilutionPpm": 150000
+        }
+      ]
+    },
+    "grid": {
+      "rule": "Each cell replaces exitMultiplePpm and dilutionRounds of the base case; dilutionRounds is the first roundCount entries of roundSchedule. Every other input is unchanged.",
+      "exitMultiplePpm": [
+        4000000,
+        6000000,
+        8000000
+      ],
+      "roundCounts": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "roundSchedule": [
+        {
+          "id": "series-b",
+          "date": "2028-07-01",
+          "dilutionPpm": 200000
+        },
+        {
+          "id": "series-c",
+          "date": "2030-01-01",
+          "dilutionPpm": 150000
+        },
+        {
+          "id": "series-d",
+          "date": "2031-07-01",
+          "dilutionPpm": 100000
+        }
+      ],
+      "baseCell": {
+        "exitMultiplePpm": 6000000,
+        "roundCount": 2
+      }
+    },
+    "cases": [
+      {
+        "id": "full-future-dilution",
+        "rule": "Full future dilution: no ownership remains after the last round.",
+        "replace": {
+          "dilutionRounds": [
+            {
+              "date": "2028-07-01",
+              "dilutionPpm": 1000000
+            }
+          ]
+        }
+      },
+      {
+        "id": "ownership-above-100",
+        "rule": "Ownership above 100%: the investment exceeds the implied post-money.",
+        "replace": {
+          "exitMetricMinor": "300000000"
+        }
+      },
+      {
+        "id": "dilution-after-exit",
+        "rule": "Dilution after exit: rounds must fall between the valuation date and the exit date.",
+        "replace": {
+          "dilutionRounds": [
+            {
+              "date": "2028-07-01",
+              "dilutionPpm": 200000
+            },
+            {
+              "date": "2033-06-01",
+              "dilutionPpm": 150000
+            }
+          ]
+        }
+      },
+      {
+        "id": "fixed-multiple-with-day-count",
+        "rule": "Fixed multiple with a day count: a multiple target takes no day count.",
+        "replace": {
+          "target": {
+            "kind": "moic",
+            "valuePpm": 10000000,
+            "dayCount": "ACT/365F_whole_years"
+          }
+        }
+      },
+      {
+        "id": "annual-target-part-year",
+        "rule": "An annual target needs whole 365-day years between valuation and exit.",
+        "replace": {
+          "target": {
+            "kind": "annual_rate",
+            "valuePpm": 400000,
+            "dayCount": "ACT/365F_whole_years"
+          }
+        }
+      },
+      {
+        "id": "zero-exit-equity",
+        "rule": "Zero exit equity: net debt at exit is at least the exit enterprise value.",
+        "replace": {
+          "exitNetDebtMinor": "20000000000"
+        }
+      },
+      {
+        "id": "too-many-rounds",
+        "rule": "Too many rounds: at most 50 future rounds.",
+        "replace": {
+          "dilutionRounds": [
+            {
+              "date": "2027-02-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-03-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-04-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-05-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-06-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-07-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-08-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-09-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-10-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-11-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2027-12-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-01-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-02-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-03-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-04-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-05-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-06-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-07-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-08-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-09-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-10-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-11-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2028-12-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-01-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-02-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-03-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-04-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-05-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-06-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-07-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-08-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-09-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-10-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-11-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2029-12-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-01-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-02-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-03-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-04-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-05-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-06-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-07-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-08-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-09-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-10-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-11-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2030-12-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2031-01-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2031-02-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2031-03-01",
+              "dilutionPpm": 10000
+            },
+            {
+              "date": "2031-04-01",
+              "dilutionPpm": 10000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "runway": {
+    "modelVersionId": "runway-1_0_0",
+    "nextRound": {
+      "id": "series-b",
+      "source": "valuation.base.dilutionRounds[0].date"
+    },
+    "base": {
+      "cash": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2027-01-01",
+        "horizonMonths": 24,
+        "openingCashMinor": "650000000",
+        "thresholdMinor": "100000000",
+        "monthlyReceiptsMinor": "25000000",
+        "monthlyPaymentsMinor": "52000000",
+        "growthPpm": 20000,
+        "collectionDelayDays": 30,
+        "events": []
+      },
+      "hires": [
+        {
+          "id": "eng-1",
+          "startDate": "2027-03-01",
+          "endExclusive": null,
+          "monthlyCostMinor": "1500000"
+        },
+        {
+          "id": "eng-2",
+          "startDate": "2027-06-15",
+          "endExclusive": null,
+          "monthlyCostMinor": "1500000"
+        }
+      ],
+      "funding": [],
+      "fundingScenarioId": "no-new-funding",
+      "sourceObservedOn": "2026-12-20",
+      "maxAgeDays": 31,
+      "stalePolicy": "block"
+    },
+    "cases": [
+      {
+        "id": "future-dated-input",
+        "rule": "Future-dated runway input: the source observation is after the start date.",
+        "replace": {
+          "sourceObservedOn": "2027-01-15"
+        }
+      },
+      {
+        "id": "stale-input-blocked",
+        "rule": "Stale runway input, block policy: the observation is older than the permitted age.",
+        "replace": {
+          "sourceObservedOn": "2026-10-01"
+        }
+      },
+      {
+        "id": "stale-input-warned",
+        "rule": "Stale runway input, warn policy: the run is kept with a stale-observation warning.",
+        "replace": {
+          "sourceObservedOn": "2026-10-01",
+          "stalePolicy": "allow_with_warning"
+        }
+      }
+    ]
+  }
+}

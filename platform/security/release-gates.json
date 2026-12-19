@@ -1,0 +1,414 @@
+{
+  "schema": "gefi.release-gates.v1",
+  "statement": "Security gate register for #1281. Results come from the Status enum in platform/packages/schemas/src/domain/common.ts. Every first-merge result is not_run. Rows that overlap platform/ci/gates.json reference its key and do not restate its status.",
+  "recovery_targets": {
+    "issue": 1285,
+    "recovery_point_minutes": 15,
+    "recovery_time_minutes": 240,
+    "nature": "internal planning hypothesis, not a claim"
+  },
+  "scanning_threshold": {
+    "issue": 1286,
+    "fail_at": [
+      "high",
+      "critical"
+    ],
+    "dispositions_may_waive": false,
+    "basis": "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/scripts/audit-dependencies.mjs#L67-L72"
+  },
+  "rows": [
+    {
+      "id": "P0-oidc-mfa-session-csrf",
+      "priority": "P0",
+      "title": "OIDC, MFA, session and CSRF design",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "S04 identity and tenancy",
+      "issues": [
+        1272,
+        1273,
+        61
+      ],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/pull/1205",
+        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/apps/web/src/lib/control-proxy.ts#L21-L22",
+        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/apps/api/src/authorization.ts#L34-L35"
+      ],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Issuers are hard-coded and no MFA claim is required on main; provider and verifier decisions are open in #1256.",
+      "gates_json": [
+        "authentication-and-tenant-isolation"
+      ]
+    },
+    {
+      "id": "P0-tenant-isolation",
+      "priority": "P0",
+      "title": "Tenant isolation for every resource family",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "S04 identity and tenancy",
+      "issues": [
+        1274
+      ],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/packages/db/drizzle/0002_durable_invariants.sql#L51-L69"
+      ],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Write-scope triggers exist; row-level security and separate database roles do not.",
+      "gates_json": [
+        "authentication-and-tenant-isolation"
+      ]
+    },
+    {
+      "id": "P0-durable-postgresql",
+      "priority": "P0",
+      "title": "Durable PostgreSQL, migration and restore",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "S05 staging and release",
+      "issues": [
+        1216,
+        1285
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate.",
+      "gates_json": [
+        "restart-safe-persistence"
+      ]
+    },
+    {
+      "id": "P0-encryption-secrets",
+      "priority": "P0",
+      "title": "Encryption and secrets",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "S04 identity and tenancy",
+      "issues": [
+        1282,
+        1283
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate."
+    },
+    {
+      "id": "P0-data-classification-retention",
+      "priority": "P0",
+      "title": "Data classification, retention and deletion",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "S07 dataset rights",
+      "issues": [
+        1253,
+        85
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate."
+    },
+    {
+      "id": "P0-provider-agreements",
+      "priority": "P0",
+      "title": "Provider and subprocessor agreements",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "owner and legal counsel",
+      "issues": [
+        1254,
+        1257,
+        1250
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Requires the #1254 legal entity; no plan issue exists yet (tracked on #1250). Not an engineering deliverable."
+    },
+    {
+      "id": "P0-threat-model-incident-response",
+      "priority": "P0",
+      "title": "Threat model and incident response",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "S04 identity and tenancy",
+      "issues": [
+        1281,
+        1282
+      ],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/docs/threat-model.md"
+      ],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. The platform threat model is a draft; the incident-response runbook has not been exercised by named people."
+    },
+    {
+      "id": "P0-scanning-sbom",
+      "priority": "P0",
+      "title": "Dependency and image scanning, SBOM",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "S02 CI and merge contracts",
+      "issues": [
+        1286,
+        966
+      ],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/scripts/audit-dependencies.mjs#L67-L72"
+      ],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Partial on main: JavaScript and Ruby audits block high and critical advisories. No SBOM, image, secret, Python or Rust dependency scanning."
+    },
+    {
+      "id": "P0-audit-integrity-operator-access",
+      "priority": "P0",
+      "title": "Audit integrity and restricted operator access",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "S04 identity and tenancy",
+      "issues": [
+        1275,
+        83,
+        1283
+      ],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/packages/db/drizzle/0002_durable_invariants.sql#L73-L79"
+      ],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate."
+    },
+    {
+      "id": "P0-backup-restore-dr",
+      "priority": "P0",
+      "title": "Backup restore and disaster-recovery exercise",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "S05 staging and release",
+      "issues": [
+        1285
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate."
+    },
+    {
+      "id": "P0-external-identity-isolation-test",
+      "priority": "P0",
+      "title": "External test of identity and tenant isolation",
+      "source": "R1 R&D and engineering strategy, section 10 (P0 to P2 gates)",
+      "owner": "owner (independent assessor to be engaged)",
+      "issues": [
+        1287,
+        1258
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Requires an independent human assessor; an AI session or another account does not satisfy it."
+    },
+    {
+      "id": "P1-sandboxed-runtime",
+      "priority": "P1",
+      "title": "Sandboxed runtime with no network",
+      "source": "R1 section 10, P1 gates (apply once third-party models run)",
+      "owner": "S01 decision register (model-provider policy)",
+      "issues": [
+        1257
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not applicable until third-party or proprietary models run; recorded as not_run, never as passed."
+    },
+    {
+      "id": "P1-resource-limits",
+      "priority": "P1",
+      "title": "Per-run resource limits",
+      "source": "R1 section 10, P1 gates (apply once third-party models run)",
+      "owner": "S01 decision register (model-provider policy)",
+      "issues": [
+        1257
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not applicable until third-party or proprietary models run; recorded as not_run, never as passed."
+    },
+    {
+      "id": "P1-signed-artifacts",
+      "priority": "P1",
+      "title": "Signed or pinned artifacts",
+      "source": "R1 section 10, P1 gates (apply once third-party models run)",
+      "owner": "S01 decision register (model-provider policy)",
+      "issues": [
+        1286,
+        1220
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not applicable until third-party or proprietary models run; recorded as not_run, never as passed."
+    },
+    {
+      "id": "P1-secrets-isolation-egress",
+      "priority": "P1",
+      "title": "Secrets isolation and egress allowlist",
+      "source": "R1 section 10, P1 gates (apply once third-party models run)",
+      "owner": "S01 decision register (model-provider policy)",
+      "issues": [
+        1282,
+        1257
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not applicable until third-party or proprietary models run; recorded as not_run, never as passed."
+    },
+    {
+      "id": "P1-malicious-model-corpus",
+      "priority": "P1",
+      "title": "Fuzzing and malicious-model corpus",
+      "source": "R1 section 10, P1 gates (apply once third-party models run)",
+      "owner": "S01 decision register (model-provider policy)",
+      "issues": [
+        1257
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not applicable until third-party or proprietary models run; recorded as not_run, never as passed."
+    },
+    {
+      "id": "P1-artifact-scanning-output-validation",
+      "priority": "P1",
+      "title": "Artifact scanning and output validation",
+      "source": "R1 section 10, P1 gates (apply once third-party models run)",
+      "owner": "S01 decision register (model-provider policy)",
+      "issues": [
+        1257
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not applicable until third-party or proprietary models run; recorded as not_run, never as passed."
+    },
+    {
+      "id": "P2-participant-identity",
+      "priority": "P2",
+      "title": "Participant identity and governance",
+      "source": "R1 section 10, P2 gates (federation deferred)",
+      "owner": "owner (federation programme)",
+      "issues": [
+        63
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Federation is deferred; recorded as not_run, never as passed.",
+      "gates_json": [
+        "duplicate-participant-identity"
+      ]
+    },
+    {
+      "id": "P2-protocol-transport",
+      "priority": "P2",
+      "title": "Approved protocol and transport",
+      "source": "R1 section 10, P2 gates (federation deferred)",
+      "owner": "owner (federation programme)",
+      "issues": [
+        64,
+        75
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Federation is deferred; recorded as not_run, never as passed.",
+      "gates_json": [
+        "rejected-verifier-transport",
+        "cross-language-wire-contracts"
+      ]
+    },
+    {
+      "id": "P2-crypto-review",
+      "priority": "P2",
+      "title": "Independent cryptographic review",
+      "source": "R1 section 10, P2 gates (federation deferred)",
+      "owner": "owner (federation programme)",
+      "issues": [
+        64,
+        78
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Federation is deferred; recorded as not_run, never as passed.",
+      "gates_json": [
+        "genuine-exact-artifact-proof"
+      ]
+    },
+    {
+      "id": "P2-privacy-accountant",
+      "priority": "P2",
+      "title": "A real privacy accountant",
+      "source": "R1 section 10, P2 gates (federation deferred)",
+      "owner": "owner (federation programme)",
+      "issues": [
+        78
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Federation is deferred; recorded as not_run, never as passed."
+    },
+    {
+      "id": "P2-poisoning-collusion-dropout-replay",
+      "priority": "P2",
+      "title": "Poisoning, collusion, dropout and replay tests",
+      "source": "R1 section 10, P2 gates (federation deferred)",
+      "owner": "owner (federation programme)",
+      "issues": [
+        63,
+        76
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Federation is deferred; recorded as not_run, never as passed.",
+      "gates_json": [
+        "round-acceptance-idempotency"
+      ]
+    },
+    {
+      "id": "P2-legal-basis-dua",
+      "priority": "P2",
+      "title": "Legal basis and data-use agreement",
+      "source": "R1 section 10, P2 gates (federation deferred)",
+      "owner": "owner (federation programme)",
+      "issues": [
+        1254
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Federation is deferred; recorded as not_run, never as passed."
+    },
+    {
+      "id": "S-1215-durable-postgresql",
+      "priority": "supporting",
+      "title": "#1215 feeds durable PostgreSQL",
+      "source": "Supporting row from #1281 implementation scope item 4",
+      "owner": "S05 staging and release",
+      "issues": [
+        1215
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate.",
+      "gates_json": [
+        "restart-safe-persistence"
+      ]
+    },
+    {
+      "id": "S-1219-deploy-authentication",
+      "priority": "supporting",
+      "title": "#1219 feeds identity: a deploy that cannot authenticate must not read healthy",
+      "source": "Supporting row from #1281 implementation scope item 4",
+      "owner": "S05 staging and release",
+      "issues": [
+        1219,
+        1256
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. If ADR-0002 retires the gefi-api Worker, this row will say so; ADR-0002 is not decided."
+    },
+    {
+      "id": "S-1220-release-images",
+      "priority": "supporting",
+      "title": "#1220 feeds scanning and SBOM: images built on the exact release commit",
+      "source": "Supporting row from #1281 implementation scope item 4",
+      "owner": "S05 staging and release",
+      "issues": [
+        1220
+      ],
+      "evidence": [],
+      "result": "not_run",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate."
+    }
+  ]
+}
