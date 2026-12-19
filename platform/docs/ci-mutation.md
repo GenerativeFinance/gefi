@@ -91,6 +91,44 @@ That binding exists twice in `verify_preview.py`. Removing it from `verify()` is
 records this as a survivor with a *proposed* reason. The owner decides whether to accept it or to add a test that
 calls `decide()` directly.
 
+## Required's own assertions (S02, 2026-12-15)
+
+Nine seeds were added for the assertions `Platform / Required` rests on. Each names an `assertion` area:
+`lane-gate` (`lane_gate.py`), `aggregate-decision` (`aggregate.py`) or `evidence-check` (`run.valid_counts` and
+`aggregate.classify`). Their commands run one module, or named tests in it with unittest's `-k`, so they do not
+depend on parts of the checkout the seed list does not copy. The tests in `test_ci_mutation.py` now also check that
+every Python command passes unmutated in a scratch copy of the seed list, and that every named failing test and
+every `-k` filter exists in the module its command runs.
+
+The same run found that the copy list left out `platform/packages/db/drizzle`, which
+`test_contradictory_evidence.py` reads. Every seed on that command, including the no-op control, was `not_run`
+(`baseline_failed`). It is now copied.
+
+Measured locally on base `49803a8932c1f57b92a8af2047cb36ede35c4fba`, both cache states, 14.1 s, source unchanged:
+
+| Seed | clean | warm | Expected |
+|---|---|---|---|
+| `provenance:lane-report-run-attempt-binding` | killed | killed | killed |
+| `authorization:lane-changes-recomputed` | killed | killed | killed |
+| `evidence:lane-absent-evidence-named` | killed | killed | killed |
+| `equivalent:lane-applicable-failed-job` | survived | survived | survived (proposed: equivalent mutant) |
+| `provenance:aggregate-dirty-report` | killed | killed | killed |
+| `evidence:aggregate-measured-checks-present` | killed | killed | killed |
+| `boundary:aggregate-containers-not-affected-reason` | killed | killed | killed |
+| `boundary:evidence-skipped-tests-are-not-a-pass` | killed | killed | killed |
+| `evidence:classify-absent-prefixes` | killed | killed | killed |
+| `provenance:recovery-receipt-phase-binding` | killed | killed | killed (was not_run: copy list) |
+| `control:comment-only-edit` | survived | survived | survived (was not_run: copy list) |
+
+Totals over both cache states: 20 killed, 6 survived, 2 not run, 0 errors. The 2 not run are the TypeScript
+boundary seed: its baseline needs a full checkout and installed packages, which this local run did not have. Nothing
+differed between the cache states. `evidence:lane-absent-evidence-named` is killed only by
+`LeafReportTests.test_an_applicable_missing_result_is_absent_evidence_not_a_failure`; the `assess` tests alone do not
+pin the absent-evidence branch.
+
+For a reader who wants three words: `killed` is caught, `survived` is not caught, and `not_run` or `error` is
+uncertain. Uncertain is never counted as caught.
+
 ## Proposed workflow job (not added)
 
 This is a proposal only. No file under `.github/workflows` is changed by this work. A separate workflow keeps the

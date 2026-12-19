@@ -1,0 +1,8 @@
+Hand-off for PR #1210 (S11 declarations; head 17114d4cddd26cb7db3b55a872d9da401680db5d). Not committed by S06.
+Apply on #1210's head: git apply g10s06-t15-gfm15.patch
+Adds test_kyb_membership_across_registry_corrections_matches_the_contract to
+platform/services/quant-engine/declaration-tests/test_s11_version_declarations.py (already listed in #1210's run.py
+entry, so no CI file change). It validates the 4 retained kyb-registry-corrections-v1 snapshots and an added
+same-name registered record against kyb-graph-1.1.0 inputSchema/outputSchema and checks every record is in
+memberRecordIds. Result: 6/6 on #1210 head; 6/6 on #1210 merged with main 49803a89.
+Owner: S11 (#1210 author) / S09 (declaration register).

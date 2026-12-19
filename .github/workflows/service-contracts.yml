@@ -38,9 +38,19 @@ jobs:
       - run: pnpm --filter @gefi/schemas typecheck && pnpm --filter @gefi/api typecheck
       - run: pnpm --filter @gefi/schemas test && pnpm --filter @gefi/api test
       - run: pip install -r services/contracts/requirements.txt
-      - run: PYTHONPATH=services/contracts python -m unittest discover -s services/contracts/tests -v
-      - run: cargo test --locked --manifest-path packages/service-contracts/Cargo.toml -- --nocapture
-      - run: cargo test --locked --manifest-path services/zk-verifier/Cargo.toml
+      # Pull requests: Platform / Python (python-service-contract-tests) and Platform / Rust (service-contracts-tests,
+      # zk-verifier-tests) run these same suites under Required on pinned toolchains; on PR #1426 (d9d16867) they
+      # collected the same 15 Python tests by name and 2 and 18 Rust tests (#968 parity matrix, S02-T14). Main pushes
+      # keep them: canonical main runs can be cancelled, so this run stays independent main coverage.
+      - name: Python contract tests (main pushes)
+        if: github.event_name != 'pull_request'
+        run: PYTHONPATH=services/contracts python -m unittest discover -s services/contracts/tests -v
+      - name: Rust service-contract tests (main pushes)
+        if: github.event_name != 'pull_request'
+        run: cargo test --locked --manifest-path packages/service-contracts/Cargo.toml -- --nocapture
+      - name: Rust zk-verifier tests (main pushes)
+        if: github.event_name != 'pull_request'
+        run: cargo test --locked --manifest-path services/zk-verifier/Cargo.toml
       - run: cargo build --locked --manifest-path services/zk-verifier/Cargo.toml
       - name: TypeScript to Rust HTTP conformance
         run: |
