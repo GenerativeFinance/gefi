@@ -41,3 +41,25 @@ the exact inspected research wheel and the candidate that exercised its
 upstream notice checker. The macOS owner record and this Linux diagnostic have
 separate wheel identities. The Linux artifact has no release distribution
 approval, and the release scanner still needs the actual deployable package.
+
+## Third-party code and data/model candidates in this repository
+
+[`third-party-code.inventory.json`](third-party-code.inventory.json) is an exact inventory of the tracked repository,
+checked by `ci/tests/test_third_party_code_inventory.py`:
+
+- every vendored component (`vendor/<name>` or `vendor/crates/<name>`) and every retained upstream, recovered or
+  attribution text, with its upstream source, its declared licence as upstream declares it, and its notice texts pinned
+  by SHA-256 and length;
+- every tracked `LICENSE`, `NOTICE`, `COPYING` or `UPSTREAM-LICENSE` file, listed either for a third-party candidate or
+  as a first-party notice;
+- every tracked dataset, columnar, array or serialized-model file, with its own `permissionRecord`.
+
+Adding or removing a vendored component, a notice file or a data/model file without updating the inventory fails the
+test, and so does a changed, empty or missing notice or a relabelled vendored manifest. Every vendored FZKML file must
+appear in the pinned upstream licence map with that licence, and the texts the map requires must ship with it. A data or
+model candidate cannot take its permission from a code licence, a code notice or a licence identifier. Today no model
+weights are tracked, and no data or model permission is recorded (`permissionRecord: null`), so none is claimed.
+
+This is metadata and byte coverage, not a legal review: no licence is interpreted, no compatibility is judged and no
+rights decision is recorded (`rightsDecisionId` is null throughout). Packaged candidates are inventoried by the release
+inspection, not by this file.
