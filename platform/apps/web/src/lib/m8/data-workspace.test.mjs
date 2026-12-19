@@ -165,3 +165,46 @@ test("sensitive markings are validated, kept in schema order, frozen and part of
     assert.match(result.errors.sensitiveFields, /listed category/);
   }
 });
+
+test("marking summary counts fields, marked and not marked from the live schema (G03-S05)", async () => {
+  const { markingSummary } = await import("./data-workspace.ts");
+  const schema = "invoice_id:string:none,customer_id:string:none,billing_email:string:none,invoice_date:timestamp:UTC,"
+    + "service_month:string:UTC,amount:number:USD,currency:string:ISO-4217,status:string:none";
+  const marks = { customer_id: "personal_identifier", billing_email: "contact_detail" };
+  assert.deepEqual(markingSummary(schemaRows(schema), marks), { fields: 8, marked: 2, notMarked: 6, uncategorised: 0, setAside: [] });
+  const removed = schema.replace("billing_email:string:none,", "");
+  assert.deepEqual(markingSummary(schemaRows(removed), marks), { fields: 7, marked: 1, notMarked: 6, uncategorised: 0, setAside: ["billing_email"] });
+  assert.equal(markingSummary(schemaRows(schema), { ...marks, billing_email: "" }).uncategorised, 1);
+  // Malformed and duplicate entries are not fields.
+  assert.equal(markingSummary(schemaRows("a:number:USD,a:number:USD,bad,,b:string:x"), {}).fields, 2);
+});
+
+test("classification cells never read approved; a local draft has no service record", async () => {
+  const { CLASSIFICATION_READ_STATES, classificationCell, classificationReads, APPROVED_CLASSIFICATION } = await import("./data-workspace.ts");
+  assert.equal(classificationCell("none_recorded"), "None recorded · a local draft has no service record");
+  assert.equal(classificationCell("pending_review", true), "Proposed · revision 1 · pending review · marked");
+  assert.equal(classificationCell("pending_review", false), "Proposed · revision 1 · pending review · not marked");
+  assert.equal(classificationCell("not_recorded_for_schema"), "Not applied · record is for an earlier schema");
+  assert.equal(classificationCell("history_invalid"), "Not shown · history failed its checks");
+  for (const state of CLASSIFICATION_READ_STATES) {
+    assert.doesNotMatch(classificationCell(state, true), /^approved|Approved/);
+    assert.doesNotMatch(classificationReads[state].tile, /^Approved/);
+  }
+  assert.equal(APPROVED_CLASSIFICATION, "Not available · no approved state exists");
+});
+
+test("keeping a draft: duplicate, session limit, or kept", async () => {
+  const { draftKeepOutcome, LOCAL_DRAFT_LIMIT } = await import("./data-workspace.ts");
+  const first = createMetadataDraft(input);
+  const again = createMetadataDraft(input);
+  assert.ok(first.ok && again.ok);
+  assert.equal(draftKeepOutcome([], first.dataset).kind, "kept");
+  const dup = draftKeepOutcome([first.dataset], again.dataset);
+  assert.equal(dup.kind, "duplicate");
+  assert.equal(dup.existing, first.dataset);
+  const other = createMetadataDraft({ ...input, name: "Other ledger" });
+  assert.ok(other.ok);
+  const full = Array.from({ length: LOCAL_DRAFT_LIMIT }, (_, i) => ({ ...first.dataset, id: `LOCAL-DATA-${i}`, name: `n${i}` }));
+  assert.equal(draftKeepOutcome(full, other.dataset).kind, "limit");
+  assert.equal(draftKeepOutcome(full.slice(1), other.dataset).kind, "kept");
+});
