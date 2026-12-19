@@ -156,6 +156,19 @@ class SymbolExtraction(Fixture):
         record = next(r for r in self.index["files"] if r["path"] == "db/0001_init.sql")
         self.assertEqual(record["symbols"][1]["container"], "Accounts")
 
+    def test_sqlite_trigger_body_is_one_statement(self):
+        sqlite = ("CREATE TABLE runs (id TEXT PRIMARY KEY, state TEXT);\n"
+                  "CREATE TRIGGER runs_immutable BEFORE UPDATE ON runs\n"
+                  "BEGIN\n"
+                  "  SELECT CASE WHEN OLD.state = 'done' THEN RAISE(ABORT, 'immutable') END;\n"
+                  "  SELECT 1;\n"
+                  "END;\n"
+                  "CREATE INDEX runs_state ON runs (state);\n")
+        [c] = make_repo(os.path.join(self.tmp.name, "sqlite"), [{"m.sql": sqlite}])
+        index = I.build_index(os.path.join(self.tmp.name, "sqlite"), c)
+        self.assertEqual(summary(index, "m.sql"), [("runs", "table", 1, 1, True), ("runs.runs_immutable", "trigger", 2, 6, True),
+                                                   ("runs_state", "index", 7, 7, True)])
+
     def test_records_are_attributed_to_exact_blobs(self):
         for record in self.index["files"]:
             data = subprocess.run(["git", "-C", self.repo, "show", f"{self.c}:{record['path']}"],
