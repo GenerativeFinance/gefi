@@ -46,8 +46,9 @@ def _instructions(text):
             continue
         line = pending + line
         pending = ""
-        word, _, rest = line.partition(" ")
-        yield word.upper(), rest.strip()
+        parts = line.split(maxsplit=1)
+        if parts:
+            yield parts[0].upper(), parts[1] if len(parts) == 2 else ""
     if pending:
         raise MapError("dockerfile ends inside a continued instruction")
 
@@ -58,11 +59,16 @@ def copy_sources(text):
     for instruction, rest in _instructions(text):
         if instruction == "ADD":
             raise MapError("ADD is not mapped; use COPY")
+        if instruction == "RUN" and re.match(r"^(?:--\S+\s+)*--mount(?:[=\s]|$)", rest):
+            raise MapError("RUN --mount is not mapped")
         if instruction != "COPY":
             continue
         if rest.startswith("["):
             raise MapError(f"JSON-form COPY is not mapped: {rest}")
-        words = shlex.split(rest)
+        try:
+            words = shlex.split(rest)
+        except ValueError as error:
+            raise MapError("invalid COPY arguments") from error
         flags = [word for word in words if word.startswith("--")]
         arguments = [word for word in words if not word.startswith("--")]
         if any(flag.startswith("--from") for flag in flags):
