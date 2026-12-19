@@ -21,10 +21,17 @@ of the text decide that:
   as `/bin/echo`, `command echo`, `builtin echo`) are text, so a classified command found only there is printed,
   not run. `executed(step)` is the widest reading alone.
 
+The shell is read as GitHub starts it: an unnamed shell is `bash -e {0}` and `sh` is `sh -e {0}`, so a pipeline
+fails with its last command only, while `shell: bash` adds `-o pipefail`. A failure is also ignored when it cannot
+end the shell under -e and does not set the step's exit status: a command after `set +e` (or `set +o errexit`), a
+pipeline element before `|` without pipefail, a background `cmd &`, a negated `! cmd`, the condition of an
+`if`/`elif`/`while`/`until` (its failure only picks a branch), and a command before `&&`, unless its list is the
+step's last. `set -e` and `set -o pipefail` count only where they surely run; turning
+either off counts wherever it may run.
+
 Both read text only. Text handed to another program (`bash -c '...'`, `$CMD`) is not followed: quoted text an
 ordinary command receives counts as run, an assignment's value does not. Not read yet, so still counted as runs:
-`set +e`, a pipeline without pipefail, a background `&`, `! command`, a failing command before `&&` on a line
-that is not the step's last, and `|| true` after a whole `{ ...; }`, `if ... fi` or loop.
+`|| true` after a whole `{ ...; }`, `if ... fi` or loop, and a `trap`, `shopt` or `set` inside a function.
 
 Stdlib only, so it runs in every lane.
 """
@@ -230,7 +237,7 @@ def _simple_commands(line):
         elif char == "#" and (index == 0 or line[index - 1].isspace()):
             line = line[:index]
             break
-        elif char in "&|;":
+        elif char in "&|;" and not (char == "&" and (line[index - 1:index] in ("<", ">") or line[index + 1:index + 2] == ">")):
             width = 2 if line[index:index + 2] in ("&&", "||") else 1
             parts.append((line[start:index], line[index:index + width]))
             index = start = index + width
@@ -317,11 +324,29 @@ def _fallback(text):
 
 class _Shell:
     """Shell control flow across the lines of one run step: open `if`/`while`/`until`/`for`/`case` constructs and
-    `{ }` groups (each with whether its body may be skipped), a function definition about to open, and whether an
-    `exit` that may succeed has been passed."""
+    `{ }` groups (each with whether its body may be skipped), a function definition about to open, whether an
+    `exit` that may succeed has been passed, and whether errexit and pipefail surely hold."""
 
-    def __init__(self):
+    def __init__(self, pipefail=False):
         self.stack, self.function, self.exited = [], False, False
+        self.errexit, self.pipefail = True, pipefail
+
+    def options(self, words, sure):
+        """Apply `set -e`/`+e`/`-o pipefail`/`+o errexit`...: switching off counts if it may run, on only if sure."""
+        index = 1
+        while index < len(words):
+            word = words[index]
+            index += 1
+            if word[:1] not in "-+" or word in ("-", "--"):
+                break
+            on, letters = word[0] == "-", word[1:]
+            names = ["errexit"] if "e" in letters else []
+            if "o" in letters and index < len(words):
+                names.append(words[index])
+                index += 1
+            for name in names:
+                if name in ("errexit", "pipefail") and (sure or not on):
+                    setattr(self, name, on)
 
     def conditional(self):
         return self.exited or any(skippable for _, skippable in self.stack)
@@ -351,7 +376,8 @@ class _Shell:
             words = words[1:]
 
     def tiers(self, parts):
-        """The STATES index of each simple command of one line, None for one that runs nothing."""
+        """(STATES index, STATES index if this is the step's last line) of each simple command of one line, None for
+        one that runs nothing."""
         out, reach = [], 0
         for index, (text, operator) in enumerate(parts):
             before, joined = parts[index - 1] if index else ("", "")
@@ -376,6 +402,9 @@ class _Shell:
                     tier = max(tier, _fallback(parts[follow + 1][0]))
                     break
                 follow += 1
+            if command == "set":
+                self.options(words, not reach and not self.conditional())
+            out.append((tier, self.hidden(parts, index, tier)))
             if command in ("exit", "return") and (reach or self.conditional()):
                 # A failing conditional exit ends a passing run nowhere; any other may skip what follows.
                 code = words[1] if len(words) > 1 else None
@@ -383,8 +412,33 @@ class _Shell:
                 self.exited = self.exited or not failing
             elif command == "exit":
                 self.exited = True
-            out.append(tier)
-        return out
+        return [entry if entry is None else (max(entry[0], 1) if entry[1][0] else entry[0], max(entry[0], 1) if entry[1][1] else entry[0])
+                for entry in out]
+
+    def hidden(self, parts, index, tier):
+        """(failure hidden on a line before the step's last, hidden on the step's last line) for one simple command,
+        read from its and-or list as bash -e does; see the module docstring."""
+        start = index
+        while start and parts[start - 1][1] == "|":
+            start -= 1
+        first = start
+        while first and parts[first - 1][1] in ("&&", "||"):
+            first -= 1
+        end = index
+        while end + 1 < len(parts) and parts[end][1] in ("&&", "||", "|"):
+            end += 1
+        after = [parts[k][1] for k in range(index, end)]
+        last_list = all(not text.strip() for text, _ in parts[end + 1:])
+        if (parts[end][1] == "&" or re.match(r"\s*!\s", parts[start][0])
+                or (parts[first][0].split() or [""])[0] in ("if", "elif", "while", "until")
+                or (after[:1] == ["|"] and not self.pipefail)):
+            return True, True
+        if "||" in after:  # `_fallback` reads what the `||` does to it; only an exit outlasts `set +e`
+            rescue = (_command_words(parts[index + after.index("||") + 1][0]) or [""])[0]
+            surely = self.errexit or rescue in ("exit", "return")
+            return not surely, not surely
+        listed = "&&" in after
+        return not self.errexit or listed, not last_list
 
 
 def execution(step, shell=None):
@@ -396,7 +450,7 @@ def execution(step, shell=None):
     """
     if (shell or "bash").strip() not in SHELLS:
         return [(line, ("", "", line)) for line in step]
-    out, pending, terminator, state = [], "", None, _Shell()
+    out, pending, terminator, state = [], "", None, _Shell(pipefail=(shell or "").strip() == "bash")
     for line in step:
         if terminator:
             terminator = None if line == terminator else terminator
@@ -410,14 +464,20 @@ def execution(step, shell=None):
             continue
         line, pending = pending + line, ""
         parts = [(_without_here_strings(text), operator) for text, operator in parts]
+        out.append((line, parts, state.tiers(parts)))
+        terminator = _here_document(line)
+    # The step's exit status is that of its last command, so the last line that runs something keeps the failure
+    # of its last and-or list even where -e would not end the shell there.
+    last = max((number for number, (_, parts, _) in enumerate(out) if any(text.strip() for text, _ in parts)), default=None)
+    readings = []
+    for number, (line, parts, tiers) in enumerate(out):
+        tiers = [tier if tier is None else tier[1 if number == last else 0] for tier in tiers]
         texts = []
-        tiers = state.tiers(parts)
         for level in range(len(STATES)):
             kept = [part for part, tier in zip(parts, tiers) if tier is not None and tier <= level]
             texts.append(("".join(text + operator for text, operator in kept[:-1]) + (kept[-1][0] if kept else "")).strip())
-        out.append((line, tuple(texts)))
-        terminator = _here_document(line)
-    return out
+        readings.append((line, tuple(texts)))
+    return readings
 
 
 def executed(step):

@@ -1,10 +1,12 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   BRIEF_FIELDS,
   EXAMPLE_BRIEF,
   FUNDING_PROJECT,
   INSTRUMENTS,
+  SUBJECT_LABELS,
   TEXT_LIMIT,
   briefErrors,
   briefPayload,
@@ -14,17 +16,43 @@ import {
 import { draftSignature } from "@/lib/m8/module-workflows";
 import { useWorkspace } from "./workspace-provider";
 import { Icon } from "./icon";
+import { BoardStateNotice } from "./g09-board";
+import { useBrowserOffline, usePageWasReloaded } from "./g09-client";
+import type { BoardState } from "@/lib/m8/g09-decisions";
 
 type Step = "edit" | "review" | "retained";
 type Receipt = { signature: string; duplicate: boolean } | { limit: true };
 const fieldId = (name: string) => `brief-${name}`;
-const EMPTY: Record<string, string> = { instrument: "task_bounty" };
+const EMPTY: Record<string, string> = { instrument: "task_bounty", subject: "model" };
+
+/** A retained payload back into form text: cents become dollars with two decimals. */
+function payloadValues(payload: Readonly<Record<string, string>>) {
+  const cents = Number(payload.amount);
+  return { ...payload, amount: Number.isSafeInteger(cents) ? (cents / 100).toFixed(2) : "" };
+}
 
 /** Edit → review → retain for one funding brief (#110). Nothing leaves this tab. */
-export function FundingBrief() {
+export function FundingBrief({ subject, briefId, demo, offlineState, lostState }: {
+  /** G09-S10: a card can open the brief with the subject pre-chosen (for example a paper bot). */
+  subject?: keyof typeof SUBJECT_LABELS;
+  /** G09-S03 "Open brief": a retained brief to edit again, by its local draft ID. */
+  briefId?: string;
+  /** Labelled demo state chosen with `?state=brief.<key>` (after a refresh, offline). */
+  demo?: BoardState | null;
+  offlineState?: BoardState;
+  /** G09-S02 "After a refresh": shown live when this document really was reloaded and the tab holds no brief. */
+  lostState?: BoardState;
+} = {}) {
   const { moduleDrafts, keepModuleDraft } = useWorkspace();
   const briefs = moduleDrafts.filter((draft) => draft.kind === "funding" && draft.scope === FUNDING_PROJECT);
-  const [values, setValues] = useState<Record<string, string>>(EMPTY);
+  const opened = briefId ? briefs.find((draft) => draft.id === briefId) : undefined;
+  const offline = useBrowserOffline();
+  const reloaded = usePageWasReloaded();
+  const lost = demo?.key === "lost" ? demo : reloaded && !demo ? lostState : undefined;
+  const notice = demo ?? (offline ? offlineState : undefined);
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    opened ? payloadValues(opened.payload) : { ...EMPTY, ...(subject ? { subject } : {}) },
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [step, setStep] = useState<Step>("edit");
   const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -98,6 +126,10 @@ export function FundingBrief() {
           Describe a task bounty or research sponsorship for this project before anyone is asked to fund it:
           what is requested, who reviews the result and which rights it covers.
         </p>
+        {opened && <p className="sm" data-testid="brief-opened">Opened {opened.id} from your requests. Edit it and retain it again; it stays in this tab.</p>}
+        {briefId && !opened && <p className="sm" role="alert">Brief {briefId} is not in this tab. Briefs live in this tab only and a refresh clears them; nothing can be recovered from GeFi.</p>}
+        {subject && !opened && <p className="sm" data-testid="brief-subject-context">New brief · subject: {SUBJECT_LABELS[subject].toLowerCase()}. Funding the work is not a stake in what it produces.</p>}
+        {notice && notice.key !== "lost" && <BoardStateNotice state={notice} demo={!!demo} headingLevel={3} testId="brief-state" href={null} />}
         <div className="call sim">
           <Icon name="info" size={14} />
           <span className="sm">
@@ -150,9 +182,9 @@ export function FundingBrief() {
                 <label className="sm b" htmlFor={id}>{field.label}</label>
                 <p className="xs mu" id={`${id}-hint`}>{field.hint}</p>
                 {error && <p className="xs bad-t" id={`${id}-error`}>{error}</p>}
-                {field.name === "instrument" ? (
+                {field.name === "instrument" || field.name === "subject" ? (
                   <select {...common} onChange={(event) => set(field.name, event.target.value)}>
-                    {Object.entries(INSTRUMENTS).map(([value, label]) => (
+                    {Object.entries(field.name === "instrument" ? INSTRUMENTS : SUBJECT_LABELS).map(([value, label]) => (
                       <option key={value} value={value}>{label}</option>
                     ))}
                   </select>
@@ -236,6 +268,7 @@ export function FundingBrief() {
           </p>
           <BriefVisibility />
           <div className="acts">
+            {!("limit" in receipt) && <Link className="btn p" href="/funding/requests">Your requests and pledges</Link>}
             <button className="btn" type="button" onClick={() => edit("instrument")}>Edit this brief again</button>
             <button
               className="btn"
@@ -255,11 +288,16 @@ export function FundingBrief() {
 
       <section className="card col" aria-labelledby="brief-kept">
         <h3 className="b" id="brief-kept">Retained briefs for {FUNDING_PROJECT}</h3>
-        {briefs.length === 0 ? (
+        {lost && briefs.length === 0 ? (
+          <BoardStateNotice state={lost} demo={!!demo} headingLevel={4} testId="brief-state" href="/funding#brief-title" />
+        ) : briefs.length === 0 ? (
           <p className="sm mu">None yet. A brief appears here once you review and retain it.</p>
         ) : (
           <>
-            <p className="sm mu">{briefs.length === 1 ? "1 brief" : `${briefs.length} briefs`} in this tab. Refreshing clears them.</p>
+            <p className="sm mu">
+              {briefs.length === 1 ? "1 brief" : `${briefs.length} briefs`} in this tab. Refreshing clears them.{" "}
+              <Link href="/funding/requests">Your requests and pledges</Link>
+            </p>
             {briefs.map((draft) => (
               <details key={draft.id}>
                 <summary className="sm">{draft.id} · {briefSummary(draft.payload)}</summary>
