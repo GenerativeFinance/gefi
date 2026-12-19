@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeveloperViewLinks } from "@/components/m8/developer-view-links";
 import { deploymentReturnHref, jobContextHref, jobExampleHref, originDeploymentState, type ContextQuery } from "@/lib/m8/operation-context";
 import { JobHistory } from "@/components/m8/job-history";
 import { Shell } from "@/components/m8/shell";
@@ -73,6 +74,7 @@ export default async function JobHistoryPage({
       <Link className="btn" href={origin ? deploymentReturnHref(origin) : "/deployments"}>
         Back to deployments
       </Link>
+      <DeveloperViewLinks screens={["submit", "queue"]} />
     </Shell>
   );
 }
