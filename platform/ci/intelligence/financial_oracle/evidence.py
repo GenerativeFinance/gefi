@@ -1,11 +1,12 @@
 """Reproducible evidence for the financial oracles.
 
-    cd platform/ci && python3 -m intelligence.financial_oracle.evidence {money,valuation} [--out report.json]
+    cd platform/ci && python3 -m intelligence.financial_oracle.evidence {money,valuation,debt} [--out report.json]
 
 The report binds the result to the git revision, whether the tree was clean, and the SHA-256 of
 the fixture and of every oracle source file. ``status`` is ``pass`` only when the oracle matches
 every hand-entered fixture case *and* every kernel comparison ran and passed. A comparison that
-could not run makes the report ``incomplete`` (exit 2); any disagreement makes it ``fail`` (exit 1).
+could not run makes the report ``incomplete`` (exit 2); a comparison with no kernel to compare is
+``not_applicable`` and says so; any disagreement makes it ``fail`` (exit 1).
 """
 
 from __future__ import annotations
@@ -18,7 +19,16 @@ import platform
 import subprocess
 import sys
 
-from . import crosscheck, crosscheck_valuation, money, money_cases, valuation, valuation_cases
+from . import (
+    crosscheck,
+    crosscheck_debt,
+    crosscheck_valuation,
+    debt_cases,
+    money,
+    money_cases,
+    valuation,
+    valuation_cases,
+)
 
 PACKAGE = Path(__file__).resolve().parent
 REPORT_VERSION = "gefi.financial-oracle.evidence.v1"
@@ -56,6 +66,12 @@ ORACLES = {
         "projected runway is compared only for constant, undelayed, event-free cash (growth 0, delay 0)",
         "kernel IRR is compared up to 13 cash flows (its degree limit)",
         "no market data, cost-of-capital estimate or forecast accuracy",
+    ]),
+    "debt": (debt_cases.CONTRACT, debt_cases, crosscheck_debt, [
+        "the GF-M48 kernel has no arrears, grace or default terms; those oracle results are checked against the hand fixture only",
+        "kernel comparison covers one term facility at a constant rate (ACT/365F) without draws",
+        "no TypeScript debt or ledger kernel exists, so there is no cross-language comparison",
+        "no accounting-standard (IFRS/GAAP) classification, tax or legal interpretation",
     ]),
 }
 
