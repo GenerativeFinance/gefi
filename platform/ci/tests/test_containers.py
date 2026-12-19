@@ -82,6 +82,64 @@ class ContextMapTests(unittest.TestCase):
                 "RUN echo COPY nothing\ncopy ./c d\n")
         self.assertEqual(containers.copy_sources(text), ["a.json", "dir", "c"])
 
+    def test_tab_separated_copy_is_counted(self):
+        self.assertEqual(containers.copy_sources("FROM x\nCOPY apps/web /app\nCOPY\tdomain/examples /data\n"),
+                         ["apps/web", "domain/examples"])
+
+    def test_build_context_mount_or_invalid_copy_marks_change_affected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            platform = Path(directory)
+            (platform / "infra/docker").mkdir(parents=True)
+            (platform / containers.COMPOSE).write_text(
+                "services:\n  web:\n    build:\n      context: ../..\n      dockerfile: infra/docker/Dockerfile.web\n"
+            )
+            for extra in ("RUN --network=none --mount=type=bind,source=fixtures,target=/input test -s /input/data",
+                          'COPY "unterminated /out'):
+                with self.subTest(extra=extra):
+                    (platform / "infra/docker/Dockerfile.web").write_text(f"FROM x\nCOPY apps/web /app\n{extra}\n")
+                    result = containers.assess(["platform/fixtures/data"], platform=platform)
+                    self.assertTrue(result["affected"])
+                    self.assertIn("running the full smoke", result["reason"])
+
+    def test_comment_and_blank_lines_inside_a_continuation_keep_every_source(self):
+        # Docker drops comment lines and empty lines inside a continued instruction; `b` is still copied.
+        for text in ("FROM x\nCOPY a \\\n# note\n  b /out/\n", "FROM x\nCOPY a \\\n\n  b /out/\n"):
+            with self.subTest(text=text):
+                self.assertEqual(containers.copy_sources(text), ["a", "b"])
+
+    def test_unknown_instructions_directives_and_heredocs_fail_closed(self):
+        # Each of these could hide a context source from the map, so the map refuses them instead of guessing.
+        for text in ("FROM x\nCOPY a /out\nCOPI b /out\n",
+                     "# escape=`\nFROM x\nCOPY a `\n  b /out/\n",
+                     "# syntax=example.invalid/frontend:1\nFROM x\nCOPY a /out\n",
+                     "FROM x\nCOPY a /out\nRUN <<EOF\nCOPY nothing /x\nEOF\n",
+                     "FROM x\nCOPY <<EOF /out/a\nhello\nEOF\n"):
+            with self.subTest(text=text), self.assertRaises(containers.MapError):
+                containers.copy_sources(text)
+        # The default escape character and a lint-only directive change nothing.
+        self.assertEqual(containers.copy_sources("# escape=\\\n# check=error=true\nFROM x\nCOPY a /out\n"), ["a"])
+
+    def test_compose_build_without_a_mapped_dockerfile_fails_closed(self):
+        web = "  web:\n    build:\n      context: ../..\n      dockerfile: infra/docker/Dockerfile.web\n"
+        for extra in ("  api:\n    build: ../..\n",
+                      "  api:\n    build:\n      context: ../..\n",
+                      "  api:\n    build:\n      dockerfile: infra/docker/Dockerfile.web\n",
+                      "  api:\n    build:\n      context: ../..\n      dockerfile_inline: |\n        FROM x\n",
+                      "  api:\n    build:\n      context: ../..\n      dockerfile: infra/docker/Dockerfile.web\n"
+                      "      additional_contexts:\n        extra: ../../..\n",
+                      "  api:\n    build:\n      context: ../..\n      dockerfile: ../outside/Dockerfile\n"):
+            with self.subTest(extra=extra):
+                with tempfile.TemporaryDirectory() as directory:
+                    platform = Path(directory)
+                    (platform / "infra/docker").mkdir(parents=True)
+                    (platform / "infra/docker/Dockerfile.web").write_text("FROM x\nCOPY apps/web /app\n")
+                    (platform / containers.COMPOSE).write_text("services:\n" + web + extra)
+                    with self.assertRaises(containers.MapError):
+                        containers.compose_dockerfiles(platform)
+                    result = containers.assess(["platform/apps/api/src/serve.ts"], platform=platform)
+                    self.assertTrue(result["affected"])
+                    self.assertIn("context map could not be computed", result["reason"])
+
     def test_unmappable_dockerfiles_fail_closed(self):
         for text in ("FROM x\nADD a b\n", 'FROM x\nCOPY ["a", "b"]\n', "FROM x\nCOPY a\n", "FROM x\nCOPY ../a b\n",
                      "FROM x\nCOPY $SRC b\n", "FROM x\nCOPY . .\n", "FROM x\nCOPY /etc/a b\n", "FROM x\nRUN true\n",
@@ -194,7 +252,7 @@ class RequiredContainersTests(unittest.TestCase):
         for result in ("skipped", "cancelled", "failure", None):
             with self.subTest(job=result):
                 check = self.containers_check(good, result)
-                self.assertEqual((check["status"], check["reason"], check["job_result"]), ("failed", "job_failed", result or "missing"))
+                self.assertEqual((check["status"], check["reason"], check["job_result"]), ("failed", {"cancelled": "job_cancelled", "skipped": "job_skipped"}.get(result, "job_failed"), result or "missing"))
         check = self.containers_check(None)
         self.assertEqual((check["status"], check["reason"]), ("failed", "report_missing"))
         self.assertIn("decision missing", check["detail"])
@@ -283,7 +341,7 @@ class RequiredEntryPointTests(unittest.TestCase):
         self.assertEqual((lane_code, code, check["status"]), (0, 0, "passed"))
 
     def test_a_missing_or_skipped_lane_is_terminal_and_explained(self):
-        for job, drop, reason in (("skipped", True, "job_failed"), ("cancelled", True, "job_failed"), ("success", True, "report_missing"),
+        for job, drop, reason in (("skipped", True, "job_skipped"), ("cancelled", True, "job_cancelled"), ("success", True, "report_missing"),
                                   ("skipped", False, "check_failed:container-smoke")):
             with self.subTest(job=job, drop=drop):
                 _, code, _, check = self.required(self.AFFECTED, smoke=SMOKE_FAIL, job=job, drop_report=drop)

@@ -17,13 +17,15 @@ const pp = (n: number) => {
 };
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
 
-export function PortfolioRebalance({ keep, onSnapshotChange }: {
+export function PortfolioRebalance({ keep, onSnapshotChange, initialCondition = "complete" }: {
   keep: (kind: LocalDraftKind, scope: string, payload: Record<string, string>) => void;
   onSnapshotChange?: (condition: DataCondition) => void;
+  /** G04-S01 example opened from a link (?state=missingprice etc.); the user can change it as before. */
+  initialCondition?: DataCondition;
 }) {
   const [fee, setFee] = useState("10");
   const [reserve, setReserve] = useState("0");
-  const [condition, setCondition] = useState<DataCondition>("complete");
+  const [condition, setCondition] = useState<DataCondition>(initialCondition);
   const [result, setResult] = useState<Proposal | Blocked | null>(null);
   const [stage, setStage] = useState<Stage>("edit");
   const [receipt, setReceipt] = useState<SimulatedReceipt | null>(null);

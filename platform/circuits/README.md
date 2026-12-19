@@ -1,8 +1,9 @@
-# Circuit placeholders for EZKL / Halo2
+# Circuit placeholders (empty)
 
-- `client-update/` — prove clip + model-hash + update commitment binding
-- `aggregate/` — prove cohort threshold + aggregate binding
-- `evaluation/` — optional metric integrity
+`client-update/` and `aggregate/` hold only `.gitignore` files; no circuit exists in this
+repository. The original plan named EZKL/Halo2 circuits for client-update binding,
+cohort aggregation and optional metric integrity; none was built (Refs #1291).
 
-Compile ONNX → EZKL settings here when promoting stubs to real proofs.
-Artifacts from `services/zk-prover` land under `*/artifacts/` (gitignored).
+The one defined proof relation is `fzknum-1.0.0` on FZKML BN254 Groth16, produced by the
+operator-local commands in `services/zk-prover/` and listed as a `research_candidate` in
+`apps/web/src/lib/m8/public-proof-records.json`. It is not integrated with GeFi runs.

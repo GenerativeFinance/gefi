@@ -1,0 +1,341 @@
+{
+  "description": "#1278: declarations without owner, prohibitedUses and dataRequirement, inline or in a companion record. This list may only shrink: an entry is removed when its declaration gains accountability. The 104 files on main at 7ea8ec55 and the six that open PRs #1187, #1210, #1211 and #1212 add (their `pr`) are listed; a new declaration carries the fields instead.",
+  "files": [
+    {
+      "file": "avellaneda-stoikov-replay-1.0.0.json"
+    },
+    {
+      "file": "basel-rwa-1.0.0.json"
+    },
+    {
+      "file": "basel-rwa-1.0.1.json",
+      "pr": 1210
+    },
+    {
+      "file": "basel-rwa-controls-1.0.0.json"
+    },
+    {
+      "file": "black76-forward-greeks-1.0.0.json"
+    },
+    {
+      "file": "breakout-1.0.0.json"
+    },
+    {
+      "file": "carry-trade-1.0.0.json"
+    },
+    {
+      "file": "carve-out-1.0.0.json"
+    },
+    {
+      "file": "carve-out-1.1.0.json"
+    },
+    {
+      "file": "carve-out-intercompany-1.0.0.json"
+    },
+    {
+      "file": "claim-anomaly-1.0.0.json"
+    },
+    {
+      "file": "claim-anomaly-1.1.0.json",
+      "pr": 1212
+    },
+    {
+      "file": "commodity-flow-interface-1.0.0.json"
+    },
+    {
+      "file": "convertible-arb-1.0.0.json"
+    },
+    {
+      "file": "credit-memo-facts-1.1.0.json"
+    },
+    {
+      "file": "credit-oracle-1.0.0.json"
+    },
+    {
+      "file": "credit-oracle-missing-1.0.0.json"
+    },
+    {
+      "file": "cross-sectional-reversion-1.0.0.json"
+    },
+    {
+      "file": "debt-1.0.0.json"
+    },
+    {
+      "file": "deposit-behavior-1.0.0.json"
+    },
+    {
+      "file": "deposit-retention-grouped-1.0.0.json"
+    },
+    {
+      "file": "disclosure-facts-1.1.0.json"
+    },
+    {
+      "file": "ecl-1.0.0.json"
+    },
+    {
+      "file": "execution-completion-policy-1.0.0.json"
+    },
+    {
+      "file": "filing-sentiment-1.0.0.json"
+    },
+    {
+      "file": "financed-startup-1.0.0.json"
+    },
+    {
+      "file": "fixed-income-arb-1.0.0.json"
+    },
+    {
+      "file": "fraud-graph-1.0.0.json"
+    },
+    {
+      "file": "fraud-graph-transaction-1.0.0.json",
+      "pr": 1210
+    },
+    {
+      "file": "fund-cash-dispersion-1.0.0.json"
+    },
+    {
+      "file": "fund-cash-dispersion-1.1.0.json"
+    },
+    {
+      "file": "futures-calendar-marks-1.0.0.json"
+    },
+    {
+      "file": "fx-triangular-cycle-1.0.0.json"
+    },
+    {
+      "file": "growth-equity-1.0.0.json"
+    },
+    {
+      "file": "growth-equity-exit-1.0.0.json"
+    },
+    {
+      "file": "infrastructure-1.0.0.json"
+    },
+    {
+      "file": "infrastructure-indexed-tariffs-1.0.0.json"
+    },
+    {
+      "file": "ipo-1.0.0.json"
+    },
+    {
+      "file": "ipo-comparables-1.0.0.json"
+    },
+    {
+      "file": "irrbb-1.0.0.json"
+    },
+    {
+      "file": "irrbb-gap-ledger-1.0.0.json"
+    },
+    {
+      "file": "kyb-graph-1.0.0.json"
+    },
+    {
+      "file": "kyb-graph-1.1.0.json",
+      "pr": 1210
+    },
+    {
+      "file": "l2-replay-exact-clock-1.0.0.json"
+    },
+    {
+      "file": "lease-buy-1.0.0.json"
+    },
+    {
+      "file": "liquidation-1.0.0.json"
+    },
+    {
+      "file": "liquidity-stress-1.0.0.json"
+    },
+    {
+      "file": "lp-report-facts-1.0.0.json"
+    },
+    {
+      "file": "lp-treasury-1.0.0.json"
+    },
+    {
+      "file": "macro-factor-bridge-1.0.0.json"
+    },
+    {
+      "file": "macro-signal-1.0.0.json"
+    },
+    {
+      "file": "mbo-1.1.0.json"
+    },
+    {
+      "file": "merger-arbitrage-spread-1.0.0.json"
+    },
+    {
+      "file": "momentum-pit-availability-1.0.0.json"
+    },
+    {
+      "file": "momentum-screener-1.0.0.json"
+    },
+    {
+      "file": "monte-carlo-run-1.0.0.json"
+    },
+    {
+      "file": "mortgage-hazard-1.0.0.json"
+    },
+    {
+      "file": "multifactor-ranking-1.0.0.json"
+    },
+    {
+      "file": "pairs-financing-ledger-1.0.0.json"
+    },
+    {
+      "file": "paper-book-execution-1.0.0.json"
+    },
+    {
+      "file": "payment-router-1.0.0.json"
+    },
+    {
+      "file": "portfolio-optimiser-1.0.0.json"
+    },
+    {
+      "file": "project-finance-1.0.0.json"
+    },
+    {
+      "file": "project-finance-joint-stress-1.0.0.json"
+    },
+    {
+      "file": "project-finance-sensitivity-1.0.0.json"
+    },
+    {
+      "file": "purchase-allocation-1.0.0.json"
+    },
+    {
+      "file": "purchase-allocation-stepup-1.0.0.json"
+    },
+    {
+      "file": "purchase-policy-journals-1.0.0.json"
+    },
+    {
+      "file": "re-development-1.0.0.json"
+    },
+    {
+      "file": "re-development-appraisal-1.0.0.json"
+    },
+    {
+      "file": "re-development-phase-stress-1.0.0.json"
+    },
+    {
+      "file": "re-underwriting-1.0.0.json"
+    },
+    {
+      "file": "re-underwriting-comparables-1.0.0.json"
+    },
+    {
+      "file": "re-underwriting-comparables-1.1.0.json"
+    },
+    {
+      "file": "real-options-1.0.0.json"
+    },
+    {
+      "file": "recapitalization-1.0.0.json"
+    },
+    {
+      "file": "recapitalization-1.1.0.json"
+    },
+    {
+      "file": "recapitalization-equity-rounds-1.0.0.json"
+    },
+    {
+      "file": "renewable-1.1.0.json"
+    },
+    {
+      "file": "renewable-ppa-project-1.0.0.json"
+    },
+    {
+      "file": "reserving-intervals-1.0.0.json"
+    },
+    {
+      "file": "reversal-detector-1.0.0.json"
+    },
+    {
+      "file": "runway-1.0.0.json"
+    },
+    {
+      "file": "scenario-comparison-1.0.0.json"
+    },
+    {
+      "file": "scenario-comparison-1.1.0.json"
+    },
+    {
+      "file": "securitization-stress-1.1.0.json"
+    },
+    {
+      "file": "securitization-waterfall-1.1.0.json"
+    },
+    {
+      "file": "signal-composition-1.0.0.json"
+    },
+    {
+      "file": "spin-off-1.0.0.json"
+    },
+    {
+      "file": "spin-off-1.1.0.json"
+    },
+    {
+      "file": "startup-1.0.0.json"
+    },
+    {
+      "file": "startup-unit-economics-1.0.0.json"
+    },
+    {
+      "file": "stat-arb-causal-1.0.0.json"
+    },
+    {
+      "file": "strategy-joint-lots-1.0.0.json"
+    },
+    {
+      "file": "strategy-nonlinear-costs-1.0.0.json"
+    },
+    {
+      "file": "tax-residency-1.0.0.json"
+    },
+    {
+      "file": "tax-residency-1.1.0.json",
+      "pr": 1211
+    },
+    {
+      "file": "tm-explainer-claim-review-1.0.0.json"
+    },
+    {
+      "file": "trade-doc-ocr-recovery-1.0.0.json"
+    },
+    {
+      "file": "trade-document-review-1.0.0.json"
+    },
+    {
+      "file": "trend-following-1.0.0.json"
+    },
+    {
+      "file": "underwriting-pricing-1.0.0.json"
+    },
+    {
+      "file": "vc-valuation-1.0.0.json"
+    },
+    {
+      "file": "vendor-identity-review-1.0.0.json"
+    },
+    {
+      "file": "vendor-risk-1.0.0.json"
+    },
+    {
+      "file": "vol-arb-black76-residual-1.0.0.json"
+    },
+    {
+      "file": "vol-arb-black76-residual-1.1.0.json",
+      "pr": 1187
+    },
+    {
+      "file": "working-capital-accounting-1.0.0.json"
+    },
+    {
+      "file": "working-capital-schedule-1.0.0.json"
+    },
+    {
+      "file": "yield-curve-1.0.0.json"
+    }
+  ]
+}

@@ -132,7 +132,48 @@ async function checkRecovery(width) {
   assert.ok(await result.getByRole("button", { name: "Preview new-attempt retry" }).isDisabled());
 }
 
+// #102: at every width each roster column can be scrolled fully clear of the pinned Participant column, the table's
+// sideways scroll is described, and the keyboard can scroll it. Main at 7ea8ec55 left 58 px of "Recovery · next owner"
+// under the pin at 390 px (and 128 px at 320 px).
+async function checkRosterGeometry(width) {
+  const roster = page.getByTestId("federation-roster");
+  assert.equal(await roster.getAttribute("aria-describedby"), "fed-participants-scroll-hint");
+  assert.match(await page.locator("#fed-participants-scroll-hint").innerText(), /scrolls sideways[\s\S]*arrow keys/);
+  const columns = await roster.evaluate((region) => {
+    const pin = () => region.querySelector("thead th:first-child").getBoundingClientRect();
+    return [...region.querySelectorAll("thead th:not(:first-child)")].map((th) => {
+      region.scrollLeft = 0;
+      region.scrollLeft = Math.max(0, th.getBoundingClientRect().left - pin().right);
+      const cell = th.getBoundingClientRect();
+      const box = region.getBoundingClientRect();
+      const result = { name: th.textContent, occluded: Math.max(0, pin().right - cell.left), clipped: Math.max(0, cell.right - (box.left + region.clientLeft + region.clientWidth)) };
+      region.scrollLeft = 0;
+      return result;
+    });
+  });
+  for (const column of columns) {
+    assert.ok(column.occluded < 1 && column.clipped < 1, `${width}: "${column.name}" can be read clear of the pinned column (${JSON.stringify(column)})`);
+  }
+  const pinned = await roster.locator("tbody th").first().evaluate((th) => th.getBoundingClientRect().width);
+  assert.ok(pinned >= 90, `${width}: participant identity stays visible (${pinned}px)`);
+  if (await roster.evaluate((region) => region.scrollWidth > region.clientWidth)) {
+    await roster.focus();
+    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction((node) => node.scrollLeft > 0, await roster.elementHandle());
+    await roster.evaluate((region) => { region.scrollLeft = 0; });
+  }
+  return columns;
+}
+
 try {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/federations?dataset=DS-0102%403", { waitUntil: "networkidle" });
+    await checkRosterGeometry(width);
+    await page.screenshot({ path: `${output}/federations-roster-${width}.png` });
+    report.push(`${width}px roster: every column readable clear of the pinned Participant column; scroll hint described; keyboard scroll`);
+  }
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/federations?dataset=DS-0102%403", { waitUntil: "networkidle" });
@@ -178,6 +219,7 @@ try {
     assert.match(await policy.innerText(), /Stays with each participant[\s\S]*Raw repayment-ledger rows[\s\S]*Sent to the coordinator[\s\S]*One model update per round/);
 
     await checkRecovery(width);
+    await checkRosterGeometry(width);
 
     const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     assert.ok(scroll <= client + 1, `${width}: no page-level horizontal scroll (${scroll}/${client})`);

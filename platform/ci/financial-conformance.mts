@@ -9,9 +9,11 @@ import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, recordNumericalConformance, type NumericalComponent } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { admitOwnerReferenceStudies } from "./financial-owner-reference-admission.mts";
 import { experimentCoverage } from "./experiment-coverage.mts";
-import { checkWallClockDeclaration, replayGfmExperiments } from "./gfm-replay.mts";
+import { checkWallClockDeclaration, GFM_REPLAY_WALL_CLOCK_ENFORCED, replayGfmExperiments } from "./gfm-replay.mts";
+import { fileSha256, gfmManifestV2, summarizeManifestV2, type GfmProtocol } from "./gfm-manifest-v2.mts";
 import { GFM_REPORT_DETAIL_ENFORCED, admitGfmExperiments, loadProtocols, producerIdentity } from "./gfm-experiment-admission.mts";
 import { checkModelDeclarations } from "./model-declarations.mts";
+import { checkModelEvidenceRegister } from "./model-evidence-register.mts";
 import { discoverRegisteredStudies } from "./registered-studies.mts";
 import { admissionBundle } from "./gfm-admission-bundle.mts";
 import { projectNumericalReceiptStatus } from "../packages/schemas/src/domain/receipt-status-projection.ts";
@@ -87,7 +89,7 @@ function requirePassingSuite(value: Suite | null) {
 async function sourceIdentity() {
   const revision = git("rev-parse", "HEAD");
   const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation",
-    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/gfm-admission-bundle.mts", "ci/gfm-replay.mts", "ci/model-declarations.mts", "ci/import_closure.py", "ci/registered-studies.mts", "ci/experiment-coverage.mts", "ci/compared-reference-admission.mts",
+    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/gfm-manifest-v2.mts", "ci/gfm-admission-bundle.mts", "ci/gfm-replay.mts", "ci/model-declarations.mts", "ci/import_closure.py", "ci/registered-studies.mts", "ci/experiment-coverage.mts", "ci/compared-reference-admission.mts",
     "ci/quote-iv-reference-admission.mts", "ci/variance-curve-reference-admission.mts", "ci/financial-conformance.mts",
     "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
   return { revision, sourceDigest: await bytesDigest(new TextEncoder().encode(sourceTree)) };
@@ -354,6 +356,9 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     })),
   });
   writeFileSync(join(output, "experiment-coverage.json"), JSON.stringify(coverage, null, 2) + "\n");
+  // #1277: the committed model evidence register must equal the one this run's coverage and discovery give.
+  checkModelEvidenceRegister({ root, output, catalogue, coverage, discovery: registeredStudies,
+    declarationFiles: modelDeclarations.declarations.map(d => d.file), declarationsDir: join(quantRoot, "declarations") });
   // One self-verifying admission bundle per experiment: what a project imports before it can activate a version.
   stage = "admission-bundles";
   mkdirSync(join(output, "gfm-admissions"));
@@ -369,14 +374,28 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     gfmAdmissions.push({ experimentId, file, sha256: await bytesDigest(bytes), bytes: bytes.length,
       modelVersionId: bundle.producer.modelVersionId, resultId: id });
   }
+  // #1263 PR B: the manifest v2 each admitted experiment would carry, validated but not stored; admissions stay v1.
+  stage = "gfm-manifest-v2";
+  const executable = command(python, ["-c", "import sys; print(sys.executable)"]).trim();
+  const runtimeProfile = { interpreter: runtime.python.trim(), executableSha256: fileSha256(executable), arch: process.arch,
+    platform: process.platform, imageDigest: null };
+  const lockfileSha256 = fileSha256(join(root, "ci/requirements.lock"));
+  const manifestV2 = summarizeManifestV2(await Promise.all(gfmExperiments.map(async ({ experimentId, manifest }) => {
+    const { protocol, bytes } = replayProtocols.find(p => p.protocol.experimentId === experimentId)!;
+    return gfmManifestV2({ admitted: manifest, protocol: protocol as unknown as GfmProtocol,
+      protocolSha256: await bytesDigest(bytes), runtimeProfile, lockfileSha256 });
+  })));
   return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime, experimentCoverage: coverage.totals,
-    suites, components, modelReferenceStudies, gfmExperiments, gfmAdmissions,
+    suites, components, modelReferenceStudies, gfmExperiments, gfmAdmissions, manifestV2,
     // Per-criterion, study and count consistency of each admitted report; informational while `enforced` is false.
     gfmReportDetail: { enforced: GFM_REPORT_DETAIL_ENFORCED, checked: gfmExperiments.length, inconsistent: Object.fromEntries(gfmExperiments
       .filter(e => e.detailInconsistencies.length).map(e => [e.experimentId, e.detailInconsistencies])) },
     modelDeclarations: modelDeclarations.totals,
     registeredStudies: registeredStudies.totals,
     gfmReplays: gfmReplays.map(({ experimentId, classification, receipt }) => ({ experimentId, classification, mode: receipt.mode, status: receipt.status })),
+    // #1228: declared wall-clock values that are not one finite, non-negative number; informational while `enforced` is false.
+    gfmReplayWallClock: { enforced: GFM_REPLAY_WALL_CLOCK_ENFORCED, checked: gfmReplays.filter(r => r.wallClockMetrics.length).length,
+      invalid: gfmReplays.flatMap(r => r.wallClockFindings) },
     ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
 }
 

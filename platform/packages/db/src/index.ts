@@ -141,6 +141,8 @@ export type MemoryStore = {
   datasets: DatasetRow[];
   datasetPolicies: DatasetPolicyRow[];
   datasetSnapshots: DatasetSnapshotRow[];
+  datasetArtifactHandling: DatasetArtifactHandlingRow[];
+  datasetSnapshotSources: DatasetSnapshotSourceRow[];
   experimentPlans: ExperimentPlanRow[];
   experimentResults: ExperimentResultRow[];
   registryModelVersions: RegistryModelVersionRow[];
@@ -216,6 +218,8 @@ export function createMemoryStore(): MemoryStore {
   datasets: [],
   datasetPolicies: [],
   datasetSnapshots: [],
+  datasetArtifactHandling: [],
+  datasetSnapshotSources: [],
   experimentPlans: [],
   experimentResults: [],
   registryModelVersions: [],
@@ -342,6 +346,21 @@ export type DatasetPolicyRow = DatasetScopeRow & {
 };
 export type DatasetSnapshotRow = DatasetScopeRow & {
   datasetId: string; policyDigest: string; parentSnapshotId: string | null; snapshotDigest: string; body: unknown;
+};
+
+/** One appended record that a lapsed dataset policy's existing-artifact action applies to a cash run's receipt (#85). */
+export type DatasetArtifactHandlingRow = {
+  id: string; organizationId: string; projectId: string; cashRunId: string; receiptId: string | null;
+  datasetId: string; snapshotId: string; policyVersion: number; policyDigest: string;
+  existingArtifactAction: "quarantine" | "delete" | "require_review";
+  reason: "revoked" | "expired" | "retention_ended" | "not_yet_valid";
+  recordedBy: string; createdAt: Date;
+};
+
+/** #1252: the source-terms register entry and retrieval a snapshot was admitted under. One per snapshot, append-only. */
+export type DatasetSnapshotSourceRow = DatasetScopeRow & {
+  datasetId: string; sourceId: string; termsVersion: string; retrievedAt: Date; retrievedBy: string; locator: string;
+  retrievedSha256: string; recordedBy: string;
 };
 
 export type CashReplayRow = {
