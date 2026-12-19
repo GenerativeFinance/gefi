@@ -104,9 +104,10 @@ FAILURE_REASONS_SHOWN = 10
 
 
 def job_reason(result):
-    """#967: a cancelled job is named apart from a failed one; a successful job with no usable report is report_missing."""
-    if result == "cancelled":
-        return "job_cancelled"
+    """#967: a cancelled or skipped job is named apart from a failed one; a successful job with no usable report is
+    report_missing."""
+    if result in ("cancelled", "skipped"):
+        return f"job_{result}"
     return "job_failed" if result != "success" else "report_missing"
 
 
@@ -197,7 +198,7 @@ def assess(reports, jobs, revision, source, tier="pr", attempt=None):
             if detail:
                 entry["detail"] = detail
             first = report.get("first_failure") if isinstance(report, dict) else None
-            if isinstance(first, dict) and entry["reason"] not in ("report_stale", "report_missing", "job_failed", "job_cancelled"):
+            if isinstance(first, dict) and entry["reason"] not in ("report_stale", "report_missing", "job_failed", "job_cancelled", "job_skipped"):
                 entry["first_failure"] = first
             else:
                 entry["first_failure"] = {"lane": lane, "check": None, "message": f"{entry['reason']} (job {result})",
@@ -262,7 +263,8 @@ def main():
     if tier == "pr":
         # #966: path-filtered lanes; a lane gates only once the merge contract makes it a required_lane.
         changes, lane_reports = lane_gate.load(RESULTS)
-        checks.extend(lane_gate.assess(changes, jobs, lane_reports, revision, os.environ.get("GITHUB_RUN_ATTEMPT")))
+        checks.extend(lane_gate.assess(changes, jobs, lane_reports, revision, os.environ.get("GITHUB_RUN_ATTEMPT"),
+                                       run_id=os.environ.get("GITHUB_RUN_ID")))
     checks.extend(assess_native(RESULTS / "native-profiles", jobs, revision, tier))
     if tier in {"recovery", "release"}:
         checks.append(assess_recovery(RESULTS / "release-recovery-drill", jobs.get("release_drill"), revision))
