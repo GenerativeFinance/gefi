@@ -11,7 +11,7 @@
 |---|---|
 | `mode` / `ready_to_apply` | always `dry_run` / `false` |
 | `result` | `planned` (exit 0), `refused` (1) or `inconclusive` (3) |
-| `source`, `inputs`, `tools` | the commit; the four contract files and five tool files, each with its sha256 |
+| `source`, `inputs`, `tools` | the commit; the four contract files and four tool files, each with its sha256 |
 | `rendered` | one wrangler config per Worker, by file name and sha256 |
 | `steps` | 19 ordered steps, each naming its #1606 identity and whether it is just in time, standing or external. Order: provision (D1, R2, Queue, Access app, R2 lifecycle rule), deploy (secrets by name, `wrangler deploy --dry-run` first), verify (auditor read-back; kill switch engaged), teardown (shutdown runbook, then delete in reverse) |
 | `approvals` | 10 pending decisions: owner authorization, independent review, budget, caps and retention, separate account, separate zone, live permission names, identity provider and holders, the #1281 gate rows, a usage-evidence source |
