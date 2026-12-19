@@ -64,10 +64,14 @@ class WorkflowParityTests(unittest.TestCase):
 
     def test_pull_request_only_skip_is_held_to_removal_rules(self):
         rows = {(row["workflow"], row["command"]): row for row in workflow_parity.assess()[0]}
-        # The Docker job's api duplicates run on main pushes and dispatches only; every other row still runs on pull requests.
+        # The Docker job's api duplicates and the service-contracts Python and cargo test duplicates run on main pushes
+        # (and dispatches) only; every other row still runs on pull requests.
         skipped = {key for key, row in rows.items() if not row["pullRequests"]}
         self.assertEqual(skipped, {("platform-docker.yml", "pnpm --filter @gefi/api typecheck"),
-                                   ("platform-docker.yml", "pnpm --filter @gefi/api test")})
+                                   ("platform-docker.yml", "pnpm --filter @gefi/api test"),
+                                   ("service-contracts.yml", "python -m unittest discover -s services/contracts/tests"),
+                                   ("service-contracts.yml", "cargo test --locked --manifest-path packages/service-contracts/Cargo.toml"),
+                                   ("service-contracts.yml", "cargo test --locked --manifest-path services/zk-verifier/Cargo.toml")})
         self.assertTrue(all(row["present"] and row["removable"] == "yes" for key, row in rows.items() if key in skipped))
         # always(), !cancelled() and matrix filters are not pull-request skips.
         for command in ("pnpm audit --prod --json", "pnpm typecheck"):
@@ -298,6 +302,22 @@ class WorkflowParityTests(unittest.TestCase):
         steps = workflow_parity.conditioned_steps(workflow_parity.job_blocks(text)["a"])
         self.assertEqual(steps, [(["one"], False), (["two"], True), (["three-a", "three-b"], False),
                                  (["four"], True), (["five"], True), (["six"], False)])
+
+    def test_proven_duplicates_skip_pull_requests_and_keep_main_push_coverage(self):
+        # #968 S02-T14: on PR #1426 (d9d16867) these steps ran the same 15 Python tests (by name) and the same 2 and 18
+        # Rust tests (by count) as Platform / Python and Platform / Rust on that head. They skip on pull requests only:
+        # canonical main push runs are still cancelled in progress, so the push run stays independent main coverage.
+        # Deleting them outright reads as "removed", not "skipped on pull requests", and fails this test.
+        rows = {row["command"]: row for row in workflow_parity.assess()[0] if row["workflow"] == "service-contracts.yml"}
+        for command in ("python -m unittest discover -s services/contracts/tests",
+                        "cargo test --locked --manifest-path packages/service-contracts/Cargo.toml",
+                        "cargo test --locked --manifest-path services/zk-verifier/Cargo.toml"):
+            with self.subTest(command):
+                self.assertEqual((rows[command]["present"], rows[command]["pullRequests"], rows[command]["state"], rows[command]["removable"]),
+                                 (True, False, "skipped on pull requests", "yes"))
+        # The verifier build stays on pull requests: the live TypeScript-to-Rust step still starts its binary there.
+        build = rows["cargo build --locked --manifest-path services/zk-verifier/Cargo.toml"]
+        self.assertEqual((build["pullRequests"], build["state"]), (True, "runs"))
 
     def test_unclassified_step_fails(self):
         directory = self.copy(("service-contracts.yml", "      - run: pnpm install --frozen-lockfile\n",
