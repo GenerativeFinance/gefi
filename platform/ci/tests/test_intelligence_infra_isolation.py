@@ -223,6 +223,13 @@ def write(path, text):
     path.write_text(text, encoding="utf-8")
 
 
+def copy_tools(root, tamper=None):
+    """Commit the validators into a fixture repo too: evidence is verified only if the tools match the revision."""
+    for tool in sorted(INTEL.glob("intel_*.py")):
+        text = tool.read_text(encoding="utf-8")
+        write(root / infra.INTEL_DIR / tool.name, text + ("# probe\n" if tool.name == tamper else ""))
+
+
 class ProductionInventory(unittest.TestCase):
     def test_real_inventory_holds_the_known_product_resources(self):
         inv = infra.production_inventory(ROOT)
@@ -337,6 +344,7 @@ class Evidence(unittest.TestCase):
         write(root / "infrastructure/cloudflare/workers/api/wrangler.jsonc", '{"name": "gefi-api", "routes": ["api.gefi.io/*"]}')
         spec = root / infra.INTEL_DIR / "isolation.v1.json"
         write(spec, json.dumps(SPEC, indent=2))
+        copy_tools(root)
         run("add", "-A")
         run("commit", "-q", "-m", "fixture")
         sha = run("rev-parse", "HEAD").stdout.decode().strip()
@@ -370,6 +378,26 @@ class Evidence(unittest.TestCase):
             report = infra.evidence(spec, root, sha)
         self.assertEqual(report["result"], "inconclusive")
         self.assertIn("differs", report["source"]["reason"])
+
+    def test_a_tool_that_differs_from_the_revision_is_inconclusive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, spec, sha = self.repo(tmp)
+            copy_tools(root, tamper="intel_infra.py")
+            subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit",
+                            "-qam", "tamper"], check=True, capture_output=True, env=dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull))
+            sha2 = subprocess.run(["git", "-C", tmp, "rev-parse", "HEAD"], check=True, capture_output=True).stdout.decode().strip()
+            report = infra.evidence(spec, root, sha2)
+        self.assertEqual(report["result"], "inconclusive")
+        self.assertIn("tool infrastructure/cloudflare/intelligence/intel_infra.py", report["source"]["reason"])
+
+    def test_a_production_config_that_differs_from_the_revision_is_inconclusive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, spec, sha = self.repo(tmp)
+            config = root / "infrastructure/cloudflare/workers/api/wrangler.jsonc"
+            config.write_text(config.read_text() + "\n// probe\n")
+            report = infra.evidence(spec, root, sha)
+        self.assertEqual(report["result"], "inconclusive")
+        self.assertIn("inventory infrastructure/cloudflare/workers/api/wrangler.jsonc", report["source"]["reason"])
 
     def test_no_subject_is_never_passed(self):
         with tempfile.TemporaryDirectory() as tmp:
