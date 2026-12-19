@@ -21,9 +21,10 @@ export type BriefField = Readonly<{
   long?: boolean;
 }>;
 
-/** Form order is review order. `instrument` is a choice; the rest are text. */
+/** Form order is review order. `instrument` and `subject` are choices; the rest are text. */
 export const BRIEF_FIELDS: readonly BriefField[] = [
   { name: "instrument", label: "Type of funding", hint: "A bounty pays for a defined task; a sponsorship funds research milestones. Neither is an investment." },
+  { name: "subject", label: "What the work is about", hint: "A label on the brief, such as a model or a paper bot. It does not change the type of funding and is not a stake in what the work produces." },
   { name: "amount", label: "Requested amount (USD)", hint: "Whole dollars or cents, for example 4000 or 4,000.50. This is a request, not committed or available money." },
   { name: "deliverable", label: "What will be delivered", hint: "The concrete output the reviewer will receive.", long: true },
   { name: "evidence", label: "Evidence of delivery", hint: "What the reviewer checks to accept it, such as a passing test or a reproduced run.", long: true },
@@ -33,11 +34,21 @@ export const BRIEF_FIELDS: readonly BriefField[] = [
   { name: "dispute", label: "Changes and disputes", hint: "How change requests and disagreements are settled.", long: true },
 ];
 
+/** G09-S02: what the work is about. A label only; a bot or model can be the subject of a development brief, never an investment. */
+export const SUBJECT_LABELS = {
+  model: "A model",
+  bot: "A paper bot or strategy code",
+  dataset: "A dataset mapping or test",
+  other: "Something else",
+} as const;
+const CHOICE_FIELDS = new Set(["instrument", "subject", "amount"]);
+
 export const TEXT_LIMIT = 1000;
 export const AMOUNT_LIMIT = 1_000_000_000;
 
 export const EXAMPLE_BRIEF: Readonly<Record<string, string>> = {
   instrument: "task_bounty",
+  subject: "model",
   amount: "4000",
   deliverable: "Receivables-lag step for the cash-flow template, with unit tests",
   evidence: "Re-running RUN-2291 inputs reproduces lag-adjusted closing cash within USD 1",
@@ -65,12 +76,14 @@ export function briefErrors(input: Readonly<Record<string, string | undefined>>)
   const errors: Record<string, string> = {};
   if (!(input.instrument && input.instrument in INSTRUMENTS))
     errors.instrument = "Choose a task bounty or a research sponsorship.";
+  if (!(input.subject && input.subject in SUBJECT_LABELS))
+    errors.subject = "Choose what the work is about.";
   const cents = parseUsdCents(input.amount ?? "");
   if (cents === null || cents <= 0 || cents > AMOUNT_LIMIT * 100)
     errors.amount = (input.amount ?? "").trim()
       ? "Enter an amount in US dollars above 0 and at most 1,000,000,000, for example 4000 or 4,000.50."
       : "Enter the requested amount in US dollars.";
-  for (const field of BRIEF_FIELDS.slice(2)) {
+  for (const field of BRIEF_FIELDS.filter((f) => !CHOICE_FIELDS.has(f.name))) {
     const value = (input[field.name] ?? "").trim();
     if (!value) errors[field.name] = `Describe ${field.label.toLowerCase()}.`;
     else if (value.length > TEXT_LIMIT)
@@ -95,6 +108,8 @@ export function briefRows(payload: Readonly<Record<string, string>>) {
     value:
       field.name === "instrument"
         ? INSTRUMENTS[payload.instrument as Instrument] ?? payload.instrument
+        : field.name === "subject"
+          ? SUBJECT_LABELS[payload.subject as keyof typeof SUBJECT_LABELS] ?? payload.subject
         : field.name === "amount"
           ? formatUsdCents(Number(payload.amount))
           : payload[field.name],
