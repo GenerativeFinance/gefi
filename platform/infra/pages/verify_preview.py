@@ -404,7 +404,8 @@ def sweep(repo, repo_id, now, deadline, api=gh, publish=post, lookback=timedelta
     """Check open fork PR heads, current mirror sources and recently closed fork PRs.
 
     Returns (changed, unresolved). A candidate whose status or PR could not be read keeps its status and is listed in
-    `unresolved` with the reason; the other candidates are still checked.
+    `unresolved` with the reason, as is a mirror whose commit could not be read (by its mirror SHA, since the heads
+    it names are unknown); the other candidates are still checked.
     """
     candidates, pulls = set(), {}
     for state in ("open", "closed"):
@@ -418,16 +419,29 @@ def sweep(repo, repo_id, now, deadline, api=gh, publish=post, lookback=timedelta
                     candidates.add((pull["number"], pull["head"]["sha"]))
             if len(batch) < 100 or len(recent) < len(batch):
                 break
+    changed, unresolved = [], []
     for ref in api(f"repos/{repo}/git/matching-refs/heads/pages-fork-pr-"):
         match = BRANCH.fullmatch(ref["ref"].removeprefix("refs/heads/"))
         if match:
-            message = api(f"repos/{repo}/git/commits/{ref['object']['sha']}").get("message", "")
+            mirror = ref["object"]["sha"]
+            # One unreadable mirror must not stop the sweep of every other candidate. Its heads are unknown, so it is
+            # reported (and the run fails) rather than skipped; a mirror deleted since the listing is simply gone.
+            try:
+                commit = api(f"repos/{repo}/git/commits/{mirror}")
+            except subprocess.CalledProcessError as error:
+                if not absent(error):
+                    unresolved.append((int(match.group(1)), mirror,
+                                       f"mirror commit could not be read (HTTP {http_status(error)})"))
+                continue
+            if not isinstance(commit, dict):
+                unresolved.append((int(match.group(1)), mirror, "mirror commit could not be read (no commit)"))
+                continue
+            message = commit.get("message") or ""
             trailers = parse(message)
             if trailers and trailers["pr"] == int(match.group(1)):
                 candidates.add((trailers["pr"], trailers["source_sha"]))
                 # Heads this mirror replaced whose settle may not have reached GitHub.
                 candidates.update((trailers["pr"], sha) for sha in replaced(message))
-    changed, unresolved = [], []
     for pr, sha in sorted(candidates):
         if not SHA.fullmatch(sha or ""):
             continue
