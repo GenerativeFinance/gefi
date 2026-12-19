@@ -182,6 +182,34 @@ class WorkflowParityTests(unittest.TestCase):
         rows = {row["command"]: row for row in workflow_parity.assess(self.copy(("service-contracts.yml", consumer, consumer + " || true")))[0]}
         self.assertTrue(rows[build]["removable"].startswith("blocked: required by"))
 
+    def test_errexit_pipelines_background_and_and_lists_are_not_coverage(self):
+        # #968: a unique suite piped to tee, run after `set +e`, in the background, negated or before `&&` on a
+        # line that is not the step's last cannot fail the job under GitHub's `bash -e`, so it is no coverage.
+        run = "        run: pnpm --filter @gefi/web test:runtime\n"
+        name = "      - name: TypeScript configuration and readiness regressions\n"
+        runtime = "pnpm --filter @gefi/web test:runtime"
+        lost = f"platform-docker.yml:demo-stack: unique command failure ignored: {runtime} (no canonical equivalent)"
+
+        def script(*lines):
+            return "        run: |\n" + "".join(f"          {line}\n" for line in lines)
+
+        for label, old, new, problem in [
+            ("| tee", run, script(f"{runtime} | tee runtime.log"), True),
+            ("| tee with shell: bash", run, "        shell: bash\n" + script(f"{runtime} | tee runtime.log"), False),
+            ("| tee after set -o pipefail", run, script("set -o pipefail", f"{runtime} | tee runtime.log"), False),
+            ("set +e", run, script("set +e", runtime, "echo finished"), True),
+            ("set +e, last command", run, script("set +e", runtime), False),
+            ("background", run, script(f"{runtime} &", "wait"), True),
+            ("negated", run, script(f"! {runtime}"), True),
+            ("&& then another line", run, script(f"{runtime} && echo passed", "echo finished"), True),
+            ("&& on the last line", run, script(f"{runtime} && echo passed"), False),
+        ]:
+            with self.subTest(label):
+                rows, problems = workflow_parity.assess(self.copy(("platform-docker.yml", old, new)))
+                self.assertEqual(problems, [lost] if problem else [])
+                row = next(row for row in rows if row["command"] == runtime)
+                self.assertEqual(row["state"], "failure ignored" if problem else "runs")
+
     def test_pull_request_path_branch_and_type_filters_are_not_reported(self):
         # Owner decision 4 on #968: a `pull_request` paths/branches/types filter that keeps the workflow from
         # starting for some pull requests is NOT reported by this checker. This records the current behaviour.
