@@ -64,7 +64,7 @@ export const SCREEN_ROUTES: Record<ScreenKey, string> = {
   mine: "/models/mine",
   version: "/models/mine/versions",
   build: "/models/builder/draft",
-  coverage: "/evaluation/coverage",
+  coverage: "/evaluation/data-coverage",
   submit: "/deployments/jobs/new",
   queue: "/deployments/jobs/mine",
   bench: "/evaluation/benchmark",

@@ -213,3 +213,16 @@ test("the fixture says it is demo data and never claims a held function happened
   assert.ok(live.gate, "production start and stop is a decision panel");
   assert.ok(live.states.every((state) => /If|Held/.test(state.title)));
 });
+
+test("every board route has a page file that git will commit (a route named after an ignored path never ships)", async () => {
+  const { existsSync } = await import("node:fs");
+  const { spawnSync } = await import("node:child_process");
+  const app = new URL("../../app/(workspace)", import.meta.url).pathname;
+  for (const route of Object.values(SCREEN_ROUTES)) {
+    const file = `${app}${route}/page.tsx`;
+    assert.ok(existsSync(file), `${route}: ${file} exists`);
+    const ignored = spawnSync("git", ["check-ignore", "-q", file], { cwd: app });
+    if (ignored.error) continue; // git is not installed here; the file check above still ran
+    assert.notEqual(ignored.status, 0, `${route}: page file is git-ignored, so it would not be committed`);
+  }
+});

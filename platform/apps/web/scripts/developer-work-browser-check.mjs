@@ -12,7 +12,7 @@ const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3605";
 const board = JSON.parse(readFileSync(new URL("../src/lib/m8/developer-board.json", import.meta.url), "utf8"));
 const ROUTES = {
   overview: "/home/developer", mine: "/models/mine", version: "/models/mine/versions", build: "/models/builder/draft",
-  coverage: "/evaluation/coverage", submit: "/deployments/jobs/new", queue: "/deployments/jobs/mine", bench: "/evaluation/benchmark",
+  coverage: "/evaluation/data-coverage", submit: "/deployments/jobs/new", queue: "/deployments/jobs/mine", bench: "/evaluation/benchmark",
   approve: "/reviews/approval-request", release: "/deployments/release", env: "/deployments/environments",
   live: "/deployments/production", monitor: "/deployments/monitoring", assign: "/collaboration/assignments",
 };
@@ -112,7 +112,7 @@ try {
     ok(`${width}: My models search announces 6 of 6, 1 of 6 and No matching demo models; Reset returns focus to search`);
 
     // S05 window: preset fills months; outside coverage and overlap are corrected and named.
-    await frame(page, "/evaluation/coverage");
+    await frame(page, "/evaluation/data-coverage");
     await page.getByLabel("Window preset", { exact: true }).selectOption("Last 36 months · Jul 2023 – Jun 2026");
     assert.equal(await page.getByLabel("Training start", { exact: true }).inputValue(), "Jul 2023");
     await page.getByLabel("Training start", { exact: true }).fill("Jul 2022");
