@@ -30,9 +30,9 @@ every other field. The JSON Schema in `schemas/artifact-manifest.v1.schema.json`
 - the directory is empty, or holds a symlink or a file with an unsafe name;
 - a file is larger than 64 MiB, or the directory holds more than 4,096 files.
 
-**Verify** (`manifest.py verify --dir D --sha S [--repository R --run-id N --run-attempt N --job J]`) compares three
+**Verify** (`manifest.py verify --dir D --sha S --repository R [--run-id N --run-attempt N --job J]`) compares three
 things: the directory with its manifest, the manifest with the attribution the consumer knows independently (at least
-the commit), and the lane report with both. The lane report must be this lane's, of this commit, clean, and written
+the commit and the repository: a fork's run builds the same commit, so a commit alone does not say whose run it was), and the lane report with both. The lane report must be this lane's, of this commit, clean, and written
 by this run, attempt and job, according to the `producer` block from #1223 part A. It returns one verdict and every
 finding:
 
@@ -133,7 +133,7 @@ id. The document also records the attribution (validated as in #1609) and the SH
 |---|---|---|
 | `vitest-json` | `vitest --reporter=json` | duplicate keys, unknown status, a file outside `--root`, a shape it does not know |
 | `node-tap` | `node --test --test-reporter=tap` for **one** file (`--file`) | no header, a truncated stream (no top-level plan, or a plan that differs from the count), `Bail out!`, a point with no `# Subtest`, a `location` naming another file. Without `--file`, a case with no `location` cannot be attributed: node prints no file for a passing case |
-| `unittest-verbose` | `unittest -v` progress lines | a case with no result line, or an unqualified name |
+| `unittest-verbose` | `unittest -v` output, including the closing `Ran N` and `OK`/`FAILED (...)` lines | no closing lines (truncated), a count that differs from the cases read (`unittest_count_mismatch`, which also catches a test that prints `ok` and then fails), a case with no result line, an unqualified name |
 
 A failure outside every case is never dropped. Examples are a Vitest file that fails after its cases pass, a node
 suite whose hook throws, or a file that fails to load. It becomes one `failed` case, at the suite path or at
@@ -156,10 +156,17 @@ listed apart from `failed`. The verdict is one of:
 - Vitest 4.1.12 JSON and node 22 TAP of the same file, `sample.case.mjs`. One file runs under both runners, so both
   must give the same ids;
 - `unittest -v` output of `sample_case.py`;
+- `unittest -v` output of `shapes_case.py` and `broken_import_case.py` (`unittest-shapes.txt`): a docstring on its
+  own line, passing, failing and skipped subtests, an expected failure, an unexpected success, a test that prints
+  before failing, a `setUpClass` error and a module that fails to import. Each is read as one case: a test with
+  subtests is failed if any subtest failed, else skipped if any was skipped. A fixture error is a failed case at
+  `[Class, setUpClass]`, and an import failure is a failed case at `(module failed to import)` in that module's file;
+- `unittest-spoofed.txt`, from `spoof_case.py`, a test that prints `ok` where its result goes and then fails. It is
+  refused, because the closing counts say one failure and the progress lines show none;
 - a node load failure, and a node suite hook failure (`hook.case.mjs`).
 
 `make-fixtures.sh` recaptures them and replaces absolute paths with `/ROOT` and `/VITEST`. The fixture sources are
-named `*.case.mjs` and `sample_case.py`, so no CI lane collects them.
+named `*.case.mjs` and `*_case.py`, so no CI lane collects them.
 
 `expected.json` gives each case's file, path, ordinal, outcome and declared id, written by hand. Its `id` fields are
 computed by `expected-ids.mjs`, a second implementation using `node:crypto`. Adversarial variants (truncated, bail-out,
@@ -213,6 +220,10 @@ every reason is listed. A malformed command line or attribution exits 2.
     (GF-M88) inside a passed run stay failing and inconclusive. They are admitted evidence of that outcome, not CI
     failures, and they are never shown as passed.
   - `modelVersionId` is copied as pinned. No amount is read.
+  - Coverage: `gfmExperiments`, `gfmReplays` and `gfmAdmissions` must all be present, and every admitted experiment
+    must have exactly one replay and one admission, as `financial-conformance.mts` writes them. An absent list, no
+    admitted experiment, or an experiment without its replay or admission is `evidence_missing`. A replay or
+    admission of an experiment that was not admitted is `rejected` (`summary_inconsistent`).
 - **`adapters/browser.py --summary <journeys>/summary.json`** reads the `run-journeys.mjs` summary (#1230).
   - Each of the five journeys becomes an item. Its id is the `ga1:` identity of
     `platform/apps/web/scripts/<journey>-browser-check.mjs`.
@@ -245,6 +256,29 @@ The tests also check that:
   workflow yet (#1230 pilot).
 - The financial adapter reads the fields listed in its docstring. A future `summary.json` field is ignored until
   the adapter version is raised.
+
+## Binding documents to a verified manifest (`bundle.py`)
+
+An adapter document and an assertions document each say what they read, and a manifest says what one job uploaded.
+`bundle.bind(verification, document, base=..., source_path=..., lane_report=...)` checks that they describe the same
+bytes from the same job:
+
+- the manifest verdict must be `verified`;
+- the document's attribution must equal the manifest's: repository, commit, run, attempt and job, and the job id
+  when both carry one;
+- each file the document read must be listed in the manifest, at `base/<path>`, with the same SHA-256 and size. An
+  assertions document records no path, so the caller passes `source_path`;
+- for the financial adapter, the lane report's `summary_sha256` (#1223) must be the digest of the summary it read.
+
+| Verdict | When |
+|---|---|
+| `bound` | every check above holds |
+| `evidence_missing` | the manifest is missing evidence, or the document read nothing (`manifest_evidence_missing`, `source_absent`). **Never success** |
+| `rejected` | anything else: an unverified manifest, another attempt's document, a file not listed or with different bytes, a lane report naming another summary |
+
+Binding says the document is this job's. It does not change the document's own outcome: a bound failed assertions
+document is still failed. `test_intelligence_integration.py` builds one job directory with run.py's own
+`write_report`, the financial and browser fixtures and captured unittest output, then checks each path end to end.
 
 ## Limits
 
