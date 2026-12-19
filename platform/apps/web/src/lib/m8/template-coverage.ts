@@ -138,8 +138,67 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   // Proposed on 10 December 2026; each introducing PR references the design issue.
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
+  named("(workspace)/governance/audits/page.tsx", 104, 1586), // G06-S02 audit queue
+  named("(workspace)/governance/audits/new/page.tsx", 104, 1586), // G06-S03 start or assign an audit
+  named("(workspace)/governance/audits/AUD-0061/page.tsx", 98, 1586), // G06-S04 model audit
+  named("(workspace)/governance/audits/AUD-0062/page.tsx", 104, 1586), // G06-S05 dataset audit
+  named("(workspace)/governance/audits/AUD-0062/evidence/page.tsx", 104, 1586), // G06-S06 evidence requests
+  named("(workspace)/governance/issues/page.tsx", 104, 1586), // G06-S07 issues
+  named("(workspace)/governance/issues/ISS-0032/page.tsx", 104, 1586), // G06-S08 resolve and close
+  named("(workspace)/governance/standards/page.tsx", 104, 1586), // G06-S09 standards and policies
+  named("(workspace)/governance/communications/page.tsx", 104, 1586), // G06-S10 case communications
+  named("(workspace)/governance/roles/page.tsx", 112, 1586), // G06-S11 review roles
+  named("(workspace)/governance/analytics/page.tsx", 104, 1586), // G06-S13 review workload and outcomes
+  named("(workspace)/governance/external/page.tsx", 104, 1586, 83), // G06-S14 external access and submissions (held)
+  named("(workspace)/design-system/outcome-summary/page.tsx", 96, 1588), // G10-S02 outcome summary
+  named("(workspace)/design-system/exact-values/page.tsx", 96, 1588), // G10-S03 exact values table and chart
+  named("(workspace)/design-system/scope-and-provenance/page.tsx", 96, 1588), // G10-S04 scope and provenance
+  named("(workspace)/design-system/row-actions/page.tsx", 96, 1588), // G10-S05 row actions
+  named("(workspace)/design-system/navigation/page.tsx", 96, 1588), // G10-S06 workspace navigation
+  named("(workspace)/design-system/error-summary/page.tsx", 96, 1588), // G10-S07 error summary
+  named("(workspace)/design-system/retry/page.tsx", 96, 1588), // G10-S08 retry with context kept
+  named("(workspace)/design-system/sharing-method/page.tsx", 96, 1588), // G10-S09 sharing method card
+  named("(workspace)/design-system/held-decision/page.tsx", 96, 1588), // G10-S10 held decision panel
+  named("(workspace)/learn/keyboard-and-touch/page.tsx", 96, 1588), // G10-S11 keyboard and touch
+  named("(workspace)/design-system/motion/page.tsx", 96, 1588), // G10-S12 motion
+  named("(workspace)/design-system/states/page.tsx", 96, 1588), // G10-S13 state matrix
+  named("(workspace)/design-system/checks/page.tsx", 96, 1588), // G10-S14 what was checked
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
+  // G04 investor paper portfolio board (#107), proposed on 19 December 2026.
+  named("(workspace)/portfolio/watchlist/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/transactions/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/orders/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/performance/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/performance/attribution/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/risk/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/allocations/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/insights/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/bots/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/live/page.tsx", 107, 1615),
+  // G05 · Developer work board (#94), proposed 19 December 2026.
+  named("(workspace)/home/developer/page.tsx", 95, 1589),
+  named("(workspace)/models/mine/page.tsx", 97, 1589),
+  named("(workspace)/models/mine/versions/page.tsx", 97, 1589),
+  named("(workspace)/models/builder/draft/page.tsx", 97, 1589),
+  named("(workspace)/evaluation/data-coverage/page.tsx", 103, 1589),
+  named("(workspace)/deployments/jobs/new/page.tsx", 105, 1589),
+  named("(workspace)/deployments/jobs/mine/page.tsx", 105, 1589),
+  named("(workspace)/evaluation/benchmark/page.tsx", 103, 1589),
+  named("(workspace)/reviews/approval-request/page.tsx", 98, 1589),
+  named("(workspace)/deployments/release/page.tsx", 105, 1589),
+  named("(workspace)/deployments/environments/page.tsx", 105, 1589),
+  named("(workspace)/deployments/production/page.tsx", 105, 1589),
+  named("(workspace)/deployments/monitoring/page.tsx", 105, 1589),
+  named("(workspace)/collaboration/assignments/page.tsx", 109, 1589),
+  // G09 funding and learning decisions (PR #1587): funding screens under #110's design issue, learning under #111.
+  named("(workspace)/funding/requests/page.tsx", 110, 1587),
+  named("(workspace)/funding/collection/page.tsx", 110, 1587),
+  named("(workspace)/funding/payouts/page.tsx", 110, 1587),
+  named("(workspace)/funding/investment/page.tsx", 110, 1587),
+  named("(workspace)/learn/paths/page.tsx", 111, 1587),
+  named("(workspace)/learn/certificates/page.tsx", 111, 1587),
+  named("(workspace)/community/groups/page.tsx", 111, 1587, 25),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */
