@@ -5,6 +5,7 @@ vintage, assumptions, evidence and review. The checks below recompute it from
 frozen inputs and refuse every broken binding. Synthetic data only.
 """
 import copy
+import importlib.util
 import json
 import re
 import sys
@@ -16,7 +17,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HERE = ROOT / "ci" / "financial-oracle" / "reports"
 sys.path.insert(0, str(HERE))
-import build_fixtures  # noqa: E402
+
+
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+# Load by path: federation/ also ships a module named build_fixtures.
+build_fixtures = _load("report_build_fixtures", HERE / "build_fixtures.py")
 import report_oracle as o  # noqa: E402
 
 CASES = {c["fixture_id"]: c["bundle"] for c in json.loads((HERE / "fixtures" / "reports.json").read_text())["cases"]}
