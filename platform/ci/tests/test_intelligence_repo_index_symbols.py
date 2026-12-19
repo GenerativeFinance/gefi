@@ -114,6 +114,22 @@ class SymbolExtraction(Fixture):
             ("default", "class", 16, 17, True),
         ])
 
+    def test_tsx_closing_tags_are_not_regular_expressions(self):
+        # Regression: `</b>` after `}` or `<` was read as a regex up to the next '/', hiding braces, so the
+        # component ended early and later exports were lost (seen in apps/web dataset-version-overview.tsx).
+        tsx = ("export function View() {\n"
+               "  return (\n"
+               "    <p><b>{label}</b>{known && <> recorded by {known.id}</>}.</p>\n"
+               "  );\n"
+               "}\n"
+               "export const KEYS = new Set([1]);\n"
+               "const pick = (f) => /^a\\/b\\//.test(f.path);\n"
+               "export const LAST = 1;\n")
+        [c] = make_repo(os.path.join(self.tmp.name, "tsx"), [{"view.tsx": tsx}])
+        index = I.build_index(os.path.join(self.tmp.name, "tsx"), c)
+        self.assertEqual(summary(index, "view.tsx"), [("View", "function", 1, 5, True), ("KEYS", "constant", 6, 6, True),
+                                                     ("pick", "constant", 7, 7, False), ("LAST", "constant", 8, 8, True)])
+
     def test_python_symbols_respect_all_and_decorators(self):
         self.assertEqual(summary(self.index, "py/ledger.py"), [
             ("Ledger", "class", 5, 11, True),

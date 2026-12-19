@@ -92,7 +92,7 @@ each language fixture, which were written by hand.
 - Blobs over `maxBlobBytes` (default 1 MiB) are recorded as `skipped:too_large`.
 - The default exclusions are `node_modules`, `vendor`, `target`, `dist`, minified JavaScript and lock files. They are
   recorded in `config` and covered by the digest.
-- A full build of `platform/` at 4583b4ff (8,245 files, 2,121 parsed, 22,869 symbols) takes about 6 s on one core.
+- A full build of `platform/` at 4583b4ff (8,245 files, 2,121 parsed) takes about 6 s on one core.
   Memory grows with the selected source size because blobs are read in one batch.
 
 ## Recovery and rollback

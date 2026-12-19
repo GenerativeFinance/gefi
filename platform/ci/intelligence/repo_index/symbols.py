@@ -13,7 +13,7 @@ import bisect
 import hashlib
 import re
 
-EXTRACTOR_VERSION = "repo-index-symbols/1"
+EXTRACTOR_VERSION = "repo-index-symbols/2"
 
 LANGUAGES = {".ts": "typescript", ".tsx": "typescript", ".mts": "typescript", ".cts": "typescript",
              ".py": "python", ".rs": "rust", ".sql": "sql"}
@@ -21,7 +21,8 @@ LANGUAGES = {".ts": "typescript", ".tsx": "typescript", ".mts": "typescript", ".
 LIMITATIONS = {
     "typescript": [
         "lexical scanner, not the TypeScript compiler: only top-level declarations are indexed (no class members)",
-        "a '/' is read as a regular expression only after ( , = : [ ! & | ? { } ; or at a statement start",
+        "a '/' is read as a regular expression only after ( , = : [ ! & | ? { ; + - * % ~ ^ => or at file start",
+        "TSX: an apostrophe or backtick in JSX text is read as a string opener; quotes stop at end of line",
         "a function whose return-type annotation is an object type literal may get an early end line",
         "statements ended by automatic semicolon insertion end before the next top-level declaration",
         "a declaration is found only where its keyword starts a line (after optional export/default/declare)",
@@ -75,7 +76,13 @@ def mask_typescript(text: str) -> tuple[str, list[tuple[int, int, str]]]:
                 out[k] = " "
 
     def regex_allowed() -> bool:
-        return prev == "" or prev in "(,=:[!&|?{};+-*%<>~^"
+        # Not after '<', '>' or '}': in TSX those precede `</tag>` and `{x} />`, which are not regular expressions.
+        if prev == ">":  # only an arrow `=>` may precede a regular expression
+            k = i - 1
+            while k >= 0 and out[k].isspace():
+                k -= 1
+            return k > 0 and text[k] == ">" and text[k - 1] == "="
+        return prev == "" or prev in "(,=:[!&|?{;+-*%~^"
 
     while i < n:
         c = text[i]
