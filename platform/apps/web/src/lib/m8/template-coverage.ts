@@ -156,6 +156,14 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   // #1513 issue design references: one page per Claude Design issue, under the design system (#96).
   named("(workspace)/issue-designs/page.tsx", 96, 1580, 1513),
   named("(workspace)/issue-designs/[issue]/page.tsx", 96, 1580, 1513),
+  // G09 funding and learning decisions (PR #1587): funding screens under #110's design issue, learning under #111.
+  named("(workspace)/funding/requests/page.tsx", 110, 1587),
+  named("(workspace)/funding/collection/page.tsx", 110, 1587),
+  named("(workspace)/funding/payouts/page.tsx", 110, 1587),
+  named("(workspace)/funding/investment/page.tsx", 110, 1587),
+  named("(workspace)/learn/paths/page.tsx", 111, 1587),
+  named("(workspace)/learn/certificates/page.tsx", 111, 1587),
+  named("(workspace)/community/groups/page.tsx", 111, 1587, 25),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */
