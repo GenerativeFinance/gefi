@@ -136,7 +136,16 @@ function SponsorshipView({ demo, offline: offlineState }: { demo: BoardState | n
   return (
     <section className="col" aria-labelledby="fp-sp" style={{ gap: 12 }}>
       <h4 className="b" id="fp-sp" tabIndex={-1}>{p.id} · {p.title}</h4>
-      {notice && <BoardStateNotice state={notice} demo={!!demo} headingLevel={5} testId="sponsorship-state" href={notice.key === "offline" || notice.key === "withdrawn" ? null : undefined} />}
+      {notice && (
+        <BoardStateNotice state={notice} demo={!!demo} headingLevel={5} testId="sponsorship-state" href={notice.key === "offline" || notice.key === "withdrawn" ? null : undefined}>
+          {demo?.key === "recorded" && (
+            <p className="xs" data-testid="sponsorship-recorded-note">
+              Example only: no pledge service exists, so PLG-05 was not recorded. The amounts, chart and pledges below are
+              the demo record and still read committed {formatUsdCents(rows[1].cents)} ({committedShare}% of target).
+            </p>
+          )}
+        </BoardStateNotice>
+      )}
       <dl className="kvs sm">
         <dt>Owner</dt><dd>{p.owner}</dd>
         <dt>Use of funds</dt><dd>{p.useOfFunds}</dd>

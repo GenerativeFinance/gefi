@@ -3,15 +3,18 @@ import { Shell } from "./shell";
 import { boardScreen, boardHref, type ScreenKey, type BoardState } from "@/lib/m8/g09-decisions";
 import { BoardActions, BoardStateNotice, BoardTableView, BoardTiles, DemoStateLinks, HeldDecision } from "./g09-board";
 import { FocusHeadingOnMount } from "./g09-client";
+import { SessionReadMarks } from "./g09-held-live";
 
 /**
  * G09 gated decision concept (S08, S09, S10, S13, S14 groups): the held function as a decision panel with its
  * owner, prerequisites and options. Nothing on the page collects, awards, pays, invests, certifies or admits anyone.
  */
-export function G09HeldPage({ screen: key, path, state, active, crumbs, children, omitMainTable = false }: {
+export function G09HeldPage({ screen: key, path, state, active, crumbs, children, omitMainTable = false, omitTiles = false }: {
   screen: ScreenKey; path: string; state: string | null; active: string; crumbs: string[]; children?: React.ReactNode;
   /** When the children already render the main fixture table as a working component. */
   omitMainTable?: boolean;
+  /** When the children render the tiles themselves with live values. */
+  omitTiles?: boolean;
 }) {
   const screen = boardScreen(key);
   const chosen: BoardState = screen.states.find((s) => s.key === state) ?? screen.states[0];
@@ -29,7 +32,13 @@ export function G09HeldPage({ screen: key, path, state, active, crumbs, children
         <span className="chip ol">{screen.chip}</span> {screen.ctx} · all records are fictional demo fixtures
       </p>
       <BoardStateNotice state={chosen} demo={chosen.key !== screen.states[0].key} testId="g09-state" />
-      {screen.kv && <BoardTiles tiles={chosen.kv ?? screen.kv} label={`${screen.h1} at a glance`} />}
+      {screen.kv && !omitTiles && (
+        <BoardTiles
+          label={`${screen.h1} at a glance`}
+          // "Your read marks" is the reader's own session count, never the board's example figure.
+          tiles={(chosen.kv ?? screen.kv).map(([k, v]): [string, React.ReactNode] => (k === "Your read marks" ? [k, <SessionReadMarks key={k} />] : [k, v]))}
+        />
+      )}
       {children}
       {screen.cards && (
         <section className="col" aria-labelledby="g09-cards">

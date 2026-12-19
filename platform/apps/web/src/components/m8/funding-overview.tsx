@@ -68,11 +68,13 @@ export function FundingOverview({ screen, demo }: { screen: BoardScreen; demo: B
           })}
         </div>
       </section>
-      <BoardTableView
-        id="fo-subjects"
-        testId="fo-subjects"
-        table={{ title: screen.tableLabel ?? "What do you want funded?", cols: screen.cols ?? [], rows: subjectRows }}
-      />
+      {subjectRows.length > 0 && (
+        <BoardTableView
+          id="fo-subjects"
+          testId="fo-subjects"
+          table={{ title: screen.tableLabel ?? "What do you want funded?", cols: screen.cols ?? [], rows: subjectRows }}
+        />
+      )}
       <BoardTableView id="fo-ledger" testId="fo-ledger" table={(screen.tables ?? [])[0]} />
       <p className={`xs mu ${styles.amount}`}>Demo date: 1 Dec 2026. No money moves here.</p>
     </section>

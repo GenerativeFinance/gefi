@@ -18,6 +18,19 @@ export function useBrowserOffline() {
   return offline;
 }
 
+/**
+ * True when this document was loaded by a browser reload (the Navigation Timing entry), so tab-memory drafts and
+ * read marks from before were really cleared. False on the server, on a first visit and on a typed or linked load.
+ */
+export function usePageWasReloaded() {
+  const [reloaded, setReloaded] = useState(false);
+  useEffect(() => {
+    const entry = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+    setReloaded(entry?.type === "reload");
+  }, []);
+  return reloaded;
+}
+
 /** Shows its children only while the browser reports offline (the real signal, not a demo). */
 export function WhenOffline({ children }: { children: ReactNode }) {
   return useBrowserOffline() ? <div role="status">{children}</div> : null;

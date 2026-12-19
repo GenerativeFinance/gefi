@@ -17,7 +17,7 @@ import { draftSignature } from "@/lib/m8/module-workflows";
 import { useWorkspace } from "./workspace-provider";
 import { Icon } from "./icon";
 import { BoardStateNotice } from "./g09-board";
-import { useBrowserOffline } from "./g09-client";
+import { useBrowserOffline, usePageWasReloaded } from "./g09-client";
 import type { BoardState } from "@/lib/m8/g09-decisions";
 
 type Step = "edit" | "review" | "retained";
@@ -32,7 +32,7 @@ function payloadValues(payload: Readonly<Record<string, string>>) {
 }
 
 /** Edit → review → retain for one funding brief (#110). Nothing leaves this tab. */
-export function FundingBrief({ subject, briefId, demo, offlineState }: {
+export function FundingBrief({ subject, briefId, demo, offlineState, lostState }: {
   /** G09-S10: a card can open the brief with the subject pre-chosen (for example a paper bot). */
   subject?: keyof typeof SUBJECT_LABELS;
   /** G09-S03 "Open brief": a retained brief to edit again, by its local draft ID. */
@@ -40,11 +40,15 @@ export function FundingBrief({ subject, briefId, demo, offlineState }: {
   /** Labelled demo state chosen with `?state=brief.<key>` (after a refresh, offline). */
   demo?: BoardState | null;
   offlineState?: BoardState;
+  /** G09-S02 "After a refresh": shown live when this document really was reloaded and the tab holds no brief. */
+  lostState?: BoardState;
 } = {}) {
   const { moduleDrafts, keepModuleDraft } = useWorkspace();
   const briefs = moduleDrafts.filter((draft) => draft.kind === "funding" && draft.scope === FUNDING_PROJECT);
   const opened = briefId ? briefs.find((draft) => draft.id === briefId) : undefined;
   const offline = useBrowserOffline();
+  const reloaded = usePageWasReloaded();
+  const lost = demo?.key === "lost" ? demo : reloaded && !demo ? lostState : undefined;
   const notice = demo ?? (offline ? offlineState : undefined);
   const [values, setValues] = useState<Record<string, string>>(() =>
     opened ? payloadValues(opened.payload) : { ...EMPTY, ...(subject ? { subject } : {}) },
@@ -284,8 +288,8 @@ export function FundingBrief({ subject, briefId, demo, offlineState }: {
 
       <section className="card col" aria-labelledby="brief-kept">
         <h3 className="b" id="brief-kept">Retained briefs for {FUNDING_PROJECT}</h3>
-        {demo?.key === "lost" && briefs.length === 0 ? (
-          <BoardStateNotice state={demo} demo headingLevel={4} testId="brief-state" href="/funding#brief-title" />
+        {lost && briefs.length === 0 ? (
+          <BoardStateNotice state={lost} demo={!!demo} headingLevel={4} testId="brief-state" href="/funding#brief-title" />
         ) : briefs.length === 0 ? (
           <p className="sm mu">None yet. A brief appears here once you review and retain it.</p>
         ) : (

@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { FundingBrief } from "@/components/m8/funding-brief";
 import { FundingProgramme } from "@/components/m8/funding-programme";
 import { FundingOverview } from "@/components/m8/funding-overview";
 import { DemoStateLinks } from "@/components/m8/g09-board";
-import { boardScreen, fundingStates, parseSubject, stateParam, type ScreenKey } from "@/lib/m8/g09-decisions";
+import { boardScreen, boardState, fundingStates, parseSubject, stateParam, type ScreenKey } from "@/lib/m8/g09-decisions";
 import type { InstrumentKey } from "@/lib/m8/funding-programme";
 export const metadata = {"title": "Funding & bounties \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
@@ -47,13 +48,24 @@ export default async function FundingPage({ searchParams }: { searchParams: Prom
     const st = states[screen];
     return st && !(LIVE[screen] ?? []).includes(st.key) ? st : null;
   };
+  // Not a member, nothing on the project, or records that did not load: the records below must not appear either,
+  // or the page would show totals its own notice says are absent.
+  const hubDemo = live("hub");
+  const hubWithoutRecords = hubDemo && ["nomember", "empty", "unavailable"].includes(hubDemo.key) ? hubDemo : null;
   // Some live states are reachable directly: the filter states and the BNT-0007 journey states are real outcomes.
   const programmeKey = `${instrument}-${bounty ?? ""}-${step ?? ""}-${key ?? ""}`;
   return (
     <Shell project="Atlas Runway Plan" active="funding" crumbs={["Northwind Analytics", "Funding & bounties"]}>
 <div className="ph"><div><h1>Prepare a funding brief</h1><p>Write, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.</p></div></div>
-<FundingOverview screen={boardScreen("hub")} demo={live("hub")} />
-<FundingBrief key={`${subject ?? ""}-${briefId ?? ""}`} subject={subject} briefId={briefId} demo={live("brief")} offlineState={offline("brief")} />
+<FundingOverview screen={boardScreen("hub")} demo={hubDemo} />
+<FundingBrief key={`${subject ?? ""}-${briefId ?? ""}`} subject={subject} briefId={briefId} demo={live("brief")} offlineState={offline("brief")} lostState={boardState("brief", "lost") ?? undefined} />
+{hubWithoutRecords ? (
+<section className="card col" aria-labelledby="fp-hidden-title" data-testid="funding-programme-hidden">
+<h2 className="b sm" id="fp-hidden-title">Sponsorship and bounty records are not shown</h2>
+<p className="sm">In the demo state “{hubWithoutRecords.label}” the sponsorship, its pledges, the bounty list and the simulated journey are not shown, so no amount or count appears here. The brief above still works, because it never leaves this tab.</p>
+<Link className="btn s wrap" href="/funding" style={{ alignSelf: "flex-start", minHeight: 44 }}>Back to the default view</Link>
+</section>
+) : (
 <FundingProgramme
   key={programmeKey}
   instrument={instrument}
@@ -62,6 +74,7 @@ export default async function FundingPage({ searchParams }: { searchParams: Prom
   states={{ sponsorship: live("sponsorship") ?? undefined, bounties: states.bounties, claim: live("claim") ?? undefined, review: live("review") ?? undefined }}
   offline={{ sponsorship: offline("sponsorship"), bounties: offline("bounties"), claim: offline("claim") }}
 />
+)}
 <section className="card col" aria-labelledby="funding-states-title">
 <h2 className="b sm" id="funding-states-title">States on this page</h2>
 <p className="xs mu">This page holds six board screens. Live states follow what you do here; demo states use fixed fictional records because the service they need (a request directory, pledge, claim or review record) does not exist.</p>

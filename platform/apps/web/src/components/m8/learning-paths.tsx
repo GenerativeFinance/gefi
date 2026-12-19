@@ -3,7 +3,7 @@ import Link from "next/link";
 import { EXAMPLE_MARKS, LEARNING_PATHS, pathProgress, stepScope } from "@/lib/m8/learning-paths";
 import { boardScreen, type BoardState } from "@/lib/m8/g09-decisions";
 import { BoardStateNotice, BoardTiles } from "./g09-board";
-import { ExactValuesChart, useBrowserOffline } from "./g09-client";
+import { ExactValuesChart, useBrowserOffline, usePageWasReloaded } from "./g09-client";
 import { useWorkspace } from "./workspace-provider";
 import styles from "./g09-board.module.css";
 
@@ -18,11 +18,16 @@ export function LearningPaths({ demo }: { demo: BoardState | null }) {
   const scopes = moduleDrafts.filter((d) => d.kind === "learning").map((d) => d.scope);
   const p = pathProgress(scopes);
   const offline = useBrowserOffline();
+  // After a real reload the marks from before are gone: the board's "Progress was not saved" state, live.
+  const reloaded = usePageWasReloaded();
+  const lostState = screen.states.find((s) => s.key === "lost")!;
   const mark = (scope: string, version: string) =>
     keepModuleDraft({ kind: "learning", scope, payload: { version, state: "Marked read by the user in this session; not a certificate or assessment" } });
 
   const live: BoardState =
-    p.marked === 0
+    p.marked === 0 && reloaded
+      ? { ...lostState, text: lostState.text.replace("0 of 5 steps", `0 of ${p.total} steps`) }
+      : p.marked === 0
       ? { key: "fresh", label: "This session", tone: "info", title: "No steps marked in this session", text: `0 of ${p.total} steps are marked. Marks are kept in this browser’s memory only and a reload clears them; nothing is stored on a server, so there is no earlier history to bring back.`, task: "open any step and mark it read.", cta: "Start LP-01 at step 1" }
       : p.resume
         ? { ...screen.states[0], title: `Resume ${p.resume.path} at step ${p.resume.step}`, text: `You have marked ${p.paths.find((x) => x.id === p.resume!.path)!.marked} of ${p.resume.of} steps in “${p.paths.find((x) => x.id === p.resume!.path)!.title}”. Your marks are kept in this browser’s memory only. They are not saved to an account, and a mark is not an assessment or a certificate.`, cta: `Resume at step ${p.resume.step}` }

@@ -6,7 +6,7 @@ import { boardScreen, boardState, stateParam } from "@/lib/m8/g09-decisions";
 
 export const metadata = { title: "Learning paths — GeFi" };
 
-// "session" and "offline" follow this tab; the rest (including "lost", which a fresh load cannot tell apart) are demos.
+// "session" and "offline" follow this tab. "lost" also follows a real reload (Navigation Timing); `?state=lost` shows it as a demo.
 const LIVE = ["session", "offline"];
 
 // Design source: G01–G10 specs · G09-S12 (platform/docs/design/g01-g10/g09-decisions.md).

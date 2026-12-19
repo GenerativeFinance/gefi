@@ -34,7 +34,7 @@ export function BoardStateNotice({ state, demo = false, headingLevel = 2, testId
   );
 }
 
-export function BoardTiles({ tiles, label }: { tiles: [string, string][]; label: string }) {
+export function BoardTiles({ tiles, label }: { tiles: [string, ReactNode][]; label: string }) {
   return (
     <dl className={`g4 ${styles.tiles}`} aria-label={label}>
       {tiles.map(([k, v]) => (
