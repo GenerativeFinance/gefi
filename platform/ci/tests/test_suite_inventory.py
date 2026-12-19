@@ -48,6 +48,17 @@ def python_tests():
 def rust():
     for service, manifest in [("verifier", "services/verifier/Cargo.toml")]:
         pass
+
+def financial():
+    execute(["tsx", "../../ci/financial-conformance.mts"])
+'''
+# The parts of ci/financial-conformance.mts that select its suites: the Vitest package and the unittest folder.
+FINANCIAL = '''
+const quantRoot = join(root, "services/quant");
+command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--reporter=json", `--outputFile=${vitestReport}`], env);
+const pythonTestRunner = `import json,sys,unittest
+r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover(sys.argv[1]))`;
+suites.python = JSON.parse(command(python, ["-c", pythonTestRunner, join(quantRoot, "tests")]));
 '''
 PYTHON = '''
 import unittest
@@ -102,6 +113,15 @@ FILES = {
     "apps/web/package.json": json.dumps({"scripts": {"test": "node --import ./hook.mjs --test src/lib/*.test.mjs"}}),
     "apps/web/src/lib/format.test.mjs": 'test("formats", () => {});',
     "apps/web/src/lib/deep/skipped.test.mjs": 'test("outside the glob", () => {});',
+    "ci/financial-conformance.mts": FINANCIAL,
+    "packages/calc/package.json": "{}",
+    "packages/calc/src/cash.test.ts": 'for (const c of fixture.cases) it(c.id, () => {});\nit("rounds", () => {});',
+    "services/quant/tests/test_npv.py": "import unittest\nclass Npv(unittest.TestCase):\n    def test_npv(self): pass\n",
+    # unittest's default pattern is test*.py, wider than the runner's test_*.py.
+    "services/quant/tests/testing_rates.py": "import unittest\nclass Rates(unittest.TestCase):\n    def test_rate(self): pass\n",
+    "research/probe/README.md": "Run it from platform:\n\n    pnpm --filter @gefi/api exec tsx --test ../../research/probe/matrix.test.mts\n",
+    "research/probe/matrix.test.mts": 'test("row 1", () => {});\ntest("row 2", () => {});',
+    "research/probe/case_test.py": "import unittest\nclass Case(unittest.TestCase):\n    def test_refused(self): pass\n",
 }
 
 
@@ -141,9 +161,41 @@ class GroupTests(unittest.TestCase):
             "contracts:src/live.integration.test.ts": ["apps/api/src/live.integration.test.ts"],
             "web-tests": ["apps/web/src/lib/format.test.mjs"],
             "verifier-tests": ["services/verifier/src/lib.rs"],
+            "financial-typescript": ["packages/calc/src/cash.test.ts"],
+            "financial-python": ["services/quant/tests/test_npv.py", "services/quant/tests/testing_rates.py"],
         })
         # Test-like files no group selects are kept, so a file that leaves its group is told from a deleted one.
-        self.assertEqual(groups["unassigned"], ["apps/web/src/lib/deep/skipped.test.mjs", "ci/tests/plain/test_unreached.py"])
+        self.assertEqual(groups["unassigned"], ["apps/web/src/lib/deep/skipped.test.mjs", "ci/tests/plain/test_unreached.py",
+                                                "research/probe/case_test.py", "research/probe/matrix.test.mts"])
+
+    def test_financial_suites_are_read_from_the_conformance_script_run_py_runs(self):
+        found = inventory(FILES)
+        self.assertEqual(found["groups"]["financial-python"]["services/quant/tests/testing_rates.py"], ["Rates.test_rate"])
+        self.assertEqual(found["groups"]["financial-typescript"]["packages/calc/src/cash.test.ts"], ["rounds", "{c.id}"])
+        # A run.py that stops running the conformance script stops selecting its suites: they are no longer defined.
+        result = changed(**{"ci/run.py": RUNNER.replace('"../../ci/financial-conformance.mts"', '"../../ci/other.mts"')})
+        self.assertEqual(sorted(result["removed_groups"]), ["financial-python", "financial-typescript"])
+        self.assertEqual(sorted(item["path"] for entry in result["groups"].values() for item in entry["uncollected_files"]),
+                         ["packages/calc/src/cash.test.ts", "services/quant/tests/test_npv.py", "services/quant/tests/testing_rates.py"])
+        # A form the reader does not know is a note naming the group, not a guess.
+        unread = inventory({**FILES, "ci/financial-conformance.mts": FINANCIAL.replace("discover(sys.argv[1])", "discover(folder)")})
+        self.assertNotIn("financial-python", unread["groups"])
+        self.assertIn("financial-typescript", unread["groups"])
+        self.assertEqual(unread["notes"], ["financial-conformance.mts: its unittest folder not read; financial-python is missing from this inventory"])
+
+    def test_research_tests_no_group_collects_are_listed_with_their_documented_command(self):
+        found = inventory(FILES)
+        self.assertEqual(found["uncollected_research"], [
+            {"path": "research/probe/case_test.py", "tests": 1, "documented_command": None, "reason": "no measured group collects it"},
+            {"path": "research/probe/matrix.test.mts", "tests": 2, "reason": "no measured group collects it",
+             "documented_command": "pnpm --filter @gefi/api exec tsx --test ../../research/probe/matrix.test.mts"}])
+        text = suite_inventory.markdown(suite_inventory.compare(found, found))
+        self.assertIn("- `research/probe/case_test.py` (1 declared tests); no documented command found", text)
+        self.assertIn("- `research/probe/matrix.test.mts` (2 declared tests); documented command: `pnpm", text)
+        # Once a group collects it, it is no longer listed as uncollected.
+        runner = RUNNER.replace('review_suite = "review.test.mts"', 'review_suite = "review.test.mts"; probe = "research/probe/matrix.test.mts"')
+        self.assertEqual([item["path"] for item in inventory({**FILES, "ci/run.py": runner})["uncollected_research"]],
+                         ["research/probe/case_test.py"])
 
     def test_python_identities_equal_unittest_discovery(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -205,8 +257,35 @@ class DifferenceTests(unittest.TestCase):
                             "apps/api/src/route.test.ts": NODE + 'test("one more", () => {});'})
         self.totals(result)
         text = suite_inventory.markdown(result)
-        self.assertIn("**No test file or declared test was removed, renamed or deselected** in 12 measured groups", text)
+        self.assertIn("**No test file or declared test was removed, renamed or deselected** in 14 measured groups", text)
         self.assertNotIn("###", text)
+
+    def test_additions_are_counted_and_a_rename_is_not_an_addition(self):
+        result = changed(**{"ci/tests/test_new.py": "import unittest\nclass New(unittest.TestCase):\n    def test_n(self): pass\n",
+                            "apps/api/src/route.test.ts": NODE + 'test("one more", () => {});'})
+        self.assertEqual(result["added"], {"files": 1, "tests": 2})
+        self.assertIn("1 test file(s) and 2 declared test(s) added; additions are not listed", suite_inventory.markdown(result))
+        moved = FILES["services/engine/tests/test_cash.py"]
+        result = changed(**{"services/engine/tests/test_cash.py": None, "services/engine/tests/test_cash_flow.py": moved})
+        self.assertEqual(result["added"], {"files": 0, "tests": 0})
+
+    def test_a_side_that_could_not_be_read_is_never_reported_as_nothing_removed(self):
+        # The base's python_tests() table is unreadable, so its groups are absent from the base inventory. Nothing
+        # can then be compared for them: the summary must say so, not "No test file ... was removed" (#1224).
+        unreadable = RUNNER.replace('ROOT / "ci/tests", "test_*.py"', 'folder(), "test_*.py"')
+        base = inventory({**FILES, "ci/run.py": unreadable})
+        head = inventory({path: text for path, text in FILES.items() if path != "ci/tests/test_runner.py"})
+        result = suite_inventory.compare(base, head)
+        self.assertEqual(result["incomplete"], {"base": [base["notes"][0]], "head": []})
+        text = suite_inventory.markdown(result)
+        self.assertNotIn("**No test file or declared test was removed", text)
+        self.assertIn("**Incomplete: 1 part(s) of the base could not be read**", text)
+        # A file the head cannot parse is listed with no tests: the incompleteness is stated next to the removals.
+        result = changed(**{"ci/tests/test_runner.py": "def broken(:\n"})
+        self.assertEqual(result["incomplete"], {"base": [], "head": ["ci/tests/test_runner.py: not parsed; listed with no declared tests"]})
+        self.assertIn("**Incomplete: 1 part(s) of the head could not be read**", suite_inventory.markdown(result))
+        # An assumption is a note, not an unread part.
+        self.assertEqual(changed()["incomplete"], {"base": [], "head": []})
 
     def test_a_deleted_file_and_a_deleted_test_are_listed_under_their_group(self):
         result = changed(**{"services/engine/tests/test_cash.py": None,
@@ -320,6 +399,126 @@ class CommandTests(unittest.TestCase):
             self.assertIn("no platform/ci/run.py", errors.getvalue())
 
 
+def listing(cases):
+    """A collection-only runner: `vitest list --json=<file>` writes `cases` (package -> [(file, name)]); the unittest
+    loader runs for real (it imports the fixture modules and runs no test)."""
+    calls = []
+
+    def run(command, **options):
+        calls.append(command)
+        if "vitest" not in command:
+            return subprocess.run(command, **options)
+        package = command[command.index("--filter") + 1].split("/")[1]
+        if package not in cases:
+            return subprocess.CompletedProcess(command, 1, b"", b"Error: Failed to load url zod\n")
+        output = next(item.split("=", 1)[1] for item in command if item.startswith("--json="))
+        Path(output).write_text(json.dumps([{"name": name, "file": str(Path(options["cwd"]) / file)} for file, name in cases[package]]))
+        return subprocess.CompletedProcess(command, 0, b"", b"")
+    run.calls = calls
+    return run
+
+
+CALC_CASES = [("packages/calc/src/cash.test.ts", name) for name in ("cash > constant-burn", "cash > threshold-equality", "rounds")]
+
+
+def listed(files, cases, **options):
+    with tempfile.TemporaryDirectory() as directory:
+        write(directory, files)
+        return suite_inventory.collect(suite_inventory.Tree.directory(directory), runtime=True, runner=listing(cases), **options)
+
+
+class RuntimeTests(unittest.TestCase):
+    """Run-time cases: listed with collection-only commands where a checkout allows it, never claimed where it does not."""
+
+    def test_without_a_listing_every_group_is_not_enumerated_with_its_reason(self):
+        found = inventory(FILES)
+        self.assertEqual(set(found["runtime"]), set(found["groups"]))  # No group is dropped from the run-time record.
+        self.assertEqual({group for group, entry in found["runtime"].items() if entry["status"] != "not_enumerated"}, set())
+        reasons = {group: entry["reason"] for group, entry in found["runtime"].items()}
+        self.assertIn("installed dependencies", reasons["typescript-api"])
+        self.assertIn("installed dependencies", reasons["financial-python"])
+        self.assertIn("PostgreSQL", reasons["postgres-persistence"])
+        self.assertIn("node:test has no list-only mode", reasons["web-tests"])
+        self.assertIn("node:test has no list-only mode", reasons["model-declarations-tests"])
+        self.assertIn("cargo test -- --list", reasons["verifier-tests"])
+        self.assertIn("CI_PINNED_PYTHON", reasons["python-pinned-tests"])
+
+    def test_a_checkout_lists_vitest_and_unittest_cases_without_running_them(self):
+        runner = listing({"calc": CALC_CASES, "api": [("apps/api/src/route.test.ts", "row 1"), ("apps/api/src/route.test.ts", "row 3")]})
+        with tempfile.TemporaryDirectory() as directory:
+            write(directory, FILES)
+            found = suite_inventory.collect(suite_inventory.Tree.directory(directory), runtime=True, runner=runner)
+        runtime = found["runtime"]
+        self.assertEqual(runtime["financial-typescript"]["files"], {"packages/calc/src/cash.test.ts": sorted(name for _, name in CALC_CASES)})
+        self.assertEqual(runtime["typescript-api"]["files"], {"apps/api/src/route.test.ts": ["row 1", "row 3"]})
+        # The lane's own excludes are passed to the listing, and only list commands run.
+        api = next(command for command in runner.calls if "@gefi/api" in command)
+        self.assertEqual(api[4:6], ["vitest", "list"])
+        self.assertEqual(api[-2:], ["--exclude", "src/live.integration.test.ts"])
+        self.assertFalse([command for command in runner.calls if "run" in command])
+        # Python: the loader's identities, named as the declarations are, and the runner's own default pattern for financial-python.
+        self.assertEqual(runtime["python-ci-tests"]["files"], found["groups"]["python-ci-tests"])
+        self.assertEqual(runtime["financial-python"]["files"], found["groups"]["financial-python"])
+        # A package whose listing fails is not enumerated, with the command's last line; never an empty enumeration.
+        self.assertEqual(runtime["typescript-db"]["status"], "not_enumerated")
+        self.assertIn("exited 1: Error: Failed to load url zod", runtime["typescript-db"]["reason"])
+        self.assertEqual(runtime["python-pinned-tests"]["status"], "not_enumerated")
+
+    def test_a_module_that_does_not_import_is_unlisted_not_a_removal(self):
+        broken = {**FILES, "ci/tests/test_runner.py": "import not_a_module_here\n" + PYTHON}
+        base, head = listed(FILES, {}), listed(broken, {})
+        self.assertEqual(head["runtime"]["python-ci-tests"]["unlisted_files"], ["ci/tests/test_runner.py"])
+        self.assertNotIn("ci/tests/test_runner.py", head["runtime"]["python-ci-tests"]["files"])
+        result = suite_inventory.compare(base, head)
+        self.assertEqual(result["groups"]["python-ci-tests"]["removed_cases"], {})
+        self.assertEqual(result["groups"]["python-ci-tests"]["runtime"], "compared")
+
+    def test_a_case_removed_from_fixture_data_is_listed_by_its_name(self):
+        base = listed(FILES, {"calc": CALC_CASES})
+        head = listed(FILES, {"calc": [case for case in CALC_CASES if case[1] != "cash > threshold-equality"]})
+        result = suite_inventory.compare(base, head)
+        # The declarations did not change: only the run-time listing sees the case go.
+        self.assertEqual(result["groups"]["financial-typescript"]["removed_tests"], {})
+        self.assertEqual(result["groups"]["financial-typescript"]["removed_cases"],
+                         {"packages/calc/src/cash.test.ts": {"removed": ["cash > threshold-equality"], "added": 0}})
+        self.assertEqual(result["totals"]["removed_cases"], 1)
+        text = suite_inventory.markdown(result)
+        self.assertIn("**1 run-time case(s) removed**", text)
+        self.assertIn("- `packages/calc/src/cash.test.ts`: 1 run-time case(s) removed, 0 added: `cash > threshold-equality`", text)
+
+    def test_cases_are_compared_only_where_both_sides_were_listed(self):
+        base, head = listed(FILES, {"calc": CALC_CASES}), inventory(FILES)
+        result = suite_inventory.compare(base, head)
+        self.assertEqual(result["totals"]["runtime_compared"], 0)
+        self.assertEqual(result["totals"]["removed_cases"], 0)  # Not listed is not removed.
+        self.assertTrue(result["groups"]["financial-typescript"]["runtime"].startswith("not compared: head: not requested"))
+        text = suite_inventory.markdown(result)
+        self.assertIn("compared in 0 of 14 groups", text)
+        self.assertIn("**No test file or declared test was removed, renamed or deselected**", text)
+
+    def test_a_git_revision_is_not_enumerated_and_a_saved_vitest_list_is_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            write(directory, FILES)
+            self.git(directory, "init", "-q")
+            self.git(directory, "add", "-A")
+            self.git(directory, "commit", "-q", "-m", "base")
+            found = suite_inventory.collect(suite_inventory.Tree.revision("HEAD", directory), runtime=True, runner=listing({"calc": CALC_CASES}))
+            self.assertEqual({entry["reason"] for group, entry in found["runtime"].items() if group.startswith("typescript-")},
+                             {"a git revision has no checkout or installed dependencies to list from"})
+            # `vitest list --json` saved elsewhere (absolute paths of another machine) is matched by path suffix.
+            saved = Path(directory) / "calc-list.json"
+            saved.write_text(json.dumps([{"name": name, "file": f"/runner/work/gefi/platform/{file}"} for file, name in CALC_CASES]))
+            output = Path(directory) / "head.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(suite_inventory.main(["collect", "HEAD", "--repo", directory, "--vitest-list",
+                                                       f"financial-typescript={saved}", "--out", str(output)]), 0)
+            runtime = json.loads(output.read_text())["runtime"]["financial-typescript"]
+            self.assertEqual(runtime["status"], "enumerated")
+            self.assertEqual(runtime["files"], {"packages/calc/src/cash.test.ts": sorted(name for _, name in CALC_CASES)})
+
+    git = CommandTests.git
+
+
 class RepositoryTests(unittest.TestCase):
     """The reader keeps up with this repository's own ci/run.py: its tables are read, and a tree equals itself."""
 
@@ -334,6 +533,15 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn("ci/tests/test_suite_inventory.py", groups["groups"]["python-ci-tests"])
         self.assertIn("DifferenceTests.test_a_renamed_file_is_not_reported_as_deleted",
                       groups["groups"]["python-ci-tests"]["ci/tests/test_suite_inventory.py"])
+        # The suites the financial conformance run selects for itself are inventoried (#1224).
+        self.assertTrue(any(groups["groups"]["financial-python"].values()))
+        self.assertTrue(any(groups["groups"]["financial-typescript"].values()))
+        # Every research test file is either collected by a group or listed as uncollected, never dropped.
+        research = {path for path in suite_inventory.Tree.directory(suite_inventory.ROOT).paths
+                    if path.startswith("research/") and suite_inventory._test_like(path)}
+        collected = {path for files in groups["groups"].values() for path in files}
+        self.assertEqual(research - collected, {item["path"] for item in groups["uncollected_research"]})
+        self.assertEqual(set(groups["runtime"]), set(groups["groups"]))
         result = suite_inventory.compare(groups, groups)
         self.assertEqual(result["totals"]["groups_changed"], 0)
         self.assertIn("**No test file or declared test was removed, renamed or deselected**", suite_inventory.markdown(result))

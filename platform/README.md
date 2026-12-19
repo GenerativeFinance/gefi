@@ -22,9 +22,9 @@ platform/
 │   ├── fl-client
 │   ├── quant-engine         # FastAPI + NumPy Monte Carlo
 │   ├── secure-aggregation   # Rust SecAgg service
-│   ├── zk-prover            # EZKL stub prover
+│   ├── zk-prover            # operator-local FZKML research-fixture prover (no EZKL)
 │   └── zk-verifier          # Rust verification service
-├── circuits/                # EZKL/Halo2 placeholders
+├── circuits/                # empty placeholders (.gitignore only)
 └── docs/                    # threat-model, protocol, privacy-accounting
 ```
 
