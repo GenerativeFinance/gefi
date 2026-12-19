@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeveloperViewLinks } from "@/components/m8/developer-view-links";
 import { Catalogue } from "@/components/m8/catalogue";
 import { Registry } from "@/components/m8/registry";
 import { Shell } from "@/components/m8/shell";
@@ -23,5 +24,6 @@ export default async function RegistryPage({ searchParams }: {
     {source === "catalogue" ? <Catalogue query={value("q") ?? ""} family={value("family") ?? ""} />
       : source === "demo" ? <Registry source="demo" query={{ q: value("q"), class: value("class"), project, sort: value("sort") }} />
       : <StatePanel title="Persisted registry unavailable" tone="warning" action={{href:"/workspace/access",label:"Check authorized workspace access"}}>The authenticated model-version and capability service is unavailable.</StatePanel>}
+    <DeveloperViewLinks screens={["mine", "version"]} />
   </Shell>;
 }

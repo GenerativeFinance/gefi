@@ -1,0 +1,3560 @@
+{
+ "contract": "gefi.oracle.federation-fixture.v1",
+ "data_scope": "public_synthetic",
+ "generator": "ci/financial-oracle/federation/build_fixtures.py",
+ "prototype_cryptography": true,
+ "rounds": [
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "positive-reference",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "recipient-dropout-one",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "recipient-lying-two-honest",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "release_shares": {
+    "r1": {
+     "f": "431693141532540626",
+     "g": "1594285683286035282"
+    },
+    "r2": {
+     "f": "863386283065081221",
+     "g": "49653444085549772"
+    },
+    "r3": {
+     "f": "1295079424597621806",
+     "g": "810864214098758213"
+    }
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "release-replayed-not-recharged",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     },
+     {
+      "input_digest": "459b01f3d4a80927b22465758b7049421782db0d04d54445cb61025a580855c8",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0002",
+      "state": "reserved"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "malformed-share-non-numeric",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "d465e0ede48a161099ef53af730bbc31e7378f78d03eb71a9256dc42709c04ff",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "abc",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "malformed-share-outside-field",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "61ce25267d107b20d5126f0043d66d9627778eeadf435ed362c824b13a95d96f",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "2305843009213693951",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "invalid-share-signed-by-participant",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "89c54eae1333687df3a70c8f387c1a54e1ee8dbaafbe927525d0f4f83227a872",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190738",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "share-tampered-in-transit",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "12345",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "malformed-commitment-outside-subgroup",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "2",
+      "101649010550863347121"
+     ],
+     "mac": "6e854d238cfef085af350b28f04a5d22a4b657e45400c6b4d80d316991cf3122",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "round-id-rewritten-in-transit",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0001",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "replay-previous-round-submission",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "54644710896861596754",
+      "57386140195392408497"
+     ],
+     "mac": "d5810dcc705e20fe52785c6526d2d3810ea9f3fe2acb4969bce5eeee43265145",
+     "nonce": "423c3da944d68f7317592250a5efcc54",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "fec94fa29756ee339102c569f5e6a7c44dcdec90554924f32b5dce2d15e28683",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0001",
+     "shares": {
+      "r1": {
+       "f": "1137996848893288496",
+       "g": "428950255801382567"
+      },
+      "r2": {
+       "f": "2275993697786576972",
+       "g": "1493548561664086676"
+      },
+      "r3": {
+       "f": "1108147537466171497",
+       "g": "252303858313096834"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "replay-previously-seen-nonce",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "782d38d056e30b6b910a4b74c360e9ab2357f3093d1372484d73ee263645145a",
+     "nonce": "423c3da944d68f7317592250a5efcc54",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "duplicate-submission",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "83281940015573405773",
+      "10619813846712637848"
+     ],
+     "mac": "d7b22e41383f7e7e63cac82a99af94de49c6f726dcc490573f4555b9aa344a09",
+     "nonce": "aa9c440d75cd9f9165302c90d775c723",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "1fc3e58430de57c2fafe078498883c877b8702bea090bb4ad1784fe71bdeff73",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1494817720739972035",
+       "g": "1749639828981357262"
+      },
+      "r2": {
+       "f": "683792432266250099",
+       "g": "1467376493265251707"
+      },
+      "r3": {
+       "f": "2178610153006222114",
+       "g": "1185113157549146152"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "participant-dropout",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "unknown-participant",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "32687951905622625184",
+      "32687951905622625184"
+     ],
+     "mac": "b5912c9189734bbabff10336f93300eb640b195f49ce57f709415ea7c3660b1b",
+     "nonce": "5daab82232c109e0575d9654c996de1b",
+     "participant": "synthetic-p9",
+     "proof": {
+      "statement_digest": "6e970ce688853f3240616dac7e4b6646a8146708b44ce10494911c831178f45d",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2",
+       "g": "2"
+      },
+      "r2": {
+       "f": "3",
+       "g": "3"
+      },
+      "r3": {
+       "f": "4",
+       "g": "4"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "proof-rejected",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "793e2d546552fad6d2b885e9ba66dff684c1704833b9f78972b614d7b88b7db0",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "rejected"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "proof-unavailable",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "fbf7478ee85ad8075d809f7860c276e1764add66197118bce06506d715cd9859",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "unavailable"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "proof-statement-other-round",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "c0afc912560d9e86309227cf1c2fa259fe1d9888e7ec460fcc3d572390976f8e",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "e8bcc499d42651bbe93ad41eb58ee7a9f967cf55add0e193eab022db09bb0043",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "proof-status-unknown",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "1289f9ff4001476f8f75e9c782be2ec99fd89695c525a934a8b45ddbd3e965eb",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified-by-uri"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "privacy-budget-exhausted",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     },
+     {
+      "input_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0000",
+      "state": "disclosed"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "release-operation-key-conflict",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     },
+     {
+      "input_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0002",
+      "state": "reserved"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "recipient-dropout-two",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "recipient-lying-and-one-dropout",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "release_shares": {
+    "r1": {
+     "f": "431693141532540626",
+     "g": "1594285683286035282"
+    },
+    "r2": {
+     "f": "863386283065081221",
+     "g": "49653444085549772"
+    }
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v1",
+   "data_scope": "public_synthetic",
+   "fixture_id": "malformed-release-share",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "release_shares": {
+    "r1": {
+     "f": "431693141532540626",
+     "g": "1594285683286035282"
+    },
+    "r2": {
+     "f": "-3",
+     "g": "0"
+    }
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "available_recipients": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "contract": "gefi.oracle.federation-fixture.v0",
+   "data_scope": "public_synthetic",
+   "fixture_id": "unsupported-contract",
+   "ledger": {
+    "releases": [
+     {
+      "input_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "noise_multiplier": 2.0,
+      "operation_key": "synthetic-release-0001",
+      "state": "possible"
+     }
+    ],
+    "scope": {
+     "delta": 1e-05,
+     "max_epsilon": 4.0,
+     "scope_id": "synthetic-scope-1"
+    }
+   },
+   "model_version_hash": "7b797d3bb7a223029b8a20e2114074a0e364ca3a1ac6a743835265853ee60462",
+   "previously_seen_nonces": [
+    "54eb5e44a1fce10de99e61ec993e7016",
+    "423c3da944d68f7317592250a5efcc54",
+    "6c78b452807e80a871d34ca3b9877374"
+   ],
+   "release": {
+    "noise_multiplier": 2.0,
+    "operation_key": "synthetic-release-0002"
+   },
+   "roster": [
+    {
+     "enrollment_key": "60251dd9a2c9fd969f775074e5784b53d16ad603051d7d3df8e831bfd055f079",
+     "participant": "synthetic-p1",
+     "weight": 1
+    },
+    {
+     "enrollment_key": "a84fe8c20410a52d8346d437791068c8b0fb6d228d697d84aed10d7ec4348be6",
+     "participant": "synthetic-p2",
+     "weight": 2
+    },
+    {
+     "enrollment_key": "aca766342987e1550d42f76635efd607ae26f778649ff4688a76f92f182e3e55",
+     "participant": "synthetic-p3",
+     "weight": 1
+    }
+   ],
+   "round_id": "synthetic-round-0002",
+   "submissions": [
+    {
+     "commitments": [
+      "105674983314377800947",
+      "66366559897435844153"
+     ],
+     "mac": "02c02d924a444b5eadfbb6b1b300cba997d635227d10d36d2c6cca29e1374cad",
+     "nonce": "446983a4db88cf25ce3f618baa447dfd",
+     "participant": "synthetic-p1",
+     "proof": {
+      "statement_digest": "faf4b4dd98cc560f941528c18b7a2faf8dc101b702f3ae2eba220e56de27164f",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1682440000913407539",
+       "g": "146622565899798784"
+      },
+      "r2": {
+       "f": "1059036992613121117",
+       "g": "1361912411980871000"
+      },
+      "r3": {
+       "f": "435633984312834695",
+       "g": "271359248848249265"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "14012248718002872105",
+      "101649010550863347121"
+     ],
+     "mac": "e665d1e6a8645e295f30e0bb9ecdad07712d55af7c1c9612656c30ebcec1149b",
+     "nonce": "27b1ef1422ffdc0b4bd6d99d8ec06369",
+     "participant": "synthetic-p2",
+     "proof": {
+      "statement_digest": "04cb16f018179fcdb55b70933acb51150bf2f41cc57dcaed63473798a7ff7eff",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "1222597431509942354",
+       "g": "1884651978076057051"
+      },
+      "r2": {
+       "f": "139351853806190737",
+       "g": "1810897292891280224"
+      },
+      "r3": {
+       "f": "1361949285316133071",
+       "g": "1737142607706503397"
+      }
+     }
+    },
+    {
+     "commitments": [
+      "86650181986041472239",
+      "14885040483303884680"
+     ],
+     "mac": "5e230ae05210ba8bad5917880f580f6af81b0f8bea68ab88e8aaea7f9de1ce0c",
+     "nonce": "3d067128f8afbf17fb99a7c90a9bd9ce",
+     "participant": "synthetic-p3",
+     "proof": {
+      "statement_digest": "f2a828bbca1217122bc31e9eaf33b3baa6a80beb942b3007cbb770601d173153",
+      "status": "verified"
+     },
+     "round_id": "synthetic-round-0002",
+     "shares": {
+      "r1": {
+       "f": "2138341727536578635",
+       "g": "1868854148523873398"
+      },
+      "r2": {
+       "f": "1970840445859463313",
+       "g": "1488529757640786450"
+      },
+      "r3": {
+       "f": "1803339164182347991",
+       "g": "1108205366757699502"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
