@@ -144,7 +144,7 @@ class Extraction(Quarantine):
 
     def test_traversal_and_unsafe_names_are_refused(self):
         for name in ["../evil.json", "/abs.json", "a/../../evil.json", "C:/evil.json", "a\\b.json", "a/./b.json",
-                     "a//b.json", "caf\u00e9.json", "tab\t.json", "x" * 201 + ".json"]:
+                     "a//b.json", "caf\u00e9.json", "tab\t.json", "dir\n/x.json", "x" * 201 + ".json"]:
             with self.subTest(name=name):
                 self.refused(build(member(name, VALID)), "member_name_refused")
 
@@ -316,6 +316,8 @@ class StrictJsonl(unittest.TestCase):
         self.refused(jsonl(record(duration_ms=True)), "field_type", 1, "duration_ms")
         self.refused(jsonl(record(duration_ms=1.5)), "field_type", 1, "duration_ms")
         self.refused(jsonl(record(revision=SHA.upper())), "field_type", 1, "revision")
+        self.refused(jsonl(record(revision=SHA + "\n")), "field_type", 1, "revision")  # `$` would accept this
+        self.refused(jsonl(record(artifact=DIGEST + "\n")), "field_type", 1, "artifact")
         self.refused(jsonl(record(artifact="sha256:" + "a" * 63)), "field_type", 1, "artifact")
         self.refused(jsonl(record(tags=["a", 1])), "field_type", 1, "tags[1]")
         self.refused(jsonl(record(runner={"os": "x", "cores": 1, "gpu": True})), "field_unknown", 1, "runner.gpu")

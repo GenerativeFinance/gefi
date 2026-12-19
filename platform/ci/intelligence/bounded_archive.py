@@ -52,7 +52,7 @@ REASONS = frozenset({
     "archive_empty", "write_refused",
 })
 
-COMPONENT = re.compile(r"^[A-Za-z0-9._-]+$")
+COMPONENT = re.compile(r"^[A-Za-z0-9._-]+\Z")
 ALLOWED_METHODS = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
 CHUNK = 64 * 1024
 

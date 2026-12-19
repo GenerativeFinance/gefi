@@ -40,8 +40,8 @@ REASONS = frozenset({
     "field_missing", "field_type",
 })
 
-SHA = re.compile(r"^[0-9a-f]{40}$")
-DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
+SHA = re.compile(r"^[0-9a-f]{40}\Z")
+DIGEST = re.compile(r"^sha256:[0-9a-f]{64}\Z")
 SCALARS = frozenset({"string", "integer", "number", "boolean", "sha", "digest"})
 
 
