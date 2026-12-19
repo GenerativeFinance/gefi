@@ -4,10 +4,14 @@
  * header or a short read offers nothing. The contents manifest lists each member as included or digest only, with
  * the rights reason.
  *
- * Status: provisional. #1267 has not merged: the archive route, the manifest member path and the offline verifier
- * invocation are not fixed yet, so they are parameters here and the page must take them from #1267 once it lands.
+ * Status: the contents manifest and the archive verifier are #1267 PR 1 (#1358, merged): `ContentsEntry` and
+ * `verifyEvidenceExport` from `@gefi/schemas/domain/evidence-export`, so the page checks a pack with the same code the
+ * offline verifier runs. Still provisional: the archive route (#1267 PR 2) and a runnable verifier invocation (the
+ * documented `tsx scripts/verify-evidence-export.mts` does not run after `pnpm install`; see the S07 handoff), so the
+ * page prints no command until one is documented.
  */
 import { z } from "zod";
+import { ContentsEntry, verifyEvidenceExport } from "@gefi/schemas/domain/evidence-export";
 import { sha256Hex } from "./authorized-cash";
 
 export const MAX_ARCHIVE_BYTES = 64 * 1024 * 1024;
@@ -110,30 +114,47 @@ export function readUstar(bytes: Uint8Array): TarEntry[] {
 
 // ---- Contents manifest --------------------------------------------------------------------------------------------
 
-/** The member fields #1267 PR 1 names. Replace with `@gefi/schemas/domain/evidence-export` once it merges. */
-export const ProvisionalManifestMember = z.object({
-  path: z.string().min(1), role: z.string().min(1), bundleItem: z.string().min(1).nullable(),
-  sha256: sha, bytes: z.number().int().nonnegative(),
-  disposition: z.enum(["included", "digest_only"]), rightsReason: z.string().min(1).nullable(),
-}).refine((row) => row.disposition === "included" || row.rightsReason !== null, { message: "digest_only_requires_reason" });
-
 export type ContentsRow = { path: string; role: string; bundleItem: string; sha256: string; bytes: number;
   disposition: "Included" | "Digest only"; rightsReason: string; memberCheck: "matches" | "not_in_archive" | "mismatch" | "absent_by_rights" };
 
-/** Lists the manifest and checks every included member's bytes against its recorded digest. */
+const bundleItemLabel = (item: number | null) => (item === null ? "Not a bundle item" : `Bundle item ${item} of 12`);
+
+/** Lists `contents.json` members (the #1358 schema) and checks every included member's bytes against its digest. */
 export async function contentsRows(members: unknown, entries: readonly TarEntry[]): Promise<ContentsRow[]> {
-  const parsed = z.array(ProvisionalManifestMember).parse(members);
+  const parsed = z.array(ContentsEntry).parse(members);
   const byPath = new Map(entries.map((entry) => [entry.path, entry]));
   return Promise.all(parsed.map(async (row) => {
     const entry = byPath.get(row.path);
     let memberCheck: ContentsRow["memberCheck"];
-    if (row.disposition === "digest_only") memberCheck = entry ? "mismatch" : "absent_by_rights";
+    if (row.inclusion === "digest_only") memberCheck = entry ? "mismatch" : "absent_by_rights";
     else if (!entry) memberCheck = "not_in_archive";
     else memberCheck = entry.size === row.bytes && await sha256Hex(entry.data.slice().buffer as ArrayBuffer) === row.sha256 ? "matches" : "mismatch";
-    return { path: row.path, role: row.role, bundleItem: row.bundleItem ?? "Not a bundle item", sha256: row.sha256, bytes: row.bytes,
-      disposition: row.disposition === "included" ? "Included" : "Digest only",
-      rightsReason: row.rightsReason ?? "Included: every bound dataset permits a derived artifact", memberCheck };
+    return { path: row.path, role: row.role, bundleItem: bundleItemLabel(row.bundleItem), sha256: row.sha256, bytes: row.bytes,
+      disposition: row.inclusion === "included" ? "Included" : "Digest only",
+      rightsReason: row.inclusion === "digest_only"
+        ? `${row.reason}${row.snapshotId ? ` (dataset snapshot ${row.snapshotId})` : ""}`
+        : "Included: every bound dataset permits a derived artifact", memberCheck };
   }));
+}
+
+export type PackVerification =
+  | { kind: "verified"; sha256: string; contentsSha256: string; bundleDigest: string; anchored: boolean; rows: ContentsRow[] }
+  | { kind: "refused"; item: string; error: string; title: string };
+
+/**
+ * Local digest verification of a received pack with #1358's verifier: canonical `contents.json` first, every included
+ * member present with its recorded size and SHA-256, nothing unlisted. With the contents digest recorded outside the
+ * archive (the approval or export audit event), a self-consistent edit to the manifest is refused as well.
+ */
+export async function verifyPack(bytes: Uint8Array, expectedContentsSha256?: string | null): Promise<PackVerification> {
+  const anchored = typeof expectedContentsSha256 === "string";
+  if (anchored && !sha.safeParse(expectedContentsSha256).success)
+    return { kind: "refused", item: "contents.json", error: "expected_contents_digest_invalid", title: "The recorded contents digest is not a SHA-256" };
+  const result = await verifyEvidenceExport(bytes, anchored ? { expectedContentsSha256: expectedContentsSha256 } : {});
+  if (!result.ok) return { kind: "refused", item: result.item, error: result.error,
+    title: `Pack verification failed at ${result.item} · the pack is not offered` };
+  const rows = await contentsRows(result.contents.members, readUstar(bytes).filter((entry) => entry.path !== "contents.json"));
+  return { kind: "verified", sha256: result.sha256, contentsSha256: result.contentsSha256, bundleDigest: result.contents.bundleDigest, anchored, rows };
 }
 
 /**

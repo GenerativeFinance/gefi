@@ -9,8 +9,8 @@ So the range comes from the event:
 - `pull_request`: the tested merge against its first parent, the base it was merged onto. HEAD must be that
   two-parent merge; a checkout of the pull request head, or one too shallow to show parents, is not a known range.
 - `push`: the event's `before` and `after` trees, so every commit of the push counts. `after` must be HEAD. A
-  created ref (`before` all zeros), a forced push, and a `before` that is neither in the checkout nor fetchable
-  are not known ranges.
+  created ref (`before` all zeros), a forced push, a push whose `before` equals `after`, and a `before` that is
+  neither in the checkout nor fetchable are not known ranges.
 - no event (a local run): HEAD against its first parent, as before.
 - any other event (`workflow_dispatch`, `schedule`, ...): no range.
 
@@ -104,6 +104,9 @@ def resolve(event=None, payload=None, root=REPOSITORY, fetch=True):
     if payload.get("forced"):
         # The replaced tip is not an ancestor, and may already be unreachable; nothing proves what it validated.
         raise Unknown(f"forced push replaced {before[:12]}")
+    if before == after:
+        # An empty range would read as "nothing changed": a payload that names no change is absent, not empty.
+        raise Unknown(f"push did not move the ref ({after[:12]})")
     if not _present(root, before):
         if fetch:
             _git(root, "fetch", "--quiet", "--no-tags", "--depth=1", "origin", before, timeout=FETCH_SECONDS)
