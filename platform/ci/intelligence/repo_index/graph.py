@@ -13,6 +13,7 @@ Nothing is inferred from names alone: two files that both mention `post` are not
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import posixpath
 import re
@@ -63,6 +64,16 @@ def _strip_jsonc(text: str) -> str:
             j = text.find("*/", i + 2); i = n if j < 0 else j + 2; continue
         result.append(c); i += 1
     return re.sub(r",(\s*[}\]])", r"\1", "".join(result))
+
+
+def _memo(memo: dict | None, kind: str, text: str, compute):
+    """Parse products are pure functions of the text, so they can be shared between generations by content."""
+    if memo is None:
+        return compute(text)
+    key = (kind, hashlib.sha256(text.encode()).hexdigest())
+    if key not in memo:
+        memo[key] = compute(text)
+    return memo[key]
 
 
 class Workspace:
@@ -414,8 +425,8 @@ def ts_export_aliases(masked: str) -> dict[str, str]:
     return aliases
 
 
-def ts_edges(path: str, text: str, ws: Workspace) -> tuple[list[dict], str]:
-    masked, strings = S.mask_typescript(text)
+def ts_edges(path: str, text: str, ws: Workspace, memo: dict | None = None) -> tuple[list[dict], str]:
+    masked, strings = _memo(memo, "mask-ts", text, S.mask_typescript)
     literal = {start: value for start, _, value in strings}
     at = S.Lines(text)
     edges, seen = [], set()
@@ -452,8 +463,8 @@ def ts_edges(path: str, text: str, ws: Workspace) -> tuple[list[dict], str]:
     return edges, masked
 
 
-def py_edges(path: str, text: str, ws: Workspace) -> tuple[list[dict], ast.AST]:
-    tree = ast.parse(text)
+def py_edges(path: str, text: str, ws: Workspace, memo: dict | None = None) -> tuple[list[dict], ast.AST]:
+    tree = _memo(memo, "ast", text, ast.parse)  # read-only use: the tree is never modified
     edges = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -490,8 +501,8 @@ RS_USE = re.compile(r"(?m)^[ \t]*(?:pub(?:\([^)\n]*\))?[ \t]+)?use[ \t]+(?P<path
 RS_PATH_ATTR = re.compile(r"#\[path\s*=")
 
 
-def rust_edges(path: str, text: str, ws: Workspace) -> list[dict]:
-    masked, _ = S.mask_rust(text)
+def rust_edges(path: str, text: str, ws: Workspace, memo: dict | None = None) -> list[dict]:
+    masked, _ = _memo(memo, "mask-rs", text, S.mask_rust)
     depth = S.depths(masked, "{}")
     at = S.Lines(text)
     edges, local_mods = [], set()
@@ -597,8 +608,15 @@ def enclosing(symbols: list[dict], line: int) -> str | None:
     return best["id"] if best else None
 
 
-def build_graph(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE, python_roots=()) -> dict:
-    index = build_index(repo, commit, include, exclude)
+def build_graph(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE, python_roots=(),
+                index: dict | None = None, memo: dict | None = None) -> dict:
+    """`index`, if given, must be the index of the same commit and selection; `memo` shares parse products
+    between builds by text digest (#1634). Neither changes the result."""
+    if index is None:
+        index = build_index(repo, commit, include, exclude)
+    elif index["commit"] != commit or index["config"]["include"] != sorted(include) \
+            or index["config"]["exclude"] != sorted(exclude):
+        raise ValueError("index is for a different commit or selection")
     ws = Workspace(repo, commit, exclude, python_roots)
     records = {r["path"]: r for r in index["files"]}
     readable = [p for p, r in records.items() if r["status"] == "ok"]
@@ -614,11 +632,11 @@ def build_graph(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE, 
     for path in sorted(texts):
         language = records[path]["language"]
         if language == "typescript":
-            found, masked_ts[path] = ts_edges(path, texts[path], ws)
+            found, masked_ts[path] = ts_edges(path, texts[path], ws, memo)
         elif language == "python":
-            found, py_trees[path] = py_edges(path, texts[path], ws)
+            found, py_trees[path] = py_edges(path, texts[path], ws, memo)
         elif language == "rust":
-            found = rust_edges(path, texts[path], ws)
+            found = rust_edges(path, texts[path], ws, memo)
         else:
             found = sql_edges(path, texts[path], tables_by_dir)
         edges += found

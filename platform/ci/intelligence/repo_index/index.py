@@ -111,11 +111,13 @@ def assemble(commit: str, tree: str, config: dict, records: list[dict]) -> dict:
 
 def build_index(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE, max_bytes: int = MAX_BLOB_BYTES,
                 cache: dict | None = None) -> dict:
-    """Full build. `cache` (optional) maps (path, blob, extractor, max_bytes) -> record and is filled as it goes."""
+    """Full build. `cache` (optional) maps (path, blob, extractor, max_bytes) -> record and is filled as it goes;
+    a cached record is reused without reading its blob, which is what makes an update incremental (#1634)."""
     tree = GitTree(repo, commit, tuple(include), tuple(exclude))
     config = config_of(include, exclude, max_bytes)
     records = []
-    wanted = [p for p in tree.paths() if language_of(p) is not None]
+    wanted = [p for p in tree.paths() if language_of(p) is not None
+              and (cache is None or (p, tree.entries[p].blob, S.EXTRACTOR_VERSION, max_bytes) not in cache)]
     sizes = _sizes(tree, wanted)
     readable = [p for p in wanted if sizes[p] <= max_bytes]
     data = tree.read_many(readable) if readable else {}
