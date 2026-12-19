@@ -51,10 +51,10 @@ The checkpoint is a JSON object with these keys:
 
 ## Tests
 
-Run from `platform/`:
+Run from `platform/ci`:
 
 ```bash
-python3 -m unittest discover -s ci/intelligence/tests
+python3 -m unittest tests.test_intelligence_backfill
 ```
 
 The 20 tests cover:
@@ -71,11 +71,11 @@ The 20 tests cover:
 - malformed checkpoints;
 - an atomic write that fails partway.
 
-These tests are not registered in hosted CI. That is the CI owner's decision.
+The tests are in `platform/ci/tests/test_intelligence_backfill.py`, so the existing hosted `python-ci-tests` check discovers them. No workflow, check name or aggregate changes.
 
 ## Rollback
 
-The change adds new files only, and nothing imports them. To roll back, delete `backfill.py`, `BACKFILL.md` and `tests/test_backfill.py`. Checkpoint files live wherever a caller chose to put them. This change creates none in the repository.
+The change adds new files only, and nothing imports them. To roll back, delete `backfill.py`, `BACKFILL.md` and `platform/ci/tests/test_intelligence_backfill.py`. Checkpoint files live wherever a caller chose to put them. This change creates none in the repository.
 
 ## Limitations
 

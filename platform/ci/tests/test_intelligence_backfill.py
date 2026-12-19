@@ -1,6 +1,8 @@
-"""Fixtures for historical backfill checkpoints (#1613). Run from `platform/`:
+"""Fixtures for historical backfill checkpoints (#1613). Run from `platform/ci`:
 
-    python3 -m unittest discover -s ci/intelligence/tests
+    python3 -m unittest tests.test_intelligence_backfill
+
+Hosted `python-ci-tests` discovers this file with the rest of `ci/tests`.
 """
 import json
 import os
@@ -11,7 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import backfill as b  # noqa: E402
+from intelligence import backfill as b  # noqa: E402
 
 REPO = "GenerativeFinance/gefi"
 INGESTER = "6958fd36cf509f1c4be50891d5cc5eedddbe4ccf"
