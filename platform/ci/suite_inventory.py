@@ -9,8 +9,9 @@ group,
 - test files that are gone, renamed, or still in the tree but no longer selected by any measured group;
 - declared tests that are gone from a file that is still collected.
 
-Additions are counted, never listed: they are the normal case. The result is a review aid. `diff` exits 0 whatever it
-finds, and nothing here is read by `Platform / Required`.
+Additions are counted, never listed: they are the normal case. A part of either tree that cannot be read (a table,
+a test file that does not parse) is stated as incomplete; its tests are absent, never "nothing removed". The result
+is a review aid. `diff` exits 0 whatever it finds, and nothing here is read by `Platform / Required`.
 
 By default everything is read statically; no test, producer or `run.py` is imported or executed, so a base revision needs no
 checkout and no installed dependencies. Each tree is described by its OWN files, so a change that deselects a test
@@ -599,6 +600,25 @@ def _listed(tree, files, items, command):
             "unlisted_files": sorted(unlisted)}
 
 
+# Notes that mean part of a tree was not read. Its tests are then absent from the inventory, which is not the same
+# as having none: a comparison against that side cannot say that nothing was removed.
+UNREAD = ("missing from this inventory", "not parsed;", "no package folder found", "has no readable")
+
+
+def _unread(inventory):
+    return [note for note in inventory.get("notes", []) if any(marker in note for marker in UNREAD)]
+
+
+def _added(base, head, groups):
+    """Test files and declared tests at head that the base did not have; a renamed file carries its tests along."""
+    before = {(path, name) for files in base["groups"].values() for path, tests in files.items() for name in tests}
+    renamed = {item["from"]: item["to"] for entry in groups.values() for item in entry["renamed_files"]}
+    before |= {(renamed[path], name) for path, name in before if path in renamed}
+    after = {(path, name) for files in head["groups"].values() for path, tests in files.items() for name in tests}
+    known = {path for files in base["groups"].values() for path in files} | set(renamed.values())
+    return {"files": len({path for files in head["groups"].values() for path in files} - known), "tests": len(after - before)}
+
+
 def compare(base, head):
     """Per base group: files removed, renamed or no longer collected, and declared tests removed from kept files."""
     owners = {}
@@ -659,7 +679,8 @@ def compare(base, head):
                                 for cases in listing["files"].values())}
     return {"schema": SCHEMA, "base": base["source"], "head": head["source"], "totals": totals, "groups": groups,
             "removed_groups": removed_groups, "added_groups": sorted(set(head["groups"]) - set(base["groups"])),
-            "uncollected_research": head.get("uncollected_research", []), "notes": sorted(set(base["notes"]) | set(head["notes"]))}
+            "uncollected_research": head.get("uncollected_research", []), "notes": sorted(set(base["notes"]) | set(head["notes"])),
+            "added": _added(base, head, groups), "incomplete": {"base": _unread(base), "head": _unread(head)}}
 
 
 def _runtime_difference(base, head, files, now):
@@ -698,12 +719,22 @@ def markdown(result):
         ("uncollected_files", "no longer collected by a measured group"), ("moved_files", "now collected by another group"),
         ("removed_tests", "declared test(s) removed"), ("removed_cases", "run-time case(s) removed"),
         ("removed_groups", "measured group(s) no longer defined")) if totals.get(key)]
-    if not flagged:
+    # A side that was not fully read has absent tests, not removed ones: never present that as a clean result.
+    incomplete = [f"{len(parts)} part(s) of the {side} could not be read" for side, parts in result.get("incomplete", {}).items() if parts]
+    if incomplete:
+        lines += [f"**Incomplete: {'; '.join(incomplete)}** (see Notes). Tests there are absent from this comparison, "
+                  "so they are neither listed as removed nor counted as kept.", ""]
+    added = result.get("added")
+    added = f" {added['files']} test file(s) and {added['tests']} declared test(s) added; additions are not listed." if added else ""
+    if not flagged and not incomplete:
         lines.append(f"**No test file or declared test was removed, renamed or deselected** in {totals['groups']} measured "
-                     f"groups ({totals['head_files']} files, {totals['head_tests']} declared tests at head).")
+                     f"groups ({totals['head_files']} files, {totals['head_tests']} declared tests at head).{added}")
+    elif not flagged:
+        lines.append(f"Nothing removed, renamed or deselected was found in the parts that were read ({totals['groups']} measured "
+                     f"groups at base; {totals['head_files']} files, {totals['head_tests']} declared tests at head).{added}")
     else:
         lines += [f"**{'; '.join(flagged)}** in {totals['groups_changed']} of {totals['groups']} measured groups. "
-                  "Each is a difference to review, not necessarily a regression.", "",
+                  f"Each is a difference to review, not necessarily a regression.{added}", "",
                   "| Group | Files (base → head) | Declared tests (base → head) |", "| --- | --- | --- |"]
         changed = {group: entry for group, entry in result["groups"].items() if _changed(entry)}
         lines += [f"| {group} | {entry['files'][0]} → {entry['files'][1]} | {entry['tests'][0]} → {entry['tests'][1]} |"

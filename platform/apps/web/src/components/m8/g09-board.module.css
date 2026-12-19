@@ -1,0 +1,40 @@
+/* G09 funding and learning decisions: notices, tiles, held panels and fixture tables that reflow to cards
+   below 640 px, with 44 px targets and no sideways page scroll at 320 px. */
+.notice { align-items: stretch; overflow-wrap: anywhere; }
+.notice :global(.btn) { align-self: flex-start; min-height: 44px; }
+.tiles { margin: 0; }
+.tiles dd { margin: 4px 0 0; }
+.tileValue { overflow-wrap: anywhere; }
+.caption { text-align: left; font-weight: 600; padding: 8px 10px; }
+.held { border-style: dashed; }
+.held :global(.btn) { min-height: 44px; align-self: flex-start; }
+.held :global(.btn[aria-disabled="true"]) { opacity: 0.6; cursor: not-allowed; }
+.options { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.demoStates { border: 1px dashed var(--ln2); border-radius: 10px; padding: 8px 12px; }
+.demoStates summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.stateList { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none; }
+.stateList a { display: inline-flex; align-items: center; min-height: 44px; }
+.chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; align-items: end; min-height: 180px; padding: 8px 0; }
+.bar { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
+.barFill { width: 70%; max-width: 64px; background: var(--pri, #6b7cff); border-radius: 4px 4px 0 0; min-height: 2px; }
+.barFill.muted { background: var(--ln2); }
+.barValue { font-size: 12px; font-family: var(--m); white-space: nowrap; }
+.barLabel { font-size: 12px; color: var(--mu); overflow-wrap: anywhere; }
+.amount { white-space: nowrap; }
+.journeyCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; border: 0; padding: 0; margin: 0; }
+.journeyCards legend { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.evidenceCard { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--ln); border-radius: 10px; padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
+.evidenceCard input { margin-top: 3px; min-width: 18px; min-height: 18px; }
+.actionsCol { display: flex; flex-wrap: wrap; gap: 6px; }
+
+@media (max-width: 640px) {
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .stack, .stack tbody, .stack caption, .stack tr, .stack th, .stack td { display: block; width: auto; min-width: 0 !important; }
+  .stack tr { border-bottom: 1px solid var(--ln); padding: 8px 0; }
+  .stack td, .stack th { border: 0 !important; padding: 4px 12px !important; white-space: normal !important; overflow-wrap: anywhere; }
+  .stack td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--mu); }
+  .stack td :global(.btn) { width: 100%; justify-content: center; min-height: 44px; }
+  .chart { gap: 4px; }
+  .actionsCol :global(.btn) { flex: 1 1 100%; min-height: 44px; }
+}
