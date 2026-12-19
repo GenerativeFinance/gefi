@@ -6,7 +6,7 @@ import { DatasetRepository } from "@gefi/schemas/domain/datasets";
 import { ManifestRepository, buildManifest } from "@gefi/schemas/domain/manifests";
 import { bytesDigest, canonical, digest, type Admission } from "@gefi/schemas/domain/common";
 import { admission, scope, manifestBody, createdAt } from "@gefi/schemas/domain/fixtures";
-import { createTradeReviewWorker, prepareTradeDocumentReview, type TradeReviewSources, type TradeReviewWorker } from "./trade-document-review.js";
+import { createTradeReviewWorker, prepareTradeDocumentReview, TradeReviewResult, type TradeReviewSources, type TradeReviewWorker } from "./trade-document-review.js";
 
 let worker: TradeReviewWorker;
 let input: Uint8Array;
@@ -118,4 +118,33 @@ it("refuses URL, content and permission fields supplied outside the ID-only cons
   const f = await fixture();
   await expect(prepareTradeDocumentReview(f.sources, f.wrapped, { ...f.request, uri: "https://private.test/document", verified: true })).rejects.toThrow();
   expect(f.counters).toEqual({ reads: 0, executions: 0 });
+});
+it("holds the adapter's draft contract to the declared closed output schema", async () => {
+  const declaration = JSON.parse(await readFile(new URL("../../../services/quant-engine/declarations/trade-document-review-1.0.0.json", import.meta.url), "utf8"));
+  expect(declaration.outputSchema.additionalProperties).toBe(false);
+  expect(Object.keys(TradeReviewResult.shape).sort()).toEqual([...declaration.outputSchema.required].sort());
+  expect(Object.keys(declaration.outputSchema.properties).sort()).toEqual([...declaration.outputSchema.required].sort());
+});
+it("refuses worker drafts that add automation or authority claims, or drop source identity and limitations", async () => {
+  const real = JSON.parse(Buffer.from(await worker.run(input)).toString());
+  expect(real.sourceIdentity).toBe("caller_declared_ocr_and_page_metadata");
+  expect(real.limitations.length).toBeGreaterThan(0);
+  const { sourceIdentity: _s, ...noSource } = real;
+  const { limitations: _l, ...noLimitations } = real;
+  const { configurationSha256: _c, ...noConfiguration } = real;
+  for (const altered of [
+    { ...real, sanctionsScreening: "clear" },
+    { ...real, automatedDecision: "approve_presentation" },
+    { ...real, reviewerOutcome: { reviewer: "synthetic", decision: "accepted" } },
+    { ...real, sourceIdentity: "registry_verified" },
+    noSource, noLimitations, noConfiguration,
+  ]) {
+    const f = await fixture(); f.wrapped.run = async () => Buffer.from(JSON.stringify(altered));
+    await expect(prepareTradeDocumentReview(f.sources, f.wrapped, f.request)).rejects.toThrow();
+  }
+  const f = await fixture(); const prepared = await prepareTradeDocumentReview(f.sources, f.wrapped, f.request);
+  const draft = JSON.parse(Buffer.from(prepared.bytes).toString());
+  expect(draft.sourceIdentity).toBe("caller_declared_ocr_and_page_metadata");
+  expect(draft.limitations).toEqual(real.limitations);
+  expect(Object.keys(draft).sort()).toEqual(Object.keys(real).sort());
 });
