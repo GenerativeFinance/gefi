@@ -139,7 +139,21 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
-  named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
+  named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),  // G05 · Developer work board (#94), proposed 19 December 2026.
+  named("(workspace)/home/developer/page.tsx", 95, 1589),
+  named("(workspace)/models/mine/page.tsx", 97, 1589),
+  named("(workspace)/models/mine/versions/page.tsx", 97, 1589),
+  named("(workspace)/models/builder/draft/page.tsx", 97, 1589),
+  named("(workspace)/evaluation/coverage/page.tsx", 103, 1589),
+  named("(workspace)/deployments/jobs/new/page.tsx", 105, 1589),
+  named("(workspace)/deployments/jobs/mine/page.tsx", 105, 1589),
+  named("(workspace)/evaluation/benchmark/page.tsx", 103, 1589),
+  named("(workspace)/reviews/approval-request/page.tsx", 98, 1589),
+  named("(workspace)/deployments/release/page.tsx", 105, 1589),
+  named("(workspace)/deployments/environments/page.tsx", 105, 1589),
+  named("(workspace)/deployments/production/page.tsx", 105, 1589),
+  named("(workspace)/deployments/monitoring/page.tsx", 105, 1589),
+  named("(workspace)/collaboration/assignments/page.tsx", 109, 1589),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */
