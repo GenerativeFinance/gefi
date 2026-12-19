@@ -299,6 +299,11 @@ class StrictJsonl(unittest.TestCase):
         self.refused(b"[" * 100_000 + b"]" * 100_000 + b"\n", "too_deep", 1)
         brackets_in_string = record(test="[[[[[[[[[[[[[[[[[[[[[[[[{{{{{{{{{{{{{{{{{{{{")
         self.assertEqual(len(sj.parse_jsonl(jsonl(brackets_in_string), REGISTRY)["records"]), 1)
+        # An escaped quote must not end the string: 40 brackets after it are still string content.
+        escaped_quote = record(test='a\\"' + "[" * 40)
+        self.assertEqual(sj.parse_jsonl(jsonl(escaped_quote), REGISTRY)["records"][0]["test"], 'a\\"' + "[" * 40)
+        backslash_then_quote = record(test="a\\", runner={"os": "x", "cores": 1})
+        self.assertEqual(len(sj.parse_jsonl(jsonl(backslash_then_quote), REGISTRY)["records"]), 1)
         self.refused(jsonl(record(runner={"os": "x", "cores": 1})), "too_deep", 1, limits=sj.Limits(max_depth=1))
 
     def test_size_limits(self):
