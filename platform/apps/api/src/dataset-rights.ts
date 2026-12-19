@@ -83,6 +83,11 @@ function snapshotFor(state: MemoryStore, scope: Scope, id: string): Snapshot {
   return { snapshotDigest: row.snapshotDigest, body };
 }
 
+/** A stored snapshot's as-of, read from its digest-verified body (#1266: a run records it as that input's as-of). */
+export function snapshotAsOf(state: MemoryStore, scope: Scope, snapshotId: string): string {
+  return snapshotFor(state, scope, snapshotId).body.asOf;
+}
+
 /** Use during an existing tenant transaction to avoid nested repository locks. */
 export function currentDatasetUse(state: MemoryStore, scope: Scope, snapshotId: string, use: Use, output: Output, now: Date) {
   return useSnapshot(state, scope, snapshotFor(state, scope, snapshotId), use, output, now);

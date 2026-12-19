@@ -242,6 +242,33 @@ describe.skipIf(!url || !!restore)('durable round acceptance and exposure', () =
         expect((await admin`select id from proof_artifacts where round_id=${roundId}`).length).toBe(0);
         expect((await admin`select epsilon_spent from privacy_budgets where model_id=${modelId}`)[0].epsilon_spent).toBe(0.5);
     });
+    // #78: the canonical round's aggregate commitment is a SHA-256 over commitment strings, not secure aggregation.
+    // Outside explicit simulation, a backend that returns a simulated (placeholder) preparation for it is refused
+    // before any verifier is asked, and nothing is accepted, published or refunded.
+    it('refuses a simulated placeholder preparation in an approved context before verification', async () => {
+        const operator = { userId: randomUUID(), organizationId: org, subject: `github|${8000 + Math.floor(Math.random() * 1000)}`, email: 'placeholder-operator@example.test', role: 'developer' };
+        await admin `insert into users(id,email,display_name,identity_subject) values(${operator.userId},${operator.email},'Operator',${operator.subject})`;
+        await admin `insert into memberships(organization_id,user_id,role) values(${org},${operator.userId},'developer')`;
+        const { roundId, modelId } = await seedSignedRound(operator.subject), driver = new BackendFixture(), kinds: EffectKind[] = [];
+        driver.approved = true;
+        const perform = driver.perform.bind(driver);
+        driver.perform = async (kind, input, key) => { kinds.push(kind); const output = await perform(kind, input, key); return kind === 'prepare' ? { ...output, simulated: true } : output; };
+        const accept = () => acceptanceCoordinator(repo, org, false, operator, { driver }).accept(roundId, 'placeholder-preparation');
+        const result = await accept();
+        expect(result.status).toBe(503);
+        expect(result.body).toMatchObject({ stage: 'failed', error: 'preparation_rejected', reviewRequired: true });
+        expect(kinds).toEqual(['prepare']);
+        expect((await admin `select id from proof_artifacts where round_id=${roundId}`).length).toBe(0);
+        expect((await admin `select id from aggregation_commitments where round_id=${roundId}`).length).toBe(0);
+        expect((await admin `select status from training_rounds where id=${roundId}`)[0].status).not.toBe('completed');
+        // The preparation may already have disclosed inputs, so its conservative charge is retained, once.
+        expect((await admin `select id from exposure_events where round_id=${roundId}`).length).toBe(1);
+        expect((await admin `select epsilon_spent from privacy_budgets where model_id=${modelId}`)[0].epsilon_spent).toBe(0.5);
+        const retry = await accept();
+        expect(retry.body).toMatchObject({ stage: 'failed', error: 'preparation_rejected' });
+        expect(kinds).toEqual(['prepare']);
+        expect((await admin `select id from exposure_events where round_id=${roundId}`).length).toBe(1);
+    });
     it('enforces immutable disclosure history and completed operation receipts in PostgreSQL', async () => {
         await expect(admin `update exposure_events set epsilon=0`).rejects.toMatchObject({ code: '23514' });
         await expect(admin `delete from round_events`).rejects.toMatchObject({ code: '23514' });
