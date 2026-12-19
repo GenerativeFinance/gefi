@@ -12,6 +12,7 @@ is the owner's decision, and comes only after a 30-PR informational pilot throug
 | `count-assertions.mjs` | `node --import` preload that counts `node:assert` calls that passed and those that failed (caught ones included), and provides the deliberate-failure control |
 | `locale-input-observations.mjs` | The input-contract observation (register T08) on `/models/builder` |
 | `inventory.py`, `inventory.json` | Step 3. One row per browser check. `python-ci-tests` fails on a script without a row |
+| `selection.py` | Which checks run: `pr` decides from the changed paths whether the browser job applies; `nightly` writes the informational coverage inventory and the batch matrix. Neither dispatches anything |
 
 ## Step 1: browser check of the built preview
 
@@ -48,14 +49,50 @@ runs after network idle plus a fixed 1 s settle period. If the network never goe
 The throwing chunk still let the search interaction work, because the search lives in the shared workspace layout.
 The page-error check, not the interaction, is what catches it. Both checks are needed.
 
-**Re-recorded** on 15 Dec 2026, main `49803a89`, with the follow-up checks (`/home`-specific content, status
-transitions, error window). Each control was served alone on loopback.
+### Viewports, keyboard and bounds (S02, 15 Dec 2026)
 
-| Build | HTTP smoke | Browser smoke |
-|---|---|---|
-| as built | pass | **pass**, 9 assertions; network idle reached; 13 s including the settle window |
-| `/home` page chunk throws | **pass** | **fail**: `the /home workspace overview is missing` (after 3 assertions) |
-| `/home` page chunk deleted | fail | **fail**: `the /home heading is missing` |
+The smoke now runs three passes in one browser: `desktop` (1280×900), `phone` (390×844, touch) and `keyboard`
+(reduced motion). Every pass checks that the page does not scroll sideways. The keyboard pass checks that the first
+Tab stop is the skip link, reaches "Find a workspace page" within 12 Tab presses, types the query and clears it from
+the keyboard, and checks that focus stays in the box. The only input is the fixed synthetic query `zz-no-results`.
+Each step has a 15 s limit, and the whole run stops at 90 s. A failure names its pass.
+
+**Recorded locally** on base `49803a89`, `next build` served by demo-mode `next start` on loopback, Chromium headless
+shell 1243. This is not the `build:pages` bundle: that build failed locally on bundling `sharp` from a linked
+`node_modules`, so `wrangler pages dev` was not tried.
+
+| Build | Result |
+|---|---|
+| as built, 12 runs | 12 passes, 24 assertions (7 desktop, 7 phone, 10 keyboard), 2.6–3.1 s; search reached in 4 Tab presses |
+| `/home` page chunk replaced by `throw new Error(...)` | **fail**: `desktop: uncaught page errors: ["desktop: control: /home page chunk throws while loading"]` |
+| `/home` page chunk deleted | **fail**: `desktop: scripts that did not load: [... page-*.js status 400 ...]` |
+| copy with `MAX_TABS = 2` | **fail**: `keyboard: "Find a workspace page" was not reached within 2 Tab presses` |
+| chunk restored | pass, 24 assertions |
+
+**Finding for the workspace shell's owner:** while `/home` streams in, the loading fallback and the page content both
+carry `id="workspace-main"` for a moment (seen in 2 of 25 loads). Reading the landmark count at that moment made the
+three-pass smoke fail intermittently (3 of 9 runs before the wait was added). The smoke now waits, within its step limit, for exactly one
+landmark that is not the loading state. The duplicate id itself is not fixed here.
+
+## Selecting runs (S02-T19)
+
+```bash
+python3 platform/ci/browser/selection.py pr --changes ci-results/changes.json --output "$RUNNER_TEMP/browser-selection.json"
+python3 platform/ci/browser/selection.py nightly --previous last-nightly.json --output "$RUNNER_TEMP/browser-nightly.json"
+```
+
+- `pr` applies when a changed path reaches the web app (`platform/apps/web/**` except its docs and Markdown, the web
+  API contracts in `platform/packages/schemas/**` and `platform/contracts/**`, this directory, `platform/infra/pages/**`,
+  the platform manifests and lockfile, or the browser workflow). When it applies, it runs the preview smoke and the five
+  journeys. Each edited url browser check also runs, up to 6. Any other edited check is listed with its reason. A
+  missing, failed or unreadable changes report, or an event with no known range, applies everything.
+- `nightly` lists the batches to run (`matrix`), the skipped scripts and why, scripts with no inventory row
+  (`unlisted`, never counted as covered), rows whose script is gone, rows due for review, and the age of the previous
+  report. A report older than 36 h is `stale`. Freshness is read from the previous report, never from the schedule.
+
+The follow-up on this branch also requires the `/home` heading and the typed workspace overview, checks that the
+"No matching pages" status is absent before typing and gone after clearing, and waits a fixed 1 s after network idle
+before judging page errors.
 
 ## Step 2: five journeys
 

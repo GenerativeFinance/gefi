@@ -190,6 +190,35 @@ class JourneyRunnerTests(unittest.TestCase):
         self.assertEqual(len(batch), 5)
 
 
+SMOKE_PROBE = """
+const smoke = await import(%s);
+console.log(JSON.stringify({ passes: smoke.PASSES, query: smoke.SYNTHETIC_QUERY, deadline: smoke.DEADLINE_MS,
+                             step: smoke.STEP_TIMEOUT_MS, tabs: smoke.MAX_TABS }));
+"""
+
+
+class PreviewSmokePlanTests(unittest.TestCase):
+    # S02-T18: the built-preview smoke covers a phone viewport and keyboard-only use, with fixed synthetic input and a
+    # bound on its run time. Importing the module must not launch a browser (the Python job has none).
+    def test_viewports_keyboard_synthetic_input_and_bounds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "probe.mjs"
+            probe.write_text(SMOKE_PROBE % json.dumps((BROWSER / "preview-browser-smoke.mjs").as_uri()))
+            done = subprocess.run([NODE, str(probe)], capture_output=True, text=True, timeout=60,
+                                  env={"PATH": "/usr/bin:/bin", "CHROMIUM_EXECUTABLE_PATH": "/nonexistent"})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        plan = json.loads(done.stdout)
+        widths = sorted(p["context"]["viewport"]["width"] for p in plan["passes"])
+        self.assertLessEqual(widths[0], 400, "a phone-width pass")
+        self.assertGreaterEqual(widths[-1], 1280, "a desktop pass")
+        self.assertIn("keyboard", [p["input"] for p in plan["passes"]])
+        self.assertTrue(any(p["context"].get("hasTouch") for p in plan["passes"]))
+        self.assertRegex(plan["query"], r"^[a-z-]{1,32}$")
+        self.assertLessEqual(plan["deadline"], 120_000)
+        self.assertLess(plan["step"], plan["deadline"])
+        self.assertLessEqual(plan["tabs"], 20)
+
+
 class ShapeTests(unittest.TestCase):
     def test_no_browser_in_pages_verify_and_no_credentials_in_the_harness(self):
         verify = (ROOT / ".github" / "workflows" / "pages-verify.yml").read_text()
