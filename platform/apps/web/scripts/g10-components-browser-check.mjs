@@ -77,7 +77,15 @@ try {
   await page.getByRole("navigation", { name: "States of Components and states" }).getByRole("link", { name: "Not fully checked" }).click();
   await page.waitForFunction(() => document.querySelector("[data-g10-screen]")?.getAttribute("data-g10-state") === "unchecked");
   await page.waitForFunction(() => document.activeElement?.id === "g10-heading");
-  results.push({ step: "S01 search, Escape, state focus" });
+  // Open moves to the part with focus on its heading; Back returns to the list with focus on its heading.
+  await open(page, "/design-system");
+  await page.getByRole("link", { name: "Open Outcome summary" }).click();
+  await page.waitForFunction(() => document.querySelector("[data-g10-screen]")?.getAttribute("data-g10-screen") === "G10-S02");
+  await page.waitForFunction(() => document.activeElement?.id === "g10-heading" && document.activeElement.textContent === "Cash-flow runway result");
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector("[data-g10-screen]")?.getAttribute("data-g10-screen") === "G10-S01");
+  await page.waitForFunction(() => document.activeElement?.id === "g10-heading" && document.activeElement.textContent === "Components and states");
+  results.push({ step: "S01 search, Escape, state focus, Open and Back focus" });
 
   // 3. G10-S03: the exact values table is one key press away and carries the same numbers.
   await open(page, "/design-system/exact-values");
@@ -162,7 +170,14 @@ try {
   await page.getByRole("button", { name: "Load the latest version" }).click();
   await page.waitForSelector("[data-g10-retry='latest']");
   assert.equal(await page.locator("#g10-state-title").innerText(), "Loaded version 4. Your entries are unchanged");
-  results.push({ step: "S08 wait, kept note, example answer, 403, 409" });
+  await page.waitForFunction(() => document.activeElement?.hasAttribute("data-g10-note"));
+  assert.equal(await note.inputValue(), "Shortfall in Sep 2028 needs a funding plan before approval.", "focus returns to the kept note");
+  await open(page, "/design-system/retry?state=pageerror");
+  await page.getByRole("button", { name: "Retry loading" }).click();
+  await page.waitForSelector("[data-g10-retry='reloaded']");
+  await page.waitForFunction(() => document.activeElement?.id === "g10-heading");
+  assert.equal(await note.inputValue(), "Shortfall in Sep 2028 needs a funding plan before approval.", "the draft is still in the field");
+  results.push({ step: "S08 wait, kept note, example answer, 403, 409 focus to note, page reload focus to heading" });
 
   // 6. G10-S05 at 390 and 320: named row actions in row order, 44 px tall.
   for (const width of [390, 320]) {
@@ -224,7 +239,8 @@ try {
   await page.keyboard.press("Escape");
   assert.equal(await toggle.getAttribute("aria-expanded"), "false");
   assert.equal((await active(page)).text.startsWith("Workspace navigation"), true);
-  await page.getByLabel("Find a workspace page").last().fill("provider");
+  assert.equal(await page.getByLabel("Find a workspace page", { exact: true }).count(), 1, "one control has the header search name");
+  await page.getByLabel("Find a workspace page in this list").fill("provider");
   assert.ok(await page.locator("[data-g10-table] tbody tr").count() >= 1, "provider finds a destination in the list");
   results.push({ step: "S06 menu and destinations search at 390" });
 

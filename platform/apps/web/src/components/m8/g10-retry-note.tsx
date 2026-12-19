@@ -20,10 +20,18 @@ export function RetryNote({ states, initial, baseKv }: { states: G10State[]; ini
   const [attempt, setAttempt] = useState(0);
   const [note, setNote] = useState(NOTE);
   const heading = useRef<HTMLHeadingElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const state = states.find((s) => s.key === current) ?? states[0];
   const recovery = useMemo(() => recoveryForState(state.key), [state.key]);
   const example = isExampleOnly("retry", state.key);
-  useEffect(() => { if (attempt && !recovery) heading.current?.focus(); }, [attempt, recovery]);
+  // Where focus lands after the user's action (G10-S08 keyboard notes): back in the note after loading the latest
+  // version, on the page heading after the page loads again, otherwise on the heading of the new answer.
+  useEffect(() => {
+    if (!attempt || recovery) return;
+    if (state.key === "latest") field.current?.focus();
+    else if (state.key === "reloaded") document.getElementById("g10-heading")?.focus();
+    else heading.current?.focus();
+  }, [attempt, recovery, state.key]);
   const advance = () => { if (state.next) { setCurrent(state.next); setAttempt((n) => n + 1); } };
   const kv = (state.noKv ? null : state.kv ?? baseKv)?.map(([term, value]) => [term, term === "Your note" ? `“${note}”` : value]);
 
@@ -33,7 +41,7 @@ export function RetryNote({ states, initial, baseKv }: { states: G10State[]; ini
     </dl>}
     {!state.noKv && <label className={styles.note}>
       <span className="sm b">Your note for the review of Custom 3% growth</span>
-      <textarea className="btn" rows={3} value={note} onChange={(event) => setNote(event.target.value)} data-g10-note />
+      <textarea ref={field} className="btn" rows={3} value={note} onChange={(event) => setNote(event.target.value)} data-g10-note />
       <span className="xs mu">Kept in this form only. It is not saved anywhere and is gone after a reload.</span>
     </label>}
     {recovery ? <>
