@@ -147,6 +147,52 @@ Measured at 4583b4ff:
 
 Graph limits are listed in `graph.LIMITATIONS` and copied into every graph. Route limits are in `routes.LIMITATIONS`.
 
+## Migrations `gefi.repo-migrations/v1` (#1632)
+
+```bash
+python3 -m intelligence.repo_index.migrations --repo ../.. --commit <40-hex> --out /tmp/migrations.json
+```
+
+It reads the repository only. It never opens a database connection.
+
+**Discovery and order.** Migration sets are found in two ways:
+
+- **Drizzle folders** have `meta/_journal.json` and run in journal order. The journal checks follow the repository's own
+  guard, `platform/packages/db/src/migration-guard.ts` `journalIssues`, which this module reports and does not replace:
+  - the tag prefix equals `idx`;
+  - `idx` and `when` strictly increase;
+  - each entry has a file and each file has an entry.
+
+  It also reports idx gaps and missing `meta/NNNN_snapshot.json` as `info`.
+- **`migrations/` folders** run in filename order. Duplicate or missing numbers are reported. The dialect is
+  `sqlite-d1` when a `wrangler.*` file above the folder declares `d1_databases`.
+
+**Replay.** Statements are applied in order to an in-memory model of tables, columns, constraints, indexes, triggers
+and foreign keys. Each finding carries file, line, order position, object and detail.
+
+| Severity | Kinds |
+|---|---|
+| `error` | `orphan_foreign_key` (table never created, or column missing), `forward_reference_foreign_key` (table created by a later migration), `alter_missing_table` / `alter_missing_column`, `index_on_missing_table` / `index_on_missing_column`, `trigger_on_missing_table`, `duplicate_table` / `duplicate_column` / `duplicate_index` / `duplicate_constraint`, `drop_missing_*`, journal and numbering errors |
+| `breaking` | `drop_table`, `drop_column` (naming any foreign keys that still use it), `rename_table`, `rename_column`, `alter_column_type`, `set_not_null`, `add_not_null_without_default` |
+| `opaque` | `DO` blocks, data statements, and other statements or ALTER actions the model does not interpret; listed, never counted as checked |
+| `info` | idx/number gaps, missing Drizzle snapshots |
+
+**Test links.** These are whole-word mentions of each table name in test files: `tests/`, `__tests__/`, `*.test.*`,
+`*.spec.*` and `test_*.py`. They are marked `match: "lexical"`. `tablesWithoutTestMention` lists tables that no test
+file names. A missing mention does not prove a table is untested, and a mention does not prove it is tested.
+
+Measured at 4583b4ff, about 1.5 s:
+
+| Set | Migrations | Tables | Foreign keys | Findings |
+|---|---|---|---|---|
+| `platform/packages/db/drizzle` (postgresql) | 33 | 73 | 196, all resolved | 0 errors; 15 opaque `DO` blocks; idx 30 absent (also absent from the files); no snapshots for 0028-0033 |
+| `infrastructure/cloudflare/workers/api/migrations` (sqlite-d1) | 6 | 29 | 52, all resolved | 1 opaque `INSERT` |
+| `infrastructure/cloudflare/workers/compliance/migrations` (sqlite-d1) | 1 | 8 | 2 | none |
+| `playground/apps/api/migrations` | 5 | 13 | 14 | 8 opaque data statements |
+| `legacy/migrations` | 1 in journal | 92 | 126 | `0014_add_reports_table.sql` is not in its journal |
+
+The foreign-key counts equal an independent count of `REFERENCES` clauses in the same files.
+
 ## Operational limits
 
 - Blobs over `maxBlobBytes` (default 1 MiB) are recorded as `skipped:too_large`.
