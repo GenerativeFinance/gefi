@@ -101,6 +101,38 @@ export function checkWindow(window: BacktestWindow, coverage = DS_0102_V3, asOf 
   return { kind: "ok", counts: { training, validation, heldOut, total: training + validation + heldOut, matured } };
 }
 
+/** "Jan – Jun 2025" within one year, "Jul 2023 – Dec 2024" across years, "Jan 2025" for one month. */
+export function monthRange(start: number, end: number): string {
+  if (start === end) return formatMonth(start);
+  const [a, b] = [formatMonth(start), formatMonth(end)];
+  return Math.floor(start / 12) === Math.floor(end / 12) ? `${a.slice(0, 3)} – ${b}` : `${a} – ${b}`;
+}
+
+export const LAST_36_PRESET = "Last 36 months · Jul 2023 – Jun 2026";
+
+/**
+ * The two window tiles for a checked window, worked out from its months (same wording as the spec's tiles):
+ * "42 months · training Jan 2023 – Dec 2024 (24) + …" and "Training 24 of 24 · … · held-out 5 of 12 (Jul – Nov 2025) · …".
+ * A held-out comparison is possible only when every held-out month has a matured 12-month outcome.
+ */
+export function windowTiles(window: BacktestWindow, asOf = AS_OF): [string, string][] | null {
+  const check = checkWindow(window, DS_0102_V3, asOf);
+  if (check.kind !== "ok") return null;
+  const m = Object.fromEntries(WINDOW_FIELDS.map((field) => [field, parseMonth(window[field])!])) as Record<WindowField, number>;
+  const { counts } = check;
+  const through = maturedThrough(asOf);
+  const heldMatured = counts.matured.heldOut;
+  const heldRange = heldMatured > 0 && heldMatured < counts.heldOut ? ` (${monthRange(m.hs, Math.min(m.he, through))})` : "";
+  const comparison = heldMatured === counts.heldOut
+    ? "comparison possible"
+    : `comparison not possible until ${formatMonth(m.he + 12)}`;
+  return [
+    ["MDL-0012 window", `${counts.total} months · training ${monthRange(m.ts, m.te)} (${counts.training}) + validation ${monthRange(m.vs, m.ve)} (${counts.validation}) + held-out ${monthRange(m.hs, m.he)} (${counts.heldOut})`],
+    ["Labels matured by part", `Training ${counts.matured.training} of ${counts.training} · validation ${counts.matured.validation} of ${counts.validation} · held-out ${heldMatured} of ${counts.heldOut}${heldRange} · ${comparison}`],
+    ["Labels matured in window", `${counts.matured.total} of ${counts.total} months`],
+  ];
+}
+
 /** Which preset a window equals, or "Custom". */
 export function presetOf(window: BacktestWindow): string {
   for (const [name, preset] of Object.entries(WINDOW_PRESETS))
@@ -312,6 +344,9 @@ export function formOutcome(screen: ScreenKey, fields: BoardField[], values: For
   }
   const errors = fieldErrors(fields, values);
   if (Object.keys(errors).length) return { kind: "errors", errors };
+  // A checked window equal to the Last 36 months preset is the spec's "Preset applied" state.
+  if (screen === "coverage" && presetOf(Object.fromEntries(WINDOW_FIELDS.map((field) => [field, values[field] ?? ""])) as BacktestWindow) === LAST_36_PRESET)
+    return { kind: "state", state: "preset", saved: true };
   return { kind: "state", state: savedState, saved: true };
 }
 

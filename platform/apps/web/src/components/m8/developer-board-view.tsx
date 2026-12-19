@@ -5,26 +5,29 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type MutableRefObject, type Ref } from "react";
 import {
   SCREEN_KEYS, SCREEN_NAMES, screenHref, toneChip,
-  type BoardCard, type BoardChart, type BoardField, type BoardScreen, type BoardState,
+  type BoardCard, type BoardChart, type BoardField, type BoardTable, type BoardScreen, type BoardState,
   type KeptQuery, type Pair, type Row, type RowAction, type ScreenKey,
 } from "@/lib/m8/developer-board-types";
 import {
-  buildExport, coverageSummary, formOutcome, formatInteger, presetOf, WINDOW_FIELDS, WINDOW_PRESETS,
-  type FieldErrors, type FormValues,
+  buildExport, coverageSummary, formOutcome, formatInteger, LAST_36_PRESET, presetOf, windowTiles, WINDOW_FIELDS, WINDOW_PRESETS,
+  type BacktestWindow, type FieldErrors, type FormValues,
 } from "@/lib/m8/developer-work";
 import styles from "./developer-board.module.css";
 
 export interface DeveloperBoardViewProps {
   screenKey: ScreenKey;
-  screen: Omit<BoardScreen, "kv" | "cards" | "rows" | "chart">;
+  screen: Omit<BoardScreen, "kv" | "cards" | "rows" | "chart" | "tables">;
   state: BoardState;
   unknownState: boolean;
-  view: { ctx: string; chip: string; identity: string; kv: Pair[]; cards: BoardCard[]; rows: Row[]; chart: BoardChart | null };
+  view: { ctx: string; chip: string; identity: string; kv: Pair[]; cards: BoardCard[]; rows: Row[]; chart: BoardChart | null; tables: BoardTable[] };
   keep: KeptQuery;
 }
 
 /** Drafts kept in this browser tab while moving between the board's screens. Memory only: never written to storage. */
 const DRAFTS = new Map<ScreenKey, FormValues>();
+
+/** Whether a board screen has already been shown in this tab: the first one is a page load, later ones are navigation. */
+let boardShown = false;
 
 const FORM_TITLES: Partial<Record<ScreenKey, string>> = {
   overview: "Export data",
@@ -56,18 +59,20 @@ const DOCUMENTATION: [string, string, string][] = [
 const LONG_TEXT = new Set(["nm", "why", "reason", "note", "ask", "fix"]);
 const NUMERIC = new Set(["lr", "rounds", "depth", "seed"]);
 
-function initialValues(screenKey: ScreenKey, fields: BoardField[] | undefined): FormValues {
-  const kept = DRAFTS.get(screenKey);
-  if (kept) return kept;
-  return Object.fromEntries((fields ?? []).map(([id, , , example]) => [id, example]));
+function initialValues(screenKey: ScreenKey, fields: BoardField[] | undefined, stateKey: string): FormValues {
+  const values = DRAFTS.get(screenKey) ?? Object.fromEntries((fields ?? []).map(([id, , , example]) => [id, example]));
+  // "Preset applied: Last 36 months" shows that preset's months, also in the server-rendered form.
+  if (screenKey === "coverage" && stateKey === "preset") return { ...values, wp: LAST_36_PRESET, ...WINDOW_PRESETS[LAST_36_PRESET] };
+  return values;
 }
 
 export function DeveloperBoardView({ screenKey, screen, state, unknownState, view, keep }: DeveloperBoardViewProps) {
   const router = useRouter();
-  const [values, setValues] = useState<FormValues>(() => initialValues(screenKey, screen.fields));
+  const [values, setValues] = useState<FormValues>(() => initialValues(screenKey, screen.fields, state.key));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [savedFor, setSavedFor] = useState<string | null>(null);
   const [exported, setExported] = useState<string | null>(null);
+  const [checkedTiles, setCheckedTiles] = useState<[string, string][] | null>(null);
   const [query, setQuery] = useState("");
   const [applied, setApplied] = useState("");
   const errorSummary = useRef<HTMLDivElement>(null);
@@ -80,6 +85,14 @@ export function DeveloperBoardView({ screenKey, screen, state, unknownState, vie
 
   useEffect(() => { DRAFTS.set(screenKey, values); }, [screenKey, values]);
   useEffect(() => {
+    // Moving to another board screen puts focus on its heading (a first page load leaves focus where the browser puts it).
+    const navigated = boardShown;
+    boardShown = true;
+    if (navigated && !(screenKey === "overview" && state.key === "export")) document.getElementById("board-heading")?.focus();
+    // Only when the screen changes; state examples within a screen keep focus on the control that chose them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screenKey]);
+  useEffect(() => {
     // Wide screens show the journey open; at 390 and 320 it stays one line so the screen's own content comes first.
     if (journey.current && window.matchMedia("(min-width: 900px)").matches) journey.current.open = true;
   }, []);
@@ -88,8 +101,14 @@ export function DeveloperBoardView({ screenKey, screen, state, unknownState, vie
     if (screenKey === "overview" && state.key === "export") firstField.current?.focus();
   }, [screenKey, state.key]);
   useEffect(() => { if (Object.keys(errors).length) errorSummary.current?.focus(); }, [errors]);
+  useEffect(() => {
+    // "Preset applied: Last 36 months" shows that preset's months in the form, not the previous window.
+    if (screenKey !== "coverage" || state.key !== "preset") return;
+    setValues((current) => current.wp === LAST_36_PRESET ? current : { ...current, wp: LAST_36_PRESET, ...WINDOW_PRESETS[LAST_36_PRESET] });
+  }, [screenKey, state.key]);
 
   const setValue = (id: string, value: string) => {
+    setCheckedTiles(null);
     setValues((current) => {
       const next = { ...current, [id]: value };
       if (screenKey === "coverage") {
@@ -112,6 +131,10 @@ export function DeveloperBoardView({ screenKey, screen, state, unknownState, vie
       return;
     }
     setErrors({});
+    if (screenKey === "coverage") {
+      // The window tiles follow the window that was checked, not the recorded example's 42 months.
+      setCheckedTiles(windowTiles(Object.fromEntries(WINDOW_FIELDS.map((field) => [field, values[field] ?? ""])) as BacktestWindow));
+    }
     if (screenKey === "overview") {
       const file = buildExport({ projects: values.xp, versions: values.xv, format: values.xf }, state.key === "offline");
       const url = URL.createObjectURL(new Blob([file.content], { type: file.mime }));
@@ -138,6 +161,9 @@ export function DeveloperBoardView({ screenKey, screen, state, unknownState, vie
     })
     : view.rows;
   const statusId = `${uid}-status`;
+  const tiles = checkedTiles && savedFor === state.key
+    ? view.kv.map(([label, value]) => [label, checkedTiles.find(([checked]) => checked === label)?.[1] ?? value] as Pair)
+    : view.kv;
   const nextLabel = state.next ? screen.states.find((s) => s.key === state.next)?.label : undefined;
 
   return (
@@ -210,9 +236,9 @@ export function DeveloperBoardView({ screenKey, screen, state, unknownState, vie
         )}
       </section>
 
-      {view.kv.length > 0 && (
+      {tiles.length > 0 && (
         <section aria-label="Summary" className="g4">
-          {view.kv.map(([label, value]) => (
+          {tiles.map(([label, value]) => (
             <div key={label} className={`kpi ${styles.tile}`}>
               <span className="kl">{label}</span>
               <p className="sm b">{value}</p>
@@ -251,7 +277,7 @@ export function DeveloperBoardView({ screenKey, screen, state, unknownState, vie
 
       {view.chart && <ChartView chart={view.chart} screenKey={screenKey} />}
 
-      {(screen.tables ?? []).map((table) => (
+      {view.tables.map((table) => (
         <BoardTableView key={table.title} title={table.title} minW={table.minW} cols={table.cols} rows={table.rows} href={href} />
       ))}
 

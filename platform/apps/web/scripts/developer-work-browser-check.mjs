@@ -136,6 +136,41 @@ try {
     assert.ok(await page.getByText("Covered months: 11 of 12 (91.7%) · missing: Aug 2026 · 2,530 rows · 230.0 per covered month.").isVisible());
     ok(`${width}: coverage preset fills months; Jul 2022 → Jan 2023 (outside) and Oct 2024 → Jul 2025 (overlap); missing month read as missing`);
 
+    // S05 tiles follow the checked window; the preset state shows the preset's months.
+    await frame(page, "/evaluation/data-coverage");
+    await page.getByLabel("Window preset", { exact: true }).selectOption("Matured labels only · Jan 2023 – Nov 2025 (35 months)");
+    await page.getByRole("button", { name: "Check this window" }).click();
+    await page.waitForURL(/state=gap/);
+    const summaryTiles = page.getByRole("region", { name: "Summary" });
+    await summaryTiles.getByText("held-out 5 of 5 · comparison possible", { exact: false }).waitFor();
+    assert.match(await summaryTiles.innerText(), /35 months · training Jan 2023 – Dec 2024 \(24\)/);
+    await page.getByRole("button", { name: "Check this window" }).click(); // unchanged window: still the checked tiles
+    await page.getByLabel("Training start", { exact: true }).fill("Feb 2023");
+    assert.match(await summaryTiles.innerText(), /42 months · training Jan 2023/, "editing a month drops the checked tiles");
+    await frame(page, "/evaluation/data-coverage?state=preset");
+    assert.equal(await page.getByLabel("Training start", { exact: true }).inputValue(), "Jul 2023");
+    assert.equal(await page.getByLabel("Window preset", { exact: true }).inputValue(), "Last 36 months · Jul 2023 – Jun 2026");
+    ok(`${width}: coverage tiles are worked out from the checked window (35 months, held-out 5 of 5); the preset state shows Jul 2023`);
+
+    // Ledgers follow the state.
+    await frame(page, "/home/developer?state=signedout");
+    assert.equal(await page.getByRole("region", { name: /Record handoffs/ }).count(), 0, "no handoff ledger without a session");
+    await frame(page, "/deployments/jobs/mine?state=empty");
+    assert.equal(await page.getByRole("region", { name: /JOB-0412/ }).count(), 0, "no JOB-0412 ledgers when no job exists");
+    await frame(page, "/deployments/jobs/mine?state=exhausted");
+    assert.ok(await page.getByRole("region", { name: /JOB-0412 events/ }).getByRole("rowheader", { name: "12:02:05" }).isVisible());
+    await frame(page, "/deployments/monitoring?state=withheld");
+    const illustration = page.getByRole("region", { name: /Fixed illustration/ });
+    assert.doesNotMatch(await illustration.innerText(), /3,412|52 hours ·|112 ms/);
+    ok(`${width}: handoff and job ledgers are hidden under signed-out and empty; the exhausted log has the 12:02:05 failure; withheld telemetry shows no number`);
+
+    // Moving to another board screen puts focus on its heading.
+    await frame(page, "/models/mine");
+    await page.getByRole("link", { name: "Open MDL-0012 versions" }).first().click();
+    await page.waitForURL(/\/models\/mine\/versions/);
+    await page.waitForFunction(() => document.activeElement?.id === "board-heading");
+    ok(`${width}: opening a board screen from another moves focus to its heading`);
+
     // S06 submission: a deterministic model is not trainable; bad parameters are listed; review keeps a draft only.
     await frame(page, "/deployments/jobs/new");
     await page.getByLabel("Model version", { exact: true }).selectOption("MDL-0007 v1.3 (deterministic)");

@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   againstCeiling, buildExport, checkWindow, costUnits, coverageSummary, fieldErrors, formOutcome, jobsLabel,
-  parseMonth, formatMonth, percent, presetOf, recordedTotal, stageDurations, WINDOW_PRESETS,
+  parseMonth, formatMonth, percent, presetOf, recordedTotal, stageDurations, windowTiles, WINDOW_PRESETS,
 } from "./developer-work.ts";
-import { getScreen, resolveState, stateView } from "./developer-board.ts";
+import { getScreen, resolveState, stateTables, stateView } from "./developer-board.ts";
 import { SCREEN_KEYS, SCREEN_ROUTES, isScreenKey, keptQuery, screenHref } from "./developer-board-types.ts";
 
 const FULL = WINDOW_PRESETS["Full coverage · Jan 2023 – Jun 2026 (42 months)"];
@@ -225,4 +225,51 @@ test("every board route has a page file that git will commit (a route named afte
     if (ignored.error) continue; // git is not installed here; the file check above still ran
     assert.notEqual(ignored.status, 0, `${route}: page file is git-ignored, so it would not be committed`);
   }
+});
+
+test("window tiles are worked out from the checked months and reproduce the spec's tiles", () => {
+  const gap = getScreen("coverage").states.find((state) => state.key === "gap");
+  const full = new Map(getScreen("coverage").kv);
+  const tiles = new Map(windowTiles(FULL));
+  assert.ok(gap);
+  assert.equal(tiles.get("MDL-0012 window"), full.get("MDL-0012 window"));
+  assert.equal(tiles.get("Labels matured by part"), full.get("Labels matured by part"));
+  const preset = new Map(getScreen("coverage").states.find((state) => state.key === "preset").kv);
+  const last36 = new Map(windowTiles(WINDOW_PRESETS["Last 36 months · Jul 2023 – Jun 2026"]));
+  assert.equal(last36.get("MDL-0012 window"), preset.get("MDL-0012 window"));
+  assert.equal(last36.get("Labels matured in window"), preset.get("Labels matured in window"));
+  const matured = new Map(windowTiles(WINDOW_PRESETS["Matured labels only · Jan 2023 – Nov 2025 (35 months)"]));
+  assert.equal(matured.get("Labels matured by part"), "Training 24 of 24 · validation 6 of 6 · held-out 5 of 5 · comparison possible");
+  assert.equal(windowTiles({ ...FULL, ts: "Jul 2022" }), null);
+});
+
+test("a checked Last 36 months window leads to the Preset applied state; other windows to Gap found", () => {
+  const fields = getScreen("coverage").fields;
+  const values = { ...example("coverage"), wp: "Custom", ...WINDOW_PRESETS["Last 36 months · Jul 2023 – Jun 2026"] };
+  assert.deepEqual(formOutcome("coverage", fields, values, "gap"), { kind: "state", state: "preset", saved: true });
+  const matured = { ...example("coverage"), ...WINDOW_PRESETS["Matured labels only · Jan 2023 – Nov 2025 (35 months)"] };
+  assert.equal(formOutcome("coverage", fields, matured, "gap").state, "gap");
+});
+
+test("ledgers follow the state: hidden without a session, grant or job; event log as of the state; withheld values", () => {
+  const state = (screen, key) => getScreen(screen).states.find((s) => s.key === key);
+  const overview = getScreen("overview");
+  assert.equal(stateTables(overview, state("overview", "ready")).length, 1);
+  assert.equal(stateTables(overview, state("overview", "signedout")).length, 0);
+  assert.equal(stateTables(overview, state("overview", "denied")).length, 0);
+  const queue = getScreen("queue");
+  assert.equal(stateTables(queue, state("queue", "empty")).length, 0);
+  const retryLog = stateTables(queue, state("queue", "retry"))[0].rows;
+  assert.equal(retryLog.at(-1)[0], "12:01:03");
+  // The exhausted chart (…, Evaluating 43 s) is exactly what its event log gives: 82 + 43 = 125 s.
+  const exhausted = state("queue", "exhausted");
+  const log = stateTables(queue, exhausted)[0].rows.map(([time, attempt, stage]) => ({ time, attempt, stage }));
+  const seconds = stageDurations(log).slice(0, -1).map((s) => s.seconds);
+  assert.deepEqual(seconds, exhausted.chart.series[0].values);
+  assert.equal(seconds.reduce((sum, value) => sum + value, 0), 125);
+  const monitor = getScreen("monitor");
+  const withheld = stateTables(monitor, state("monitor", "withheld"))[0].rows.map((row) => row[1]);
+  assert.deepEqual(withheld.slice(0, 3), ["Withheld", "Withheld", "Withheld"]);
+  assert.ok(withheld.slice(3).every((value) => value.startsWith("Unknown")));
+  assert.ok(!JSON.stringify(withheld).includes("3,412"));
 });
