@@ -140,6 +140,14 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
+  // G09 funding and learning decisions (PR #1587): funding screens under #110's design issue, learning under #111.
+  named("(workspace)/funding/requests/page.tsx", 110, 1587),
+  named("(workspace)/funding/collection/page.tsx", 110, 1587),
+  named("(workspace)/funding/payouts/page.tsx", 110, 1587),
+  named("(workspace)/funding/investment/page.tsx", 110, 1587),
+  named("(workspace)/learn/paths/page.tsx", 111, 1587),
+  named("(workspace)/learn/certificates/page.tsx", 111, 1587),
+  named("(workspace)/community/groups/page.tsx", 111, 1587, 25),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */
