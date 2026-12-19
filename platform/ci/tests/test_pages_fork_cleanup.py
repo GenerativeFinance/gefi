@@ -102,6 +102,51 @@ class WorkflowShapeTests(unittest.TestCase):
                     self.text = original
 
 
+def events(text):
+    """The trigger names a workflow file declares under its top-level `on:` (block, list or single-event form)."""
+    lines = [line.split(" #", 1)[0].rstrip() for line in text.splitlines() if not line.lstrip().startswith("#")]
+    found = set()
+    for index, line in enumerate(lines):
+        match = re.fullmatch(r"""["']?on["']?:\s*(.*)""", line)
+        if not match:
+            continue
+        inline = match.group(1).strip()
+        if inline:
+            found.update(word for word in re.split(r"[\s\[\],]+", inline) if word)
+            continue
+        for body in lines[index + 1:]:
+            if body.strip() and not body.startswith(" "):
+                break
+            key = re.fullmatch(r"  (?:- )?([A-Za-z_]+):?.*", body)
+            if key:
+                found.add(key.group(1))
+    return found
+
+
+class PrivilegedTriggerTests(unittest.TestCase):
+    """#964: every one of 677 close-time runs of the old cleanup ended in `startup_failure`, because GitHub restricts
+    `pull_request_target` on public repositories by default. The cleanup now runs on a schedule; no workflow may
+    bring the trigger back, here or in a new file, since it would fail the same way and would hand a PR event a
+    write token."""
+
+    def test_no_workflow_declares_pull_request_target(self):
+        files = sorted(WORKFLOWS.glob("*.y*ml"))
+        self.assertIn(CLEANUP, files)
+        for path in files:
+            with self.subTest(workflow=path.name):
+                self.assertNotIn("pull_request_target", events(path.read_text()))
+
+    def test_every_trigger_form_is_read(self):
+        for text in ("on:\n  pull_request_target:\n    types: [closed]\n", "on: [push, pull_request_target]\n",
+                     "on: pull_request_target\n", '"on":\n  pull_request_target:\n',
+                     "on:\n  schedule:\n    - cron: '1 * * * *'\n  pull_request_target: # closed only\n"):
+            with self.subTest(text=text):
+                self.assertIn("pull_request_target", events(text))
+        self.assertEqual(events(CLEANUP.read_text()), {"schedule", "workflow_dispatch"})
+        self.assertEqual(events("on:\n  push:\n# pull_request_target:\njobs:\n  x:\n    if: github.event_name != 'pull_request_target'\n"),
+                         {"push"})
+
+
 # ---- behaviour: an in-memory GitHub ----
 
 REPO, REPO_ID, FORK_ID = "GenerativeFinance/gefi", 1037969916, 42
