@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import evidence from "@/lib/m8/vc-valuation-evidence.json";
 import { formatMinor, ratioText } from "@/lib/m8/report-format";
+import { VC_REFUSAL_MESSAGES } from "@/lib/m8/vc-valuation-refusals";
 
 const SOURCE = "https://github.com/GenerativeFinance/gefi/blob/2abe4c40457c3ecf4fc5372892b9a078a11c73db/platform";
 const labels = {
@@ -21,12 +22,7 @@ const ranges = {
   moicHoldingPeriod: "3–7 years at a fixed 10× MOIC",
   annualHoldingPeriod: "3–7 years at a 20% annual target",
 } satisfies Record<keyof typeof evidence.ranges, string>;
-const reasons: Record<string, string> = {
-  full_future_dilution: "The investor retains no ownership after the final round. Implied valuation and required ownership are undefined.",
-  infeasible_ownership_above_one: "The investment requires more than 100% ownership. The calculated values are retained for diagnosis.",
-  DILUTION_DATE_ORDER: "All future dilution rounds must occur before exit. This case produced no valuation.",
-  TARGET_TERMS_REQUIRED: "A fixed multiple target cannot specify a day-count convention. This case produced no valuation.",
-};
+const reasons = VC_REFUSAL_MESSAGES;
 type CaseId = keyof typeof labels;
 type Fraction = { numerator: string; denominator: string };
 
