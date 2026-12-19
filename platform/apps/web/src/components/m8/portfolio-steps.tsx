@@ -3,7 +3,8 @@
 // review / simulated receipt states. The threshold and the override recalculate in this tab from the frozen PF-01
 // snapshot; every other state is a labelled demo fixture. Nothing is submitted, stored or sent to a broker.
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import type { BoardRow, BoardScreen } from "@/lib/m8/paper-portfolio-board";
 import { applyOverride, driftTableRows, overrideTableRows, previewWithBand, recalcId, recalcSummary, type Recalc } from "@/lib/m8/paper-portfolio-tools";
 import { usd } from "@/lib/m8/fixtures";
@@ -14,8 +15,33 @@ type Step = "drift" | "override" | "receipt";
 /** A result calculated in this tab, shown only while its state is the one selected. */
 type Computed = { forState: string; rows: BoardRow[]; kv: [string, string][]; title: string; text: string } | null;
 
+/** Which step a URL opens: ?receipt= or ?step=receipt opens the review, ?override= or ?step=override the override. */
+export function stepFromParams(get: (name: string) => string | null): Step {
+  const named = get("step");
+  if (named === "drift" || named === "override" || named === "receipt") return named;
+  return get("receipt") ? "receipt" : get("override") ? "override" : "drift";
+}
+
 export function PortfolioSteps({ screens, initial }: { screens: Record<Step, BoardScreen>; initial: { step: Step; drift: string; override: string; receipt: string } }) {
-  const [step, setStep] = useState<Step>(initial.step);
+  const params = useSearchParams();
+  const urlStep = stepFromParams(name => params.get(name));
+  const [step, setStep] = useState<Step>(urlStep || initial.step);
+  // A link on this page to another step (for example "Adjust by hand" or "Review simulated orders") changes the URL
+  // without remounting this component, so the open step follows the URL.
+  const seen = useRef(urlStep);
+  useEffect(() => {
+    if (seen.current === urlStep) return;
+    seen.current = urlStep;
+    setStep(urlStep);
+  }, [urlStep]);
+  function openStep(next: Step) {
+    setStep(next);
+    const url = new URL(window.location.href);
+    for (const name of ["step", "drift", "override", "receipt"]) if (name !== next) url.searchParams.delete(name);
+    if (next !== "drift") url.searchParams.set("step", next);
+    seen.current = next;
+    window.history.replaceState(window.history.state, "", url);
+  }
   const tabs = useRef<Record<Step, HTMLButtonElement | null>>({ drift: null, override: null, receipt: null });
   const labels: Record<Step, string> = { drift: "Drift preview", override: "Manual override", receipt: "Review and simulated receipt" };
   return <section className="card col" id="pf-steps" aria-labelledby="pf-steps-h">
@@ -23,7 +49,7 @@ export function PortfolioSteps({ screens, initial }: { screens: Record<Step, Boa
     <p className="sm mu">Paper / research example on the frozen PF-01 snapshot. The threshold and override below recalculate in this tab; the other states are labelled demo fixtures. No order is sent and nothing is stored.</p>
     <div className={styles.actions} role="group" aria-label="Rebalance step">
       {(Object.keys(labels) as Step[]).map(s => <button key={s} ref={el => { tabs.current[s] = el; }} type="button" className={`btn ${step === s ? "p" : "s"}`}
-        aria-pressed={step === s} onClick={() => setStep(s)}>{labels[s]}</button>)}
+        aria-pressed={step === s} onClick={() => openStep(s)}>{labels[s]}</button>)}
     </div>
     {step === "drift" && <DriftStep screen={screens.drift} initial={initial.drift} />}
     {step === "override" && <OverrideStep screen={screens.override} initial={initial.override} />}

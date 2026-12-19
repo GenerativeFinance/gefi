@@ -3,9 +3,10 @@
 // demo fixture chosen with a native select (mirrored in ?state=). Held functions render as decision panels whose
 // buttons are aria-disabled with a visible reason. Nothing here sends a request, stores data or claims an outcome.
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
-  chartValue, countMessage, filterRows, hrefFor, resolveState, splitRow, stateTone, validateFields,
+  chartValue, countMessage, filterRows, hrefFor, pickState, resolveState, splitRow, stateTone, validateFields,
   type BoardChart, type BoardRow, type BoardScreen, type BoardTable,
 } from "@/lib/m8/paper-portfolio-board";
 import styles from "./paper-board.module.css";
@@ -13,13 +14,26 @@ import styles from "./paper-board.module.css";
 export type BoardNavItem = { key: string; label: string; href: string };
 export type FormOutcome = { ok: true; message: string; state?: string } | { ok: false; field?: string; message: string; state?: string };
 
-/** State key kept in React and mirrored into the URL (replaceState), so a link or reload reopens the same example. */
-export function useBoardState(screen: BoardScreen, initial: string, param: string) {
-  const [key, setKey] = useState(initial);
+/** State key kept in React and mirrored into the URL (replaceState), so a link or reload reopens the same example.
+ * A link to the same route with another ?state= (client navigation keeps this component mounted) is followed too:
+ * the key re-reads the URL whenever its parameter changes. `onUrlState` lets a screen reset its own data with it. */
+export function useBoardState(screen: BoardScreen, initial: string, param: string, onUrlState?: (key: string) => void) {
+  const urlKey = pickState(screen, useSearchParams().get(param));
+  // The URL wins over the server's initial value: a step that mounts later must not reopen an older example.
+  const [key, setKey] = useState(urlKey || initial);
+  const follow = useRef(onUrlState);
+  useEffect(() => { follow.current = onUrlState; });
+  const seen = useRef(urlKey);
+  useEffect(() => {
+    if (seen.current === urlKey) return;
+    seen.current = urlKey;
+    if (follow.current) follow.current(urlKey); else setKey(urlKey);
+  }, [urlKey]);
   const change = useCallback((next: string) => {
     setKey(next);
     const url = new URL(window.location.href);
     if (next === screen.states[0].key) url.searchParams.delete(param); else url.searchParams.set(param, next);
+    seen.current = pickState(screen, next);
     window.history.replaceState(window.history.state, "", url);
   }, [screen, param]);
   return [key, change] as const;
@@ -173,6 +187,8 @@ function ExtraTable({ table, H }: { table: BoardTable; H: "h2" | "h3" }) {
 function ChartWithTable({ chart, H }: { chart: BoardChart; H: "h2" | "h3" }) {
   const id = useId();
   const [table, setTable] = useState(false);
+  // At 320 px the design replaces the chart with its exact-values table by default; a button still shows the chart.
+  useEffect(() => { if (window.matchMedia("(max-width: 320px)").matches) setTable(true); }, []);
   const all = chart.series.flatMap(s => s.values).filter((v): v is number => v !== null);
   const max = Math.max(0, ...all), min = Math.min(0, ...all), span = (max - min) || 1;
   const W = 640, Hh = 200, pad = 24, groupW = (W - pad * 2) / chart.labels.length, barW = Math.min(28, (groupW - 8) / chart.series.length);

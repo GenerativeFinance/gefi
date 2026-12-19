@@ -47,6 +47,8 @@ export function hrefFor(to: string, st?: string, ctx?: string): string {
   const key = (to in SCREEN_ROUTES ? to : "overview") as ScreenKey;
   const params = new URLSearchParams();
   if (st) params.set(STATE_PARAMS[key], st);
+  // The override and review steps share /portfolio with the drift preview: without a state, name the step.
+  else if (key === "override" || key === "receipt") params.set("step", key);
   const symbol = ctx?.match(/showing ([A-Z]{1,5}) entries/)?.[1];
   if (key === "journal" && symbol) params.set("q", symbol);
   const query = params.toString();

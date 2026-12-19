@@ -12,7 +12,9 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pa
   const params = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const screens = { drift: boardScreen("drift"), override: boardScreen("override"), receipt: boardScreen("receipt") };
-  const step = one(params.receipt) ? "receipt" : one(params.override) ? "override" : "drift";
+  // Same rule as stepFromParams() in portfolio-steps.tsx: ?step= names a step; otherwise a step's own parameter opens it.
+  const named = one(params.step);
+  const step = named === "drift" || named === "override" || named === "receipt" ? named : one(params.receipt) ? "receipt" : one(params.override) ? "override" : "drift";
   return <Shell active="portfolio" crumbs={["Northwind Analytics", "Portfolio"]} mobileActions={[{ label: "View holdings", primary: false, href: "#pf-overview-holdings" }, { label: "Review rebalance", primary: true, href: "#pf-rebalance" }]}>
     <div className="ph"><div><h1 tabIndex={-1}>Paper portfolio proposals</h1><p>Inspect frozen holdings, distinguish strategy and license scope, and review explicitly simulated outcomes. Live accounts, quotes and broker orders are not connected.</p></div></div>
     <BoardNav nav={BOARD_NAV} current="overview" />

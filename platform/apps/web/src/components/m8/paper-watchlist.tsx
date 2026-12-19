@@ -30,7 +30,7 @@ function setup(state: string): { list: WatchEntry[]; prices: Prices; sym: string
 }
 
 export function PaperWatchlist({ screen, initialState, nav }: { screen: BoardScreen; initialState: string; nav: BoardNavItem[] }) {
-  const [key, setKey] = useBoardState(screen, initialState, "state");
+  const [key, setKey] = useBoardState(screen, initialState, "state", next => changeState(next));
   const first = setup(initialState);
   const [list, setList] = useState<WatchEntry[]>(first.list);
   const [prices, setPrices] = useState<Prices>(first.prices);

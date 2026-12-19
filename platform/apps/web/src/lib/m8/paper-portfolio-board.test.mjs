@@ -44,6 +44,9 @@ test("hrefFor maps screens to routes, states to query parameters and steps to th
   assert.equal(hrefFor("licence", "held"), "/portfolio/allocations?licence=held#pf-licence");
   assert.equal(hrefFor("drift", "missing"), "/portfolio?drift=missing#pf-steps");
   assert.equal(hrefFor("receipt", "review"), "/portfolio?receipt=review#pf-steps");
+  assert.equal(hrefFor("override"), "/portfolio?step=override#pf-steps", "the override step is named even without a state");
+  assert.equal(hrefFor("receipt"), "/portfolio?step=receipt#pf-steps");
+  assert.equal(hrefFor("drift"), "/portfolio#pf-steps");
   assert.equal(hrefFor("execution"), "/portfolio/live");
   assert.equal(hrefFor("nonsense"), "/portfolio");
   assert.equal(BOARD_NAV.length, 10);
