@@ -14,13 +14,15 @@ not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally 
 | `rights.py` | #1623 | Deny-by-default admission per use, with separate rights and history |
 | `dedup.py` | #1623 | URL canonicalization, same-URL revision pairing, similarity candidates, human decisions, contradictions |
 | `backup.py` | #1624 | Sealed snapshots with a digest manifest, offline verification, isolated restore drill |
+| `migrations/0003_master_register.sql` | #1622 | Register records, append-only versions, immutable historical-ID crosswalk, staging |
+| `register.py`, `register_contract.v1.json` | #1622 | Master Register import: header contract, staging, reconciliation by readback |
 | `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
 Tests: `platform/ci/tests/test_intelligence_store_schema.py`, `test_intelligence_store_blobs.py` and
-`test_intelligence_store_rights.py` and `test_intelligence_store_backup.py`. Run them from `platform/ci`:
+`test_intelligence_store_rights.py`, `test_intelligence_store_backup.py` and `test_intelligence_store_register.py`. Run them from `platform/ci`:
 
 ```bash
-python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence_store_blobs tests.test_intelligence_store_rights tests.test_intelligence_store_backup
+python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence_store_blobs tests.test_intelligence_store_rights tests.test_intelligence_store_backup tests.test_intelligence_store_register
 ```
 
 ## Schema
@@ -173,7 +175,42 @@ second. That says nothing about a production-sized store.
 - CI has no `cryptography` package, so its tests use a test-only authenticated cipher. The AES-GCM tests run where
   `cryptography` is installed.
 
+## Master Register import (#1622)
+
+`register.import_register(store, resources=..., evidence=..., batch_id, source_revision, now)` takes the register's
+two tabs as rows of cells, header row first: 19 resource columns and 10 evidence columns. Use `read_csv` for a CSV
+export. The importer only reads. Nothing in this package writes to the register.
+
+**The header contract is unconfirmed.** The column counts come from #1622. The header texts in
+`register_contract.v1.json` are placeholders, because the live sheet could not be read from the build environment.
+Before a real import, someone with read access must replace each `header` with the sheet's exact text and set
+`status` to `confirmed`. Until then a real export is refused with `header_mismatch`, which is the intended
+fail-closed behaviour. Every report carries `contract_status`.
+
+| Situation | Result |
+|---|---|
+| Header row differs (renamed, reordered, missing, extra column) | `header_mismatch`; nothing written |
+| Same input bytes imported again | `already_imported` with the original batch id; nothing written |
+| Same records in a new export (reordered, blank rows) | New batch; every record `unchanged`; crosswalk and counts kept |
+| Record content changed | Record `updated`; every earlier content kept in `register_versions` |
+| Cell starting `=` `+` `-` `@` tab or CR (also after leading spaces) | Row staged `formula_injection`; plain numbers and `-` placeholders admitted |
+| Wrong cell count, missing required field, invalid identifier, over-long cell | Row staged with that reason |
+| Same ID twice in one batch | Identical: collapsed and counted. Different: every occurrence staged `duplicate_in_batch` |
+| Evidence citing an unknown resource, or one from another project | Staged `orphan_evidence` |
+| Evidence citing a historical resource ID | Linked to the current resource; the cited ID is kept in `fields_json` |
+| Historical ID already mapped elsewhere, equal to a current ID, or claimed twice | Row staged `historical_id_conflict` |
+| Interrupted import, or any readback difference before commit | Whole batch rolled back (`reconcile_mismatch` for readback) |
+
+- **Identifiers are stored as written**: no case folding, and the allowed pattern is in the contract.
+- **Crosswalk.** Historical IDs (the `Historical IDs` cell, split on `;`, `|` or a newline) go into
+  `register_crosswalk`, one namespace per tab. An entry can never be updated or deleted, so a historical ID always
+  resolves to the same record. `register.resolve(store, tab, id)` accepts a current or a historical ID.
+- **Staged rows are kept verbatim** in `register_staging`, formula text included. Anything that exports them back
+  to a spreadsheet must escape them again.
+- **Limits:** 50,000 rows per tab and 50,000 characters per cell (the contract's values).
+- **Register records are a separate table from `artifacts`.** A register resource is a citation, not stored bytes.
+  Linking a resource to a fetched artifact belongs to the collector slices.
+
 ## Not in this slice
 
-Master Register import (#1622), rights policy and deduplication (#1623), backup and restore (#1624),
-any binding, deployment, or CI-lane wiring.
+Any binding, deployment, CI-lane wiring, or a confirmed register header contract.
