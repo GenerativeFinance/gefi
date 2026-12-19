@@ -166,6 +166,14 @@ class PushRangeTests(RepositoryCase):
             with self.assertRaises(change_range.Unknown):
                 change_range.resolve(root=self.root)
 
+    def test_a_push_that_did_not_move_the_ref_proves_no_change_and_has_no_range(self):
+        # before == after is an empty diff. Read as a range it would select no image and no lane ("not affected")
+        # for a push event that, by its own payload, carries no change to compare: absent, not empty (#1214).
+        after = self.manifest_then_readme()
+        for payload in ({"before": after, "after": after}, {"before": after, "after": after, "forced": False}):
+            with self.subTest(payload=payload), self.assertRaisesRegex(change_range.Unknown, "did not move the ref"):
+                change_range.resolve("push", payload, self.root)
+
 
 class PullRequestAndOtherEventTests(RepositoryCase):
     def merged(self):
@@ -200,6 +208,18 @@ class PullRequestAndOtherEventTests(RepositoryCase):
         git(work, "checkout", "-q", "--detach", "FETCH_HEAD")
         with self.assertRaisesRegex(change_range.Unknown, r"\(0 parent"):
             change_range.resolve("pull_request", root=work)
+
+    def test_a_pull_request_checkout_with_more_than_two_parents_has_no_range(self):
+        # Only the two-parent test merge says which side is the base. An octopus checkout has no such reading; a
+        # selector that accepted "at least two parents" would diff it against an arbitrary first parent.
+        self.merged()
+        git(self.root, "checkout", "-q", "-b", "other", self.base)
+        commit(self.root, "other", {"platform/docs/x.md": "z\n"})
+        git(self.root, "checkout", "-q", "--detach", "main")
+        git(self.root, "merge", "-q", "--no-ff", "-m", "octopus", "feature", "other")
+        self.assertEqual(len(git(self.root, "rev-list", "--parents", "-n", "1", "HEAD").split()), 4)
+        with self.assertRaisesRegex(change_range.Unknown, r"not the two-parent test merge \(3 parent"):
+            change_range.resolve("pull_request", root=self.root)
 
     def test_events_that_describe_no_change_have_no_range(self):
         self.manifest_then_readme()
