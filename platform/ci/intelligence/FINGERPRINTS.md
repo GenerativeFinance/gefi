@@ -103,20 +103,20 @@ Each entry's `state` is one of these:
 
 ## Tests
 
-Run from `platform/`:
+Run from `platform/ci`:
 
 ```bash
-python3 -m unittest discover -s ci/intelligence/tests
+python3 -m unittest tests.test_intelligence_fingerprints
 ```
 
 That runs 22 tests.
 
 - The golden fingerprint is the SHA-256 of a hand-written canonical identity string. The regression fixture is the real first failure of `Platform / Python` on #1435: `too many values to unpack (expected 4)`.
-- The tests are not registered in hosted CI. Adding them is the CI owner's decision.
+- The tests are in `platform/ci/tests/test_intelligence_fingerprints.py`, so the existing hosted `python-ci-tests` check discovers them. No workflow, check name or aggregate changes.
 
 ## Rollback
 
-The change is new files only, and nothing imports them. Rolling back means deleting `fingerprints.py`, `FINGERPRINTS.md` and `tests/test_fingerprints.py`.
+The change is new files only, and nothing imports them. Rolling back means deleting `fingerprints.py`, `FINGERPRINTS.md` and `platform/ci/tests/test_intelligence_fingerprints.py`.
 
 ## Limitations and coordination
 

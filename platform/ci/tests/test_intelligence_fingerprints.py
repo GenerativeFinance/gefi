@@ -1,6 +1,8 @@
-"""Fixtures for failure fingerprints and evidence coverage (#1612). Run from `platform/`:
+"""Fixtures for failure fingerprints and evidence coverage (#1612). Run from `platform/ci`:
 
-    python3 -m unittest discover -s ci/intelligence/tests
+    python3 -m unittest tests.test_intelligence_fingerprints
+
+Hosted `python-ci-tests` discovers this file with the rest of `ci/tests`.
 """
 import copy
 import hashlib
@@ -10,7 +12,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import fingerprints as f  # noqa: E402
+from intelligence import fingerprints as f  # noqa: E402
 
 HEAD = "6958fd36cf509f1c4be50891d5cc5eedddbe4ccf"
 OLD = "49803a8932c1f57b92a8af2047cb36ede35c4fba"
