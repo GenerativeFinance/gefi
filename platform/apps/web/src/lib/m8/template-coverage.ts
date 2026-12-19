@@ -138,6 +138,19 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   // Proposed on 10 December 2026; each introducing PR references the design issue.
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
+  named("(workspace)/design-system/outcome-summary/page.tsx", 96, 1588), // G10-S02 outcome summary
+  named("(workspace)/design-system/exact-values/page.tsx", 96, 1588), // G10-S03 exact values table and chart
+  named("(workspace)/design-system/scope-and-provenance/page.tsx", 96, 1588), // G10-S04 scope and provenance
+  named("(workspace)/design-system/row-actions/page.tsx", 96, 1588), // G10-S05 row actions
+  named("(workspace)/design-system/navigation/page.tsx", 96, 1588), // G10-S06 workspace navigation
+  named("(workspace)/design-system/error-summary/page.tsx", 96, 1588), // G10-S07 error summary
+  named("(workspace)/design-system/retry/page.tsx", 96, 1588), // G10-S08 retry with context kept
+  named("(workspace)/design-system/sharing-method/page.tsx", 96, 1588), // G10-S09 sharing method card
+  named("(workspace)/design-system/held-decision/page.tsx", 96, 1588), // G10-S10 held decision panel
+  named("(workspace)/learn/keyboard-and-touch/page.tsx", 96, 1588), // G10-S11 keyboard and touch
+  named("(workspace)/design-system/motion/page.tsx", 96, 1588), // G10-S12 motion
+  named("(workspace)/design-system/states/page.tsx", 96, 1588), // G10-S13 state matrix
+  named("(workspace)/design-system/checks/page.tsx", 96, 1588), // G10-S14 what was checked
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
 ];
