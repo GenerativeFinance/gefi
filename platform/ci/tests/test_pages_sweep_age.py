@@ -54,6 +54,22 @@ class SweepAgeTests(unittest.TestCase):
                          [("pages-verify.yml", "fresh", 9.0), ("pages-fork-cleanup.yml", "overdue", 28.93)])
         self.assertEqual(result["late"], ["pages-fork-cleanup.yml"])
 
+    def test_decision_uses_exact_age_before_rounding_for_display(self):
+        result = sweep_age.report(REPO, NOW, 24, api_with({
+            "pages-fork-cleanup.yml": [run("2026-12-13T11:59:59Z")],
+        }))
+        self.assertEqual(result["sweeps"][1]["verdict"], "overdue")
+
+    def test_malformed_or_future_timestamp_is_unreadable_without_hiding_other_sweep(self):
+        for stamp in (None, "malformed", "2026-12-14T11:00:00", "2026-12-14T12:00:01Z"):
+            with self.subTest(stamp=stamp):
+                result = sweep_age.report(REPO, NOW, 24, api_with({
+                    "pages-verify.yml": [run(stamp)],
+                    "pages-fork-cleanup.yml": [run("2026-12-14T11:00:00Z")],
+                }))
+                self.assertEqual([row["verdict"] for row in result["sweeps"]], ["unreadable", "fresh"])
+                self.assertEqual(result["late"], ["pages-verify.yml"])
+
     def test_without_a_threshold_nothing_is_called_fresh(self):
         api = api_with({"pages-verify.yml": [run("2026-12-14T11:59:00Z")]})
         result = sweep_age.report(REPO, NOW, None, api)
