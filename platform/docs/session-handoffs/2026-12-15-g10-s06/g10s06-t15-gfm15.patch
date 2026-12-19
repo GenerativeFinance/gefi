@@ -1,0 +1,34 @@
+diff --git a/platform/services/quant-engine/declaration-tests/test_s11_version_declarations.py b/platform/services/quant-engine/declaration-tests/test_s11_version_declarations.py
+index acfed21c1..2583063d0 100644
+--- a/platform/services/quant-engine/declaration-tests/test_s11_version_declarations.py
++++ b/platform/services/quant-engine/declaration-tests/test_s11_version_declarations.py
+@@ -104,6 +104,29 @@ class S11VersionDeclarationTests(unittest.TestCase):
+         blocked = kyb_graph_110.analyse_kyb_graph(dict(copy.deepcopy(ex["input"]), requestedAssurance="proof_required"))
+         self.assertValid(d["outputSchema"], blocked)
+ 
++    def test_kyb_membership_across_registry_corrections_matches_the_contract(self):
++        # Hand-off from #128 (S06-T15): every snapshot of the retained link/split correction history, and a revision
++        # that adds a same-name registered record, is valid kyb-graph-1.1.0 input and output; membership is declared.
++        d = load("kyb-graph-1.1.0.json")
++        cases = json.loads((PLATFORM / "evaluation/fixtures/kyb-registry-corrections-v1.json").read_text())["cases"]
++        fields = ("informationCutoff", "matchRules", "records", "ownershipEdges", "subject", "beneficialOwnerPolicy")
++        configs = [dict({k: copy.deepcopy(c[side]["configuration"][k]) for k in fields}, requestedAssurance="none")
++                   for c in cases for side in ("before", "after")]
++        added = graph([org("S", "Subject Trading", "reg-xa", "S"), org("A", "Alpha Holdings", "reg-xa", "A"),
++                       org("A2", "Alpha Holdings Ltd"), org("0X", "Alpha Holdings", "reg-xa", "0X")], "S")
++        self.assertEqual(len(configs), 4)
++        for config in [*configs, added]:
++            with self.subTest(subject=config["subject"], records=len(config["records"])):
++                self.assertValid(d["inputSchema"], config)
++                out = kyb_graph_110.analyse_kyb_graph(copy.deepcopy(config))
++                self.assertValid(d["outputSchema"], out)
++                members = sorted(m for e in out["entities"] for m in e["memberRecordIds"])
++                self.assertEqual(members, sorted(r["id"] for r in config["records"]))
++        self.assertIn("memberRecordIds", json.dumps(d["outputSchema"]))
++        out = kyb_graph_110.analyse_kyb_graph(copy.deepcopy(added))
++        self.assertIn(["A2"], [e["memberRecordIds"] for e in out["entities"]])
++        self.assertEqual(sum(c["rule"] == TIE_RULE for c in out["matchCandidates"]), 2)
++
+     def test_fraud_transaction_score_latency_and_blocked_match_the_contract(self):
+         d, ex = load("fraud-graph-transaction-1.0.0.json"), load("fraud-graph-transaction-1.0.0-example.json")
+         self.assertValid(d["inputSchema"], ex["input"])
