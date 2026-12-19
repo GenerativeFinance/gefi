@@ -11,7 +11,7 @@ Everything here is a sidecar:
 | Issue | Module | Contract |
 |---|---|---|
 | #1609 | `manifest.py` | `gefi-ci-artifact-manifest/v1`: closed artifact manifest and exact run attribution |
-| #1610 | `assertions.py` (separate PR) | stable assertion identities and test mapping |
+| #1610 | `assertions.py` | stable assertion identities and test mapping |
 | #1611 | `adapters/` (separate PR) | financial-conformance and browser-journey evidence adapters |
 
 ## #1609: closed artifact manifest (`gefi-ci-artifact-manifest/v1`)
@@ -113,6 +113,74 @@ directory, or a verifier that runs on the uploaded artifact, which reports the f
 Settling that choice is part of the wiring.
 
 **Rollback:** remove the step, or delete `platform/ci/intelligence/`. No other file depends on it.
+
+## #1610: stable assertion identities (`gefi-ci-assertions/v1`)
+
+`assertions.py extract` reads one raw test report and writes one record per executed case. Each record holds:
+
+- `id`: `ga1:` and the first 32 hex characters of the SHA-256 of the canonical JSON
+  `[lane, group, file, path, ordinal]`;
+- the repository-relative `file`;
+- the title `path`, from the outermost suite or unittest class to the case;
+- `ordinal`: 1, or 2 and up for a repeated title;
+- `outcome`: `passed`, `failed`, `skipped` or `todo`;
+- `declared`: the id `suite_inventory.py` (#1224) gives the same test statically.
+
+Titles are NFC-normalised and whitespace-collapsed. Durations, line numbers, run ids and outcomes are never part of an
+id. The document also records the attribution (validated as in #1609) and the SHA-256 and size of the raw report.
+
+| Format | Source | Fails closed on |
+|---|---|---|
+| `vitest-json` | `vitest --reporter=json` | duplicate keys, unknown status, a file outside `--root`, a shape it does not know |
+| `node-tap` | `node --test --test-reporter=tap` for **one** file (`--file`) | no header, a truncated stream (no top-level plan, or a plan that differs from the count), `Bail out!`, a point with no `# Subtest`, a `location` naming another file. Without `--file`, a case with no `location` cannot be attributed: node prints no file for a passing case |
+| `unittest-verbose` | `unittest -v` progress lines | a case with no result line, or an unqualified name |
+
+A failure outside every case is never dropped. Examples are a Vitest file that fails after its cases pass, a node
+suite whose hook throws, or a file that fails to load. It becomes one `failed` case, at the suite path or at
+`(failure outside any test case)`.
+
+`assertions.py compare --observed A [--expected IDS]` returns one outcome per expected id. A `missing` outcome is
+listed apart from `failed`. The verdict is one of:
+
+| Verdict | When | Exit |
+|---|---|---|
+| `failed` | any case failed, including an unexpected one | 1 |
+| `evidence_missing` | an expected id has no outcome, or nothing ran. Never success | 3 |
+| `incomplete` | an expected case was skipped or todo | 4 |
+| `passed` | otherwise | 0 |
+
+### Fixtures
+
+`fixtures/assertions/` holds captured, real reporter output:
+
+- Vitest 4.1.12 JSON and node 22 TAP of the same file, `sample.case.mjs`. One file runs under both runners, so both
+  must give the same ids;
+- `unittest -v` output of `sample_case.py`;
+- a node load failure, and a node suite hook failure (`hook.case.mjs`).
+
+`make-fixtures.sh` recaptures them and replaces absolute paths with `/ROOT` and `/VITEST`. The fixture sources are
+named `*.case.mjs` and `sample_case.py`, so no CI lane collects them.
+
+`expected.json` gives each case's file, path, ordinal, outcome and declared id, written by hand. Its `id` fields are
+computed by `expected-ids.mjs`, a second implementation using `node:crypto`. Adversarial variants (truncated, bail-out,
+unknown status, outside root) are derived from the captures by small edits, and each is expected to be refused with
+a named code.
+
+### Known limits and handoffs
+
+- **TAP escaping is lossy.** Node escapes a tab in a title as `\\t`, and a real backslash followed by `t` prints
+  the same way. Both read as whitespace.
+- **Handoff to #1224 (CI owner).** `suite_inventory.node_ids` keeps a JS escape such as `\t` in a declared title as
+  written. The runner reports a tab. The fixture `spaced   title  with\ttab` therefore maps to the declared id
+  `spaced title with\ttab`. The test pins this divergence, so a fix in `suite_inventory.py` shows up as that test
+  failing.
+- A test generated in a loop has run-time titles that the static inventory cannot see. Those cases have ids but no
+  declared counterpart. `--runtime` listing (#1224) is the way to compare them.
+- Renaming a `describe` block or moving a test changes its id. That is intended: the id is the test's identity, not
+  its history. Linking renames is left to a later issue.
+- `run.py` does not keep raw reports ("persist normalized results, never raw test payloads"). Producing assertion
+  documents in CI therefore needs a run.py change, which belongs to the CI owner. Until then, `extract` runs on
+  reports produced locally or by a sidecar step.
 
 ## Limits
 
