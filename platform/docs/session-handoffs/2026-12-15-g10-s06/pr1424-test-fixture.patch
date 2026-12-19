@@ -1,0 +1,14 @@
+diff --git a/platform/ci/tests/test_native_case_binding.py b/platform/ci/tests/test_native_case_binding.py
+index b09c54dbd..576baa2e2 100644
+--- a/platform/ci/tests/test_native_case_binding.py
++++ b/platform/ci/tests/test_native_case_binding.py
+@@ -166,6 +166,9 @@ class CompatibilityMigrations(Records):
+         report = {**self.detail(), "cases": admitted_cases(), "verificationDispatches": len(verified),
+                   "normalBinarySha256": "c" * 64, "artifactSha256": sha(proof), "ownerSourceRevision": owner,
+                   "migrations": journal_migrations(15) if migrations is None else migrations}
++        if owner == self.revision:
++            # consume.mts records the owner checkout's journal length and digest; a current-owner run is held to them.
++            report["migrationJournal"] = {"entries": len(journal_migrations()), "sha256": sha(native_profiles.DRIZZLE / "meta/_journal.json")}
+         written = self.write("native_artifact", "report.json", report)
+         receipt = {**self.detail(), "requiredGateSatisfied": True, "cases": len(report["cases"])}
+         if digest:

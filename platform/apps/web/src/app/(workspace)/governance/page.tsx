@@ -6,16 +6,21 @@ import { FinancialJourney } from "@/components/m8/financial-journey";
 export const metadata = {"title": "Governance \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import { G06Screen } from "@/components/m8/g06-screen";
+import { G06_SCREENS, selectState } from "@/lib/m8/g06-regulator";
 
 // Design source: M8 canvas · D13-Governance
 export default async function GovernancePage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
- const entry = governanceEntry(await searchParams);
+ const query = await searchParams;
+ const entry = governanceEntry(query);
+ const g06State = selectState(G06_SCREENS.entry, query.state).key;
   return (
     <Shell project={entry.kind === "case" ? "SME Credit Pilot" : "All demo projects"} active="cases" crumbs={["Northwind Analytics", "Governance", entry.kind === "case" ? "GOV-0019" : "Selected result"]} role="Risk reviewer" axes={[{icon:"db",label:"Data",value:entry.kind === "case" ? "Simulated case" : "Selected result context"},{icon:"cpu",label:"Compute",value:entry.kind === "case" ? "Page-local simulation" : "No service execution"},{icon:"shield",label:"Verification",value:"No governance assurance inferred"},{icon:"flag",label:"Environment",value:entry.kind === "case" ? "Research-only example" : "Explicit result scope required"}]}>
 <div className="ph">
 <div><h1>Governance</h1><p>Inspect the intended use, result and next independent actor. Sample governance cases are separate from selected cash runs; reviewer perspectives do not grant service authorization.</p></div>
-<div className="acts"><a className="btn" href="#std">Standards & policies</a><a className="btn" href="/reviews/record">Open submitted review</a><Link className="btn" href="/governance/vendor-cases">Inspect vendor case triage</Link></div>
+<div className="acts"><a className="btn" href="#std">Standards & policies</a><a className="btn" href="/reviews/record">Open submitted review</a><Link className="btn" href="/governance/vendor-cases">Inspect vendor case triage</Link><Link className="btn" href="/governance/audits">Open the audit queue</Link></div>
 </div>
+<section className="card col" id="g06-review" aria-labelledby="g06-review-h"><h2 id="g06-review-h">Your review role and where to go next</h2><G06Screen key={g06State} screenKey="entry" initialState={g06State} embedded /></section>
 {entry.kind === "case" ? <><GovernanceCaseWorkspace /><details className="card col"><summary>Inspect the separate cash-flow worked example</summary><FinancialJourney view="governance" /></details></> : entry.kind === "financial" ? <><section className="card col"><h2>No governance case linked to the selected financial result</h2><p>{entry.run} · {entry.model ?? "model identity shown in the selected snapshot below"}. The GOV-0019 dataset case concerns a different sample model and was not opened for this result.</p><Link className="btn" href="/governance">Open the separate GOV-0019 sample case</Link></section><FinancialJourney view="governance" runId={entry.run} compareId={entry.compare} source={entry.source} modelId={entry.model} /></> : <StatePanel title="Selected governance context unavailable" tone="warning" action={{href:"/reviews/record",label:"Read an authorized submitted review"}}>{entry.reason}</StatePanel>}
 <details className="card col"><summary>Original static governance reference examples · no live decision</summary><nav className="otabs" aria-label="Governance sections"><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Queue 4</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Model audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Dataset audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Cases 1</span><a href="#std">Standards</a><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Correspondence</span></nav>
 
