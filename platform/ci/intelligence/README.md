@@ -12,7 +12,7 @@ Everything here is a sidecar:
 |---|---|---|
 | #1609 | `manifest.py` | `gefi-ci-artifact-manifest/v1`: closed artifact manifest and exact run attribution |
 | #1610 | `assertions.py` | stable assertion identities and test mapping |
-| #1611 | `adapters/` (separate PR) | financial-conformance and browser-journey evidence adapters |
+| #1611 | `adapters/` | financial-conformance and browser-journey evidence adapters |
 
 ## #1609: closed artifact manifest (`gefi-ci-artifact-manifest/v1`)
 
@@ -181,6 +181,70 @@ a named code.
 - `run.py` does not keep raw reports ("persist normalized results, never raw test payloads"). Producing assertion
   documents in CI therefore needs a run.py change, which belongs to the CI owner. Until then, `extract` runs on
   reports produced locally or by a sidecar step.
+
+## #1611: financial and browser evidence adapters (`gefi-ci-evidence/v1`)
+
+Each adapter reads one producer's evidence and writes one document. The document holds:
+
+- the attribution (validated as in #1609, and checked before anything is read);
+- `source`: the path, SHA-256 and size of each file read;
+- `binding`: what ties the evidence to a commit;
+- `state` and `reasons`;
+- `items`, each with a `ga1:` id (#1610).
+
+An adapter **never upgrades evidence**:
+
+| State | Meaning | Exit |
+|---|---|---|
+| `passed` | present, bound to the expected commit, consistent, and says passed | 0 |
+| `failed` | bound, and says something failed | 1 |
+| `evidence_missing` | absent, partly absent, or a case was excluded. **Never success** | 3 |
+| `rejected` | present but stale, unbound, inconsistent or tampered | 4 |
+
+Precedence is rejected, then failed, then evidence_missing. Each reason is written `<state>|<code>[:<detail>]`, and
+every reason is listed. A malformed command line or attribution exits 2.
+
+- **`adapters/financial.py --dir ci-results/financial-conformance`** reads `summary.json` and `not-run.json` from
+  `financial-conformance.mts`, and each admission bundle the summary lists.
+  - Binding: `sourceRevision`, `sourceDigest` and `environmentDigest`.
+  - Admission bundles must match their listed SHA-256 and size.
+  - Items: the two suites, then each GF-M experiment, replay and admission.
+  - Items keep the producer's words. A failing experiment (GF-M64 in the fixture) and an `inconclusive` replay
+    (GF-M88) inside a passed run stay failing and inconclusive. They are admitted evidence of that outcome, not CI
+    failures, and they are never shown as passed.
+  - `modelVersionId` is copied as pinned. No amount is read.
+- **`adapters/browser.py --summary <journeys>/summary.json`** reads the `run-journeys.mjs` summary (#1230).
+  - Each of the five journeys becomes an item. Its id is the `ga1:` identity of
+    `platform/apps/web/scripts/<journey>-browser-check.mjs`.
+  - The runner's own `passed` flag accepts an excluded journey. The adapter reports `evidence_missing` instead.
+  - A leak names its file and never its value.
+  - A `--force-failure` control run is never `passed`. A forced journey that passed is `rejected`.
+
+The full situation tables are in each module's docstring.
+
+### Fixtures
+
+- **`fixtures/financial/cases/`** is built by `make-fixtures.py` from a real `python ci/run.py financial` output of
+  main `8f29482d` (14 Dec). It keeps three experiments chosen for their outcomes, and copies their admission bundles
+  byte for byte. Each negative case is one stated edit. The bundle digests were checked with `sha256sum`.
+- **`fixtures/browser/cases/`** is built by `make-fixtures.py` in `run-journeys.mjs`'s exact summary shape. Its
+  `recorded` case restates the 14 Dec run in `ci/browser/README.md`.
+- **Expected results** are written by hand in each `expected.json`: 13 financial and 15 browser cases.
+
+The tests also check that:
+
+- the adapter passes exactly the summaries that `run.financial_report` binds with complete counts;
+- the journey list equals `run-journeys.mjs`'s `JOURNEYS`, and each check script exists;
+- browser item ids equal an independent restatement of the `ga1:` identity;
+- symlinks, duplicate entries, injected identifiers and leak values are rejected or kept out.
+
+### Limits
+
+- The adapters read evidence; they do not run it. In CI they would run after the financial job and after a browser
+  journey job. Neither is wired: the workflow belongs to the CI owner, and the browser journeys are not in any
+  workflow yet (#1230 pilot).
+- The financial adapter reads the fields listed in its docstring. A future `summary.json` field is ignored until
+  the adapter version is raised.
 
 ## Limits
 
