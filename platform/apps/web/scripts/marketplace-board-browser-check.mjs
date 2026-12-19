@@ -92,6 +92,8 @@ try {
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Developers in this workspace");
 
+    assert.match(await page.getByTestId("board-state").innerText(), /Kenji Mori 1, Priya Nair 2, Ana Ribeiro 3\. The order is alphabetical by family name/);
+
     // G07-S05: Kenji Mori's profile, three versions with derived counts.
     await page.getByRole("link", { name: "Open profile for Kenji Mori" }).click();
     await page.getByRole("heading", { level: 1, name: "Developer profile" }).waitFor();
@@ -108,7 +110,8 @@ try {
     const summary = page.getByTestId("error-summary");
     await summary.waitFor();
     assert.match(await summary.innerText(), /Name for this set/);
-    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")), "error-summary");
+    // Focus moves to the summary on the next frame.
+    await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "error-summary", null, { timeout: 3000 });
     await page.getByLabel("Name for this set").fill("Runway planning");
     await page.getByLabel("Task I am working on").selectOption("Cash forecasting");
     await page.getByLabel("Business area").selectOption("Company finance");
@@ -169,6 +172,16 @@ try {
     await page.getByRole("button", { name: "Resume ENT-DEMO-0007-T1" }).click();
     assert.equal(await page.getByTestId("ent-state-MDL-0007").innerText(), "Demo trial · in force");
 
+    // A demo state shows the spec's record in the table too, so tiles and table agree; the tab's trial is not changed.
+    await page.getByTestId("board-state-index").locator("summary").click();
+    await page.getByRole("link", { name: "Show demo state “Revoked”" }).click();
+    await page.waitForURL(/state=revoked/);
+    await page.getByTestId("entitlement-table").filter({ hasText: "Revoked" }).waitFor();
+    assert.match(await page.getByTestId("entitlement-table").innerText(), /Revoked · ENT-REV-0007-01/);
+    assert.equal(await page.getByRole("button", { name: "Pause ENT-DEMO-0007-T1" }).getAttribute("aria-disabled"), "true");
+    await page.getByRole("button", { name: "Pause ENT-DEMO-0007-T1" }).click({ force: true });
+    assert.equal(await page.getByTestId("ent-result").innerText(), "");
+
     // G07-S10: 20 permitted uses; a real zero; refused period; usage record; exact values.
     await visit(ROUTES.adoption);
     assert.match(await page.getByTestId("board-state").innerText(), /20 permitted uses of SNP-0031/);
@@ -180,8 +193,26 @@ try {
     await page.getByLabel("Period to (UTC)").fill("2026-12-06");
     await page.getByRole("button", { name: "Apply" }).click();
     await page.getByRole("heading", { name: "No use was recorded from 5 Dec 2026 to 6 Dec 2026" }).waitFor();
+    assert.equal(await page.getByRole("button", { name: /^Open record/ }).count(), 0, "the 10 Dec record is outside 5 to 6 Dec");
+    await page.getByTestId("board-state").getByRole("button", { name: "Show 2 Dec to 10 Dec" }).click();
+    await page.getByRole("heading", { name: /^20 permitted uses of SNP-0031/ }).waitFor();
     await page.getByRole("button", { name: /^Open record/ }).click();
     await page.getByRole("heading", { name: /Usage record USE-0131-0020/ }).first().waitFor();
+    // A shorter period: last use, recent activity and the statement link all follow the period.
+    await visit("/data/adoption?dataset=DS-0131@1&from=2026-12-02&to=2026-12-04");
+    const grant44 = await page.getByRole("article").filter({ hasText: "GRT-0044" }).innerText();
+    assert.match(grant44, /Last use \(UTC\)\s+4 Dec 2026 · time not in the demo fixture/);
+    const activityText = await page.locator("div.tw[aria-label=\"Recent activity on your datasets (UTC)\"]").innerText();
+    assert.doesNotMatch(activityText, /10 Dec 2026|8 Dec 2026|5 Dec 2026/, "activity outside the period is not listed");
+    assert.match(activityText, /2 Dec 2026 09:10/);
+    assert.equal(await page.getByTestId("board-state").getByRole("link", { name: "Open the statement" }).getAttribute("href"),
+      "/data/statements?provider=PRV-0007&dataset=DS-0131@1&from=2026-12-02&to=2026-12-04");
+    await page.getByRole("button", { name: "Generate report" }).click();
+    await page.getByRole("heading", { name: "Report builder: this dataset version and period are not pinned yet" }).waitFor();
+    // Ledger down: no usage count, no last use and no activity from the ledger.
+    await visit(join(ROUTES.adoption, "unavailable"));
+    assert.equal(await page.getByRole("heading", { name: "Recent activity on your datasets (UTC)" }).count(), 0);
+    assert.doesNotMatch(await page.getByRole("article").filter({ hasText: "GRT-0044" }).innerText(), /13:40/);
     await visit(join(ROUTES.adoption, "missing"));
     assert.match(await page.getByTestId("board-tiles").innerText(), /At least 17/);
     await page.getByTestId("adoption-chart").getByRole("button", { name: "Exact values table" }).click();
