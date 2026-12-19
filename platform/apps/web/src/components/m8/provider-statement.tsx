@@ -16,7 +16,8 @@ const LIVE = ["unavailable", "nostatement", "zero", "accrued", "paid"];
 const STATEMENT_PERIOD_ERROR = "Choose an end on or after the start, and no later than 10 Dec 2026";
 const METHOD: Record<string, string> = { "GRT-0044": "direct read", "GRT-0045": "aggregate outputs", "GRT-0046": "aggregate outputs" };
 
-const href = (p: Period) => `/data/statements?provider=PRV-0007&dataset=DS-0131@1&from=${p.from}&to=${p.to}`;
+const href = (p: Period) =>
+  `/data/statements?provider=PRV-0007&dataset=DS-0131@1&from=${encodeURIComponent(p.from)}&to=${encodeURIComponent(p.to)}`;
 const validIso = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 
 /**
@@ -197,7 +198,7 @@ export function ProviderStatement({ screen, defs, requested, initial }: {
           <span id="statement-export-reason" className="xs mu">{exportOff ? exportReason : "Saves a CSV of exactly this period on this device; the file name says “usage only · not final · demo”."}</span>
         </div>
       )}
-      <BoardActions actions={screen.actions ?? []} hrefs={{ adoption: `/data/adoption?dataset=DS-0131@1&from=${period.from}&to=${period.to}` }} />
+      <BoardActions actions={screen.actions ?? []} hrefs={{ adoption: `/data/adoption?dataset=DS-0131@1&from=${encodeURIComponent(period.from)}&to=${encodeURIComponent(period.to)}` }} />
       <BoardStateIndex screen={screen} live={LIVE} here={here} current={demo?.key ?? liveKey} />
       <BoardDefinitions defs={defs} />
     </div>

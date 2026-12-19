@@ -17,9 +17,11 @@ const DATASETS = [
   { value: "DS-0129@1", label: "Bank statement · DS-0129 · SNP-0029 (not shared)" },
 ];
 
-const href = (dataset: string, p: Period) => `/data/adoption?dataset=${encodeURIComponent(dataset)}&from=${p.from}&to=${p.to}`;
+const href = (dataset: string, p: Period) =>
+  `/data/adoption?dataset=${encodeURIComponent(dataset)}&from=${encodeURIComponent(p.from)}&to=${encodeURIComponent(p.to)}`;
 /** The statement for the same dataset version and period (G07-S11 keeps both). */
-const statementHref = (p: Period) => `/data/statements?provider=PRV-0007&dataset=DS-0131@1&from=${p.from}&to=${p.to}`;
+const statementHref = (p: Period) =>
+  `/data/statements?provider=PRV-0007&dataset=DS-0131@1&from=${encodeURIComponent(p.from)}&to=${encodeURIComponent(p.to)}`;
 
 /**
  * G07-S10 · Adoption and coverage. A provider view of one dataset version and period. The usage
