@@ -25,6 +25,12 @@ JOB_PRODUCER = RUNNER_ROOT / "services/zk-verifier/job-conformance/run.py"
 RESOURCE_PRODUCER = RUNNER_ROOT / "services/zk-verifier/resource-conformance/run.py"
 # Every check native_gate.py writes on a passing run; a report without one of them is incomplete, not passed.
 GENUINE_CHECKS = {"actual-wheel-notice-check", "required-native-adapter-tests", "genuine-public-fixture"}
+# What resource-conformance/run.py asserts of the root-executable report before it writes a receipt.
+ROOT_EXECUTABLE_CASES = 10
+# What job-conformance/run.py asserts of its measurement mapping before it writes `measurementMapping` into the
+# receipt (`records` is the normalised record count, checked only as a positive integer).
+JOB_MEASUREMENT_MAPPING = {"tests": 10, "attempts": 5, "duplicateReplay": "passed", "outOfOrderReplay": "passed",
+                           "authority": "evidence_only"}
 DRIZZLE = RUNNER_ROOT / "packages/db/drizzle"
 # The owner checkouts the frozen compatibility jobs pin (admitted-native-artifact.yml and durable-native-job.yml),
 # with the length of each owner's migration journal. Both journals are, byte for byte, the first 15 entries of the
@@ -133,6 +139,20 @@ def owner_migrations(label, report, revision):
         raise Rejected(f"{label}_migrations_mismatch:{owner}")
 
 
+def receipt_binding(label, receipt, report, required, *counted):
+    """The fields a producer copies from its report into its receipt must agree with the report they describe.
+
+    A receipt names the owner checkout whose journal the report applied (and, for the admitted lane, how many
+    migrations). A receipt that names another owner or count contradicts its own report and is refused by name.
+    """
+    for field, expected in (("ownerSourceRevision", report["ownerSourceRevision"]), *counted):
+        if field not in receipt:
+            if required:
+                raise Rejected(f"{label}_receipt_{field}_missing")
+        elif receipt[field] != expected:
+            raise Rejected(f"{label}_receipt_{field}_mismatch")
+
+
 def read_report(path):
     data = json.loads(path.read_text())
     if not isinstance(data, dict):
@@ -185,9 +205,11 @@ def linux_cases(path, revision, receipt):
     require_included("native_resources", [case["name"] for case in native["cases"]], resource_inventory())
     require_outcomes("native_resources", native["cases"])
     native_count, executable_count = case_count(native), case_count(executable)
-    if (native_count != receipt["actualLinuxCases"] or native_count < 39
-            or executable_count != receipt["actualRootExecutableCases"] or executable_count < 10):
+    if native_count != receipt["actualLinuxCases"] or native_count < 39 or executable_count != receipt["actualRootExecutableCases"]:
         return None
+    # resource-conformance/run.py refuses any executable report without exactly ROOT_EXECUTABLE_CASES cases.
+    if executable_count != ROOT_EXECUTABLE_CASES:
+        raise Rejected(f"native_resources_executable_cases_mismatch:{executable_count}")
     return native_count + executable_count
 
 
@@ -207,6 +229,10 @@ def postgres_cases(path, revision, receipt, lane):
         elif revision not in HISTORICAL_ADMITTED_RECEIPTS:
             raise Rejected("native_artifact_report_digest_missing")
         admitted_consumption(report)
+        # artifact-conformance/run.py writes the owner and the applied migration count into the receipt; the retained
+        # historical receipts predate both fields and are accepted without them.
+        receipt_binding("native_artifact", receipt, report, revision not in HISTORICAL_ADMITTED_RECEIPTS,
+                        ("migrations", len(report["migrations"])))
     else:
         if receipt["artifacts"]["report.json"] != sha(report_path):
             return None
@@ -214,6 +240,13 @@ def postgres_cases(path, revision, receipt, lane):
         require_outcomes("native_job", report["cases"])
         if observed < 9 or len(report["executions"]) != 5 or receipt.get("executions", 5) != 5:
             raise Rejected("native_job_executions_mismatch")
+        # job-conformance/run.py has always written the owner into the receipt, so no durable-job receipt lacks it.
+        receipt_binding("native_job", receipt, report, True)
+        mapping = receipt.get("measurementMapping")
+        records = mapping.get("records") if isinstance(mapping, dict) else None
+        if (type(records) is not int or records <= 0
+                or {key: value for key, value in mapping.items() if key != "records"} != JOB_MEASUREMENT_MAPPING):
+            raise Rejected("native_job_measurement_mapping_mismatch")
     owner_migrations(lane, report, revision)
     return observed
 
