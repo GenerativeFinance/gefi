@@ -29,6 +29,15 @@ const Unavailable = z.object({
 export const ValueEvidence = z.discriminatedUnion("status", [Measured, NotMeasured, Unavailable]);
 export type ValueEvidence = z.infer<typeof ValueEvidence>;
 
+/** Allocation methods known to be proxies: shares of unverified self-reported counts, or scores against a target derived
+ * from the participants' own updates (see the Worker's `score-evidence.ts` and the contribution-evaluation experiment).
+ * None is a held-out evaluation, so none may carry `measured` value evidence. This list names known proxies only; it does
+ * not make any other method a reviewed one. */
+export const PROXY_ALLOCATION_METHODS: readonly string[] = Object.freeze([
+  "legacy-worker-declared-sample-count-share", "legacy-worker-tmc-shapley-consensus-alignment",
+  "unidentified_legacy_method", "unverified-declared-sample-weight-share",
+]);
+
 const MinorUnits = z.string().regex(/^(0|[1-9][0-9]{0,30})$/);
 export const RewardRecord = z.object({
   schemaVersion: z.literal(DOMAIN_VERSION), id: Id, scope: Scope, roundId: Id,
@@ -39,6 +48,7 @@ export const RewardRecord = z.object({
 }).strict().superRefine((r, ctx) => {
   if (new Set(r.recipients.map((x) => x.participantId)).size !== r.recipients.length) ctx.addIssue({ code: "custom", message: "duplicate recipient" });
   if (r.valueEvidence.method !== null && r.valueEvidence.method !== r.allocationMethod) ctx.addIssue({ code: "custom", message: "value evidence must name the allocation method" });
+  if (r.valueEvidence.status === "measured" && PROXY_ALLOCATION_METHODS.includes(r.allocationMethod)) ctx.addIssue({ code: "custom", message: "a proxy allocation method cannot carry measured value evidence" });
 });
 export type RewardRecord = z.infer<typeof RewardRecord>;
 
