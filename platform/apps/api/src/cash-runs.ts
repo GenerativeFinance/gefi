@@ -3,7 +3,7 @@ import type { CashReplayRow, CashRunRow, DatasetArtifactHandlingRow, MemoryStore
 import { CONTRACT_VERSION } from "@gefi/schemas";
 import { authorize, bytesDigest, canonical, Digest, digest, Id, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
-import { Attempt, buildManifest, DatasetBinding, OutputReceipt, verifyManifest } from "@gefi/schemas/domain/manifests";
+import { Attempt, buildManifestV2, DatasetBinding, MANIFEST_V2, OutputReceipt, verifyManifest } from "@gefi/schemas/domain/manifests";
 import type { ReplayBinding, ReplayReceipt } from "@gefi/schemas/domain/replay";
 import { ModelVersion } from "@gefi/schemas/domain/models";
 import { DataPolicy } from "@gefi/schemas/domain/datasets";
@@ -13,8 +13,9 @@ import { AccessError, currentPrincipal, type Principal } from "./authorization.j
 import type { CashProducer } from "./cash-producer.js";
 import { scopedDomainId, type DomainGrants } from "./domain-access.js";
 import { boundModelEvidence } from "./registry-model-versions.js";
-import { currentDatasetUse, matchesCurrentDatasetBindings } from "./dataset-rights.js";
+import { currentDatasetUse, matchesCurrentDatasetBindings, snapshotAsOf } from "./dataset-rights.js";
 import { cashReviewMethods } from "./cash-reviews.js";
+import { admitNewRunManifest, requireDataBinding, type DataRequirementResolver } from "./run-input-origin.js";
 import { assumptionChanges, assumptionConflicts, assumptionInputs, firstShortfall, type AssumptionConflict } from "./cash-explanations.js";
 
 /** A caller input that disagrees with the scenario assumptions recorded at the requested model version (#88). */
@@ -92,6 +93,9 @@ export type CashRunOptions = {
   resolveGrants: DomainGrants;
   /** Resolve the current authorized scenario/use, governing currency and exact allowed dataset snapshots. */
   resolvePolicy(state: MemoryStore, actor: Principal, identity: CashIdentity): z.infer<typeof Policy> | undefined | Promise<z.infer<typeof Policy> | undefined>;
+  /** #1266: a version declared `snapshot` is refused with `dataset_binding_required` when the policy binds no snapshot.
+   * Undefined, or undefined for a version, means nothing is declared for it and no refusal applies. */
+  dataRequirement?: DataRequirementResolver;
 };
 
 const artifactBytes = 4 * 1024 * 1024;
@@ -188,7 +192,13 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     if (!bound || bound.source.sourceRevision !== producer.sourceRevision || bound.source.sourceDigest !== producer.engineDigest) {
       throw new Error("cash_registry_version_unavailable");
     }
-    return { policy, version, snapshotDigest: snapshot.sha256, assumptions: assumptionInputs(snapshot.content, ids.scenarioId) };
+    return { policy, version, snapshotDigest: snapshot.sha256, assumptions: assumptionInputs(snapshot.content, ids.scenarioId),
+      datasetAsOf: datasetAsOf(state, { tenantId: tenant, projectId: ids.projectId }, policy) };
+  }
+
+  /** Each bound snapshot's as-of, in policy order. `requireDatasetRights` has already admitted every binding. */
+  function datasetAsOf(state: MemoryStore, scope: Scope, policy: z.infer<typeof Policy>) {
+    return policy.datasets.map(binding => snapshotAsOf(state, scope, binding.snapshotId));
   }
 
   /** A model version's snapshot bytes, verified against the version's content hash; undefined when unavailable. */
@@ -336,20 +346,33 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
         // The scenario's recorded assumptions at this revision are the only accepted values for the fields they set.
         const conflicts = assumptionConflicts(binding.assumptions, input.input);
         if (conflicts.length) throw new AssumptionInputConflict(conflicts);
+        requireDataBinding(options.dataRequirement?.(binding.version), binding.policy.datasets.length);
         return { binding, access };
       });
       if ("prior" in admission) return admission.prior!;
-      const { policy, version, snapshotDigest, assumptions } = admission.binding;
+      const { policy, version, snapshotDigest, assumptions, datasetAsOf: asOf } = admission.binding;
       const inputDigest = await digest("cash-input-v1", input.input);
-      const manifest = await buildManifest({
-        schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: version.definitionId, modelVersionId: version.id,
+      // Manifest v2 (#1266): the request is caller-supplied; the scenario's recorded assumptions are caller-supplied too
+      // (entered by a project member and stored in the model version's snapshot, not read from a dataset); each bound
+      // snapshot is `source_snapshot` with its own as-of.
+      const sources = policy.datasets.map((dataset, index) => ({
+        name: `dataset-${index + 1}`, origin: "source_snapshot" as const, sha256: dataset.snapshotDigest, asOf: asOf[index], dataset }));
+      const manifest = await buildManifestV2({
+        manifestVersion: MANIFEST_V2, schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: version.definitionId, modelVersionId: version.id,
         sourceRevision: producer.sourceRevision, sourceDigest: producer.engineDigest, environmentDigest: producer.environmentDigest,
         engine, datasets: policy.datasets, transforms: [], numericalSemanticsId: "cashflow-1-0-0",
         parameters: { ...ids, inputDigest, input: input.input, modelSnapshotDigest: snapshotDigest, assumptionInputs: assumptions,
           policyIdentity: await digest("cash-policy-v1", policy) },
         policies: [policy.policyDigest], ceilings: { cpuSeconds: 10, memoryBytes: 134_217_728, wallSeconds: 10, artifactBytes, gpuCount: 0, spendingMicros: "0" },
         requestedAssurance: input.proofRequired ? "genuine_proof" : "none",
-      });
+        protocol: null, cutoff: null, split: null, randomness: { kind: "deterministic" },
+        dependencies: producer.dependencies, runtimeProfile: producer.runtimeProfile,
+        inputs: [
+          { name: "cash_input", origin: "caller_supplied", sha256: inputDigest, asOf: null, dataset: null },
+          { name: "scenario_assumptions", origin: "caller_supplied", sha256: await digest("cash-assumption-inputs-v1", assumptions), asOf: null, dataset: null },
+          ...sources,
+        ],
+      }, { datedInputs: sources.map(source => source.name) });
       const attempt = Attempt.parse({
         id: randomUUID(), runId: randomUUID(), manifestId: manifest.manifestId, parentAttemptId: null, createdAt: new Date().toISOString(),
       });
@@ -418,9 +441,8 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
         const planId = scopedDomainId(ids.projectId, `${plan.id}:${plan.version}`);
         const resultId = scopedDomainId(ids.projectId, result.id);
         const receiptId = receipt && scopedDomainId(ids.projectId, receipt.id);
-        if (!state.runManifests.some(row => row.id === manifest.manifestId)) {
-          state.runManifests.push({ id: manifest.manifestId, organizationId: tenant, projectId: ids.projectId, manifest, createdAt });
-        }
+        // Shared store step (#1266): refuses a manifest that is not v2 with an origin on every input, before any row.
+        await admitNewRunManifest(state, manifest, { organizationId: tenant, projectId: ids.projectId, createdAt });
         state.runAttempts.push({ ...common, id: attemptId, runId: attempt.runId, parentAttemptId: null, attempt, createdAt });
         state.experimentPlans.push({ ...common, id: planId, plan, createdAt });
         state.experimentResults.push({ ...common, id: resultId, planId, attemptId, runId: attempt.runId, result, createdAt });
