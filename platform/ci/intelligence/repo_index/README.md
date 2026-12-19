@@ -87,6 +87,66 @@ Each record carries the exact limitations in `limitations`. The lexical scanners
 is absent from the index, and nothing claims it was searched for. The unit tests pin the expected symbols and lines of
 each language fixture, which were written by hand.
 
+## Graph `gefi.repo-graph/v1` (#1631)
+
+```bash
+python3 -m intelligence.repo_index.graph --repo ../.. --commit <40-hex> --include platform/ --out /tmp/graph.json
+python3 -m intelligence.repo_index.routes --repo ../.. --commit <40-hex> --include platform/apps/api/src/ --out /tmp/routes.json
+```
+
+The graph records `commit`, `tree` and `resolver`, plus the digests of the index it was built from (`index`).
+
+Every edge has these fields:
+
+- `kind`: one of `import`, `reexport`, `dynamic-import`, `require`, `mod`, `use`, `foreign-key` or `call`.
+- `from` and `line`: the file and line that state it.
+- `specifier`: as written.
+- `names`: each with `imported`, `local` and `typeOnly`.
+- `status`, which takes one of three values:
+
+| Status | Meaning | Extra fields |
+|---|---|---|
+| `resolved` | the target file exists at the same commit | `to`, `via` (the rule used, for example `relative`, `workspace-package:<package.json>`, `tsconfig-paths:<tsconfig.json>`, `ancestor-root:<dir>`, `crate-path`) |
+| `external` | outside the repository and declared | `via`: `node-builtin`, `declared-dependency`, `python-stdlib` or `rust-std` |
+| `unresolved` | anything else | `reason`, and never a target |
+
+Example reasons are `relative_target_missing`, `undeclared_package`, `not_exported_by_package`,
+`module_not_found_in_repo`, `module_file_missing`, `target_excluded_by_config`, `non_literal_specifier` and
+`ambiguous_binding`.
+
+Call edges link a call site (`lines`, plus `caller`, the innermost enclosing symbol) to `toSymbol`. A call edge exists
+only when two things hold:
+
+1. the called name is imported in the caller's scope; Python imports inside a function bind only in that function;
+2. the target file is shown to define or re-export that name. Export lists, `export *` and Python re-imports are
+   followed.
+
+A name re-imported from an external or unresolved module is reported as `reexported_from_external` or
+`reexported_from_unresolved`. It never gets a guessed target.
+
+Ownership edges come from `.github/CODEOWNERS`, `CODEOWNERS` or `docs/CODEOWNERS` (last matching rule wins). With none
+present, `ownership.status` is `no_codeowners_file` and no owner is inferred. At 4583b4ff there is no CODEOWNERS file.
+
+Routes (`gefi.repo-routes/v1`) record Hono calls. Each route has:
+
+- `method` and `path`;
+- `pathStatus`: `literal`, `template`, `constant` or `unresolved`, with `pathExpression` as written;
+- the file and its line range;
+- `contracts`: identifiers in the route call imported from the contract modules (default `@gefi/schemas`), each with
+  its import edge's status.
+
+Duplicate method and path pairs are listed. Mounts are listed but not composed.
+
+Measured at 4583b4ff:
+
+- **Graph of `platform/`.** About 28 s on one core. Unresolved edges are mostly Python imports of packages outside the
+  repository, or roots not configured (`gefi_quant` from evaluation scripts, `jsonschema`, `numpy`). Pass
+  `--python-root` to add roots.
+- **Routes of `platform/apps/api/src/`.** 75 routes, none with an unresolved path. In each Hono file this matches an
+  independent `grep` count of `app.<verb>(` calls.
+
+Graph limits are listed in `graph.LIMITATIONS` and copied into every graph. Route limits are in `routes.LIMITATIONS`.
+
 ## Operational limits
 
 - Blobs over `maxBlobBytes` (default 1 MiB) are recorded as `skipped:too_large`.
