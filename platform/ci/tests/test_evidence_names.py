@@ -156,13 +156,22 @@ class PostgresLiveCases(unittest.TestCase):
                 self.assertEqual((check["status"], check["exit_code"]), (expected, 0))
                 self.assertEqual(check["counts"], run.counts(len(names), len(names)))
 
+    def test_rls_route_report_must_name_the_restricted_role(self):
+        report = "postgres-row-level-security-routes"
+        unrestricted = run.POSTGRES_LIVE_CASES["postgres-route-authorization"][0]
+        restricted = run.POSTGRES_LIVE_CASES[report][0]
+        for name, expected in ((unrestricted, "failed"), (restricted, "passed")):
+            with self.subTest(name=name):
+                check = self.fixture_checks(RLS, {report: [name]})[report]
+                self.assertEqual((check["status"], check["exit_code"]), (expected, 0))
+
     def test_named_cases_are_declared_by_the_suite_their_report_runs(self):
         known = {report: check for check in run.POSTGRES_SUITES for report in reports_of(check)}
         for report, cases in run.POSTGRES_LIVE_CASES.items():
             self.assertIn(report, known)
             self.assertTrue(cases, report)
             source = (run.ROOT / "packages/db" / run.POSTGRES_SUITES[known[report]]).read_text(encoding="utf-8")
-            declared = {f"{group} {case}" for group in re.findall(r'\bdescribe\("([^"]+)"', source)
+            declared = {f"{group} {case}" for group in re.findall(r'\bdescribe(?:\.skipIf\([^()\n]*\))?\("([^"]+)"', source)
                         for case in re.findall(r'\bit\("([^"]+)"', source)}
             for case in cases:
                 # A renamed or deleted case fails here, before the PostgreSQL lane reports it missing.

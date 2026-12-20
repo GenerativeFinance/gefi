@@ -49,3 +49,8 @@ ln -s client "$clients/pg_dump"
 ln -s client "$clients/pg_restore"
 PG_DUMP="$clients/pg_dump" PG_RESTORE="$clients/pg_restore" \
   run_suite postgres-row-level-security tests/row-level-security.test.ts --reporter=verbose
+
+# Keep the existing superuser matrix and exercise the same routes through the restricted role in a fresh database.
+docker exec "$fixture" createdb -U gefi gefi_restricted_routes_test
+TEST_AUTH_DATABASE_URL="postgres://gefi@127.0.0.1:$GEFI_RLS_PORT/gefi_restricted_routes_test" \
+  TEST_AUTH_APPLICATION_ROLE=1 run_suite postgres-row-level-security-routes tests/route-authorization.test.ts --reporter=verbose

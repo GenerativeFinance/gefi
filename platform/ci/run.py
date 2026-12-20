@@ -56,6 +56,7 @@ POSTGRES_FIXTURES = {
     },
     "test-row-level-security.sh": {
         "postgres-row-level-security": "tests/row-level-security.test.ts",
+        "postgres-row-level-security-routes": "tests/route-authorization.test.ts",
     },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
@@ -119,6 +120,13 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-route-authorization": (
+        "route inventory and two-tenant authorization against PostgreSQL runs the default route matrix as the fixture superuser",
+    ),
+    "postgres-row-level-security-routes": (
+        "route inventory and two-tenant authorization against PostgreSQL runs the route matrix as the restricted application role "
+        "without BYPASSRLS (#1274)",
+    ),
     "postgres-row-level-security": (
         "forced row-level security through the restricted application role live: cross-tenant reads are empty, "
         "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
