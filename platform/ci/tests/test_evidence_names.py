@@ -18,6 +18,7 @@ import rust_targets  # noqa: E402
 from aggregate import MEASURED  # noqa: E402
 
 DEPOSIT = "test-deposit-evidence.sh"
+RLS = "test-row-level-security.sh"
 # The case a suite runs with or without a database, by suite; the other case is in run.POSTGRES_LIVE_CASES.
 INPUT_CHECKS = {
     "tests/deposit-retention-evidence.test.ts": "GF-M83 retained deposit evidence binds both declared producers to their pinned bytes",
@@ -99,10 +100,10 @@ def reports_of(check):
 
 
 class PostgresLiveCases(unittest.TestCase):
-    def deposit(self, cases):
-        """The three deposit checks, given the case names each report holds (all passed)."""
+    def fixture_checks(self, script, cases):
+        """Run the collector over passing Vitest cases supplied by one fixture script."""
         def execute(command, *, env, timeout):
-            if command[-1] != f"scripts/{DEPOSIT}":
+            if command[-1] != f"scripts/{script}":
                 return 0, ""
             for report, names in cases.items():
                 suite = run.POSTGRES_SUITES[report]
@@ -112,14 +113,14 @@ class PostgresLiveCases(unittest.TestCase):
                         {"fullName": name, "status": "passed"} for name in names]}]}))
             return 0, ""
         with patch.object(run, "execute", side_effect=execute):
-            return {check["name"]: check for check in run.postgres_checks() if check["script"] == DEPOSIT}
+            return {check["name"]: check for check in run.postgres_checks() if check["script"] == script}
 
     def healthy(self):
         return {report: [INPUT_CHECKS[suite], *run.POSTGRES_LIVE_CASES[report]]
                 for report, suite in run.POSTGRES_FIXTURES[DEPOSIT].items()}
 
     def test_reports_naming_both_cases_pass_as_main_reports_them(self):
-        checks = self.deposit(self.healthy())
+        checks = self.fixture_checks(DEPOSIT, self.healthy())
         self.assertEqual(set(checks), set(run.POSTGRES_FIXTURES[DEPOSIT]))
         for check in checks.values():
             self.assertEqual((check["status"], check["counts"]), ("passed", run.counts(2, 2)), check)
@@ -128,7 +129,7 @@ class PostgresLiveCases(unittest.TestCase):
         # What vitest writes when the script loses the database or handoff variable: one case, passed, exit 0.
         for report, suite in run.POSTGRES_FIXTURES[DEPOSIT].items():
             with self.subTest(report=report):
-                checks = self.deposit({**self.healthy(), report: [INPUT_CHECKS[suite]]})
+                checks = self.fixture_checks(DEPOSIT, {**self.healthy(), report: [INPUT_CHECKS[suite]]})
                 failed = checks.pop(report)
                 self.assertEqual((failed["status"], failed["counts"], failed["exit_code"]), ("failed", run.counts(1, 1), 0))
                 self.assertEqual(failed["reason"], run.failures.clip(
@@ -139,10 +140,21 @@ class PostgresLiveCases(unittest.TestCase):
     def test_another_passing_case_does_not_stand_in_for_the_live_case(self):
         report = "postgres-deposit-readback-restored"
         stand_in = [INPUT_CHECKS[run.POSTGRES_SUITES[report]], "GF-M83 deposit readback after a database restart returns something"]
-        self.assertEqual(self.deposit({**self.healthy(), report: stand_in})[report]["status"], "failed")
+        self.assertEqual(self.fixture_checks(DEPOSIT, {**self.healthy(), report: stand_in})[report]["status"], "failed")
         # The live case of the writer suite is not the readback's either.
         writer = [INPUT_CHECKS[run.POSTGRES_SUITES[report]], *run.POSTGRES_LIVE_CASES["postgres-deposit-evidence"]]
-        self.assertEqual(self.deposit({**self.healthy(), report: writer})[report]["status"], "failed")
+        self.assertEqual(self.fixture_checks(DEPOSIT, {**self.healthy(), report: writer})[report]["status"], "failed")
+
+    def test_rls_declaration_checks_cannot_stand_in_for_live_application_and_restore(self):
+        report = "postgres-row-level-security"
+        static = "row-level security declarations the role script keeps the application role without BYPASSRLS and gives no role a password"
+        live, restored = run.POSTGRES_LIVE_CASES[report]
+        for names, expected in (([static], "failed"), ([static, live], "failed"),
+                                ([static, restored], "failed"), ([static, live, restored], "passed")):
+            with self.subTest(names=names):
+                check = self.fixture_checks(RLS, {report: names})[report]
+                self.assertEqual((check["status"], check["exit_code"]), (expected, 0))
+                self.assertEqual(check["counts"], run.counts(len(names), len(names)))
 
     def test_named_cases_are_declared_by_the_suite_their_report_runs(self):
         known = {report: check for check in run.POSTGRES_SUITES for report in reports_of(check)}

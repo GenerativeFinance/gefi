@@ -54,6 +54,9 @@ POSTGRES_FIXTURES = {
     "test-privacy-mechanism.sh": {
         "postgres-privacy-mechanism": "tests/privacy-mechanism-ledger.test.ts",
     },
+    "test-row-level-security.sh": {
+        "postgres-row-level-security": "tests/row-level-security.test.ts",
+    },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
     },
@@ -116,6 +119,12 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-row-level-security": (
+        "forced row-level security through the restricted application role live: cross-tenant reads are empty, "
+        "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
+        "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
+        "the operator role, the application role is still confined",
+    ),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
