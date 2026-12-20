@@ -103,12 +103,11 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_restored_test --exit-on-e
 export RESTORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_restored_test"
 run_suite postgres-restore src/restore.test.ts
 # #1285 scheduled restore check: pg_dump of a migrated source, restored into an isolated copy.
-# The test calls host pg_dump/pg_restore; when those are absent, wrappers run the container binaries.
-restore_bin=""
-if ! command -v pg_dump >/dev/null || ! command -v pg_restore >/dev/null; then
-  restore_bin="$artifacts/pg-bin"
-  mkdir -p "$restore_bin"
-  cat > "$restore_bin/pg_dump" <<'EOF'
+# Always use the fixture container's binaries. A host client older than the server
+# (GitHub runners ship PostgreSQL 16; the fixture is postgres:17) aborts the dump.
+restore_bin="$artifacts/pg-bin"
+mkdir -p "$restore_bin"
+cat > "$restore_bin/pg_dump" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 file=""; db=""; format="p"; extra=()
@@ -125,7 +124,7 @@ done
 name=${db##*/}
 docker exec "$GEFI_RESTORE_CONTAINER" pg_dump -U gefi -d "$name" --format="$format" --no-owner "${extra[@]}" > "$file"
 EOF
-  cat > "$restore_bin/pg_restore" <<'EOF'
+cat > "$restore_bin/pg_restore" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 db=""; file=""; extra=()
@@ -139,11 +138,10 @@ done
 name=${db##*/}
 docker exec -i "$GEFI_RESTORE_CONTAINER" pg_restore -U gefi -d "$name" "${extra[@]}" < "$file"
 EOF
-  chmod +x "$restore_bin/pg_dump" "$restore_bin/pg_restore"
-fi
+chmod +x "$restore_bin/pg_dump" "$restore_bin/pg_restore"
 export GEFI_RESTORE_CONTAINER="$container"
 export TEST_RESTORE_CHECK_ADMIN_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/postgres"
-if [[ -n "$restore_bin" ]]; then export TEST_RESTORE_CHECK_PG_BIN="$restore_bin"; fi
+export TEST_RESTORE_CHECK_PG_BIN="$restore_bin"
 run_suite postgres-restore-check tests/restore-check.test.ts
 docker exec "$container" psql -U gefi -d gefi_restored_test -c \
   'select id, hash, created_at from drizzle.__drizzle_migrations order by id;'
