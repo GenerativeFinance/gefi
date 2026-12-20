@@ -1,0 +1,50 @@
+{
+  "architecture": {
+    "active_params": 13000000000,
+    "experts": {
+      "active_per_token": 2,
+      "total": 8
+    },
+    "head_dim": 128,
+    "kv_heads": 8,
+    "layers": 32,
+    "max_context_tokens": 32768,
+    "total_params": 47000000000
+  },
+  "format": "mlx",
+  "license": {
+    "evidence_ref": "synthetic-license-evidence-0001",
+    "spdx": "Apache-2.0",
+    "status": "resolved"
+  },
+  "model_id": "synthetic-moe-47b",
+  "quantization": {
+    "bits_per_weight_milli": 4000,
+    "scheme": "q4-synthetic"
+  },
+  "revision": "sha256:134c0a5f0dbd11025782d71e9696e7e8427d84c7de4c8dc9726ef4d235d9e0e6",
+  "rights": {
+    "decision": "approved",
+    "decision_ref": "synthetic-rights-decision-0001",
+    "grants": {
+      "commercial_use": false,
+      "fine_tuning": false,
+      "local_inference": true,
+      "redistribution": false,
+      "training": false
+    }
+  },
+  "schema": "gefi.intel-local.model-entry.v1",
+  "weights": [
+    {
+      "bytes": 12000000000,
+      "path": "shard-00001.safetensors",
+      "sha256": "a6b247cfb1541a430b36ba0cc737bfb42659ee2a18cd1beb7b2d9c342fbfcd64"
+    },
+    {
+      "bytes": 11500000000,
+      "path": "shard-00002.safetensors",
+      "sha256": "1c4ac77fa35113499f40bf0aa9c11b054d18da61c52bc05daa450813a6c54084"
+    }
+  ]
+}

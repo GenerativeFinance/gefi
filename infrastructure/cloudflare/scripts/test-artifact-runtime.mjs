@@ -1,9 +1,10 @@
 // Real workerd, D1 and R2. Public synthetic vectors; no private aggregation or live identity.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFile,writeFile} from 'node:fs/promises';
+import {writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
+import {applyMigrations} from './d1-migrations.mjs';
 const require=createRequire(import.meta.url),wranglerRequire=createRequire(require.resolve('wrangler/package.json'));
 const {Miniflare,Response,convertV4MiniflareOptions}=wranglerRequire('miniflare'),{build}=wranglerRequire('esbuild');
 const bundle=async file=>(await build({entryPoints:[file],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022'})).outputFiles[0].text;
@@ -25,7 +26,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({workers:[
  {name:'api_closed',modules:true,script:api,compatibilityDate:'2026-12-01',compatibilityFlags:['nodejs_compat'],bindings:{...bindings,FEDERATION_PUBLIC_REFERENCE_MODE:'false'},serviceBindings:{AUTH:'auth'},d1Databases:database,r2Buckets:buckets},
  {name:'api_reward_configured',modules:true,script:api,compatibilityDate:'2026-12-01',compatibilityFlags:['nodejs_compat'],bindings:{...bindings,BASE_RPC_URL:'https://rpc.invalid',BASE_FEDERATION_REWARDS_ADDRESS:'0x'+'2'.repeat(40),BASE_REWARD_PRIVATE_KEY:'0x'+'1'.repeat(64),BASE_CHAIN_ID:'8453'},serviceBindings:{AUTH:'auth'},d1Databases:database,r2Buckets:buckets,outboundService:async()=>{rewardExternalCalls++;return new Response('external RPC forbidden by fixture',{status:502});}},
  {name:'driver',modules:true,script:driver,compatibilityDate:'2026-12-01',d1Databases:database,r2Buckets:buckets,serviceBindings:{BARRIER:async()=>new Promise(resolve=>{barrierEntered=true;releaseBarrier=()=>resolve(new Response('released'));})}},
- {name:'auth',modules:true,script:auth,compatibilityDate:'2026-12-01',bindings:{GITHUB_OAUTH_CLIENT_ID:'fixture-client',GITHUB_OAUTH_CLIENT_SECRET:'fixture-only-secret',AUTH_USER_AUDIENCE:'gefi-api:user:dev'},outboundService:async()=>new Response(JSON.stringify({app:{client_id:'fixture-client'},user:{id:123,type:'User'}}),{headers:{'content-type':'application/json'}})},
+ {name:'auth',modules:true,script:auth,compatibilityDate:'2026-12-01',bindings:{GITHUB_OAUTH_CLIENT_ID:'fixture-client',GITHUB_OAUTH_CLIENT_SECRET:'fixture-only-secret',AUTH_USER_AUDIENCE:'gefi-api:user:dev',AUTH_ENVIRONMENT:'dev'},outboundService:async()=>new Response(JSON.stringify({app:{client_id:'fixture-client'},user:{id:123,type:'User'}}),{headers:{'content-type':'application/json'}})},
 ]}));
 let checks=0,sequence=0;const outcomes=[];
 const sha=value=>createHash('sha256').update(value).digest('hex');
@@ -35,10 +36,8 @@ const check=(condition,message)=>{assert.ok(condition,message);recordPassed(mess
 try{
  const db=await mf.getD1Database('DB','api'),bucket=await mf.getR2Bucket('ARTIFACTS','api'),control=await mf.getWorker('driver'),closed=await mf.getWorker('api_closed'),rewardConfigured=await mf.getWorker('api_reward_configured');
  const rpc=async body=>control.fetch('http://driver/',{method:'POST',body:JSON.stringify(body),headers:{'content-type':'application/json'}});
- for(const name of ['0001_init_auth.sql','0002_init_marketplace.sql','0003_init_federation.sql','0004_immutable_contribution_artifacts.sql']){
-  const sql=(await readFile('workers/api/migrations/'+name,'utf8')).replace(/--[^\n]*/g,'').replace(/\s+/g,' ');
-  for(const statement of sql.split(/;(?=\s*(?:CREATE|INSERT|ALTER|DROP|PRAGMA|$))/i).filter(s=>s.trim()))await db.prepare(statement.trim()).run();
- }
+ // Every API migration in journal order, through the loader both harnesses share (#1217).
+ const journal=await applyMigrations(db);
  await db.exec("INSERT INTO tenants(id,slug,display_name,jurisdiction,entity_type,status,created_at,updated_at) VALUES('owner','owner','Owner','us','institutional','active',1,1),('a','a','A','us','data_provider','active',1,1);\nINSERT INTO users(id,auth0_sub,email,primary_tenant_id,jurisdiction,created_at) VALUES('owner-user','github|123','owner@example.test','owner','us',1);\nINSERT INTO memberships(tenant_id,user_id,jurisdiction,roles_json,created_at) VALUES('owner','owner-user','us','[\"admin\"]',1);\nINSERT INTO models(id,slug,developer_tenant_id,jurisdiction,name,category,risk_class,created_at,updated_at) VALUES('model','model','owner','us','Fixture','risk','low',1,1);");
  async function fixture(secure=0,dp=0){const roundId=`r${++sequence}`,participantId=`p${sequence}`;await db.prepare("INSERT INTO federation_rounds(id,model_id,jurisdiction,round_number,status,secure_aggregation,dp_noise_multiplier,min_participants,created_at,updated_at) VALUES(?,'model','us',?,'collect',?,?,1,1,1)").bind(roundId,sequence,secure,dp).run();await db.prepare("INSERT INTO federation_participants(id,round_id,tenant_id,jurisdiction,status,invited_at,node_token_hash) VALUES(?,?,'a','us','accepted',1,?)").bind(participantId,roundId,tokenHash).run();return {roundId,participantId,tenantId:'a',nodeTokenHash:tokenHash,vector:[1,2],sampleCount:3,maskSumSha256:null,dpNoiseApplied:0};}
  const submit=(f,vector=f.vector,extra={},target)=>{
@@ -125,5 +124,5 @@ try{
  capabilities.push({request:'configured payment rail + active KYC + legacy score, concurrent retry and forged approval',expected:'503 reward_approval_unavailable; no RPC, payout row or closure',observed:{status:configured.status,error:configuredBody.error,...await payoutState(),scoreEvidence:legacyBody.scoreEvidence??null,rowEvidence:shareRow?.scoreEvidence??null}});
  await assert.rejects(db.prepare("UPDATE federation_updates SET payload_sha256='rewrite' WHERE id=?").bind(accepted.id).run());await assert.rejects(db.prepare('DELETE FROM federation_updates WHERE id=?').bind(accepted.id).run());recordPassed('accepted database receipt cannot be updated');recordPassed('accepted database receipt cannot be deleted');
  if(process.env.ARTIFACT_RUNTIME_REPORT)await writeFile(process.env.ARTIFACT_RUNTIME_REPORT,JSON.stringify({sourceRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),scope:'public synthetic workerd/D1/R2 artifact integrity; no private aggregation/privacy guarantee',environment:{runtime:'local workerd via Miniflare (not a deployed Cloudflare environment)',miniflare:wranglerRequire('miniflare/package.json').version,wrangler:require('wrangler/package.json').version,node:process.version},checks,outcomes,trace:{accepted:traceAccepted,failureBetweenUploadAndCommit:traceFailure},capabilities,accepted:{id:accepted.id,roundId:accepted.round_id,participantId:accepted.participant_id,r2Key:accepted.r2_key,sha256:accepted.payload_sha256,bytes:accepted.payload_size},racedWinner:{id:raceRow.id,r2Key:raceRow.r2_key,sha256:raceRow.payload_sha256},lateUploadRecovery:{id:pendingWinner.id,r2Key:pendingWinner.r2_key,sha256:pendingWinner.payload_sha256}},null,2)+'\n');
- console.log(`PASS: ${checks} real workerd/D1/R2 integrity and capability checks; public synthetic vectors; native/privacy/identity production gates remain open.`);
+ console.log(`PASS: ${checks} real workerd/D1/R2 integrity and capability checks on ${journal.length} D1 migrations (through ${journal.at(-1).name}); public synthetic vectors; native/privacy/identity production gates remain open.`);
 }finally{releaseBarrier?.();await mf.dispose();}

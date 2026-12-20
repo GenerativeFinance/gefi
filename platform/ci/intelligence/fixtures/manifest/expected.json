@@ -1,0 +1,23 @@
+{
+  "comment": "Hand-written expected results for the #1609 manifest fixtures. Cases are built by make-fixtures.sh (jq and sha256sum, not manifest.py). A finding is written code, code:path or code:field and compared as a sorted list; detail text is not compared. `expect` is the attribution the consumer knows independently; when absent, `default_expect` applies.",
+  "default_expect": {"repository": "GenerativeFinance/gefi", "sha": "1111111111111111111111111111111111111111", "run_id": "49000000001", "run_attempt": 1, "job": "python"},
+  "cases": [
+    {"name": "valid", "case": "valid", "verdict": "verified", "findings": []},
+    {"name": "valid, consumer expects another commit", "case": "valid", "expect": {"repository": "GenerativeFinance/gefi", "sha": "2222222222222222222222222222222222222222"}, "verdict": "rejected", "findings": ["attribution_mismatch:sha"]},
+    {"name": "valid, consumer is a later attempt (re-run)", "case": "valid", "expect": {"repository": "GenerativeFinance/gefi", "sha": "1111111111111111111111111111111111111111", "run_attempt": 2}, "verdict": "rejected", "findings": ["attribution_mismatch:run_attempt"]},
+    {"name": "valid, consumer names no commit", "case": "valid", "expect": {"repository": "GenerativeFinance/gefi"}, "verdict": "rejected", "findings": ["expectation_invalid"]},
+    {"name": "valid, consumer names a commit but no repository (a fork runs the same commit)", "case": "valid", "expect": {"sha": "1111111111111111111111111111111111111111"}, "verdict": "rejected", "findings": ["expectation_invalid"]},
+    {"name": "valid, consumer expects another repository with the same commit", "case": "valid", "expect": {"repository": "someone/gefi", "sha": "1111111111111111111111111111111111111111"}, "verdict": "rejected", "findings": ["attribution_mismatch:repository"]},
+    {"name": "no manifest uploaded", "case": "manifest-missing", "verdict": "evidence_missing", "findings": ["manifest_missing"]},
+    {"name": "listed file absent", "case": "artifact-missing", "verdict": "evidence_missing", "findings": ["artifact_missing:evidence/notes.txt"]},
+    {"name": "same size, other bytes", "case": "digest-tampered", "verdict": "rejected", "findings": ["digest_mismatch:evidence/notes.txt"]},
+    {"name": "file added after the manifest", "case": "unlisted-artifact", "verdict": "rejected", "findings": ["unlisted_artifact:evidence/extra.txt"]},
+    {"name": "manifest attempt edited without re-digesting", "case": "manifest-edited", "verdict": "rejected", "findings": ["attribution_mismatch:run_attempt", "manifest_digest_mismatch", "producer_mismatch:run_attempt"]},
+    {"name": "lane report of another commit", "case": "stale-report", "verdict": "rejected", "findings": ["lane_report_mismatch:revision"]},
+    {"name": "lane report reused from attempt 1 in attempt 2", "case": "reused-attempt", "expect": {"repository": "GenerativeFinance/gefi", "sha": "1111111111111111111111111111111111111111", "run_attempt": 2}, "verdict": "rejected", "findings": ["producer_mismatch:run_attempt"]},
+    {"name": "lane report without a producer block", "case": "producer-absent", "verdict": "evidence_missing", "findings": ["producer_missing"]},
+    {"name": "manifest with a duplicate key", "case": "duplicate-key", "verdict": "rejected", "findings": ["manifest_malformed"]},
+    {"name": "manifest path escapes the directory", "case": "path-traversal", "verdict": "rejected", "findings": ["manifest_malformed"]},
+    {"name": "no lane report among the artifacts", "case": "lane-report-unlisted", "verdict": "evidence_missing", "findings": ["lane_report_missing"]}
+  ]
+}

@@ -48,3 +48,21 @@ protocol and permitted order-book/market snapshots with documented clocks,
 coverage and temporally separated roles before any final scoring. The
 authorized worker, shared attempt receipts and current project UI still need
 existing owner integration. The full GF-M73 experiment remains `not_run`.
+
+## Limits check and admission route (S15, Refs #185)
+
+`tests/test_execution_completion_limits.py` replays every validation and test
+trajectory of this unchanged 1.0.0 producer with exact integers. It covers the
+learned policy and the TWAP, forecast-VWAP and arrival-front-loaded baselines,
+over five inline synthetic cases: base, a sell-side shock, missing liquidity,
+zero liquidity and thin infeasible capacity. It checks that per-bucket fills
+stay within `floor(cap × volume)`, that nothing executes after the horizon,
+that filled plus unfilled equals the order, and that every clip is counted as
+a violation. Output stays simulation-only and `not_run`. All checks pass, and
+no defect was found.
+
+The choice between a no-fit frozen-reference experiment and a preregistered
+trained-policy research study is not decided, and no default applies. The
+options, their prerequisites and their owners are in
+`platform/evaluation/GFM73-ADMISSION-ROUTE.md`. The owner/founder decides,
+through #185 and #1258. S08/S09 implement, after S06's #1321.

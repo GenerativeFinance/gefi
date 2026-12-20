@@ -1,0 +1,253 @@
+// #1230 step 2: the five PR journeys against one build and one isolated synthetic application.
+//
+// Uses the web app's existing `next build` output (`platform/apps/web/.next`, which `build:pages` also produces). It
+// starts one `next start` on loopback in demo mode with no real backend: the control API is unset, or with
+// `--api-down` points at a closed port. Journeys that bring their own fixture servers start them from the same
+// build. Each journey runs with one Chromium, its own WEB_TEST_EVIDENCE directory and node:assert calls counted
+// (count-assertions.mjs).
+//
+// A journey passes only when it exits 0, passed at least one assertion and no assertion failed (a failure the check
+// caught itself included). A journey that needs a fixture this runner cannot provide (the env var is unset, or a file
+// it names is missing) is listed as `excluded` with the reason, never as passed. The summary always states coverage
+// (passed of selected); `--require-all` makes any exclusion fail the run.
+//
+// `--force-failure <journey>` is the deliberate-failure control: that journey's first assertion fails and the summary
+// names it. The control must be exercised: forcing an excluded journey is refused before anything runs, and a forced
+// journey that ends without reaching an assertion is reported as `control-not-exercised`, which fails the run.
+//
+// Child processes receive only the allowlisted environment (CHILD_ENV plus the journey's own fixture inputs), never
+// the runner's whole environment. Nothing a journey printed is shown until the evidence has been scanned: every file
+// under --evidence, plus each journey's failure detail, is checked for token shapes and for the values of the env vars
+// named in GEFI_PRIVATE_ENV. Archives and files over 50 MiB cannot be scanned as text and count as hits ("unscanned"),
+// so unvetted evidence is never reported as clean. A hit fails the run, names the file (never the value), and
+// replaces that journey's detail with "withheld".
+//
+//   node platform/ci/browser/run-journeys.mjs --evidence /tmp/journeys [--journeys a,b] [--api-down]
+//        [--force-failure comparison-outcome] [--require-all] [--revision <sha>]
+//
+// Writes <evidence>/summary.json and <evidence>/summary.md. Exit 1 if any journey failed, a control was not exercised,
+// --require-all saw an exclusion, or the scan hit. Needs no credentials; run it in a job with `contents: read` only.
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { createServer } from "node:net";
+import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { setTimeout as wait } from "node:timers/promises";
+
+export const JOURNEYS = ["runway-workspace", "workspace-access", "cash-export-scope", "comparison-outcome", "a11y-structure"];
+const HERE = fileURLToPath(new URL(".", import.meta.url));
+const APP = resolve(HERE, "../../apps/web");
+const PRELOAD = resolve(HERE, "count-assertions.mjs");
+// Fixtures this runner does not synthesise. The journey is excluded, by name, when they are absent.
+const REQUIRES = { "runway-workspace": ["TEST_RUNWAY_EVIDENCE"] };
+// Files the fixture inputs must point at; the runway journey reads the receipt and its companion artifact.
+const REQUIRED_FILES = { "runway-workspace": (env) => [env.TEST_RUNWAY_EVIDENCE, `${env.TEST_RUNWAY_EVIDENCE}.artifact.json`] };
+// Optional fixture inputs a journey may read when present.
+const OPTIONAL = { "runway-workspace": ["TEST_RUNWAY_BEARER"] };
+// The only parent environment a journey inherits: what Node, Playwright and Chromium need to start.
+export const CHILD_ENV = ["PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "TZ", "CHROMIUM_EXECUTABLE_PATH", "CHROMIUM_BIN", "PLAYWRIGHT_BROWSERS_PATH",
+  "XDG_CACHE_HOME", "XDG_RUNTIME_DIR", "SystemRoot", "PROGRAMFILES"];
+// Journeys that read the app's demo fixtures and never call the control API, so --api-down cannot affect them. The
+// summary says so instead of counting their pass as evidence that an unavailable API is handled.
+const NO_CONTROL_API = new Set(["comparison-outcome", "a11y-structure"]);
+// Journeys that start their own fixture upstream (and next start); --api-down does not reach that upstream.
+const OWN_UPSTREAM = new Set(["workspace-access", "cash-export-scope"]);
+const OWN_URL = "own loopback next start on a random port (not the runner's app)";
+const ARCHIVE = /\.(zip|gz|tgz|br|zst|7z|tar)$/i;
+const SCAN_LIMIT = 50 * 1024 * 1024;
+const TOKEN_SHAPES = [/\bgh[opsu]_[A-Za-z0-9]{8,}/, /\bBearer\s+[A-Za-z0-9._~+/-]{16,}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  /\bsk_(live|test)_[A-Za-z0-9]{8,}/];
+
+async function freePort() {
+  const server = createServer().listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const { port } = server.address();
+  await new Promise((done) => server.close(done));
+  return port;
+}
+
+export function firstFailure(output) {
+  const lines = output.split("\n").map((line) => line.trim()).filter(Boolean);
+  const named = lines.find((line) => /^(AssertionError|Error|TypeError|TimeoutError|locator\.|page\.)/.test(line)
+    || /\bError\b.*:/.test(line));
+  return (named ?? lines.at(-1) ?? "no output").slice(0, 400);
+}
+
+export function childEnv(parent, name, extra) {
+  const env = {};
+  for (const key of [...CHILD_ENV, ...(REQUIRES[name] ?? []), ...(OPTIONAL[name] ?? [])]) {
+    if (parent[key] !== undefined) env[key] = parent[key];
+  }
+  return { ...env, ...extra };
+}
+
+export function exclusion(name, env, exists = existsSync) {
+  const missing = (REQUIRES[name] ?? []).filter((key) => !env[key]);
+  if (missing.length) return `needs ${missing.join(", ")}: a prepared fixture this runner does not create`;
+  const absent = (REQUIRED_FILES[name]?.(env) ?? []).filter((path) => !exists(path));
+  if (absent.length) return `fixture file(s) missing: ${absent.length} of ${REQUIRED_FILES[name](env).length} named by ${(REQUIRES[name] ?? []).join(", ")}`;
+  return null;
+}
+
+export function classify({ code, assertions, failedAssertions = 0, output, excluded, forced = false, forcedAssertion = null }) {
+  if (excluded) return { state: "excluded", detail: excluded };
+  if (forced) {
+    return forcedAssertion
+      ? { state: "failed", detail: `deliberate-failure control: ${forcedAssertion} forced to fail` }
+      : { state: "control-not-exercised", detail: `the forced journey ended before any assertion (exit ${code ?? "timeout"})` };
+  }
+  if (code === 0 && failedAssertions > 0) return { state: "failed", detail: `exited 0 but ${failedAssertions} assertion(s) failed and were caught` };
+  if (code === 0 && assertions > 0) return { state: "passed", detail: `${assertions} assertions` };
+  if (code === 0) return { state: "failed", detail: "exited 0 having passed no assertion" };
+  const detail = code === null ? "timed out" : firstFailure(output);
+  const unavailable = /ECONNREFUSED|service unavailable|unavailable|\b503\b|fetch failed|control_api_not_ready/i.test(detail);
+  return { state: "failed", detail: unavailable ? `service unavailable: ${detail}` : detail };
+}
+
+export function scanText(text, values) {
+  const shape = TOKEN_SHAPES.find((pattern) => pattern.test(text));
+  if (shape) return `token shape ${shape.source.slice(0, 24)}`;
+  return values.some((v) => v && v.length >= 6 && text.includes(v)) ? "private env value" : null;
+}
+
+export function scanEvidence(root, values) {
+  const hits = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) { walk(path); continue; }
+      if (!entry.isFile()) continue;
+      if (ARCHIVE.test(entry.name)) { hits.push({ file: relative(root, path), kind: "unscanned: compressed archive" }); continue; }
+      if (statSync(path).size > SCAN_LIMIT) { hits.push({ file: relative(root, path), kind: "unscanned: larger than 50 MiB" }); continue; }
+      const kind = scanText(readFileSync(path).toString("latin1"), values);
+      if (kind) hits.push({ file: relative(root, path), kind });
+    }
+  };
+  if (existsSync(root)) walk(root);
+  return hits;
+}
+
+async function startApp(apiDown) {
+  const port = await freePort();
+  const require = createRequire(join(APP, "package.json"));
+  const env = childEnv(process.env, "app", { GEFI_MODE: "demo", NEXT_TELEMETRY_DISABLED: "1" });
+  if (apiDown) env.API_INTERNAL_URL = `http://127.0.0.1:${await freePort()}`; // reserved, then closed: nothing listens
+  const child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", String(port)],
+    { cwd: APP, env, stdio: ["ignore", "pipe", "pipe"] });
+  let log = "";
+  child.stdout.on("data", (chunk) => { log += chunk; });
+  child.stderr.on("data", (chunk) => { log += chunk; });
+  const url = `http://127.0.0.1:${port}`;
+  for (let attempt = 0; attempt < 120; attempt++) {
+    if (child.exitCode !== null) throw new Error(`next start exited ${child.exitCode}: ${log.slice(-400)}`);
+    try {
+      if ((await fetch(`${url}/home`, { redirect: "manual" })).status === 200) return { child, url };
+    } catch { /* not listening yet */ }
+    await wait(500);
+  }
+  child.kill("SIGTERM");
+  throw new Error(`next start did not serve /home within 60 s: ${log.slice(-400)}`);
+}
+
+function runJourney(name, url, evidence, { force, timeoutMs }) {
+  const dir = join(evidence, name);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const countFile = join(dir, ".assertions");
+  const env = childEnv(process.env, name, { WEB_TEST_URL: url, WEB_TEST_EVIDENCE: dir, GEFI_ASSERTION_COUNT_FILE: countFile,
+    GEFI_FORCE_FAILURE: force ? "1" : "0", NEXT_TELEMETRY_DISABLED: "1" });
+  const started = performance.now();
+  const child = spawn(process.execPath, ["--import", PRELOAD, join(APP, "scripts", `${name}-browser-check.mjs`)],
+    { cwd: APP, env, stdio: ["ignore", "pipe", "pipe"] });
+  let output = "";
+  child.stdout.on("data", (chunk) => { output += chunk; });
+  child.stderr.on("data", (chunk) => { output += chunk; });
+  const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
+  return once(child, "close").then(([code, signal]) => {
+    clearTimeout(timer);
+    writeFileSync(join(dir, "log.txt"), output);
+    const record = existsSync(countFile) ? JSON.parse(readFileSync(countFile, "utf8")) : { passed: 0, failed: 0, forced: null };
+    rmSync(countFile, { force: true });
+    return { code: signal === "SIGKILL" ? null : code, assertions: record.passed, failedAssertions: record.failed,
+      forcedAssertion: record.forced, output, ms: Math.round(performance.now() - started) };
+  });
+}
+
+function markdown(summary) {
+  const rows = summary.journeys.map((j) =>
+    `| ${j.journey} | ${j.state} | ${j.assertions} | ${j.ms ?? ""} | ${j.detail.replaceAll("|", "\\|")} | \`${j.evidence}\` |`);
+  const c = summary.coverage;
+  return [`### Browser journeys (${summary.mode})`, "",
+    `Runner app: ${summary.url} · revision \`${summary.revision}\` · ${summary.passed ? "**passed**" : "**failed**"}`,
+    `Coverage: **${c.passed} of ${c.selected} selected journeys passed**, ${c.excluded} excluded, ${c.failed} failed${summary.requireAll ? " (--require-all)" : ""}`, "",
+    "| Journey | State | Assertions | ms | Detail | Evidence |", "|---|---|---|---|---|---|", ...rows, "",
+    summary.leaks.length ? `Evidence scan: **${summary.leaks.length} file(s) hold a private value**: ${summary.leaks.map((l) => l.file).join(", ")}`
+      : "Evidence scan: no private fixture value found.", ""].join("\n");
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const { values } = parseArgs({ args: argv, options: {
+    evidence: { type: "string" }, journeys: { type: "string" }, "api-down": { type: "boolean", default: false },
+    "force-failure": { type: "string" }, revision: { type: "string" }, "timeout-minutes": { type: "string", default: "15" },
+    "require-all": { type: "boolean", default: false },
+  } });
+  if (!values.evidence) throw new Error("--evidence <dir> is required");
+  const evidence = resolve(values.evidence);
+  const selected = values.journeys ? values.journeys.split(",") : JOURNEYS;
+  const unknown = selected.filter((name) => !JOURNEYS.includes(name));
+  if (unknown.length) throw new Error(`unknown journeys: ${unknown.join(", ")}`);
+  const force = values["force-failure"];
+  if (force && !selected.includes(force)) throw new Error("--force-failure must name a selected journey");
+  if (force && exclusion(force, process.env)) throw new Error(`--force-failure ${force}: that journey would be excluded (${exclusion(force, process.env)}), so the control could not be exercised`);
+  if (!existsSync(join(APP, ".next", "BUILD_ID"))) throw new Error("no web build: run `pnpm --filter @gefi/web build` (or build:pages) first");
+  mkdirSync(evidence, { recursive: true });
+  const revision = values.revision ?? process.env.GITHUB_SHA ?? "local";
+  const { child, url } = await startApp(values["api-down"]);
+  const journeys = [];
+  try {
+    for (const name of selected) {
+      const excluded = exclusion(name, process.env);
+      const forced = force === name;
+      const run = excluded ? { code: null, assertions: 0, failedAssertions: 0, output: "", ms: 0 }
+        : await runJourney(name, url, evidence, { force: forced, timeoutMs: Number(values["timeout-minutes"]) * 60_000 });
+      const verdict = classify({ ...run, excluded, forced });
+      if (values["api-down"] && verdict.state === "passed") {
+        if (NO_CONTROL_API.has(name)) verdict.detail += "; does not use the control API (demo fixtures), so --api-down is not exercised";
+        if (OWN_UPSTREAM.has(name)) verdict.detail += "; uses its own fixture upstream, which --api-down does not stop";
+      }
+      journeys.push({ journey: name, ...verdict, assertions: run.assertions, failedAssertions: run.failedAssertions,
+        ms: run.ms, url: OWN_UPSTREAM.has(name) ? OWN_URL : url, revision,
+        evidence: relative(process.cwd(), join(evidence, name)) || ".", forced });
+      // Only the state: a journey's own text is printed after the evidence scan.
+      console.error(`${name}: ${verdict.state}`);
+    }
+  } finally {
+    child.kill("SIGTERM");
+  }
+  const privateValues = (process.env.GEFI_PRIVATE_ENV ?? "").split(",").map((key) => process.env[key.trim()]).filter(Boolean);
+  const leaks = scanEvidence(evidence, privateValues);
+  for (const journey of journeys) {
+    const kind = scanText(journey.detail, privateValues);
+    const fileHit = leaks.some((leak) => leak.file === journey.journey || leak.file.startsWith(`${journey.journey}/`));
+    if (kind) leaks.push({ file: `${journey.journey} (failure detail)`, kind });
+    if (kind || fileHit) journey.detail = "withheld: the evidence scan hit this journey's output";
+  }
+  const count = (state) => journeys.filter((j) => j.state === state).length;
+  const coverage = { selected: journeys.length, passed: count("passed"), excluded: count("excluded"),
+    failed: journeys.length - count("passed") - count("excluded") };
+  const summary = { mode: values["api-down"] ? "api-down" : "synthetic", url, revision, requireAll: values["require-all"],
+    coverage, complete: coverage.passed === coverage.selected, journeys, leaks,
+    passed: coverage.failed === 0 && leaks.length === 0 && coverage.passed > 0 && (!values["require-all"] || coverage.excluded === 0) };
+  writeFileSync(join(evidence, "summary.json"), JSON.stringify(summary, null, 2));
+  writeFileSync(join(evidence, "summary.md"), markdown(summary));
+  if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, markdown(summary), { flag: "a" });
+  console.log(JSON.stringify({ passed: summary.passed, coverage, journeys: journeys.map(({ journey, state, assertions }) => ({ journey, state, assertions })), leaks: leaks.length }));
+  return summary.passed ? 0 : 1;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().then((code) => process.exit(code), (error) => { console.error(String(error.message ?? error)); process.exit(2); });
+}

@@ -2,7 +2,8 @@
 
 // #82: the authorized model workspace entry. The project and version come from the URL, so reloading or sharing the
 // link reopens the same resources after the session is checked again. A project switch aborts the previous reads and
-// ignores any answer that arrives late. Nothing here creates an organization, a model or a run.
+// ignores any answer that arrives late. Registry reads create nothing; the fund
+// and runway runners below create runs only after an explicit user request.
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,6 +11,7 @@ import { ValuationHistory } from "./valuation-history";
 import { RunwayRunPanel } from "./runway-run-panel";
 import { runwayDefinitionId, runwayVersionId } from "@/lib/m8/runway-run";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
+import { FundCashRunner } from "./fund-cash-runner";
 import { workspaceProjectHint, workspaceProjectHref } from "@/lib/m8/workspace-project-link";
 import {
   FAILURE_MESSAGES,
@@ -55,6 +57,9 @@ export function ProjectModelRegistry() {
   const [loadedProject, setLoadedProject] = useState<string | null>(null);
   const sequence = useRef(0);
   const focusAfterRead = useRef(false);
+  // Set only by an in-page action (Retry, a project or version choice). A fresh page load or a tab return reads
+  // without moving focus, so the first Tab still reaches the layout's skip link (WCAG 2.4.1).
+  const userAction = useRef(false);
   const accessStatus = useRef<HTMLParagraphElement>(null);
   const versionsHeading = useRef<HTMLHeadingElement>(null);
   const versionHeading = useRef<HTMLHeadingElement>(null);
@@ -68,6 +73,7 @@ export function ProjectModelRegistry() {
       if (project) query.set("project", project);
       if (project && selected) query.set("version", selected);
       const href = query.size ? `${pathname}?${query}` : pathname;
+      userAction.current = true;
       if (mode === "push") router.push(href, { scroll: false });
       else router.replace(href, { scroll: false });
     },
@@ -80,7 +86,8 @@ export function ProjectModelRegistry() {
     const current = ++sequence.current;
     const controller = new AbortController();
     const live = () => current === sequence.current && !controller.signal.aborted;
-    focusAfterRead.current = true;
+    focusAfterRead.current = userAction.current;
+    userAction.current = false;
     setAccess({ kind: "loading" });
     setRegistry({ kind: projectId ? "loading" : "idle" });
     setVersion({ kind: projectId && versionId ? "loading" : "idle" });
@@ -162,7 +169,10 @@ export function ProjectModelRegistry() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  const retry = () => setAttempt((n) => n + 1);
+  const retry = () => {
+    userAction.current = true;
+    setAttempt((n) => n + 1);
+  };
   const session = access.kind === "ok" ? access.data : null;
   const list = registry.kind === "ok" && loadedProject === projectId ? registry.data : null;
   const detail = list && version.kind === "ok" && version.data.version.id === versionId ? version.data : null;
@@ -269,11 +279,11 @@ export function ProjectModelRegistry() {
                 {definitionOf(detail.version.definitionId)?.experimentId ?? detail.version.definitionId} ·{" "}
                 {definitionOf(detail.version.definitionId)?.name ?? "definition not in catalogue"} · version {detail.version.version}
               </p>
-              <section aria-label="Valuation execution" className="space-y-2" data-testid="registry-execution">
-                <h3 className="font-semibold">{execution.title}</h3>
-                <p className="text-sm">{execution.detail}</p>
+              <section aria-label={detail.version.id === "fund-cash-model-1_0_0" ? "Fund forecast execution" : "Valuation execution"} className="space-y-2" data-testid="registry-execution">
+                <h3 className="font-semibold">{detail.version.id === "fund-cash-model-1_0_0" ? execution.title.replace("Valuation", "Fund forecast") : execution.title}</h3>
+                <p className="text-sm">{detail.version.id === "fund-cash-model-1_0_0" ? execution.detail.replaceAll("valuation", "fund forecast") : execution.detail}</p>
                 {detail.execution?.status === "blocked" && <p className="break-words text-sm">Service reason: <code>{detail.execution.reason}</code></p>}
-                {!runwaySelected && <p className="text-sm">No financial result is loaded here. Inspect the retained receipt for this version in its result workflow.</p>}
+                {detail.version.id !== "fund-cash-model-1_0_0" && !runwaySelected && <p className="text-sm">No financial result is loaded here. This registry reader does not submit valuation runs. Caller-supplied assumptions, output uncertainty and retained receipts must be inspected with each actual result; no predictive accuracy, privacy protection or complete-workload proof is implied.</p>}
                 {detail.execution?.status === "available" && <details className="text-sm">
                   <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect the execution binding</summary>
                   <dl className="space-y-1 break-all pt-2">
@@ -285,6 +295,7 @@ export function ProjectModelRegistry() {
                 </details>}
                 <button type="button" className={button} onClick={retry}>Recheck execution and access</button>
               </section>
+              {detail.version.id === "fund-cash-model-1_0_0" && <FundCashRunner key={`${projectId}:${versionId}`} projectId={projectId} detail={detail} recheck={retry} />}
               {runwaySelected && projectId && (
                 <RunwayRunPanel key={JSON.stringify([session.userId, projectId, versionId, historicalReceipt])}
                   tenantId={session.organizationId} projectId={projectId} pathname={pathname}
@@ -326,7 +337,7 @@ export function ProjectModelRegistry() {
                   href={`${pathname}?${new URLSearchParams({ project: projectId, version: versionId, history: "1" })}`}>
                   Browse saved valuations
                 </Link>)}
-              <p className="text-xs text-slate-400">Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page.</p>
+              <p className="text-xs text-slate-400">{detail.version.id === "fund-cash-model-1_0_0" ? "The fund forecast submits only explicit requests to the owner API. Activation remains a separate authorized owner action." : "Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page."}</p>
             </>
           )}
         </section>

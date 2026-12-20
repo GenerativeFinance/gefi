@@ -1,0 +1,30 @@
+{
+  "lane": "python",
+  "revision": "1111111111111111111111111111111111111111",
+  "dirty": false,
+  "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "runtimes": {
+    "python": "3.13.0"
+  },
+  "status": "passed",
+  "checks": [
+    {
+      "name": "python-ci-tests",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "collected": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "producer": {
+    "run_id": "49000000001",
+    "run_attempt": "1",
+    "job": "python",
+    "job_id": "152000000001",
+    "created_at": "2026-12-19T00:00:00Z"
+  }
+}

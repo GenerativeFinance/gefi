@@ -25,6 +25,7 @@ import { canonical, digest as domainDigest } from "../../schemas/src/domain/comm
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { ExperimentResult } from "../../schemas/src/domain/evidence.js";
 import { Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
+import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const database = process.env.TEST_VALUATION_DATABASE_URL;
 const restored = process.env.TEST_VALUATION_RESTORED === "1";
@@ -54,10 +55,28 @@ const security: ApiSecurity = {
 };
 const cases = [
   { experiment: "GF-M19", version: "liquidation-1_0_0", example: "gfm19-worked-example.json" },
+  // GF-M32 runs against model version 1, so it precedes GF-M20, whose scenario checks save later model versions.
+  { experiment: "GF-M32", version: "vc-valuation-1_0_0", example: "vc-valuation-2026-12-04-observed.json" },
   { experiment: "GF-M20", version: "real-options-1_0_0", example: "gfm20-worked-example.json" },
   { experiment: "GF-M25", version: "spin-off-1_0_0", example: "spin-off-worked-example.json" },
   { experiment: "GF-M26", version: "carve-out-1_0_0", example: "carve-out-worked-example.json" },
 ] as const;
+
+const loadVentureStudy = (example: string) => JSON.parse(readFileSync(join(root, "services/quant-engine/tests/reference_studies", example), "utf8")).cases;
+
+function expectVentureReconciliations(output: {
+  impliedPreMoneyMinor: string; impliedPostMoneyMinor: string;
+  impliedPostMoneyExactMinor: { numerator: string; denominator: string };
+  retention: { numerator: string; denominator: string };
+  requiredCurrentOwnership: { numerator: string; denominator: string };
+  requiredExitOwnership: { numerator: string; denominator: string };
+}, investmentMinor: string) {
+  expect(BigInt(output.impliedPreMoneyMinor) + BigInt(investmentMinor)).toBe(BigInt(output.impliedPostMoneyMinor));
+  const [post, current, retained, exit] = [output.impliedPostMoneyExactMinor, output.requiredCurrentOwnership, output.retention, output.requiredExitOwnership]
+    .map(ratio => ({ n: BigInt(ratio.numerator), d: BigInt(ratio.denominator) }));
+  expect(post.n * current.n).toBe(BigInt(investmentMinor) * post.d * current.d);
+  expect(current.n * retained.n * exit.d).toBe(exit.n * current.d * retained.d);
+}
 
 // The ordinary counted lane has no PostgreSQL database or retained admission bundles.
 if (!database) it.each(cases)("binds the recorded $experiment API example to its declaration and receipt", async item => {
@@ -164,7 +183,10 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect(await (await app.request(base, { headers })).json()).toMatchObject({ execution: { status: "available", activationId: active.activationId } });
       expect(await (await unconfigured.request(base, { headers })).json()).toMatchObject({ execution: { status: "blocked", reason: "valuation_runtime_unavailable" } });
 
-      const example = JSON.parse(readFileSync(join(root, "docs/financial/examples", item.example), "utf8"));
+      const ventureStudy = item.experiment === "GF-M32" ? loadVentureStudy(item.example) : undefined;
+      const ventureCase = ventureStudy?.find((sample: { id: string }) => sample.id === "reference-two-round-dilution");
+      const example = ventureCase ? { input: ventureCase.input, output: ventureCase.observed } :
+        JSON.parse(readFileSync(join(root, "docs/financial/examples", item.example), "utf8"));
       const worked = example.cases?.[0] ?? example;
       const carveOut = item.experiment === "GF-M26";
       const input = carveOut
@@ -176,7 +198,8 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         : worked.output ?? worked.expected;
       // The real-options case before these leaves the shared workspace model at its third reviewed revision.
       const modelVersion = carveOut || item.experiment === "GF-M25" ? 3 : 1;
-      const request = { modelId: model, modelVersion, input, proofRequired: false };
+      // GF-M32 runs before the real-options case revises the workspace model, so it still uses revision 1.
+      const request = { modelId: model, modelVersion: ventureCase ? 1 : modelVersion, input, proofRequired: false };
       const run = (key: string, value: z.infer<typeof ValuationRequest> = request, target = app, useHeaders = headers) => target.request(`${base}/runs`, {
         method: "POST", headers: { ...useHeaders, "Idempotency-Key": key }, body: JSON.stringify(value),
       });
@@ -191,6 +214,10 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       const [first, repeat] = await Promise.all(replies.map(response => response.json()));
       expect(first.runId).toBe(repeat.runId);
       expect(first.receipt).toEqual(repeat.receipt);
+      expect(first.attempt).toEqual(repeat.attempt);
+      expect(first.manifest.manifestId).toBe(repeat.manifest.manifestId);
+      expect(await sql`select count(*)::int as total from domain_run_attempts where organization_id=${org} and run_id=${first.runId}`)
+        .toEqual([{ total: 1 }]);
       expect(first.result.wire.status).toBe("passed");
       expect(first.manifest.body.parameters).toMatchObject({ configuration: producer.configuration, activationId: active.activationId });
       expect(first.manifest.body.environmentDigest).toBe(producer.environmentDigest);
@@ -203,7 +230,9 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect((await second.request(`/v1/artifacts/${first.artifact.id}`, { headers: asReader })).status).toBe(404);
       expect((await run(item.experiment, { ...request, proofRequired: true })).status).toBe(409);
       expect((await run("unknown-model", { ...request, modelId: randomUUID() })).status).toBe(404);
+      const beforeDenied = await sql`select count(*)::int as total from domain_run_attempts where organization_id=${org}`;
       expect((await run("readonly", request, app, asReader)).status).toBe(403);
+      expect(await sql`select count(*)::int as total from domain_run_attempts where organization_id=${org}`).toEqual(beforeDenied);
       const blocked = await (await run(item.experiment + "-proof", { ...request, proofRequired: true })).json();
       expect(blocked).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
       const failed = await (await run(item.experiment + "-invalid", { ...request, input: { ...input, currency: "?" } })).json();
@@ -217,7 +246,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect((await second.request(unresolved.artifact.uri, { headers })).status).toBe(200);
 
         // Select an actual provider-enrolled snapshot of the complete canonical input.
-        const datasets = createProvisionedDatasetRepository(repo, { organizationId: org, subject });
+        const datasets = createProvisionedDatasetRepository(repo, { organizationId: org, subject }, undefined, TEST_SOURCES);
         const dataset = { schemaVersion: "gefi.domain.v1", id: "valuation-input", scope, providerId: "valuation-provider",
           name: "Approved liquidation case", storageBoundary: "tenant",
           fields: [{ name: "valuation-input", type: "string", unit: "canonical JSON" }] };
@@ -234,7 +263,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           records: [{ id: "private-source-id", eventTime: "2024-02-02T00:00:00Z", availableAt: "2024-02-03T00:00:00Z", vintageId: "v1" }],
           parentSnapshotId: null, correctionReason: null,
           quality: [{ checkId: "worked-valuation", status: "passed", limitation: "Public synthetic worked input" }] };
-        const snapshot = await datasets.snapshot(original);
+        const snapshot = await datasets.snapshot(original, testSource());
         const datasetPath = `/v1/projects/${project}/datasets`;
         expect(await (await app.request(datasetPath, { headers })).json()).toMatchObject({ datasets: [{ id: dataset.id }] });
         const selected = await (await app.request(`${datasetPath}/${dataset.id}?snapshotId=${original.id}&use=derived_artifact&output=derived_artifact`,
@@ -258,9 +287,9 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         await datasets.register({ ...dataset, scope: secondScope });
         const secondPolicy = await datasets.policy({ ...policy, scope: secondScope });
         const otherBytes = digest(canonical({ ...input, openingCashMinor: "1" }));
-        const otherSnapshot = await datasets.snapshot({ ...original, scope: secondScope, policyDigest: secondPolicy, contentDigest: otherBytes });
+        const otherSnapshot = await datasets.snapshot({ ...original, scope: secondScope, policyDigest: secondPolicy, contentDigest: otherBytes }, testSource());
         expect(otherSnapshot.snapshotDigest).not.toBe(snapshot.snapshotDigest);
-        await datasets.snapshot({ ...otherSnapshot.body, id: "secondary-only" });
+        await datasets.snapshot({ ...otherSnapshot.body, id: "secondary-only" }, testSource());
         const otherMetadata = await second.request(`/v1/projects/${secondProject}/datasets/${dataset.id}?snapshotId=${original.id}&use=derived_artifact&output=derived_artifact`,
           { headers });
         expect(otherMetadata.status).toBe(200);
@@ -270,7 +299,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         });
         expect((await run("other-project-source", { ...committed, datasetSnapshotId: "secondary-only" })).status).toBe(404);
 
-        const later = await datasets.snapshot({ ...original, id: "after-valuation-day", asOf: "2026-01-02T00:00:00Z" });
+        const later = await datasets.snapshot({ ...original, id: "after-valuation-day", asOf: "2026-01-02T00:00:00Z" }, testSource());
         const lateRun = await run("late-source-cutoff", { ...committed, datasetSnapshotId: later.body.id });
         expect(lateRun.status).toBe(409);
         expect(await lateRun.json()).toEqual({ error: "dataset_after_valuation_date" });
@@ -279,7 +308,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         const participant = { ...dataset, id: "participant-input", storageBoundary: "participant_local" };
         await datasets.register(participant);
         const participantPolicy = await datasets.policy({ ...policy, id: "participant-policy", datasetId: participant.id });
-        await datasets.snapshot({ ...original, id: "participant-v1", datasetId: participant.id, policyDigest: participantPolicy });
+        await datasets.snapshot({ ...original, id: "participant-v1", datasetId: participant.id, policyDigest: participantPolicy }, testSource());
         expect((await run("participant-input", { ...committed, datasetSnapshotId: "participant-v1" })).status).toBe(403);
         expect(await scopedCounts()).toEqual(before);
 
@@ -349,7 +378,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         const correctedInput = { ...input, openingCashMinor: "1" };
         const corrected = await datasets.snapshot({ ...original, id: "liquidation-input-v2", asOf: "2026-01-01T23:59:59Z",
           parentSnapshotId: original.id, correctionReason: "Corrected opening estate cash", policyDigest,
-          contentDigest: digest(canonical(correctedInput)) });
+          contentDigest: digest(canonical(correctedInput)) }, testSource());
         expect(corrected.snapshotDigest).not.toBe(snapshot.snapshotDigest);
         expect((await run("snapshot-run", committed, second)).status).toBe(403);
         const updated = await run("corrected-snapshot-run", { ...request, datasetSnapshotId: corrected.body.id, input: correctedInput }, second);
@@ -368,6 +397,59 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           writeFileSync(join(evidencePath, "snapshot-valuations.json"), JSON.stringify({ retained, corrected: next }, null, 2) + "\n");
           writeFileSync(join(evidencePath, "corrected-valuation-artifact.json"), nextBytes);
         }
+      }
+      if (item.experiment === "GF-M32") {
+        const observed = JSON.parse(content).output;
+        expect(observed).toEqual(output);
+        expect(observed).toMatchObject({
+          impliedPreMoneyMinor: "500", impliedPostMoneyMinor: "600", feasibility: "feasible",
+          retention: { numerator: "3", denominator: "5" },
+          requiredCurrentOwnership: { numerator: "1", denominator: "6" },
+          requiredExitOwnership: { numerator: "1", denominator: "10" },
+          prePlusInvestmentResidualMinor: "0", targetProceedsResidualExactMinor: { numerator: "0", denominator: "1" },
+        });
+        expectVentureReconciliations(observed, input.investmentMinor);
+        expect(first.manifest.body).toMatchObject({ modelDefinitionId: "model-vc-method-valuation", modelVersionId: item.version,
+          sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db", datasets: [], engine: producer.engine });
+        expect(failed).toMatchObject({ result: { wire: { reason: "valuation_input_invalid" }, processExitCode: null } });
+
+        for (const [caseId, status, reason] of [["full-future-dilution", "inconclusive", "full_future_dilution"],
+          ["ownership-above-one", "blocked", "infeasible_ownership_above_one"]] as const) {
+          const reference = ventureStudy.find((sample: { id: string }) => sample.id === caseId);
+          const applied = await run(caseId, { ...request, input: reference.input });
+          expect(applied.status).toBe(201);
+          const diagnostic = await applied.json();
+          expect(diagnostic.result).toMatchObject({ wire: { status, reason }, processExitCode: 0,
+            artifacts: [{ role: "valuation_diagnostic", receiptId: diagnostic.receipt.id }] });
+          const delivered = await second.request(diagnostic.artifact.uri, { headers: asReader });
+          expect(delivered.status).toBe(200);
+          const bytes = await delivered.text();
+          expect(digest(bytes)).toBe(diagnostic.receipt.artifact.sha256);
+          const actual = JSON.parse(bytes).output;
+          expect(actual).toEqual(reference.observed);
+          if (caseId === "ownership-above-one") expectVentureReconciliations(actual, reference.input.investmentMinor);
+          else expect(actual).toMatchObject({ computationStatus: "undefined", impliedPreMoneyMinor: null,
+            impliedPostMoneyMinor: null, requiredCurrentOwnership: null });
+        }
+
+        const noEquity = { ...request, input: { ...input, exitNetDebtMinor: "10000" } };
+        const zero = await run("no-exit-equity", noEquity);
+        expect(zero.status).toBe(201);
+        const diagnostic = await zero.json();
+        expect(diagnostic.result).toMatchObject({ wire: { status: "inconclusive", reason: "no_exit_equity" }, processExitCode: 0,
+          artifacts: [{ role: "valuation_diagnostic", receiptId: diagnostic.receipt.id }] });
+        const retried = await run("no-exit-equity", noEquity, second);
+        expect(retried.status).toBe(200);
+        expect(await retried.json()).toMatchObject({ attempt: diagnostic.attempt, receipt: diagnostic.receipt });
+        const zeroArtifact = await second.request(diagnostic.artifact.uri, { headers: asReader });
+        expect(zeroArtifact.status).toBe(200);
+        const zeroBytes = await zeroArtifact.text();
+        expect(digest(zeroBytes)).toBe(diagnostic.receipt.artifact.sha256);
+        expect(JSON.parse(zeroBytes).output).toMatchObject({
+          computationStatus: "undefined", reason: "no_exit_equity", impliedPreMoneyMinor: null, impliedPostMoneyMinor: null,
+          requiredCurrentOwnership: null, exitEquityValueExactMinor: { numerator: "0", denominator: "1" },
+          retention: { numerator: "3", denominator: "5" },
+        });
       }
       if (item.experiment === "GF-M25") {
         const periods = input.periods.map((period: Record<string, unknown>, index: number) =>
@@ -510,7 +592,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           expect(replies[0]).toMatchObject({ applied: true, modelId: model, version: revision });
           return replies[0].artifact.sha256;
         };
-        const datasets = createProvisionedDatasetRepository(repo, { organizationId: org, subject });
+        const datasets = createProvisionedDatasetRepository(repo, { organizationId: org, subject }, undefined, TEST_SOURCES);
         const dataset = { schemaVersion: "gefi.domain.v1", id: "scenario-valuation-input", scope, providerId: "valuation-provider",
           name: "Reviewed real-options scenario inputs", storageBoundary: "tenant",
           fields: [{ name: "valuation-input", type: "string", unit: "canonical JSON" }] };
@@ -526,7 +608,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           records: [{ id: "real-options-input", eventTime: "2024-02-02T00:00:00Z", availableAt: "2024-02-03T00:00:00Z", vintageId: "v2" }],
           parentSnapshotId: null, correctionReason: null,
           quality: [{ checkId: "worked-valuation", status: "passed", limitation: "Public synthetic worked input" }] };
-        await datasets.snapshot(originalSource);
+        await datasets.snapshot(originalSource, testSource());
         const originalValue = Number(input.assetValueMinor);
         const sha2 = await confirm(originalValue, 2);
         const original = await (await run("scenario-v2", { ...bound, modelVersion: 2, datasetSnapshotId: originalSource.id })).json();
@@ -550,7 +632,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         const laterInput = { ...input, assetValueMinor: String(updatedValue) };
         const currentSource = await datasets.snapshot({ ...originalSource, id: "real-options-input-v3", contentDigest: digest(canonical(laterInput)),
           asOf: `${input.valuationDate}T13:00:00Z`, parentSnapshotId: originalSource.id, correctionReason: "Approved revised input",
-          records: originalSource.records.map(record => ({ ...record, vintageId: "v3" })) });
+          records: originalSource.records.map(record => ({ ...record, vintageId: "v3" })) }, testSource());
         const mismatchedSource = await run("revised-scenario-old-source", { ...bound, modelVersion: 3,
           input: laterInput, datasetSnapshotId: originalSource.id });
         expect(mismatchedSource.status).toBe(409);
@@ -629,16 +711,31 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       await sql`update domain_project_grants set permissions=ARRAY['models:read','runs:read'] where project_id=${project} and user_id=${reader}`;
     }, 60_000);
   }
-  it.runIf(restored)("reopens executed outputs and diagnostics by their exact receipts after database restore", async () => {
+  it.runIf(restored)("reopens the executed valuations and diagnostics by their exact receipts after database restore", async () => {
     const rows = await sql`select o.receipt, m.manifest->'body'->'datasets'->0->>'snapshotId' as snapshot
       from domain_run_outputs o join domain_run_manifests m
       on m.id=o.manifest_id and m.organization_id=o.organization_id
       where m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'modelVersionId'`;
-    // Eight liquidation and real-options receipts, the spin-off output and funding diagnostic,
-    // and the carve-out output with its two diagnostics.
-    expect(rows).toHaveLength(13);
+    // Eight liquidation and real-options receipts, four VC receipts, the spin-off output and funding
+    // diagnostic, and the carve-out output with its two diagnostics.
+    expect(rows).toHaveLength(17);
+    const ventureOutcomes: string[] = [];
     for (const { receipt, snapshot } of rows) {
-      const response = await second.request(`/v1/projects/${project}/receipts/${receipt.id}/artifact`, { headers });
+      const base = `/v1/projects/${project}`;
+      const venture = receipt.modelVersionId === "vc-valuation-1_0_0";
+      if (venture) {
+        const detail = await unconfigured.request(`${base}/runs/${receipt.runId}`, { headers });
+        expect(detail.status).toBe(200);
+        expect(await detail.json()).toMatchObject({ runId: receipt.runId, manifestId: receipt.manifestId,
+          modelVersionId: receipt.modelVersionId, attempts: [{ id: receipt.attemptId }] });
+        const attempt = await unconfigured.request(`${base}/attempts/${receipt.attemptId}`, { headers });
+        expect(attempt.status).toBe(200);
+        expect(await attempt.json()).toMatchObject({ receipts: [receipt] });
+        const metadata = await unconfigured.request(`${base}/receipts/${receipt.id}`, { headers });
+        expect(metadata.status).toBe(200);
+        expect(await metadata.json()).toEqual(receipt);
+      }
+      const response = await (venture ? unconfigured : second).request(`${base}/receipts/${receipt.id}/artifact`, { headers });
       if (snapshot === "liquidation-input-v1") {
         expect(response.status).toBe(403);
         continue;
@@ -648,8 +745,11 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       const bytes = Buffer.from(await response.arrayBuffer());
       expect(bytes.length).toBe(receipt.artifact.bytes);
       expect(digest(bytes)).toBe(receipt.artifact.sha256);
+      if (venture) {
+        const { output } = JSON.parse(bytes.toString());
+        ventureOutcomes.push(output.computationStatus === "undefined" ? output.reason : output.feasibility);
+      }
       if (snapshot === "liquidation-input-v2") {
-        const base = `/v1/projects/${project}`;
         const run = await second.request(`${base}/runs/${receipt.runId}`, { headers });
         expect(await run.json()).toMatchObject({
           runId: receipt.runId, manifestId: receipt.manifestId, modelVersionId: receipt.modelVersionId,
@@ -663,6 +763,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         if (evidencePath) expect(bytes.equals(readFileSync(join(evidencePath, "corrected-valuation-artifact.json")))).toBe(true);
       }
     }
+    expect(ventureOutcomes.sort()).toEqual(["feasible", "full_future_dilution", "infeasible_ownership_above_one", "no_exit_equity"]);
   });
 
   it.runIf(restored)("discovers saved valuations and reopens the same run, attempt, and receipt after restore", async () => {
@@ -683,6 +784,10 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     })]));
     const attempt = await unconfigured.request(`${base}/attempts/${receipt.attemptId}`, { headers });
     expect(await attempt.json()).toMatchObject({ receipts: [receipt] });
+    // #82: the reopened run names the model it was pinned to; this run had no scenario.
+    const reopened = await (await unconfigured.request(`${base}/runs/${receipt.runId}`, { headers })).json();
+    expect(reopened).toMatchObject({ runId: receipt.runId, manifestId: receipt.manifestId,
+      pin: { status: "pinned", modelId: model, scenarioId: null } });
     const artifact = await unconfigured.request(`${base}/receipts/${receipt.id}/artifact`, { headers });
     expect(artifact.status).toBe(200);
     expect(digest(Buffer.from(await artifact.arrayBuffer()))).toBe(receipt.artifact.sha256);
@@ -694,8 +799,12 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       { scenarioId: scenario.id, revision: { status: "current", used: { modelVersion: 3 } } },
       { scenarioId: scenario.id, revision: { status: "stale", used: { modelVersion: 2 } } },
     ]);
-    const scenarioRuns: { attemptId: string; manifestId: string }[] = comparison.runs;
+    const scenarioRuns: { runId: string; attemptId: string; manifestId: string; revision: { used: { modelVersion: number; snapshotDigest: string } } }[] = comparison.runs;
     for (const [index, entry] of scenarioRuns.entries()) {
+      // #82: each reopened run reads back the same model revision and scenario the history list reports for it.
+      const reopenedRun = await (await unconfigured.request(`${base}/runs/${entry.runId}`, { headers })).json();
+      expect(reopenedRun).toMatchObject({ runId: entry.runId, manifestId: entry.manifestId, pin: { status: "pinned", modelId: model,
+        modelVersion: entry.revision.used.modelVersion, modelSnapshotDigest: entry.revision.used.snapshotDigest, scenarioId: scenario.id } });
       const savedAttempt = await (await unconfigured.request(`${base}/attempts/${entry.attemptId}`, { headers })).json();
       const saved = OutputReceipt.parse(savedAttempt.receipts[0]);
       expect(saved.manifestId).toBe(entry.manifestId);
@@ -769,4 +878,100 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect(await ambiguous.json()).toEqual({ error: "invalid_valuation_history_query" });
     }
   }, 15_000);
+
+  // #1231 part 2: every surface that serves a stored valuation run rechecks current authorization on each read.
+  // Case ids SR-01 to SR-04 are stable so a later gate can require them by name. Revocation on the next request is
+  // #61's rule, applied here to stored runs. Each case puts back what it removed, so the rest of the suite is unchanged.
+  async function storedRun() {
+    const [row] = await sql`select o.receipt, m.manifest->'body'->'parameters' as parameters
+      from domain_run_outputs o join domain_run_manifests m on m.id=o.manifest_id and m.organization_id=o.organization_id
+      where o.organization_id=${org} and o.receipt->>'modelVersionId'='real-options-1_0_0'
+        and m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'runId' limit 1`;
+    const receipt = OutputReceipt.parse(row.receipt);
+    const base = `/v1/projects/${project}`;
+    const attempt = await (await unconfigured.request(`${base}/attempts/${receipt.attemptId}`, { headers })).json();
+    // The surfaces that serve a stored run: history list, reopen, attempt, receipt, evidence and artifact download.
+    const surfaces = {
+      list: `${base}/model-registry/real-options-1_0_0/runs?modelId=${model}`,
+      reopen: `${base}/runs/${receipt.runId}`,
+      attempt: `${base}/attempts/${receipt.attemptId}`,
+      receipt: `${base}/receipts/${receipt.id}`,
+      evidence: `${base}/evidence/${attempt.evidence.id}`,
+      artifact: `${base}/receipts/${receipt.id}/artifact`,
+    };
+    // Values private to this stored run: its identifiers and digests, the scenario's recorded source, and a result
+    // value from the artifact bytes. None may appear in a denial or in another workspace.
+    const artifact = JSON.parse(Buffer.from(await (await unconfigured.request(surfaces.artifact, { headers })).arrayBuffer()).toString());
+    const privateValues = [receipt.runId, receipt.id, receipt.manifestId, receipt.attemptId, attempt.evidence.id,
+      receipt.artifact.sha256, row.parameters.inputSha256, row.parameters.requestDigest, row.parameters.scenario.source,
+      `"underlyingStaticNpvMinor":${JSON.stringify(artifact.output.underlyingStaticNpvMinor)}`];
+    expect(privateValues.every(value => typeof value === "string" && value.length > 8)).toBe(true);
+    type Read = { status: number; text: string };
+    const readAll = async (target = unconfigured): Promise<Record<string, Read>> => Object.fromEntries(await Promise.all(Object.entries(surfaces).map(
+      async ([name, path]) => { const response = await target.request(path, { headers }); return [name, { status: response.status, text: await response.text() }]; })));
+    // The same app instance serves every read, so a denial after a success could only be skipped through a cache.
+    const expectServed = async () => {
+      for (const [name, read] of Object.entries(await readAll())) expect({ name, status: read.status }).toEqual({ name, status: 200 });
+    };
+    const expectHidden = (name: string, text: string) => {
+      for (const value of privateValues) expect({ name, leaked: text.includes(value) }).toEqual({ name, leaked: false });
+    };
+    const expectDenied = (reads: Record<string, Read>, status: number, error: string) => {
+      for (const [name, read] of Object.entries(reads)) {
+        // A recoverable denial: one status and JSON error code, and nothing else.
+        expect({ name, status: read.status, body: JSON.parse(read.text) }).toEqual({ name, status, body: { error } });
+        expectHidden(name, read.text);
+      }
+    };
+    return { readAll, expectServed, expectDenied };
+  }
+
+  it("#1231 SR-01: removing the membership denies every stored-run read on the next request, and re-adding restores it", async () => {
+    const { readAll, expectServed, expectDenied } = await storedRun();
+    await expectServed();
+    // Removing the membership also removes the member's project and provider grants (the foreign keys cascade).
+    const grants = await sql`select * from domain_project_grants where organization_id=${org} and user_id=${user}`;
+    const providerGrants = await sql`select * from domain_dataset_provider_grants where organization_id=${org} and user_id=${user}`;
+    const [membership] = await sql`delete from memberships where organization_id=${org} and user_id=${user} returning *`;
+    try {
+      expect(await sql`select 1 from domain_project_grants where organization_id=${org} and user_id=${user}`).toHaveLength(0);
+      expectDenied(await readAll(), 403, "membership_required");
+    } finally {
+      await sql`insert into memberships ${sql(membership)}`;
+      await sql`insert into domain_project_grants ${sql(grants)}`;
+      if (providerGrants.length) await sql`insert into domain_dataset_provider_grants ${sql(providerGrants)}`;
+    }
+    await expectServed();
+  }, 30_000);
+
+  it("#1231 SR-02: revoking the project grant denies every stored-run read without disclosure, and restoring it serves them", async () => {
+    const { readAll, expectServed, expectDenied } = await storedRun();
+    await expectServed();
+    await sql`update domain_project_grants set revoked_at=now() where organization_id=${org} and project_id=${project} and user_id=${user}`;
+    try {
+      expectDenied(await readAll(), 404, "not_found");
+    } finally {
+      await sql`update domain_project_grants set revoked_at=null where organization_id=${org} and project_id=${project} and user_id=${user}`;
+    }
+    await expectServed();
+  }, 30_000);
+
+  it("#1231 SR-03: after a tenant switch, the same person sees nothing of workspace A's stored run in workspace B", async () => {
+    const { readAll, expectServed, expectDenied } = await storedRun();
+    await expectServed();
+    // The same subject owns another organization holding a project with the same id, and asks it for A's model and
+    // run ids. Workspace B neither serves them nor says they exist.
+    const foreign = createApp(reopenedRepo, foreignOrg, security);
+    expectDenied(await readAll(foreign), 404, "not_found");
+    await expectServed();
+  }, 30_000);
+
+  it("#1231 SR-04: an identity with no membership in the organization is denied every stored-run read", async () => {
+    const { readAll, expectServed, expectDenied } = await storedRun();
+    const stranger = createApp(reopenedRepo, org, { ...security, verifyIdentity: async () => ({ active: true, credential_type: "user",
+      claims: { iss: "https://github.com", sub: "github|8099", aud: "valuation-test",
+        iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }) });
+    expectDenied(await readAll(stranger), 403, "membership_required");
+    await expectServed();
+  }, 30_000);
 });

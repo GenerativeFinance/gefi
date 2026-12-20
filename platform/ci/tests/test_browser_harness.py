@@ -1,0 +1,240 @@
+"""#1230: the browser CI harness pieces that run without a browser.
+
+The Platform / Python job has `node` but no Chromium, so these tests cover what decides a verdict:
+- count-assertions.mjs counts only node:assert calls that completed (sync and async), counts every failure including
+  one the check caught, makes the first assertion fail under the deliberate-failure control and records which, and
+  labels the `assert.ok` message it has to reconstruct;
+- run-journeys.mjs passes a journey only with exit 0, at least one passed assertion and no failed one; reports a forced
+  journey that never reached an assertion as `control-not-exercised` and refuses to force an excluded journey; names
+  the first failure; marks a service-unavailable failure as such; excludes a journey whose fixture env var or files are
+  missing; passes children only the allowlisted environment; and fails closed on archives and oversized evidence;
+- the browser smoke and journey runner keep their no-credential, no-pages-verify shape.
+Live runs against a built app are recorded on #1230; they need a browser and are not repeated here.
+"""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import textwrap
+import unittest
+
+ROOT = Path(__file__).resolve().parents[3]
+BROWSER = ROOT / "platform" / "ci" / "browser"
+NODE = shutil.which("node")
+
+
+def node(script, *args, env=None, cwd=None):
+    if NODE is None:
+        raise AssertionError("node is required for python-ci-tests (the Platform / Python job installs it)")
+    return subprocess.run([NODE, *args, script], capture_output=True, text=True, env=env, cwd=cwd, timeout=60)
+
+
+class CountAssertionsTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.count = self.tmp / "count"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def run_check(self, body, force=False):
+        script = self.tmp / "check.mjs"
+        script.write_text(textwrap.dedent(body))
+        env = {"PATH": "/usr/bin:/bin", "GEFI_ASSERTION_COUNT_FILE": str(self.count), "GEFI_FORCE_FAILURE": "1" if force else "0"}
+        done = node(str(script), "--import", str(BROWSER / "count-assertions.mjs"), env=env)
+        return done, json.loads(self.count.read_text()) if self.count.exists() else None
+
+    def test_counts_default_named_and_plain_assert_calls(self):
+        done, record = self.run_check("""
+            import assert from "node:assert/strict";
+            import { equal, deepEqual } from "node:assert/strict";
+            import plain from "node:assert";
+            assert.equal(1, 1); equal(2, 2); deepEqual([1], [1]); assert.ok(true); plain.match("ab", /a/);
+        """)
+        self.assertEqual((done.returncode, record), (0, {"passed": 5, "failed": 0, "forced": None}), done.stderr)
+
+    def test_no_assertion_counts_zero(self):
+        done, record = self.run_check("console.log('looked around, asserted nothing');\n")
+        self.assertEqual((done.returncode, record["passed"]), (0, 0))
+
+    def test_a_caught_failure_is_counted_as_failed_not_passed(self):
+        done, record = self.run_check("""
+            import assert from "node:assert/strict";
+            assert.equal(1, 1);
+            try { assert.equal(1, 2); } catch { /* the check swallows it */ }
+        """)
+        self.assertEqual((done.returncode, record), (0, {"passed": 1, "failed": 1, "forced": None}), done.stderr)
+
+    def test_async_assertions_count_only_once_settled(self):
+        done, record = self.run_check("""
+            import assert from "node:assert/strict";
+            await assert.rejects(Promise.reject(new Error("expected")));
+            await assert.rejects(Promise.resolve(1)).catch(() => {});
+            await assert.doesNotReject(Promise.resolve(1));
+        """)
+        self.assertEqual((done.returncode, record), (0, {"passed": 2, "failed": 1, "forced": None}), done.stderr)
+
+    def test_forced_failure_names_and_records_the_first_assertion(self):
+        done, record = self.run_check("""
+            import assert from "node:assert/strict";
+            assert.equal(1, 1);
+            assert.equal(2, 2);
+        """, force=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("deliberate-failure control: assertion #1 (assert.equal) forced to fail", done.stderr)
+        self.assertEqual(record, {"passed": 0, "failed": 1, "forced": "assertion #1 (assert.equal)"})
+
+    def test_a_forced_run_that_never_asserts_records_no_control(self):
+        done, record = self.run_check("process.exit(3);\n", force=True)
+        self.assertEqual((done.returncode, record["forced"]), (3, None))
+
+    def test_a_real_failure_keeps_its_message_and_points_at_the_check(self):
+        done, _ = self.run_check("""
+            import assert from "node:assert/strict";
+            assert.equal(1, 1);
+            assert.ok(1 === 2);
+        """)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertRegex(done.stderr, r"The expression evaluated to a falsy value at file://\S+check\.mjs:4:")
+        self.assertIn("[message reconstructed by count-assertions.mjs", done.stderr)
+        self.assertNotIn("original.apply", done.stderr)
+
+
+RUNNER_PROBE = """
+import { classify, childEnv, exclusion, firstFailure, scanEvidence, JOURNEYS } from %s;
+const cases = {
+  passed: classify({ code: 0, assertions: 3, output: "" }),
+  zero: classify({ code: 0, assertions: 0, output: "" }),
+  caught: classify({ code: 0, assertions: 3, failedAssertions: 1, output: "" }),
+  forced: classify({ code: 1, assertions: 0, output: "", forced: true, forcedAssertion: "assertion #1 (assert.match)" }),
+  notExercised: classify({ code: 1, assertions: 0, output: "Error: boom before asserting", forced: true }),
+  failed: classify({ code: 1, assertions: 2, output: "noise\\nAssertionError [ERR_ASSERTION]: totals differ\\n  at x" }),
+  unavailable: classify({ code: 1, assertions: 1, output: "Error: fetch failed: connect ECONNREFUSED 127.0.0.1:9" }),
+  timeout: classify({ code: null, assertions: 0, output: "" }),
+  excluded: classify({ code: null, assertions: 0, output: "", excluded: "needs TEST_RUNWAY_EVIDENCE" }),
+};
+const leaks = scanEvidence(process.argv[2], ["fixture-private-value-123"]);
+const parent = { PATH: "/bin", HOME: "/h", GITHUB_TOKEN: "x", AWS_SECRET_ACCESS_KEY: "y", TEST_RUNWAY_EVIDENCE: "/r.json",
+  TEST_RUNWAY_BEARER: "b", CHROMIUM_EXECUTABLE_PATH: "/c" };
+const env = { runway: childEnv(parent, "runway-workspace", { WEB_TEST_URL: "u" }), comparison: childEnv(parent, "comparison-outcome", {}) };
+const exclusions = {
+  unset: exclusion("runway-workspace", {}),
+  receiptOnly: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json" }, (p) => p === "/r.json"),
+  both: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json" }, () => true),
+  other: exclusion("comparison-outcome", {}),
+};
+console.log(JSON.stringify({ cases, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded") }));
+"""
+
+
+class JourneyRunnerTests(unittest.TestCase):
+    def test_verdicts_and_evidence_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "evidence"
+            (evidence / "a").mkdir(parents=True)
+            (evidence / "a" / "log.txt").write_text("clean log\n")
+            (evidence / "a" / "trace.txt").write_text("Authorization: Bearer gho_abcdefghijklmnop\n")
+            (evidence / "b.json").write_text('{"note": "fixture-private-value-123"}')
+            (evidence / "c.txt").write_text("nothing private here")
+            (evidence / "trace.zip").write_bytes(b"PK\x03\x04 compressed, cannot be read as text")
+            with open(evidence / "huge.log", "wb") as big:  # sparse: 50 MiB + 1 byte without writing it
+                big.truncate(50 * 1024 * 1024 + 1)
+            probe = Path(tmp) / "probe.mjs"
+            probe.write_text(RUNNER_PROBE % json.dumps((BROWSER / "run-journeys.mjs").as_uri()))
+            done = subprocess.run([NODE, str(probe), str(evidence)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            result = json.loads(done.stdout)
+        cases = result["cases"]
+        self.assertEqual(cases["passed"], {"state": "passed", "detail": "3 assertions"})
+        self.assertEqual(cases["zero"], {"state": "failed", "detail": "exited 0 having passed no assertion"})
+        self.assertEqual(cases["caught"], {"state": "failed", "detail": "exited 0 but 1 assertion(s) failed and were caught"})
+        self.assertEqual(cases["forced"], {"state": "failed", "detail": "deliberate-failure control: assertion #1 (assert.match) forced to fail"})
+        self.assertEqual(cases["notExercised"]["state"], "control-not-exercised")
+        self.assertEqual(cases["failed"], {"state": "failed", "detail": "AssertionError [ERR_ASSERTION]: totals differ"})
+        self.assertTrue(cases["unavailable"]["detail"].startswith("service unavailable: "), cases["unavailable"])
+        self.assertEqual(cases["timeout"], {"state": "failed", "detail": "timed out"})
+        self.assertEqual(cases["excluded"]["state"], "excluded")
+        kinds = {leak["file"]: leak["kind"] for leak in result["leaks"]}
+        self.assertEqual(sorted(kinds), ["a/trace.txt", "b.json", "huge.log", "trace.zip"])
+        self.assertTrue(kinds["a/trace.txt"].startswith("token shape"), kinds)
+        self.assertEqual(kinds["b.json"], "private env value")
+        self.assertEqual(kinds["huge.log"], "unscanned: larger than 50 MiB")
+        self.assertEqual(kinds["trace.zip"], "unscanned: compressed archive")
+        self.assertEqual(result["env"]["runway"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c",
+                                                   "TEST_RUNWAY_EVIDENCE": "/r.json", "TEST_RUNWAY_BEARER": "b", "WEB_TEST_URL": "u"})
+        self.assertEqual(result["env"]["comparison"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c"})
+        exclusions = result["exclusions"]
+        self.assertIn("needs TEST_RUNWAY_EVIDENCE", exclusions["unset"])
+        self.assertEqual(exclusions["receiptOnly"], "fixture file(s) missing: 1 of 2 named by TEST_RUNWAY_EVIDENCE")
+        self.assertIsNone(exclusions["both"])
+        self.assertIsNone(exclusions["other"])
+        self.assertTrue(all("gho_" not in json.dumps(leak) and "fixture-private" not in json.dumps(leak) for leak in result["leaks"]))
+        self.assertEqual(result["journeys"], ["runway-workspace", "workspace-access", "cash-export-scope", "comparison-outcome", "a11y-structure"])
+        self.assertEqual(result["first"], "locator.click: Timeout 5000ms exceeded")
+
+    def test_forcing_an_excluded_journey_is_refused_before_anything_runs(self):
+        env = {"PATH": "/usr/bin:/bin"}
+        done = subprocess.run([NODE, str(BROWSER / "run-journeys.mjs"), "--evidence", tempfile.gettempdir() + "/never-used",
+                               "--journeys", "runway-workspace,comparison-outcome", "--force-failure", "runway-workspace"],
+                              capture_output=True, text=True, env=env, timeout=60)
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertIn("--force-failure runway-workspace: that journey would be excluded", done.stderr)
+
+    def test_the_five_journeys_exist_and_are_the_inventory_pr_batch(self):
+        inventory = json.loads((BROWSER / "inventory.json").read_text())["scripts"]
+        batch = sorted(r["script"] for r in inventory if r["batch"] == "pr-journeys")
+        scripts = ROOT / "platform" / "apps" / "web" / "scripts"
+        for name in ("runway-workspace", "workspace-access", "cash-export-scope", "comparison-outcome", "a11y-structure"):
+            self.assertTrue((scripts / f"{name}-browser-check.mjs").is_file(), name)
+        self.assertEqual(len(batch), 5)
+
+
+SMOKE_PROBE = """
+const smoke = await import(%s);
+console.log(JSON.stringify({ passes: smoke.PASSES, query: smoke.SYNTHETIC_QUERY, deadline: smoke.DEADLINE_MS,
+                             step: smoke.STEP_TIMEOUT_MS, tabs: smoke.MAX_TABS }));
+"""
+
+
+class PreviewSmokePlanTests(unittest.TestCase):
+    # S02-T18: the built-preview smoke covers a phone viewport and keyboard-only use, with fixed synthetic input and a
+    # bound on its run time. Importing the module must not launch a browser (the Python job has none).
+    def test_viewports_keyboard_synthetic_input_and_bounds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            probe = Path(tmp) / "probe.mjs"
+            probe.write_text(SMOKE_PROBE % json.dumps((BROWSER / "preview-browser-smoke.mjs").as_uri()))
+            done = subprocess.run([NODE, str(probe)], capture_output=True, text=True, timeout=60,
+                                  env={"PATH": "/usr/bin:/bin", "CHROMIUM_EXECUTABLE_PATH": "/nonexistent"})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        plan = json.loads(done.stdout)
+        widths = sorted(p["context"]["viewport"]["width"] for p in plan["passes"])
+        self.assertLessEqual(widths[0], 400, "a phone-width pass")
+        self.assertGreaterEqual(widths[-1], 1280, "a desktop pass")
+        self.assertIn("keyboard", [p["input"] for p in plan["passes"]])
+        self.assertTrue(any(p["context"].get("hasTouch") for p in plan["passes"]))
+        self.assertRegex(plan["query"], r"^[a-z-]{1,32}$")
+        self.assertLessEqual(plan["deadline"], 120_000)
+        self.assertLess(plan["step"], plan["deadline"])
+        self.assertLessEqual(plan["tabs"], 20)
+
+
+class ShapeTests(unittest.TestCase):
+    def test_no_browser_in_pages_verify_and_no_credentials_in_the_harness(self):
+        verify = (ROOT / ".github" / "workflows" / "pages-verify.yml").read_text()
+        for word in ("playwright", "chromium", "preview-browser-smoke", "run-journeys"):
+            self.assertNotIn(word, verify.lower())
+        for name in ("preview-browser-smoke.mjs", "run-journeys.mjs", "count-assertions.mjs", "locale-input-observations.mjs"):
+            text = (BROWSER / name).read_text()
+            for secret in ("GITHUB_TOKEN", "GH_TOKEN", "CLOUDFLARE_API_TOKEN", "secrets."):
+                self.assertNotIn(secret, text, name)
+
+    def test_no_workflow_runs_the_harness_yet(self):
+        # Wiring is S02's (central CI) and waits on #1230's owner decisions 2 and 3. Replace this guard when it lands.
+        callers = [p.name for p in (ROOT / ".github" / "workflows").glob("*.y*ml")
+                   if "ci/browser/" in p.read_text()]
+        self.assertEqual(callers, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

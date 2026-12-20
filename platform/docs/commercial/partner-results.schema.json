@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gefi.io/docs/commercial/partner-results.schema.json",
+  "title": "GeFi design-partner results record (Refs #1251)",
+  "description": "One record per partner, workflow test or pilot proposal. Identifiers are pseudonymous. The schema has no field for a person's or company's name, a contact detail, a domain or any company financial figure; records live only in the private store named by #1255 part 2, never in this repository. Statuses reuse the five outcomes of platform/packages/schemas/src/domain/common.ts.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/partner" },
+    { "$ref": "#/$defs/test" },
+    { "$ref": "#/$defs/proposal" }
+  ],
+  "$defs": {
+    "recordVersion": { "const": "gefi.partner-results.v1" },
+    "outcome": { "enum": ["not_run", "blocked", "failed", "passed", "inconclusive"] },
+    "reason": { "type": "string", "minLength": 1, "maxLength": 500, "allOf": [ { "$ref": "#/$defs/noIdentifyingText" } ] },
+    "noIdentifyingText": {
+      "description": "Free text may not carry an email address, a URL or web address, a common domain name, an international phone number or a currency amount. A guard, not a guarantee: the facilitator still paraphrases without names or figures.",
+      "not": { "pattern": "[^\\s@]+@[^\\s@]+\\.[^\\s@]+|[A-Za-z][A-Za-z0-9+.-]*://|\\bwww\\.|\\b[A-Za-z0-9-]+\\.(com|org|net|io|co|ai|vc|fund|capital|ventures|uk|eu|de|fr|ch|us)\\b|\\+[0-9][0-9 ().-]{6,}[0-9]|[$\u20ac\u00a3\u00a5][ ]?[0-9]|\\b(USD|EUR|GBP|CHF|JPY)[ ]?[0-9]" }
+    },
+    "date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "partnerId": { "type": "string", "pattern": "^P-[0-9]{3}$", "description": "Pseudonymous. The mapping to a real organisation is kept only in the private store." },
+    "commit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "workflow": {
+      "enum": ["venture_round_pack", "fund_cash_flow_performance"],
+      "description": "The options of #1255 part 1. Selecting one here records the workflow the session tested, not the owner's decision."
+    },
+    "reasonUnlessPassed": {
+      "if": { "properties": { "status": { "not": { "const": "passed" } } }, "required": ["status"] },
+      "then": { "required": ["reason"] }
+    },
+    "noValueWhenNotRun": {
+      "if": { "properties": { "status": { "enum": ["not_run", "blocked"] } }, "required": ["status"] },
+      "then": { "not": { "required": ["value"] } }
+    },
+    "valueWhenPassed": {
+      "if": { "properties": { "status": { "const": "passed" } }, "required": ["status"] },
+      "then": { "required": ["value"] }
+    },
+    "minutesMeasure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "unit"],
+      "properties": {
+        "status": { "$ref": "#/$defs/outcome" },
+        "value": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "unit": { "const": "minutes" },
+        "reason": { "$ref": "#/$defs/reason" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/reasonUnlessPassed" },
+        { "$ref": "#/$defs/noValueWhenNotRun" },
+        { "$ref": "#/$defs/valueWhenPassed" }
+      ]
+    },
+    "qualityMeasure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "unit", "reference_check"],
+      "properties": {
+        "status": { "$ref": "#/$defs/outcome" },
+        "value": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "unit": { "const": "rubric_points_0_10" },
+        "rubric_revision": { "$ref": "#/$defs/commit" },
+        "reference_check": {
+          "enum": ["matched", "mismatched", "not_applicable", "not_run"],
+          "description": "Comparison with the fixture's reference values (for example the reference-two-round-dilution case). not_applicable when the partner invented the inputs."
+        },
+        "reason": { "$ref": "#/$defs/reason" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/reasonUnlessPassed" },
+        { "$ref": "#/$defs/noValueWhenNotRun" },
+        { "$ref": "#/$defs/valueWhenPassed" }
+      ]
+    },
+    "costMeasure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "partner_cost_band", "session_tool_cost"],
+      "properties": {
+        "status": { "$ref": "#/$defs/outcome" },
+        "partner_cost_band": {
+          "enum": ["band_1", "band_2", "band_3", "band_4", "not_disclosed", "not_asked"],
+          "description": "The partner's stated band for what this workflow costs them today. Band limits are defined by the protocol revision, not here, so no amount is stored."
+        },
+        "partner_cost_basis": { "enum": ["staff_time", "tools", "staff_time_and_tools", "not_disclosed", "not_asked"] },
+        "session_tool_cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "$ref": "#/$defs/outcome" },
+            "amount": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,8})\\.[0-9]{2}$", "description": "Exact decimal string in the stated currency; never a float." },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "basis": { "enum": ["metered_compute", "estimated_compute", "none_local_build"] },
+            "reason": { "$ref": "#/$defs/reason" }
+          },
+          "allOf": [
+            { "$ref": "#/$defs/reasonUnlessPassed" },
+            {
+              "if": { "properties": { "status": { "const": "passed" } }, "required": ["status"] },
+              "then": { "required": ["amount", "currency", "basis"] }
+            },
+            {
+              "if": { "properties": { "status": { "enum": ["not_run", "blocked"] } }, "required": ["status"] },
+              "then": { "not": { "required": ["amount"] } }
+            }
+          ]
+        },
+        "reason": { "$ref": "#/$defs/reason" }
+      },
+      "allOf": [ { "$ref": "#/$defs/reasonUnlessPassed" } ]
+    },
+    "renewalMeasure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "unit"],
+      "properties": {
+        "status": { "$ref": "#/$defs/outcome" },
+        "value": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "unit": { "const": "intent_scale_1_5" },
+        "stated_reason": { "type": "string", "minLength": 1, "maxLength": 500, "allOf": [ { "$ref": "#/$defs/noIdentifyingText" } ], "description": "The partner's reason for the score, paraphrased without names or figures." },
+        "reason": { "$ref": "#/$defs/reason" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/reasonUnlessPassed" },
+        { "$ref": "#/$defs/noValueWhenNotRun" },
+        {
+          "if": { "properties": { "status": { "const": "passed" } }, "required": ["status"] },
+          "then": { "required": ["value", "stated_reason"] }
+        }
+      ]
+    },
+    "partner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_version", "kind", "partner_id", "segment", "selected_workflow", "date_recruited", "status"],
+      "properties": {
+        "record_version": { "$ref": "#/$defs/recordVersion" },
+        "kind": { "const": "partner" },
+        "partner_id": { "$ref": "#/$defs/partnerId" },
+        "segment": { "enum": ["venture_capital", "private_markets", "family_office", "corporate_finance", "other"] },
+        "selected_workflow": { "$ref": "#/$defs/workflow" },
+        "date_recruited": { "$ref": "#/$defs/date" },
+        "status": { "$ref": "#/$defs/outcome" },
+        "reason": { "$ref": "#/$defs/reason" }
+      },
+      "allOf": [ { "$ref": "#/$defs/reasonUnlessPassed" } ]
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_version", "kind", "test_id", "partner_id", "date", "workflow", "build", "commit", "input_origin", "protocol_revision", "measures", "status"],
+      "properties": {
+        "record_version": { "$ref": "#/$defs/recordVersion" },
+        "kind": { "const": "test" },
+        "test_id": { "type": "string", "pattern": "^T-[0-9]{3}$" },
+        "partner_id": { "$ref": "#/$defs/partnerId" },
+        "date": { "$ref": "#/$defs/date" },
+        "workflow": { "$ref": "#/$defs/workflow" },
+        "build": { "enum": ["local_named_commit", "staging_named_commit"] },
+        "commit": { "$ref": "#/$defs/commit" },
+        "input_origin": { "enum": ["fictional_fixture", "partner_invented"] },
+        "fixture": { "enum": ["northwind_atlas", "vc_reference_two_round_dilution", "northwind_vc_series_a"] },
+        "protocol_revision": { "$ref": "#/$defs/commit" },
+        "measures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["task_time", "result_quality", "review_time", "cost", "renewal_intent"],
+          "properties": {
+            "task_time": { "$ref": "#/$defs/minutesMeasure" },
+            "result_quality": { "$ref": "#/$defs/qualityMeasure" },
+            "review_time": { "$ref": "#/$defs/minutesMeasure" },
+            "cost": { "$ref": "#/$defs/costMeasure" },
+            "renewal_intent": { "$ref": "#/$defs/renewalMeasure" }
+          }
+        },
+        "status": { "$ref": "#/$defs/outcome" },
+        "reason": { "$ref": "#/$defs/reason" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/reasonUnlessPassed" },
+        {
+          "if": { "properties": { "input_origin": { "const": "fictional_fixture" } }, "required": ["input_origin"] },
+          "then": { "required": ["fixture"] },
+          "else": { "not": { "required": ["fixture"] } }
+        }
+      ]
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_version", "kind", "proposal_id", "partner_id", "template_revision", "counsel_review_date", "stage", "status"],
+      "properties": {
+        "record_version": { "$ref": "#/$defs/recordVersion" },
+        "kind": { "const": "proposal" },
+        "proposal_id": { "type": "string", "pattern": "^PP-[0-9]{3}$" },
+        "partner_id": { "$ref": "#/$defs/partnerId" },
+        "template_revision": { "$ref": "#/$defs/commit" },
+        "counsel_review_date": {
+          "oneOf": [ { "$ref": "#/$defs/date" }, { "type": "null" } ],
+          "description": "Date counsel reviewed template_revision; null until reviewed. A proposal cannot be sent, accepted or declined without it (#1254 question 6)."
+        },
+        "stage": { "enum": ["drafted", "sent", "accepted", "declined"] },
+        "status": { "$ref": "#/$defs/outcome" },
+        "reason": { "$ref": "#/$defs/reason" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/reasonUnlessPassed" },
+        {
+          "if": { "properties": { "stage": { "enum": ["sent", "accepted", "declined"] } }, "required": ["stage"] },
+          "then": { "properties": { "counsel_review_date": { "$ref": "#/$defs/date" } } }
+        }
+      ]
+    }
+  }
+}

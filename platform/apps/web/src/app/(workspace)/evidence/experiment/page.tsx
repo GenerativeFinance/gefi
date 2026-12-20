@@ -6,7 +6,9 @@ import { CommodityFlowReader } from "@/components/m8/commodity-flow-reader";
 import commodityStudy from "@/lib/m8/fixtures/gfm05-missing-quantity-final.json";
 import commodityLineage from "@/lib/m8/fixtures/gfm05-source-vintage.json";
 import experiment from "../../../../../../../domain/examples/experiment-evidence.v1.json";
+import termExamples from "@/lib/m8/fixtures/convertible-retained-examples-v1.json";
 import run from "../../../../../../../domain/examples/run-manifest.v1.json";
+import fixtures from "@/lib/m8/hft-performance-fixtures.json";
 
 export const metadata = { title: "Experiment evidence inspection — GeFi" };
 const example = {
@@ -30,7 +32,7 @@ export default function ExperimentEvidencePage() {
         </div>
       </div>
       <a className="btn" href="#macro-theme-lineage">Inspect synthetic macro theme sources</a>
-      <ExperimentReceiptReader example={example} />
+      <ExperimentReceiptReader example={example} fixtures={fixtures} termExamples={termExamples.outputs.map(item => ({ id: item.id, bundle: item.bundle }))} />
       <MacroThemeLineage />
       <CommodityFlowReader study={commodityStudy} lineage={commodityLineage} />
       <p><Link className="btn" href="/evidence/execution">Inspect retained paper execution quantities</Link></p>

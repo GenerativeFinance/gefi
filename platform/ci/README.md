@@ -57,8 +57,21 @@ collecting and the declared tests it removes; each side is a git revision, a
 checkout directory or a saved inventory. It reads test declarations and each
 revision's own `ci/run.py` statically, runs nothing, always exits 0 and is not
 read by `Platform / Required`. There is no checked-in list of test names to
-keep in step. Data-driven cases that only exist at run time are not seen; the
-module docstring states the limits.
+keep in step. It also inventories the suites `financial-conformance.mts`
+selects for itself (`financial-typescript`, `financial-python`) and lists each
+`research/` test file that no measured group collects, with the manual command
+its README documents.
+
+Data-driven cases that only exist at run time are listed only on request:
+`collect <checkout> --runtime` uses collection-only commands (`vitest list
+--json` with the lane's excludes, unittest loader enumeration) and runs no test;
+`--vitest-list GROUP=FILE` reads a saved listing. Every other group, and every
+group of a git revision (the workflow step), is recorded as `not_enumerated`
+with its reason, and cases are compared only where both sides were listed in
+the same kind of environment (a test registered only with `DATABASE_URL` is
+listed only where it is set). Listing the base tree on every change needs an
+install and is left to the owner decision in #1224; the module docstring states
+the limits.
 
 ## Optional GF-M66 host benchmark (#178)
 
@@ -211,3 +224,11 @@ Both runs use the candidate's actual replay implementation and check the
 versioned owner receipt. Retained workbook comparisons carry their original
 LibreOffice and source identity. The extended job does not run LibreOffice.
 The published study's optional fresh workbook command remains separate.
+
+## CI mutation check (informational, #1235)
+
+`ci_mutation.py` applies each seed in `ci-mutation-seeds.json` to a scratch copy, runs only that seed's test
+command on a clean and a warm copy, and reports `killed`, `survived`, `not_run` and `error` separately; `not_run`
+and `error` never count as killed. The seed list is **proposed**, not agreed. It exits 0 unless `--strict` is
+given, and it is not part of `Platform / Required`. The proposed workflow job and the open retention and schedule
+decisions (#970, #971) are in `../docs/ci-mutation.md`.

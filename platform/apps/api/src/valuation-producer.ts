@@ -3,12 +3,25 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
+import { z } from "zod";
 import { runProducerCommand } from "./cash-producer.js";
+import fundRuntime from "./fund-cash-runtime.json" with { type: "json" };
+import { fundCashContract } from "./fund-cash-contract.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
 const valuationSourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
-const catalogue = {
+type CatalogueSpec = {
+  definitionId: string;
+  module: string;
+  entry?: string;
+  tag: string;
+  declarationDigest: string;
+  dependencies: readonly string[];
+  sourceRevision: string;
+  contract?: "fund";
+};
+const catalogue: Record<string, CatalogueSpec> = {
   "liquidation-1_0_0": {
     sourceRevision: valuationSourceRevision,
     definitionId: "model-liquidation-valuation", module: "liquidation", tag: "liquidation-1.0.0",
@@ -41,6 +54,11 @@ const catalogue = {
     declarationDigest: "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
     dependencies: ["runway_worker"],
   },
+  "fund-cash-model-1_0_0": {
+    definitionId: "model-fund-cash-flow-modeler", module: "fund_cash_model", tag: "fund-cash-model-1.0.0",
+    declarationDigest: fundRuntime.declarationDigest, sourceRevision: fundRuntime.sourceRevision, contract: "fund",
+    dependencies: Object.keys(fundRuntime.moduleHashes).filter(name => !["__init__", "cash", "debt", "fund_cash_model"].includes(name)),
+  },
   "spin-off-1_0_0": {
     definitionId: "model-spin-off-model", module: "spin_off", tag: "spin-off-1.0.0",
     sourceRevision: "475908a2c524099807b127ce323b7877deb8605e",
@@ -60,8 +78,15 @@ const catalogue = {
     declarationDigest: "639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c",
     dependencies: ["debt", "runway", "working_capital"],
   },
-} as const;
-const moduleHashes = {
+  "vc-valuation-1_0_0": {
+    // GF-M32 imports its field checks from `debt` and its exact ratios from `discounting`.
+    definitionId: "model-vc-method-valuation", module: "vc_valuation", tag: "vc-valuation-1.0.0",
+    declarationDigest: "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
+    sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db", dependencies: ["debt", "discounting"],
+  },
+};
+const moduleHashes: Record<string, string> = {
+  ...fundRuntime.moduleHashes,
   __init__: "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
   cash: "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
   grounding: "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8",
@@ -79,8 +104,9 @@ const moduleHashes = {
   spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
   carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
   startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
+  vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
   working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
-} as const;
+};
 const run = `
 import importlib, json, sys
 sys.path.insert(0, sys.argv[1])
@@ -131,7 +157,17 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
   return new Map(await Promise.all(Object.entries(catalogue).map(async ([id, spec]) => {
     const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
-    const names = ["__init__", "cash", spec.module, ...spec.dependencies] as const;
+    const contract = spec.contract === "fund" ? fundCashContract(JSON.parse(declaration.toString("utf8"))) : undefined;
+    // GF-M32 declares closed JSON input and output schemas in its pinned declaration.
+    const declared = spec.module === "vc_valuation" ? JSON.parse(declaration.toString("utf8")) as {
+      inputSchema: Parameters<typeof z.fromJSONSchema>[0]; outputSchema: Parameters<typeof z.fromJSONSchema>[0];
+    } : undefined;
+    const inputSchema = declared && z.fromJSONSchema(declared.inputSchema);
+    const outputSchema = declared && z.fromJSONSchema(declared.outputSchema);
+    // Fund keeps debt ahead of the primary module; runway and others keep main's dependency order.
+    const names = (spec.contract === "fund"
+      ? ["__init__", "cash", "debt", spec.module, ...spec.dependencies]
+      : ["__init__", "cash", spec.module, ...spec.dependencies]);
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
       if (await bytesDigest(bytes) !== moduleHashes[name]) throw new Error("valuation_producer_source_unapproved");
@@ -145,6 +181,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },
       async produce(input, signal) {
         if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: null };
+        try { contract?.input(input); } catch { return { reason: "FUND_INPUT_CONTRACT", exitCode: null }; }
+        if (inputSchema && !inputSchema.safeParse(input).success) return { reason: "valuation_input_invalid", exitCode: null };
         if (await bytesDigest(await readFile(python)) !== executableDigest) return { reason: "valuation_python_changed", exitCode: null };
         const dir = await mkdtemp(join(tmpdir(), "gefi-valuation-"));
         try {
@@ -152,7 +190,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           await mkdir(packagePath, { mode: 0o700 });
           await Promise.all(entries.map(([name, content]) => writeFile(join(packagePath, `${name}.py`), content, { mode: 0o600 })));
           const entrypoint = spec.module === "runway" ? runRunway : run;
-          const entry = "entry" in spec ? spec.entry : spec.module;
+          const entry = spec.entry ?? spec.module;
           const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module, entry],
             valuationArtifactBytes, canonical(input), signal);
           if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: result.exitCode };
@@ -165,7 +203,10 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }
           try {
-            return { output: JSON.parse(result.stdout) as unknown, exitCode: 0 };
+            const output: unknown = JSON.parse(result.stdout);
+            await contract?.output(output, input);
+            if (outputSchema && !outputSchema.safeParse(output).success) return { reason: "valuation_producer_response_invalid", exitCode: 0 };
+            return { output, exitCode: 0 };
           } catch {
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }

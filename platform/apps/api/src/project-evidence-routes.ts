@@ -16,6 +16,26 @@ const datasetPath = z.object({ projectId: Id, datasetId: Id.optional() });
 const datasetQuery = z.strictObject({ after: Id.optional(), snapshotId: Id.optional(),
   use: DataUse.optional(), output: DataPolicy.shape.permittedOutputs.element.optional() });
 
+// #82: the model and scenario identity a valuation run was admitted under, read back from its verified manifest so a
+// reopened run names exactly what it ran. Only the identity is returned, never the run's input. A reader without
+// models:read is told the pin is withheld rather than shown an absent one.
+const valuationPin = z.object({
+  modelId: z.uuid(), modelVersion: z.number().int().positive().safe(), modelSnapshotDigest: Digest,
+  scenario: z.object({ scenarioId: z.uuid() }).optional(),
+});
+export type RunPin =
+  | { status: "pinned"; modelId: string; modelVersion: number; modelSnapshotDigest: string; scenarioId: string | null }
+  | { status: "withheld"; reason: "models_read_required" }
+  | { status: "not_pinned" };
+export function runPin(parameters: Record<string, unknown>, modelsReadable: boolean): RunPin {
+  if (parameters.execution !== valuationExecution) return { status: "not_pinned" };
+  const pin = valuationPin.safeParse(parameters);
+  if (!pin.success) throw new Error("run_binding_mismatch");
+  if (!modelsReadable) return { status: "withheld", reason: "models_read_required" };
+  const { modelId, modelVersion, modelSnapshotDigest, scenario } = pin.data;
+  return { status: "pinned", modelId, modelVersion, modelSnapshotDigest, scenarioId: scenario?.scenarioId ?? null };
+}
+
 export function projectEvidenceServices(repository: Repository): RunManifestServices {
   return {
     resolveGrants: resolveProjectGrants,
@@ -100,10 +120,10 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
       const runs = createRunManifestRepository(repository, principal, services);
       const evidence = createExperimentEvidenceRepository(repository, principal, services);
       if (resource === "runs" && !view) {
-        const { runId, manifest, attempts } = await runs.run(scope, id);
+        const { runId, manifest, attempts, modelsReadable } = await runs.run(scope, id);
         const { modelDefinitionId, modelVersionId, sourceRevision, sourceDigest, environmentDigest, requestedAssurance } = manifest.body;
         return c.json({ runId, manifestId: manifest.manifestId, modelDefinitionId, modelVersionId, sourceRevision,
-          sourceDigest, environmentDigest, requestedAssurance, attempts });
+          sourceDigest, environmentDigest, requestedAssurance, pin: runPin(manifest.body.parameters, modelsReadable), attempts });
       }
       if (resource === "attempts" && !view) return c.json(await runs.attemptRecord(scope, id));
       if (resource === "receipts" && !view) return c.json(await runs.receipt(scope, id));
