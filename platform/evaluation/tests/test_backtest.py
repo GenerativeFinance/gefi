@@ -1,4 +1,6 @@
 import copy
+import hashlib
+import json
 import math
 import random
 import unittest
@@ -146,6 +148,60 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(r['byRegime']['stressed']['modelLoss'], 0.5)
         self.assertEqual(r['unit'], 'USD^2')
         self.assertEqual(r['failureCases'], [])
+
+    def test_fixed_forecasts_reverse_rank_when_only_the_target_vintage_changes(self):
+        # Synthetic forecasts are frozen as of six consecutive origins. Both vintages are published afterward.
+        rows = [
+            dict(id=f'p{i}', at=day(i), fold=(i - 1) // 2, regime='calm' if i < 4 else 'stressed',
+                 forecast=95 if i % 2 else 105, baseline=100,
+                 interval=[93, 97] if i % 2 else [103, 107], quantiles=None)
+            for i in range(1, 7)
+        ]
+        original = copy.deepcopy(rows)
+        baseline = dict(COMPARE, baselineId='fixed-100-bps', unit='bps', horizon='one period',
+                        proofStatus='not_run')
+
+        def score(version, lag, values):
+            labels = [
+                {'id': row['id'], 'publishedAt': day(i + lag), 'value': value}
+                for i, (row, value) in enumerate(zip(rows, values, strict=True), 1)
+            ]
+            for row, label in zip(rows, labels, strict=True):
+                self.assertGreater(label['publishedAt'], row['at'])
+            frozen = json.dumps({'version': version, 'spec': baseline, 'labels': labels, 'rows': rows},
+                                sort_keys=True, separators=(',', ':')).encode()
+            identity = hashlib.sha256(frozen).hexdigest()
+            result = compare_forecasts([{**row, 'actual': label['value']} for row, label in zip(rows, labels, strict=True)],
+                                       {**baseline, 'protocolDigest': identity})
+            self.assertEqual(result['protocolDigest'], identity)
+            self.assertEqual(result['population'], {'evaluated': 6, 'missingForecasts': [], 'denominator': 6})
+            self.assertEqual(result['unit'], 'bps^2')
+            return result
+
+        # First-release absolute errors: model 1 and baseline 6 on every row.
+        # Revised absolute errors: model 4 and baseline 1. Squared-loss differences are -35 and +15.
+        first = score('first-release-v1', 1, (94, 106, 94, 106, 94, 106))
+        revised = score('revised-release-v2', 4, (99, 101, 99, 101, 99, 101))
+        self.assertEqual(rows, original)
+        self.assertEqual(score('first-release-v1', 1, (94, 106, 94, 106, 94, 106)), first)
+        self.assertNotEqual(first['protocolDigest'], revised['protocolDigest'])
+        for result, losses, status, difference, coverage in (
+            (first, (1, 36), 'passed', -35, 1.0),
+            (revised, (16, 1), 'failed', 15, 0.0),
+        ):
+            self.assertEqual(result['pooled'], dict(zip(('modelLoss', 'baselineLoss'), losses, strict=True)))
+            self.assertEqual(result['status'], status)
+            self.assertEqual((result['bootstrap']['lower'], result['bootstrap']['upper']), (difference, difference))
+            self.assertEqual(result['calibration']['intervalCoverage'], coverage)
+            self.assertEqual(result['calibration']['intervalRows'], 6)
+            for regime in ('calm', 'stressed'):
+                self.assertEqual(result['byRegime'][regime]['meanDifference'], difference)
+
+        # The revised labels may be used for a separate scoring view, never as features available at the old origin.
+        samples = [Sample(row['id'], 'syn', row['at'], row['at'], day(i + 2), 'revised-release',
+                          (float(row['forecast']),), 100.) for i, row in enumerate(rows, 1)]
+        with self.assertRaisesRegex(ValueError, '^p1: revised-vintage leakage'):
+            rolling_origin(samples, {'revised-release': day(5)}, spec())
 
     def test_bootstrap_is_seeded_and_replayable(self):
         self.assertEqual(compare_forecasts(rows(), COMPARE)['bootstrap'], compare_forecasts(rows(), COMPARE)['bootstrap'])
