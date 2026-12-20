@@ -41,3 +41,45 @@ Fixtures cover attribution and byte substitution, cancellation, absent or skippe
 stable symptoms, withheld log text, merge-only evidence, a failed repair, changed fixture or
 environment and non-independent review. With no durable migration, rollback removes the sidecar
 and its tests. Retain previously issued receipts as historical evidence.
+
+## Historical replay and retrieval
+
+Refs #1637 and #1638. The fixed oracle replay extracts a bounded allowlist of Git-tracked
+test and fixture bytes from two public revisions. Its test subprocess runs the preregistered
+unittest identifiers in both orders, for 10 seconds per order, with a minimal environment.
+It retains structured outcomes and counts. The replay covers the fixture-builder import
+collision fixed by #1701. Reversing discovery order is retained as an unsuccessful approach
+because the other fixture still fails. The closed, unmerged sibling #1702 is a separate
+proposal record and has no inferred outcome.
+
+From `platform/ci`, using a repository with the pinned Git objects:
+
+```sh
+out=$(mktemp -d)
+PYTHONDONTWRITEBYTECODE=1 python -m intelligence.repair.oracle_replay \
+  --repo ../.. --reviewer gefi-session25 --out "$out/oracle.json"
+PYTHONDONTWRITEBYTECODE=1 python -m intelligence.repair.benchmark --out "$out/benchmark.json"
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_intelligence_repair_*.py' -v
+```
+
+`retrieval.retrieve` accepts a catalog admission set, a current revocation set and a trusted
+symbol locator. `git_locator` implements that locator with the INT-06 source index.
+A lesson applies to the recorded failing revision and its exact symbol. Later bytes or
+another symbol require a new catalog admission. Retrieval labels each lifecycle state and
+chooses a correction only from an independently reproduced recipe. The result can expose an
+unsuccessful repair as negative evidence without recommending it. Missing authorization
+or symbol evidence yields an empty, explicitly blocked response. Document digests provide
+integrity. Catalog admission and revocation remain external controls.
+
+The synthetic held-out plan freezes the eight populations, order, one-result budget and
+expected outcomes before scoring. The recency baseline takes the newest candidate. The
+receipt-aware arm evaluates the same candidates through the actual retrieval function.
+The cases measure correct selections or abstentions, wrong suggestions, known failed
+suggestions and unresolved repair decisions. Their constructed outcomes test the
+evidence policy. Human resolution time and reduction in repeated failures on live
+engineering work remain unmeasured.
+
+The reproducible retained documents are under `fixtures/results/`. They contain no
+test logs or incident narratives. Hosted run and artifact metadata are separate from
+the offline replay. Full historical ingestion requires authorized readback of artifact
+bytes, an authenticated catalog with revocation and a controlled historical evaluation.
