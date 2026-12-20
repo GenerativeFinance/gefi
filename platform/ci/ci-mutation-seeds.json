@@ -290,8 +290,8 @@
       "status": "proposed",
       "owner": "unassigned (#1235 owner decision 1)",
       "file": "platform/ci/lane_gate.py",
-      "find": "            {lane: item[\"applies\"] for lane, item in expected.items()}:\n        return \"changes_invalid\"",
-      "replace": "            {lane: item[\"applies\"] for lane, item in expected.items()}:\n        pass",
+      "find": "                or supplied.get(\"reason\") != item[\"reason\"] or supplied.get(\"matched\") != item[\"matched\"]):\n            return \"changes_invalid\"",
+      "replace": "                or supplied.get(\"reason\") != item[\"reason\"] or supplied.get(\"matched\") != item[\"matched\"]):\n            pass",
       "command": "python-ci-tests:test_lane_gate",
       "expected_failing": [
         "test_missing_failed_stale_or_edited_changes_fail_closed"
