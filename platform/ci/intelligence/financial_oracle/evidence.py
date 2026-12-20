@@ -1,6 +1,6 @@
 """Reproducible evidence for the financial oracles.
 
-    cd platform/ci && python3 -m intelligence.financial_oracle.evidence {money,debt} [--out report.json]
+    cd platform/ci && python3 -m intelligence.financial_oracle.evidence {money,valuation,debt} [--out report.json]
 
 The report binds the result to the git revision, whether the tree was clean, and the SHA-256 of
 the fixture and of every oracle source file. ``status`` is ``pass`` only when the oracle matches
@@ -19,7 +19,16 @@ import platform
 import subprocess
 import sys
 
-from . import crosscheck, crosscheck_debt, debt_cases, money, money_cases
+from . import (
+    crosscheck,
+    crosscheck_debt,
+    crosscheck_valuation,
+    debt_cases,
+    money,
+    money_cases,
+    valuation,
+    valuation_cases,
+)
 
 PACKAGE = Path(__file__).resolve().parent
 REPORT_VERSION = "gefi.financial-oracle.evidence.v1"
@@ -51,6 +60,12 @@ ORACLES = {
         "ISO 4217 currency or exponent validation (syntax only)",
         "FX rates or their sources (conversion needs an explicit caller rate)",
         "rounding modes other than half_even in the product kernels (they implement only half_even)",
+    ]),
+    "valuation": (valuation.CONTRACT, valuation_cases, crosscheck_valuation, [
+        "WACC, Gordon terminal value and the DCF equity bridge have no product kernel; they are checked against the hand fixture only",
+        "projected runway is compared only for constant, undelayed, event-free cash (growth 0, delay 0)",
+        "kernel IRR is compared up to 13 cash flows (its degree limit)",
+        "no market data, cost-of-capital estimate or forecast accuracy",
     ]),
     "debt": (debt_cases.CONTRACT, debt_cases, crosscheck_debt, [
         "the GF-M48 kernel has no arrears, grace or default terms; those oracle results are checked against the hand fixture only",
