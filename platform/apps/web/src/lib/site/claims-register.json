@@ -1,14 +1,7 @@
 {
   "$comment": "#1290 public claims register. One row per served-page claim (file, phrase id, normalised context, count). evidence is a repository path or URL, or \"none\". Generated rows start as evidence \"none\"; edit owner, status, evidence by hand. Regenerate new rows with: cd platform/apps/web && node scripts/claims-scan.mjs --add-new. Schema and pinned counts: claims-register.ts.",
   "sourceSweep": "platform/docs/claims/2026-12-14-public-claims-sweep.md",
-  "exclusions": [
-    {
-      "file": "src/lib/site/model-leads.json",
-      "lineIncludes": "\"strategy-construction-engine\":",
-      "pr": 789,
-      "reason": "Open PR #789 rewrites this lead (GF-M75). Remove this exclusion and register its matches when #789 lands."
-    }
-  ],
+  "exclusions": [],
   "claims": [
     {
       "file": "src/app/(public)/explore/models/[slug]/page.tsx",
@@ -2572,6 +2565,28 @@
       "owner": "Public site owner",
       "status": "No admitted evidence",
       "issue": 1290
+    },
+    {
+      "file": "src/app/(public)/resources/methods/strategy-construction-engine/page.tsx",
+      "phrase": "verified-badge",
+      "category": "must-not-show",
+      "text": "declared rather than registry-verified, and execution to not execute",
+      "count": 1,
+      "evidence": "none",
+      "owner": "Catalogue research owner",
+      "status": "Research specification",
+      "issue": 328
+    },
+    {
+      "file": "src/app/(public)/resources/methods/strategy-construction-engine/page.tsx",
+      "phrase": "production",
+      "category": "production",
+      "text": "A production run should bind canonical inp",
+      "count": 1,
+      "evidence": "none",
+      "owner": "Catalogue research owner",
+      "status": "Research specification",
+      "issue": 328
     }
   ]
 }

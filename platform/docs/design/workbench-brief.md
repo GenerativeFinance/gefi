@@ -48,7 +48,7 @@ Also: #95 pilot shell and identity states (after #1272); #103 evaluation card (a
 
 ## Rules every new board repeats
 
-- No prompt or prefix is taken from `tasks/` (its prefix carries a certification and SLA strip).
+- No prompt or prefix is taken from `tasks/` (its prefix carries a certification and availability-claim strip).
 - Boards export to `platform/docs/design/g11-workbench/` in the G01 to G10 format.
 - Must not show: fabricated verification, compliance, payment or live-execution receipts;
   certification or compliance badges; SLA, uptime or latency figures; user, customer or

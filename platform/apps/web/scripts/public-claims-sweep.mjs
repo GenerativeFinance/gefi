@@ -101,7 +101,7 @@ export function sweep(root = web) {
 }
 
 function markdown({ rows, scanned, skipped, workspace }) {
-  const cell = (s) => String(s).replace(/\|/g, "\\|").replace(/`/g, "'");
+  const cell = (s) => String(s).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/`/g, "'");
   const out = [
     `# Public claims sweep (report only, #1288)`,
     ``,

@@ -14,7 +14,11 @@ Rules, as #1290 states them:
   Exceptions are allowed only in the folders the file names; a new board folder has none.
 - A percentage or currency amount is a traced figure, not a match, when its value appears in a data
   file under platform/docs/design/g11-workbench/data/ whose SHA-256 is recorded in that folder's
-  DIGESTS.sha256 and still matches the file.
+  DIGESTS.sha256 and still matches the file. The same figure phrases inside those generated data
+  files are the record itself, not a board claim.
+- A design-tree line that starts a "Must not show" or "Must not appear" list, and the wrapped
+  continuation lines of that list, quote prohibited phrases and are not claims. --stdin still
+  reports the same quotations, because prompt text is checked by hand.
 - Prompt text quotes the banned phrases in its "Must not appear" list. --stdin reports those quotations
   like any other match; such prompts stay checked by hand (#1259, #1260, #1261), and a match in a
   prompt is not evidence that the rendered board shows it, nor is a manual pass evidence that it does not.
@@ -37,6 +41,8 @@ TRACED_DATA = DESIGN / "g11-workbench/data"
 WINDOW = 120
 TEXT_SUFFIXES = {".md", ".json", ".txt", ".csv", ".yml", ".yaml"}
 FIGURE_PHRASES = {"percentage-design", "price"}
+# A prohibition list names the phrases a board must not show. Those quotations are not claims.
+PROHIBITION = re.compile(r"^\s*(?:[-*]\s*)?Must not (?:show|appear)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -94,15 +100,27 @@ def figure_value(match: str) -> str | None:
     return found.group(0).replace(",", "") if found else None
 
 
-def scan_text(text: str, file: str, phrases: list[Phrase], traced: set[str] = frozenset()) -> list[Hit]:
+def scan_text(text: str, file: str, phrases: list[Phrase], traced: set[str] = frozenset(),
+              skip_prohibitions: bool = False) -> list[Hit]:
     hits = []
+    in_prohibition = False
     for number, line in enumerate(text.splitlines(), start=1):
+        if skip_prohibitions and PROHIBITION.search(line):
+            in_prohibition = True
+            continue
+        if in_prohibition:
+            # Wrapped markdown continuations of a "Must not show" item stay part of that list.
+            if line.strip() and not re.match(r"^\s*(?:[-*]|#)", line):
+                continue
+            in_prohibition = False
         for phrase in phrases:
             for m in phrase.pattern.finditer(line):
                 around = line[max(0, m.start() - WINDOW): m.end() + WINDOW]
                 if phrase.unless and phrase.unless.search(around):
                     continue
-                if phrase.id in FIGURE_PHRASES and figure_value(m.group(0)) in traced:
+                if phrase.id in FIGURE_PHRASES and (
+                        figure_value(m.group(0)) in traced
+                        or file.startswith("docs/design/g11-workbench/data/")):
                     continue
                 hits.append(Hit(file, number, phrase.id, m.group(0), line_digest(line)))
     return hits
@@ -135,7 +153,7 @@ def check_texts(texts: dict[str, str], phrases: list[Phrase], exceptions: dict, 
     used: set[tuple[str, str, str]] = set()
     new = []
     for rel, text in texts.items():
-        for hit in scan_text(text, rel, phrases, traced):
+        for hit in scan_text(text, rel, phrases, traced, skip_prohibitions=True):
             entry = index.get((rel, hit.digest))
             if entry and hit.phrase in entry["phrases"] and rel.startswith(allowed_folders):
                 used.add((rel, hit.digest, hit.phrase))

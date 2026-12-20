@@ -77,7 +77,7 @@ class PhraseExamples(unittest.TestCase):
 
 class DesignLint(unittest.TestCase):
     def lint(self, text, file="docs/design/g11-workbench/fixture.md", traced=frozenset()):
-        return d.scan_text(text, file, d.load_phrases(), set(traced))
+        return d.scan_text(text, file, d.load_phrases(), set(traced), skip_prohibitions=True)
 
     def test_the_tree_passes_with_only_listed_exceptions(self):
         new, stale = d.check([d.DESIGN], d.load_phrases(), EXCEPTIONS, d.traced_values())
@@ -130,6 +130,14 @@ class DesignLint(unittest.TestCase):
         panel = "| Secondary panel · Privacy | ε = 1.2 · 14 participants · federated round FED-03 |"
         self.assertEqual(sorted({h.phrase for h in self.lint(panel)}), ["dp-epsilon", "dp-participants", "federation"])
 
+    def test_a_prohibition_list_is_not_a_claim(self):
+        line = ("- Must not show: fabricated verification; SLA, uptime or latency figures; "
+                "\"real-time\" or \"live\"; federation or FZKML on a board.")
+        self.assertEqual([h.phrase for h in self.lint(line)], [])
+        wrapped = "- Must not show: fabricated verification;\n  SLA, uptime or latency figures; \"real-time\" or \"live\"."
+        self.assertEqual([h.phrase for h in self.lint(wrapped)], [])
+        self.assertEqual(sorted(h.phrase for h in self.lint("Boards must not show a live SLA.")), ["live", "sla-uptime"])
+
     def test_negating_and_bounded_lines_pass(self):
         for text in [
             "Federation search finds nothing: no federated network exists.",
@@ -139,6 +147,11 @@ class DesignLint(unittest.TestCase):
             "GeFi is not certified.",
         ]:
             self.assertEqual([h.phrase for h in self.lint(text)], [], text)
+
+    def test_a_generated_data_file_figure_is_the_record_not_a_board_claim(self):
+        hits = self.lint('{"rule": "Ownership above 100%"}', file="docs/design/g11-workbench/data/northwind-vc.inputs.json")
+        self.assertEqual([h.phrase for h in hits], [])
+        self.assertEqual([h.phrase for h in self.lint("Ownership above 100%")], ["percentage-design"])
 
     def test_a_digest_recorded_generated_figure_is_traced(self):
         with tempfile.TemporaryDirectory() as tmp:

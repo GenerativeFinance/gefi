@@ -54,7 +54,7 @@ function sourceValues(): Record<StatusVocabulary, string[]> {
   const catalogue = quoted(one(models, /availability: z\.enum\(\[([^\]]*)\]\)/, "ModelDefinition availability"));
 
   const activations = read("apps/api/src/model-activations.ts");
-  const activation = quoted(one(activations, /let status: ((?:"[a-z_]+"\s*\|?\s*)+)=/, "activation status union"));
+  const activation = quoted(one(activations, /let status: ([^=\n]+)=/, "activation status union"));
 
   // evidenceState is a template literal over the outcome set plus two literals (experiment-coverage.mts).
   const coverage = read("ci/experiment-coverage.mts");
