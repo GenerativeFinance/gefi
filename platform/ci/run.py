@@ -43,6 +43,7 @@ POSTGRES_FIXTURES = {
         "postgres-verifier": "tests/genuine-verifier.test.ts",
         "postgres-migration-order": "tests/migration-order.test.ts",
         "postgres-restore": "src/restore.test.ts",
+        "postgres-restore-check": "tests/restore-check.test.ts",
     },
     "test-genuine-verifier-live.sh": {
         "postgres-native-verifier": "tests/genuine-verifier-live.test.ts",
@@ -294,8 +295,9 @@ def producer():
     value = {"run_id": env.get("GITHUB_RUN_ID") or None, "run_attempt": env.get("GITHUB_RUN_ATTEMPT") or None,
              "job": env.get("GITHUB_JOB") or None,
              "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    if env.get("CI_CHECK_RUN_ID"):
-        value["job_id"] = env["CI_CHECK_RUN_ID"]
+    job_id = env.get("CI_CHECK_RUN_ID") or env.get("CI_JOB_ID")
+    if job_id:
+        value["job_id"] = job_id
     return value
 
 

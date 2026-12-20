@@ -1,4 +1,8 @@
 import { DataWorkbench } from "@/components/m8/data-workbench";
+import { DatasetReadback } from "@/components/m8/dataset-readback";
+import { StatePanel } from "@/components/m8/state-panel";
+import { READBACK_DATASET_KEY, READBACK_LINKS, selectReadbackState } from "@/lib/m8/provider-sharing";
+import { RegistrationLanding } from "@/components/m8/registration-landing";
 export const metadata = {"title": "Data \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -7,15 +11,29 @@ import Link from "next/link";
 // Design source: M8 canvas · D06-Data
 export default async function DataPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
  const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;const compare=typeof params.compare === "string" ? params.compare : undefined;
+ // G03-S14: the provider's own Billing export version opens its readback instead of the catalogue workbench.
+ const readback=selected===READBACK_DATASET_KEY ? selectReadbackState(params.readback) : null;
   return (
-    <Shell project="SME Credit Pilot" active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
+    <Shell project={readback ? "Atlas Runway Plan" : "SME Credit Pilot"} active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
 <div className="ph"><div><h1>Dataset inputs</h1><p>Choose the exact dataset version for a new analysis: its task, permitted output, when permission was evaluated, and what you can do next. Synthetic catalogue; labelled local demo.</p></div></div>
 <nav className="acts" aria-label="Dataset review tools">
+  <Link className="btn" href="/data/provider">Your provider profile</Link>
   <Link className="btn" href="/data/rights">Check dataset rights</Link>
+  <Link className="btn" href="/data/sharing" prefetch={false}>Choose how a dataset may be shared</Link>
   <Link className="btn" href="/data/provider-proposals">Inspect provider proposal fixture</Link>
 </nav>
+<RegistrationLanding />
+{readback?.kind==="unknown" ? (
+  <StatePanel title="No such readback example" tone="warning" action={{ href: READBACK_LINKS.example("match"), label: "Show the readback" }}>
+    <p>&quot;{readback.requested}&quot; is not one of the readback examples for {READBACK_DATASET_KEY}. Nothing was read.</p>
+  </StatePanel>
+) : readback ? (
+  <DatasetReadback key={readback.kind==="state" ? readback.key : "match"} state={readback.kind==="state" ? readback.key : "match"}/>
+) : (
 <DataWorkbench key={(selected??"default")+"|"+(compare??"")} view="data" selected={selected} compare={compare}/>
-<details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
+)}
+{/* Chrome opens a closed disclosure itself when the address fragment (#reg) is inside it, before hydration. */}
+<details className="card col" suppressHydrationWarning><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><h2>Data</h2><p>Registered datasets, immutable versions, connections and the agreements that say where computation may run.</p></div>
 <div className="acts"><span className="btn"  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Connections 2</span><a className="btn p" href="#reg"><Icon name="plus" size={14} />Register dataset</a></div>
 </div>
@@ -37,7 +55,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
 
 <div className="split">
 <section className="card wide" id="reg" aria-labelledby="h-reg">
-<div className="ch"><h3 id="h-reg">Register a dataset · step 1 of 4: where does the data stay?</h3><ol className="steps" style={{listStyle: "none", margin: "0", padding: "0"}} aria-label="Registration steps"><li className="stp on" aria-current="step"><b>1</b>Location</li><li className="stp"><b>2</b>Schema</li><li className="stp"><b>3</b>Rights</li><li className="stp"><b>4</b>Approval</li></ol></div>
+<div className="ch"><h3 id="h-reg" tabIndex={-1}>Register a dataset · step 1 of 4: where does the data stay?</h3><ol className="steps" style={{listStyle: "none", margin: "0", padding: "0"}} aria-label="Registration steps"><li className="stp on" aria-current="step"><b>1</b>Location</li><li className="stp"><b>2</b>Schema</li><li className="stp"><b>3</b>Rights</li><li className="stp"><b>4</b>Approval</li></ol></div>
 <div className="g2">
 <label className="card" style={{background: "#181D33", borderColor: "#B3AAFF", cursor: "pointer"}}><div className="row"><input disabled aria-describedby="prototype-unavailable-note" title="Prototype input — not connected" type="radio" name="loc" defaultChecked /><b>Connect data in place</b><span className="chip">Not connected</span></div>
 <p className="sm mu" style={{marginTop: "8px"}}>A local connector runs in your environment. Records stay there.</p>

@@ -1,0 +1,122 @@
+{
+  "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0131",
+    "scope": {
+      "tenantId": "northwind-demo",
+      "projectId": "PRJ-014"
+    },
+    "providerId": "PRV-0007",
+    "name": "Billing export",
+    "storageBoundary": "participant_local",
+    "fields": [
+      {
+        "name": "invoice_id",
+        "type": "string",
+        "unit": "none"
+      },
+      {
+        "name": "customer_id",
+        "type": "string",
+        "unit": "none"
+      },
+      {
+        "name": "billing_email",
+        "type": "string",
+        "unit": "none"
+      },
+      {
+        "name": "invoice_date",
+        "type": "timestamp",
+        "unit": "UTC"
+      },
+      {
+        "name": "service_month",
+        "type": "timestamp",
+        "unit": "UTC"
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "unit": "USD"
+      },
+      {
+        "name": "currency",
+        "type": "string",
+        "unit": "ISO-4217"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "unit": "none"
+      }
+    ]
+  },
+  "snapshot": {
+    "snapshotDigest": "1f8be92f9e7da52eb660ffe797d668fe66c04f0015060f7c3e3846bd3d4b3afc",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "SNP-0031",
+      "datasetId": "DS-0131",
+      "scope": {
+        "tenantId": "northwind-demo",
+        "projectId": "PRJ-014"
+      },
+      "providerId": "PRV-0007",
+      "contentDigest": "5f315c178ac6bf664fbb7de07e731599ea9c17596bf453e4100103ab4ae6feb4",
+      "schemaDigest": "c92cb3eed8cae6e9a186a88ca41ad92c59182577fdf6302db026decb94e059c0",
+      "policyDigest": "ad3d184155870ed7c926a503f73928ad3d162f6d14b670ba42f7f0319e3d2046",
+      "asOf": "2026-12-01T00:00:00Z",
+      "interval": {
+        "start": "2026-11-01T00:00:00Z",
+        "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+        {
+          "id": "billing-2026-11",
+          "eventTime": "2026-11-30T00:00:00Z",
+          "availableAt": "2026-12-01T00:00:00Z",
+          "vintageId": "initial"
+        }
+      ],
+      "quality": [
+        {
+          "checkId": "schema-complete",
+          "status": "passed",
+          "limitation": "Demo fixture supplies schema and cut-off metadata only."
+        },
+        {
+          "checkId": "period-complete",
+          "status": "passed",
+          "limitation": "Covers service month November 2026 as declared by the provider."
+        }
+      ],
+      "parentSnapshotId": null,
+      "correctionReason": null
+    }
+  },
+  "snapshotPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "POL-0131",
+    "datasetId": "DS-0131",
+    "scope": {
+      "tenantId": "northwind-demo",
+      "projectId": "PRJ-014"
+    },
+    "providerId": "PRV-0007",
+    "version": 1,
+    "validFrom": "2026-12-01T00:00:00Z",
+    "expiresAt": "2027-06-30T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+      "evaluation",
+      "derived_artifact"
+    ],
+    "permittedOutputs": [
+      "aggregate_metrics",
+      "derived_artifact"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2027-11-30T00:00:00Z"
+  }
+}

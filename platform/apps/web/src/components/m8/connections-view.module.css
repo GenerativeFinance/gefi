@@ -1,0 +1,14 @@
+/* G01-S12: summary tiles two per row at 390 px and one per row at 320 px. */
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles :global(.kv) { font-size: 15px; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 360px) { .tiles { grid-template-columns: 1fr; } }
+.wrap { overflow-wrap: anywhere; }
+/* The table keeps its width inside the labelled "Connections" region; the page itself never scrolls. */
+:global(.app) .connections { min-width: 860px; }
+.connections td { white-space: normal; }
+/* The CN-07 walkthrough link keeps a 44 px tap height. */
+.tap { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 640px) {
+  :global(.app) .action.action { display: flex; width: 100%; min-height: 44px; height: auto; white-space: normal; justify-content: center; }
+}

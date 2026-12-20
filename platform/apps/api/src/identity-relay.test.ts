@@ -14,7 +14,7 @@ import { relayConfigFromEnvironment, startIdentityRelay } from "./identity-relay
 // process. No OAuth app, secret, hosted route or live credential is used.
 const apiDir = fileURLToPath(new URL("..", import.meta.url));
 const workerSource = fileURLToPath(new URL("../../../../infrastructure/cloudflare/workers/auth/src/index.ts", import.meta.url));
-const workerEnv = { GITHUB_OAUTH_CLIENT_ID: "fixture-client", GITHUB_OAUTH_CLIENT_SECRET: "fixture-only-secret", AUTH_USER_AUDIENCE: "gefi-api:user:dev" };
+const workerEnv = { GITHUB_OAUTH_CLIENT_ID: "fixture-client", GITHUB_OAUTH_CLIENT_SECRET: "fixture-only-secret", AUTH_USER_AUDIENCE: "gefi-api:user:dev", AUTH_ENVIRONMENT: "dev" };
 type Worker = { fetch(request: Request, env: Record<string, string>): Promise<Response> };
 
 let worker: Worker, upstream: Server, origin: string, directory: string;
