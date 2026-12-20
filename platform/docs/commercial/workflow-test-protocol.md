@@ -8,15 +8,19 @@ This protocol defines one comparable session. It does not recruit partners, set 
 send proposals or authorize real company data. Those are owner actions or open decisions
 (#1254, #1255, #1257, #1287).
 
-## 1. Decisions this protocol reads, and their state on 14 December 2026
+## 1. Decisions this protocol reads
 
-| Input | Source | State on 14 Dec 2026 | What the protocol does until it is settled |
+Each input's status (open, answered, or "default applied, not decided") is kept only in
+the decision register, `platform/docs/architecture/decisions.md`, under the row named here.
+This table states what the protocol does, not the decision's status.
+
+| Input | Source | Register row | What the protocol does until it is answered |
 |---|---|---|---|
-| Workflow under test | #1255 part 1 (by 24 Dec 2026) | open | Written for the proposed default, the venture round pack. Every record names the workflow it tested; a different answer changes section 3 only. |
-| Results store | #1255 part 2 (default applies from day 1, 15 Dec 2026) | open | Records go only to a private store outside this repository. No store is named here. |
-| Real company figures | #1257 row 1, #1287 "go" | open; the gate has not passed | Not allowed. Inputs are fictional fixtures or numbers the partner invents during the session. |
-| Entity and counsel | #1254 questions 1 and 6 | open | Sessions are unpaid research sessions. No proposal is sent before counsel reviews the pilot template. |
-| Staging build | #1284 | not available | Sessions run on a local build of a named commit with synthetic data. |
+| Workflow under test | #1255 part 1 (by 24 Dec 2026) | 1255-1a | Written for the proposed default, the venture round pack. Every record names the workflow it tested; a different answer changes section 3 only. |
+| Results store | #1255 part 2 (default applies from day 1, 15 Dec 2026) | 1255-2d | Records go only to a private store outside this repository. No store is named here. |
+| Real company figures | #1257 row 1, #1287 "go" | 1257-1 | Not allowed while #1287 has not recorded "go". Inputs are fictional fixtures or numbers the partner invents during the session. |
+| Entity and counsel | #1254 questions 1 and 6 | 1254-1, 1254-6 | Sessions are unpaid research sessions. No proposal is sent before counsel reviews the pilot template. |
+| Staging build | #1284 | (not a decision) | Sessions run on a local build of a named commit with synthetic data while #1284 provides no staging build. |
 
 Never record a default as a decision. Where a default has applied on its date, write
 "default applied, not decided" and the date, as #1250 does.
@@ -34,15 +38,17 @@ Default workflow, the venture round pack (#1255 part 1 option (a), not decided):
 
 1. Price a priced round with the VC method (GF-M32), from the target exit value, target
    return, holding period and expected future dilution.
-2. Check the company's runway to that round (GF-M38) from the opening cash and monthly
-   burn of the fixture.
+2. Check the company's runway to that round (GF-M38) from the fixture's opening cash and
+   monthly burn inputs: in `northwind_vc_series_a`, the `runway.base.cash` inputs of
+   `northwind-vc.inputs.json`; in `northwind_atlas`, opening cash `A-01` and the revenue,
+   margin and operating-expense assumptions `A-02` to `A-06` that give its net monthly burn.
 3. Record a result the analyst accepts, with its assumptions.
 4. The reviewer reviews the result and states accept, reject or change, with the reason.
 
 GF-M31 is in the reproduction suite only (#1279), not in the session. If the build at the
-named commit cannot execute a step (for example, GF-M32 execution waits on open PR #777),
-the session records that step as `blocked` with the PR, and does not substitute a mock-up
-for a result.
+named commit cannot execute a step (for example, a commit before GF-M32 project execution
+merged in #777 on 15 December 2026), the session records that step as `blocked` with the
+issue or PR it waits on, and does not substitute a mock-up for a result.
 
 If #1255 part 1 selects the fund workflow (option (b)), steps 1 to 2 become the GF-M39
 fund cash-flow forecast and GF-M40 performance (after #775), and the rest is unchanged.
@@ -55,6 +61,10 @@ Only one of:
   "Atlas Runway Plan" (`platform/apps/web/src/lib/m8/fixtures.ts`), and the synthetic
   `reference-two-round-dilution` case of
   `platform/apps/web/src/lib/m8/vc-valuation-evidence.json`, which carries reference values.
+  For the venture round pack, the "Northwind Series A" case
+  (`platform/docs/design/g11-workbench/data/northwind-vc.inputs.json`, fictional, analyst-entered)
+  and its generated GF-M32 and GF-M38 results (`northwind-vc.json` beside it, from #1317) are the
+  reference values for both steps of section 3. The record's `fixture` field names which one was used.
 - `partner_invented`: numbers the partner makes up in the session. The facilitator asks
   the partner to confirm aloud that they are invented and not their company's or a
   portfolio company's figures. If the partner cannot confirm, the session stops and is
@@ -79,13 +89,13 @@ Each measure records a `status` from the five shared outcomes (`not_run`, `block
 partner liked the product. Every other status needs a reason. A measure that was not
 taken is `not_run` with the reason, never zero.
 
-| Measure | How it is taken | Unit and value |
-|---|---|---|
-| Task time | Facilitator's clock from the analyst opening the workflow to the analyst stating the result is accepted. Pauses for facilitator questions are excluded and noted. No accepted result: `failed`, with the reason. | `minutes`, whole minutes |
-| Result quality | The rubric below, scored by the facilitator after the session. On a fixture with reference values, `reference_check` compares the accepted result with them (`matched` or `mismatched`); on partner-invented inputs it is `not_applicable`. | `rubric_points_0_10`, with the rubric revision (commit of this file) |
-| Review time | Reviewer's clock from opening the result to stating accept, reject or change. | `minutes`, whole minutes |
-| Cost | (a) The partner's stated band for what this workflow costs them today, from the band list below, or `not_disclosed`; with its basis (staff time, tools, both). (b) The session's tool cost: exact decimal string and currency, with its basis (`none_local_build` for a local build). | band; decimal string |
-| Renewal intent | One question at the end: "If this were available on these terms, how likely are you to use it for the next round you price?" 1 (would not) to 5 (would, and would pay). The partner's reason is recorded, paraphrased without names or figures. | `intent_scale_1_5` |
+| Measure | How it is taken | Unit and value | Recorded `not_run` (no value) when |
+|---|---|---|---|
+| Task time | Facilitator's clock from the analyst opening the workflow to the analyst stating the result is accepted. Pauses for facilitator questions are excluded and noted. No accepted result: `failed`, with the reason. | `minutes`, whole minutes | The session was not held, or the clock was not started at the opening of the workflow. |
+| Result quality | The rubric below, scored by the facilitator after the session. On a fixture with reference values, `reference_check` compares the accepted result with them (`matched` or `mismatched`); on partner-invented inputs it is `not_applicable`. | `rubric_points_0_10`, with the rubric revision (commit of this file) | No accepted result exists to score, or the facilitator did not score it; `reference_check` is then `not_run` too. |
+| Review time (review effort) | Reviewer's clock from opening the result to stating accept, reject or change. | `minutes`, whole minutes | The partner brought no second person (section 2), the analyst reviewed their own result, or no result reached review. |
+| Cost | (a) The partner's stated band for what this workflow costs them today, from the band list below, or `not_disclosed`; with its basis (staff time, tools, both). (b) The session's tool cost: exact decimal string and currency, with its basis (`none_local_build` for a local build). | band; decimal string | (a) The question was not asked: band `not_asked`. A partner who declines to answer is `not_disclosed`, which is a taken measure, never an amount. (b) The tool cost was not recorded: `session_tool_cost` is `not_run` with no amount. |
+| Renewal intent | One question at the end: "If this were available on these terms, how likely are you to use it for the next round you price?" 1 (would not) to 5 (would, and would pay). The partner's reason is recorded, paraphrased without names or figures. | `intent_scale_1_5` | The question was not asked, or the partner gave no score. |
 
 **Quality rubric** (0, 1 or 2 points each, 10 in total):
 
@@ -127,4 +137,5 @@ same schema and `jsonschema.Draft202012Validator`.)
 
 | Revision | Change | Owner approval |
 |---|---|---|
-| this commit | First draft (S01, 14 Dec 2026) | not yet requested |
+| first draft (#1348) | First draft (S01, 14 Dec 2026) | not yet requested |
+| this commit | Runway inputs named by fixture id; Northwind Series A fixture (#1317) added; #777 example updated (merged 15 Dec 2026); a `not_run` rule per measure (S01, 15 Dec 2026) | not yet requested |
