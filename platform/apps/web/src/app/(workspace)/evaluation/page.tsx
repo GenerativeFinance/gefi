@@ -4,6 +4,8 @@ export const metadata = {"title": "Evaluation \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import { ResultKindLabel } from "@/components/m8/result-kind-label";
+import { SAMPLE_SLUG } from "@/lib/m8/model-results";
 
 // Design source: M8 canvas · D09-Evaluation
 export default async function EvaluationPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
@@ -12,13 +14,21 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
   return (
     <Shell project="Atlas Runway Plan" active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation"]}>
 <div className="ph">
-<div><h1>Evaluation</h1><p>Pick the protocol that fits the model class. Each result binds to an immutable run with its data, configuration and runtime mode.</p></div>
+<div><h1>Evaluation</h1><p>What was checked for this result and what was not. A calculation is checked for internal consistency; there is no accuracy score because there is no history to test it against.</p></div>
 <div className="acts"><Link className="btn p" href="/evaluation/owner-reference">Open recorded financial validation</Link><Link className="btn" href="/evaluation/liquidity-stress">Inspect exact liquidity decisions</Link></div>
 </div>
 
+<FinancialJourney view="evaluation" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+<section className="card col" id="sample-evaluation" aria-labelledby="h-sample-evaluation">
+<div className="row"><h2 className="b" id="h-sample-evaluation">EVAL-0440 · MDL-0012 v0.5 · binary default within 12 months</h2><ResultKindLabel kind="demo_fixture" /><span className="chip ol">Synthetic sample</span></div>
+<p className="sm">EVAL-0440 is a sample evaluation on synthetic data for Credit Oracle, a different model type. It has its own test period and metric definitions, it is a demo fixture on a synthetic split, and it is not a validated result. None of its figures are part of the runway checks above.</p>
+<div className="row"><Link className="btn" href={`/models/${SAMPLE_SLUG}/results`}>Back to model results</Link></div>
+</section>
+<nav aria-labelledby="h-eval-references" className="col">
+<h2 className="b" id="h-eval-references" style={{fontSize: "16px"}}>Recorded evaluation references</h2>
+<p><Link className="btn p" href={`/evaluation/evidence${value("run") ? `?run=${encodeURIComponent(value("run")!)}` : ""}`}>Evidence and checks for the selected run</Link></p>
 <p><Link className="btn" href="/evaluation/debt-maturities">Inspect recorded debt maturities</Link></p>
 <p><Link className="btn" href="/evaluation/ranking-backtest">Read the retained ranking backtest</Link></p>
-<p><Link className="btn p" href={`/evaluation/evidence${value("run") ? `?run=${encodeURIComponent(value("run")!)}` : ""}`}>Evidence and checks for the selected run</Link></p>
 <p><Link className="btn" href="/evaluation/runway-reference">Inspect recorded GF-M38 numerical cases</Link></p>
 <p><Link className="btn" href="/evaluation/project-finance-reference">Inspect retained project timing and covenant inputs</Link></p>
 <p><Link className="btn" href="/evaluation/calendar-reference">Inspect calendar contracts and exit limits</Link></p>
@@ -28,7 +38,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 <p><Link className="btn" href="/evaluation/startup-funding">Compare recorded startup funding scenarios</Link></p>
 <p><Link className="btn" href="/evaluation/infrastructure-reference">Inspect infrastructure maintenance and handback</Link></p>
 <p><Link className="btn" href="/evaluation/recapitalization-reference">Compare recorded recapitalization structures</Link></p>
-<FinancialJourney view="evaluation" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+</nav>
 <p id="momentum-evidence"><Link className="btn" href="/evaluation/momentum-reference">Inspect momentum adjustment evidence</Link><br /><span className="xs mu">Retained #796 synthetic records; separate from this local run and BT-0031.</span></p>
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
 <nav className="seg" aria-label="Evaluation reference examples"><a href="#fin">Financial validation</a><a href="#pred">Predictive</a><a href="#bt">Strategy backtest</a><a href="#gen">Generative</a></nav>
