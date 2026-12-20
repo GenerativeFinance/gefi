@@ -47,7 +47,7 @@ def _posted(record, report_through):
 
 
 def _award_record(row, awards):
-    award = awards.get(row.get("awardId"))
+    award = awards.get(_identity(row.get("awardId"), "awardId"))
     if not award or row.get("awardRevision") != award["revision"]:
         raise NumericalError("AWARD_REVISION_MISMATCH", "awardRevision")
     if (row.get("currency"), row.get("minorDigits")) != (award["currency"], award["minorDigits"]):
@@ -124,7 +124,7 @@ def reconcile_grant_awards(config):
     expense_totals = {}
     for charge in charges.values():
         award = _award_record(charge, awards)
-        expense = expenses.get(charge.get("expenseId"))
+        expense = expenses.get(_identity(charge.get("expenseId"), "expenseId"))
         if not expense or expense.get("revision") != charge.get("expenseRevision"):
             raise NumericalError("EXPENSE_REVISION_MISMATCH", "expenseRevision")
         _posted(expense, through)
@@ -146,7 +146,7 @@ def reconcile_grant_awards(config):
 
     rows = []
     for award_id, award in sorted(awards.items()):
-        budget, commitment, *_ = terms[award_id]
+        budget, commitment, start, end, categories = terms[award_id]
         paid, charged = received[award_id], spent[award_id]
         if paid > commitment:
             raise NumericalError("RECEIPTS_EXCEED_AWARD", "receipts")
@@ -155,6 +155,8 @@ def reconcile_grant_awards(config):
         rows.append({
             "awardId": award_id, "awardRevision": award["revision"], "termsRef": award["termsRef"],
             "currency": award["currency"], "minorDigits": award["minorDigits"],
+            "restriction": award["restriction"], "eligibleFrom": start.isoformat(),
+            "eligibleUntilExclusive": end.isoformat(), "eligibleCategories": sorted(categories),
             "approvedBudgetMinor": str(budget), "documentedAwardMinor": str(commitment),
             "settledReceiptsMinor": str(paid), "eligibleSpendMinor": str(charged),
             "outstandingMinor": str(commitment - paid), "unspentReceiptsMinor": str(max(0, paid - charged)),
@@ -186,7 +188,10 @@ def reconcile_grant_awards(config):
         ],
         "allocatedExpenses": [
             {"expenseId": identifier, "revision": expenses[identifier]["revision"],
-             "evidenceRef": expenses[identifier]["evidenceRef"], "allocatedMinor": str(allocated[identifier]),
+             "evidenceRef": expenses[identifier]["evidenceRef"], "date": expenses[identifier]["date"],
+             "category": expenses[identifier]["category"], "currency": expenses[identifier]["currency"],
+             "minorDigits": expenses[identifier]["minorDigits"],
+             "eligibleMinor": str(expense_totals[identifier]), "allocatedMinor": str(allocated[identifier]),
              "unallocatedEligibleMinor": str(expense_totals[identifier] - allocated[identifier])}
             for identifier in sorted(allocated)
         ],

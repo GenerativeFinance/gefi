@@ -117,3 +117,17 @@ class GrantAwardReconciliationTest(unittest.TestCase):
         totals = reconcile_grant_awards(data)["currencyTotals"]
         self.assertEqual([row["currency"] for row in totals], ["EUR", "USD"])
         self.assertEqual([row["outstandingMinor"] for row in totals], ["800000", "6000000"])
+
+    def test_digest_preserves_the_terms_and_expense_dimensions_behind_equal_totals(self):
+        original = fixture()
+        before = reconcile_grant_awards(original)
+        for change in ("terms", "expense"):
+            data = deepcopy(original)
+            if change == "terms":
+                data["awards"][0]["eligibleCategories"].append("training")
+            else:
+                data["expenses"][0]["date"] = "2027-02-05"
+            with self.subTest(change=change):
+                after = reconcile_grant_awards(data)
+                self.assertEqual(after["currencyTotals"], before["currencyTotals"])
+                self.assertNotEqual(after["reconciliationSha256"], before["reconciliationSha256"])
