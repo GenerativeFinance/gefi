@@ -120,6 +120,19 @@ class CredentialIsolation(unittest.TestCase):
             result, _ = run(fake=fake)
             self.assertNotIn(TOKEN, repr(result))
 
+    def test_refusal_excludes_untrusted_metadata_redirect_and_member_labels(self):
+        data = archive({f"{TOKEN}.txt": "{}"})
+        cases = (
+            (metadata(workflow_run={"id": RUN, "head_sha": TOKEN}), Fake(), "stale_revision"),
+            (metadata(), Fake(target=f"https://{TOKEN}.example/artifact.zip"), "url_host_refused"),
+            (metadata(data), Fake(body=data), "entry_type_refused"),
+        )
+        for meta, fake, reason in cases:
+            with self.subTest(reason=reason):
+                result, _ = run(meta=meta, fake=fake)
+                self.assertEqual(result["reason"], reason)
+                self.assertNotIn(TOKEN, repr(result))
+
 
 class Redirects(unittest.TestCase):
     def refused(self, target, reason):
@@ -165,6 +178,11 @@ class Redirects(unittest.TestCase):
         result = c.collect(metadata(), POLICY, EXPECTED, transport, c.Ledger(), TOKEN)
         self.assertEqual(result["reason"], "redirect_without_location")
 
+    def test_malformed_location_is_refused_before_transport(self):
+        for location in ("https://[invalid/path", BLOB + "\n"):
+            with self.subTest(location=location):
+                self.refused(location, "redirect_invalid")
+
     def test_non_success_status_is_refused(self):
         result, _ = run(fake=Fake(status=404))
         self.assertEqual((result["status"], result["reason"], result["detail"]), ("refused", "http_status", "404"))
@@ -191,6 +209,7 @@ class Binding(unittest.TestCase):
     def test_malformed_digest(self):
         self.refused("digest_malformed", digest="md5:abc")
         self.refused("digest_malformed", digest="sha256:" + "A" * 64)
+        self.refused("digest_malformed", digest=metadata()["digest"] + "\n")
 
     def test_expired_or_unknown_expiry(self):
         self.refused("artifact_expired", expired=True)
@@ -211,7 +230,8 @@ class Binding(unittest.TestCase):
             self.assertEqual((result["status"], result["reason"]), ("refused", "metadata_invalid"), meta)
 
     def test_expected_values_are_validated(self):
-        for bad in (("abc", RUN, NAME), (HEAD, 0, NAME), (HEAD, RUN, "../x")):
+        for bad in (("abc", RUN, NAME), (HEAD, 0, NAME), (HEAD, RUN, "../x"), (HEAD, True, NAME),
+                    (HEAD + "\n", RUN, NAME), (HEAD, RUN, NAME + "\n")):
             with self.assertRaises(ValueError):
                 c.Expected(*bad)
 
@@ -234,6 +254,18 @@ class Digest(unittest.TestCase):
     def test_declared_content_length_over_limit(self):
         result, _ = run(fake=Fake(headers={"Content-Length": str(POLICY.max_archive_bytes + 1)}))
         self.assertEqual(result["reason"], "body_too_large")
+
+    def test_stream_must_match_declared_content_length(self):
+        for offset in (-1, 0, 1):
+            with self.subTest(offset=offset):
+                result, _ = run(fake=Fake(headers={"Content-Length": str(len(GOOD) + offset)}))
+                self.assertEqual(result["reason"], "body_length_mismatch" if offset else None)
+
+    def test_malformed_or_unbounded_content_length(self):
+        for value in ("4, 4", "²", "9" * 5000):
+            with self.subTest(length=len(value)):
+                result, _ = run(fake=Fake(headers={"Content-Length": value}))
+                self.assertEqual(result["reason"], "body_too_large")
 
 
 class Duplicates(unittest.TestCase):
@@ -301,6 +333,13 @@ class ArchiveContent(unittest.TestCase):
         self.refused(archive({"a.json": '{"x": NaN}'}), "entry_json_invalid")
         self.refused(archive({"a.jsonl": '{"x": 1}\n[1, 2]\n'}), "entry_json_invalid")
         self.refused(archive({"a.json": b"\xff\xfe"}), "entry_json_invalid")
+
+    def test_ambiguous_or_empty_evidence_is_refused(self):
+        for name, body in (("a.json", '{"x":1,"x":2}'), ("a.jsonl", '{"x":{"a":1,"a":2}}\n'),
+                           ("a.json", '{"x":1e999}'), ("a.jsonl", '{"x":1}\n\n'),
+                           ("a.jsonl", "")):
+            with self.subTest(name=name, length=len(body)):
+                self.refused(archive({name: body}), "entry_json_invalid")
 
     def test_empty_archive_is_missing_evidence(self):
         self.refused(archive({}), "evidence_empty")

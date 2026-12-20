@@ -32,8 +32,8 @@ The rejection reasons are:
 | Concern | Rule |
 |---|---|
 | Order | Items run by `(created_at, run_id, run_attempt, artifact_id)`, whatever order the input arrives in. `cursor` records the largest key that is done. An item that arrives later, behind the cursor, is still processed. |
-| Idempotency | The key is `run_id/run_attempt/artifact_id`. A key already done with the same digest is a `duplicate` and is not processed. A key done with another digest is a `conflict`: it is recorded and the original kept. |
-| Outcomes | Only a processor `status` of `collected` or `duplicate` marks an item `done`. A refusal, a quarantine, a missing or malformed outcome, or an exception is `failed`, with its reason and attempt count. |
+| Idempotency | The key is `run_id/run_attempt/artifact_id`. A key already done with the same digest is a `duplicate`. A changed digest conflicts with the first digest in any retained state, including failed and dead-lettered items. The replacement never reaches the processor. |
+| Outcomes | Only a processor `status` of `collected` or `duplicate` marks an item `done`. Failed items retain their attempt count and a stable code. The checkpoint accepts reason codes from the collector vocabulary and omits arbitrary diagnostics and exception text. |
 | Retries | A failed item is retried on a later run. After `max_attempts` (default 3) it moves to `dead_letter` and is not retried automatically. |
 | Crash safety | The checkpoint is saved after every item: written to a temporary file in the same directory, fsynced, then moved into place with `os.replace`. If the write fails, the previous file stays intact and no temporary file is left behind. |
 | Integrity | `checkpoint_sha256` covers the rest of the body. An edited file is refused (`checkpoint_tampered`), and so is a resealed file with the wrong shape (`checkpoint_shape_invalid`). `checkpoint_not_json` and `checkpoint_contract_mismatch` are also refused before anything is processed. |
