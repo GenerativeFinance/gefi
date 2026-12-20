@@ -28,7 +28,10 @@ import dataclasses
 import hashlib
 import json
 import math
+import os
 import re
+import stat
+from contextlib import ExitStack
 from typing import Any, Mapping
 
 CONTRACT = "gefi.ci-intel.strict-jsonl.v1"
@@ -260,9 +263,9 @@ def parse_json(data: bytes, registry: Mapping[str, Mapping[str, Field]], limits:
     check_registry(registry)
     if not isinstance(data, (bytes, bytearray)):
         raise JsonlRefused("utf8_invalid")
-    data = bytes(data)
     if len(data) > min(limits.max_total_bytes, limits.max_line_bytes):
         raise JsonlRefused("input_too_large")
+    data = bytes(data)
     if data.startswith(b"\xef\xbb\xbf"):
         raise JsonlRefused("bom_refused")
     if b"\r" in data:
@@ -280,18 +283,19 @@ def parse_jsonl(data: bytes, registry: Mapping[str, Mapping[str, Field]], limits
     check_registry(registry)
     if not isinstance(data, (bytes, bytearray)):
         raise JsonlRefused("utf8_invalid")
-    data = bytes(data)
     if len(data) > limits.max_total_bytes:
         raise JsonlRefused("input_too_large")
+    data = bytes(data)
     if data.startswith(b"\xef\xbb\xbf"):
         raise JsonlRefused("bom_refused", 1)
-    lines = data.split(b"\n")
-    if lines and lines[-1] == b"":
-        lines.pop()
-    if not lines:
+    if not data:
         raise JsonlRefused("blank_line", 1)
-    if len(lines) > limits.max_lines:
+    line_count = data.count(b"\n") + (not data.endswith(b"\n"))
+    if line_count > limits.max_lines:
         raise JsonlRefused("too_many_lines", limits.max_lines + 1)
+    lines = data.split(b"\n")
+    if not lines[-1]:
+        lines.pop()
     records, schemas = [], {}
     for number, raw in enumerate(lines, start=1):
         record = parse_line(raw, registry, limits, number)
@@ -301,6 +305,27 @@ def parse_jsonl(data: bytes, registry: Mapping[str, Mapping[str, Field]], limits
             "schemas": dict(sorted(schemas.items()))}
 
 
+def _read_member(root_fd: int, name: str, size: int, directory_flags: int) -> bytes:
+    parts = name.split("/")
+    if any(part in ("", ".", "..") or "\\" in part or "\0" in part for part in parts):
+        raise ExtractionChanged(name)
+    try:
+        with ExitStack() as descriptors:
+            parent_fd = root_fd
+            for part in parts[:-1]:
+                parent_fd = os.open(part, directory_flags, dir_fd=parent_fd)
+                descriptors.callback(os.close, parent_fd)
+            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+            fd = os.open(parts[-1], flags, dir_fd=parent_fd)
+            with os.fdopen(fd, "rb") as handle:
+                info = os.fstat(handle.fileno())
+                if not stat.S_ISREG(info.st_mode) or info.st_size != size:
+                    raise ExtractionChanged(name)
+                return handle.read(size + 1)
+    except OSError:
+        raise ExtractionChanged(name) from None
+
+
 def read_extraction(report: Mapping, registry: Mapping[str, Mapping[str, Field]], limits: Limits | None = None) -> dict:
     """Parse every file of a `quarantine-extraction.v1` report (from `bounded_archive`).
 
@@ -308,29 +333,39 @@ def read_extraction(report: Mapping, registry: Mapping[str, Mapping[str, Field]]
     so a file replaced or edited after extraction raises `ExtractionChanged`. A parse refusal carries the member name
     in `member`. Returns `{name: parse result}`.
     """
-    import os
-    from pathlib import Path
-
     limits = limits or Limits()
-    root = Path(report["quarantine"])
+    if os.open not in os.supports_dir_fd or not all(
+        hasattr(os, option) for option in ("O_DIRECTORY", "O_NOFOLLOW", "O_NONBLOCK")
+    ):
+        raise ExtractionChanged("")
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    try:
+        root_fd = os.open(report["quarantine"], directory_flags)
+    except OSError:
+        raise ExtractionChanged("") from None
     results = {}
-    for entry in report["files"]:
-        path = root.joinpath(*entry["name"].split("/"))
-        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
-        try:
-            fd = os.open(path, flags)
-        except OSError:
-            raise ExtractionChanged(entry["name"])
-        with os.fdopen(fd, "rb") as handle:
-            data = handle.read(entry["bytes"] + 1)
-        if len(data) != entry["bytes"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
-            raise ExtractionChanged(entry["name"])
-        parse = parse_jsonl if entry["name"].endswith(".jsonl") else parse_json
-        try:
-            results[entry["name"]] = parse(data, registry, limits)
-        except JsonlRefused as refusal:
-            refusal.member = entry["name"]
-            raise
+    try:
+        for entry in report["files"]:
+            name, size = entry["name"], entry["bytes"]
+            if name in results or type(size) is not int or size < 0:
+                raise ExtractionChanged(name)
+            jsonl = name.endswith(".jsonl")
+            member_limit = limits.max_total_bytes if jsonl else min(limits.max_total_bytes, limits.max_line_bytes)
+            if size > member_limit:
+                refusal = JsonlRefused("input_too_large")
+                refusal.member = name
+                raise refusal
+            data = _read_member(root_fd, name, size, directory_flags)
+            if len(data) != size or hashlib.sha256(data).hexdigest() != entry["sha256"]:
+                raise ExtractionChanged(name)
+            parse = parse_jsonl if jsonl else parse_json
+            try:
+                results[name] = parse(data, registry, limits)
+            except JsonlRefused as refusal:
+                refusal.member = name
+                raise
+    finally:
+        os.close(root_fd)
     return results
 
 
@@ -338,5 +373,5 @@ class ExtractionChanged(Exception):
     """A quarantined file is missing, is a symlink, or no longer matches the size or digest recorded at extraction."""
 
     def __init__(self, name: str):
-        super().__init__(f"extraction_changed: {name}")
+        super().__init__("extraction_changed")
         self.name = name

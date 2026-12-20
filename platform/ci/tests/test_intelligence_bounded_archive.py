@@ -244,6 +244,23 @@ class Extraction(Quarantine):
         with self.assertRaises(sj.ExtractionChanged):
             sj.read_extraction(report, REGISTRY)
 
+    def test_replaced_directory_is_refused_even_when_member_bytes_match(self):
+        report = ba.extract_to_quarantine(build(member("nested/file.jsonl", VALID)), self.root)
+        target = Path(report["quarantine"])
+        (target / "nested").rename(target / "retained")
+        (target / "nested").symlink_to(target / "retained", target_is_directory=True)
+        with self.assertRaises(sj.ExtractionChanged) as caught:
+            sj.read_extraction(report, REGISTRY)
+        self.assertEqual(str(caught.exception), "extraction_changed")
+
+    def test_extraction_size_is_checked_before_reading_member(self):
+        report = ba.extract_to_quarantine(build(member("a.jsonl", VALID)), self.root)
+        target = Path(report["quarantine"]) / "a.jsonl"
+        target.unlink()
+        with self.assertRaises(sj.JsonlRefused) as caught:
+            sj.read_extraction(report, REGISTRY, sj.Limits(max_total_bytes=len(VALID) - 1))
+        self.assertEqual(caught.exception.reason, "input_too_large")
+
     def test_parse_refusal_inside_an_extraction_names_the_member(self):
         bad = VALID + b'{"schema":"gefi.ci-intel.synthetic-result.v1","schema":"x"}\n'
         report = ba.extract_to_quarantine(build(member("bad.jsonl", bad)), self.root)

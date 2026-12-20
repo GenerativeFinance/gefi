@@ -76,6 +76,10 @@ The registry is supplied by the caller. This PR defines no production evidence s
 
 - **Quarantine root:** the caller creates one directory per worker and passes it in. A symlink or a file is refused
   as the root. Each extraction gets its own `extract-*` subdirectory.
+- **Readback:** the reader uses the extraction report from the current worker and enforces the parser byte
+  limit before reading each member. It opens members relative to the quarantine directory descriptor,
+  refuses linked directories and non-regular files, and verifies file length and digest again before parsing.
+  This requires descriptor-relative, no-follow file opens. Platforms without those primitives refuse readback.
 - **Failure:** a refused archive leaves nothing behind. The caller records the reason and moves on. The archive bytes
   stay with the collector's quarantine decision; they are not retried automatically.
 - **Clean-up:** `remove_quarantine(report, root)` deletes one extraction and refuses any path that is not a direct
