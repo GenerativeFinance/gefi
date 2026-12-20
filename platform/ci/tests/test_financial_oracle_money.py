@@ -111,6 +111,19 @@ class ContractTests(unittest.TestCase):
         items = [m.Money("USD", 2, 1), m.Money("EUR", 2, 2), m.Money("USD", 3, 3)]
         self.assertEqual(set(m.totals_by_currency(items)), {("USD", 2), ("EUR", 2), ("USD", 3)})
 
+    def test_decimal_parsing_refuses_an_explicit_invalid_rounding_mode(self):
+        for amount in ("1.00", "1.005"):
+            for invalid in ("", False, 0):
+                with self.subTest(amount=amount, invalid=invalid):
+                    with self.assertRaises(m.OracleError) as caught:
+                        m.Money.parse_decimal(amount, "USD", 2, invalid)
+                    self.assertEqual(caught.exception.code, "ROUNDING_MODE")
+        self.assertEqual(m.Money.parse_decimal("1.00", "USD", 2).minor, 100)
+        self.assertEqual(m.Money.parse_decimal("1.005", "USD", 2, "half_up").minor, 101)
+        with self.assertRaises(m.OracleError) as caught:
+            m.Money.parse_decimal("1.005", "USD", 2)
+        self.assertEqual(caught.exception.code, "PRECISION_LOSS")
+
     def test_rescale_always_names_a_rounding_mode(self):
         self.assertEqual(m.Money("USD", 2, 123).rescale(4, "half_even").minor, 12300)
         for money, scale in ((m.Money("USD", 2, 123), 4), (m.Money("USD", 3, 1235), 2)):

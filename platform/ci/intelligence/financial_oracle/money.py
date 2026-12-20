@@ -179,7 +179,8 @@ class Money:
         scaled = exact * 10 ** _scale(scale)
         if scaled.denominator != 1 and rounding is None:
             raise OracleError("PRECISION_LOSS", "amount")
-        return cls(currency, scale, in_range(round_rational(scaled, rounding or "half_even")))
+        mode = "half_even" if rounding is None else rounding
+        return cls(currency, scale, in_range(round_rational(scaled, mode)))
 
     def minor_text(self) -> str:
         return str(self.minor)
