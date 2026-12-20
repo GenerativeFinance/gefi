@@ -1,0 +1,8 @@
+/* G03-S01: two summary tiles per row at 390 px, one per row at 320 px. */
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.tiles :global(.kv) { font-size: 15px; overflow-wrap: anywhere; }
+.wrap { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  /* Outranks the shared small-button height (.app .btn.s). */
+  :global(.app) .action.action { display: flex; width: 100%; min-height: 44px; height: auto; white-space: normal; justify-content: center; }
+}

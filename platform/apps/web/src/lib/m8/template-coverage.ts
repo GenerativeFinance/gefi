@@ -138,6 +138,17 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   // Proposed on 10 December 2026; each introducing PR references the design issue.
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
+  named("(workspace)/data/provider/page.tsx", 100, 1415), // G03-S01 provider profile
+  named("(workspace)/data/connections/page.tsx", 100, 1415), // G01-S12 connections
+  named("(workspace)/data/sharing/page.tsx", 100, 1415), // G03-S07 sharing method cards
+  named("(workspace)/data/sharing/methods/page.tsx", 101, 1415), // G03-S08 what each method needs
+  named("(workspace)/data/sharing/aggregate-preview/page.tsx", 100, 1415), // G03-S09 aggregate preview
+  named("(workspace)/data/sharing/grant/page.tsx", 100, 1415, 85), // G03-S10 draft grant
+  named("(workspace)/data/sharing/review/page.tsx", 100, 1415, 85), // G03-S11 save and review
+  named("(workspace)/data/sharing/submission/page.tsx", 100, 1415, 85), // G03-S12 submission answers
+  named("(workspace)/data/sharing/grants/page.tsx", 100, 1415, 85), // G03-S15 grants, refusals and revocation
+  named("(workspace)/data/usage/page.tsx", 100, 1415, 85), // G03-S16 downstream usage
+  named("(workspace)/data/market-data/page.tsx", 100, 1415, 85), // G03-S17 licensed market data (held)
   named("(workspace)/governance/audits/page.tsx", 104, 1586), // G06-S02 audit queue
   named("(workspace)/governance/audits/new/page.tsx", 104, 1586), // G06-S03 start or assign an audit
   named("(workspace)/governance/audits/AUD-0061/page.tsx", 98, 1586), // G06-S04 model audit
