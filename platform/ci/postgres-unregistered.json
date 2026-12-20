@@ -44,6 +44,11 @@
     "script": null,
     "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_reserving_evidence_test, and needs TEST_RESERVING_PYTHON."
   },
+  "tests/row-level-security.test.ts": {
+    "variable": "TEST_RLS_DATABASE_URL",
+    "script": null,
+    "reason": "Added by #1274 PR 1. Registration in POSTGRES_FIXTURES needs a ci/run.py and fixture-script edit that follows #971's order and #1216's registration; until then the suite runs only locally (superuser URL to an empty disposable database, pg_dump/pg_restore on PATH) and is not counted in Platform / Required."
+  },
   "tests/securitization-run-binding.test.ts": {
     "variable": "TEST_SECURITIZATION_DATABASE_URL",
     "script": null,
