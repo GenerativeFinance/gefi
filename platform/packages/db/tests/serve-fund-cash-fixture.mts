@@ -1,6 +1,6 @@
 /** Disposable loopback-only fixture. Not an authentication implementation or deployment. */
 import { createRequire } from "node:module";
-import { createServer } from "node:http";
+import { createServer, request as httpRequest } from "node:http";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -102,21 +102,29 @@ createServer(async (req, res) => {
     const headers = new Headers();
     for (const [name, value] of Object.entries(req.headers)) if (value && !["host", "accept-encoding", "connection", "content-length"].includes(name)) headers.set(name, Array.isArray(value) ? value.join(",") : value);
     headers.set("authorization", "Bearer gho_valuationOwner"); headers.set("accept-encoding", "identity");
-    // Forward only a same-origin path onto the fixed loopback UI origin.
+    // The upstream host and port are constants. Only a same-origin path is forwarded.
     const requested = req.url ?? "";
-    if (!requested.startsWith("/") || requested.startsWith("//")) {
+    if (!requested.startsWith("/") || requested.startsWith("//") || requested.includes("..")) {
       res.writeHead(400); res.end("Synthetic fixture path required"); return;
     }
-    const upstream = new URL(requested, "http://127.0.0.1:4890");
-    if (upstream.protocol !== "http:" || upstream.hostname !== "127.0.0.1" || upstream.port !== "4890" || upstream.username || upstream.password) {
-      res.writeHead(400); res.end("Synthetic fixture path required"); return;
-    }
-    const response = await fetch(upstream, { method: req.method, headers,
-      body: ["GET", "HEAD"].includes(req.method!) ? undefined : Buffer.concat(body), redirect: "manual" });
-    let content = Buffer.from(await response.arrayBuffer());
-    if (response.headers.get("content-type")?.includes("text/html")) content = Buffer.from(content.toString("utf8").replace(/<body([^>]*)>/, '<body$1><p role="note">Local synthetic owner identity fixture. Real PostgreSQL/Python API; production browser sign-in is not tested.</p>'));
-    const outputHeaders = Object.fromEntries(response.headers.entries());
-    for (const key of ["content-encoding", "content-length", "transfer-encoding"]) delete outputHeaders[key];
-    res.writeHead(response.status, outputHeaders); res.end(content);
+    const payload = ["GET", "HEAD"].includes(req.method!) ? undefined : Buffer.concat(body);
+    await new Promise<void>((resolve, reject) => {
+      const upstream = httpRequest({ hostname: "127.0.0.1", port: 4890, path: requested, method: req.method,
+        headers: Object.fromEntries(headers.entries()) }, response => {
+        const chunks: Buffer[] = [];
+        response.on("data", chunk => chunks.push(Buffer.from(chunk)));
+        response.on("end", () => {
+          let content = Buffer.concat(chunks);
+          if (String(response.headers["content-type"] ?? "").includes("text/html")) {
+            content = Buffer.from(content.toString("utf8").replace(/<body([^>]*)>/, '<body$1><p role="note">Local synthetic owner identity fixture. Real PostgreSQL/Python API; production browser sign-in is not tested.</p>'));
+          }
+          const outputHeaders = { ...response.headers };
+          for (const key of ["content-encoding", "content-length", "transfer-encoding"]) delete outputHeaders[key];
+          res.writeHead(response.statusCode ?? 502, outputHeaders); res.end(content); resolve();
+        });
+      });
+      upstream.on("error", reject);
+      upstream.end(payload);
+    });
   } catch { res.writeHead(502); res.end("Local fixture gateway unavailable"); }
 }).listen(4891, "127.0.0.1", () => console.log("Synthetic fixture UI http://127.0.0.1:4891/workspace/models?project=fund151-fixture&version=fund-cash-model-1_0_0"));
