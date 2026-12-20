@@ -20,11 +20,11 @@
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
     "declaredVersions": 107,
-    "registeredStudiesOfCatalogueModels": 67,
+    "registeredStudiesOfCatalogueModels": 68,
     "studiesResultsUnread": 18,
     "studiesNoResults": 3,
     "studyOutcomeDisagreementModels": 4,
-    "studyOutcomeDisagreementPairs": 4,
+    "studyOutcomeDisagreementPairs": 5,
     "modelsWithRoutedApiVersion": 9,
     "ownersAssigned": 0
   },
@@ -3336,6 +3336,18 @@
             "kind": "final",
             "recordedStatus": "passed"
           }
+        },
+        {
+          "studyId": "gfm64-svi-synthetic-holdout",
+          "experimentId": "GF-M64",
+          "protocolFile": "gfm64-svi-synthetic-holdout-v1.json",
+          "protocolSha256": "3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
         }
       ],
       "disagreements": [
@@ -3343,6 +3355,15 @@
           "studyId": "gfm64-dated-paper-hedge",
           "studyExperimentId": "GF-M64-HEDGE",
           "studyProtocolSha256": "8ab9503ec998a7e66dce98acbbe135512a268ba5bdd9f9185242df9c174a48c3",
+          "studyStatus": "passed",
+          "experimentStatus": "failed",
+          "experimentProtocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",
+          "direction": "experiment_failed_study_passed"
+        },
+        {
+          "studyId": "gfm64-svi-synthetic-holdout",
+          "studyExperimentId": "GF-M64",
+          "studyProtocolSha256": "3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0",
           "studyStatus": "passed",
           "experimentStatus": "failed",
           "experimentProtocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",
