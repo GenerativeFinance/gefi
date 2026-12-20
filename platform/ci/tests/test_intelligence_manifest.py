@@ -13,6 +13,7 @@ from intelligence import canonical, manifest
 
 FIXTURES = Path(__file__).resolve().parents[1] / "intelligence" / "fixtures" / "manifest"
 SHA = "1" * 40
+REPO = "GenerativeFinance/gefi"
 ATTRIBUTION = {"repository": "GenerativeFinance/gefi", "sha": SHA, "run_id": "49000000001", "run_attempt": 1,
                "job": "python", "job_id": "152000000001"}
 ENV = {"GITHUB_REPOSITORY": "GenerativeFinance/gefi", "GITHUB_SHA": SHA, "GITHUB_RUN_ID": "49000000001",
@@ -117,7 +118,7 @@ class BuildAndVerify(Workspace):
         value = self.built()
         self.assertEqual([a["path"] for a in value["artifacts"]], ["evidence/a.txt", "python.json"])
         self.assertEqual([a["role"] for a in value["artifacts"]], ["evidence", "lane-report"])
-        result = manifest.verify(self.dir, {"sha": SHA, "run_attempt": 1, "job": "python"})
+        result = manifest.verify(self.dir, {"sha": SHA, "repository": REPO, "run_attempt": 1, "job": "python"})
         self.assertEqual((result["verdict"], result["findings"]), ("verified", []))
         self.assertEqual(result["manifest_sha256"], canonical.digest({k: v for k, v in value.items() if k != "manifest_sha256"}))
 
@@ -150,7 +151,7 @@ class BuildAndVerify(Workspace):
     def test_verify_rejects_a_symlink_added_later(self):
         self.built()
         os.symlink(self.dir / "python.json", self.dir / "evidence" / "again.json")
-        result = manifest.verify(self.dir, {"sha": SHA})
+        result = manifest.verify(self.dir, {"sha": SHA, "repository": REPO})
         self.assertEqual(result["verdict"], "rejected")
         self.assertIn("unsafe_entry:evidence/again.json", finding_keys(result))
 
@@ -158,20 +159,20 @@ class BuildAndVerify(Workspace):
         value = manifest.build(self.dir, "python", ATTRIBUTION)
         (self.dir / "evidence" / "m.json").write_text(json.dumps(value))
         os.symlink(self.dir / "evidence" / "m.json", self.dir / manifest.MANIFEST_NAME)
-        self.assertEqual(manifest.verify(self.dir, {"sha": SHA})["verdict"], "rejected")
+        self.assertEqual(manifest.verify(self.dir, {"sha": SHA, "repository": REPO})["verdict"], "rejected")
 
     def test_rejected_outranks_missing(self):
         self.built()
         (self.dir / "evidence" / "a.txt").unlink()
         (self.dir / "evidence" / "b.txt").write_text("b")
-        result = manifest.verify(self.dir, {"sha": SHA})
+        result = manifest.verify(self.dir, {"sha": SHA, "repository": REPO})
         self.assertEqual(result["verdict"], "rejected")
         self.assertEqual(finding_keys(result), ["artifact_missing:evidence/a.txt", "unlisted_artifact:evidence/b.txt"])
 
     def test_size_change_is_reported_with_the_digest(self):
         self.built()
         (self.dir / "evidence" / "a.txt").write_bytes(b"ab\n")
-        self.assertEqual(finding_keys(manifest.verify(self.dir, {"sha": SHA})),
+        self.assertEqual(finding_keys(manifest.verify(self.dir, {"sha": SHA, "repository": REPO})),
                          ["digest_mismatch:evidence/a.txt", "size_mismatch:evidence/a.txt"])
 
     def test_dirty_report_is_rejected(self):
@@ -179,14 +180,14 @@ class BuildAndVerify(Workspace):
         report["dirty"] = True
         (self.dir / "python.json").write_text(json.dumps(report))
         self.built()
-        self.assertEqual(finding_keys(manifest.verify(self.dir, {"sha": SHA})), ["lane_report_mismatch:dirty"])
+        self.assertEqual(finding_keys(manifest.verify(self.dir, {"sha": SHA, "repository": REPO})), ["lane_report_mismatch:dirty"])
 
     def test_report_of_another_lane_is_rejected(self):
         report = lane_report()
         report["lane"] = "rust"
         (self.dir / "python.json").write_text(json.dumps(report))
         self.built()
-        self.assertEqual(finding_keys(manifest.verify(self.dir, {"sha": SHA})), ["lane_report_mismatch:lane"])
+        self.assertEqual(finding_keys(manifest.verify(self.dir, {"sha": SHA, "repository": REPO})), ["lane_report_mismatch:lane"])
 
 
 class Adversarial(Workspace):
@@ -194,7 +195,7 @@ class Adversarial(Workspace):
         value = self.built()
         change(value)
         self.write_manifest(value)
-        return manifest.verify(self.dir, {"sha": SHA})
+        return manifest.verify(self.dir, {"sha": SHA, "repository": REPO})
 
     def assert_malformed(self, change, detail):
         result = self.mutate(change)
@@ -228,7 +229,7 @@ class Adversarial(Workspace):
         for raw in (b'{"schema": NaN}', b'{"a": 1}{"b": 2}', b"\xff\xfe"):
             with self.subTest(raw=raw):
                 (self.dir / manifest.MANIFEST_NAME).write_bytes(raw)
-                result = manifest.verify(self.dir, {"sha": SHA})
+                result = manifest.verify(self.dir, {"sha": SHA, "repository": REPO})
                 self.assertEqual((result["verdict"], result["findings"][0]["code"]), ("rejected", "manifest_malformed"))
 
     def test_recomputed_digest_does_not_hide_an_attribution_change(self):
@@ -239,13 +240,13 @@ class Adversarial(Workspace):
 
     def test_unknown_expectation_field_is_rejected(self):
         self.built()
-        result = manifest.verify(self.dir, {"sha": SHA, "token": "x"})
+        result = manifest.verify(self.dir, {"sha": SHA, "repository": REPO, "token": "x"})
         self.assertEqual(result["verdict"], "rejected")
 
     def test_unsafe_names_on_disk_are_findings(self):
         self.built()
         (self.dir / "evidence" / "new\nline").write_text("x")
-        self.assertIn("unsafe_path:evidence/new\nline", finding_keys(manifest.verify(self.dir, {"sha": SHA})))
+        self.assertIn("unsafe_path:evidence/new\nline", finding_keys(manifest.verify(self.dir, {"sha": SHA, "repository": REPO})))
 
 
 class SchemaDocument(unittest.TestCase):
@@ -296,10 +297,10 @@ class CommandLine(Workspace):
 
     def test_build_then_verify_exit_codes(self):
         self.assertEqual(manifest.main(["build", "--dir", str(self.dir), "--lane", "python", "--no-head-check"], env=ENV), 0)
-        self.assertEqual(manifest.main(["verify", "--dir", str(self.dir), "--sha", SHA, "--run-attempt", "1"]), 0)
-        self.assertEqual(manifest.main(["verify", "--dir", str(self.dir), "--sha", "2" * 40]), 1)
+        self.assertEqual(manifest.main(["verify", "--dir", str(self.dir), "--sha", SHA, "--repository", REPO, "--run-attempt", "1"]), 0)
+        self.assertEqual(manifest.main(["verify", "--dir", str(self.dir), "--sha", "2" * 40, "--repository", REPO]), 1)
         (self.dir / manifest.MANIFEST_NAME).unlink()
-        self.assertEqual(manifest.main(["verify", "--dir", str(self.dir), "--sha", SHA]), 3)
+        self.assertEqual(manifest.main(["verify", "--dir", str(self.dir), "--sha", SHA, "--repository", REPO]), 3)
 
 
 if __name__ == "__main__":

@@ -167,8 +167,10 @@ def fingerprints(data: bytes) -> list[dict]:
     return receipts
 
 
-def coverage(expected: Mapping[str, Iterable[str]], reports: Iterable[bytes], head_sha: str) -> dict:
-    """The `coverage.v1` document for `expected` (lane -> check names) at `head_sha`."""
+def coverage(expected: Mapping[str, Iterable[str]], reports: Iterable[bytes], head_sha: str, *,
+             counted: Mapping[str, Iterable[str]] | None = None) -> dict:
+    """Coverage at head_sha, with optional check names that require actual test counts."""
+    counted = {lane: set(names) for lane, names in (counted or {}).items()}
     if not isinstance(head_sha, str) or not SHA.match(head_sha):
         raise ValueError("head_sha_invalid")
     wanted = {(lane, check) for lane, checks in expected.items() for check in checks}
@@ -204,10 +206,17 @@ def coverage(expected: Mapping[str, Iterable[str]], reports: Iterable[bytes], he
                 check = checks[name]
                 entry.update(status=check["status"], counts=check.get("counts"))
                 counts = check.get("counts")
-                if check["status"] != "passed":
+                requires_counts = name in counted.get(lane, ())
+                exit_code = check.get("exit_code", 0)
+                command_failed = type(exit_code) is not int or exit_code != 0
+                if check["status"] != "passed" or command_failed or (counts is not None and counts["failed"]):
                     entry["state"] = "not_passed"
-                elif counts is not None and counts["collected"] == 0:
+                elif counts is None and requires_counts:
+                    entry["state"] = "missing"
+                elif counts is not None and counts["passed"] == 0:
                     entry["state"] = "empty"
+                elif requires_counts and counts["skipped"]:
+                    entry["state"] = "not_passed"
                 else:
                     entry["state"] = "passed"
             entries.append(entry)

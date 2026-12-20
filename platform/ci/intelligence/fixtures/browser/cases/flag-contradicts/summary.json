@@ -1,0 +1,64 @@
+{
+  "mode": "synthetic",
+  "url": "http://127.0.0.1:41000",
+  "revision": "7ea8ec5500000000000000000000000000000000",
+  "journeys": [
+    {
+      "journey": "runway-workspace",
+      "state": "excluded",
+      "detail": "needs TEST_RUNWAY_EVIDENCE: a prepared fixture this runner does not create",
+      "assertions": 0,
+      "ms": 0,
+      "url": "http://127.0.0.1:41000",
+      "revision": "7ea8ec5500000000000000000000000000000000",
+      "evidence": "journeys/runway-workspace",
+      "forced": false
+    },
+    {
+      "journey": "workspace-access",
+      "state": "failed",
+      "detail": "AssertionError [ERR_ASSERTION]: false !== true (workspace-access-browser-check.mjs:315)",
+      "assertions": 42,
+      "ms": 9000,
+      "url": "http://127.0.0.1:41000",
+      "revision": "7ea8ec5500000000000000000000000000000000",
+      "evidence": "journeys/workspace-access",
+      "forced": false
+    },
+    {
+      "journey": "cash-export-scope",
+      "state": "passed",
+      "detail": "13 assertions",
+      "assertions": 13,
+      "ms": 9000,
+      "url": "http://127.0.0.1:41000",
+      "revision": "7ea8ec5500000000000000000000000000000000",
+      "evidence": "journeys/cash-export-scope",
+      "forced": false
+    },
+    {
+      "journey": "comparison-outcome",
+      "state": "passed",
+      "detail": "30 assertions",
+      "assertions": 30,
+      "ms": 9000,
+      "url": "http://127.0.0.1:41000",
+      "revision": "7ea8ec5500000000000000000000000000000000",
+      "evidence": "journeys/comparison-outcome",
+      "forced": false
+    },
+    {
+      "journey": "a11y-structure",
+      "state": "passed",
+      "detail": "2 assertions",
+      "assertions": 2,
+      "ms": 9000,
+      "url": "http://127.0.0.1:41000",
+      "revision": "7ea8ec5500000000000000000000000000000000",
+      "evidence": "journeys/a11y-structure",
+      "forced": false
+    }
+  ],
+  "leaks": [],
+  "passed": true
+}
