@@ -1,0 +1,505 @@
+{
+  "schema": "gefi.gfm66.performance-reader-browser.v1",
+  "sourceRevision": "637da8fe198313b6eba07c05d97e60090a5d677b",
+  "recordedAt": "2026-12-08T18:42:47.572Z",
+  "browser": "Connected Chrome extension; version not queried",
+  "target": "Local production build /evidence/experiment; public synthetic transport fixtures; no load generation or measurement",
+  "dimensions": [
+    1440,
+    1024,
+    390
+  ],
+  "observations": [
+    {
+      "name": "1440-baseline",
+      "focus": "Retained Linux HFT diagnostic · synthetic transport · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nRetained Linux HFT diagnostic · synthetic transport · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-baseline\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nprocess-peak-rss\t16,252,928 bytes · n=1\tUnavailable\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 1440,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1440,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · bound": true,
+        "profile:432 input events; 64 sample times × 2 delays = 128": true,
+        "profile:9007199254740993": true,
+        "profile:CPython 3.12.14 / Linux 6.18.64 / x86_64": true,
+        "profile:16252928 bytes": true,
+        "profile:Unavailable · not measured by this receipt": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "1440-missing-rss-cleared",
+      "focus": "EvidenceExperiment receiptsExperiment evidence inspectionRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.Baseline evidence bundleComparison evidence bundle (optional)Inspect evidenceOpen the shared synthetic exampleInspect retained HFT diagnosticsPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.HFT receipt controlRetained Linux HFT diagnostic · synthetic transportMissing RSS controlMismatched clock profile controlOther environment · unmeasured controlInspect HFT controlBack to evidence",
+      "focusTag": "MAIN",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 1440,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1440,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "1440-missing-rss",
+      "focus": "Missing RSS control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nMissing RSS control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-missing-rss\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · incomplete\n\nPerformance coverage incomplete: process-peak-rss. Missing resource measurements are unavailable, not zero; comparison is blocked.\n\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\nUnavailable · missing resource metric.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · incomplete\n\nPerformance coverage incomplete: process-peak-rss. Missing resource measurements are unavailable, not zero; comparison is blocked.\n\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\nUnavailable · missing resource metric.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 1440,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1440,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · incomplete": true,
+        "profile:Performance coverage incomplete: process-peak-rss": true,
+        "profile:Unavailable · missing resource metric": true,
+        "profile:30857759 nanoseconds": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "1440-mismatched-profile-cleared",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 1440,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1440,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "1440-mismatched-profile",
+      "focus": "Mismatched clock profile control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nMismatched clock profile control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-mismatched-profile\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · unavailable\n\nThe workload, exact-clock profile or retained benchmark identity differs from #815. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nQualified HFT performance is unavailable. Recorded raw metrics remain inspectable in the source bundle.\n\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · unavailable\n\nThe workload, exact-clock profile or retained benchmark identity differs from #815. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 1440,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1440,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · unavailable": true,
+        "profile:workload, exact-clock profile": true,
+        "profile:No qualified performance values are displayed.": true,
+        "absent:16252928 bytes": true,
+        "absent:30857759 nanoseconds": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "1440-other-environment-cleared",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 1440,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1440,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "1440-other-environment",
+      "focus": "Other environment · unmeasured control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nOther environment · unmeasured control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-baseline\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nprocess-peak-rss\t16,252,928 bytes · n=1\tUnavailable\nAcceptance criteria, source and limitations\nComparison receipt · not run\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / No attempt recorded\nParent attempt\nNone recorded\nComputation\nnot run\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · unavailable\n\nThe reported runtime/environment class differs from the retained Linux measurement. Its performance is unavailable here. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nQualified HFT performance is unavailable. Recorded raw metrics remain inspectable in the source bundle.\n\nAcceptance criteria, source and limitations\n\nComparison unavailable. HFT measurements from different runtime/environment classes cannot be pooled or compared as the same performance profile.\n\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.",
+        "HFT performance profile · unavailable\n\nThe reported runtime/environment class differs from the retained Linux measurement. Its performance is unavailable here. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 1440,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1440,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "main:Comparison unavailable. HFT measurements from different runtime/environment classes": true,
+        "profile:HFT performance profile · unavailable": true,
+        "profile:runtime/environment class differs": true,
+        "absent:16252928 bytes": true,
+        "absent:30857759 nanoseconds": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "1440-baseline-cleared",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 1440,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1440,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "1440-baseline",
+      "focus": "Retained Linux HFT diagnostic · synthetic transport · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nRetained Linux HFT diagnostic · synthetic transport · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-baseline\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nprocess-peak-rss\t16,252,928 bytes · n=1\tUnavailable\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 1440,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1440,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · bound": true,
+        "profile:16252928 bytes": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "1024-missing-rss-clear",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 1024,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1024,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "1024-missing-rss",
+      "focus": "Missing RSS control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nMissing RSS control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-missing-rss\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · incomplete\n\nPerformance coverage incomplete: process-peak-rss. Missing resource measurements are unavailable, not zero; comparison is blocked.\n\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\nUnavailable · missing resource metric.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · incomplete\n\nPerformance coverage incomplete: process-peak-rss. Missing resource measurements are unavailable, not zero; comparison is blocked.\n\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\nUnavailable · missing resource metric.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 1024,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1024,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · incomplete": true,
+        "profile:Unavailable · missing resource metric": true,
+        "profile:30857759 nanoseconds": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "1024-mismatched-profile-clear",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 1024,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1024,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "1024-mismatched-profile",
+      "focus": "Mismatched clock profile control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nMismatched clock profile control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-mismatched-profile\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · unavailable\n\nThe workload, exact-clock profile or retained benchmark identity differs from #815. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nQualified HFT performance is unavailable. Recorded raw metrics remain inspectable in the source bundle.\n\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · unavailable\n\nThe workload, exact-clock profile or retained benchmark identity differs from #815. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 1024,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1024,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · unavailable": true,
+        "profile:workload, exact-clock profile": true,
+        "absent:16252928 bytes": true,
+        "absent:30857759 nanoseconds": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "1024-other-environment-clear",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 1024,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1024,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "1024-other-environment",
+      "focus": "Other environment · unmeasured control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nOther environment · unmeasured control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-baseline\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nprocess-peak-rss\t16,252,928 bytes · n=1\tUnavailable\nAcceptance criteria, source and limitations\nComparison receipt · not run\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / No attempt recorded\nParent attempt\nNone recorded\nComputation\nnot run\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · unavailable\n\nThe reported runtime/environment class differs from the retained Linux measurement. Its performance is unavailable here. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nQualified HFT performance is unavailable. Recorded raw metrics remain inspectable in the source bundle.\n\nAcceptance criteria, source and limitations\n\nComparison unavailable. HFT measurements from different runtime/environment classes cannot be pooled or compared as the same performance profile.\n\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.",
+        "HFT performance profile · unavailable\n\nThe reported runtime/environment class differs from the retained Linux measurement. Its performance is unavailable here. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 1024,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1024,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "main:different runtime/environment classes cannot be pooled": true,
+        "profile:runtime/environment class differs": true,
+        "absent:16252928 bytes": true,
+        "absent:30857759 nanoseconds": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "1024-baseline-clear",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 1024,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1024,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "1024-baseline",
+      "focus": "Retained Linux HFT diagnostic · synthetic transport · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nRetained Linux HFT diagnostic · synthetic transport · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-baseline\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nprocess-peak-rss\t16,252,928 bytes · n=1\tUnavailable\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 1024,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 1024,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · bound": true,
+        "profile:432 input events; 64 sample times × 2 delays = 128": true,
+        "profile:9007199254740993": true,
+        "profile:CPython 3.12.14 / Linux 6.18.64 / x86_64": true,
+        "profile:16252928 bytes": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "390-missing-rss-clear",
+      "focus": "EvidenceExperiment receiptsExperiment evidence inspectionRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.Baseline evidence bundleComparison evidence bundle (optional)Inspect evidenceOpen the shared synthetic exampleInspect retained HFT diagnosticsPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.HFT receipt controlRetained Linux HFT diagnostic · synthetic transportMissing RSS controlMismatched clock profile controlOther environment · unmeasured controlInspect HFT controlBack to evidence",
+      "focusTag": "MAIN",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "390-missing-rss",
+      "focus": "Missing RSS control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nMissing RSS control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-missing-rss\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · incomplete\n\nPerformance coverage incomplete: process-peak-rss. Missing resource measurements are unavailable, not zero; comparison is blocked.\n\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\nUnavailable · missing resource metric.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · incomplete\n\nPerformance coverage incomplete: process-peak-rss. Missing resource measurements are unavailable, not zero; comparison is blocked.\n\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\nUnavailable · missing resource metric.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · incomplete": true,
+        "profile:Unavailable · missing resource metric": true,
+        "profile:30857759 nanoseconds": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "390-mismatched-profile-clear",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "390-mismatched-profile",
+      "focus": "Mismatched clock profile control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nMismatched clock profile control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-mismatched-profile\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · unavailable\n\nThe workload, exact-clock profile or retained benchmark identity differs from #815. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nQualified HFT performance is unavailable. Recorded raw metrics remain inspectable in the source bundle.\n\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · unavailable\n\nThe workload, exact-clock profile or retained benchmark identity differs from #815. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · unavailable": true,
+        "profile:workload, exact-clock profile": true,
+        "absent:16252928 bytes": true,
+        "absent:30857759 nanoseconds": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "390-other-environment-clear",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "390-other-environment",
+      "focus": "Other environment · unmeasured control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nOther environment · unmeasured control · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-baseline\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nprocess-peak-rss\t16,252,928 bytes · n=1\tUnavailable\nAcceptance criteria, source and limitations\nComparison receipt · not run\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / No attempt recorded\nParent attempt\nNone recorded\nComputation\nnot run\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · unavailable\n\nThe reported runtime/environment class differs from the retained Linux measurement. Its performance is unavailable here. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nQualified HFT performance is unavailable. Recorded raw metrics remain inspectable in the source bundle.\n\nAcceptance criteria, source and limitations\n\nComparison unavailable. HFT measurements from different runtime/environment classes cannot be pooled or compared as the same performance profile.\n\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.",
+        "HFT performance profile · unavailable\n\nThe reported runtime/environment class differs from the retained Linux measurement. Its performance is unavailable here. No qualified performance values are displayed.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "main:different runtime/environment classes cannot be pooled": true,
+        "profile:runtime/environment class differs": true,
+        "absent:16252928 bytes": true,
+        "absent:30857759 nanoseconds": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "390-baseline-clear",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "390-baseline",
+      "focus": "Retained Linux HFT diagnostic · synthetic transport · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nRetained Linux HFT diagnostic · synthetic transport · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · passed\nExperiment and version\ngfm66-reader-transport / v1\nModel version\nl2-replay-exact-clock-1_0_0\nRun and attempt\nrun-1 / hft-reader-baseline\nParent attempt\nNone recorded\nComputation\npassed\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\nHFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service.\n\nRecorded observations and uncertainty\nMetric\tRecorded value and population\tInterval\ninput-events\t432 events · population not supplied\tUnavailable\nadapter-median-wall\t30,857,759 nanoseconds · n=3\tUnavailable\nadapter-throughput\t13,999.72045928546 input events/second · n=432\tUnavailable\nprocess-peak-rss\t16,252,928 bytes · n=1\tUnavailable\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [
+        "HFT performance profile · bound\nWorkload / profile\n432 input events; 64 sample times × 2 delays = 128 sample/delay rows; depth 1; Hawkes disabled. Estimated work 1757808 units.\nExact-clock mode\ncanonical_decimal_string_nanoseconds; synthetic capture origin 9007199254740993 ns, sequence origin 9007199254741201.\nRecorded measurement environment\nCPython 3.12.14 / Linux 6.18.64 / x86_64\nRuntime / producer\nCPython 3.12.14; l2-replay-exact-clock-1.0.0\nMedian full adapter call\n30857759 nanoseconds across 3 fresh processes.\nReplay throughput\n13999.72045928546 input events/second for this fixed workload.\nPeak process RSS\n16252928 bytes; one separate process, including interpreter and input/output.\nCPU time / per-event venue latency\nUnavailable · not measured by this receipt\n\nPinned #815 reference trials (separate from this bundle): 30857759, 31688348, 29602291 nanoseconds. These host-specific observations measure the whole adapter call, not network or exchange latency. The recorded environment is the benchmark parent runtime; per-child environment attestations, CPU model and container identity were not supplied. Matching runtime labels alone do not establish identical hardware or statistically comparable hosts.\n\nThis is a labeled synthetic transport fixture for retained #815 diagnostics. Its wrapper IDs and timestamps do not establish historical admission or new execution. The original mechanics outcome remains passed; empirical GF-M66 remains not_run. Artifact metadata is inspected; byte verification and current access require the source service."
+      ],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "profile:HFT performance profile · bound": true,
+        "profile:432 input events; 64 sample times × 2 delays = 128": true,
+        "profile:9007199254740993": true,
+        "profile:CPython 3.12.14 / Linux 6.18.64 / x86_64": true,
+        "profile:16252928 bytes": true,
+        "profileCount": true,
+        "tabReachedInspect": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "name": "390-original-ci-example",
+      "focus": "Shared synthetic example · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.",
+      "focusTag": "DIV",
+      "main": "Evidence\nExperiment receipts\nExperiment evidence inspection\n\nRead supplied evidence and see the exact run, measurements, thresholds, and limits behind its reported outcome.\n\nBaseline evidence bundle\nComparison evidence bundle (optional)\nInspect evidence\nOpen the shared synthetic example\nInspect retained HFT diagnostics\n\nPublic synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.\n\nHFT receipt control\nRetained Linux HFT diagnostic · synthetic transport\nMissing RSS control\nMismatched clock profile control\nOther environment · unmeasured control\nInspect HFT control\nShared synthetic example · Artifact receipt metadata matched. Current authorization and artifact bytes require their source service.\nBaseline receipt · not run\nExperiment and version\nsynthetic-domain-example / v1\nModel version\nversion-1\nRun and attempt\nrun-1 / No attempt recorded\nParent attempt\nNone recorded\nComputation\nnot run\nProof\nnot run\nPrivacy\nnot run\nReview\nunreviewed\nData versions\nNone recorded\nTest suite\nNo suite reported\n\nNo execution measurements are recorded.\n\nAcceptance criteria, source and limitations\nBack to evidence",
+      "profiles": [],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence/experiment",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "main:Shared synthetic example": true,
+        "main:No execution measurements are recorded.": true,
+        "profileCount": true
+      }
+    },
+    {
+      "name": "390-back-to-evidence",
+      "focus": "BODY",
+      "focusTag": "BODY",
+      "main": "SME Credit Pilot\nGovernance\nEvidence & privacy\nScoped evidence inspection\n\nInspect exact version metadata and capability boundaries. This workspace is a labelled local demo.\n\nMetadata-only demo · DS-0102 v3. No raw records are loaded or transferred by this UI. Fixture permissions and connector health are illustrative, not verified rights or runtime guarantees.\n\nDataset metadata\nFederation readiness\nEvidence inspection\nExact dataset version\nDS-0102 v1 · SME repayment ledger · superseded\nDS-0102 v2 · SME repayment ledger · superseded\nDS-0102 v3 · SME repayment ledger\nDS-0108 v5 · Fjord SME loan book\nDS-0111 v1 · Lakeside co-op loans · superseded\nDS-0111 v2 · Lakeside co-op loans\nDS-0120 v2 · Northwind receivables ledger\nDS-0115 v1 · Meridian SME ledger\nOpen dataset version\nVersion and permitted-use metadata\nOwner / source\nHarbor Credit Union (demo) · demo fixture\nCurrency / schema\nUSD · amount, loan_status_12m\nEvent time · UTC\n2026-11-17T00:00:00Z\nAvailable time · UTC\n2026-11-18T00:00:00Z\nLocation\nParticipant-local (design intent); no live location attestation\nRights / purpose\nfixture permission · credit research training\nLicense / access\nLIC-D-0102 · fixture, compute-only. No raw dataset download is available.\nDownstream fixture\nMDL-0012 v0.5 / FR-118. A changed version requires new compatibility and policy checks.\nInspect an illustrative evidence envelope\n\nExpected context: FR-118 / MDL-0012 v0.5. Parsing metadata is not authenticating an artifact or verifying a proof. No arbitrary classifier relation is supported by the standalone example.\n\nJSON metadata (maximum 64 KiB; no raw data or secrets)\nInspect metadata only\nLoad labelled example\nCapability scope for MDL-0012 / FR-118; no authenticated execution receipt supplied\nMechanism\tCurrent frontend outcome\nRaw-data location\tUnknown at runtime; fixture metadata only\nTransport / storage protection\tNot measured by this UI; no connected artifact\nSecure aggregation\tNot integrated with this selected classifier run\nDifferential privacy\tNot integrated with this selected classifier run\nZK computation verification\tUnsupported for this arbitrary classifier; no verifier call\nStatistical evaluation\tEVAL-0440 is a demo reference, not proof or privacy evidence\n\nFZKML-EX-01 remains standalone. Integration requires an authenticated run binding, proof artifact and verifier receipt before a real Verified state is possible. This inspector never promotes a client-provided status field to verified.\n\nOpen recorded proof capability\n\nInspect experiment evidence\n\nStandalone scalar statement\n\ngefi.contracts.v1 · fzknum-1.0.0 · three clients · fixed-point scale 16\n\nThe fixture comes from the shared contract conformance vectors. Compare public inputs and the claimed scalar output. Proof execution, privacy guarantees and human approval require separate evidence.\n\nPublic statement JSON\nCompare statement digest\nRestore scalar fixture\n\nReference SHA-256 · 19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54. No proof has been checked for the selected financial model or classifier.\n\nOriginal static M8 reference example · no live service observation",
+      "profiles": [],
+      "scrollWidth": 390,
+      "url": "http://127.0.0.1:4377/evidence",
+      "width": 390,
+      "checks": {
+        "noHorizontalOverflow": true,
+        "main:Evidence": true,
+        "profileCount": true
+      }
+    }
+  ],
+  "checkCount": 135,
+  "failed": [],
+  "consoleErrors": []
+}
