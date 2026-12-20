@@ -218,7 +218,7 @@ export function isPercent(unit: Assumption["unit"]) {
  * (14.3 / 100 would give 0.14300000000000002). Returns NaN for blank or malformed text.
  */
 export function parsePercent(text: string) {
-  const match = /^(-)?(\d+)(?:\.(\d+))?%?$/.exec(text.trim());
+  const match = /^(-)?(\d+)(?:\.(\d+))?\s*%?$/.exec(text.trim());
   if (!match) return NaN;
   const [, sign = "", whole, fraction = ""] = match;
   // At least three integer digits so the point can always move two places left.
@@ -258,8 +258,9 @@ export function readRunwayInput(
       ? "Enter a percentage; this input cannot be blank."
       : "Enter a USD amount; this input cannot be blank." };
   }
-  const value = rate ? parsePercent(text)
-    : usdEntry.test(text) ? Number(text.replaceAll(",", "")) : NaN;
+  const value = rate
+    ? (/\s/.test(text) ? NaN : parsePercent(text))
+    : (usdEntry.test(text) ? Number(text.replaceAll(",", "")) : NaN);
   if (!Number.isFinite(value)) {
     return { ok: false, message: rate
       ? "Enter a percentage such as 3 or 2.5. Use a period for decimals, with no commas or internal spaces."
