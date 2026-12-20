@@ -2,15 +2,25 @@
  * Tables exempt from the forced row-level-security rule (#1274). The catalogue test in
  * tests/row-level-security.test.ts fails when any other table lacks FORCE ROW LEVEL SECURITY and a policy.
  *
- * TEMPORARY_EXCEPTIONS may only shrink: #1274 PR 2 gives `organizations` and `users` their own policies, and the
- * legacy model and federation tables reach a tenant only through `models` or `training_rounds`.
+ * Empty since migration 0036 (#1274 PR 2). Adding a table here weakens tenant isolation and needs its own review.
  */
-export const RLS_TEMPORARY_EXCEPTIONS = [
-  "organizations", "users",
-  "scenarios", "assumptions", "calculations", "model_versions", "training_rounds", "client_updates",
-  "update_commitments", "aggregation_commitments", "proof_artifacts", "privacy_budgets", "round_manifests",
-  "budget_reservations", "round_roster",
-] as const;
+export const RLS_TEMPORARY_EXCEPTIONS: readonly string[] = [];
+
+/**
+ * Tables without an organization_id column whose policy derives the tenant from a parent row (migration 0036).
+ * `organizations` matches its own id; `users` is visible through a membership of the current tenant.
+ */
+export const RLS_DERIVED_TENANT_TABLES: Record<string, string> = {
+  organizations: "id",
+  users: "memberships.user_id",
+  model_versions: "models.id", scenarios: "models.id", assumptions: "models.id", calculations: "models.id",
+  training_rounds: "models.id", privacy_budgets: "models.id", budget_reservations: "models.id",
+  round_manifests: "training_rounds.id", round_roster: "training_rounds.id", client_updates: "training_rounds.id",
+  update_commitments: "training_rounds.id", aggregation_commitments: "training_rounds.id", proof_artifacts: "training_rounds.id",
+};
+
+/** Tables on which gefi_app may never INSERT or DELETE: provisioning runs as gefi_operator or gefi_migrator. */
+export const RLS_PROVISIONING_ONLY_TABLES = ["organizations", "users"] as const;
 
 /** Tables that hold no tenant data, each with its reason. */
 export const RLS_GLOBAL_TABLES: Record<string, string> = {};
