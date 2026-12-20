@@ -330,8 +330,8 @@ class StrictJsonl(unittest.TestCase):
         self.refused(good * 4, "input_too_large", limits=sj.Limits(max_total_bytes=len(good) * 4 - 1))
 
     def test_closed_schema(self):
-        self.refused(jsonl(record(extra=1)), "field_unknown", 1, "extra")
-        self.refused(jsonl(record(**{"sk-live key": 1})), "field_unknown", 1, "<non-identifier>")
+        self.refused(jsonl(record(extra=1)), "field_unknown", 1, "<unknown-field>")
+        self.refused(jsonl(record(**{"sk-live key": 1})), "field_unknown", 1, "<unknown-field>")
         missing = record()
         del missing["passed"]
         self.refused(jsonl(missing), "field_missing", 1, "passed")
@@ -342,7 +342,8 @@ class StrictJsonl(unittest.TestCase):
         self.refused(jsonl(record(artifact=DIGEST + "\n")), "field_type", 1, "artifact")
         self.refused(jsonl(record(artifact="sha256:" + "a" * 63)), "field_type", 1, "artifact")
         self.refused(jsonl(record(tags=["a", 1])), "field_type", 1, "tags[1]")
-        self.refused(jsonl(record(runner={"os": "x", "cores": 1, "gpu": True})), "field_unknown", 1, "runner.gpu")
+        self.refused(jsonl(record(runner={"os": "x", "cores": 1, "gpu": True})), "field_unknown", 1,
+                     "runner.<unknown-field>")
         self.refused(jsonl(record(runner={"os": "x"})), "field_missing", 1, "runner.cores")
         self.refused(jsonl(record(schema="gefi.ci-intel.synthetic-result.v2")), "schema_unknown", 1)
         self.refused(b'{"test":"t1"}\n', "schema_missing", 1)
@@ -354,7 +355,7 @@ class StrictJsonl(unittest.TestCase):
         canary = "SYNTHETIC-CANARY-" + "q" * 24
         cases = [jsonl(record(extra=canary)), jsonl(record(passed=canary)),
                  ('{"schema":"gefi.ci-intel.synthetic-result.v1","test":"%s","test":"x"}\n' % canary).encode(),
-                 jsonl(record(**{canary: 1}))]
+                 jsonl(record(**{canary: 1})), jsonl(record(**{canary.replace("-", "_"): 1}))]
         for data in cases:
             with self.subTest(data=data[:40]):
                 with self.assertRaises(sj.JsonlRefused) as caught:

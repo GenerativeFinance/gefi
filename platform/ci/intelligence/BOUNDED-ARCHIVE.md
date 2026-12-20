@@ -62,9 +62,8 @@ Header sizes are never trusted. A member whose real output differs from its decl
 `non_finite_number`, `record_not_object`, `schema_missing`, `schema_unknown`, `field_unknown`, `field_missing`,
 `field_type`.
 
-Errors carry a member index, a line number and, for schema errors, a field path. They never carry record content.
-A field name is echoed only if it looks like an identifier; otherwise it is shown as `<non-identifier>`, because a
-key can itself be a secret.
+Errors carry a member index, a line number and, for schema errors, a field path. Unknown field names always
+appear as `<unknown-field>` under the nearest declared parent, since a key can itself contain sensitive data.
 
 ## Schemas
 

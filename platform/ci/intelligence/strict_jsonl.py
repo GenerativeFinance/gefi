@@ -196,15 +196,10 @@ def _check_value(value: Any, spec: Any, line: int, path: str) -> None:
         raise JsonlRefused("field_type", line, path)
 
 
-def _safe_label(name: str) -> str:
-    """A field name is echoed only if it looks like an identifier; anything else could be content."""
-    return name if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", name) else "<non-identifier>"
-
-
 def _check_object(record: dict, fields: Mapping[str, Field], line: int, prefix: str) -> None:
     for name in record:
         if name not in fields:
-            raise JsonlRefused("field_unknown", line, prefix + _safe_label(name))
+            raise JsonlRefused("field_unknown", line, prefix + "<unknown-field>")
     for name, field in fields.items():
         path = prefix + name
         if name not in record:
