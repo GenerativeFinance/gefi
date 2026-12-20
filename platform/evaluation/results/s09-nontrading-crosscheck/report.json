@@ -1,0 +1,577 @@
+{
+ "irrTolerance": "reference root inside the producer bracket widened by 1e-12 and within 1e-9 relative of its float",
+ "limitations": [
+  "Synthetic hand-solvable fixtures only; no empirical or predictive accuracy is assessed.",
+  "The shared debt engine is not re-implemented: 'reported_debt' rows check the product arithmetic given the reported facility rows.",
+  "GF-M50 allocations are recomputed by the existing independent evaluation reference (securitization_reference.waterfall) on an explicit pool path built here.",
+  "Only GF-M83 has an information-cutoff input; for the others the probe checks the time-ordering boundary each model enforces instead."
+ ],
+ "moneyTolerance": "0 minor units (exact rationals)",
+ "products": [
+  {
+   "asOf": {
+    "agree": true,
+    "asOfInput": null,
+    "expected": "refused",
+    "kind": "time_ordering",
+    "observed": "PROJECT_PERIOD_GRID: period",
+    "probe": "swap the first two periods (later period before earlier)"
+   },
+   "cases": [
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 20,
+     "disagreements": [],
+     "id": "construction-operation-linked-debt",
+     "source": "project-finance-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 20,
+     "disagreements": [],
+     "id": "rampup-breach-reserve-draw",
+     "source": "project-finance-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt"
+     ],
+     "checks": 13,
+     "disagreements": [],
+     "id": "construction-delay-default-block",
+     "source": "project-finance-fixtures.json",
+     "status": "blocked_default_terms_required"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 20,
+     "disagreements": [],
+     "id": "declared-sculpted-repayments",
+     "source": "project-finance-fixtures.json",
+     "status": "computed"
+    }
+   ],
+   "checks": 73,
+   "disagreements": 0,
+   "fixtureSha256": {
+    "project-finance-fixtures.json": "b4b4a01cb08dfa425716b66b938b36b912c13d18829ac3488ca48d1909550aad"
+   },
+   "fixtures": [
+    "services/quant-engine/tests/project-finance-fixtures.json"
+   ],
+   "issue": 154,
+   "model": "GF-M42",
+   "producerModule": "services/quant-engine/gefi_quant/project_finance.py",
+   "producerSha256": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
+   "verdict": "agree"
+  },
+  {
+   "asOf": {
+    "agree": true,
+    "asOfInput": "terminationDate (end of the concession horizon)",
+    "expected": "output unchanged",
+    "kind": "ignored_after_horizon",
+    "observed": "unchanged",
+    "probe": "append a period starting 2028-12-31 at or after the termination date"
+   },
+   "cases": [
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 31,
+     "disagreements": [],
+     "id": "capped-concession-handback",
+     "source": "infrastructure-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt"
+     ],
+     "checks": 23,
+     "disagreements": [],
+     "id": "delayed-completion-loses-year",
+     "source": "infrastructure-fixtures.json",
+     "status": "blocked_default_terms_required"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 23,
+     "disagreements": [],
+     "id": "early-termination-compensation",
+     "source": "infrastructure-fixtures.json",
+     "status": "computed"
+    }
+   ],
+   "checks": 77,
+   "disagreements": 0,
+   "fixtureSha256": {
+    "infrastructure-fixtures.json": "f218b61743a3dd706080eace7054affe54ee8b63abdd3b7f986e644310c3749c"
+   },
+   "fixtures": [
+    "services/quant-engine/tests/infrastructure-fixtures.json"
+   ],
+   "issue": 155,
+   "model": "GF-M43",
+   "producerModule": "services/quant-engine/gefi_quant/infrastructure.py",
+   "producerSha256": "e9a8d39eee9c7e0ffad508731b26402cfc9763a1c1de40d4d86c3b40a6310294",
+   "verdict": "agree"
+  },
+  {
+   "asOf": {
+    "agree": true,
+    "asOfInput": "commercialOperationDate",
+    "expected": "first interval 0 hours, 0 MWh",
+    "kind": "no_generation_before_operation",
+    "observed": "0 hours, 0/1 MWh",
+    "probe": "move COD to the end of the first interval"
+   },
+   "cases": [
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 17,
+     "disagreements": [],
+     "id": "leap-outage-curtailment-mixed-price",
+     "source": "renewable-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 17,
+     "disagreements": [],
+     "id": "negative-merchant-price",
+     "source": "renewable-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 17,
+     "disagreements": [],
+     "id": "one-year-degradation",
+     "source": "renewable-fixtures.json",
+     "status": "computed"
+    }
+   ],
+   "checks": 51,
+   "disagreements": 0,
+   "fixtureSha256": {
+    "renewable-fixtures.json": "e2ca334229b95afc72304870939e8aa2fe1558a7c8b276cf39b146c90884f1c9"
+   },
+   "fixtures": [
+    "services/quant-engine/tests/renewable-fixtures.json"
+   ],
+   "issue": 156,
+   "model": "GF-M44",
+   "producerModule": "services/quant-engine/gefi_quant/renewable.py",
+   "producerSha256": "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693",
+   "verdict": "agree"
+  },
+  {
+   "asOf": {
+    "agree": true,
+    "asOfInput": "phase completionDate",
+    "expected": "refused",
+    "kind": "time_ordering",
+    "observed": "SALE_BEFORE_AVAILABILITY_OR_OVERSELL: contract",
+    "probe": "sign a contract in a month that starts before the phase completes"
+   },
+   "cases": [
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 13,
+     "disagreements": [],
+     "id": "phased-sale-lagged-cash",
+     "source": "re-development-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 10,
+     "disagreements": [],
+     "id": "slow-absorption-unsold",
+     "source": "re-development-fixtures.json",
+     "status": "computed"
+    }
+   ],
+   "checks": 23,
+   "disagreements": 0,
+   "fixtureSha256": {
+    "re-development-fixtures.json": "8a99275894986e4eec2480347a8738c35de856129eb232189e87520421dba315"
+   },
+   "fixtures": [
+    "services/quant-engine/tests/re-development-fixtures.json"
+   ],
+   "issue": 157,
+   "model": "GF-M45",
+   "producerModule": "services/quant-engine/gefi_quant/re_development.py",
+   "producerSha256": "05ee9d3273131966fbb86e937719e6c76c111121e85cbe9baf06329803c54ae1",
+   "verdict": "agree"
+  },
+  {
+   "asOf": {
+    "agree": true,
+    "asOfInput": "acquisitionDate",
+    "expected": "refused",
+    "kind": "time_ordering",
+    "observed": "ANNUAL_365_DAY_GRID_REQUIRED: period",
+    "probe": "first period starts one day before the acquisition date"
+   },
+   "cases": [
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 17,
+     "disagreements": [],
+     "id": "financed-property-vs-investor",
+     "source": "real-estate-fixtures.json",
+     "status": "funded_scenario"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 17,
+     "disagreements": [],
+     "id": "vacancy-concession-expense-inflation",
+     "source": "real-estate-fixtures.json",
+     "status": "funded_scenario"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 17,
+     "disagreements": [],
+     "id": "unlevered-zero-service",
+     "source": "real-estate-fixtures.json",
+     "status": "funded_scenario"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_debt",
+      "reported_flows"
+     ],
+     "checks": 17,
+     "disagreements": [],
+     "id": "explicit-refinancing-actions",
+     "source": "real-estate-fixtures.json",
+     "status": "funded_scenario"
+    }
+   ],
+   "checks": 68,
+   "disagreements": 0,
+   "fixtureSha256": {
+    "real-estate-fixtures.json": "b427347f227113f6e163d8e46d990b8c530f1fb18af843a372772277a9cd5979"
+   },
+   "fixtures": [
+    "services/quant-engine/tests/real-estate-fixtures.json"
+   ],
+   "issue": 158,
+   "model": "GF-M46",
+   "producerModule": "services/quant-engine/gefi_quant/real_estate.py",
+   "producerSha256": "4995dd4635da06900af4b61dc2e6c86c180b475a8a6d93e9a0e0be5a574223cc",
+   "verdict": "agree"
+  },
+  {
+   "asOf": {
+    "agree": true,
+    "asOfInput": "valuationDate",
+    "expected": "refused",
+    "kind": "time_ordering",
+    "observed": "REGULAR_DATE_GRID_REQUIRED: periods",
+    "probe": "valuation date moved onto the first cash-flow date"
+   },
+   "cases": [
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 9,
+     "disagreements": [],
+     "id": "equivalent-pv",
+     "source": "lease-buy-fixtures.json",
+     "status": null
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 9,
+     "disagreements": [],
+     "id": "residual-stress",
+     "source": "lease-buy-fixtures.json",
+     "status": null
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 9,
+     "disagreements": [],
+     "id": "early-termination-with-replacement",
+     "source": "lease-buy-fixtures.json",
+     "status": null
+    }
+   ],
+   "checks": 27,
+   "disagreements": 0,
+   "fixtureSha256": {
+    "lease-buy-fixtures.json": "f3aedc076bac8547a23ffb19f74e92462680f4fe32a4fe81aeed496efeec7b7f"
+   },
+   "fixtures": [
+    "services/quant-engine/tests/lease-buy-fixtures.json"
+   ],
+   "issue": 159,
+   "model": "GF-M47",
+   "producerModule": "services/quant-engine/gefi_quant/lease_buy.py",
+   "producerSha256": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+   "verdict": "agree"
+  },
+  {
+   "asOf": {
+    "agree": true,
+    "asOfInput": "investorPricing.settlementDate",
+    "expected": "both refused",
+    "kind": "time_ordering",
+    "observed": [
+     "CASH_BEFORE_SETTLEMENT: A",
+     "RECOVERY_BEFORE_DEFAULT: defaultPeriodIndex"
+    ],
+    "probe": "tranche cash on the settlement date; a recovery booked in its own default period"
+   },
+   "cases": [
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 17,
+     "disagreements": [],
+     "id": "oc_breach_turbo_writedown_delayed_recovery",
+     "source": "securitization-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 9,
+     "disagreements": [],
+     "id": "reserve_draw_covers_interest_shortfall",
+     "source": "securitization-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 17,
+     "disagreements": [],
+     "id": "total_loss_then_delayed_recovery_reimburses_senior",
+     "source": "securitization-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs",
+      "reported_flows"
+     ],
+     "checks": 19,
+     "disagreements": [],
+     "id": "pro_rata_until_cumulative_loss_trigger_with_realised_yield",
+     "source": "securitization-fixtures.json",
+     "status": "computed"
+    }
+   ],
+   "checks": 62,
+   "disagreements": 0,
+   "fixtureSha256": {
+    "securitization-fixtures.json": "67777b9d6820d04fa4b2592e012beff9491d795dda077d8b25a5d4c1abbdf969"
+   },
+   "fixtures": [
+    "services/quant-engine/tests/securitization-fixtures.json"
+   ],
+   "issue": 162,
+   "model": "GF-M50",
+   "producerModule": "services/quant-engine/gefi_quant/securitization.py",
+   "producerSha256": "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
+   "verdict": "agree"
+  },
+  {
+   "asOf": {
+    "agree": true,
+    "asOfInput": "informationCutoff",
+    "expected": {
+     "excludedDelta": {
+      "accountEvents": 1,
+      "accountsOpenedAfterCutoff": 1,
+      "balanceSnapshots": 1,
+      "rateObservations": 1
+     },
+     "segments": "unchanged"
+    },
+    "kind": "ignored_after_as_of",
+    "observed": {
+     "excludedDelta": {
+      "accountEvents": 1,
+      "accountsOpenedAfterCutoff": 1,
+      "balanceSnapshots": 1,
+      "rateObservations": 1
+     },
+     "segments": "unchanged"
+    },
+    "probe": "add a rate observation, an exit, a snapshot and a new account dated the day after the cutoff",
+    "relatedTimeOrdering": {
+     "note": "Known #195 finding (13 Dec): deposit-behavior-1.0.0 does not refuse pre-opening snapshots; a new version is an owner decision. Not part of the as-of verdict.",
+     "observed": "accepted; reference-date balance moved by 777 minor units",
+     "probe": "new account opened 2026-07-15 with a 777 snapshot dated 2026-06-01"
+    }
+   },
+   "cases": [
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 13,
+     "disagreements": [],
+     "id": "beta-km-surge-cutoff",
+     "source": "deposit-behavior-fixtures.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 13,
+     "disagreements": [],
+     "id": "reference-beta-km-balances",
+     "source": "reference_studies/deposit-behavior-2026-12-04-inputs.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 13,
+     "disagreements": [],
+     "id": "future-data-no-leakage",
+     "source": "reference_studies/deposit-behavior-2026-12-04-inputs.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 13,
+     "disagreements": [],
+     "id": "migration-recorded-as-closure",
+     "source": "reference_studies/deposit-behavior-2026-12-04-inputs.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 13,
+     "disagreements": [],
+     "id": "earlier-information-cutoff",
+     "source": "reference_studies/deposit-behavior-2026-12-04-inputs.json",
+     "status": "computed"
+    },
+    {
+     "basis": [
+      "inputs"
+     ],
+     "checks": 13,
+     "disagreements": [],
+     "id": "surge-flag-removed",
+     "source": "reference_studies/deposit-behavior-2026-12-04-inputs.json",
+     "status": "computed"
+    },
+    {
+     "basis": [],
+     "checks": 0,
+     "disagreements": [],
+     "id": "reference-date-after-cutoff",
+     "source": "reference_studies/deposit-behavior-2026-12-04-inputs.json",
+     "status": "refused:REFERENCE_AFTER_CUTOFF: balanceReferenceDate"
+    },
+    {
+     "basis": [],
+     "checks": 0,
+     "disagreements": [],
+     "id": "proof-required-blocked",
+     "source": "reference_studies/deposit-behavior-2026-12-04-inputs.json",
+     "status": "blocked"
+    }
+   ],
+   "checks": 78,
+   "disagreements": 0,
+   "fixtureSha256": {
+    "deposit-behavior-fixtures.json": "49fb07778ce1b753fb5e163db341ad173fb16e034d19db1d91cf8aca61255868",
+    "reference_studies/deposit-behavior-2026-12-04-inputs.json": "ccf4aaf7fd7c861c592cce8b8705929212fad6edc9f4d053a2c4f3c09454398a"
+   },
+   "fixtures": [
+    "services/quant-engine/tests/deposit-behavior-fixtures.json",
+    "services/quant-engine/tests/reference_studies/deposit-behavior-2026-12-04-inputs.json"
+   ],
+   "issue": 195,
+   "model": "GF-M83",
+   "producerModule": "services/quant-engine/gefi_quant/deposit_behavior.py",
+   "producerSha256": "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
+   "verdict": "agree"
+  }
+ ],
+ "referenceModule": "evaluation/nontrading_crosscheck/reference.py",
+ "referenceSha256": "fee93aa93fad907716261346c7eedf1555f7258dc6f110c6c79bceb70e2c324e",
+ "securitizationReferenceSha256": "3b38b58e94d342c9481299d45e7ac59147eb212ca00143ce04ee936ec76c4197",
+ "study": "S09-T18 independent high-precision and as-of cross-check of eight non-trading products"
+}
