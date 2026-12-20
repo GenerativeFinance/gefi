@@ -455,6 +455,7 @@ WEB_CONTEXT = {
     "services/quant-engine/tests/lease-buy-observed.json": FILLER,
     "services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json": FILLER,
     "evaluation/results/gfm07-liquidity-readback/archived-attempts.json": FILLER,
+    "apps/api/src/model-results/project-finance-schedule-readback.ts": FILLER,
 }
 QUANT_CONTEXT = {
     "services/quant-engine/requirements.txt": dict((n, v) for n, _, v in QUANT_APP)["app/requirements.txt"],

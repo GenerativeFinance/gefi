@@ -18,8 +18,13 @@ COPY services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed
 COPY evaluation/protocols/gfm67-ranking-walk-forward-v1.json ./evaluation/protocols/gfm67-ranking-walk-forward-v1.json
 COPY evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json ./evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json
 COPY evaluation/results/gfm07-liquidity-readback/archived-attempts.json ./evaluation/results/gfm07-liquidity-readback/archived-attempts.json
+# The project finance reference page reopens retained records through the API's shared reader, so that one source file is
+# a build input of this image. Its only imports (zod, @gefi/schemas) are web dependencies; the link below lets the
+# compiler resolve them from the reader's own directory without installing the API workspace.
+COPY apps/api/src/model-results/project-finance-schedule-readback.ts ./apps/api/src/model-results/project-finance-schedule-readback.ts
 COPY apps/web ./apps/web
 RUN pnpm install --frozen-lockfile --filter @gefi/web...
+RUN ln -s ../web/node_modules apps/api/node_modules
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @gefi/web build
 RUN chown -R node:node /app/apps/web/.next
