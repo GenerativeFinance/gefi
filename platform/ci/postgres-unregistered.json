@@ -19,6 +19,11 @@
     "script": null,
     "reason": "Added by #935 (merged 14 Dec) without a fixture script. No script starts its database; the gated case insists on 127.0.0.1 and a database named gefi_ecl_project_readback_test. Its ungated CECL configuration check still runs in the default db run."
   },
+  "tests/fund-cash-runs.test.ts": {
+    "variable": "TEST_FUND_DATABASE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case needs TEST_FUND_PYTHON for the fund cash producer, and reads its examples from TEST_FUND_EXAMPLES_DIR when that is set."
+  },
   "tests/liquidity-project-execution.test.ts": {
     "variable": "TEST_LIQUIDITY_PROJECT_EXECUTION_URL",
     "script": null,
