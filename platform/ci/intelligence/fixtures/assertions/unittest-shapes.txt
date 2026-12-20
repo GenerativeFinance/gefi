@@ -1,0 +1,84 @@
+setUpClass (shapes_case.BrokenClass) ... ERROR
+test_a_plain (shapes_case.Shapes.test_a_plain) ... ok
+test_b_documented_fail (shapes_case.Shapes.test_b_documented_fail)
+A docstring moves the result word to its own line. ... FAIL
+test_c_documented_pass (shapes_case.Shapes.test_c_documented_pass)
+Documented and passing. ... ok
+test_d_subtests_pass (shapes_case.Shapes.test_d_subtests_pass) ... ok
+test_e_subtests_fail (shapes_case.Shapes.test_e_subtests_fail)
+Documented, with one failing subtest. ... 
+  test_e_subtests_fail (shapes_case.Shapes.test_e_subtests_fail) (i=1)
+Documented, with one failing subtest. ... FAIL
+test_f_skip (shapes_case.Shapes.test_f_skip) ... skipped 'not on this runner'
+test_g_expected_failure (shapes_case.Shapes.test_g_expected_failure) ... expected failure
+test_h_unexpected_success (shapes_case.Shapes.test_h_unexpected_success) ... unexpected success
+test_i_prints_before_failing (shapes_case.Shapes.test_i_prints_before_failing) ... noise ... ok
+more noise
+FAIL
+test_j_error (shapes_case.Shapes.test_j_error) ... ERROR
+test_k_subtest_skipped (shapes_case.Shapes.test_k_subtest_skipped) ... 
+  test_k_subtest_skipped (shapes_case.Shapes.test_k_subtest_skipped) (i=0) ... skipped 'inner'
+broken_import_case (unittest.loader._FailedTest.broken_import_case) ... ERROR
+
+======================================================================
+ERROR: setUpClass (shapes_case.BrokenClass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/ROOT/shapes_case.py", line 56, in setUpClass
+    raise RuntimeError("class fixture fails")
+RuntimeError: class fixture fails
+
+======================================================================
+ERROR: test_j_error (shapes_case.Shapes.test_j_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/ROOT/shapes_case.py", line 46, in test_j_error
+    raise RuntimeError("boom")
+RuntimeError: boom
+
+======================================================================
+ERROR: broken_import_case (unittest.loader._FailedTest.broken_import_case)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: broken_import_case
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ROOT/broken_import_case.py", line 2, in <module>
+    import missing_module_for_shapes_case  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'missing_module_for_shapes_case'
+
+
+======================================================================
+FAIL: test_b_documented_fail (shapes_case.Shapes.test_b_documented_fail)
+A docstring moves the result word to its own line.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/ROOT/shapes_case.py", line 12, in test_b_documented_fail
+    self.assertEqual(1, 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_e_subtests_fail (shapes_case.Shapes.test_e_subtests_fail) (i=1)
+Documented, with one failing subtest.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/ROOT/shapes_case.py", line 26, in test_e_subtests_fail
+    self.assertNotEqual(i, 1)
+AssertionError: 1 == 1
+
+======================================================================
+FAIL: test_i_prints_before_failing (shapes_case.Shapes.test_i_prints_before_failing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/ROOT/shapes_case.py", line 43, in test_i_prints_before_failing
+    self.assertTrue(False)
+AssertionError: False is not true
+
+======================================================================
+UNEXPECTED SUCCESS: test_h_unexpected_success (shapes_case.Shapes.test_h_unexpected_success)
+----------------------------------------------------------------------
+Ran 12 tests in 0.001s
+
+FAILED (failures=3, errors=3, skipped=2, expected failures=1, unexpected successes=1)

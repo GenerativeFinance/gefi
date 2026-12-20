@@ -15,6 +15,7 @@
     "test:security": "node --test scripts/image-compatibility.test.mjs",
     "test:production": "node --test scripts/production-compatibility.test.mjs",
     "test:browser": "node scripts/workspace-browser-check.mjs",
+    "test:g06-regulator-browser": "node scripts/g06-regulator-browser-check.mjs",
     "test:financial-browser": "node scripts/financial-browser-check.mjs",
     "test:data-browser": "node scripts/data-browser-check.mjs",
     "test:modules-browser": "node scripts/modules-browser-check.mjs",
@@ -22,7 +23,9 @@
     "test:growth-equity-browser": "node scripts/growth-equity-reference-browser-check.mjs",
     "test:irrbb-receipt-browser": "node --import ./scripts/ts-extension-hook.mjs scripts/irrbb-receipt-browser-check.mjs",
     "test:portfolio-browser": "node scripts/portfolio-browser-check.mjs",
+    "test:paper-portfolio-browser": "node scripts/paper-portfolio-browser-check.mjs",
     "test:collaboration-browser": "node scripts/collaboration-browser-check.mjs",
+    "test:g08-reports-browser": "node scripts/g08-reports-browser-check.mjs",
     "test:federation-browser": "node scripts/federation-readiness-browser-check.mjs",
     "test:reflow-browser": "node scripts/reflow-browser-check.mjs",
     "test:evaluation-coverage-browser": "node scripts/evaluation-coverage-browser-check.mjs",
@@ -33,6 +36,7 @@
     "test:comparison-report-browser": "node scripts/comparison-report-browser-check.mjs",
     "test:funding-brief-browser": "node scripts/funding-brief-browser-check.mjs",
     "test:funding-programme-browser": "node scripts/funding-programme-browser-check.mjs",
+    "test:funding-learning-decisions-browser": "node scripts/funding-learning-decisions-browser-check.mjs",
     "test:cash-review-link-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-review-link-browser-check.mjs",
     "test:cash-replay-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-replay-browser-check.mjs",
     "test:fraud-alert-review-browser": "node scripts/fraud-alert-review-browser-check.mjs",
@@ -53,7 +57,8 @@
     "test:a11y-structure-browser": "node scripts/a11y-structure-browser-check.mjs",
     "test:route-recovery-browser": "node scripts/route-recovery-browser-check.mjs",
     "test:service-recovery-browser": "node scripts/service-recovery-browser-check.mjs",
-    "test:zoom-focus-browser": "node scripts/zoom-focus-browser-check.mjs"
+    "test:zoom-focus-browser": "node scripts/zoom-focus-browser-check.mjs",
+    "test:developer-work-browser": "node scripts/developer-work-browser-check.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",

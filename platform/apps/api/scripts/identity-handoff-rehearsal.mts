@@ -31,7 +31,7 @@ const worker = (await import(fileURLToPath(new URL("../../../../infrastructure/c
 
 // Placeholders only. The "secret" is a fixed fixture string the Worker needs to be present, never a credential.
 const audience = "gefi-api:user:rehearsal";
-const staged = { GITHUB_OAUTH_CLIENT_ID: "placeholder-client", GITHUB_OAUTH_CLIENT_SECRET: "placeholder-not-a-secret", AUTH_USER_AUDIENCE: audience };
+const staged = { GITHUB_OAUTH_CLIENT_ID: "placeholder-client", GITHUB_OAUTH_CLIENT_SECRET: "placeholder-not-a-secret", AUTH_USER_AUDIENCE: audience, AUTH_ENVIRONMENT: "dev" };
 const organizationId = "61000000-0000-4000-8000-0000000000a1";
 const userId = "61000000-0000-4000-8000-0000000000a2";
 const bearer = "gho_RehearsalFixture";
@@ -112,7 +112,7 @@ try {
   let relay = start(["src/identity-relay-main.ts"], relayEnv(origin));
   assert.ok(await until(relay, "gefi identity relay listening"));
   observed.relaySocketMode = ((await lstat(socket)).mode & 0o777).toString(8);
-  bindings = { AUTH_USER_AUDIENCE: audience };
+  bindings = { AUTH_USER_AUDIENCE: audience, AUTH_ENVIRONMENT: "dev" };
   api = start(["src/serve.ts"], apiEnv(port));
   observed.apiWithMissingBindings = { exit: await exitOf(api), message: startupMessage(api.logs()), listened: api.logs().includes("listening") };
 

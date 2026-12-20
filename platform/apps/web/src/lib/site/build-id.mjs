@@ -30,3 +30,12 @@ export function gitHead() {
     return null;
   }
 }
+
+/**
+ * The build a page was rendered from, for /programme (#1288): the same commit `generateBuildId`
+ * uses, shortened for display, or "unknown build" when none is available. Never a hard-coded value.
+ */
+export function buildIdentity(env, readGitHead = gitHead) {
+  const sha = commitBuildId(env, readGitHead);
+  return sha ? { sha, label: sha.slice(0, 8) } : { sha: null, label: "unknown build" };
+}

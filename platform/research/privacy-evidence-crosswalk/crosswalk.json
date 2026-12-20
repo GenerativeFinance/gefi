@@ -23,7 +23,7 @@
             "expect(body.privacyClaim).toContain(\"unavailable\")",
             "expect(body.privacyClaim).toContain(\"enforced differential privacy\")"
           ],
-          "definedTests": 7
+          "definedTests": 8
         }
       ],
       "state": "counted"
@@ -49,7 +49,7 @@
           "asserts": [
             "status: \"legacy_reservation_counter\", differentialPrivacy: \"not_established\""
           ],
-          "definedTests": 7
+          "definedTests": 8
         },
         {
           "check": "python-ci-tests",
@@ -111,9 +111,10 @@
           "collectedBy": "\"postgres-privacy\": \"tests/privacy-ledger.test.ts\"",
           "asserts": [
             "expect(accounting.productionRelease).toBe(\"blocked_sampler_unavailable\")",
-            "expect(result.actual.assurance).toBe('conditional_accounting_only')"
+            "expect(result.actual.assurance).toBe('conditional_accounting_only')",
+            "it('refuses direct writes that would refund, rewind or erase incurred exposure history'"
           ],
-          "definedTests": 17
+          "definedTests": 18
         }
       ],
       "state": "counted"
@@ -221,7 +222,7 @@
           "asserts": [
             "self.assertEqual(result[\"differential_privacy\"], \"unavailable\")"
           ],
-          "definedTests": 4
+          "definedTests": 8
         },
         {
           "check": "synthetic-fedavg-seeds",
@@ -253,7 +254,7 @@
           "asserts": [
             "self.assertEqual(check[\"assurance\"], {\"proof\": \"not_run\", \"privacy\": \"not_run\", \"payout\": \"not_run\"})"
           ],
-          "definedTests": 24
+          "definedTests": 28
         }
       ],
       "state": "counted"
@@ -313,6 +314,33 @@
       ],
       "state": "counted",
       "note": "Landed with #1062 (merge 44027bea). The stored `clipped: true` stamp and the participant's `dpApplied` are labelled as not privacy evidence. The replay-200 path is labelled in source but not asserted by a test."
+    },
+    {
+      "id": "L12",
+      "label": "Declared mechanism parameters frozen by the durable ledger (GaussianPolicyRecord)",
+      "value": "gefi.central-gaussian.zero-out.v1 / zero_out_one_participant_slot / sampling_rate 1",
+      "exposedAt": "model_privacy_policies.policy, re-parsed by the ledger and sent unchanged to the pinned accountant",
+      "source": {
+        "file": "apps/api/src/privacy-ledger.ts",
+        "contains": [
+          "profile:z.literal('gefi.central-gaussian.zero-out.v1'),adjacency:z.literal('zero_out_one_participant_slot'),sampling_rate:z.literal(1)"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "typescript-api",
+          "file": "apps/api/src/privacy-mechanism-ledger-crosswalk.test.ts",
+          "collectedBy": "apps/api",
+          "asserts": [
+            "expect(Object.keys(GaussianPolicyRecord.shape).sort()).toEqual(dataclassFields(accountant, \"GaussianPolicy\"));",
+            "expect(ACCOUNTANT_VERSION).toBe(constant(accountant, \"ACCOUNTANT\"));",
+            "expect(tsObjectKeys(ledgerSource, \"const resultSchema=z.object({\")).toEqual(dataclassFields(accountant, \"AccountingResult\"));"
+          ],
+          "definedTests": 5
+        }
+      ],
+      "state": "counted",
+      "note": "Static crosswalk: field set, literals, numeric bounds, accountant version, exposure/result fields and the discrete mechanism's narrower limits. It shows the ledger freezes what the accountant composes; it is not evidence that any mechanism ran or that a guarantee holds."
     }
   ],
   "missingBackends": [
@@ -336,7 +364,7 @@
             "self.assertEqual(checks[name][\"status\"], \"blocked\")",
             "\"CI_ACCOUNTANT_PYTHON\": \"/nonexistent/python\""
           ],
-          "definedTests": 24
+          "definedTests": 28
         }
       ]
     },
@@ -427,7 +455,7 @@
           "asserts": [
             "differentialPrivacy: \"not_established\""
           ],
-          "definedTests": 7
+          "definedTests": 8
         }
       ]
     },

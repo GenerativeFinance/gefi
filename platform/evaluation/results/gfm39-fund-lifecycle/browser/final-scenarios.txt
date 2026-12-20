@@ -1,0 +1,60 @@
+Fund cash-flow forecast
+
+Real owner-API calculation over your supplied assumptions. Runs and artifact bytes are retained by the configured service; access is checked again when requesting or downloading a result. The starting example is synthetic, not your fund's data.
+
+Saved plan revision
+Fixture valuation · revision 1
+
+Enter monetary amounts as strings in one currency's minor units. Fees are explicit or original-commitment ACT/365F. Posting dates net each period's cash on that date; liquidity is checked only at period close. Other assets, accrued liabilities and accrued carry are additional terminal balances, not amounts already included in closing cash. No LPA waterfall or borrowing terms are inferred.
+
+Fund assumptions (JSON)
+Restore synthetic starting example
+Assume one-period late exits
+Run fund forecast
+
+Forecast recorded; artifact identity verified. This is a calculation, not approval of the fund plan.
+
+No period-close funding gap under these assumptions
+
+Maximum funding gap USD 0.00 · ending cash USD 0.00 · net residual value USD 0.00.
+
+Gross portfolio · before fund costs
+
+IRR: 20.000000% annual, ACT/365F
+
+MOIC / TVPI: 6/5× · DPI: 6/5× · RVPI: 0/1×
+
+Paid in USD 100.00 · distributed USD 120.00.
+
+LP net · after supplied costs
+
+IRR: 9.523810% annual, ACT/365F
+
+MOIC / TVPI: 23/21× · DPI: 23/21× · RVPI: 0/1×
+
+Paid in USD 105.00 · distributed USD 115.00.
+
+Cumulative fund pacing · USD
+2025-01-01
+2026-01-01
+Paid LP calls: USD 105.00 cumulative
+Portfolio purchases: USD 100.00 cumulative
+Portfolio receipts: USD 120.00 cumulative
+LP distributions: USD 115.00 cumulative
+Period-close fund cash flows · USD · 2 minor digits
+Posting date	Paid calls	Investments	Fees	Expenses	Portfolio receipts	LP distributions	Closing cash	Required cash	Funding gap	Unfunded original
+2025-01-01	USD 105.00	USD 100.00	USD 5.00	USD 0.00	USD 0.00	USD 0.00	USD 0.00	USD 0.00	USD 0.00	USD 895.00
+2026-01-01	USD 0.00	USD 0.00	USD 5.00	USD 0.00	USD 120.00	USD 115.00	USD 0.00	USD 0.00	USD 0.00	USD 895.00
+Liquidity scenarios and uncertainty
+
+Timing frequencies reflect caller-assumed delays, not calibrated probabilities. Forecast error is unavailable without permitted realized fund observations. Shifted exits have no bound terminal marks, so scenario IRRs are unavailable.
+
+Scenario 1: maximum gap USD 5.00, ending cash USD −5.00. Scenario returns unavailable.
+Scenario 2: maximum gap USD 5.00, ending cash USD −5.00. Scenario returns unavailable.
+Scenario 3: maximum gap USD 5.00, ending cash USD −5.00. Scenario returns unavailable.
+Scenario 4: maximum gap USD 5.00, ending cash USD −5.00. Scenario returns unavailable.
+
+No privacy protection, independent approval or predictive validation is established by this calculation.
+
+Download this result JSON
+Inspect run identity, assumptions and limitations

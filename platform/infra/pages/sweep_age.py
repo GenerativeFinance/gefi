@@ -43,10 +43,12 @@ def judge(found, now, max_age_hours):
     if found is None:
         return ("never" if max_age_hours is not None else "unjudged"), None
     at = datetime.fromisoformat(found["at"].replace("Z", "+00:00"))
-    age = round((now - at).total_seconds() / 3600, 2)
+    age = (now - at).total_seconds() / 3600
+    if age < 0:
+        raise ValueError("successful run timestamp is in the future")
     if max_age_hours is None:
-        return "unjudged", age
-    return ("overdue" if age > max_age_hours else "fresh"), age
+        return "unjudged", round(age, 2)
+    return ("overdue" if age > max_age_hours else "fresh"), round(age, 2)
 
 
 def report(repo, now, max_age_hours, api=gh):
@@ -54,11 +56,11 @@ def report(repo, now, max_age_hours, api=gh):
     for workflow in WORKFLOWS:
         try:
             found = last_success(repo, workflow, api)
+            verdict, age = judge(found, now, max_age_hours)
         except (subprocess.CalledProcessError, ValueError, KeyError, TypeError, AttributeError) as error:
             rows.append({"workflow": workflow, "verdict": "unreadable", "age_hours": None,
                          "detail": type(error).__name__})
             continue
-        verdict, age = judge(found, now, max_age_hours)
         rows.append({"workflow": workflow, "verdict": verdict, "age_hours": age,
                      "last_success": found and found["at"], "run_id": found and found["id"]})
     late = [row for row in rows if row["verdict"] in ("overdue", "never")

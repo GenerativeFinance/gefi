@@ -1,4 +1,5 @@
 import { FinancialJourney } from "@/components/m8/financial-journey";
+import { DeveloperViewLinks } from "@/components/m8/developer-view-links";
 export const metadata = {"title": "Evaluation \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -19,6 +20,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 <p><Link className="btn" href="/evaluation/ranking-backtest">Read the retained ranking backtest</Link></p>
 <p><Link className="btn p" href={`/evaluation/evidence${value("run") ? `?run=${encodeURIComponent(value("run")!)}` : ""}`}>Evidence and checks for the selected run</Link></p>
 <p><Link className="btn" href="/evaluation/runway-reference">Inspect recorded GF-M38 numerical cases</Link></p>
+<p><Link className="btn" href="/evaluation/project-finance-reference">Inspect retained project timing and covenant inputs</Link></p>
 <p><Link className="btn" href="/evaluation/calendar-reference">Inspect calendar contracts and exit limits</Link></p>
 <p><Link className="btn" href="/evaluation/growth-equity-reference">Inspect growth equity financing and exits</Link></p>
 <p><Link className="btn" href="/evaluation/allowance-bridge">Inspect versioned allowance bridges</Link></p>
@@ -118,6 +120,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 
 </details>
       <p><Link href="/evaluation/quoting-reference">Inspect paper quote limits and refusals</Link></p>
+      <DeveloperViewLinks screens={["coverage", "bench"]} />
     </Shell>
   );
 }
