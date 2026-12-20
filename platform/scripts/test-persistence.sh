@@ -102,6 +102,49 @@ docker exec "$container" createdb -U gefi gefi_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_restored_test --exit-on-error < "$artifacts/accepted-state.dump"
 export RESTORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_restored_test"
 run_suite postgres-restore src/restore.test.ts
+# #1285 scheduled restore check: pg_dump of a migrated source, restored into an isolated copy.
+# The test calls host pg_dump/pg_restore; when those are absent, wrappers run the container binaries.
+restore_bin=""
+if ! command -v pg_dump >/dev/null || ! command -v pg_restore >/dev/null; then
+  restore_bin="$artifacts/pg-bin"
+  mkdir -p "$restore_bin"
+  cat > "$restore_bin/pg_dump" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+file=""; db=""; format="p"; extra=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --file) file=$2; shift 2 ;;
+    --dbname) db=$2; shift 2 ;;
+    --format=*) format=${1#--format=}; shift ;;
+    --format) format=$2; shift 2 ;;
+    --no-owner) shift ;;
+    *) extra+=("$1"); shift ;;
+  esac
+done
+name=${db##*/}
+docker exec "$GEFI_RESTORE_CONTAINER" pg_dump -U gefi -d "$name" --format="$format" --no-owner "${extra[@]}" > "$file"
+EOF
+  cat > "$restore_bin/pg_restore" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+db=""; file=""; extra=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dbname) db=$2; shift 2 ;;
+    --exit-on-error|--no-owner) extra+=("$1"); shift ;;
+    *) file=$1; shift ;;
+  esac
+done
+name=${db##*/}
+docker exec -i "$GEFI_RESTORE_CONTAINER" pg_restore -U gefi -d "$name" "${extra[@]}" < "$file"
+EOF
+  chmod +x "$restore_bin/pg_dump" "$restore_bin/pg_restore"
+fi
+export GEFI_RESTORE_CONTAINER="$container"
+export TEST_RESTORE_CHECK_ADMIN_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/postgres"
+if [[ -n "$restore_bin" ]]; then export TEST_RESTORE_CHECK_PG_BIN="$restore_bin"; fi
+run_suite postgres-restore-check tests/restore-check.test.ts
 docker exec "$container" psql -U gefi -d gefi_restored_test -c \
   'select id, hash, created_at from drizzle.__drizzle_migrations order by id;'
 # Tool proposals/artifact bytes are included in an independent restored fixture.

@@ -43,6 +43,7 @@ POSTGRES_FIXTURES = {
         "postgres-verifier": "tests/genuine-verifier.test.ts",
         "postgres-migration-order": "tests/migration-order.test.ts",
         "postgres-restore": "src/restore.test.ts",
+        "postgres-restore-check": "tests/restore-check.test.ts",
     },
     "test-genuine-verifier-live.sh": {
         "postgres-native-verifier": "tests/genuine-verifier-live.test.ts",
