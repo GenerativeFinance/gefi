@@ -16,9 +16,10 @@ import hashlib
 import json
 import os
 import posixpath
+import re
 import sys
 
-from .source import MAX_BLOB_BYTES, GitTree, SourceError, _git
+from .source import FULL_COMMIT, MAX_BLOB_BYTES, GitTree, SourceError, _git
 from . import symbols as S
 
 SCHEMA = "gefi.repo-index/v1"
@@ -164,24 +165,46 @@ def find(index: dict, name: str) -> list[dict]:
 def verify_locator(repo: str, loc: dict, at_commit: str | None = None) -> dict:
     """Check that `loc` still names the same text at `at_commit` (default: its own commit).
 
-    Statuses: ok, missing_path, stale_blob (file changed since the locator was made), out_of_range, span_mismatch
+    Statuses: ok, invalid_locator, missing_path, stale_blob, out_of_range, span_mismatch
     (the blob matches but the recorded span digest does not — the locator itself is wrong)."""
-    commit = at_commit or loc["commit"]
-    tree = GitTree(repo, commit, (loc["path"],))
+    path = loc.get("path") if isinstance(loc, dict) else None
+    origin = loc.get("commit") if isinstance(loc, dict) else None
+    commit = at_commit if at_commit is not None else origin
+    if not isinstance(path, str) or not path or not isinstance(origin, str) or not FULL_COMMIT.fullmatch(origin):
+        return {"status": "invalid_locator", "commit": commit, "path": path}
+    return verify_at_tree(GitTree(repo, commit, (path,)), loc)
+
+
+def verify_at_tree(tree: GitTree, loc: dict) -> dict:
+    """Verify a locator against an already pinned tree, sharing its verified blob reads."""
+    loc = loc if isinstance(loc, dict) else {}
+    path, origin, expected, span = (loc.get(key) for key in ("path", "commit", "blob", "digest"))
+    first, last = loc.get("startLine"), loc.get("endLine")
+    result = {"status": "ok", "commit": tree.commit, "path": path, "expectedBlob": expected, "actualBlob": None}
+    if (not isinstance(path, str) or not path or not isinstance(origin, str) or not FULL_COMMIT.fullmatch(origin)
+            or not isinstance(expected, str) or not FULL_COMMIT.fullmatch(expected)
+            or not isinstance(span, str) or not re.fullmatch(r"[0-9a-f]{64}", span)
+            or type(first) is not int or type(last) is not int):
+        result["status"] = "invalid_locator"
+        return result
     blob = tree.blob_at(loc["path"])
-    result = {"status": "ok", "commit": commit, "path": loc["path"], "expectedBlob": loc["blob"], "actualBlob": blob}
+    result["actualBlob"] = blob
     if blob is None:
         result["status"] = "missing_path"
         return result
-    if blob != loc["blob"]:
+    if blob != expected:
         result["status"] = "stale_blob"
         return result
-    text = tree.read(loc["path"]).decode("utf-8", errors="replace").lstrip("\ufeff").replace("\r\n", "\n")
+    try:
+        text = tree.read(path).decode("utf-8").lstrip("\ufeff").replace("\r\n", "\n")
+    except UnicodeDecodeError:
+        result["status"] = "invalid_locator"
+        return result
     lines = text.split("\n")
-    if not 1 <= loc["startLine"] <= loc["endLine"] <= line_count(text):
+    if not 1 <= first <= last <= line_count(text):
         result["status"] = "out_of_range"
         return result
-    if "digest" in loc and S.span_digest(lines, loc["startLine"], loc["endLine"]) != loc["digest"]:
+    if S.span_digest(lines, first, last) != span:
         result["status"] = "span_mismatch"
     return result
 
