@@ -1,0 +1,37 @@
+"""Independent synthetic expectations for concept ranking and exact benchmark citations."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from intelligence.repo_index import semantic_benchmark as sem
+from intelligence.repo_index.fixture_repo import make_repo
+from intelligence.repo_index.index import seal
+
+
+class SemanticBenchmark(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.repo = str(Path(directory.name) / "repo")
+        [self.commit] = make_repo(self.repo, [{
+            "python/access.py": 'def permission():\n    """Review permission."""\n    return True\n',
+            "python/rates.py": 'def rate():\n    """Calculate interest."""\n    return 2\n',
+        }])
+        self.target = "python/access.py#permission@function"
+
+    def test_concept_matches_a_paraphrase_with_no_exact_term(self):
+        corpus = sem.ConceptCorpus(self.repo, self.commit, ("python/",))
+        self.assertEqual(corpus.rank("lexical", "privilege"), [])
+        self.assertEqual([uid for uid, _ in corpus.rank("semantic", "privilege")], [self.target])
+        self.assertEqual(corpus.rank("semantic", "interest"), [])
+
+    def test_readback_recomputes_line_budget_and_checks_locations(self):
+        plan = {"schema": sem.PLAN_SCHEMA, "commit": self.commit, "include": ["python/"], "budgetLines": 3,
+                "tasks": [{"id": "t", "split": "heldout", "query": "privilege", "relevant": [self.target]}]}
+        result = sem.benchmark(self.repo, plan)
+        self.assertEqual(sem.readback(self.repo, result), [])
+        row = result["tasks"][0]["methods"]["semantic"]
+        self.assertEqual((row["ids"], row["linesUsed"], row["precision"]), ([self.target], 3, 1.0))
+        row["locators"][0]["digest"] = "0" * 64
+        self.assertIn("t/semantic: locator refused at benchmark commit", sem.readback(self.repo, seal(result)))
