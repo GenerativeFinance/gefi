@@ -28,9 +28,9 @@ proposer can stage that exact registered design against the active parent. Each 
 content and admissions. Inherited admission and source dependencies survive
 a generation change.
 
+Authenticated evaluators register their exact reports with the authority.
 A separate reviewer can switch the reference pointer only after the
-declared number of fresh waves from an independent evaluator all meet the
-review criteria. Unfavorable regression, missing observations, changed
+declared number of registered fresh waves all meet the review criteria. Unfavorable regression, missing observations, changed
 component identity, withdrawn evidence and stale generation epochs block
 the transition. This reference handles retrieval, organization and prompt
 designs; adapter and fine-tuning activation require a separate authority.

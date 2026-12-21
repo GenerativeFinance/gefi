@@ -38,6 +38,8 @@ class Lifecycle:
             conn.execute("CREATE TABLE IF NOT EXISTS revocations (id TEXT PRIMARY KEY)")
             conn.execute("""CREATE TABLE IF NOT EXISTS reviewed_designs (
                 id TEXT PRIMARY KEY, body BLOB NOT NULL, reviewer TEXT NOT NULL)""")
+            conn.execute("""CREATE TABLE IF NOT EXISTS evaluator_reports (
+                id TEXT PRIMARY KEY, body BLOB NOT NULL, evaluator TEXT NOT NULL)""")
             conn.execute("CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY, body BLOB NOT NULL, digest TEXT NOT NULL)")
             state = conn.execute("SELECT anchor FROM state").fetchone()
             if state is None:
@@ -152,6 +154,18 @@ class Lifecycle:
             conn.execute("INSERT OR IGNORE INTO generations (id, body) VALUES (?, ?)", (identity, dumps(body)))
             return identity
 
+    def register_report(self, *, evaluator, report, expected_epoch):
+        """Bind the authenticated evaluator to the exact report before human approval."""
+        identity = token(report.get("digest"), SHA256)
+        if (evaluator not in self._evaluators or evaluator != report.get("evaluator")
+                or report.get("schema") != SCHEMA
+                or identity != digest({k: v for k, v in report.items() if k != "digest"})):
+            raise Refused("independent_evaluator_registration_required")
+        with self._transaction() as conn:
+            self._state(conn, expected_epoch)
+            conn.execute("INSERT OR IGNORE INTO evaluator_reports VALUES (?, ?, ?)",
+                         (identity, dumps(report), evaluator))
+
     def approve(self, *, reviewer, generation, expected_epoch, plan, reports, admitted_design):
         """Record a distinct human-authority review of eligible synthetic evidence."""
         if reviewer not in self._reviewers or not 2 <= len(reports) == plan.max_waves:
@@ -173,6 +187,10 @@ class Lifecycle:
             seen_tasks = set()
             for index, report in enumerate(reports, 1):
                 identity = token(report.get("digest"), SHA256)
+                registered = conn.execute("SELECT body, evaluator FROM evaluator_reports WHERE id=?",
+                                          (identity,)).fetchone()
+                if registered != (dumps(report), report.get("evaluator")):
+                    raise Refused("generation_evaluation_not_independently_registered")
                 if (report.get("schema") != SCHEMA or identity != digest({k: v for k, v in report.items() if k != "digest"})
                         or report.get("scope") != "synthetic_reference" or report.get("promotion_authorized") is not False
                         or report["series_digest"] != series or report["wave"] != index

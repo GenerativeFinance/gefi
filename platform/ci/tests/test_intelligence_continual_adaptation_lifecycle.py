@@ -92,6 +92,9 @@ class LifecycleTests(unittest.TestCase):
         target = self.store.stage(actor="proposer", parent=self.store.current()["generation"],
                                   profile=profile, method="improved-retrieval", admitted_design=design)
         plan, reports = reports_of(components)
+        for report in reports:
+            self.store.register_report(evaluator="evaluator", report=report,
+                                       expected_epoch=self.store.current()["epoch"])
         return {"generation": target, "plan": plan, "reports": reports, "admitted_design": design}
 
     def confirm(self, session, epoch=0, reviewer="human-reviewer"):
@@ -109,6 +112,16 @@ class LifecycleTests(unittest.TestCase):
             self.store.register_design(reviewer="proposer", method="improved-retrieval", components=components,
                                        inputs=[admitted()], admission_reviewers={"curator"},
                                        holdout_digests=set(), expected_epoch=0)
+
+    def test_rehashed_report_still_requires_independent_registration(self):
+        session = self.prepare()
+        original = session["reports"][-1]
+        claimed = {**{k: v for k, v in original.items() if k != "digest"}, "claimed": True}
+        claimed["digest"] = digest(claimed)
+        with self.assertRaisesRegex(Refused, "independent_evaluator_registration_required"):
+            self.store.register_report(evaluator="proposer", report=claimed, expected_epoch=0)
+        with self.assertRaisesRegex(Refused, "generation_evaluation_not_independently_registered"):
+            self.confirm({**session, "reports": [session["reports"][0], claimed]})
 
     def test_two_waves_and_distinct_authority_required(self):
         proposal = self.prepare()
