@@ -1,12 +1,15 @@
 """Independent synthetic expectations for concept ranking and exact benchmark citations."""
 
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from intelligence.repo_index import semantic_benchmark as sem
 from intelligence.repo_index.fixture_repo import make_repo
-from intelligence.repo_index.index import seal
+from intelligence.repo_index.index import canonical_bytes, seal
+from intelligence.repo_index.retrieval import recompute
 
 
 class SemanticBenchmark(unittest.TestCase):
@@ -35,3 +38,20 @@ class SemanticBenchmark(unittest.TestCase):
         self.assertEqual((row["ids"], row["linesUsed"], row["precision"]), ([self.target], 3, 1.0))
         row["locators"][0]["digest"] = "0" * 64
         self.assertIn("t/semantic: locator refused at benchmark commit", sem.readback(self.repo, seal(result)))
+
+
+class RetainedReceipt(unittest.TestCase):
+    def test_frozen_result_retains_all_cases_outcomes_and_citations(self):
+        root = Path(sem.__file__).with_name("benchmarks")
+        plan = json.loads((root / "context-plan-4a7e1480.json").read_bytes())
+        result = json.loads((root / "context-result-4a7e1480.json").read_bytes())
+        self.assertEqual(result["tasksDigest"], hashlib.sha256(canonical_bytes(plan)).hexdigest())
+        self.assertEqual(recompute(result), [])
+        self.assertEqual(result["invalidTasks"], [])
+        self.assertEqual({row["id"] for row in result["tasks"]}, {task["id"] for task in plan["tasks"]})
+        locators = [loc for row in result["tasks"] for method in row["methods"].values() for loc in method["locators"]]
+        self.assertEqual(len(locators), 1097)
+        self.assertTrue(all(loc["commit"] == plan["commit"] for loc in locators))
+        heldout = result["aggregates"]["heldout"]
+        self.assertEqual([heldout[method]["meanRecall"] for method in sem.METHODS],
+                         [0.5, 0.125, 0.125, 0.0, 0.25, 0.25])
