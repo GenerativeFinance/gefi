@@ -1,0 +1,80 @@
+{
+  "schema": "gefi.intel-infra.limits.v1",
+  "budget": {
+    "currency": "USD",
+    "minor_unit_exponent": 2,
+    "period": "calendar_month_utc",
+    "monthly_ceiling_minor": null,
+    "warn_at_percent": 50,
+    "halt_at_percent": 100,
+    "status": "owner_decision_required",
+    "approval": null
+  },
+  "usage_caps": [
+    { "metric": "collector.requests", "period": "utc_day", "limit": 2000 },
+    { "metric": "collector.cpu_ms", "period": "utc_day", "limit": 600000 },
+    { "metric": "indexer.requests", "period": "utc_day", "limit": 20000 },
+    { "metric": "indexer.cpu_ms", "period": "utc_day", "limit": 3600000 },
+    { "metric": "reader.requests", "period": "utc_day", "limit": 20000 },
+    { "metric": "reader.cpu_ms", "period": "utc_day", "limit": 1800000 },
+    { "metric": "metadata.rows_read", "period": "utc_day", "limit": 5000000 },
+    { "metric": "metadata.rows_written", "period": "utc_day", "limit": 200000 },
+    { "metric": "metadata.storage_bytes", "period": "current", "limit": 1073741824 },
+    { "metric": "artifacts.class_a_operations", "period": "utc_day", "limit": 20000 },
+    { "metric": "artifacts.class_b_operations", "period": "utc_day", "limit": 200000 },
+    { "metric": "artifacts.storage_bytes", "period": "current", "limit": 5368709120 },
+    { "metric": "ingest.messages", "period": "utc_day", "limit": 20000 }
+  ],
+  "caps_status": "proposed",
+  "retention": [
+    { "store": "metadata", "max_age_days": 90, "mechanism": "scheduled_purge", "data_classes": ["ci_metadata"] },
+    { "store": "artifacts", "max_age_days": 30, "mechanism": "r2_lifecycle_rule", "data_classes": ["ci_artifacts", "public_repository_content"] },
+    { "store": "ingest", "max_age_days": 1, "mechanism": "queue_message_retention", "data_classes": ["ci_metadata"] },
+    { "store": "logs", "max_age_days": 7, "mechanism": "platform_log_retention", "data_classes": ["ci_metadata"] }
+  ],
+  "retention_status": "proposed",
+  "kill_switch": {
+    "variable": "INTEL_KILL_SWITCH",
+    "default": "engaged",
+    "release_value": "released",
+    "max_usage_staleness_minutes": 60,
+    "applies_to": ["collector", "indexer", "reader"]
+  },
+  "shutdown_runbook": [
+    {
+      "step": 1,
+      "action": "revoke_access_sessions",
+      "identity": "emergency",
+      "verify": "A request to the reader route without a new sign-in is refused by Access.",
+      "reverse": "None needed; users sign in again once the route is restored."
+    },
+    {
+      "step": 2,
+      "action": "detach_route",
+      "identity": "emergency",
+      "verify": "The reader route no longer resolves to gefi-intel-reader.",
+      "reverse": "The deployer re-attaches the route from a reviewed dry-run plan (#1607)."
+    },
+    {
+      "step": 3,
+      "action": "pause_queue_delivery",
+      "identity": "emergency",
+      "verify": "The gefi-intel-ingest consumer reports delivery paused; the backlog does not shrink.",
+      "reverse": "Resume delivery with the emergency token after the cause is fixed."
+    },
+    {
+      "step": 4,
+      "action": "engage_kill_switch",
+      "identity": "deployer",
+      "verify": "Every intelligence Worker reports INTEL_KILL_SWITCH=engaged and the collector makes no outbound request.",
+      "reverse": "A reviewed change sets the variable to released; the gate still halts on missing or stale usage."
+    },
+    {
+      "step": 5,
+      "action": "revoke_runtime_credential",
+      "identity": "external:github-app-owner",
+      "verify": "The GitHub App installation for the collector is suspended; INTEL_GITHUB_TOKEN no longer authenticates.",
+      "reverse": "The GitHub App owner unsuspends the installation; a new one-hour token is minted on next use."
+    }
+  ]
+}

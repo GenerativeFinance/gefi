@@ -358,6 +358,32 @@
       "last_true_pass": null
     },
     {
+      "script": "data-connections-browser-check.mjs",
+      "package_script": [
+        "test:data-connections-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "data-sharing-browser-check.mjs",
+      "package_script": [
+        "test:data-sharing-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "dataset-revocation-browser-check.mjs",
       "package_script": [],
       "needs": [],
@@ -437,6 +463,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-03",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "developer-work-browser-check.mjs",
+      "package_script": [
+        "test:developer-work-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -584,6 +623,17 @@
       "last_true_pass": null
     },
     {
+      "script": "fund-cash-reconciliation-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "funding-brief-browser-check.mjs",
       "package_script": [
         "test:funding-brief-browser"
@@ -597,6 +647,19 @@
       "last_true_pass": null
     },
     {
+      "script": "funding-learning-decisions-browser-check.mjs",
+      "package_script": [
+        "test:funding-learning-decisions-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "funding-programme-browser-check.mjs",
       "package_script": [
         "test:funding-programme-browser"
@@ -605,6 +668,32 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-04",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "g06-regulator-browser-check.mjs",
+      "package_script": [
+        "test:g06-regulator-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "g08-reports-browser-check.mjs",
+      "package_script": [
+        "test:g08-reports-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -823,9 +912,7 @@
     {
       "script": "lease-buy-result-browser-check.mjs",
       "package_script": [],
-      "needs": [
-        "CHROMIUM_BIN"
-      ],
+      "needs": [],
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-10",
@@ -939,6 +1026,19 @@
       "last_true_pass": null
     },
     {
+      "script": "model-results-browser-check.mjs",
+      "package_script": [
+        "test:model-results-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "modules-browser-check.mjs",
       "package_script": [
         "test:modules-browser"
@@ -1002,6 +1102,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-06",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "paper-portfolio-browser-check.mjs",
+      "package_script": [
+        "test:paper-portfolio-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -1101,12 +1214,51 @@
       "last_true_pass": null
     },
     {
-      "script": "provider-proposal-browser-check.mjs",
+      "script": "provider-profile-browser-check.mjs",
       "package_script": [],
       "needs": [],
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "provider-proposal-browser-check.mjs",
+      "package_script": [
+        "test:provider-proposal-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-06",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "provider-readback-usage-browser-check.mjs",
+      "package_script": [
+        "test:provider-readback-usage-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "provider-sharing-browser-check.mjs",
+      "package_script": [
+        "test:provider-sharing-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -1330,6 +1482,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-08",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "runway-keep-browser-check.mjs",
+      "package_script": [
+        "test:runway-keep-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null

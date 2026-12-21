@@ -1,0 +1,40 @@
+{
+  "architecture": {
+    "active_params": 1000000000,
+    "experts": null,
+    "head_dim": 64,
+    "kv_heads": 4,
+    "layers": 16,
+    "max_context_tokens": 8192,
+    "total_params": 1000000000
+  },
+  "format": "gguf",
+  "license": {
+    "spdx": null,
+    "status": "unresolved"
+  },
+  "model_id": "synthetic-unresolved",
+  "quantization": {
+    "bits_per_weight_milli": 8500,
+    "scheme": "q8-synthetic"
+  },
+  "revision": "2222222222222222222222222222222222222222",
+  "rights": {
+    "decision": "unresolved",
+    "grants": {
+      "commercial_use": false,
+      "fine_tuning": false,
+      "local_inference": false,
+      "redistribution": false,
+      "training": false
+    }
+  },
+  "schema": "gefi.intel-local.model-entry.v1",
+  "weights": [
+    {
+      "bytes": 1000000000,
+      "path": "synthetic-unresolved.gguf",
+      "sha256": "9c3255f9e887dd3dc4b4eb526e0278a85690027730a763d1b26e3d0494124994"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ export const NAV: { group: string; secondary?: boolean; items: NavItem[] }[] = [
   ] },
   { group: "Data", items: [
     { key: "data", icon: "db", label: "Datasets", href: "/data" },
-    { key: "conn", icon: "plug", label: "Connections", href: "/data#reg" },
+    { key: "conn", icon: "plug", label: "Connections", href: "/data/connections" },
   ] },
   { group: "Models", items: [
     { key: "registry", icon: "cube", label: "Registry", href: "/models" },

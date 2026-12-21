@@ -1,4 +1,5 @@
 import { FinancialJourney } from "@/components/m8/financial-journey";
+import { DeveloperViewLinks } from "@/components/m8/developer-view-links";
 export const metadata = {"title": "Financial review packet \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -112,6 +113,7 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 </section>
 
 </details>
+      <DeveloperViewLinks screens={["approve"]} />
     </Shell>
   );
 }

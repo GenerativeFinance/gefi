@@ -95,6 +95,36 @@ digest-valid cohort output filed under a balance-forecast run.
   It is not in `ci/run.py`, like the GF-M92 sibling test, because that
   harness belongs to Session 02.
 
+## Restore target per phase (S09, 15 Dec 2026)
+
+`scripts/test-deposit-evidence.sh` sets `TEST_DEPOSIT_EXPECTED_DATABASE` for each
+reader phase: `gefi_deposit_evidence_test` for the restart phase and
+`gefi_deposit_evidence_restored_test` for the restored phase. Before any other
+check, the reader case asserts that `current_database()` equals that name, that
+the handoff's origin is `gefi_deposit_evidence_test`, and that the restored phase
+does not read the origin. A missing or unknown value fails the case. A restored
+phase aimed at the origin database now fails with
+`{ phase: gefi_deposit_evidence_restored_test, read: gefi_deposit_evidence_test }`.
+Before this change it failed only because the restart phase had already restored
+the membership (`promise resolved ... instead of rejecting`). The case titles are
+unchanged, so `POSTGRES_LIVE_CASES` in `ci/run.py` needs no edit.
+
+The vitest report still names the database only through the asserting case, not
+in its title or a receipt. Showing it there needs a CI-owner change to
+`POSTGRES_LIVE_CASES`.
+
+Model-side checks added in `services/quant-engine/tests/test_deposit_behavior_decay_runoff.py`
+(standard library, exact `Fraction` recomputation written apart from the producer):
+- retention decay: Kaplan-Meier survival, with the migration-as-exit curve never above it;
+- balance runoff: an exited account carries zero balance, and the change from the
+  reference date to the cutoff decomposes exactly into exited and open accounts;
+- rate-scenario boundaries: rising, falling, round-trip and flat regimes; 2 versus
+  3 rate changes; the cutoff day is included and the next day excluded.
+
+`deposit-behavior-1.0.0`, its declaration and the registered results are unchanged.
+The pre-opening snapshot finding from the 13 Dec research still needs an owner
+decision on a new version.
+
 ## Remaining for #195
 
 Permitted institutional cohorts, empirical validation, an authorized execution

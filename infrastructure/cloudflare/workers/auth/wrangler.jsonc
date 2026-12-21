@@ -6,9 +6,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
-  "vars": { "AUTH_USER_AUDIENCE": "gefi-api:user:dev" },
+  "vars": { "AUTH_USER_AUDIENCE": "gefi-api:user:dev", "AUTH_ENVIRONMENT": "dev" },
   "env": {
-    "staging": { "vars": { "AUTH_USER_AUDIENCE": "gefi-api:user:staging" } },
-    "prod": { "vars": { "AUTH_USER_AUDIENCE": "gefi-api:user:prod" } }
+    "staging": { "vars": { "AUTH_USER_AUDIENCE": "gefi-api:user:staging", "AUTH_ENVIRONMENT": "staging" } },
+    "prod": { "vars": { "AUTH_USER_AUDIENCE": "gefi-api:user:prod", "AUTH_ENVIRONMENT": "prod" } }
   }
 }

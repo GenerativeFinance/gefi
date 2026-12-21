@@ -1,0 +1,11 @@
+/* G03-S03: location cards stack at 390 px; card buttons full width and 44 px tall at narrow widths. */
+.wrap { overflow-wrap: anywhere; }
+.cards { align-items: stretch; }
+.pair { display: contents; }
+.list dd { overflow-wrap: anywhere; }
+/* The connection table keeps its width inside "Connections for this provider" and becomes one block per connection at 640 px. */
+:global(.app) .table { min-width: 820px; }
+.table td { white-space: normal; }
+@media (max-width: 640px) {
+  :global(.app) .action.action { display: flex; width: 100%; min-height: 44px; height: auto; white-space: normal; justify-content: center; }
+}

@@ -123,6 +123,44 @@ export function compatibilityChecks(base: RunSnapshot, comparison: RunSnapshot):
   ];
 }
 
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+
+/**
+ * G02-S10.comparable: the compatibility sentence. Required fields that match, then each recorded
+ * difference; the assumption snapshot names the input values that differ, not only the version strings.
+ */
+export function compatibilitySentence(base: RunSnapshot, comparison: RunSnapshot) {
+  const checks = compatibilityChecks(base, comparison);
+  const required = checks.filter((check) => check.required).map((check) => check.label.toLowerCase());
+  const matched = `${required.join(", ").replace(/^./, (c) => c.toUpperCase())} match.`;
+  const recorded = checks.filter((check) => !check.required && !check.same);
+  if (!recorded.length) return `${matched} Nothing else differs.`;
+  const inputs = changedInputsBetween(base, comparison);
+  const items = recorded.map((check) => {
+    const label = check.label.toLowerCase();
+    if (check.field === "assumptionVersion" && inputs.length)
+      return `${label} (${inputs.map((c) => `${c.id} is ${c.base} against ${c.comparison}`).join(", ")})`;
+    return `${label} (${check.base} against ${check.comparison})`;
+  });
+  const count = COUNT_WORDS[recorded.length] ?? String(recorded.length);
+  return `${matched} ${count} ${recorded.length === 1 ? "thing differs and is" : "things differ and are"} recorded: ${items.join("; ")}.`;
+}
+
+function changedInputsBetween(base: RunSnapshot, comparison: RunSnapshot): ChangedInput[] {
+  return base.assumptions.flatMap((a) => {
+    const other = comparison.assumptions.find((b) => b.id === a.id);
+    if (!other || other.value === a.value) return [];
+    return [{ id: a.id, name: a.name, base: formatAssumptionValue(a), comparison: formatAssumptionValue(other) }];
+  });
+}
+
+export type CheckStatus = "matches" | "differs, recorded" | "differs, blocks comparison";
+/** G02-S10: each compatibility check in words. Only a required field that differs blocks the comparison. */
+export function checkStatus(check: Pick<FieldCheck, "same" | "required">): CheckStatus {
+  if (check.same) return "matches";
+  return check.required ? "differs, blocks comparison" : "differs, recorded";
+}
+
 export function comparisonReport(base: RunSnapshot, comparison: RunSnapshot): ComparisonReport {
   if (base.id === comparison.id)
     return {
@@ -153,11 +191,7 @@ export function comparisonReport(base: RunSnapshot, comparison: RunSnapshot): Co
     direction === "equal"
       ? `Base ${base.id} and comparison ${comparison.id} close ${last} with the same cash.`
       : `Base ${base.id} closes ${last} USD ${amount} ${direction === "base_higher" ? "higher" : "lower"} than comparison ${comparison.id}.`;
-  const changedInputs = base.assumptions.flatMap((a) => {
-    const other = comparison.assumptions.find((b) => b.id === a.id);
-    if (!other || other.value === a.value) return [];
-    return [{ id: a.id, name: a.name, base: formatAssumptionValue(a), comparison: formatAssumptionValue(other) }];
-  });
+  const changedInputs = changedInputsBetween(base, comparison);
   return {
     state: "comparable",
     runs,
