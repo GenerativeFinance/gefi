@@ -19,3 +19,28 @@ This library does not read credentials, deploy the local specialist, or establis
 
 Run with `PYTHONPATH=platform/ci python3 -m unittest discover -s platform/ci/tests -p 'test_intelligence_knowledge*.py'`.
 Tests use only synthetic principals, evidence and rights receipts.
+
+## Signed generations and local synchronization
+
+The generation document binds the project, policy, signer key, nonce, generation number, revocation
+epoch, and every reviewed claim and content digest. A separate signing service receives the exact
+canonical bytes. The reference verifier uses OpenSSL Ed25519 with public keys pinned by the caller.
+It verifies the signature, exact member set, bytes, and project scope before activation. Members are
+bounded UTF-8 evidence and have no extraction paths.
+
+An independent revocation authority publishes signed cumulative generations and candidate digests.
+Revocation keys and identities are separate from the producer, reviewer and release signer.
+Each feed has a lifetime of at most five minutes. Renewal advances the epoch. Local state refuses
+older epochs, conflicting documents at one epoch and updates that drop a prior revocation.
+The operator supplies a trusted minimum epoch when opening the store, including after restoring
+a backup. Consumers must refresh from the authority and supply a trusted clock.
+
+The local SQLite transaction commits the package, active pointer, previous pointer, replay nonce
+and generation high-water mark together. An explicit rollback rechecks the prior package against
+the current feed and preserves the high-water mark. Every context read verifies the stored signature,
+content digests and fresh revocations. Missing or expired state returns no context. No network,
+inference, key provisioning or production bindings are included.
+
+Consumers must treat returned evidence text as quoted data. A successful context read does not confer
+instruction authority. The caller owns the specialist route and must enforce that handling at the
+last use boundary. A locally valid feed cannot report an event the authority has yet to publish.
