@@ -3,6 +3,7 @@
 import argparse
 import contextlib
 import hashlib
+import inspect
 import io
 import json
 import subprocess
@@ -60,7 +61,7 @@ def verify_patch(base: str, head: str, patch: bytes, expectation: dict) -> dict:
     return {"base": base, "head": head, "patch_sha256": digest, "patch_bytes": len(patch)}
 
 
-def run_case(name: str) -> dict:
+def run_case(name: str, root: Path = ROOT) -> dict:
     target = f"tests.test_{name}"
     suite = unittest.defaultTestLoader.loadTestsFromName(target)
     if suite.countTestCases() != 1:
@@ -68,7 +69,9 @@ def run_case(name: str) -> dict:
     test = suite
     while isinstance(test, unittest.TestSuite):
         test = next(iter(test))
-    if test.id() != target:
+    source = inspect.getsourcefile(type(test))
+    expected = root / "platform" / "ci" / "tests" / f"test_{name.split('.')[0]}.py"
+    if test.id() != target or source is None or Path(source).resolve() != expected.resolve():
         return {"test": target, "outcome": "blocked", "collected": 0, "executed": 0}
     result = unittest.TestResult()
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -97,7 +100,7 @@ def qualify(expected_sha: str, root: Path = ROOT) -> dict:
     for control, (positive, negative) in CONTROLS.items():
         for name in (positive, negative):
             if name not in cases:
-                cases[name] = run_case(name)
+                cases[name] = run_case(name, root)
         body = {"control": control, "source_sha": expected_sha, "positive": cases[positive], "negative": cases[negative],
                 "outcome": "passed" if cases[positive]["outcome"] == cases[negative]["outcome"] == "passed" else "blocked"}
         receipts.append({**body, "receipt_sha256": canonical.digest(body)})
