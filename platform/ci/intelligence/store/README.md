@@ -139,20 +139,25 @@ zone where they exist. It produces:
   operator log. Then a party that can rewrite the archive cannot also rewrite what it is checked against.
 
 A snapshot is refused when a referenced blob is missing (`source_blob_missing`) or does not match its digest
-(`source_blob_corrupt`).
+(`source_blob_corrupt`). Active artifacts need their exact project and storage zone. Offline verification also
+reconciles the archive's blob index against the artifact rows, including the zone and byte count.
 
 **Verify and restore** (`backup.verify`, `backup.restore`) check in this order: the manifest identity, the sealed
 digest and length, authenticated decryption, the payload digest, each table's count and digest, and each blob's
 digest. Only then do they write. Restore:
 
-1. Writes only into an empty database and an empty bucket (`target_not_empty`).
+1. Requires an empty, isolated database and bucket. It checks every destination key for collisions before
+   writing and uses a create-only write for each object (`target_not_empty`).
 2. Requires the code revision whose migrations match the manifest (`schema_version_mismatch`).
 3. Inserts every row in foreign-key order in one transaction. The append-only and history triggers are dropped and
    re-created inside that transaction, so history isn't duplicated and the store is never visible without them.
-4. Re-derives each table digest, the schema digest and the foreign-key check, and reads every blob back.
+4. Re-derives each table digest, the schema digest and the foreign-key check, and reads every blob back
+   before committing the database transaction.
 5. Returns a drill record with row counts, blob count and `recovery_seconds`.
 
-On any failure the database transaction rolls back and no row remains.
+On failure the database transaction rolls back the schema and rows. The blob interface has no shared transaction
+with the database. If a failure occurs after a blob write, discard that isolated bucket before retrying or switching
+traffic. Keep a successful drill record before any operator promotes the restore target.
 
 **Isolated restore procedure (operator):**
 
