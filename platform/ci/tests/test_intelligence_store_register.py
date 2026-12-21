@@ -4,6 +4,7 @@ Fixtures are synthetic. The header texts follow register_contract.v1.json, which
 register. Expected counts below are written by hand from the fixture rows, not computed by the importer.
 """
 import copy
+import json
 import sqlite3
 import sys
 import tempfile
@@ -19,6 +20,7 @@ from intelligence.store import register as rg  # noqa: E402
 
 NOW = "2026-12-19T00:00:00Z"
 CONTRACT = rg.load_contract()
+FIXTURE_CONTRACT = dict(CONTRACT, status="confirmed", status_note="Synthetic fixture headers only.")
 R_FIELDS = [c["field"] for c in CONTRACT["tabs"]["resources"]["columns"]]
 E_FIELDS = [c["field"] for c in CONTRACT["tabs"]["evidence"]["columns"]]
 R_HEAD = [c["header"] for c in CONTRACT["tabs"]["resources"]["columns"]]
@@ -61,6 +63,7 @@ def fresh(project="alpha"):
 
 
 def run(store, resources=None, evidence=None, batch="b1", **kw):
+    kw.setdefault("contract", FIXTURE_CONTRACT)
     return rg.import_register(store, resources=copy.deepcopy(resources or BASE_RESOURCES),
                               evidence=copy.deepcopy(evidence or BASE_EVIDENCE), batch_id=batch,
                               source_revision="sheet-rev-1", now=NOW, **kw)
@@ -76,8 +79,17 @@ class Contract(unittest.TestCase):
         self.assertEqual((len(R_HEAD), len(E_HEAD)), (19, 10))
         self.assertEqual(CONTRACT["status"], "unconfirmed")
 
+    def test_default_contract_cannot_import_even_matching_placeholders(self):
+        conn, store = fresh()
+        with self.assertRaises(md.StoreError) as caught:
+            run(store, contract=None)
+        self.assertEqual(caught.exception.code, "contract_unconfirmed")
+        self.assertEqual(conn.execute("SELECT count(*) FROM projects").fetchone(), (0,))
+        self.assertEqual(set(register_counts(store).values()), {0})
+
     def test_a_header_row_that_differs_imports_nothing(self):
         cases = {"renamed": [R_HEAD[:2] + ["Name"] + R_HEAD[3:]], "reordered": [[R_HEAD[1], R_HEAD[0]] + R_HEAD[2:]],
+                 "different whitespace": [[R_HEAD[0] + " "] + R_HEAD[1:]],
                  "missing": [R_HEAD[:-1]], "extra": [R_HEAD + ["Score"]], "empty": []}
         for name, head in cases.items():
             with self.subTest(name):
@@ -104,7 +116,7 @@ class CleanImport(unittest.TestCase):
         self.assertEqual(report.staged, {})
         self.assertEqual(report.crosswalk_added, 4)  # R-17, OLD-0001, R-18, E-9
         self.assertEqual(report.resolved_by_historical_id, 1)
-        self.assertEqual(report.contract_status, "unconfirmed")
+        self.assertEqual(report.contract_status, "confirmed")
         self.assertEqual(register_counts(store), {"register_resources": 3, "register_evidence": 3,
                                                   "register_versions": 6, "register_crosswalk": 4,
                                                   "register_staging": 0, "batches": 1, "receipts": 1})
@@ -141,9 +153,29 @@ class CleanImport(unittest.TestCase):
         _, a = fresh()
         _, b = fresh()
         from_csv = rg.import_register(a, resources=rg.read_csv(folder / "r.csv"), evidence=rg.read_csv(folder / "e.csv"),
-                                      batch_id="b1", source_revision="x", now=NOW)
+                                      batch_id="b1", source_revision="x", now=NOW, contract=FIXTURE_CONTRACT)
         self.assertEqual(from_csv.input_sha256, run(b).input_sha256)
 
+    def test_historical_outcome_and_licence_are_preserved_without_a_rights_grant(self):
+        _, store = fresh()
+        first = res("RES-0001", "Synthetic wave study", historical_ids="WAVE-1:S-7", licence="Unverified",
+                    rights_status="unknown", status="inconclusive", notes="Follow-up evidence missing.")
+        second = res("RES-0001", "Synthetic wave study", licence="Unverified",
+                     rights_status="unknown", status="not_run", notes="New evaluation is unmeasured.")
+        linked = [E_HEAD, ev("EV-0001", "WAVE-1:S-7", locator="wave 1, row 7", stance="context")]
+        run(store, resources=[R_HEAD, first], evidence=linked)
+        run(store, resources=[R_HEAD, second], evidence=linked, batch="wave-2")
+        versions = store.select("SELECT fields_json FROM register_versions WHERE project_id = ? "
+                                "AND record_kind = 'resource' ORDER BY batch_id")
+        fields = [json.loads(body) for (body,) in versions]
+        self.assertEqual([(row["status"], row["licence"], row["rights_status"], row["notes"]) for row in fields],
+                         [("inconclusive", "Unverified", "unknown", "Follow-up evidence missing."),
+                          ("not_run", "Unverified", "unknown", "New evaluation is unmeasured.")])
+        stored = store.select("SELECT resource_id, fields_json FROM register_evidence WHERE project_id = ?")
+        self.assertEqual((stored[0][0], json.loads(stored[0][1])["resource_id"]), ("RES-0001", "WAVE-1:S-7"))
+        self.assertEqual(rg.resolve(store, "resources", "WAVE-1:S-7"), "RES-0001")
+        self.assertEqual((store.count("register_resources"), store.count("register_evidence"), store.count("rights")),
+                         (1, 1, 0))
 
 class RepeatedImports(unittest.TestCase):
     def test_the_same_batch_imported_twice_writes_nothing_the_second_time(self):
@@ -217,7 +249,7 @@ class Staging(unittest.TestCase):
 
     def test_malformed_rows_are_staged_with_reasons_and_good_rows_still_import(self):
         _, store = fresh()
-        contract = copy.deepcopy(CONTRACT)
+        contract = copy.deepcopy(FIXTURE_CONTRACT)
         contract["max_cell_chars"] = 40
         rows = [R_HEAD,
                 res("RES-OK"),
@@ -334,6 +366,31 @@ class Transactions(unittest.TestCase):
             run(store)
         self.assertEqual(caught.exception.code, "reconcile_mismatch")
         self.assertIn("resources:RES-0002", str(caught.exception))
+        self.assertEqual(set(register_counts(store).values()), {0})
+
+    def test_altered_fields_with_unchanged_stored_digest_roll_back(self):
+        conn, store = fresh()
+        conn.execute("CREATE TRIGGER alter_payload AFTER INSERT ON register_resources "
+                     "BEGIN UPDATE register_resources SET fields_json = '{}' "
+                     "WHERE project_id = NEW.project_id AND resource_id = NEW.resource_id; END")
+        with self.assertRaises(md.StoreError) as caught:
+            run(store)
+        self.assertEqual(caught.exception.code, "reconcile_mismatch")
+        self.assertEqual(set(register_counts(store).values()), {0})
+
+    def test_altered_staging_payload_with_unchanged_counts_rolls_back(self):
+        _, store = fresh()
+        select = store.select
+
+        def changed_staging(sql, params=()):
+            rows = select(sql, params)
+            if "SELECT tab, row_number, reason, detail, raw_json" in sql:
+                return [(*row[:-1], "[]") for row in rows]
+            return rows
+
+        with mock.patch.object(store, "select", side_effect=changed_staging), self.assertRaises(md.StoreError) as caught:
+            run(store, resources=[R_HEAD, res("BAD", title="")], evidence=[E_HEAD])
+        self.assertEqual(caught.exception.code, "reconcile_mismatch")
         self.assertEqual(set(register_counts(store).values()), {0})
 
 

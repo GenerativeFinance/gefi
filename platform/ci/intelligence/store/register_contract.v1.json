@@ -1,7 +1,7 @@
 {
   "schema": "gefi.intel-register-contract.v1",
   "status": "unconfirmed",
-  "status_note": "Column counts (19 resources, 10 evidence) come from #1622. The header texts are placeholders: the live Master Register could not be read from the build environment. Replace each `header` with the sheet's exact header text before any real import; the importer refuses a header row that differs.",
+  "status_note": "Column counts (19 resources, 10 evidence) come from #1622. The header texts are placeholders. Confirm the exact headers from an authorized Master Register export before changing status to confirmed. Imports with an unconfirmed contract are refused.",
   "namespace": "master-register",
   "id_pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$",
   "historical_id_separators": [";", "|", "\n"],

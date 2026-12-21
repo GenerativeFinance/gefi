@@ -59,14 +59,14 @@ class TestOnlyCipher:
 
 
 def _register_rows(store):
-    contract = register.load_contract()
+    contract = dict(register.load_contract(), status="confirmed", status_note="Synthetic fixture headers only.")
     heads = {t: [c["header"] for c in contract["tabs"][t]["columns"]] for t in ("resources", "evidence")}
 
     def row(tab, **values):
         return [values.get(c["field"], "") for c in contract["tabs"][tab]["columns"]]
 
     register.import_register(
-        store, batch_id="a3", source_revision="sheet-1", now=NOW,
+        store, batch_id="a3", source_revision="sheet-1", now=NOW, contract=contract,
         resources=[heads["resources"], row("resources", resource_id="RES-1", title="Report", historical_ids="R-1"),
                    row("resources", resource_id="RES-2", title="=cmd")],
         evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")])
