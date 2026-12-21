@@ -117,8 +117,10 @@ decider. Every decision is appended to `rights_history`, which cannot be edited,
 
 - Identical bytes are already one artifact, through content addressing.
 - The same canonical URL at a different revision gives two artifacts. Each has an `artifact_sources` row, and a
-  `same_url_new_revision` candidate pairs them. Canonicalization changes only the case of scheme and host, default
-  ports, fragments, tracking parameters, query order and trailing slashes. Path case is kept.
+  `same_url_new_revision` candidate pairs them. Canonicalization folds scheme and host case, removes explicit
+  default ports and treats an empty path as `/`. The remaining path, query order, encoding and fragment stay
+  exact because they may refer to distinct revisions or citations. This can leave equivalent locators for
+  semantic or human review. Existing stored identities are kept as recorded.
 - Word 3-shingle Jaccard similarity at or above the threshold (default 0.8) gives a `similar_content` candidate.
 - A candidate resolves only by a named person's decision: `same_work`, `distinct` or `newer_revision`. The decision
   is final, and both artifacts remain.
