@@ -13,7 +13,7 @@ from gefi_quant.macro_nowcast import VERSION, evaluate_nowcasts, nowcast
 from macro_vintage_replay import hundredths, quarter, timestamp
 
 ROOT = Path(__file__).resolve().parent
-PROTOCOL = ROOT / 'protocols/gfm01-vintage-replay-v2.json'
+PROTOCOL = ROOT / 'protocols/gfm01-named-vintage-replay-v1.json'
 PROTOCOL_REVISION = '496ef20b6cebc678ff5279bdbbe8687964ba057c'
 
 

@@ -1,6 +1,6 @@
 # GF-M01 named-target synthetic vintage replay
 
-The [v2 protocol](protocols/gfm01-vintage-replay-v2.json) was committed at
+The [v2 protocol](protocols/gfm01-named-vintage-replay-v1.json) was committed at
 `496ef20b6cebc678ff5279bdbbe8687964ba057c` before scoring. The existing
 `macro-nowcast-1.0.0` bridge runs on two fictional geographies, a fresh seed and
 2040–2044 synthetic dates. The same chronological eight-quarter training rule,
@@ -35,9 +35,9 @@ target-key orders produce the same development forecasts, labels and population
 digest. The label checks find eight shifted GDP labels, across two geographies
 and four quarters, with zero shifted inflation or unemployment labels.
 
-- [Development receipt](results/gfm01-vintage-replay-v2/development-attempt-1.json),
+- [Development receipt](results/gfm01-named-vintage-replay/development-attempt-1.json),
   SHA-256 `369c1bf9bdf5c2378407e237ad162c3a451bde3bb4e92117ce7c4140e581b421`.
-- [Final receipt](results/gfm01-vintage-replay-v2/final-attempt-1.json),
+- [Final receipt](results/gfm01-named-vintage-replay/final-attempt-1.json),
   SHA-256 `bacf429d6e5776315be5b5d40db845438a3a76a4db88da28c4fe9ca5bf6c2206`.
 
 The v1 protocol, its two retained attempts and the factor walk-forward remain
