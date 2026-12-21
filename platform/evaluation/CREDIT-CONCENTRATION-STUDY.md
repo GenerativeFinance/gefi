@@ -26,7 +26,7 @@ exposure. They carry no cash timing, liquidity need or actual risk inference.
 
 All six cases passed the registered tolerances at source
 `9d2e49c6b369b587113b1b4e0bea11f9c9428c40` on Python 3.12.14.
-The [retained attempt](results/credit-concentration-v1/attempt-1.json) includes
+The [retained attempt](results/credit-concentration/attempt-1.json) includes
 all 600,000 paths as exact frequency histograms, plus the per-case seeds,
 acceptance decisions, runtime and pins. The receipt SHA-256 is
 `8d7fb67a6e4048c35f0c724f47d71ec836085f980a22222141a42f1fd425c07b`.
