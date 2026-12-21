@@ -22,8 +22,9 @@ historical repair logs or private evaluation data.
 
 A synthetic authority supplies an already approved baseline, fixed
 authorization roles, and pinned tool, approval and holdout controls.
-Only the designated proposer can stage a reviewed design against the active
-parent. Each candidate pins the changed component plus its source versions,
+A separate reviewer first registers the design with independently
+admitted input records and a current holdout registry. Only the designated
+proposer can stage that exact registered design against the active parent. Each candidate pins the changed component plus its source versions,
 content and admissions. Inherited admission and source dependencies survive
 a generation change.
 

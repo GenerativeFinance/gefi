@@ -86,8 +86,9 @@ class LifecycleTests(unittest.TestCase):
         profile = {**previous, "retrieval": newer * 64}
         components = adaptation_identity("improved-retrieval", previous, profile)
         source = material or admitted(newer)
-        design = review_design("improved-retrieval", components, [source],
-                               reviewers={"curator"}, revoked=set(), holdout_digests=set())
+        design = self.store.register_design(reviewer="human-reviewer", method="improved-retrieval",
+                                            components=components, inputs=[source], admission_reviewers={"curator"},
+                                            holdout_digests=set(), expected_epoch=self.store.current()["epoch"])
         target = self.store.stage(actor="proposer", parent=self.store.current()["generation"],
                                   profile=profile, method="improved-retrieval", admitted_design=design)
         plan, reports = reports_of(components)
@@ -95,6 +96,19 @@ class LifecycleTests(unittest.TestCase):
 
     def confirm(self, session, epoch=0, reviewer="human-reviewer"):
         return self.store.approve(reviewer=reviewer, expected_epoch=epoch, **session)
+
+    def test_self_declared_design_hash_cannot_stand_in_for_reviewer_registration(self):
+        profile = {**BASE, "retrieval": "b" * 64}
+        components = adaptation_identity("improved-retrieval", BASE, profile)
+        draft = review_design("improved-retrieval", components, [admitted()],
+                              reviewers={"curator"}, revoked=set(), holdout_digests=set())
+        with self.assertRaisesRegex(Refused, "generation_design_not_independently_registered"):
+            self.store.stage(actor="proposer", parent=self.root, profile=profile, method="improved-retrieval",
+                             admitted_design=draft)
+        with self.assertRaisesRegex(Refused, "independent_design_review_required"):
+            self.store.register_design(reviewer="proposer", method="improved-retrieval", components=components,
+                                       inputs=[admitted()], admission_reviewers={"curator"},
+                                       holdout_digests=set(), expected_epoch=0)
 
     def test_two_waves_and_distinct_authority_required(self):
         proposal = self.prepare()

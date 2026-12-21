@@ -4,7 +4,7 @@ from contextlib import contextmanager
 import sqlite3
 
 from ..canonical import SHA256, digest, dumps, strict_loads
-from .contracts import Refused, adaptation_identity, bounded, token
+from .contracts import Refused, adaptation_identity, bounded, review_design, token
 from .paired import SCHEMA
 
 _METHODS = {"improved-retrieval", "knowledge-organization", "prompt-evolution"}
@@ -36,6 +36,8 @@ class Lifecycle:
                 singleton INTEGER PRIMARY KEY CHECK(singleton=1), anchor TEXT NOT NULL,
                 active TEXT, epoch INTEGER NOT NULL)""")
             conn.execute("CREATE TABLE IF NOT EXISTS revocations (id TEXT PRIMARY KEY)")
+            conn.execute("""CREATE TABLE IF NOT EXISTS reviewed_designs (
+                id TEXT PRIMARY KEY, body BLOB NOT NULL, reviewer TEXT NOT NULL)""")
             conn.execute("CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY, body BLOB NOT NULL, digest TEXT NOT NULL)")
             state = conn.execute("SELECT anchor FROM state").fetchone()
             if state is None:
@@ -98,6 +100,26 @@ class Lifecycle:
             active, epoch = self._state(conn)
         return {"generation": active, "epoch": epoch, "scope": "synthetic_reference", "production_authorized": False}
 
+    def register_design(self, *, reviewer, method, components, inputs, admission_reviewers,
+                        holdout_digests, expected_epoch):
+        """A separate review authority registers a design from authenticated input admissions."""
+        if reviewer not in self._reviewers or method not in _METHODS:
+            raise Refused("independent_design_review_required")
+        with self._transaction() as conn:
+            self._state(conn, expected_epoch)
+            revoked = {row[0] for row in conn.execute("SELECT id FROM revocations")}
+            observed = review_design(method, components, inputs, reviewers=admission_reviewers,
+                                     revoked=revoked, holdout_digests=holdout_digests)
+            conn.execute("INSERT OR IGNORE INTO reviewed_designs VALUES (?, ?, ?)",
+                         (observed["digest"], dumps(observed), reviewer))
+        return observed
+
+    @staticmethod
+    def _require_registered_design(conn, design):
+        row = conn.execute("SELECT body FROM reviewed_designs WHERE id=?", (design["digest"],)).fetchone()
+        if row is None or row[0] != dumps(design):
+            raise Refused("generation_design_not_independently_registered")
+
     def stage(self, *, actor, parent, profile, method, admitted_design):
         if actor not in self._proposers or method not in _METHODS:
             raise Refused("generation_proposal_not_allowed")
@@ -113,6 +135,7 @@ class Lifecycle:
         inputs = {token(item, SHA256) for feed in feeds for item in feed}
         with self._transaction() as conn:
             active, _ = self._state(conn)
+            self._require_registered_design(conn, admitted_design)
             if active != parent or parent is None:
                 raise Refused("generation_parent_is_not_current")
             base, _, _ = self._generation(conn, parent)
@@ -141,6 +164,7 @@ class Lifecycle:
             if body["components"] != plan.components or body["method"] != plan.method:
                 raise Refused("generation_evaluation_profile_mismatch")
             design = {k: v for k, v in admitted_design.items() if k != "digest"}
+            self._require_registered_design(conn, admitted_design)
             if (admitted_design.get("digest") != digest(design) or body["learning_review"] != admitted_design.get("digest")
                     or design.get("status") != "design_ready_for_review" or design.get("method") != body["method"]
                     or design.get("components") != plan.components or design.get("admissions") != body["admissions"]):
