@@ -1,0 +1,221 @@
+{
+  "id": "credit-concentration-v1",
+  "scope": "synthetic_numerical_validation",
+  "status": "passed",
+  "cases": {
+    "concentrated-fully_shared": {
+      "status": "passed",
+      "seed": 1002602688935538121,
+      "portfolioExposureMinor": 10000,
+      "largestExposureMinor": 5500,
+      "paths": 100000,
+      "exact": {
+        "expectedLoss": "3/250",
+        "var99": "3/5",
+        "expectedShortfall99": "3/5"
+      },
+      "observed": {
+        "expectedLoss": "2979/250000",
+        "var99": "3/5",
+        "expectedShortfall99": "3/5"
+      },
+      "absoluteError": {
+        "expectedLoss": "21/250000",
+        "var99": "0",
+        "expectedShortfall99": "0"
+      },
+      "limits": {
+        "expectedLoss": "3/2000",
+        "var99": "13/200",
+        "expectedShortfall99": "1/25"
+      },
+      "sampleDefaultedExposureHistogramMinor": {
+        "0": 98014,
+        "10000": 1986
+      }
+    },
+    "concentrated-independent": {
+      "status": "passed",
+      "seed": 13625264574720858751,
+      "portfolioExposureMinor": 10000,
+      "largestExposureMinor": 5500,
+      "paths": 100000,
+      "exact": {
+        "expectedLoss": "3/250",
+        "var99": "33/100",
+        "expectedShortfall99": "213/625"
+      },
+      "observed": {
+        "expectedLoss": "60273/5000000",
+        "var99": "33/100",
+        "expectedShortfall99": "34029/100000"
+      },
+      "absoluteError": {
+        "expectedLoss": "273/5000000",
+        "var99": "0",
+        "expectedShortfall99": "51/100000"
+      },
+      "limits": {
+        "expectedLoss": "3/2000",
+        "var99": "13/200",
+        "expectedShortfall99": "1/25"
+      },
+      "sampleDefaultedExposureHistogramMinor": {
+        "0": 81597,
+        "500": 15098,
+        "1000": 1240,
+        "1500": 55,
+        "2000": 2,
+        "5500": 1695,
+        "6000": 285,
+        "6500": 26,
+        "7000": 2
+      }
+    },
+    "concentrated-mixed": {
+      "status": "passed",
+      "seed": 1018548683499279169,
+      "portfolioExposureMinor": 10000,
+      "largestExposureMinor": 5500,
+      "paths": 100000,
+      "exact": {
+        "expectedLoss": "3/250",
+        "var99": "33/100",
+        "expectedShortfall99": "4731/10000"
+      },
+      "observed": {
+        "expectedLoss": "24039/2000000",
+        "var99": "33/100",
+        "expectedShortfall99": "46989/100000"
+      },
+      "absoluteError": {
+        "expectedLoss": "39/2000000",
+        "var99": "0",
+        "expectedShortfall99": "321/100000"
+      },
+      "limits": {
+        "expectedLoss": "3/2000",
+        "var99": "13/200",
+        "expectedShortfall99": "1/25"
+      },
+      "sampleDefaultedExposureHistogramMinor": {
+        "0": 85833,
+        "500": 11167,
+        "1000": 934,
+        "1500": 44,
+        "2000": 1,
+        "5500": 1266,
+        "6000": 249,
+        "6500": 20,
+        "10000": 486
+      }
+    },
+    "equal-fully_shared": {
+      "status": "passed",
+      "seed": 1067383390701501097,
+      "portfolioExposureMinor": 10000,
+      "largestExposureMinor": 1000,
+      "paths": 100000,
+      "exact": {
+        "expectedLoss": "3/250",
+        "var99": "3/5",
+        "expectedShortfall99": "3/5"
+      },
+      "observed": {
+        "expectedLoss": "3/250",
+        "var99": "3/5",
+        "expectedShortfall99": "3/5"
+      },
+      "absoluteError": {
+        "expectedLoss": "0",
+        "var99": "0",
+        "expectedShortfall99": "0"
+      },
+      "limits": {
+        "expectedLoss": "3/2000",
+        "var99": "13/200",
+        "expectedShortfall99": "1/25"
+      },
+      "sampleDefaultedExposureHistogramMinor": {
+        "0": 98000,
+        "10000": 2000
+      }
+    },
+    "equal-independent": {
+      "status": "passed",
+      "seed": 11113508845218417808,
+      "portfolioExposureMinor": 10000,
+      "largestExposureMinor": 1000,
+      "paths": 100000,
+      "exact": {
+        "expectedLoss": "3/250",
+        "var99": "3/25",
+        "expectedShortfall99": "1530407680746369/12207031250000000"
+      },
+      "observed": {
+        "expectedLoss": "29709/2500000",
+        "var99": "3/25",
+        "expectedShortfall99": "3153/25000"
+      },
+      "absoluteError": {
+        "expectedLoss": "291/2500000",
+        "var99": "0",
+        "expectedShortfall99": "9143100503631/12207031250000000"
+      },
+      "limits": {
+        "expectedLoss": "3/2000",
+        "var99": "13/200",
+        "expectedShortfall99": "1/25"
+      },
+      "sampleDefaultedExposureHistogramMinor": {
+        "0": 81929,
+        "1000": 16438,
+        "2000": 1536,
+        "3000": 92,
+        "4000": 5
+      }
+    },
+    "equal-mixed": {
+      "status": "passed",
+      "seed": 4072473672322801747,
+      "portfolioExposureMinor": 10000,
+      "largestExposureMinor": 1000,
+      "paths": 100000,
+      "exact": {
+        "expectedLoss": "3/250",
+        "var99": "3/25",
+        "expectedShortfall99": "17774816792239107/48828125000000000"
+      },
+      "observed": {
+        "expectedLoss": "60381/5000000",
+        "var99": "3/25",
+        "expectedShortfall99": "18381/50000"
+      },
+      "absoluteError": {
+        "expectedLoss": "381/5000000",
+        "var99": "0",
+        "expectedShortfall99": "175378520260893/48828125000000000"
+      },
+      "limits": {
+        "expectedLoss": "3/2000",
+        "var99": "13/200",
+        "expectedShortfall99": "1/25"
+      },
+      "sampleDefaultedExposureHistogramMinor": {
+        "0": 85709,
+        "1000": 12582,
+        "2000": 1138,
+        "3000": 63,
+        "10000": 508
+      }
+    }
+  },
+  "registrationRevision": "04c51f9d99bffe8b5f49735e99809992aee2891b",
+  "sourceRevision": "9d2e49c6b369b587113b1b4e0bea11f9c9428c40",
+  "protocolSha256": "b0b819b61ddcffffa265cbd107641351fad2f35fbc3f94316d63e8646549ecf4",
+  "runnerSha256": "c365c554ff09438122c84cfdc6176079763f10ad0587dcac6fa186da39f1c11a",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  }
+}
