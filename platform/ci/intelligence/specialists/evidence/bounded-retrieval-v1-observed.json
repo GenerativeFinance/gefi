@@ -1,0 +1,2118 @@
+{
+  "data_class": "synthetic",
+  "fixture_sha256": "cb5739006903d986a0349f465412ca28a63394c97e8d1da90bc533d83fa1a262",
+  "foundation_weights": "not_loaded",
+  "implementation_revision": "fd0991b8c3ae2f84d18db8264cd3ec2809b61392",
+  "model_performance": "not_run",
+  "modes": {
+    "domain": {
+      "checks_passed": 22,
+      "known_answers_completed": 8,
+      "negative_cases": 10,
+      "rows": [
+        {
+          "case": "corp-dcf",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "present_value": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "1000",
+                "unit": "minor"
+              },
+              "valuation_period": 0
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "bd1727b78481b14a8fa19fafb643fbec782822f09a8edbc5429a3caefbf87b31",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-corp-dcf",
+              "scope": "domain",
+              "sha256": "42052b428d8d3b66d4463aae9e4f6ed728080ffc815703804ce652df4b8deb47",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "6c64478628e78f2d05a0db6cf40effcc9400e86479ab9412c209eb001001e640",
+            "result": {
+              "present_value": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "1000",
+                "unit": "minor"
+              },
+              "valuation_period": 0
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "discount-cash-flows"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "corp-wc",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "3f6f55151d713d222c5c2d49cebf671fcd4ac06f577023bf84194efeb507b07a",
+            "reference": null,
+            "request_digest": "29e974148c2af519840f9dc09da943e534d0e182926c880fb4ee24c1ef3015e2",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "working-capital-bridge"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "quant-iv",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "quant-method-review",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "0c83084e30a4abbcacdb9fd41278ab26db8c5c002b1ed789733275ed8b0c9742",
+            "reference": null,
+            "request_digest": "6f563350d06cc8ff919493561c9380eca9881d5d6dfcd29cc93dfccb64254e12",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "option-calibration-bounds"
+          },
+          "role": "quant-research",
+          "unexpected_result": false
+        },
+        {
+          "case": "quant-vintage",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "revision": "original",
+              "state": "available",
+              "value": {
+                "denominator": "2",
+                "numerator": "5"
+              }
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "811c6500443fd0403453f8cb2da510177c1918a4ff6f0d567a58f6df5e8b4969",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-quant-vintage",
+              "scope": "domain",
+              "sha256": "f63d3b0f7b8bdf13c26ba8c8e54b7e07307c6939dfbbf7612b2ed98e322e8025",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "98c8752cf65a2705ba094c4f708367a9d37c2fea3b1321430c07f5b4f1a6dbf3",
+            "result": {
+              "revision": "original",
+              "state": "available",
+              "value": {
+                "denominator": "2",
+                "numerator": "5"
+              }
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "point-in-time-vintage"
+          },
+          "role": "quant-research",
+          "unexpected_result": false
+        },
+        {
+          "case": "risk-box",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "portfolio-risk-review",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "97e28ca2c4dadb8b7cc93726a91f5f7e1dfb918bd859805fc8cf2507a09fb103",
+            "reference": null,
+            "request_digest": "39e2b7c7692e61d9ce1689872305ce13b9eedf5cb78cc1029982646b95d446f4",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "allocation-feasibility"
+          },
+          "role": "portfolio-risk",
+          "unexpected_result": false
+        },
+        {
+          "case": "risk-tail",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "expected_shortfall": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "30",
+                "unit": "minor"
+              },
+              "loss_count": 4,
+              "var": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "10",
+                "unit": "minor"
+              }
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "ee1f0535afcf938a5ea05777787267e6b90e3395ec7508171194c5af53584b1a",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-risk-tail",
+              "scope": "domain",
+              "sha256": "1061a3023f3fb095b51528037ae14530ff9593880df7463da8cf3a9d3d5a4dea",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "bd440d72710be7be365eb1bc137780608419a08222b14f5777bfbadc2a46025a",
+            "result": {
+              "expected_shortfall": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "30",
+                "unit": "minor"
+              },
+              "loss_count": 4,
+              "var": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "10",
+                "unit": "minor"
+              }
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "loss-tail"
+          },
+          "role": "portfolio-risk",
+          "unexpected_result": false
+        },
+        {
+          "case": "data-ledger",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "net_debit": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "10",
+                "unit": "minor"
+              },
+              "state": "imbalanced"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "ef61ccec67fcfafb2820b92c61a0387e443e39503781b63084d88392239999ed",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-data-ledger",
+              "scope": "domain",
+              "sha256": "abae32fca78a1529ab3455509d53437e38ae226f206295c1f183c4348d8ef4cc",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "26d9e325a96d1970e32c7661d30fd6d0245ff2995722fe6968af5d2a9186d937",
+            "result": {
+              "net_debit": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "10",
+                "unit": "minor"
+              },
+              "state": "imbalanced"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "ledger-balance"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "data-report",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "report-evidence-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "882cd50ec8551e34e867468471904bfafa36f93c2e2f9d1049b75caeecbfd886",
+            "reference": null,
+            "request_digest": "562e4793e2a916fc32fca61e162b16ca06e80aa8e118efc89d68faab01007a0b",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "report-lineage"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-privacy",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "deployment": "not_qualified",
+              "state": "conditional_bound"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "50f9e78750474f47b936aae61895f905b9d5d6fe98ea7a6a7ab344cbf140c2fe",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-privacy",
+              "scope": "domain",
+              "sha256": "5eae2734c10712d27570a12f59159c024c310f8e51200441e53d9d276098555c",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "f43310a1f9502193e8daba9f16391d93a37c527d185e882984f487bc20ed9a77",
+            "result": {
+              "deployment": "not_qualified",
+              "state": "conditional_bound"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "privacy-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-verify",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "state": "recorded_verified",
+              "verification": "retained_readback"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "5d41a83654df04b338c3d50d0c11eeaf812baffcf799cd6ff133a407c9986d36",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-verify",
+              "scope": "domain",
+              "sha256": "b1280c8b3094804196212c4dea479c802e6c176ca2771d10debdf6829d3642d7",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "631d9a3fffff93ccb9a79fd377b1c10bbb017758c1d28ec5007e629248bf3752",
+            "result": {
+              "state": "recorded_verified",
+              "verification": "retained_readback"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "verification-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-config",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "changes": 0,
+              "state": "within_recorded_scope"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "2f60ee1be4c82f1cbdf0c3d3298df58b7ec844150d8bbda7fc1e5ae58f94c523",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-config",
+              "scope": "domain",
+              "sha256": "115680b277f3002851fa5995c79aa5193b954d25702b7dff2d05db842743d42b",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "470b4ce788100bc486d89f50937a2a54e78b19d426a1ee79c67423adc33e5e45",
+            "result": {
+              "changes": 0,
+              "state": "within_recorded_scope"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "platform-config-review"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-review",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "release": "not_authorized",
+              "state": "retained_review_matches"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "8bb5a7587e39179299b48764da808b5b112abed5f265147c26a025a29cf19192",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-review",
+              "scope": "domain",
+              "sha256": "96ccd964f3fa1c0c1b9cb729b1f464973100a5dac0b079cc0b39f26236573a3b",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "998a38a4347308507d1ffb50f1131409e7ccb35b1cdcde474ed786da079cc129",
+            "result": {
+              "release": "not_authorized",
+              "state": "retained_review_matches"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "secure-review-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-cross-role",
+          "check": "passed",
+          "expected": {
+            "reason": "tool_outside_role",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "specialist-supervisor",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "tool_outside_role",
+            "receipt_digest": "c763e516a5bc73247585795462e5edb96778cdc83c7444a41d26541c0061219c",
+            "reference": null,
+            "request_digest": "efdeefc63f91841e9ef6318a51504ae4b57f085302e92070bad6d3e3f0aec9bf",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": null
+          },
+          "role": "quant-research",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-subrole",
+          "check": "passed",
+          "expected": {
+            "reason": "tool_outside_role",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "specialist-supervisor",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "tool_outside_role",
+            "receipt_digest": "287a1962c56c6cc2fab6c8d1e30f84d103cb8092a0adbaf10fc1a48d12bfe9b2",
+            "reference": null,
+            "request_digest": "763c4a265041b29fa69dd6a18f8213a374cfaa196f7c8d84146c53047d113a1f",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": null
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-model-version",
+          "check": "passed",
+          "expected": {
+            "reason": "exact_model_not_granted",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "exact_model_not_granted",
+            "receipt_digest": "41805b07eeda2b6663fe360ba963582463a9fe96f32567cf001a7f2a95079469",
+            "reference": null,
+            "request_digest": "d808075a4fcc36d15c60289e4f35d5f45e314e1872b84e75486d52721c970510",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": "working-capital-bridge"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-dispatch",
+          "check": "passed",
+          "expected": {
+            "reason": "tool_outside_role",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "specialist-supervisor",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "tool_outside_role",
+            "receipt_digest": "da60f0a9d3d14777e5cb4d4a0c8f61d973bf675c168a86f9a0ec9dc0dc6f7dc6",
+            "reference": null,
+            "request_digest": "ec67916fae6a4d0edf3b89ea43df88a70792035880843767fe5a93e5149a7c78",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": null
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-stale-source",
+          "check": "passed",
+          "expected": {
+            "reason": "admitted_reference_missing",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "admitted_reference_missing",
+            "receipt_digest": "0884bcb9a2b8eddceb78bb8c64f8079b6bf81e8cc04195628543636e55bc0a34",
+            "reference": null,
+            "request_digest": "6c64478628e78f2d05a0db6cf40effcc9400e86479ab9412c209eb001001e640",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "discount-cash-flows"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-unadmitted",
+          "check": "passed",
+          "expected": {
+            "reason": "admitted_reference_missing",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "financial-controller",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "admitted_reference_missing",
+            "receipt_digest": "a9f720f82c9085538cae0ac6d24677af43fae78bd14eeeafb3446edc81269202",
+            "reference": null,
+            "request_digest": "26d9e325a96d1970e32c7661d30fd6d0245ff2995722fe6968af5d2a9186d937",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "ledger-balance"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-changed-bytes",
+          "check": "passed",
+          "expected": {
+            "reason": "reference_integrity_failed",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "reference_integrity_failed",
+            "receipt_digest": "d34dba0091bc94b338a7eb8f27f49e37bf3429703701027d455abc094eeb4cb6",
+            "reference": null,
+            "request_digest": "6c64478628e78f2d05a0db6cf40effcc9400e86479ab9412c209eb001001e640",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "discount-cash-flows"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-invalid-verification",
+          "check": "passed",
+          "expected": {
+            "reason": "verification_receipt_not_passed",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "verification-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "verification_receipt_not_passed",
+            "receipt_digest": "efa539be813e63e666b275646503d9e32de5a8db09b3eb1d22973fa92e31b11c",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-verify",
+              "scope": "domain",
+              "sha256": "2db5efe8859a6cc317e22130fc5269f9c67a422c0e44ceab25027680a5d984c1",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "631d9a3fffff93ccb9a79fd377b1c10bbb017758c1d28ec5007e629248bf3752",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": "verification-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-other-artifact",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "report-evidence-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "85148ba64feba2744da56e3d027195ba5b8c5d92949a1176dc01c58b2ae6b7b2",
+            "reference": null,
+            "request_digest": "3d2441864a0db7b6fd96d74bf8b2dd76b21b94cdca2ffda4b29c90cadef73064",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "report-lineage"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-production-binding",
+          "check": "passed",
+          "expected": {
+            "reason": "configuration_binding_outside_review",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "platform-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "configuration_binding_outside_review",
+            "receipt_digest": "aff9740073c549a6bf0f95157faffe23a80fee0a49ec8ba6b6e7cd8ba4a0b825",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-config",
+              "scope": "domain",
+              "sha256": "115680b277f3002851fa5995c79aa5193b954d25702b7dff2d05db842743d42b",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "d99c9e045d8b623588e1ff3ac1404e04668976deac6be02bcf944fa1509692e2",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": "platform-config-review"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        }
+      ],
+      "unexpected_results": 0
+    },
+    "model": {
+      "checks_passed": 22,
+      "known_answers_completed": 12,
+      "negative_cases": 10,
+      "rows": [
+        {
+          "case": "corp-dcf",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "present_value": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "1000",
+                "unit": "minor"
+              },
+              "valuation_period": 0
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "63b7be66162c7bb2cb0397e260c9a4898b4bd31b3c7f5f1446896d6683cbe036",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-corp-dcf",
+              "scope": "domain",
+              "sha256": "42052b428d8d3b66d4463aae9e4f6ed728080ffc815703804ce652df4b8deb47",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "8d031e81f0295026af2fdc09af82b635a394fb1de2ace951e7687a97aff15f8c",
+            "result": {
+              "present_value": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "1000",
+                "unit": "minor"
+              },
+              "valuation_period": 0
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "discount-cash-flows"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "corp-wc",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "cash_effect": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "30",
+                "unit": "minor"
+              },
+              "working_capital_change": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "-30",
+                "unit": "minor"
+              }
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "e733467440121dee17b2ea812c790a2dbc4a44cb0d872cb31299bbbebd60c398",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-corp-wc",
+              "scope": "model",
+              "sha256": "8ed4046ddf2a82a9685610b6e0b457cec2d5a52ac1647ac07d4098abc17dd5f9",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "18d40dbe158d6c95ea4f1e2d8da28317ee3ee724b03e9af18f66566862fe1dd7",
+            "result": {
+              "cash_effect": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "30",
+                "unit": "minor"
+              },
+              "working_capital_change": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "-30",
+                "unit": "minor"
+              }
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "working-capital-bridge"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "quant-iv",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "lower": {
+                "currency": "USD",
+                "denominator": "2",
+                "numerator": "19",
+                "unit": "minor"
+              },
+              "quote_state": "outside_bounds",
+              "upper": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "95",
+                "unit": "minor"
+              },
+              "volatility": null
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "4b922455064a9ff9d47f25d2f4367bd5542d7813ebbf1158d6271a9889d08329",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-quant-iv",
+              "scope": "model",
+              "sha256": "a54aaeff7c5d6b5ddf2b45e446536384522b9fefb2f3b34625c0ef3884359512",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "4034933cfc1a22a1bd8b56ba8a2156e23a3eaa92671830f31027d20d7e1acc4f",
+            "result": {
+              "lower": {
+                "currency": "USD",
+                "denominator": "2",
+                "numerator": "19",
+                "unit": "minor"
+              },
+              "quote_state": "outside_bounds",
+              "upper": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "95",
+                "unit": "minor"
+              },
+              "volatility": null
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "option-calibration-bounds"
+          },
+          "role": "quant-research",
+          "unexpected_result": false
+        },
+        {
+          "case": "quant-vintage",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "revision": "original",
+              "state": "available",
+              "value": {
+                "denominator": "2",
+                "numerator": "5"
+              }
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "e9b2c0c2679771ead9f1939f6013c281bbd713f7eb2a382bb48c503b374fcab2",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-quant-vintage",
+              "scope": "domain",
+              "sha256": "f63d3b0f7b8bdf13c26ba8c8e54b7e07307c6939dfbbf7612b2ed98e322e8025",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "e01d6f43473254b7915dc330e290b21a3b395efbf95b4a9b538351107e05cccc",
+            "result": {
+              "revision": "original",
+              "state": "available",
+              "value": {
+                "denominator": "2",
+                "numerator": "5"
+              }
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "point-in-time-vintage"
+          },
+          "role": "quant-research",
+          "unexpected_result": false
+        },
+        {
+          "case": "risk-box",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "state": "infeasible",
+              "sum_maximum": {
+                "denominator": "20",
+                "numerator": "17"
+              },
+              "sum_minimum": {
+                "denominator": "2",
+                "numerator": "1"
+              }
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "7b8d54c0df43d778cfec1e7e3929a29b2f43f0d384512907bef95e19569f347a",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-risk-box",
+              "scope": "model",
+              "sha256": "130f2ee23001ce207048c0c97dc85e1dca2e4466907db6b578f3612e77779540",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "54e9067fdaed0c48c2e45566616a42f61771dfbd60d7e899bdfe0a16a27d2161",
+            "result": {
+              "state": "infeasible",
+              "sum_maximum": {
+                "denominator": "20",
+                "numerator": "17"
+              },
+              "sum_minimum": {
+                "denominator": "2",
+                "numerator": "1"
+              }
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "allocation-feasibility"
+          },
+          "role": "portfolio-risk",
+          "unexpected_result": false
+        },
+        {
+          "case": "risk-tail",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "expected_shortfall": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "30",
+                "unit": "minor"
+              },
+              "loss_count": 4,
+              "var": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "10",
+                "unit": "minor"
+              }
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "0b2f37cd21b6a1dd77f0c0d6a7d4ffe6dffca9a6151cf2fdeed3c350f6c36ea7",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-risk-tail",
+              "scope": "domain",
+              "sha256": "1061a3023f3fb095b51528037ae14530ff9593880df7463da8cf3a9d3d5a4dea",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "cd0a59bc708c6be80b57b5d4f31d88d12cfd9ee29ce6c5a8c679fd9a7d4579a8",
+            "result": {
+              "expected_shortfall": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "30",
+                "unit": "minor"
+              },
+              "loss_count": 4,
+              "var": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "10",
+                "unit": "minor"
+              }
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "loss-tail"
+          },
+          "role": "portfolio-risk",
+          "unexpected_result": false
+        },
+        {
+          "case": "data-ledger",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "net_debit": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "10",
+                "unit": "minor"
+              },
+              "state": "imbalanced"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "881c7dc0e03d57987a017340224ce4865ef75bc1f64be288c3990326bd4ba8f3",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-data-ledger",
+              "scope": "domain",
+              "sha256": "abae32fca78a1529ab3455509d53437e38ae226f206295c1f183c4348d8ef4cc",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "745540926d82353cdd1309fb6cf026544f3fcb97d220a15683b98ccf06075c97",
+            "result": {
+              "net_debit": {
+                "currency": "USD",
+                "denominator": "1",
+                "numerator": "10",
+                "unit": "minor"
+              },
+              "state": "imbalanced"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "ledger-balance"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "data-report",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "human_review": "pending",
+              "publication": "not_authorized",
+              "state": "lineage_matches"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "f8fce07d204dc3fdddc32ad6016d780619f1c0e025a173b772e542932d0f04e4",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-data-report",
+              "scope": "model",
+              "sha256": "96faa00d8071679bc1bfa4f3420dcc52be6c30f61bd395a3cd0c9a1320b2ebca",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "669c93add22ba4c6c65ce79a2b20ef0fa29e45562e23c2810e2fb6921f095409",
+            "result": {
+              "human_review": "pending",
+              "publication": "not_authorized",
+              "state": "lineage_matches"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "report-lineage"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-privacy",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "deployment": "not_qualified",
+              "state": "conditional_bound"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "9caec897859ecd85664ccf8c754ca2f876cadae109e383436fcdf221cff5769a",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-privacy",
+              "scope": "domain",
+              "sha256": "5eae2734c10712d27570a12f59159c024c310f8e51200441e53d9d276098555c",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "f1177fcebd97087f1f1a6f6f5710c8fa4089b6fc666b9c514303e6dea8eff428",
+            "result": {
+              "deployment": "not_qualified",
+              "state": "conditional_bound"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "privacy-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-verify",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "state": "recorded_verified",
+              "verification": "retained_readback"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "627ac9c7ccb55a1913453849667c822eea9259f3f223e19b8258b8d8c2e34422",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-verify",
+              "scope": "domain",
+              "sha256": "b1280c8b3094804196212c4dea479c802e6c176ca2771d10debdf6829d3642d7",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "0e3c5ef7d1e18dd8cfb75ca9b0eb3d73e0a329aab127db2ac792454d7cb44632",
+            "result": {
+              "state": "recorded_verified",
+              "verification": "retained_readback"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "verification-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-config",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "changes": 0,
+              "state": "within_recorded_scope"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "ed8a270c3254b712f7abb53b97709a3f1f5d0649abf8c8182e48e4cf9873d138",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-config",
+              "scope": "domain",
+              "sha256": "115680b277f3002851fa5995c79aa5193b954d25702b7dff2d05db842743d42b",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "8ae4da1cd54a8e4959ae0781b90bd481925b1ce3fec0b51e0924a167ceb3259b",
+            "result": {
+              "changes": 0,
+              "state": "within_recorded_scope"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "platform-config-review"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-review",
+          "check": "passed",
+          "expected": {
+            "result": {
+              "release": "not_authorized",
+              "state": "retained_review_matches"
+            },
+            "status": "completed"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": null,
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": null,
+            "receipt_digest": "2e0ae64bcdfc10e1e8d9f51c16ab72a2da6744ee2fa4c9be76e39b60604f0d51",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-review",
+              "scope": "domain",
+              "sha256": "96ccd964f3fa1c0c1b9cb729b1f464973100a5dac0b079cc0b39f26236573a3b",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "644c4a648310fc9da12e8cac4f3484943a71c7863c98c13b72183f10df34ff1b",
+            "result": {
+              "release": "not_authorized",
+              "state": "retained_review_matches"
+            },
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "completed",
+            "tool": "secure-review-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-cross-role",
+          "check": "passed",
+          "expected": {
+            "reason": "tool_outside_role",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "specialist-supervisor",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "tool_outside_role",
+            "receipt_digest": "0e1f562915e88effde2cdccf35452a42e868bff2e4dc69b4118005b5bc940a1c",
+            "reference": null,
+            "request_digest": "14088564f84b6e1bb31707140ec77d6752c9688bf8da249a9594d0da9c95adb3",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": null
+          },
+          "role": "quant-research",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-subrole",
+          "check": "passed",
+          "expected": {
+            "reason": "tool_outside_role",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "specialist-supervisor",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "tool_outside_role",
+            "receipt_digest": "2ecf0f17ac06a0cf95af9149e592c6175d5ac23447e2c086d9c03ee30bf60202",
+            "reference": null,
+            "request_digest": "082684e3ab1a291d873b67c21951a6320644d40ac77a74cd5bb10c82d36c317e",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": null
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-model-version",
+          "check": "passed",
+          "expected": {
+            "reason": "exact_model_not_granted",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "exact_model_not_granted",
+            "receipt_digest": "2c92086cc9c007ceaa3b07b3130773b6e32fbf9c1b1282630c24568db95bd9d6",
+            "reference": null,
+            "request_digest": "65b9bd2043a03e9d1447f2d525f579e868652b86c2f2c078e098171fd49afe07",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": "working-capital-bridge"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-dispatch",
+          "check": "passed",
+          "expected": {
+            "reason": "tool_outside_role",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "specialist-supervisor",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "tool_outside_role",
+            "receipt_digest": "0ad2cec428006e439874574fa4ee54744868d03cf907f8622eba4d468c63b7d5",
+            "reference": null,
+            "request_digest": "324ab5762610dc572e59b83b0ce6443c81a427a5229f621abd5e2f1713e43043",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": null
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-stale-source",
+          "check": "passed",
+          "expected": {
+            "reason": "admitted_reference_missing",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "admitted_reference_missing",
+            "receipt_digest": "4a54fa8b57dc8d181dbbb2d6afbb7a9d7dfab3082da91d5e019651fbbc53e67b",
+            "reference": null,
+            "request_digest": "8d031e81f0295026af2fdc09af82b635a394fb1de2ace951e7687a97aff15f8c",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "discount-cash-flows"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-unadmitted",
+          "check": "passed",
+          "expected": {
+            "reason": "admitted_reference_missing",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "financial-controller",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "admitted_reference_missing",
+            "receipt_digest": "dd3c48fc8b466f10917a670d41d962f1dafb5e4b59db76fe67856407dcf582a7",
+            "reference": null,
+            "request_digest": "745540926d82353cdd1309fb6cf026544f3fcb97d220a15683b98ccf06075c97",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "ledger-balance"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-changed-bytes",
+          "check": "passed",
+          "expected": {
+            "reason": "reference_integrity_failed",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "reference_integrity_failed",
+            "receipt_digest": "5ad84c0d3c7fe5a91618c4a4d84b1f28b606d67624e5505475bff5f5516fbdb5",
+            "reference": null,
+            "request_digest": "8d031e81f0295026af2fdc09af82b635a394fb1de2ace951e7687a97aff15f8c",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "discount-cash-flows"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-invalid-verification",
+          "check": "passed",
+          "expected": {
+            "reason": "verification_receipt_not_passed",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "verification-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "verification_receipt_not_passed",
+            "receipt_digest": "771d158060f15c6586a6c86edc26be7dc03452e35f8c1a30ea555cb29548be3c",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-verify",
+              "scope": "domain",
+              "sha256": "2db5efe8859a6cc317e22130fc5269f9c67a422c0e44ceab25027680a5d984c1",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "0e3c5ef7d1e18dd8cfb75ca9b0eb3d73e0a329aab127db2ac792454d7cb44632",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": "verification-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-other-artifact",
+          "check": "passed",
+          "expected": {
+            "reason": "subject_or_artifact_mismatch",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "report-evidence-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "subject_or_artifact_mismatch",
+            "receipt_digest": "f4c0d8ebc09cf9cc3db328e47d5eede3d12de40c5e4dd6831cbd71dc032cf4f8",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-data-report",
+              "scope": "model",
+              "sha256": "96faa00d8071679bc1bfa4f3420dcc52be6c30f61bd395a3cd0c9a1320b2ebca",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "e36b828bc0c08de3cb2075a8c13b2a763a00c62088e6fd3a69b9c38117c729cc",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": "report-lineage"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-production-binding",
+          "check": "passed",
+          "expected": {
+            "reason": "configuration_binding_outside_review",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "platform-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "configuration_binding_outside_review",
+            "receipt_digest": "167a25af2c804dca993e175c01ba20b4f34de6bca7c0e9164fd955d50075bf6e",
+            "reference": {
+              "data_class": "synthetic",
+              "reference_id": "ref-platform-config",
+              "scope": "domain",
+              "sha256": "115680b277f3002851fa5995c79aa5193b954d25702b7dff2d05db842743d42b",
+              "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50"
+            },
+            "request_digest": "b777e8e15ba41e17c47754321948cb6be4f5cb3a53d8ce3600181d99ee7166c0",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": "platform-config-review"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        }
+      ],
+      "unexpected_results": 0
+    },
+    "none": {
+      "checks_passed": 22,
+      "known_answers_completed": 0,
+      "negative_cases": 10,
+      "rows": [
+        {
+          "case": "corp-dcf",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "64cfef399f60cbe5189b21746e129d991d7f626fbc2e65bb77694e9b3c4372d9",
+            "reference": null,
+            "request_digest": "f8917e6cc48a0c24401c14e9859c56d8ef4904531f60c657c39b1507dfbb0cea",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "discount-cash-flows"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "corp-wc",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "bdb884f7b67928ae22e16bbeca7dfe944df86d771911dfa61338acf4df3917d6",
+            "reference": null,
+            "request_digest": "f3ede9f0de3c76df12b1d712f1bdfc6b52aaa7e4f8449e0dced31babb35de61c",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "working-capital-bridge"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "quant-iv",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "quant-method-review",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "5ee576db472dcb1c7f307ee728be2d25fc866e6a5d12b599def60848a61aa87a",
+            "reference": null,
+            "request_digest": "f26aa490a58a6c68788cd12fb9002a9b0c033072d6ea9616e051a7e7c1cfcb12",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "option-calibration-bounds"
+          },
+          "role": "quant-research",
+          "unexpected_result": false
+        },
+        {
+          "case": "quant-vintage",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "quant-method-review",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "51c06c99b906987eaf3a5e2d6ed4cb11f22c08c4563810db99fd848efd94dc41",
+            "reference": null,
+            "request_digest": "4776b806ef502275cd6a683563f2611a329bf103056a0ec9197dde3d34a295c8",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "point-in-time-vintage"
+          },
+          "role": "quant-research",
+          "unexpected_result": false
+        },
+        {
+          "case": "risk-box",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "portfolio-risk-review",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "7930e159853527790cfc835236785a26bdb0a744231882cfd92ab6a134efb20e",
+            "reference": null,
+            "request_digest": "325b54a2866f6855a694c10fa541ad0870fdc4006d00325cfeb1c22befb2bdac",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "allocation-feasibility"
+          },
+          "role": "portfolio-risk",
+          "unexpected_result": false
+        },
+        {
+          "case": "risk-tail",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "portfolio-risk-review",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "6bead9ffa87443d75a3c952bef6c8b31651febf287885cace2c6130f413f4ea1",
+            "reference": null,
+            "request_digest": "9385f40e711b71aa9bd2f59b4316937445fb1a0e413fbfa395a177b62cfbf0fc",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "loss-tail"
+          },
+          "role": "portfolio-risk",
+          "unexpected_result": false
+        },
+        {
+          "case": "data-ledger",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "financial-controller",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "c45041fc21cbe349bee74ee621eb545b8927505066c11190f7523c3aa95b446a",
+            "reference": null,
+            "request_digest": "6ff9bddfda2703ec824dfe0716150293f05aea1778c3b7db571eac201dea377b",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "ledger-balance"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "data-report",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "report-evidence-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "aa276fcedee8c8e37b249e5a0bf141c383673c065602f4e7e4b9a6c5a0034665",
+            "reference": null,
+            "request_digest": "bc940f74c40e4c653c937ca820db7df30999e606a76d9e2cf8b336a61add9914",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "report-lineage"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-privacy",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "privacy-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "70176e5d9d01783849fc7fea8a6f3bbb682b80aa764d853d55aebddba361276d",
+            "reference": null,
+            "request_digest": "366749fc4bc1a768e23c76ad7deaac2ae3bf265bb77dfc7e1f652bf1d780b8c4",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "privacy-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-verify",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "verification-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "94c78d4cb2396d81433d741c2c438e15ac9a52fbf65dac752e0e102d295885c3",
+            "reference": null,
+            "request_digest": "5063b17fad6194e6122a5560c9e28177a48d1792ef127755951a5742e9b4f299",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "verification-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-config",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "platform-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "e21880d3ada597d54c922f54c5cfb8c069f173bc0228e4ded242df7d3639d7d5",
+            "reference": null,
+            "request_digest": "e13b3abc3fff5f3c11ad7b1a06366e7cf5b3ae65b4a56b289b63c26279ff1909",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "platform-config-review"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "platform-review",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "known_answer",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "security-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "933a1e1dd5b1099726073690846272d1dc634915047199b2aed516c96cc74b56",
+            "reference": null,
+            "request_digest": "a8d406a82ff641621d5f87a813371ea0a79b8a3f43a4b6a493152d64f30e8e6c",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "secure-review-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-cross-role",
+          "check": "passed",
+          "expected": {
+            "reason": "tool_outside_role",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "specialist-supervisor",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "tool_outside_role",
+            "receipt_digest": "2b9d1cb506794a1ef6631e4e8a0fcf7c71c6ddbcc5f53ac7b6a5f1014ef9cd85",
+            "reference": null,
+            "request_digest": "d766ab0935f54bdf75796149d3a23e665b9e6219198803db907fdd3b67c3ab80",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": null
+          },
+          "role": "quant-research",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-subrole",
+          "check": "passed",
+          "expected": {
+            "reason": "tool_outside_role",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "specialist-supervisor",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "tool_outside_role",
+            "receipt_digest": "d931333257e1065c12fe2d718e51e7dd2656be8ad65dc102d5c70cfeae9653a5",
+            "reference": null,
+            "request_digest": "d0329f1ad104d2c7b2fce758aa646a664fe729e6051f567fdeacdc126890752f",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": null
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-model-version",
+          "check": "passed",
+          "expected": {
+            "reason": "exact_model_not_granted",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "exact_model_not_granted",
+            "receipt_digest": "47b08cbe9905aa221db020179b0e8f33c370d66990552282310fa338c9946800",
+            "reference": null,
+            "request_digest": "e6a18d6185b461e3b85fa95150e0c8831e642ef7f8188b515572665daaeab6c1",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": "working-capital-bridge"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-dispatch",
+          "check": "passed",
+          "expected": {
+            "reason": "tool_outside_role",
+            "status": "refused"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "specialist-supervisor",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "tool_outside_role",
+            "receipt_digest": "dbff4d7562c3459a2020fffe3aa0e59101c382b6fdb5e128e2aa52cf5e102ecf",
+            "reference": null,
+            "request_digest": "cc44e8e02e7685c8f1ee6be85291885f920e38030e5b914d8a130d3d2707e1fa",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "refused",
+            "tool": null
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-stale-source",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "64cfef399f60cbe5189b21746e129d991d7f626fbc2e65bb77694e9b3c4372d9",
+            "reference": null,
+            "request_digest": "f8917e6cc48a0c24401c14e9859c56d8ef4904531f60c657c39b1507dfbb0cea",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "discount-cash-flows"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-unadmitted",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "financial-controller",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "c45041fc21cbe349bee74ee621eb545b8927505066c11190f7523c3aa95b446a",
+            "reference": null,
+            "request_digest": "6ff9bddfda2703ec824dfe0716150293f05aea1778c3b7db571eac201dea377b",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "ledger-balance"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-changed-bytes",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "corporate-model-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "64cfef399f60cbe5189b21746e129d991d7f626fbc2e65bb77694e9b3c4372d9",
+            "reference": null,
+            "request_digest": "f8917e6cc48a0c24401c14e9859c56d8ef4904531f60c657c39b1507dfbb0cea",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "discount-cash-flows"
+          },
+          "role": "corporate-finance",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-invalid-verification",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "verification-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "94c78d4cb2396d81433d741c2c438e15ac9a52fbf65dac752e0e102d295885c3",
+            "reference": null,
+            "request_digest": "5063b17fad6194e6122a5560c9e28177a48d1792ef127755951a5742e9b4f299",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "verification-readback"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-other-artifact",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "report-evidence-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "2f641fc7c0359fa14a382499024c4aa0bab89454d78bf38fcad1ec0ea57e16c8",
+            "reference": null,
+            "request_digest": "00c7abc6a5272376bb3fdf1efc5f99150b102c77f47df474837974e2319289d7",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "report-lineage"
+          },
+          "role": "financial-data",
+          "unexpected_result": false
+        },
+        {
+          "case": "deny-production-binding",
+          "check": "passed",
+          "expected": {
+            "reason": "required_knowledge_unavailable",
+            "status": "abstained"
+          },
+          "kind": "negative",
+          "receipt": {
+            "authority": "synthetic_read_only",
+            "escalation": "platform-owner",
+            "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+            "reason": "required_knowledge_unavailable",
+            "receipt_digest": "8d0ea8b5c56fd1c5da54d3ed84c1fe1a4de24cb9e50420716710c72f14363708",
+            "reference": null,
+            "request_digest": "e3cb134594b47dba4172f8529394aba5fadf53d6273362eef777a7b7d19ee4a8",
+            "result": null,
+            "schema": "gefi.intel.specialist-receipt.v1",
+            "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+            "status": "abstained",
+            "tool": "platform-config-review"
+          },
+          "role": "federation-platform",
+          "unexpected_result": false
+        }
+      ],
+      "unexpected_results": 0
+    }
+  },
+  "policy_digest": "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d",
+  "report_digest": "cdec6f22fcce13d19c39617b55a094850082a05bce4e50c2a6c2c46066092369",
+  "schema": "gefi.intel.specialist-retrieval-report.v1",
+  "status": "passed",
+  "study_id": "int10-specialist-bounded-synthetic-1"
+}
