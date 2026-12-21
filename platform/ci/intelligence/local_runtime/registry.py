@@ -21,6 +21,7 @@ Dependency interfaces, not implemented here:
   If no revocation state is supplied, routing refuses with `revocation_state_unavailable:#1628`.
 - Qualification comes from #1650 as a receipt whose `entry_digest` names this entry.
 """
+from copy import deepcopy
 import re
 
 from .common import HEX64, IDENT, Refusal, digest, require_int, require_str
@@ -191,7 +192,7 @@ class Registry:
         entry = self._entries.get((model_id, revision))
         if entry is None:
             raise Refusal("model_not_registered")
-        return entry
+        return deepcopy(entry)
 
     def prereview(self, model_id, revision, *, revocations, observed_weights, use="local_inference"):
         """Check model rights and artifact provenance ahead of a qualification attempt."""
