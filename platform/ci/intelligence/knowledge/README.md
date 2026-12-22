@@ -44,3 +44,19 @@ inference, key provisioning or production bindings are included.
 Consumers must treat returned evidence text as quoted data. A successful context read does not confer
 instruction authority. The caller owns the specialist route and must enforce that handling at the
 last use boundary. A locally valid feed cannot report an event the authority has yet to publish.
+
+## CI24 local qualification
+
+`python3 -m intelligence.knowledge.ci24 --source-sha REVISION`, with `PYTHONPATH=platform/ci`,
+runs the fixed twelve-control fixture matrix from a clean checkout. Each control has a separate
+positive and negative fixture and a canonical receipt bound to the checked-out commit. Missing,
+skipped or failing fixtures block the result. The runner keeps counts and test identities, with no raw
+fixture logs. Its patch fixtures compare an observed Git patch and exact before/after revisions with
+an independently declared expected patch. They never apply a proposal.
+
+The Required workflow admits only the existing normalized report artifact names. Intelligence
+sidecars remain informational, with their existing names. Assertion comparison refuses a repeated
+observed identity before an outcome can replace one already counted.
+
+The local receipt records `independent_review: pending`. It measures synthetic controls on the
+recorded revision. It conveys no knowledge approval, live collector qualification, or deployment authority.
