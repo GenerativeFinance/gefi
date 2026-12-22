@@ -80,6 +80,16 @@ test("bridge scenarios bind their own all-primary financing and distinct exit di
   assert.equal(view("mixed").exitDate, "2027-01-01");
 });
 
+test("each payout shows its exact amount and the penny adjustment to the displayed amount", () => {
+  // Upside: 1075/3 is displayed as 358 = 1074/3 and 5375/3 as 1792 = 5376/3, so one third of a cent moves.
+  assert.deepEqual(view("bridge-upside").payouts.map(r => [r.id, r.exactPayout, r.payout, r.pennyAdjustment]), [
+    ["investorPrimary", "1075/3 minor units", "3.58 USD (358 minor units)", "−1/3 minor units"],
+    ["remainingCommon", "5375/3 minor units", "17.92 USD (1792 minor units)", "+1/3 minor units"]]);
+  assert.deepEqual(view("mixed").payouts.map(r => [r.exactPayout, r.pennyAdjustment]),
+    [["100 minor units", "0 minor units"], ["100 minor units", "0 minor units"], ["900 minor units", "0 minor units"]]);
+  assert.equal(view("wide-secondary").payouts[1].exactPayout, "144115188075855888 minor units");
+});
+
 test("wide monetary strings retain every digit without Number coercion", () => {
   assert.equal(funding(view("wide-secondary"), "cash to selling holders"), "1,801,439,850,948,198.60 USD (180143985094819860 minor units)");
 });
@@ -111,6 +121,8 @@ for (const [name, change] of [
   ["numeric money", c => { c.validation.output.issuerGrossPrimaryMinor = 100; }],
   ["seller funding substitution", c => { c.validation.output.issuerGrossPrimaryMinor = "200"; }],
   ["missing distribution", c => { c.validation.output.exitWaterfall = null; }],
+  ["missing exact payout", c => { delete c.validation.output.exitWaterfall.classes[0].payoutExactMinor; }],
+  ["displayed payout a whole unit from exact", c => { c.validation.output.exitWaterfall.classes[0].payoutExactMinor = { numerator: "101", denominator: "1" }; }],
   ["unknown stakeholder", c => { c.validation.output.exitWaterfall.classes[0].classId = "founder"; }],
 ]) test(`unsupported reference fields are unavailable: ${name}`, () => {
   const edited = structuredClone(report);
