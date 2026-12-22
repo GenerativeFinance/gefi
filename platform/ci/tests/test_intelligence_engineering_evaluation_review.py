@@ -14,7 +14,8 @@ BASE, HEAD = "a" * 40, "b" * 40
 CANDIDATE = review.Candidate(BASE, HEAD, "agent", hashlib.sha256(PATCH).hexdigest())
 PLAN = review.TestPlan("checks-v1", ("ci24", "numerical"), ("d" * 64,))
 ROLES = {"evaluators": {"evaluator"}, "human_approvers": {"human"},
-         "reviewers": {"reviewer"}, "publishers": {"publisher"}}
+         "reviewers": {"reviewer"}, "publishers": {"publisher"},
+         "approved_plans": {PLAN.identity()}}
 
 
 def observed(*, run="run-1", tests=("passed", "passed"), plan=PLAN, candidate=CANDIDATE):

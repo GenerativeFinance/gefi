@@ -14,6 +14,11 @@ A distinct human reviewer approves the exact recorded receipt, and an
 independent publisher consumes the approval once. Both steps recheck the
 candidate, test plan, and current base. A withdrawal, changed byte, changed
 head, changed plan, new base, or expired approval blocks consumption.
+The authority configures the approved test-plan digests, so an evaluator cannot
+substitute a smaller plan. Anyone recorded as proposer of the same patch bytes,
+under any candidate, cannot evaluate, approve or publish it. A failed run of the
+candidate blocks approval, even after a later passing run, until a reviewer
+explicitly withdraws the failed receipt.
 The SQLite write transaction records replay protection across concurrent
 callers and process restarts. The synthetic gate emits a consumption record
 with publication disabled. Live use requires an authenticated approval
