@@ -1,5 +1,6 @@
 import { chmod, lstat, unlink } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { createConnection } from "node:net";
 import { dirname, isAbsolute } from "node:path";
 
 /** Operator-run relay between the canonical Node API's private identity socket and the private `gefi-auth`
@@ -82,9 +83,33 @@ async function prepareSocket(socketPath: string) {
   if (!directory?.isDirectory()) throw new RelayConfigurationError("The relay socket directory must exist");
   if (typeof process.getuid === "function" && directory.uid !== process.getuid()) throw new RelayConfigurationError("The relay socket directory must belong to the relay operator");
   if (directory.mode & 0o022) throw new RelayConfigurationError("The relay socket directory must not be writable by group or others");
-  const existing = await lstat(socketPath).catch(() => undefined);
-  if (existing && !existing.isSocket()) throw new RelayConfigurationError("The relay socket path exists and is not a socket");
-  if (existing) await unlink(socketPath);
+  const readSocket = () => lstat(socketPath).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return undefined;
+    throw error;
+  });
+  const existing = await readSocket();
+  if (!existing) return;
+  if (!existing.isSocket()) throw new RelayConfigurationError("The relay socket path exists and is not a socket");
+
+  const stale = await new Promise<boolean>((resolve) => {
+    const probe = createConnection(socketPath);
+    const finish = (canReplace: boolean) => {
+      probe.destroy();
+      resolve(canReplace);
+    };
+    probe.once("connect", () => finish(false));
+    probe.once("error", (error: NodeJS.ErrnoException) => finish(error.code === "ECONNREFUSED" || error.code === "ENOENT"));
+    probe.setTimeout(500, () => finish(false));
+  });
+  if (!stale) throw new RelayConfigurationError("The relay socket is already in use");
+
+  // Another startup may have bound the path while the probe was pending.
+  const current = await readSocket();
+  if (!current) return;
+  if (!current.isSocket() || current.dev !== existing.dev || current.ino !== existing.ino) {
+    throw new RelayConfigurationError("The relay socket changed during startup");
+  }
+  await unlink(socketPath);
 }
 
 export async function startIdentityRelay(config: RelayConfig, fetchImpl: typeof fetch = fetch): Promise<{ server: Server; close(): Promise<void> }> {
@@ -99,7 +124,12 @@ export async function startIdentityRelay(config: RelayConfig, fetchImpl: typeof 
   } finally {
     process.umask(previous);
   }
-  await chmod(config.socketPath, config.socketMode);
+  try {
+    await chmod(config.socketPath, config.socketMode);
+  } catch (error) {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    throw error;
+  }
   let closing: Promise<void> | undefined;
   return {
     server,
@@ -107,7 +137,7 @@ export async function startIdentityRelay(config: RelayConfig, fetchImpl: typeof 
       closing ??= new Promise<void>((resolve) => {
         server.close(() => resolve());
         server.closeIdleConnections();
-      }).then(() => unlink(config.socketPath).catch(() => undefined));
+      });
       return closing;
     },
   };
