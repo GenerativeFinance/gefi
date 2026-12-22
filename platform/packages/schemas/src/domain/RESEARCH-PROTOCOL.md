@@ -1,0 +1,57 @@
+# Research protocols (#1268)
+
+A study registered after this change must state, before its first attempt, everything a reader needs to judge it. CI refuses it otherwise.
+
+- **Schema:** `research-protocol.ts` (zod, used by CI) and `research-protocol.schema.json` (JSON Schema 2020-12, generated from it). Both are closed: an unknown key fails at every level.
+- **Template:** `platform/domain/examples/research-protocol.template.v1.json`. It is fictional.
+- **Check:** `platform/ci/study-protocol-check.mts`, run by the `study-protocol-check-tests` suite of the financial lane.
+
+## Registering a study
+
+1. Copy the template to `platform/evaluation/protocols/<study>-v1.json` and fill in every field.
+2. Commit it before the first attempt. Until an attempt is committed, the protocol may still change.
+3. Record `protocolSha256` (the protocol file's SHA-256) in every attempt, in `platform/evaluation/results/<study>/attempt-<N>.json`.
+4. To change anything after that, register a new version. Do not edit the old one.
+
+## What fails
+
+| Failure | Meaning |
+|---|---|
+| `research_protocol_invalid:<file>:<field>` | The field is missing, unknown or invalid |
+| `research_protocol_changed_after_attempt:<file>:<commit>` | The protocol differs from its bytes at the first commit that added an attempt, whatever digest the attempt records now |
+| `research_protocol_registered_after_attempt:<file>:<commit>` | The first attempt was committed without the protocol |
+| `research_protocol_attempt_unbound:<file>:<attempt>` | The attempt records no protocol digest |
+| `research_protocol_results_unread:<file>` | Results exist in a layout study discovery does not read |
+| `grandfather_entry_added:<file>` | The grandfather list may only shrink |
+| `grandfather_entry_stale:<file>` | The listed file is gone, so its entry must go too |
+| `grandfather_repair_*:<file>` | The entry is not the #1226 repair it claims to be |
+| `benchmark_results_unchecked:<folder>` | #1269 must first define how a suite's result binds its protocol |
+| `study_protocol_history_unavailable` | The checkout is shallow, so the history rules cannot be decided |
+
+## Protocols registered earlier
+
+`platform/ci/study-protocol-grandfathered.json` lists them by path and SHA-256. They are not rewritten, because retained attempts record their digests. A listed file whose bytes change must validate like a new one.
+
+Entries with `openPr` belong to pull requests that were open when the list was made. They can merge without changing their bytes.
+
+The #1226 repair (adding `experimentId`, or renaming the file) keeps a protocol grandfathered. The pull request making it replaces the entry with:
+
+```json
+{ "path": "<new path>", "sha256": "<new digest>", "repair": { "issue": 1226, "from": { "path": "<old path>", "sha256": "<old digest>" } } }
+```
+
+## Policy still open
+
+Two rules follow the defaults proposed in #1258. Its owner has not answered them, and no default applies before 29 December 2026:
+
+- **Thresholds (row 1).** Each is fixed per protocol, with a rationale. An exact invariant is an `eq` criterion.
+- **Retrospective access (row 2).** A study of data its author had already viewed is `exploratory`, never `confirmatory`.
+
+A different answer changes `ProtocolCriterion` or `PriorAccess`.
+
+## Limits
+
+- The check proves what was registered and when it was committed. It cannot prove that an author had not seen the data; `priorAccess` is their statement.
+- The history rule follows a study's own results folder. Registering the same study again under a new name is not detected.
+- A pull request squashed into one commit shows its protocol and first attempt together, so an edit made between them on the branch is not visible afterwards.
+- The GF-M catalogue runner (`gfm-experiment-admission.mts`) reads fields this schema does not have, such as `population`. A new `evaluation/gfm_protocols/` file therefore needs that runner extended first. The 47 existing ones are grandfathered.

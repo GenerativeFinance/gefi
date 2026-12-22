@@ -137,7 +137,8 @@ POSTGRES_LIVE_CASES = {
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
-                           "gfm-replay", "gfm-admission-bundle", "gfm-manifest-v2", "gfm-research-handoff")
+                           "gfm-replay", "gfm-admission-bundle", "gfm-manifest-v2", "gfm-research-handoff",
+                           "study-protocol-check")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
 
