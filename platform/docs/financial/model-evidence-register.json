@@ -19,7 +19,7 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 108,
+    "declaredVersions": 109,
     "registeredStudiesOfCatalogueModels": 70,
     "studiesResultsUnread": 18,
     "studiesNoResults": 3,
@@ -2023,11 +2023,19 @@
       "experiment": null,
       "referenceStudies": [],
       "referencePlans": [],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "fund-performance-1.0.1",
+          "file": "fund-performance-1.0.1.json",
+          "sha256": "732fe6ee014e0e36ed1cad5088abd1b1be0c63c4b48c813be6236f7c3746fb5e",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
       "routedApiVersions": [],
-      "issue": null,
+      "issue": 152,
       "owner": "unassigned"
     },
     {
