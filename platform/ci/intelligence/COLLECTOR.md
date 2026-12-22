@@ -1,6 +1,6 @@
 # Trusted collector: redirect and digest controls (#1614)
 
-Contract `gefi.ci-intel.collected-artifact.v1`. Code: `platform/ci/intelligence/collector.py`, which is stdlib only. Parent: #1595.
+Contract `gefi.ci-intel.collected-artifact.v2`. Code: `platform/ci/intelligence/collector.py`, which is stdlib only. Parent: #1595.
 
 ## What it is, and what it is not
 
@@ -15,7 +15,7 @@ It is a library. This change adds:
 A future trusted caller (the infrastructure owners' decision, #1593/#1605–#1608) supplies three things:
 - `transport(url, headers) -> Response`, which must **not** follow redirects itself;
 - an optional read-only token;
-- `Expected(head_sha, run_id, artifact_name)`, taken from its own trusted event, never from the artifact.
+- `Expected(sha, run_id, artifact_name)`, taken from its own trusted event, never from the artifact. `sha` and `run_id` follow the #1609 attribution (`intelligence/manifest.py`): `sha` is 40 lower-case hex characters and `run_id` is a decimal string, as `GITHUB_RUN_ID` is.
 
 ## Threat model and assumptions
 
@@ -45,12 +45,16 @@ GitHub redirects artifact downloads to a storage host whose account number varie
 The document has these fields:
 
 ```
-{contract, status: collected|duplicate|refused|quarantined, reason, detail, repository, head_sha, run_id,
+{contract, status: collected|duplicate|refused|quarantined, reason, detail, repository, sha, run_id,
  artifact_name, artifact_id, artifact_digest, hosts[], bytes, observed_sha256,
  entries[{name, kind: json|jsonl, bytes, sha256, records}]}
 ```
 
 `reason` is `null` only for `collected` and `duplicate`. The full set of reasons is `collector.REASONS`.
+
+### Changes from v1
+
+v2 renames `head_sha` to `sha` and makes `run_id` a decimal string, matching #1609. The controls and refusal reasons are unchanged. GitHub's metadata still gives `workflow_run.id` as an integer, and the collector compares its decimal form with the expected `run_id`; a string or boolean `id` is `run_mismatch`. No v1 document was ever produced outside tests.
 
 ## Configuration
 
@@ -66,7 +70,7 @@ Run from `platform/ci`:
 python3 -m unittest tests.test_intelligence_collector
 ```
 
-There are 49 tests, covering positive, negative, boundary and regression cases. Fixture archives are built in code with fixed timestamps. The fake transport records every request's headers, so credential isolation is checked directly.
+There are 52 tests, covering positive, negative, boundary and regression cases. Fixture archives are built in code with fixed timestamps. The fake transport records every request's headers, so credential isolation is checked directly.
 
 The file is `platform/ci/tests/test_intelligence_collector.py`, so the existing hosted `python-ci-tests` check discovers it, as it does #1609's `test_intelligence_manifest.py`. No workflow, check name or aggregate is changed.
 
