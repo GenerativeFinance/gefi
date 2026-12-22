@@ -12,11 +12,11 @@ A report binds every published line to five things:
 
 | Binding | Fields | Refused when |
 | --- | --- | --- |
-| Model revision | `model_id`, `declared_version`, `declaration_sha256`, `source_revision` | unknown model or version, or a declaration digest that differs from the registry or from the implementation (`implementation_drift`) |
-| Inputs and vintage | per input: `name`, `origin`, `vintage_id`, `as_of`, `available_at`, `sha256`; plus the report `input_digest` | frozen payload missing; payload digest drift; vintage unregistered or its times rewritten; available after the report cutoff (look-ahead); as-of before period end (stale); a newer vintage was available by the cutoff (superseded); input-set digest stale |
+| Model revision | `model_id`, `declared_version`, `declaration_sha256`, `source_revision` | unknown model or version, or a declaration digest that differs from the registry or implementation, or a source revision that differs from the registry |
+| Inputs and vintage | per input: `name`, `origin`, `vintage_id`, `as_of`, `available_at`, `sha256`; plus the report `input_digest` | frozen payload missing; payload digest drift; vintage unregistered or its times rewritten; available after the report cutoff (look-ahead); as-of before period end (stale); a newer vintage was available by the cutoff (superseded); input-set digest stale; currency differs from the model declaration; receipt and payment schedules have empty or unequal periods |
 | Assumptions | `assumption_id`, `version`, `value`, `sha256` | version unregistered; value, digest and registry disagree; a line reads an assumption the report does not bind |
 | Attribution | per line: `inputs`, `assumptions` | the line's declared dependencies differ from the model declaration |
-| Evidence | `evidence_id`, `status`, `sha256`, `covers` | unknown status; unresolved id; digest mismatch; status overstated against the store; evidence computed for other inputs; any status but `passed`; a line covered by no passed evidence |
+| Evidence | `evidence_id`, `status`, `sha256`, `covers` | unknown status; unresolved id; digest mismatch; status or coverage overstated against the stored record; evidence computed for other inputs; any status but `passed`; a line covered by no passed evidence |
 | Governance | `author`, `reviewer`, `decision`, `reviewed_report_sha256` | reviewer missing; self-review; review bound to another digest (for example an earlier draft); decision not `approved` |
 
 Then every line is recomputed exactly from the frozen inputs (`Fraction`; the
@@ -67,7 +67,7 @@ the annuity closed form, not the oracle's summation.
 | --- | --- |
 | `report_oracle.py` | Oracle and the synthetic model's line methods (stdlib only) |
 | `build_fixtures.py` | Deterministic generator; publishes author figures as constants and never calls the line methods; `--check` reproduces `fixtures/reports.json` |
-| `fixtures/reports.json` | 38 bundles, one per line (`data_scope: public_synthetic`) |
+| `fixtures/reports.json` | 42 bundles, one per line (`data_scope: public_synthetic`) |
 | `fixtures/expected.json` | Hand-written expectations |
 | `../../tests/test_oracle_report_reproducibility.py` | Unit suite, run by the Python CI lane (no skips, under 0.1 s) |
 

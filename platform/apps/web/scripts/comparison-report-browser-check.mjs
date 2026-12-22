@@ -17,6 +17,8 @@ try {
   for (const width of [1440, 1024, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, acceptDownloads: true });
     page.on("pageerror", (error) => errors.push(String(error)));
+    let downloads = 0;
+    page.on("download", () => downloads++);
 
     // Success path: baseline against downside.
     await page.goto(url("RUN-2291", "RUN-2292"));
@@ -58,6 +60,10 @@ try {
     const scopeError = dialog.getByTestId("export-scope-error");
     await scopeError.waitFor();
     assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), "export-scope-error");
+    assert.equal(downloads, 0);
+    await dialog.getByRole("button", { name: "Download selected demo report (JSON)" }).press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), "export-scope-error");
+    assert.equal(downloads, 0);
     assert.match(await scopeError.innerText(), /Choose one scope: this run only, or this run compared with RUN-2292\. No file was made\./);
     await scopeError.getByRole("link").click();
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("type")), "radio");
@@ -82,6 +88,7 @@ try {
     assert.deepEqual(saved.comparisonReport.changedInputs.map((c) => c.id), ["A-03"]);
     assert.ok(saved.comparisonReport.checks.filter((c) => c.required).every((c) => c.same));
     assert.equal(saved.unsubmittedDecisionDraft, null);
+    assert.equal(downloads, 1);
 
     // Swapped: the direction and sign reverse, the magnitude does not.
     await page.goto(url("RUN-2292", "RUN-2291"));
@@ -92,6 +99,15 @@ try {
     await page.goto(url("RUN-2291", "RUN-2291"));
     await page.getByText("Same run selected twice").first().waitFor();
     assert.equal(await page.getByTestId("comparison-report-headline").count(), 0);
+    await page.getByRole("button", { name: "Preview JSON export" }).press("Enter");
+    assert.equal(await dialog.getByRole("radio", { name: "This run compared with RUN-2291" }).isDisabled(), true);
+    await dialog.getByRole("button", { name: "Download selected demo report (JSON)" }).press("Enter");
+    await scopeError.waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), "export-scope-error");
+    assert.match(await scopeError.innerText(), /^Choose one scope: this run only\. No file was made\./);
+    assert.equal(downloads, 1);
+    if (width === 390) await scopeError.screenshot({ path: `${output}/export-scope-error-390.jpg`, type: "jpeg", quality: 75 });
+    await dialog.getByRole("button", { name: "Close preview" }).press("Enter");
 
     // Failure and recovery: a comparison run that does not exist shows no report, and the export says so.
     await page.goto(url("RUN-2291", "RUN-9999"));
