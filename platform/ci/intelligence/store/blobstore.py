@@ -94,11 +94,11 @@ class Stored:
 
 
 def blob_key(project_id: str, zone: str, digest: str) -> str:
-    if not _PROJECT.match(project_id):
+    if not isinstance(project_id, str) or not _PROJECT.fullmatch(project_id):
         raise BlobError("project_invalid", project_id)
     if zone not in ZONES:
         raise BlobError("zone_invalid", zone)
-    if not _HEX.match(digest):
+    if not isinstance(digest, str) or not _HEX.fullmatch(digest):
         raise BlobError("digest_invalid", digest)
     return f"{KEY_VERSION}/{project_id}/{zone}/sha256/{digest[:2]}/{digest}"
 
@@ -117,6 +117,9 @@ class BlobStore:
             # Create-only write lost to an existing object: it must be the same bytes, or the store is corrupt.
             size = self._bucket.head(key)
             if size != len(data):
+                raise BlobError("existing_object_mismatch", key)
+            existing = self._bucket.get(key)
+            if existing is None or len(existing) != size or hashlib.sha256(existing).hexdigest() != digest:
                 raise BlobError("existing_object_mismatch", key)
         return Stored(ManifestEntry(self.project_id, zone, digest, len(data)), created)
 
@@ -171,7 +174,7 @@ def check_private(policy: dict) -> list[str]:
     problems = [f"unknown_setting:{k}" for k in sorted(set(policy) - set(PRIVATE_POLICY))]
     problems += [f"missing_setting:{k}" for k in sorted(set(PRIVATE_POLICY) - set(policy))]
     for key, required in PRIVATE_POLICY.items():
-        if key in policy and policy[key] != required:
+        if key in policy and (type(policy[key]) is not type(required) or policy[key] != required):
             problems.append(f"not_private:{key}")
     return problems
 
@@ -180,8 +183,8 @@ def record_artifact(writer, store: BlobStore, data: bytes, artifact_id: str, med
     """Bytes first, then the metadata row inside the caller's batch (`metadata.ProjectStore.batch`).
 
     This order means a metadata row never names bytes that are not stored. If the batch then rolls back, the bytes
-    remain as an unreferenced quarantine object. A retry deduplicates onto it (`created` is False). Unreferenced
-    objects are listed by the backup integrity check (#1624) and are never served, because reads need a manifest entry.
+    remain as an unreferenced quarantine object. A retry deduplicates onto it only after checking its bytes.
+    Unreferenced objects are not discoverable through artifact metadata.
     """
     if writer.project_id != store.project_id:
         raise BlobError("cross_project_write", f"{writer.project_id} != {store.project_id}")
