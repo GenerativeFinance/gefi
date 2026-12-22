@@ -118,6 +118,10 @@ class Ledger:
               BEGIN SELECT RAISE(ABORT, 'immutable knowledge event'); END;
             CREATE TRIGGER IF NOT EXISTS knowledge_events_no_delete BEFORE DELETE ON knowledge_events
               BEGIN SELECT RAISE(ABORT, 'immutable knowledge event'); END;
+            -- INSERT OR REPLACE deletes the old row without firing the delete trigger.
+            CREATE TRIGGER IF NOT EXISTS knowledge_events_no_replace BEFORE INSERT ON knowledge_events
+              WHEN EXISTS (SELECT 1 FROM knowledge_events WHERE sequence = NEW.sequence)
+              BEGIN SELECT RAISE(ABORT, 'immutable knowledge event'); END;
         """)
 
     def close(self):
@@ -185,6 +189,13 @@ class Ledger:
         return canonical.digest({"candidate_sha256": candidate.sha256, "policy_sha256": policy.sha256,
                                  "reviewer": reviewer, "observations": observations})
 
+    def _current(self, candidate, policy, reviewer, review):
+        """Whether a recorded review still holds. The receipt binds the policy, so it also covers the reviewer's role.
+
+        Evidence or rights that no longer verify raise instead.
+        """
+        return self._review_receipt(candidate, policy, reviewer) == review
+
     def _change(self, candidate, state, actor, reviewer, review):
         self.db.execute("UPDATE knowledge_candidates SET state = ?, reviewer = ?, review_sha256 = ?"
                         " WHERE project = ? AND id = ? AND revision = ?",
@@ -192,10 +203,12 @@ class Ledger:
         self._event(candidate, state, actor, review)
 
     def review(self, candidate: Candidate, policy: Policy, actor: str):
+        """Review a candidate, or renew a stale review. A renewed record is only `reviewed` and must be admitted again."""
         policy.require("reviewers", actor)
         with self._transaction():
-            producer, state, _, _ = self._record(candidate, policy)
-            if state != "candidate":
+            producer, state, reviewer, recorded = self._record(candidate, policy)
+            if state != "candidate" and (state not in ("reviewed", "admitted")
+                                         or self._current(candidate, policy, reviewer, recorded)):
                 raise Refused("transition_refused")
             if producer == actor:
                 raise Refused("reviewer_is_producer")
@@ -222,9 +235,15 @@ class Ledger:
             if successor is None:
                 self._change(candidate, "revoked", actor, reviewer, review)
                 return
-            if (state != "admitted" or successor.id != candidate.id or successor.revision == candidate.revision
-                    or self._record(successor, policy)[1] != "admitted"):
+            if state != "admitted" or successor.id != candidate.id or successor.revision == candidate.revision:
                 raise Refused("successor_invalid")
+            author, successor_state, *recorded = self._record(successor, policy)
+            if successor_state != "admitted":
+                raise Refused("successor_invalid")
+            if author == actor:
+                raise Refused("reviewer_is_producer")
+            if not self._current(successor, policy, *recorded):
+                raise Refused("review_stale")
             self._change(candidate, "superseded", actor, reviewer, review)
 
     def attest(self, candidates: tuple[Candidate, ...], policy: Policy, signer: str) -> list[dict]:
