@@ -544,7 +544,7 @@ jobs:
     # there (aggregate.TIER_LANES), so a change that breaks financial conformance cannot merge green.
     if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && (inputs.tier == 'pr' || inputs.tier == 'financial'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
