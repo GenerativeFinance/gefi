@@ -160,11 +160,19 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
     }
   });
 
-  // Runs in both modes, so the default (superuser) run reports no skipped test and states that it bypasses RLS.
-  it("after every case above, the repository's connections used the role this mode names (#1274)", async () => {
+  async function assertRepositoryRole(role: string, bypass: boolean) {
     const sessions = await admin`select distinct a.usename::text as role, r.rolbypassrls or r.rolsuper as bypass from pg_stat_activity a
       join pg_roles r on r.rolname = a.usename where a.datname = current_database() and a.pid <> pg_backend_pid() and a.backend_type = 'client backend'`;
-    const expected = applicationRole ? DATABASE_ROLES.application : new URL(url!).username;
-    expect(sessions).toEqual([{ role: expected, bypass: !applicationRole }]);
-  });
+    expect(sessions).toEqual([{ role, bypass }]);
+  }
+
+  if (applicationRole) {
+    it("runs the route matrix as the restricted application role without BYPASSRLS (#1274)", async () => {
+      await assertRepositoryRole(DATABASE_ROLES.application, false);
+    });
+  } else {
+    it("runs the default route matrix as the fixture superuser", async () => {
+      await assertRepositoryRole(new URL(url!).username, true);
+    });
+  }
 });

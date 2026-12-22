@@ -1,3 +1,8 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { bytesDigest } from "./common";
 import { CONTENTS_PATH, buildEvidenceExport, verifyEvidenceExport, type ExportMember } from "./evidence-export";
@@ -80,5 +85,67 @@ describe("evidence export archive", () => {
       await expect(buildEvidenceExport({ bundleDigest, members: list }), path).rejects.toThrow();
     }
     await expect(buildEvidenceExport({ bundleDigest, members: members().filter((m) => m.role !== "bundle") })).rejects.toThrow("export_bundle_member_required");
+  });
+});
+
+
+describe("offline evidence verifier command", () => {
+  const platform = fileURLToPath(new URL("../../../../", import.meta.url));
+
+  function invoke(...args: string[]) {
+    const { status, stdout, stderr, error } = spawnSync(process.execPath, [
+      "--import", "./apps/web/scripts/ts-extension-hook.mjs", "scripts/verify-evidence-export.mts", ...args,
+    ], { cwd: platform, encoding: "utf8", timeout: 10_000 });
+    if (error) throw error;
+    return { status, stdout, stderr };
+  }
+
+  it("accepts a local archive without an anchor and checks an independently supplied contents digest", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "gefi-evidence-cli-"));
+    try {
+      const archive = join(dir, "synthetic pack.tar");
+      const built = await buildEvidenceExport({ bundleDigest, members: members() });
+      writeFileSync(archive, built.archive);
+      const unanchored = invoke(archive);
+      expect(unanchored.status, unanchored.stderr).toBe(0);
+      expect(JSON.parse(unanchored.stdout)).toMatchObject({
+        ok: true, anchored: false, sha256: built.sha256, contentsSha256: built.contentsSha256, bundleDigest,
+      });
+
+      const anchored = invoke("--contents-sha256", built.contentsSha256, archive);
+      expect(anchored.status, anchored.stderr).toBe(0);
+      expect(JSON.parse(anchored.stdout)).toMatchObject({ ok: true, anchored: true });
+      const wrong = invoke(archive, "--contents-sha256", "0".repeat(64));
+      expect(wrong.status).toBe(1);
+      expect(JSON.parse(wrong.stdout)).toEqual({ ok: false, item: CONTENTS_PATH, error: "export_contents_digest_mismatch" });
+
+      writeFileSync(archive, flip(built.archive, offsetOf(built.archive, '{"npvMinor":"12500"}') + 13));
+      const altered = invoke(archive);
+      expect(altered.status).toBe(1);
+      expect(JSON.parse(altered.stdout)).toEqual({
+        ok: false, item: "artifacts/output.json", error: "export_member_digest_mismatch",
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses malformed arguments and gives a structured result for a missing archive", () => {
+    for (const args of [[], ["one.tar", "two.tar"], ["one.tar", "--unknown"], ["one.tar", "--contents-sha256"],
+      ["one.tar", "--contents-sha256", "invalid"],
+      ["one.tar", "--contents-sha256", "0".repeat(64), "--contents-sha256", "1".repeat(64)]]) {
+      const result = invoke(...args);
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain("usage:");
+      expect(result.stdout).toBe("");
+    }
+    const dir = mkdtempSync(join(tmpdir(), "gefi-evidence-cli-missing-"));
+    try {
+      const missing = invoke(join(dir, "missing.tar"));
+      expect(missing.status).toBe(1);
+      expect(JSON.parse(missing.stdout)).toEqual({ ok: false, item: "archive", error: "export_archive_unreadable" });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
