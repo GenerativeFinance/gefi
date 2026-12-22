@@ -53,6 +53,32 @@ level, flag demotion, or suspend readiness on missing or revoked evidence.
 Criteria met can be referred for independent approval. Every score carries
 `promotion_authorized: false`.
 
+Every case must check at least one regression, one claim and one evidence link.
+A level also needs at least one success in each of its required categories, so
+a strong overall rate cannot hide a category that never succeeded. Revoking the
+plan digest suspends readiness in the same way as revoking the observation.
+
+## Recorded levels
+
+`level_ledger.LevelLedger` owns the current level in an authority-owned SQLite
+file. The assessor reads its previous level and revocations from there, not
+from the caller.
+
+| Operation | Who | Effect |
+| --- | --- | --- |
+| `record` | Evaluator | Stores one assessment. Holds or lowers the level, never raises it. Evidence is accepted once. |
+| `promote` | Human approver, distinct from the subject, evaluators and revokers | Raises the level, using only the newest clean assessment and no further than it supports. |
+| `withdraw` | Revoker | Revokes an observation, plan or assessment and lowers every subject that depended on it. |
+
+After a withdrawal the history is replayed without the revoked promotions. The
+last supported level returns, and an earlier demotion is never undone. Events
+form a digest chain with `production_authorized: false`.
+
+Limits: role names must come from an authenticated service. The chain detects
+changed events but not a replaced file. A new evidence digest is not proof of a
+new run, so evaluators must supply genuine observations. To roll back, stop
+using the ledger and discard its file. The assessor stays usable alone.
+
 ## Replay
 
 The fixture declares 24 cases and six controls before scoring. The controls
