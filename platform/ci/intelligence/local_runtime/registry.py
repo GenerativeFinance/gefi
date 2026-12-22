@@ -21,6 +21,7 @@ Dependency interfaces, not implemented here:
   If no revocation state is supplied, routing refuses with `revocation_state_unavailable:#1628`.
 - Qualification comes from #1650 as a receipt whose `entry_digest` names this entry.
 """
+from copy import deepcopy
 import re
 
 from .common import HEX64, IDENT, Refusal, digest, require_int, require_str
@@ -191,9 +192,10 @@ class Registry:
         entry = self._entries.get((model_id, revision))
         if entry is None:
             raise Refusal("model_not_registered")
-        return entry
+        return deepcopy(entry)
 
-    def route_decision(self, model_id, revision, *, revocations, observed_weights, qualification, use="local_inference"):
+    def prereview(self, model_id, revision, *, revocations, observed_weights, use="local_inference"):
+        """Check model rights and artifact provenance ahead of a qualification attempt."""
         if use not in USES:
             raise Refusal("use_unknown")
         entry = self.get(model_id, revision)
@@ -216,10 +218,17 @@ class Registry:
                               key=lambda w: str(w["path"]))
             if observed != entry["weights"]:
                 reasons.append("weight_digest_mismatch")
+        return {"status": "refused" if reasons else "eligible", "reasons": reasons,
+                "entry_digest": this, "revocation_epoch": epoch}
+
+    def route_decision(self, model_id, revision, *, revocations, observed_weights, qualification, use="local_inference"):
+        decision = self.prereview(model_id, revision, revocations=revocations,
+                                  observed_weights=observed_weights, use=use)
+        reasons = decision["reasons"]
         if qualification is None:
             reasons.append("qualification_missing")
-        elif not isinstance(qualification, dict) or qualification.get("entry_digest") != this:
+        elif not isinstance(qualification, dict) or qualification.get("entry_digest") != decision["entry_digest"]:
             reasons.append("qualification_not_for_this_entry")
         elif qualification.get("status") != "passed":
             reasons.append(f"qualification_not_passed:{qualification.get('status')}")
-        return {"status": "refused" if reasons else "route", "reasons": reasons, "entry_digest": this, "revocation_epoch": epoch}
+        return {**decision, "status": "refused" if reasons else "route"}
