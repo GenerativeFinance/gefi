@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { Digest, Id, Revision, Status } from "@gefi/schemas/domain/common";
+import { statusMapping } from "@gefi/schemas";
+import { canonical, Digest, Id, Revision, Status } from "@gefi/schemas/domain/common";
 import { Attempt, ManifestBodyV2, OutputReceipt } from "@gefi/schemas/domain/manifests";
 import { cashCall, projectsResponse, sha256Hex } from "./authorized-cash.ts";
 
@@ -13,23 +14,12 @@ export const NOT_FOUND_OR_NOT_SHARED = "Not found or not shared with you";
 export const REPLAYED_LABEL = "Stored result for a repeated request";
 export const RUN_AGAIN_LABEL = "New run, not a reproduction";
 
-/**
- * Outcome labels from #1289's contract (open PR #1341, `packages/schemas/src/evidence-status.ts` at a799f430).
- * Provisional copy: replace with the import once #1341 merges. Any other value reads "Not recorded".
- */
-const OUTCOME_LABELS: Readonly<Record<z.infer<typeof Status>, { label: string; meaning: string }>> = {
-  not_run: { label: "Not run", meaning: "No attempt of this check is recorded." },
-  blocked: { label: "Blocked", meaning: "An attempt could not proceed; the record names why." },
-  failed: { label: "Failed", meaning: "An attempt ran and did not meet its criterion." },
-  passed: { label: "Passed in a recorded evidence check", meaning: "A stored evidence record for this axis meets its criterion." },
-  inconclusive: { label: "Inconclusive", meaning: "An attempt ran and its criterion could not be decided." },
-};
-
-/** Printed text for a status. Never colour alone; an unknown or missing value is "Not recorded". */
+/** Printed outcome from the shared evidence vocabulary. */
 export function statusText(value: unknown) {
-  return typeof value === "string" && Object.hasOwn(OUTCOME_LABELS, value)
-    ? OUTCOME_LABELS[value as keyof typeof OUTCOME_LABELS]
-    : { label: "Not recorded", meaning: "No status of this kind is recorded for this run." };
+  const outcome = Status.safeParse(value);
+  if (!outcome.success) return { label: "Not recorded", meaning: "No status of this kind is recorded for this run." };
+  const { label, meaning } = statusMapping("outcome", outcome.data);
+  return { label, meaning };
 }
 
 export const RUN_RECORD_ITEMS = [
@@ -56,6 +46,7 @@ const runRead = z.object({
   pin: z.object({ status: z.string() }).passthrough(),
   attempts: z.array(Attempt).min(1),
 });
+const currentProjects = projectsResponse.extend({ organizationId: Id });
 const attemptRead = z.object({
   attempt: Attempt,
   receipts: z.array(OutputReceipt),
@@ -88,13 +79,15 @@ function checkRun(link: RecordLink, run: RunRead) {
   }
 }
 
-function checkAttempt(link: RecordLink, run: RunRead, expected: z.infer<typeof Attempt>, read: AttemptRead) {
-  if (read.attempt.id !== expected.id || read.attempt.runId !== run.runId || read.attempt.manifestId !== run.manifestId) {
+function checkAttempt(link: RecordLink, organizationId: string, run: RunRead, expected: z.infer<typeof Attempt>, read: AttemptRead) {
+  if (read.attempt.id !== expected.id || read.attempt.runId !== run.runId || read.attempt.manifestId !== run.manifestId ||
+      read.attempt.parentAttemptId !== expected.parentAttemptId || read.attempt.createdAt !== expected.createdAt) {
     throw new RecordMismatch("attempt_identity_mismatch");
   }
   for (const receipt of read.receipts) {
     if (receipt.runId !== run.runId || receipt.attemptId !== read.attempt.id || receipt.manifestId !== run.manifestId ||
-      receipt.modelVersionId !== run.modelVersionId || receipt.scope.projectId !== link.projectId) {
+      receipt.modelVersionId !== run.modelVersionId || receipt.scope.projectId !== link.projectId ||
+      receipt.scope.tenantId !== organizationId) {
       throw new RecordMismatch("receipt_identity_mismatch");
     }
   }
@@ -106,7 +99,7 @@ function checkAttempt(link: RecordLink, run: RunRead, expected: z.infer<typeof A
  * look alike). A missing run and another project's run are the same 404 `not_found`, so they share one state.
  */
 export async function readRunRecord(link: RecordLink, signal?: AbortSignal): Promise<RunRecordState> {
-  const projects = await cashCall("/v1/projects", projectsResponse, { signal });
+  const projects = await cashCall("/v1/projects", currentProjects, { signal });
   if (!projects.ok) return { kind: "unavailable", status: projects.status, code: projects.error };
   if (!projects.data.projectIds.includes(link.projectId)) return { kind: "no_current_access", projectId: link.projectId };
   const run = await cashCall(path(link, "runs", link.runId), runRead, { signal });
@@ -121,7 +114,7 @@ export async function readRunRecord(link: RecordLink, signal?: AbortSignal): Pro
     for (const attempt of run.data.attempts) {
       const read = await cashCall(path(link, "attempts", attempt.id), attemptRead, { signal });
       if (!read.ok) return { kind: "unavailable", status: read.status, code: read.error };
-      checkAttempt(link, run.data, attempt, read.data);
+      checkAttempt(link, projects.data.organizationId, run.data, attempt, read.data);
       attempts.push(read.data);
     }
     return { kind: "record", link, run: run.data, attempts };
@@ -131,18 +124,36 @@ export async function readRunRecord(link: RecordLink, signal?: AbortSignal): Pro
   }
 }
 
-/** Verifies stored artifact bytes against the receipt digest. GET only; the bytes are returned only when they match. */
+/** Recheck the current project and exact stored receipt before retrieving the artifact. */
 export async function readArtifact(link: RecordLink, receipt: OutputReceipt, signal?: AbortSignal) {
-  const response = await fetch("/api/control" + path(link, "receipts", receipt.id) + "/artifact", { cache: "no-store", signal });
-  if (!response.ok || response.headers.get("x-content-sha256") !== receipt.artifact.sha256) {
-    await response.body?.cancel().catch(() => {});
-    return { ok: false as const, code: response.ok ? "artifact_digest_header_mismatch" : "artifact_unavailable" };
+  if (receipt.runId !== link.runId || receipt.scope.projectId !== link.projectId)
+    return { ok: false as const, code: "artifact_identity_mismatch" };
+
+  const projects = await cashCall("/v1/projects", currentProjects, { signal });
+  if (!projects.ok || projects.data.organizationId !== receipt.scope.tenantId ||
+      !projects.data.projectIds.includes(link.projectId)) {
+    return { ok: false as const, code: "artifact_access_unavailable" };
   }
-  const bytes = await response.arrayBuffer();
-  if (bytes.byteLength !== receipt.artifact.bytes || await sha256Hex(bytes) !== receipt.artifact.sha256) {
-    return { ok: false as const, code: "artifact_bytes_mismatch" };
+
+  const receiptPath = path(link, "receipts", receipt.id);
+  const read = await cashCall(receiptPath, OutputReceipt, { signal });
+  if (!read.ok) return { ok: false as const, code: "artifact_unavailable" };
+  if (canonical(read.data) !== canonical(receipt)) return { ok: false as const, code: "artifact_identity_mismatch" };
+
+  try {
+    const response = await fetch(`/api/control${receiptPath}/artifact`, { cache: "no-store", signal });
+    if (!response.ok || response.headers.get("x-content-sha256") !== receipt.artifact.sha256) {
+      await response.body?.cancel().catch(() => {});
+      return { ok: false as const, code: response.ok ? "artifact_digest_header_mismatch" : "artifact_unavailable" };
+    }
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength !== receipt.artifact.bytes || await sha256Hex(bytes) !== receipt.artifact.sha256) {
+      return { ok: false as const, code: "artifact_bytes_mismatch" };
+    }
+    return { ok: true as const, bytes: new Uint8Array(bytes) };
+  } catch {
+    return { ok: false as const, code: "artifact_unavailable" };
   }
-  return { ok: true as const, bytes: new Uint8Array(bytes) };
 }
 
 /** Attempts in creation order, each exact-replay attempt listed under the attempt it replays (#1265). */
