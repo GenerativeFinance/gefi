@@ -1,0 +1,2134 @@
+{
+ "contract": "gefi.financial-oracle.debt.v1+gefi.financial-oracle.ledger.v1",
+ "fixtureVersion": "debt-ledger-fixture-1.0.0",
+ "provenance": "Hand-entered expected values with derivations in the notes; not produced by the oracle or a product kernel.",
+ "cases": [
+  {
+   "id": "debt:amortising-repaid",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     700,
+     700
+    ],
+    "scheduled": [
+     500,
+     500
+    ]
+   },
+   "note": "1000 at 10%: 100 + 500, then 50 + 500; DSCR 700/600 and 700/550",
+   "expect": {
+    "status": "repaid",
+    "defaultPeriod": null,
+    "accelerated": null,
+    "periods": [
+     {
+      "interest": 100,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       100,
+       500
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 100,
+      "closingPrincipal": 500,
+      "dscr": "7/6"
+     },
+     {
+      "interest": 50,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       50,
+       500
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 250,
+      "closingPrincipal": 0,
+      "dscr": "14/11"
+     }
+    ]
+   }
+  },
+  {
+   "id": "debt:negative-cfads-then-cure",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": 2,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     -50,
+     2000
+    ],
+    "scheduled": [
+     0,
+     1000
+    ]
+   },
+   "note": "CFADS -50 pays nothing, cash shows -50 (not clipped), DSCR is negative; next period pays 100 overdue + 100 current + 1000",
+   "expect": {
+    "status": "repaid",
+    "defaultPeriod": null,
+    "accelerated": null,
+    "periods": [
+     {
+      "interest": 100,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       0,
+       0
+      ],
+      "unpaid": [
+       0,
+       100,
+       0
+      ],
+      "closingCash": -50,
+      "closingPrincipal": 1000,
+      "dscr": "-1/2"
+     },
+     {
+      "interest": 100,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       200,
+       1000
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 750,
+      "closingPrincipal": 0,
+      "dscr": "20/11"
+     }
+    ]
+   }
+  },
+  {
+   "id": "debt:multi-period-shortfall-default",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10",
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "1/50",
+    "defaultAfter": 2,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     150,
+     50,
+     50,
+     1000
+    ],
+    "scheduled": [
+     100,
+     100,
+     100,
+     700
+    ]
+   },
+   "note": "period 1: 50 overdue principal at 2% = 1 default interest; interest due 96, principal due 150, 50 paid; second missed period = default; 950 + 46 accelerated",
+   "expect": {
+    "status": "defaulted",
+    "defaultPeriod": 1,
+    "accelerated": 996,
+    "periods": [
+     {
+      "interest": 100,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       100,
+       50
+      ],
+      "unpaid": [
+       0,
+       0,
+       50
+      ],
+      "closingCash": 0,
+      "closingPrincipal": 950,
+      "dscr": "3/4"
+     },
+     {
+      "interest": 95,
+      "defaultInterest": 1,
+      "capitalised": 0,
+      "paid": [
+       0,
+       50,
+       0
+      ],
+      "unpaid": [
+       0,
+       46,
+       150
+      ],
+      "closingCash": 0,
+      "closingPrincipal": 950,
+      "dscr": "10/39"
+     }
+    ]
+   }
+  },
+  {
+   "id": "debt:multi-period-shortfall-no-default-clause",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10",
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "1/50",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     150,
+     50,
+     50,
+     1000
+    ],
+    "scheduled": [
+     100,
+     100,
+     100,
+     700
+    ]
+   },
+   "note": "(46+150)*2% = 3.92 -> 4; (95+250)*2% = 6.9 -> 7; balloon 950 due, 1000 pays 197 interest + 803 principal, 147 still overdue",
+   "expect": {
+    "status": "arrears",
+    "defaultPeriod": null,
+    "accelerated": null,
+    "periods": [
+     {
+      "interest": 100,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       100,
+       50
+      ],
+      "unpaid": [
+       0,
+       0,
+       50
+      ],
+      "closingCash": 0,
+      "closingPrincipal": 950,
+      "dscr": "3/4"
+     },
+     {
+      "interest": 95,
+      "defaultInterest": 1,
+      "capitalised": 0,
+      "paid": [
+       0,
+       50,
+       0
+      ],
+      "unpaid": [
+       0,
+       46,
+       150
+      ],
+      "closingCash": 0,
+      "closingPrincipal": 950,
+      "dscr": "10/39"
+     },
+     {
+      "interest": 95,
+      "defaultInterest": 4,
+      "capitalised": 0,
+      "paid": [
+       0,
+       50,
+       0
+      ],
+      "unpaid": [
+       0,
+       95,
+       250
+      ],
+      "closingCash": 0,
+      "closingPrincipal": 950,
+      "dscr": "10/39"
+     },
+     {
+      "interest": 95,
+      "defaultInterest": 7,
+      "capitalised": 0,
+      "paid": [
+       0,
+       197,
+       803
+      ],
+      "unpaid": [
+       0,
+       0,
+       147
+      ],
+      "closingCash": 0,
+      "closingPrincipal": 147,
+      "dscr": "200/159"
+     }
+    ]
+   }
+  },
+  {
+   "id": "debt:grace-pik-half-even",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/20",
+     "1/20"
+    ],
+    "fees": null,
+    "grace": 1,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     0,
+     2000
+    ],
+    "scheduled": [
+     0,
+     0
+    ]
+   },
+   "note": "grace capitalises 50; then 1050 * 5% = 52.5 -> 52 (half_even)",
+   "expect": {
+    "status": "repaid",
+    "defaultPeriod": null,
+    "accelerated": null,
+    "periods": [
+     {
+      "interest": 50,
+      "defaultInterest": 0,
+      "capitalised": 50,
+      "paid": [
+       0,
+       0,
+       0
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 0,
+      "closingPrincipal": 1050,
+      "dscr": "0"
+     },
+     {
+      "interest": 52,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       52,
+       1050
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 898,
+      "closingPrincipal": 0,
+      "dscr": "1000/551"
+     }
+    ]
+   }
+  },
+  {
+   "id": "debt:grace-pik-half-up",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/20",
+     "1/20"
+    ],
+    "fees": null,
+    "grace": 1,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_up",
+    "cfads": [
+     0,
+     2000
+    ],
+    "scheduled": [
+     0,
+     0
+    ]
+   },
+   "note": "52.5 -> 53 (half_up)",
+   "expect": {
+    "status": "repaid",
+    "defaultPeriod": null,
+    "accelerated": null,
+    "periods": [
+     {
+      "interest": 50,
+      "defaultInterest": 0,
+      "capitalised": 50,
+      "paid": [
+       0,
+       0,
+       0
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 0,
+      "closingPrincipal": 1050,
+      "dscr": "0"
+     },
+     {
+      "interest": 53,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       53,
+       1050
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 897,
+      "closingPrincipal": 0,
+      "dscr": "2000/1103"
+     }
+    ]
+   }
+  },
+  {
+   "id": "debt:fees-sweep-reserve",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": [
+     10,
+     10
+    ],
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "1/2",
+    "reserve": 100,
+    "rounding": "half_even",
+    "cfads": [
+     500,
+     1500
+    ],
+    "scheduled": [
+     100,
+     900
+    ]
+   },
+   "note": "sweep (290-100)/2 = 95; then 805 * 10% = 80.5 -> 80 (half_even)",
+   "expect": {
+    "status": "repaid",
+    "defaultPeriod": null,
+    "accelerated": null,
+    "periods": [
+     {
+      "interest": 100,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       10,
+       100,
+       100
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 195,
+      "closingPrincipal": 805,
+      "dscr": "50/21"
+     },
+     {
+      "interest": 80,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       10,
+       80,
+       805
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 800,
+      "closingPrincipal": 0,
+      "dscr": "300/179"
+     }
+    ]
+   }
+  },
+  {
+   "id": "debt:zero-service-dscr-undefined",
+   "op": "schedule",
+   "args": {
+    "principal": 0,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     10,
+     10
+    ],
+    "scheduled": [
+     0,
+     0
+    ]
+   },
+   "note": "",
+   "expect": {
+    "status": "repaid",
+    "defaultPeriod": null,
+    "accelerated": null,
+    "periods": [
+     {
+      "interest": 0,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       0,
+       0
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 10,
+      "closingPrincipal": 0,
+      "dscr": null
+     },
+     {
+      "interest": 0,
+      "defaultInterest": 0,
+      "capitalised": 0,
+      "paid": [
+       0,
+       0,
+       0
+      ],
+      "unpaid": [
+       0,
+       0,
+       0
+      ],
+      "closingCash": 20,
+      "closingPrincipal": 0,
+      "dscr": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "debt:refuse:principal-in-grace",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 1,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     700,
+     700
+    ],
+    "scheduled": [
+     1,
+     0
+    ]
+   },
+   "note": "",
+   "refuse": "PRINCIPAL_IN_GRACE"
+  },
+  {
+   "id": "debt:refuse:schedule-exceeds",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     700,
+     700
+    ],
+    "scheduled": [
+     600,
+     600
+    ]
+   },
+   "note": "",
+   "refuse": "SCHEDULE_EXCEEDS_PRINCIPAL"
+  },
+  {
+   "id": "debt:refuse:schedule-length",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     700,
+     700
+    ],
+    "scheduled": [
+     100
+    ]
+   },
+   "note": "",
+   "refuse": "SCHEDULE_LENGTH"
+  },
+  {
+   "id": "debt:refuse:float-rate",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     0.1,
+     0.1
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     700,
+     700
+    ],
+    "scheduled": [
+     500,
+     500
+    ]
+   },
+   "note": "",
+   "refuse": "NOT_EXACT"
+  },
+  {
+   "id": "debt:refuse:default-trigger-zero",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": 0,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     700,
+     700
+    ],
+    "scheduled": [
+     500,
+     500
+    ]
+   },
+   "note": "",
+   "refuse": "DEFAULT_TRIGGER"
+  },
+  {
+   "id": "debt:refuse:sweep-above-one",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "3/2",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     700,
+     700
+    ],
+    "scheduled": [
+     500,
+     500
+    ]
+   },
+   "note": "",
+   "refuse": "SWEEP_DOMAIN"
+  },
+  {
+   "id": "debt:refuse:negative-rate",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "-1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "half_even",
+    "cfads": [
+     700,
+     700
+    ],
+    "scheduled": [
+     500,
+     500
+    ]
+   },
+   "note": "",
+   "refuse": "NEGATIVE_DOMAIN"
+  },
+  {
+   "id": "debt:refuse:bad-rounding",
+   "op": "schedule",
+   "args": {
+    "principal": 1000,
+    "cash": 0,
+    "rates": [
+     "1/10",
+     "1/10"
+    ],
+    "fees": null,
+    "grace": 0,
+    "arrearsRate": "0",
+    "defaultAfter": null,
+    "sweep": "0",
+    "reserve": 0,
+    "rounding": "bankers",
+    "cfads": [
+     700,
+     700
+    ],
+    "scheduled": [
+     500,
+     500
+    ]
+   },
+   "note": "",
+   "refuse": "ROUNDING_MODE"
+  },
+  {
+   "id": "ledger:two-currency-books",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "cash_eur",
+        "EUR",
+        2,
+        50000,
+        "debit"
+       ],
+       [
+        "loan",
+        "EUR",
+        2,
+        50000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "receivable",
+        "USD",
+        2,
+        30000,
+        "debit"
+       ],
+       [
+        "sales",
+        "USD",
+        2,
+        30000,
+        "credit"
+       ]
+      ],
+      "activity": null
+     },
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        20000,
+        "debit"
+       ],
+       [
+        "receivable",
+        "USD",
+        2,
+        20000,
+        "credit"
+       ]
+      ],
+      "activity": "operating"
+     },
+     {
+      "lines": [
+       [
+        "cogs",
+        "USD",
+        2,
+        12000,
+        "debit"
+       ],
+       [
+        "cash_usd",
+        "USD",
+        2,
+        12000,
+        "credit"
+       ]
+      ],
+      "activity": "operating"
+     }
+    ],
+    "close": false
+   },
+   "note": "USD assets 1000+200-120+100 = 1180.00 (cash 1080 + receivable 100); profit 180 = 300 - 120",
+   "expect": {
+    "trial": {
+     "EUR/2": [
+      50000,
+      50000
+     ],
+     "USD/2": [
+      130000,
+      130000
+     ]
+    },
+    "byType": {
+     "USD/2": {
+      "asset": 118000,
+      "liability": 0,
+      "equity": 100000,
+      "income": 30000,
+      "expense": 12000
+     },
+     "EUR/2": {
+      "asset": 50000,
+      "liability": 50000,
+      "equity": 0,
+      "income": 0,
+      "expense": 0
+     }
+    },
+    "equation": {
+     "USD/2": true,
+     "EUR/2": true
+    },
+    "cashFlow": {
+     "USD/2": {
+      "operating": 8000,
+      "investing": 0,
+      "financing": 100000,
+      "closing": 108000,
+      "reconciles": true
+     },
+     "EUR/2": {
+      "operating": 0,
+      "investing": 0,
+      "financing": 50000,
+      "closing": 50000,
+      "reconciles": true
+     }
+    }
+   }
+  },
+  {
+   "id": "ledger:after-close",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "cash_eur",
+        "EUR",
+        2,
+        50000,
+        "debit"
+       ],
+       [
+        "loan",
+        "EUR",
+        2,
+        50000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "receivable",
+        "USD",
+        2,
+        30000,
+        "debit"
+       ],
+       [
+        "sales",
+        "USD",
+        2,
+        30000,
+        "credit"
+       ]
+      ],
+      "activity": null
+     },
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        20000,
+        "debit"
+       ],
+       [
+        "receivable",
+        "USD",
+        2,
+        20000,
+        "credit"
+       ]
+      ],
+      "activity": "operating"
+     },
+     {
+      "lines": [
+       [
+        "cogs",
+        "USD",
+        2,
+        12000,
+        "debit"
+       ],
+       [
+        "cash_usd",
+        "USD",
+        2,
+        12000,
+        "credit"
+       ]
+      ],
+      "activity": "operating"
+     }
+    ],
+    "close": true
+   },
+   "note": "closing moves the 180.00 profit to retained earnings; equity 1000 + 180",
+   "expect": {
+    "trial": {
+     "EUR/2": [
+      50000,
+      50000
+     ],
+     "USD/2": [
+      118000,
+      118000
+     ]
+    },
+    "byType": {
+     "USD/2": {
+      "asset": 118000,
+      "liability": 0,
+      "equity": 118000,
+      "income": 0,
+      "expense": 0
+     },
+     "EUR/2": {
+      "asset": 50000,
+      "liability": 50000,
+      "equity": 0,
+      "income": 0,
+      "expense": 0
+     }
+    },
+    "equation": {
+     "USD/2": true,
+     "EUR/2": true
+    },
+    "cashFlow": {
+     "USD/2": {
+      "operating": 8000,
+      "investing": 0,
+      "financing": 100000,
+      "closing": 108000,
+      "reconciles": true
+     },
+     "EUR/2": {
+      "operating": 0,
+      "investing": 0,
+      "financing": 50000,
+      "closing": 50000,
+      "reconciles": true
+     }
+    }
+   }
+  },
+  {
+   "id": "ledger:refuse:mixed-currency-unbalanced",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        1000,
+        "debit"
+       ],
+       [
+        "cash_eur",
+        "EUR",
+        2,
+        920,
+        "credit"
+       ]
+      ],
+      "activity": "operating"
+     }
+    ],
+    "close": false
+   },
+   "note": "",
+   "refuse": "UNBALANCED"
+  },
+  {
+   "id": "ledger:refuse:unclassified-cash",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        1,
+        "debit"
+       ],
+       [
+        "sales",
+        "USD",
+        2,
+        1,
+        "credit"
+       ]
+      ],
+      "activity": null
+     }
+    ],
+    "close": false
+   },
+   "note": "",
+   "refuse": "UNCLASSIFIED_CASH_MOVEMENT"
+  },
+  {
+   "id": "ledger:refuse:unknown-account",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "suspense",
+        "USD",
+        2,
+        1,
+        "debit"
+       ],
+       [
+        "sales",
+        "USD",
+        2,
+        1,
+        "credit"
+       ]
+      ],
+      "activity": null
+     }
+    ],
+    "close": false
+   },
+   "note": "",
+   "refuse": "UNKNOWN_ACCOUNT"
+  },
+  {
+   "id": "ledger:refuse:zero-line",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "receivable",
+        "USD",
+        2,
+        0,
+        "debit"
+       ],
+       [
+        "sales",
+        "USD",
+        2,
+        0,
+        "credit"
+       ]
+      ],
+      "activity": null
+     }
+    ],
+    "close": false
+   },
+   "note": "",
+   "refuse": "LINE_AMOUNT"
+  },
+  {
+   "id": "ledger:refuse:negative-line",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "receivable",
+        "USD",
+        2,
+        -5,
+        "debit"
+       ],
+       [
+        "sales",
+        "USD",
+        2,
+        -5,
+        "credit"
+       ]
+      ],
+      "activity": null
+     }
+    ],
+    "close": false
+   },
+   "note": "",
+   "refuse": "LINE_AMOUNT"
+  },
+  {
+   "id": "ledger:refuse:one-line",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "receivable",
+        "USD",
+        2,
+        5,
+        "debit"
+       ]
+      ],
+      "activity": null
+     }
+    ],
+    "close": false
+   },
+   "note": "",
+   "refuse": "ENTRY_LINES"
+  },
+  {
+   "id": "ledger:refuse:scale-mismatch",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "receivable",
+        "USD",
+        2,
+        5,
+        "debit"
+       ],
+       [
+        "sales",
+        "USD",
+        3,
+        50,
+        "credit"
+       ]
+      ],
+      "activity": null
+     }
+    ],
+    "close": false
+   },
+   "note": "",
+   "refuse": "UNBALANCED"
+  },
+  {
+   "id": "ledger:refuse:bad-side",
+   "op": "ledger",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "receivable",
+        "USD",
+        2,
+        5,
+        "dr"
+       ],
+       [
+        "sales",
+        "USD",
+        2,
+        5,
+        "credit"
+       ]
+      ],
+      "activity": null
+     }
+    ],
+    "close": false
+   },
+   "note": "",
+   "refuse": "LINE_SIDE"
+  },
+  {
+   "id": "ledger:revalue-gain",
+   "op": "revalue",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "cash_eur",
+        "EUR",
+        2,
+        50000,
+        "debit"
+       ],
+       [
+        "loan",
+        "EUR",
+        2,
+        50000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     }
+    ],
+    "rates": {
+     "EUR": "11/10"
+    },
+    "monetary": [
+     "cash_eur"
+    ],
+    "carried": {
+     "cash_eur": 54000
+    },
+    "rounding": "half_even"
+   },
+   "note": "EUR 500.00 at 1.10 = USD 550.00 vs 540.00 carried",
+   "expect": {
+    "translated": {
+     "cash_eur": 55000
+    },
+    "gain": 1000
+   }
+  },
+  {
+   "id": "ledger:revalue-loss",
+   "op": "revalue",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "cash_eur",
+        "EUR",
+        2,
+        50000,
+        "debit"
+       ],
+       [
+        "loan",
+        "EUR",
+        2,
+        50000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     }
+    ],
+    "rates": {
+     "EUR": "21/20"
+    },
+    "monetary": [
+     "cash_eur"
+    ],
+    "carried": {
+     "cash_eur": 54000
+    },
+    "rounding": "half_even"
+   },
+   "note": "",
+   "expect": {
+    "translated": {
+     "cash_eur": 52500
+    },
+    "gain": -1500
+   }
+  },
+  {
+   "id": "ledger:revalue-hedged",
+   "op": "revalue",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "cash_eur",
+        "EUR",
+        2,
+        50000,
+        "debit"
+       ],
+       [
+        "loan",
+        "EUR",
+        2,
+        50000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     }
+    ],
+    "rates": {
+     "EUR": "11/10"
+    },
+    "monetary": [
+     "cash_eur",
+     "loan"
+    ],
+    "carried": {
+     "cash_eur": 54000,
+     "loan": -54000
+    },
+    "rounding": "half_even"
+   },
+   "note": "an EUR asset financed by an EUR loan has no net exposure",
+   "expect": {
+    "translated": {
+     "cash_eur": 55000,
+     "loan": -55000
+    },
+    "gain": 0
+   }
+  },
+  {
+   "id": "ledger:revalue-half-cent-even",
+   "op": "revalue",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_eur",
+        "EUR",
+        2,
+        1,
+        "debit"
+       ],
+       [
+        "capital",
+        "EUR",
+        2,
+        1,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     }
+    ],
+    "rates": {
+     "EUR": "1/2"
+    },
+    "monetary": [
+     "cash_eur"
+    ],
+    "carried": {},
+    "rounding": "half_even"
+   },
+   "note": "EUR 0.01 at 0.5 = USD 0.005",
+   "expect": {
+    "translated": {
+     "cash_eur": 0
+    },
+    "gain": 0
+   }
+  },
+  {
+   "id": "ledger:revalue-half-cent-up",
+   "op": "revalue",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_eur",
+        "EUR",
+        2,
+        1,
+        "debit"
+       ],
+       [
+        "capital",
+        "EUR",
+        2,
+        1,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     }
+    ],
+    "rates": {
+     "EUR": "1/2"
+    },
+    "monetary": [
+     "cash_eur"
+    ],
+    "carried": {},
+    "rounding": "half_up"
+   },
+   "note": "",
+   "expect": {
+    "translated": {
+     "cash_eur": 1
+    },
+    "gain": 1
+   }
+  },
+  {
+   "id": "ledger:revalue-rate-missing",
+   "op": "revalue",
+   "args": {
+    "chart": {
+     "cash_usd": "asset",
+     "cash_eur": "asset",
+     "receivable": "asset",
+     "loan": "liability",
+     "capital": "equity",
+     "retained": "equity",
+     "sales": "income",
+     "cogs": "expense",
+     "fx": "income"
+    },
+    "cash": [
+     "cash_usd",
+     "cash_eur"
+    ],
+    "retained": "retained",
+    "entries": [
+     {
+      "lines": [
+       [
+        "cash_usd",
+        "USD",
+        2,
+        100000,
+        "debit"
+       ],
+       [
+        "capital",
+        "USD",
+        2,
+        100000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     },
+     {
+      "lines": [
+       [
+        "cash_eur",
+        "EUR",
+        2,
+        50000,
+        "debit"
+       ],
+       [
+        "loan",
+        "EUR",
+        2,
+        50000,
+        "credit"
+       ]
+      ],
+      "activity": "financing"
+     }
+    ],
+    "rates": {},
+    "monetary": [
+     "cash_eur"
+    ],
+    "carried": {},
+    "rounding": "half_even"
+   },
+   "note": "",
+   "refuse": "FX_RATE_REQUIRED"
+  }
+ ]
+}

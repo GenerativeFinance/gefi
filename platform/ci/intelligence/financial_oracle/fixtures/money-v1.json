@@ -1,0 +1,2504 @@
+{
+ "contract": "gefi.financial-oracle.money.v1",
+ "fixtureVersion": "money-fixture-1.0.0",
+ "provenance": "Hand-entered expected values (see generator in the PR description); not produced by the oracle or a product kernel.",
+ "roundingModes": [
+  "half_even",
+  "half_up",
+  "half_down",
+  "floor",
+  "ceiling",
+  "toward_zero"
+ ],
+ "cases": [
+  {
+   "id": "round:1/2:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "2",
+    "mode": "half_even"
+   },
+   "expect": "0",
+   "note": "half a minor unit (half-cent tie)"
+  },
+  {
+   "id": "round:1/2:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "2",
+    "mode": "half_up"
+   },
+   "expect": "1",
+   "note": "half a minor unit (half-cent tie)"
+  },
+  {
+   "id": "round:1/2:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "2",
+    "mode": "half_down"
+   },
+   "expect": "0",
+   "note": "half a minor unit (half-cent tie)"
+  },
+  {
+   "id": "round:1/2:floor",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "2",
+    "mode": "floor"
+   },
+   "expect": "0",
+   "note": "half a minor unit (half-cent tie)"
+  },
+  {
+   "id": "round:1/2:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "2",
+    "mode": "ceiling"
+   },
+   "expect": "1",
+   "note": "half a minor unit (half-cent tie)"
+  },
+  {
+   "id": "round:1/2:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "2",
+    "mode": "toward_zero"
+   },
+   "expect": "0",
+   "note": "half a minor unit (half-cent tie)"
+  },
+  {
+   "id": "round:-1/2:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "2",
+    "mode": "half_even"
+   },
+   "expect": "0",
+   "note": "negative half-cent tie"
+  },
+  {
+   "id": "round:-1/2:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "2",
+    "mode": "half_up"
+   },
+   "expect": "-1",
+   "note": "negative half-cent tie"
+  },
+  {
+   "id": "round:-1/2:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "2",
+    "mode": "half_down"
+   },
+   "expect": "0",
+   "note": "negative half-cent tie"
+  },
+  {
+   "id": "round:-1/2:floor",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "2",
+    "mode": "floor"
+   },
+   "expect": "-1",
+   "note": "negative half-cent tie"
+  },
+  {
+   "id": "round:-1/2:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "2",
+    "mode": "ceiling"
+   },
+   "expect": "0",
+   "note": "negative half-cent tie"
+  },
+  {
+   "id": "round:-1/2:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "2",
+    "mode": "toward_zero"
+   },
+   "expect": "0",
+   "note": "negative half-cent tie"
+  },
+  {
+   "id": "round:3/2:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "3",
+    "denominator": "2",
+    "mode": "half_even"
+   },
+   "expect": "2",
+   "note": "odd floor tie goes up under half_even"
+  },
+  {
+   "id": "round:3/2:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "3",
+    "denominator": "2",
+    "mode": "half_up"
+   },
+   "expect": "2",
+   "note": "odd floor tie goes up under half_even"
+  },
+  {
+   "id": "round:3/2:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "3",
+    "denominator": "2",
+    "mode": "half_down"
+   },
+   "expect": "1",
+   "note": "odd floor tie goes up under half_even"
+  },
+  {
+   "id": "round:3/2:floor",
+   "op": "round",
+   "args": {
+    "numerator": "3",
+    "denominator": "2",
+    "mode": "floor"
+   },
+   "expect": "1",
+   "note": "odd floor tie goes up under half_even"
+  },
+  {
+   "id": "round:3/2:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "3",
+    "denominator": "2",
+    "mode": "ceiling"
+   },
+   "expect": "2",
+   "note": "odd floor tie goes up under half_even"
+  },
+  {
+   "id": "round:3/2:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "3",
+    "denominator": "2",
+    "mode": "toward_zero"
+   },
+   "expect": "1",
+   "note": "odd floor tie goes up under half_even"
+  },
+  {
+   "id": "round:-3/2:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "-3",
+    "denominator": "2",
+    "mode": "half_even"
+   },
+   "expect": "-2",
+   "note": ""
+  },
+  {
+   "id": "round:-3/2:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "-3",
+    "denominator": "2",
+    "mode": "half_up"
+   },
+   "expect": "-2",
+   "note": ""
+  },
+  {
+   "id": "round:-3/2:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "-3",
+    "denominator": "2",
+    "mode": "half_down"
+   },
+   "expect": "-1",
+   "note": ""
+  },
+  {
+   "id": "round:-3/2:floor",
+   "op": "round",
+   "args": {
+    "numerator": "-3",
+    "denominator": "2",
+    "mode": "floor"
+   },
+   "expect": "-2",
+   "note": ""
+  },
+  {
+   "id": "round:-3/2:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "-3",
+    "denominator": "2",
+    "mode": "ceiling"
+   },
+   "expect": "-1",
+   "note": ""
+  },
+  {
+   "id": "round:-3/2:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "-3",
+    "denominator": "2",
+    "mode": "toward_zero"
+   },
+   "expect": "-1",
+   "note": ""
+  },
+  {
+   "id": "round:5/2:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "5",
+    "denominator": "2",
+    "mode": "half_even"
+   },
+   "expect": "2",
+   "note": "even floor tie stays under half_even"
+  },
+  {
+   "id": "round:5/2:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "5",
+    "denominator": "2",
+    "mode": "half_up"
+   },
+   "expect": "3",
+   "note": "even floor tie stays under half_even"
+  },
+  {
+   "id": "round:5/2:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "5",
+    "denominator": "2",
+    "mode": "half_down"
+   },
+   "expect": "2",
+   "note": "even floor tie stays under half_even"
+  },
+  {
+   "id": "round:5/2:floor",
+   "op": "round",
+   "args": {
+    "numerator": "5",
+    "denominator": "2",
+    "mode": "floor"
+   },
+   "expect": "2",
+   "note": "even floor tie stays under half_even"
+  },
+  {
+   "id": "round:5/2:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "5",
+    "denominator": "2",
+    "mode": "ceiling"
+   },
+   "expect": "3",
+   "note": "even floor tie stays under half_even"
+  },
+  {
+   "id": "round:5/2:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "5",
+    "denominator": "2",
+    "mode": "toward_zero"
+   },
+   "expect": "2",
+   "note": "even floor tie stays under half_even"
+  },
+  {
+   "id": "round:-5/2:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "-5",
+    "denominator": "2",
+    "mode": "half_even"
+   },
+   "expect": "-2",
+   "note": ""
+  },
+  {
+   "id": "round:-5/2:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "-5",
+    "denominator": "2",
+    "mode": "half_up"
+   },
+   "expect": "-3",
+   "note": ""
+  },
+  {
+   "id": "round:-5/2:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "-5",
+    "denominator": "2",
+    "mode": "half_down"
+   },
+   "expect": "-2",
+   "note": ""
+  },
+  {
+   "id": "round:-5/2:floor",
+   "op": "round",
+   "args": {
+    "numerator": "-5",
+    "denominator": "2",
+    "mode": "floor"
+   },
+   "expect": "-3",
+   "note": ""
+  },
+  {
+   "id": "round:-5/2:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "-5",
+    "denominator": "2",
+    "mode": "ceiling"
+   },
+   "expect": "-2",
+   "note": ""
+  },
+  {
+   "id": "round:-5/2:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "-5",
+    "denominator": "2",
+    "mode": "toward_zero"
+   },
+   "expect": "-2",
+   "note": ""
+  },
+  {
+   "id": "round:1/3:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "3",
+    "mode": "half_even"
+   },
+   "expect": "0",
+   "note": "non-terminating, below half"
+  },
+  {
+   "id": "round:1/3:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "3",
+    "mode": "half_up"
+   },
+   "expect": "0",
+   "note": "non-terminating, below half"
+  },
+  {
+   "id": "round:1/3:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "3",
+    "mode": "half_down"
+   },
+   "expect": "0",
+   "note": "non-terminating, below half"
+  },
+  {
+   "id": "round:1/3:floor",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "3",
+    "mode": "floor"
+   },
+   "expect": "0",
+   "note": "non-terminating, below half"
+  },
+  {
+   "id": "round:1/3:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "3",
+    "mode": "ceiling"
+   },
+   "expect": "1",
+   "note": "non-terminating, below half"
+  },
+  {
+   "id": "round:1/3:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "1",
+    "denominator": "3",
+    "mode": "toward_zero"
+   },
+   "expect": "0",
+   "note": "non-terminating, below half"
+  },
+  {
+   "id": "round:-1/3:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "3",
+    "mode": "half_even"
+   },
+   "expect": "0",
+   "note": ""
+  },
+  {
+   "id": "round:-1/3:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "3",
+    "mode": "half_up"
+   },
+   "expect": "0",
+   "note": ""
+  },
+  {
+   "id": "round:-1/3:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "3",
+    "mode": "half_down"
+   },
+   "expect": "0",
+   "note": ""
+  },
+  {
+   "id": "round:-1/3:floor",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "3",
+    "mode": "floor"
+   },
+   "expect": "-1",
+   "note": ""
+  },
+  {
+   "id": "round:-1/3:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "3",
+    "mode": "ceiling"
+   },
+   "expect": "0",
+   "note": ""
+  },
+  {
+   "id": "round:-1/3:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "-1",
+    "denominator": "3",
+    "mode": "toward_zero"
+   },
+   "expect": "0",
+   "note": ""
+  },
+  {
+   "id": "round:2/3:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "2",
+    "denominator": "3",
+    "mode": "half_even"
+   },
+   "expect": "1",
+   "note": "non-terminating, above half"
+  },
+  {
+   "id": "round:2/3:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "2",
+    "denominator": "3",
+    "mode": "half_up"
+   },
+   "expect": "1",
+   "note": "non-terminating, above half"
+  },
+  {
+   "id": "round:2/3:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "2",
+    "denominator": "3",
+    "mode": "half_down"
+   },
+   "expect": "1",
+   "note": "non-terminating, above half"
+  },
+  {
+   "id": "round:2/3:floor",
+   "op": "round",
+   "args": {
+    "numerator": "2",
+    "denominator": "3",
+    "mode": "floor"
+   },
+   "expect": "0",
+   "note": "non-terminating, above half"
+  },
+  {
+   "id": "round:2/3:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "2",
+    "denominator": "3",
+    "mode": "ceiling"
+   },
+   "expect": "1",
+   "note": "non-terminating, above half"
+  },
+  {
+   "id": "round:2/3:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "2",
+    "denominator": "3",
+    "mode": "toward_zero"
+   },
+   "expect": "0",
+   "note": "non-terminating, above half"
+  },
+  {
+   "id": "round:-2/3:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "-2",
+    "denominator": "3",
+    "mode": "half_even"
+   },
+   "expect": "-1",
+   "note": ""
+  },
+  {
+   "id": "round:-2/3:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "-2",
+    "denominator": "3",
+    "mode": "half_up"
+   },
+   "expect": "-1",
+   "note": ""
+  },
+  {
+   "id": "round:-2/3:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "-2",
+    "denominator": "3",
+    "mode": "half_down"
+   },
+   "expect": "-1",
+   "note": ""
+  },
+  {
+   "id": "round:-2/3:floor",
+   "op": "round",
+   "args": {
+    "numerator": "-2",
+    "denominator": "3",
+    "mode": "floor"
+   },
+   "expect": "-1",
+   "note": ""
+  },
+  {
+   "id": "round:-2/3:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "-2",
+    "denominator": "3",
+    "mode": "ceiling"
+   },
+   "expect": "0",
+   "note": ""
+  },
+  {
+   "id": "round:-2/3:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "-2",
+    "denominator": "3",
+    "mode": "toward_zero"
+   },
+   "expect": "0",
+   "note": ""
+  },
+  {
+   "id": "round:7/1:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "7",
+    "denominator": "1",
+    "mode": "half_even"
+   },
+   "expect": "7",
+   "note": "already integral"
+  },
+  {
+   "id": "round:7/1:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "7",
+    "denominator": "1",
+    "mode": "half_up"
+   },
+   "expect": "7",
+   "note": "already integral"
+  },
+  {
+   "id": "round:7/1:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "7",
+    "denominator": "1",
+    "mode": "half_down"
+   },
+   "expect": "7",
+   "note": "already integral"
+  },
+  {
+   "id": "round:7/1:floor",
+   "op": "round",
+   "args": {
+    "numerator": "7",
+    "denominator": "1",
+    "mode": "floor"
+   },
+   "expect": "7",
+   "note": "already integral"
+  },
+  {
+   "id": "round:7/1:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "7",
+    "denominator": "1",
+    "mode": "ceiling"
+   },
+   "expect": "7",
+   "note": "already integral"
+  },
+  {
+   "id": "round:7/1:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "7",
+    "denominator": "1",
+    "mode": "toward_zero"
+   },
+   "expect": "7",
+   "note": "already integral"
+  },
+  {
+   "id": "round:0/9:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "0",
+    "denominator": "9",
+    "mode": "half_even"
+   },
+   "expect": "0",
+   "note": "zero"
+  },
+  {
+   "id": "round:0/9:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "0",
+    "denominator": "9",
+    "mode": "half_up"
+   },
+   "expect": "0",
+   "note": "zero"
+  },
+  {
+   "id": "round:0/9:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "0",
+    "denominator": "9",
+    "mode": "half_down"
+   },
+   "expect": "0",
+   "note": "zero"
+  },
+  {
+   "id": "round:0/9:floor",
+   "op": "round",
+   "args": {
+    "numerator": "0",
+    "denominator": "9",
+    "mode": "floor"
+   },
+   "expect": "0",
+   "note": "zero"
+  },
+  {
+   "id": "round:0/9:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "0",
+    "denominator": "9",
+    "mode": "ceiling"
+   },
+   "expect": "0",
+   "note": "zero"
+  },
+  {
+   "id": "round:0/9:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "0",
+    "denominator": "9",
+    "mode": "toward_zero"
+   },
+   "expect": "0",
+   "note": "zero"
+  },
+  {
+   "id": "round:1000001/2:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "1000001",
+    "denominator": "2",
+    "mode": "half_even"
+   },
+   "expect": "500000",
+   "note": "large tie"
+  },
+  {
+   "id": "round:1000001/2:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "1000001",
+    "denominator": "2",
+    "mode": "half_up"
+   },
+   "expect": "500001",
+   "note": "large tie"
+  },
+  {
+   "id": "round:1000001/2:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "1000001",
+    "denominator": "2",
+    "mode": "half_down"
+   },
+   "expect": "500000",
+   "note": "large tie"
+  },
+  {
+   "id": "round:1000001/2:floor",
+   "op": "round",
+   "args": {
+    "numerator": "1000001",
+    "denominator": "2",
+    "mode": "floor"
+   },
+   "expect": "500000",
+   "note": "large tie"
+  },
+  {
+   "id": "round:1000001/2:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "1000001",
+    "denominator": "2",
+    "mode": "ceiling"
+   },
+   "expect": "500001",
+   "note": "large tie"
+  },
+  {
+   "id": "round:1000001/2:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "1000001",
+    "denominator": "2",
+    "mode": "toward_zero"
+   },
+   "expect": "500000",
+   "note": "large tie"
+  },
+  {
+   "id": "round:499999999/1000:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "499999999",
+    "denominator": "1000",
+    "mode": "half_even"
+   },
+   "expect": "500000",
+   "note": "just below an integer"
+  },
+  {
+   "id": "round:499999999/1000:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "499999999",
+    "denominator": "1000",
+    "mode": "half_up"
+   },
+   "expect": "500000",
+   "note": "just below an integer"
+  },
+  {
+   "id": "round:499999999/1000:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "499999999",
+    "denominator": "1000",
+    "mode": "half_down"
+   },
+   "expect": "500000",
+   "note": "just below an integer"
+  },
+  {
+   "id": "round:499999999/1000:floor",
+   "op": "round",
+   "args": {
+    "numerator": "499999999",
+    "denominator": "1000",
+    "mode": "floor"
+   },
+   "expect": "499999",
+   "note": "just below an integer"
+  },
+  {
+   "id": "round:499999999/1000:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "499999999",
+    "denominator": "1000",
+    "mode": "ceiling"
+   },
+   "expect": "500000",
+   "note": "just below an integer"
+  },
+  {
+   "id": "round:499999999/1000:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "499999999",
+    "denominator": "1000",
+    "mode": "toward_zero"
+   },
+   "expect": "499999",
+   "note": "just below an integer"
+  },
+  {
+   "id": "round:1000000001/2000000000:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "1000000001",
+    "denominator": "2000000000",
+    "mode": "half_even"
+   },
+   "expect": "1",
+   "note": "just above a half"
+  },
+  {
+   "id": "round:1000000001/2000000000:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "1000000001",
+    "denominator": "2000000000",
+    "mode": "half_up"
+   },
+   "expect": "1",
+   "note": "just above a half"
+  },
+  {
+   "id": "round:1000000001/2000000000:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "1000000001",
+    "denominator": "2000000000",
+    "mode": "half_down"
+   },
+   "expect": "1",
+   "note": "just above a half"
+  },
+  {
+   "id": "round:1000000001/2000000000:floor",
+   "op": "round",
+   "args": {
+    "numerator": "1000000001",
+    "denominator": "2000000000",
+    "mode": "floor"
+   },
+   "expect": "0",
+   "note": "just above a half"
+  },
+  {
+   "id": "round:1000000001/2000000000:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "1000000001",
+    "denominator": "2000000000",
+    "mode": "ceiling"
+   },
+   "expect": "1",
+   "note": "just above a half"
+  },
+  {
+   "id": "round:1000000001/2000000000:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "1000000001",
+    "denominator": "2000000000",
+    "mode": "toward_zero"
+   },
+   "expect": "0",
+   "note": "just above a half"
+  },
+  {
+   "id": "round:999999999/2000000000:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "999999999",
+    "denominator": "2000000000",
+    "mode": "half_even"
+   },
+   "expect": "0",
+   "note": "just below a half"
+  },
+  {
+   "id": "round:999999999/2000000000:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "999999999",
+    "denominator": "2000000000",
+    "mode": "half_up"
+   },
+   "expect": "0",
+   "note": "just below a half"
+  },
+  {
+   "id": "round:999999999/2000000000:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "999999999",
+    "denominator": "2000000000",
+    "mode": "half_down"
+   },
+   "expect": "0",
+   "note": "just below a half"
+  },
+  {
+   "id": "round:999999999/2000000000:floor",
+   "op": "round",
+   "args": {
+    "numerator": "999999999",
+    "denominator": "2000000000",
+    "mode": "floor"
+   },
+   "expect": "0",
+   "note": "just below a half"
+  },
+  {
+   "id": "round:999999999/2000000000:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "999999999",
+    "denominator": "2000000000",
+    "mode": "ceiling"
+   },
+   "expect": "1",
+   "note": "just below a half"
+  },
+  {
+   "id": "round:999999999/2000000000:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "999999999",
+    "denominator": "2000000000",
+    "mode": "toward_zero"
+   },
+   "expect": "0",
+   "note": "just below a half"
+  },
+  {
+   "id": "round:18446744073709551615/2:half_even",
+   "op": "round",
+   "args": {
+    "numerator": "18446744073709551615",
+    "denominator": "2",
+    "mode": "half_even"
+   },
+   "expect": "9223372036854775808",
+   "note": "(2^64-1)/2: tie at the int64 edge, beyond Number precision"
+  },
+  {
+   "id": "round:18446744073709551615/2:half_up",
+   "op": "round",
+   "args": {
+    "numerator": "18446744073709551615",
+    "denominator": "2",
+    "mode": "half_up"
+   },
+   "expect": "9223372036854775808",
+   "note": "(2^64-1)/2: tie at the int64 edge, beyond Number precision"
+  },
+  {
+   "id": "round:18446744073709551615/2:half_down",
+   "op": "round",
+   "args": {
+    "numerator": "18446744073709551615",
+    "denominator": "2",
+    "mode": "half_down"
+   },
+   "expect": "9223372036854775807",
+   "note": "(2^64-1)/2: tie at the int64 edge, beyond Number precision"
+  },
+  {
+   "id": "round:18446744073709551615/2:floor",
+   "op": "round",
+   "args": {
+    "numerator": "18446744073709551615",
+    "denominator": "2",
+    "mode": "floor"
+   },
+   "expect": "9223372036854775807",
+   "note": "(2^64-1)/2: tie at the int64 edge, beyond Number precision"
+  },
+  {
+   "id": "round:18446744073709551615/2:ceiling",
+   "op": "round",
+   "args": {
+    "numerator": "18446744073709551615",
+    "denominator": "2",
+    "mode": "ceiling"
+   },
+   "expect": "9223372036854775808",
+   "note": "(2^64-1)/2: tie at the int64 edge, beyond Number precision"
+  },
+  {
+   "id": "round:18446744073709551615/2:toward_zero",
+   "op": "round",
+   "args": {
+    "numerator": "18446744073709551615",
+    "denominator": "2",
+    "mode": "toward_zero"
+   },
+   "expect": "9223372036854775807",
+   "note": "(2^64-1)/2: tie at the int64 edge, beyond Number precision"
+  },
+  {
+   "id": "parse_minor:'0'",
+   "op": "parse_minor",
+   "args": {
+    "text": "0",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "expect": "0"
+  },
+  {
+   "id": "parse_minor:'-1'",
+   "op": "parse_minor",
+   "args": {
+    "text": "-1",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "expect": "-1"
+  },
+  {
+   "id": "parse_minor:'9223372036854775807'",
+   "op": "parse_minor",
+   "args": {
+    "text": "9223372036854775807",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "expect": "9223372036854775807"
+  },
+  {
+   "id": "parse_minor:'-9223372036854775808'",
+   "op": "parse_minor",
+   "args": {
+    "text": "-9223372036854775808",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "expect": "-9223372036854775808"
+  },
+  {
+   "id": "parse_minor:'-0'",
+   "op": "parse_minor",
+   "args": {
+    "text": "-0",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_minor:'007'",
+   "op": "parse_minor",
+   "args": {
+    "text": "007",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_minor:'1e3'",
+   "op": "parse_minor",
+   "args": {
+    "text": "1e3",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_minor:' 1'",
+   "op": "parse_minor",
+   "args": {
+    "text": " 1",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_minor:'1 '",
+   "op": "parse_minor",
+   "args": {
+    "text": "1 ",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_minor:'+1'",
+   "op": "parse_minor",
+   "args": {
+    "text": "+1",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_minor:'1.0'",
+   "op": "parse_minor",
+   "args": {
+    "text": "1.0",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_minor:''",
+   "op": "parse_minor",
+   "args": {
+    "text": "",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_minor:'1\\n'",
+   "op": "parse_minor",
+   "args": {
+    "text": "1\n",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_minor:'9223372036854775808'",
+   "op": "parse_minor",
+   "args": {
+    "text": "9223372036854775808",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "OVERFLOW"
+  },
+  {
+   "id": "parse_minor:'-9223372036854775809'",
+   "op": "parse_minor",
+   "args": {
+    "text": "-9223372036854775809",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "OVERFLOW"
+  },
+  {
+   "id": "parse_minor:'12345678901234567890'",
+   "op": "parse_minor",
+   "args": {
+    "text": "12345678901234567890",
+    "currency": "USD",
+    "scale": 2
+   },
+   "note": "",
+   "refuse": "MINOR_SYNTAX"
+  },
+  {
+   "id": "parse_decimal:0.005:None",
+   "op": "parse_decimal",
+   "args": {
+    "text": "0.005",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": null
+   },
+   "note": "",
+   "refuse": "PRECISION_LOSS"
+  },
+  {
+   "id": "parse_decimal:0.005:half_even",
+   "op": "parse_decimal",
+   "args": {
+    "text": "0.005",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_even"
+   },
+   "note": "",
+   "expect": "0"
+  },
+  {
+   "id": "parse_decimal:0.005:half_up",
+   "op": "parse_decimal",
+   "args": {
+    "text": "0.005",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_up"
+   },
+   "note": "",
+   "expect": "1"
+  },
+  {
+   "id": "parse_decimal:0.015:half_even",
+   "op": "parse_decimal",
+   "args": {
+    "text": "0.015",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_even"
+   },
+   "note": "",
+   "expect": "2"
+  },
+  {
+   "id": "parse_decimal:0.025:half_even",
+   "op": "parse_decimal",
+   "args": {
+    "text": "0.025",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_even"
+   },
+   "note": "",
+   "expect": "2"
+  },
+  {
+   "id": "parse_decimal:0.025:half_up",
+   "op": "parse_decimal",
+   "args": {
+    "text": "0.025",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_up"
+   },
+   "note": "",
+   "expect": "3"
+  },
+  {
+   "id": "parse_decimal:-0.005:half_up",
+   "op": "parse_decimal",
+   "args": {
+    "text": "-0.005",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_up"
+   },
+   "note": "",
+   "expect": "-1"
+  },
+  {
+   "id": "parse_decimal:-0.005:half_even",
+   "op": "parse_decimal",
+   "args": {
+    "text": "-0.005",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_even"
+   },
+   "note": "",
+   "expect": "0"
+  },
+  {
+   "id": "parse_decimal:1.005:half_even",
+   "op": "parse_decimal",
+   "args": {
+    "text": "1.005",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_even"
+   },
+   "note": "",
+   "expect": "100"
+  },
+  {
+   "id": "parse_decimal:1.005:half_up",
+   "op": "parse_decimal",
+   "args": {
+    "text": "1.005",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_up"
+   },
+   "note": "",
+   "expect": "101"
+  },
+  {
+   "id": "parse_decimal:2.675:half_up",
+   "op": "parse_decimal",
+   "args": {
+    "text": "2.675",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": "half_up"
+   },
+   "note": "",
+   "expect": "268"
+  },
+  {
+   "id": "parse_decimal:1.10:None",
+   "op": "parse_decimal",
+   "args": {
+    "text": "1.10",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": null
+   },
+   "note": "",
+   "expect": "110"
+  },
+  {
+   "id": "parse_decimal:-12.3:None",
+   "op": "parse_decimal",
+   "args": {
+    "text": "-12.3",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": null
+   },
+   "note": "",
+   "expect": "-1230"
+  },
+  {
+   "id": "parse_decimal:-0.00:None",
+   "op": "parse_decimal",
+   "args": {
+    "text": "-0.00",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": null
+   },
+   "note": "",
+   "refuse": "DECIMAL_SYNTAX"
+  },
+  {
+   "id": "parse_decimal:1.:None",
+   "op": "parse_decimal",
+   "args": {
+    "text": "1.",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": null
+   },
+   "note": "",
+   "refuse": "DECIMAL_SYNTAX"
+  },
+  {
+   "id": "parse_decimal:.5:None",
+   "op": "parse_decimal",
+   "args": {
+    "text": ".5",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": null
+   },
+   "note": "",
+   "refuse": "DECIMAL_SYNTAX"
+  },
+  {
+   "id": "parse_decimal:01.5:None",
+   "op": "parse_decimal",
+   "args": {
+    "text": "01.5",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": null
+   },
+   "note": "",
+   "refuse": "DECIMAL_SYNTAX"
+  },
+  {
+   "id": "parse_decimal:1,5:None",
+   "op": "parse_decimal",
+   "args": {
+    "text": "1,5",
+    "currency": "USD",
+    "scale": 2,
+    "rounding": null
+   },
+   "note": "",
+   "refuse": "DECIMAL_SYNTAX"
+  },
+  {
+   "id": "display:JPY:-5",
+   "op": "display",
+   "args": {
+    "currency": "JPY",
+    "scale": 0,
+    "minor": "-5"
+   },
+   "note": "",
+   "expect": "JPY -5"
+  },
+  {
+   "id": "display:USD:5",
+   "op": "display",
+   "args": {
+    "currency": "USD",
+    "scale": 2,
+    "minor": "5"
+   },
+   "note": "",
+   "expect": "USD 0.05"
+  },
+  {
+   "id": "display:BHD:-1234",
+   "op": "display",
+   "args": {
+    "currency": "BHD",
+    "scale": 3,
+    "minor": "-1234"
+   },
+   "note": "",
+   "expect": "BHD -1.234"
+  },
+  {
+   "id": "display:USD:-1",
+   "op": "display",
+   "args": {
+    "currency": "USD",
+    "scale": 2,
+    "minor": "-1"
+   },
+   "note": "",
+   "expect": "USD -0.01"
+  },
+  {
+   "id": "display:USD:0",
+   "op": "display",
+   "args": {
+    "currency": "USD",
+    "scale": 2,
+    "minor": "0"
+   },
+   "note": "",
+   "expect": "USD 0.00"
+  },
+  {
+   "id": "display:XAU:1",
+   "op": "display",
+   "args": {
+    "currency": "XAU",
+    "scale": 6,
+    "minor": "1"
+   },
+   "note": "",
+   "expect": "XAU 0.000001"
+  },
+  {
+   "id": "display:USD:9223372036854775807",
+   "op": "display",
+   "args": {
+    "currency": "USD",
+    "scale": 2,
+    "minor": "9223372036854775807"
+   },
+   "note": "",
+   "expect": "USD 92233720368547758.07"
+  },
+  {
+   "id": "display:bad:usd:2",
+   "op": "display",
+   "args": {
+    "currency": "usd",
+    "scale": 2,
+    "minor": "1"
+   },
+   "note": "",
+   "refuse": "CURRENCY"
+  },
+  {
+   "id": "display:bad:US:2",
+   "op": "display",
+   "args": {
+    "currency": "US",
+    "scale": 2,
+    "minor": "1"
+   },
+   "note": "",
+   "refuse": "CURRENCY"
+  },
+  {
+   "id": "display:bad:USD:7",
+   "op": "display",
+   "args": {
+    "currency": "USD",
+    "scale": 7,
+    "minor": "1"
+   },
+   "note": "",
+   "refuse": "SCALE"
+  },
+  {
+   "id": "display:bad:USD:-1",
+   "op": "display",
+   "args": {
+    "currency": "USD",
+    "scale": -1,
+    "minor": "1"
+   },
+   "note": "",
+   "refuse": "SCALE"
+  },
+  {
+   "id": "add:currency-mismatch",
+   "op": "add",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "100"
+    ],
+    "b": [
+     "EUR",
+     2,
+     "100"
+    ]
+   },
+   "note": "",
+   "refuse": "CURRENCY_MISMATCH"
+  },
+  {
+   "id": "add:scale-mismatch",
+   "op": "add",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "100"
+    ],
+    "b": [
+     "USD",
+     3,
+     "100"
+    ]
+   },
+   "note": "",
+   "refuse": "SCALE_MISMATCH"
+  },
+  {
+   "id": "add:overflow",
+   "op": "add",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "9223372036854775807"
+    ],
+    "b": [
+     "USD",
+     2,
+     "1"
+    ]
+   },
+   "note": "",
+   "refuse": "OVERFLOW"
+  },
+  {
+   "id": "add:ok",
+   "op": "add",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "-150"
+    ],
+    "b": [
+     "USD",
+     2,
+     "25"
+    ]
+   },
+   "note": "",
+   "expect": "-125"
+  },
+  {
+   "id": "subtract:underflow",
+   "op": "subtract",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "-9223372036854775808"
+    ],
+    "b": [
+     "USD",
+     2,
+     "1"
+    ]
+   },
+   "note": "",
+   "refuse": "OVERFLOW"
+  },
+  {
+   "id": "negate:min",
+   "op": "negate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "-9223372036854775808"
+    ]
+   },
+   "note": "",
+   "refuse": "OVERFLOW"
+  },
+  {
+   "id": "multiply:tie-even",
+   "op": "multiply",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "5"
+    ],
+    "factor": [
+     "1",
+     "2"
+    ],
+    "mode": "half_even"
+   },
+   "note": "",
+   "expect": "2"
+  },
+  {
+   "id": "multiply:overflow",
+   "op": "multiply",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "9223372036854775807"
+    ],
+    "factor": [
+     "2",
+     "1"
+    ],
+    "mode": "half_even"
+   },
+   "note": "",
+   "refuse": "OVERFLOW"
+  },
+  {
+   "id": "multiply:float-factor",
+   "op": "multiply",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "5"
+    ],
+    "factor": 0.5,
+    "mode": "half_even"
+   },
+   "note": "",
+   "refuse": "NOT_EXACT"
+  },
+  {
+   "id": "multiply:no-mode",
+   "op": "multiply",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "5"
+    ],
+    "factor": [
+     "1",
+     "3"
+    ],
+    "mode": "nearest"
+   },
+   "note": "",
+   "refuse": "ROUNDING_MODE"
+  },
+  {
+   "id": "rescale:('USD', 3, '1235'):2:half_even",
+   "op": "rescale",
+   "args": {
+    "a": [
+     "USD",
+     3,
+     "1235"
+    ],
+    "scale": 2,
+    "mode": "half_even"
+   },
+   "note": "",
+   "expect": "124"
+  },
+  {
+   "id": "rescale:('USD', 3, '1225'):2:half_even",
+   "op": "rescale",
+   "args": {
+    "a": [
+     "USD",
+     3,
+     "1225"
+    ],
+    "scale": 2,
+    "mode": "half_even"
+   },
+   "note": "",
+   "expect": "122"
+  },
+  {
+   "id": "rescale:('USD', 3, '1225'):2:half_up",
+   "op": "rescale",
+   "args": {
+    "a": [
+     "USD",
+     3,
+     "1225"
+    ],
+    "scale": 2,
+    "mode": "half_up"
+   },
+   "note": "",
+   "expect": "123"
+  },
+  {
+   "id": "rescale:('USD', 3, '-1225'):2:half_up",
+   "op": "rescale",
+   "args": {
+    "a": [
+     "USD",
+     3,
+     "-1225"
+    ],
+    "scale": 2,
+    "mode": "half_up"
+   },
+   "note": "",
+   "expect": "-123"
+  },
+  {
+   "id": "rescale:('USD', 2, '123'):3:half_even",
+   "op": "rescale",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "123"
+    ],
+    "scale": 3,
+    "mode": "half_even"
+   },
+   "note": "",
+   "expect": "1230"
+  },
+  {
+   "id": "rescale:('JPY', 0, '7'):0:half_even",
+   "op": "rescale",
+   "args": {
+    "a": [
+     "JPY",
+     0,
+     "7"
+    ],
+    "scale": 0,
+    "mode": "half_even"
+   },
+   "note": "",
+   "expect": "7"
+  },
+  {
+   "id": "total:empty",
+   "op": "total",
+   "args": {
+    "items": []
+   },
+   "note": "",
+   "refuse": "EMPTY_SUM"
+  },
+  {
+   "id": "total:mixed",
+   "op": "total",
+   "args": {
+    "items": [
+     [
+      "USD",
+      2,
+      "100"
+     ],
+     [
+      "EUR",
+      2,
+      "50"
+     ]
+    ]
+   },
+   "note": "",
+   "refuse": "CURRENCY_MISMATCH"
+  },
+  {
+   "id": "totals_by_currency:mixed",
+   "op": "totals_by_currency",
+   "args": {
+    "items": [
+     [
+      "USD",
+      2,
+      "100"
+     ],
+     [
+      "EUR",
+      2,
+      "50"
+     ],
+     [
+      "USD",
+      2,
+      "-30"
+     ]
+    ]
+   },
+   "note": "",
+   "expect": {
+    "EUR/2": "50",
+    "USD/2": "70"
+   }
+  },
+  {
+   "id": "allocate:100:[1, 1, 1]",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "100"
+    ],
+    "weights": [
+     1,
+     1,
+     1
+    ]
+   },
+   "note": "",
+   "expect": [
+    "34",
+    "33",
+    "33"
+   ]
+  },
+  {
+   "id": "allocate:-100:[1, 1, 1]",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "-100"
+    ],
+    "weights": [
+     1,
+     1,
+     1
+    ]
+   },
+   "note": "",
+   "expect": [
+    "-34",
+    "-33",
+    "-33"
+   ]
+  },
+  {
+   "id": "allocate:5:[3, 3, 3, 1]",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "5"
+    ],
+    "weights": [
+     3,
+     3,
+     3,
+     1
+    ]
+   },
+   "note": "",
+   "expect": [
+    "2",
+    "2",
+    "1",
+    "0"
+   ]
+  },
+  {
+   "id": "allocate:0:[1, 2]",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "0"
+    ],
+    "weights": [
+     1,
+     2
+    ]
+   },
+   "note": "",
+   "expect": [
+    "0",
+    "0"
+   ]
+  },
+  {
+   "id": "allocate:1000:[1, 2, 3]",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "1000"
+    ],
+    "weights": [
+     1,
+     2,
+     3
+    ]
+   },
+   "note": "",
+   "expect": [
+    "167",
+    "333",
+    "500"
+   ]
+  },
+  {
+   "id": "allocate:1:[1, 1]",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "1"
+    ],
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "note": "",
+   "expect": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "id": "allocate:7:[0, 5, 0]",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "7"
+    ],
+    "weights": [
+     0,
+     5,
+     0
+    ]
+   },
+   "note": "",
+   "expect": [
+    "0",
+    "7",
+    "0"
+   ]
+  },
+  {
+   "id": "allocate:9223372036854775807:[1, 1]",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "9223372036854775807"
+    ],
+    "weights": [
+     1,
+     1
+    ]
+   },
+   "note": "",
+   "expect": [
+    "4611686018427387904",
+    "4611686018427387903"
+   ]
+  },
+  {
+   "id": "allocate:zero-weights",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "1"
+    ],
+    "weights": [
+     0,
+     0
+    ]
+   },
+   "note": "",
+   "refuse": "ZERO_WEIGHTS"
+  },
+  {
+   "id": "allocate:negative-weight",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "10"
+    ],
+    "weights": [
+     1,
+     -1
+    ]
+   },
+   "note": "",
+   "refuse": "NEGATIVE_WEIGHT"
+  },
+  {
+   "id": "allocate:empty",
+   "op": "allocate",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "10"
+    ],
+    "weights": []
+   },
+   "note": "",
+   "refuse": "WEIGHTS"
+  },
+  {
+   "id": "rate:250:bps",
+   "op": "rate",
+   "args": {
+    "value": 250,
+    "unit": "bps"
+   },
+   "note": "",
+   "expect": [
+    "1",
+    "40"
+   ]
+  },
+  {
+   "id": "rate:3.5:percent",
+   "op": "rate",
+   "args": {
+    "value": "3.5",
+    "unit": "percent"
+   },
+   "note": "",
+   "expect": [
+    "7",
+    "200"
+   ]
+  },
+  {
+   "id": "rate:10000:ppm",
+   "op": "rate",
+   "args": {
+    "value": 10000,
+    "unit": "ppm"
+   },
+   "note": "",
+   "expect": [
+    "1",
+    "100"
+   ]
+  },
+  {
+   "id": "rate:0.035:ratio",
+   "op": "rate",
+   "args": {
+    "value": "0.035",
+    "unit": "ratio"
+   },
+   "note": "",
+   "expect": [
+    "7",
+    "200"
+   ]
+  },
+  {
+   "id": "rate:0:bps",
+   "op": "rate",
+   "args": {
+    "value": 0,
+    "unit": "bps"
+   },
+   "note": "",
+   "expect": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "rate:-0.25:percent",
+   "op": "rate",
+   "args": {
+    "value": "-0.25",
+    "unit": "percent"
+   },
+   "note": "",
+   "expect": [
+    "-1",
+    "400"
+   ]
+  },
+  {
+   "id": "rate:bad:1.5:percent",
+   "op": "rate",
+   "args": {
+    "value": 1.5,
+    "unit": "percent"
+   },
+   "note": "",
+   "refuse": "NOT_EXACT"
+  },
+  {
+   "id": "rate:bad:1:basis",
+   "op": "rate",
+   "args": {
+    "value": 1,
+    "unit": "basis"
+   },
+   "note": "",
+   "refuse": "RATE_UNIT"
+  },
+  {
+   "id": "rate:bad:1e-3:ratio",
+   "op": "rate",
+   "args": {
+    "value": "1e-3",
+    "unit": "ratio"
+   },
+   "note": "",
+   "refuse": "RATE_SYNTAX"
+  },
+  {
+   "id": "rate:bad:True:ratio",
+   "op": "rate",
+   "args": {
+    "value": true,
+    "unit": "ratio"
+   },
+   "note": "",
+   "refuse": "NOT_EXACT"
+  },
+  {
+   "id": "convert:('USD', 2, '10000'):EUR:half_even",
+   "op": "convert",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "10000"
+    ],
+    "target": "EUR",
+    "scale": 2,
+    "fx": [
+     "23",
+     "25"
+    ],
+    "mode": "half_even"
+   },
+   "note": "",
+   "expect": "9200"
+  },
+  {
+   "id": "convert:('JPY', 0, '12345'):USD:half_even",
+   "op": "convert",
+   "args": {
+    "a": [
+     "JPY",
+     0,
+     "12345"
+    ],
+    "target": "USD",
+    "scale": 2,
+    "fx": [
+     "1",
+     "150"
+    ],
+    "mode": "half_even"
+   },
+   "note": "",
+   "expect": "8230"
+  },
+  {
+   "id": "convert:('USD', 2, '1'):JPY:half_even",
+   "op": "convert",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "1"
+    ],
+    "target": "JPY",
+    "scale": 0,
+    "fx": [
+     "150",
+     "1"
+    ],
+    "mode": "half_even"
+   },
+   "note": "",
+   "expect": "2"
+  },
+  {
+   "id": "convert:('USD', 2, '1'):JPY:toward_zero",
+   "op": "convert",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "1"
+    ],
+    "target": "JPY",
+    "scale": 0,
+    "fx": [
+     "150",
+     "1"
+    ],
+    "mode": "toward_zero"
+   },
+   "note": "",
+   "expect": "1"
+  },
+  {
+   "id": "convert:('USD', 2, '3'):JPY:half_even",
+   "op": "convert",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "3"
+    ],
+    "target": "JPY",
+    "scale": 0,
+    "fx": [
+     "150",
+     "1"
+    ],
+    "mode": "half_even"
+   },
+   "note": "",
+   "expect": "4"
+  },
+  {
+   "id": "convert:('USD', 2, '-3'):JPY:half_up",
+   "op": "convert",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "-3"
+    ],
+    "target": "JPY",
+    "scale": 0,
+    "fx": [
+     "150",
+     "1"
+    ],
+    "mode": "half_up"
+   },
+   "note": "",
+   "expect": "-5"
+  },
+  {
+   "id": "convert:bad:None:EUR",
+   "op": "convert",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "100"
+    ],
+    "target": "EUR",
+    "scale": 2,
+    "fx": null,
+    "mode": "half_even"
+   },
+   "note": "",
+   "refuse": "FX_RATE_REQUIRED"
+  },
+  {
+   "id": "convert:bad:['0', '1']:EUR",
+   "op": "convert",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "100"
+    ],
+    "target": "EUR",
+    "scale": 2,
+    "fx": [
+     "0",
+     "1"
+    ],
+    "mode": "half_even"
+   },
+   "note": "",
+   "refuse": "FX_RATE_DOMAIN"
+  },
+  {
+   "id": "convert:bad:['-1', '1']:EUR",
+   "op": "convert",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "100"
+    ],
+    "target": "EUR",
+    "scale": 2,
+    "fx": [
+     "-1",
+     "1"
+    ],
+    "mode": "half_even"
+   },
+   "note": "",
+   "refuse": "FX_RATE_DOMAIN"
+  },
+  {
+   "id": "convert:bad:['2', '1']:USD",
+   "op": "convert",
+   "args": {
+    "a": [
+     "USD",
+     2,
+     "100"
+    ],
+    "target": "USD",
+    "scale": 2,
+    "fx": [
+     "2",
+     "1"
+    ],
+    "mode": "half_even"
+   },
+   "note": "",
+   "refuse": "FX_SAME_CURRENCY"
+  }
+ ]
+}
