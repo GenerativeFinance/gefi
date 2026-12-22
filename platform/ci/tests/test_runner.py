@@ -317,6 +317,23 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(next(c for c in assess(stamped, jobs, "candidate", "same-source", attempt="2")
                               if c["name"] == "python")["producer_status"], "producer_unknown")
 
+    def test_a_foreign_run_is_neither_current_nor_reused_even_at_the_same_revision(self):
+        from aggregate import produced
+
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
+        reports = passing_reports(jobs)
+        producer = {"run_id": "101", "run_attempt": "2", "job": "financial", "created_at": "2026-12-10T17:14:49Z"}
+        reports["financial"]["producer"] = producer
+        for attempt in ("1", "2"):
+            with self.subTest(attempt=attempt):
+                producer["run_attempt"] = attempt
+                entries = assess(reports, jobs, "candidate", "same-source", attempt="2", run_id="102")
+                check = next(c for c in entries if c["name"] == "financial")
+                self.assertEqual(check["status"], "passed")
+                self.assertEqual(check["producer_status"], "foreign_run")
+                self.assertIsNone(check["reused_from_attempt"])
+                self.assertEqual(produced(check), f" [run 101, attempt {attempt}, foreign]")
+
     def test_required_summary_lists_the_producing_attempt_per_lane(self):
         from aggregate import produced
         self.assertEqual(produced({"producer_status": "reused", "producer": {"run_attempt": "1"}}), " [attempt 1, reused]")

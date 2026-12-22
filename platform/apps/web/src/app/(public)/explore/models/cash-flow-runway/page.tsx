@@ -1,3 +1,4 @@
+import { RUNWAY_METHOD_HREF } from "@/lib/m8/learning-context";
 import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -79,7 +80,7 @@ export default function CashFlowRunwayPage() {
 <tr><td>Cash</td><td className="mono sm">previous cash + net cash flow</td></tr>
 <tr><td>Runway</td><td className="sm">full months before month-end cash first goes below zero (“24+” if never)</td></tr>
 </tbody></table></div>
-<p className="sm mu" style={{marginTop: "10px"}}>Not modelled: tax, financing, working-capital timing, seasonality. <Link href="/resources/methods/runway-calculation">Read the full method</Link></p>
+<p className="sm mu" style={{marginTop: "10px"}}>Not modelled: tax, financing, working-capital timing, seasonality. <Link href={RUNWAY_METHOD_HREF}>Model guide for MDL-0007 v1.3</Link></p>
 </div>
 <div className="b">
 <h2 className="h3" id="checks" tabIndex={-1}>Evaluation</h2>

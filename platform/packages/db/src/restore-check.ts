@@ -6,7 +6,7 @@
 // It imports the recovery driver's reconciliation (#93, written by #1275's owner) and does not edit it.
 // `postgresRecoveryDriver().restore` is not used: its snapshot index lives in process memory, and a scheduled check
 // starts from a backup file and the previous check's record instead.
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -89,8 +89,11 @@ export async function runRestoreCheck(options: RestoreCheckOptions): Promise<Res
   const now = options.now ?? (() => new Date());
   const checkedAt = now().toISOString();
   const tool = (name: string) => options.pgBin ? `${options.pgBin}/${name}` : name;
-  const safeId = options.backup.id.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 32);
-  const target = `release-validation-restore-${safeId}-${checkedAt.replace(/\D/g, "").slice(0, 14)}`;
+  const prefix = "release-validation-restore-";
+  const suffix = `-${randomBytes(10).toString("hex")}`;
+  // PostgreSQL truncates identifiers to 63 bytes, while the connection and evidence use the full name.
+  const safeId = options.backup.id.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 63 - prefix.length - suffix.length);
+  const target = `${prefix}${safeId}${suffix}`;
   const previous = options.previous;
   if (previous && previous.status !== "passed") throw new Error("previous_record_not_passing");
   const record: RestoreCheckRecord = {
@@ -130,9 +133,10 @@ export async function runRestoreCheck(options: RestoreCheckOptions): Promise<Res
 
   const admin = postgres(options.adminUrl, { max: 1, onnotice: () => undefined });
   const url = targetUrl(options.adminUrl, target);
+  let created = false;
   try {
-    await admin.unsafe(`drop database if exists "${target}" with (force)`);
     await admin.unsafe(`create database "${target}"`);
+    created = true;
     // 2. Restore. A truncated, corrupt or foreign file stops here with the backup named.
     try {
       await run(tool("pg_restore"), ["--exit-on-error", "--no-owner", "--dbname", url, options.backup.file]);
@@ -204,8 +208,10 @@ export async function runRestoreCheck(options: RestoreCheckOptions): Promise<Res
   } finally {
     // 6. The restored copy never outlives its check.
     try {
-      await admin.unsafe(`drop database if exists "${target}" with (force)`);
-      record.restoredCopyDropped = (await admin`select 1 from pg_database where datname = ${target}`).length === 0;
+      if (created) {
+        await admin.unsafe(`drop database if exists "${target}" with (force)`);
+        record.restoredCopyDropped = (await admin`select 1 from pg_database where datname = ${target}`).length === 0;
+      }
     } finally { await admin.end({ timeout: 1 }); }
     if (!record.restoredCopyDropped && record.status === "passed") { record.status = "failed"; record.reasons.push(`restored_copy_not_dropped:${target}`); }
   }

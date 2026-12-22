@@ -80,8 +80,8 @@ private `gefi-intel-artifacts` R2 bucket (#1667). It is not provisioned; `Memory
 
 - **Content addressing and deduplication.** The key is the SHA-256 of the bytes. Writes are create-only (R2 `onlyIf`
   `etagDoesNotMatch: "*"`) and carry the SHA-256 so the store rejects altered bytes. Identical bytes give one object
-  (`created: false` on the second write). An existing object of a different length is reported
-  (`existing_object_mismatch`), never overwritten.
+  (`created: false` on the second write) only after the existing object's length and SHA-256 match.
+  The store reports `existing_object_mismatch` and leaves the object in place when either differs.
 - **Manifest-bound reads.** `read(entry)` needs the project, zone, exact length and SHA-256, and re-hashes the returned
   bytes. Failure codes: `digest_mismatch`, `object_missing`, `cross_project_read`, `quarantined`.
 - **Quarantine is not approved.** Received bytes land in `quarantine`. `approve()` re-verifies them and copies them to
