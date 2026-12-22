@@ -1,0 +1,91 @@
+# Incident response runbook
+
+Work item OPS-02 ([#1282](https://github.com/GenerativeFinance/gefi/issues/1282)). This is a draft.
+
+> **Unconfirmed commitments.** The owner has not named a monitored incident contact or a reporter acknowledgement target on #1282. Every time target below marked *proposed* is a planning value, not a commitment, and must not be published until the owner confirms it on #1282.
+
+## Roles
+
+People are assigned when an incident opens. One person may hold several roles; the incident lead role cannot be left empty.
+
+| Role | Responsibility |
+|---|---|
+| **Incident lead** | Opens the incident, sets severity, assigns roles, decides containment and keeps the timeline. |
+| **Technical responder** | Runs containment and recovery steps, and preserves evidence. |
+| **Communications** | Drafts every external message. Sends nothing without the owner's approval. |
+| **Owner and legal** | Decides customer, partner and regulator notice, and approves external messages. |
+
+## Severity
+
+| Level | Meaning | Examples |
+|---|---|---|
+| **SEV1** | Customer or partner data exposed, or a credential that grants production or tenant access leaked | Cross-tenant read; leaked `DATABASE_URL`; leaked `GOOGLE_OAUTH_CLIENT_SECRET` |
+| **SEV2** | Rule or licence breach without confirmed exposure, or the service is down | Real company figure on staging; licensed dataset used outside its terms; outage |
+| **SEV3** | Weakness with no evidence of use | A vulnerability report; a misconfiguration found in review |
+
+## First hour (all scenarios)
+
+1. Open an incident record: a private issue or the channel the owner names. Include UTC start time, reporter, severity and lead.
+2. [Preserve evidence](#evidence-preservation) before changing anything that would overwrite it.
+3. Contain, using the scenario steps below.
+4. Note every action in the timeline with a UTC time.
+5. By the end of the first hour (*proposed*), the lead decides whether the [disclosure decision points](#disclosure-decision-points) apply.
+
+### Leaked credential
+
+1. Identify the secret in [`secrets-inventory.md`](../security/secrets-inventory.md) and read its "What breaks on rotation" column.
+2. Rotate the secret at its current store, and its provider counterpart (the Google or GitHub OAuth client, a database role password or a Cloudflare token).
+3. Remove the value where it appeared, for example by deleting a CI log. Do not rewrite shared git history without the owner's approval. A value that was committed stays compromised even after removal, so it must be rotated.
+4. Review access logs for the exposure window: Cloudflare, the database and the identity provider.
+5. For `GOOGLE_OAUTH_CLIENT_SECRET`, rotation ends all sessions; tell users through Communications.
+
+### Cross-tenant exposure
+
+1. Stop the affected route or service. A process refusing to serve is preferred to a partial fix.
+2. Record which tenants, resources and time window are affected, from `audit_events` and API logs.
+3. Do not delete the exposed records or audit rows; they are evidence.
+4. SEV1. Owner and legal decide notice.
+
+### Real company figure found on staging
+
+Staging and demo hold synthetic data only. A real company figure there is an incident, whatever its source.
+
+1. Record where it was found (table, row identifier, route) and who entered it, without copying the figure into the incident record.
+2. Delete it from staging. Append-only tables cannot be edited in place, so record the deletion in the incident record and follow the database operator's procedure.
+3. Check backups and CI artifacts that may also hold it.
+4. Find the cause: the input path that accepted it, and the person or process that supplied it.
+
+### Data-licence breach
+
+1. Stop the use: disable the dataset or the run that uses it.
+2. Record the dataset, licence terms, use and time window, from dataset rights records and run receipts.
+3. Owner and legal decide whether the licensor must be told.
+
+### Outage
+
+1. Check whether a recent deploy caused it. For the web app, roll back through the Pages deployment history ([`platform/infra/pages/README.md`](../../infra/pages/README.md), "For a production incident").
+2. Do not override a production refusal: production start-up is refused on purpose until the release gates pass.
+3. Emergency changes follow [`platform/domain/DELIVERY.md`](../../domain/DELIVERY.md): a named authorized owner, incident reason, time boundary, audit trail, follow-up and readback.
+
+## Evidence preservation
+
+- Keep the append-only tables (`audit_events` and the evidence tables protected by `immutable_evidence` triggers). Do not disable triggers to clean up.
+- Keep the CI run logs and artifacts for the window. Download them before they expire.
+- Take a database dump before any recovery step that changes data, and record its hash.
+- Record who accessed which evidence.
+
+## Disclosure decision points
+
+The lead brings each of these to the owner and legal. They decide; this runbook does not.
+
+| Decision | Who | When (*proposed*) |
+|---|---|---|
+| Is personal data or customer financial data involved? | Owner and legal | Within the first hour |
+| Must a customer or partner be told, and when? | Owner and legal | Within 24 hours of confirmation |
+| Is a regulator or authority notice required, and by what legal deadline? | Legal | As soon as the facts are known. Statutory deadlines depend on jurisdiction and contract and are not set here. |
+| Reporter acknowledgement target | Owner | **Not confirmed.** The owner confirms it on #1282. |
+
+## After the incident
+
+- Write a review within five business days (*proposed*): timeline, cause, what worked, gaps and one follow-up issue per gap.
+- Update the affected rows in [`platform/security/release-gates.json`](../../security/release-gates.json) (#1281) only with evidence links. An incident never marks a row `passed`.

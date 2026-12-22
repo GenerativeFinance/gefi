@@ -2,8 +2,13 @@ export const metadata = {"title": "One workspace for building, evaluating and go
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
-import { CAPABILITY_SNAPSHOT, CAPABILITY_TRUTH, OWNER_API_READERS } from "@/lib/m8/capability-truth";
+import { CAPABILITY_TRUTH, OWNER_API_READERS } from "@/lib/m8/capability-truth";
+import { buildIdentity } from "@/lib/site/build-id.mjs";
 import { ADDED_TEMPLATES, DECEMBER_4_TEMPLATES, DESIGN_ISSUES, PENDING_TEMPLATES, templateOf } from "@/lib/m8/template-coverage";
+
+// Rendered once at build time, so the build shown is the commit the Next.js build ID is set from (#1209, #1288).
+export const dynamic = "force-static";
+const BUILD = buildIdentity(process.env);
 
 // Design source: M8 canvas · Main
 export default function ProgrammePage() {
@@ -73,7 +78,7 @@ export default function ProgrammePage() {
 
 <div className="split">
 <section className="card wide" aria-labelledby="h-truth">
-<div className="ch"><h2 id="h-truth" className="h3s">Capability truth ({CAPABILITY_SNAPSHOT.date} · main {CAPABILITY_SNAPSHOT.revision})</h2></div>
+<div className="ch"><h2 id="h-truth" className="h3s">Capability truth (build <span className="mono" data-testid="capability-build">{BUILD.label}</span>)</h2></div>
 <div className="tw" role="region" tabIndex={0} aria-labelledby="h-truth"><table className="tbl"><thead><tr><th scope="col">Capability</th><th scope="col">Status</th><th scope="col">What the application does</th></tr></thead><tbody>
 {CAPABILITY_TRUTH.map((row) => (
 <tr key={row.capability}><th scope="row" style={{fontWeight: 400, whiteSpace: "normal"}}>{row.capability}</th><td style={{whiteSpace: "normal"}}><span className={`chip ${row.tone}`} style={{whiteSpace: "normal"}}>{row.status}</span></td><td className="mu" style={{whiteSpace: "normal"}}>{row.detail}{row.capability === "Owner API reads" && (
@@ -81,7 +86,7 @@ export default function ProgrammePage() {
 )}</td></tr>
 ))}
 </tbody></table></div>
-<p className="xs mu2" style={{marginTop: "8px"}}>Read from source on main, not from a running deployment. Sources are listed in <span className="mono">lib/m8/capability-truth.ts</span>.</p>
+<p className="xs mu2" style={{marginTop: "8px"}}>Read from the source this page was built from{BUILD.sha ? <> (commit <span className="mono">{BUILD.sha}</span>)</> : ", whose commit is not known"}, not from a running deployment. Sources are listed in <span className="mono">lib/m8/capability-truth.ts</span>.</p>
 </section>
 <section className="card wide" aria-labelledby="h-templates">
 <div className="ch"><h2 id="h-templates" className="h3s">Route templates and their design issues</h2><span className="mu sm">{DECEMBER_4_TEMPLATES.length} from the 4 December table · {ADDED_TEMPLATES.length} added since · {PENDING_TEMPLATES.length} in open PRs</span></div>

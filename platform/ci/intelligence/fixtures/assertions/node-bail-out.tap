@@ -1,0 +1,110 @@
+TAP version 13
+# Subtest: ledger
+    # Subtest: posts a balanced entry
+    ok 1 - posts a balanced entry
+      ---
+      duration_ms: 0.479714
+      type: 'test'
+      ...
+    # Subtest: rounding
+        # Subtest: keeps minor units exact
+        ok 1 - keeps minor units exact
+          ---
+          duration_ms: 1.02756
+          type: 'test'
+          ...
+        # Subtest: refuses a fractional minor unit
+        not ok 2 - refuses a fractional minor unit
+          ---
+          duration_ms: 0.619975
+          type: 'test'
+          location: '/ROOT/sample.case.mjs:11:5'
+          failureType: 'testCodeFailure'
+          error: |-
+            Expected values to be strictly equal:
+            
+            false !== true
+            
+          code: 'ERR_ASSERTION'
+          name: 'AssertionError'
+          expected: true
+          actual: false
+          operator: 'strictEqual'
+          stack: |-
+            TestContext.<anonymous> (file:///ROOT/sample.case.mjs:11:56)
+            Test.runInAsyncScope (node:async_hooks:214:14)
+            Test.run (node:internal/test_runner/test:1047:25)
+            Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+            Test.postRun (node:internal/test_runner/test:1173:19)
+            Test.run (node:internal/test_runner/test:1101:12)
+            async Promise.all (index 0)
+            async Suite.run (node:internal/test_runner/test:1442:7)
+            async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+          ...
+        1..2
+    not ok 2 - rounding
+      ---
+      duration_ms: 1.80543
+      type: 'suite'
+      location: '/ROOT/sample.case.mjs:9:3'
+      failureType: 'subtestsFailed'
+      error: '1 subtest failed'
+      code: 'ERR_TEST_FAILURE'
+      ...
+    1..2
+not ok 1 - ledger
+  ---
+  duration_ms: 2.97124
+  type: 'suite'
+  location: '/ROOT/sample.case.mjs:7:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: repeats
+    # Subtest: same title
+    ok 1 - same title
+      ---
+      duration_ms: 0.147399
+      type: 'test'
+      ...
+    # Subtest: same title
+    ok 2 - same title
+      ---
+      duration_ms: 0.058877
+      type: 'test'
+      ...
+    1..2
+ok 2 - repeats
+  ---
+  duration_ms: 0.33701
+  type: 'suite'
+  ...
+# Subtest: spaced   title  with\\ttab
+ok 3 - spaced   title  with\\ttab
+  ---
+  duration_ms: 0.165627
+  type: 'test'
+  ...
+# Subtest: skipped case
+ok 4 - skipped case # SKIP
+  ---
+  duration_ms: 0.081175
+  type: 'test'
+  ...
+# Subtest: todo case
+ok 5 - todo case # TODO
+  ---
+  duration_ms: 0.073551
+  type: 'test'
+  ...
+Bail out! database unavailable
+1..5
+# tests 8
+# suites 3
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 1
+# todo 1
+# duration_ms 53.029471

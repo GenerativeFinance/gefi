@@ -36,3 +36,15 @@ test("an unknown revision has no fallback evidence or history", async () => {
   assert.equal(await readProviderProposalFixture("4"), null);
   assert.equal(await readProviderProposalFixture("2,3"), null);
 });
+
+test("the revisions table is read through the same checks and says when a revision was not checked", async () => {
+  const { providerProposalRows } = await import("./provider-proposal-fixture.ts");
+  const rows = await providerProposalRows();
+  assert.deepEqual(rows.map(row => [row.revision, row.source, row.checkedAt, row.outcome]), [
+    ["1", "DS-0102@1", null, "Pending policy check"],
+    ["2", "DS-0102@2", "2026-08-05T12:15:00Z", "Refused"],
+    ["3", "DS-0102@3", "2026-11-19T12:15:00Z", "Eligible for review"],
+  ]);
+  const broken = await providerProposalRows(VERSIONS.filter(row => row.key !== "DS-0102@2"));
+  assert.deepEqual(broken.map(row => row.available), [true, false, false]);
+});

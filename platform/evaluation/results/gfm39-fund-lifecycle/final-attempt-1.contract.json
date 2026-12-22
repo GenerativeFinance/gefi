@@ -1,0 +1,84 @@
+{
+  "criteria": [
+    {
+      "description": "Independent dated cash, fees, commitments and NAV relationships agree exactly at minor-unit and rational precision.",
+      "id": "financial-reference-mismatches",
+      "metricId": "financial-reference-mismatches",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "checks"
+    },
+    {
+      "description": "Analytical one-sign-change IRR reference and two known multiple-sign roots are handled with declared rate1e-12 and NPV1e-8minor tolerances; no arbitrary root selected.",
+      "id": "return-reference-mismatches",
+      "metricId": "return-reference-mismatches",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "checks"
+    },
+    {
+      "description": "Cash, called/paid/unpaid/unfunded, LP distributions and recycling preserve accepted identities, including explicit negative cash/reserve shortfalls.",
+      "id": "invariant-violations",
+      "metricId": "invariant-violations",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "checks"
+    },
+    {
+      "description": "Same original string seed, input and environment reproduce retained observations; input remains unchanged and normalized computation never replaces submitted identity.",
+      "id": "reexecution-mismatches",
+      "metricId": "reexecution-mismatches",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "checks"
+    },
+    {
+      "description": "Zero paid-in, negative NAV, missing exits, unbound scenario marks and infeasible shifted investment sequence never acquire fabricated returns or availability.",
+      "id": "missing-state-violations",
+      "metricId": "missing-state-violations",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "checks"
+    }
+  ],
+  "metrics": [
+    {
+      "denominator": 416,
+      "id": "financial-reference-mismatches",
+      "interval": null,
+      "unit": "checks",
+      "value": 0
+    },
+    {
+      "denominator": 204,
+      "id": "return-reference-mismatches",
+      "interval": null,
+      "unit": "checks",
+      "value": 0
+    },
+    {
+      "denominator": 144,
+      "id": "invariant-violations",
+      "interval": null,
+      "unit": "checks",
+      "value": 0
+    },
+    {
+      "denominator": 49,
+      "id": "reexecution-mismatches",
+      "interval": null,
+      "unit": "checks",
+      "value": 0
+    },
+    {
+      "denominator": 63,
+      "id": "missing-state-violations",
+      "interval": null,
+      "unit": "checks",
+      "value": 0
+    }
+  ],
+  "sourceProtocolSha256": "3fb548fb4873c1a80c06f02eedeec7f6d2ca689abb759db2e60b1afc76e95b52",
+  "registeredStatus": "passed",
+  "sourceReportSha256": "ad971c6c6b5e6b4238fa480e3c6ddd7beb9a8cdf292351dff8e267adb5ac1007"
+}

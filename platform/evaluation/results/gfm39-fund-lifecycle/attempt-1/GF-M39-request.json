@@ -1,0 +1,86 @@
+{
+  "modelId": "e1510000-0000-4000-8000-000000000004",
+  "modelVersion": 1,
+  "input": {
+    "feeTerms": {
+      "amountsMinor": [
+        "500",
+        "500"
+      ],
+      "annualRatePpm": null,
+      "id": "fixture-explicit",
+      "method": "explicit_amounts",
+      "version": "1"
+    },
+    "investmentDetails": [
+      {
+        "amountMinor": "10000",
+        "companyId": "A",
+        "id": "initial-A",
+        "kind": "initial",
+        "periodIndex": 0,
+        "recycledMinor": "0"
+      }
+    ],
+    "minimumLiquidityMinor": [
+      "0",
+      "0"
+    ],
+    "mode": "deterministic",
+    "plan": {
+      "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+      "currency": "USD",
+      "investmentPeriodEndExclusive": "2027-01-01",
+      "lps": [
+        {
+          "callFulfillmentPpm": 1000000,
+          "commitmentMinor": "100000",
+          "id": "LP-A"
+        }
+      ],
+      "minorDigits": 2,
+      "openingPolicy": "new_fund_zero_prior_activity",
+      "periods": [
+        {
+          "endExclusive": "2026-01-01",
+          "expensesMinor": "0",
+          "lpDistributionsMinor": "0",
+          "ordinaryCallMinor": "10500",
+          "portfolioDistributionsMinor": "0",
+          "recallCallMinor": "0",
+          "recallableLpDistributionsMinor": "0",
+          "retainedForRecyclingMinor": "0",
+          "startDate": "2025-01-01"
+        },
+        {
+          "endExclusive": "2027-01-01",
+          "expensesMinor": "0",
+          "lpDistributionsMinor": "11500",
+          "ordinaryCallMinor": "0",
+          "portfolioDistributionsMinor": "12000",
+          "recallCallMinor": "0",
+          "recallableLpDistributionsMinor": "0",
+          "retainedForRecyclingMinor": "0",
+          "startDate": "2026-01-01"
+        }
+      ],
+      "recyclingEndExclusive": "2027-01-01",
+      "recyclingLimitMinor": "0",
+      "startDate": "2025-01-01"
+    },
+    "postingDates": [
+      "2025-01-01",
+      "2026-01-01"
+    ],
+    "timing": null,
+    "valuation": {
+      "accruedCarryMinor": "0",
+      "accruedLiabilitiesMinor": "0",
+      "date": "2027-01-01",
+      "otherAssetsMinor": "0",
+      "portfolioNavMinor": "0",
+      "sourceId": "fixture-marks"
+    }
+  },
+  "proofRequired": false
+}

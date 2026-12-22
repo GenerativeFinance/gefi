@@ -360,3 +360,88 @@ export function metadataIdentity(dataset: DatasetVersion) {
     dataset.proposal,
   ]);
 }
+
+/**
+ * Counts for the sensitive-field tiles (#100, G03-S05). `fields` counts well-formed, non-duplicate
+ * entries; a marking whose field is not in the schema is set aside, not counted as marked.
+ */
+export function markingSummary(rows: readonly SchemaRow[], markings: Readonly<Record<string, string>>) {
+  const names = rows.flatMap((row) => (row.status === "field" ? [row.name] : []));
+  const marked = names.filter((name) => name in markings);
+  return {
+    fields: names.length,
+    marked: marked.length,
+    notMarked: names.length - marked.length,
+    uncategorised: marked.filter((name) => !markings[name]).length,
+    setAside: Object.keys(markings).filter((name) => !names.includes(name)),
+  };
+}
+
+/**
+ * Answers a classification read could give (#1127, a design-only contract with no route). A local draft
+ * has never been on the service, so the page's own answer is always "none_recorded"; the others are
+ * labelled demo fixtures. No state reads "approved": the contract defines no approved status.
+ */
+export const CLASSIFICATION_READ_STATES = ["none_recorded", "pending_review", "approved_missing", "not_recorded_for_schema", "history_invalid"] as const;
+export type ClassificationReadState = (typeof CLASSIFICATION_READ_STATES)[number];
+/** The fictional pending_review record shown in the fixture preview: revision 1, two fields marked. */
+export const PENDING_CLASSIFICATION_FIXTURE = { revision: 1, marked: ["customer_id", "billing_email"] } as const;
+export const APPROVED_CLASSIFICATION = "Not available · no approved state exists";
+
+export const classificationReads: Readonly<Record<ClassificationReadState, { option: string; tile: string; title: string; text: string }>> = {
+  none_recorded: {
+    option: "None recorded (this draft)",
+    tile: "None recorded",
+    title: "No classification is recorded for this dataset",
+    text: "The service holds no classification record for this dataset. That is different from a record that marks nothing. Your local marking is not a record.",
+  },
+  pending_review: {
+    option: "Pending review (demo fixture)",
+    tile: `Proposed · revision ${PENDING_CLASSIFICATION_FIXTURE.revision} · pending review`,
+    title: "Classification proposed · pending review",
+    text: "A classification proposal (revision 1) is recorded for the current schema and is waiting for review. Nobody has reviewed it, and no later status exists yet, so this page cannot say more than \"proposed\".",
+  },
+  approved_missing: {
+    option: "Approved (not available)",
+    tile: "None recorded",
+    title: "An approved classification cannot be shown",
+    text: "Classification review is not set up: who reviews, which statuses exist and how a decision is recorded have not been decided. Until they are, nothing here reads \"approved\", and no later step may rely on an approved classification.",
+  },
+  not_recorded_for_schema: {
+    option: "Schema changed (demo fixture)",
+    tile: "For an earlier schema · not applied",
+    title: "The classification on record is for a different schema",
+    text: "The newest classification record was made for an earlier schema. It is not applied to the current one, and older records are not used in its place. A draft's schema digest is not computed, so no digest is listed here.",
+  },
+  history_invalid: {
+    option: "History invalid (demo fixture)",
+    tile: "Not shown · history invalid",
+    title: "The classification history cannot be trusted",
+    text: "The record history failed its checks (for example a repeated revision or a changed digest). No markings are shown from it, and a new proposal on this history is refused.",
+  },
+};
+
+/** The "Recorded classification" cell for one field. `recordMarked` is whether the pending record marks it. */
+export function classificationCell(state: ClassificationReadState, recordMarked = false): string {
+  switch (state) {
+    case "none_recorded":
+    case "approved_missing":
+      return "None recorded · a local draft has no service record";
+    case "pending_review":
+      return `Proposed · revision ${PENDING_CLASSIFICATION_FIXTURE.revision} · pending review · ${recordMarked ? "marked" : "not marked"}`;
+    case "not_recorded_for_schema":
+      return "Not applied · record is for an earlier schema";
+    case "history_invalid":
+      return "Not shown · history failed its checks";
+  }
+}
+
+/** What keeping a valid draft does: nothing new when the same draft is held, nothing when the session is full. */
+export const LOCAL_DRAFT_LIMIT = 50;
+export function draftKeepOutcome(datasets: readonly DatasetVersion[], draft: DatasetVersion):
+  { kind: "duplicate"; existing: DatasetVersion } | { kind: "limit" } | { kind: "kept" } {
+  const existing = datasets.find((record) => metadataIdentity(record) === metadataIdentity(draft));
+  if (existing) return { kind: "duplicate", existing };
+  if (datasets.length >= LOCAL_DRAFT_LIMIT) return { kind: "limit" };
+  return { kind: "kept" };
+}

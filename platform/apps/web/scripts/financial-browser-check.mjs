@@ -124,7 +124,7 @@ try {
     await page
       .getByRole("button", { name: "Keep decision draft in this session" })
       .click();
-    await page.getByRole("alert").filter({ hasText: "Add a reason" }).waitFor();
+    await page.getByRole("alert").filter({ hasText: "Enter a reason of at least 10 characters." }).waitFor();
     await page
       .getByLabel("Reason and remaining conditions")
       .fill("Check source dates before any release.");
@@ -133,7 +133,7 @@ try {
       .click();
     await page
       .getByRole("status")
-      .filter({ hasText: "No approval was recorded" })
+      .filter({ hasText: "Not submitted. No one was notified." })
       .waitFor();
     const sidebar = page.getByRole("navigation", { name: "Workspace navigation" });
     const sidebarReports = sidebar.getByRole("link", { name: "Reports", exact: true });
@@ -165,6 +165,8 @@ try {
         await dialog.getByTestId("export-draft-state").textContent(),
         "Not included.",
       );
+      // G02-S14: the address carries RUN-2291, so the comparison scope is chosen explicitly.
+      await dialog.getByRole("radio", { name: "This run compared with RUN-2291" }).check();
       if (optIn) {
         await option.focus();
         await page.keyboard.press("Space");
@@ -286,6 +288,7 @@ try {
       await shortfallDialog.getByTestId("export-draft-state").textContent(),
       "None in this session; nothing to include.",
     );
+    await shortfallDialog.getByRole("radio", { name: "This run only" }).check();
     const shortfallPromise = page.waitForEvent("download");
     await shortfallDialog
       .getByRole("button", { name: "Download selected demo report (JSON)" })
@@ -331,7 +334,7 @@ try {
     0,
   );
   await page.goto(base + "/models/builder?model=missing");
-  await page.getByRole("heading", { name: "Demo model not found" }).waitFor();
+  await page.getByRole("heading", { name: "The model in the address is not in the demo registry" }).waitFor();
   assert.deepEqual(errors, []);
   writeFileSync(
     `${output}/results.json`,

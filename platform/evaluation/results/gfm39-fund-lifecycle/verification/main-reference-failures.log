@@ -1,0 +1,65 @@
+FFFFF
+======================================================================
+FAIL: test_independent_versioned_reference_outputs (test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/test_fixed_income_arb.py", line 129, in test_independent_versioned_reference_outputs
+    self.assertEqual(len(replay('fixed-income-arb-2026-12-04')), len(spec['cases']))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/reference_study.py", line 74, in replay
+    assert rows == archived, 'changed complete observations'
+           ^^^^^^^^^^^^^^^^
+AssertionError: changed complete observations
+
+======================================================================
+FAIL: test_independent_versioned_reference_outputs (test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/test_pairs_trading.py", line 117, in test_independent_versioned_reference_outputs
+    self.assertEqual(len(replay('pairs-trading-2026-12-04')), len(spec['cases']))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/reference_study.py", line 74, in replay
+    assert rows == archived, 'changed complete observations'
+           ^^^^^^^^^^^^^^^^
+AssertionError: changed complete observations
+
+======================================================================
+FAIL: test_independent_versioned_reference_outputs (test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/test_reversal_detector.py", line 170, in test_independent_versioned_reference_outputs
+    self.assertEqual(len(replay('reversal-detector-2026-12-04')), len(spec['cases']))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/reference_study.py", line 74, in replay
+    assert rows == archived, 'changed complete observations'
+           ^^^^^^^^^^^^^^^^
+AssertionError: changed complete observations
+
+======================================================================
+FAIL: test_receipts_passed_and_replay_unchanged (test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged) (profile='fund-pme-2026-12-04')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/test_session04_followup_receipts.py", line 27, in test_receipts_passed_and_replay_unchanged
+    self.assertEqual(len(replay(profile)), count)
+                         ^^^^^^^^^^^^^^^
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/reference_study.py", line 74, in replay
+    assert rows == archived, 'changed complete observations'
+           ^^^^^^^^^^^^^^^^
+AssertionError: changed complete observations
+
+======================================================================
+FAIL: test_independent_versioned_reference_outputs (test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/test_stat_arb.py", line 144, in test_independent_versioned_reference_outputs
+    self.assertEqual(len(replay('stat-arb-deterministic-2026-12-04')), len(spec['cases']))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/gefi-s03-fund-main-reference/platform/services/quant-engine/tests/reference_study.py", line 74, in replay
+    assert rows == archived, 'changed complete observations'
+           ^^^^^^^^^^^^^^^^
+AssertionError: changed complete observations
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.353s
+
+FAILED (failures=5)

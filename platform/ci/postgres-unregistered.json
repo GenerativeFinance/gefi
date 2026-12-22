@@ -19,6 +19,11 @@
     "script": null,
     "reason": "Added by #935 (merged 14 Dec) without a fixture script. No script starts its database; the gated case insists on 127.0.0.1 and a database named gefi_ecl_project_readback_test. Its ungated CECL configuration check still runs in the default db run."
   },
+  "tests/fund-cash-runs.test.ts": {
+    "variable": "TEST_FUND_DATABASE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case needs TEST_FUND_PYTHON for the fund cash producer, and reads its examples from TEST_FUND_EXAMPLES_DIR when that is set."
+  },
   "tests/liquidity-project-execution.test.ts": {
     "variable": "TEST_LIQUIDITY_PROJECT_EXECUTION_URL",
     "script": null,
@@ -38,6 +43,11 @@
     "variable": "TEST_RESERVING_EVIDENCE_URL",
     "script": null,
     "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_reserving_evidence_test, and needs TEST_RESERVING_PYTHON."
+  },
+  "tests/row-level-security.test.ts": {
+    "variable": "TEST_RLS_DATABASE_URL",
+    "script": null,
+    "reason": "Added by #1274 PR 1. Registration in POSTGRES_FIXTURES needs a ci/run.py and fixture-script edit that follows #971's order and #1216's registration; until then the suite runs only locally (superuser URL to an empty disposable database, pg_dump/pg_restore on PATH) and is not counted in Platform / Required."
   },
   "tests/securitization-run-binding.test.ts": {
     "variable": "TEST_SECURITIZATION_DATABASE_URL",
