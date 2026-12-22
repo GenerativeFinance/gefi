@@ -1,10 +1,10 @@
 """Failure fingerprints and evidence coverage for CI intelligence (#1612, parent #1594).
 
 Contracts:
-- `gefi.ci-intel.failure-fingerprint.v1`: one receipt per non-passed check of a lane report. It carries a
+- `gefi.ci-intel.failure-fingerprint.v2`: one receipt per non-passed check of a lane report. It carries a
   `fingerprint` that stays the same when the same failure recurs on another revision, attempt or line, and changes when
   the lane, check, failure kind, test, file or normalised message changes.
-- `gefi.ci-intel.coverage.v1`: for an expected set of `(lane, check)` pairs and one head SHA, the state of each pair
+- `gefi.ci-intel.coverage.v2`: for an expected set of `(lane, check)` pairs and one head SHA, the state of each pair
   in the lane reports supplied. It is `complete` only when every expected pair has a valid, current, non-empty passed
   result.
 
@@ -31,8 +31,11 @@ import json
 import re
 from typing import Iterable, Mapping
 
-FINGERPRINT_CONTRACT = "gefi.ci-intel.failure-fingerprint.v1"
-COVERAGE_CONTRACT = "gefi.ci-intel.coverage.v1"
+FINGERPRINT_CONTRACT = "gefi.ci-intel.failure-fingerprint.v2"
+# Frozen: the tag hashed into every fingerprint. The v2 receipt renamed attribution fields only, so fingerprints
+# computed under v1 and v2 are the same value and stay comparable. Change this only with a new identity.
+FINGERPRINT_IDENTITY = "gefi.ci-intel.failure-fingerprint.v1"
+COVERAGE_CONTRACT = "gefi.ci-intel.coverage.v2"
 NORMALIZATION = "gefi.ci-intel.message-normalization.v1"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -141,7 +144,7 @@ def parse_report(data: bytes) -> dict:
 
 
 def fingerprints(data: bytes) -> list[dict]:
-    """One `failure-fingerprint.v1` receipt per non-passed check, in report order. Raises `ReportInvalid`."""
+    """One `failure-fingerprint.v2` receipt per non-passed check, in report order. Raises `ReportInvalid`."""
     report = parse_report(data)
     report_sha256 = hashlib.sha256(data).hexdigest()
     producer = report.get("producer") if isinstance(report.get("producer"), dict) else {}
@@ -154,25 +157,25 @@ def fingerprints(data: bytes) -> list[dict]:
         test_id, file = failure.get("test_id"), failure.get("file")
         message = normalize_message(failure.get("message") or check.get("reason"))
         # The test id is kept exactly: normalising it would merge distinct tests such as "case 1" and "case 2".
-        identity = [FINGERPRINT_CONTRACT, NORMALIZATION, report["lane"], check["name"], kind, test_id, file, message]
+        identity = [FINGERPRINT_IDENTITY, NORMALIZATION, report["lane"], check["name"], kind, test_id, file, message]
         receipts.append({
             "contract": FINGERPRINT_CONTRACT, "normalization": NORMALIZATION,
             "fingerprint": "sha256:" + hashlib.sha256(_canonical(identity)).hexdigest(),
             "lane": report["lane"], "check": check["name"], "status": check["status"], "kind": kind,
             "test_id": test_id, "file": file, "line": failure.get("line"), "normalized_message": message,
-            "revision": report["revision"], "source_sha256": report["source_sha256"], "dirty": report.get("dirty"),
+            "sha": report["revision"], "source_sha256": report["source_sha256"], "dirty": report.get("dirty"),
             "producer": {key: producer.get(key) for key in ("run_id", "run_attempt", "job", "job_id")},
             "report_sha256": report_sha256,
         })
     return receipts
 
 
-def coverage(expected: Mapping[str, Iterable[str]], reports: Iterable[bytes], head_sha: str, *,
+def coverage(expected: Mapping[str, Iterable[str]], reports: Iterable[bytes], sha: str, *,
              counted: Mapping[str, Iterable[str]] | None = None) -> dict:
-    """Coverage at head_sha, with optional check names that require actual test counts."""
+    """Coverage at commit `sha`, with optional check names that require actual test counts."""
     counted = {lane: set(names) for lane, names in (counted or {}).items()}
-    if not isinstance(head_sha, str) or not SHA.match(head_sha):
-        raise ValueError("head_sha_invalid")
+    if not isinstance(sha, str) or not SHA.match(sha):
+        raise ValueError("sha_invalid")
     wanted = {(lane, check) for lane, checks in expected.items() for check in checks}
     if not wanted or any(not NAME.match(lane) or not NAME.match(check) for lane, check in wanted):
         raise ValueError("expected_invalid")
@@ -187,8 +190,8 @@ def coverage(expected: Mapping[str, Iterable[str]], reports: Iterable[bytes], he
         by_lane.setdefault(report["lane"], []).append((digest, report))
     entries, unexpected = [], []
     for lane in sorted({lane for lane, _ in wanted} | set(by_lane)):
-        current = {digest: report for digest, report in by_lane.get(lane, []) if report["revision"] == head_sha}
-        stale = [report["revision"] for _, report in by_lane.get(lane, []) if report["revision"] != head_sha]
+        current = {digest: report for digest, report in by_lane.get(lane, []) if report["revision"] == sha}
+        stale = [report["revision"] for _, report in by_lane.get(lane, []) if report["revision"] != sha]
         conflict = len(current) > 1
         report_sha256, report = next(iter(current.items())) if len(current) == 1 else (None, None)
         checks = {check["name"]: check for check in report["checks"]} if report else {}
@@ -199,7 +202,7 @@ def coverage(expected: Mapping[str, Iterable[str]], reports: Iterable[bytes], he
             elif report is None:
                 entry["state"] = "stale" if stale else "missing"
                 if stale:
-                    entry["observed_revisions"] = sorted(set(stale))
+                    entry["observed_shas"] = sorted(set(stale))
             elif name not in checks:
                 entry["state"] = "missing"
             else:
@@ -226,7 +229,7 @@ def coverage(expected: Mapping[str, Iterable[str]], reports: Iterable[bytes], he
     for entry in entries:
         states[entry["state"]] = states.get(entry["state"], 0) + 1
     return {
-        "contract": COVERAGE_CONTRACT, "head_sha": head_sha, "expected": len(wanted),
+        "contract": COVERAGE_CONTRACT, "sha": sha, "expected": len(wanted),
         "states": dict(sorted(states.items())), "complete": states.get("passed", 0) == len(wanted),
         "line_coverage": "not_measured", "branch_coverage": "not_measured",
         "entries": entries, "unexpected": unexpected, "invalid_reports": invalid,

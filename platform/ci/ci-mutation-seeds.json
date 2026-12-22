@@ -290,8 +290,8 @@
       "status": "proposed",
       "owner": "unassigned (#1235 owner decision 1)",
       "file": "platform/ci/lane_gate.py",
-      "find": "            {lane: item[\"applies\"] for lane, item in expected.items()}:\n        return \"changes_invalid\"",
-      "replace": "            {lane: item[\"applies\"] for lane, item in expected.items()}:\n        pass",
+      "find": "                or supplied.get(\"reason\") != item[\"reason\"] or supplied.get(\"matched\") != item[\"matched\"]):\n            return \"changes_invalid\"",
+      "replace": "                or supplied.get(\"reason\") != item[\"reason\"] or supplied.get(\"matched\") != item[\"matched\"]):\n            pass",
       "command": "python-ci-tests:test_lane_gate",
       "expected_failing": [
         "test_missing_failed_stale_or_edited_changes_fail_closed"
@@ -349,8 +349,8 @@
       "status": "proposed",
       "owner": "unassigned (#1235 owner decision 1)",
       "file": "platform/ci/aggregate.py",
-      "find": "return (MEASURED[lane] | COMMANDS.get(lane, set())) <= by_name.keys() and",
-      "replace": "return True and",
+      "find": "return (MEASURED[lane] | COMMANDS.get(lane, set())) <= by_name.keys() and all(by_name[name] is not None for name in MEASURED[lane])",
+      "replace": "return all(by_name[name] is not None for name in MEASURED[lane] & by_name.keys())",
       "command": "python-ci-tests:test_runner:required",
       "expected_failing": [
         "test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision",

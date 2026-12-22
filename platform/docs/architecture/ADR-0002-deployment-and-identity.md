@@ -1,20 +1,23 @@
 # ADR-0002: Deployment target and identity
 
 - **Status: Proposed (draft). Not accepted. No row below is decided.**
+- Merged to `main` on 15 December 2026 (#1351, merge `fa81f526`) **as a proposal only**. Merging
+  it recorded no answer: on that date #1256 had no owner comment and no default had applied. The
+  status above stays until step 2 below.
 - Decision issue: #1256. Register rows 1256-1 to 1256-9 in `decisions.md`.
 - Drafted: 14 December 2026 against `main` at `7ea8ec5531817c3022e870ff180d952d09533ff6` (Refs #1256).
 - Supersedes nothing. ADR-0001 (accepted) stays as written; its deployment note follows in #1291 PR 2.
 
 **Production keeps refusing.** Whatever is decided here, the API's production start-up
-refusal (`apps/api/src/runtime-config.ts` L50-L57) stays until the P0 gate review (#1287)
+refusal (`requireSupportedRuntime` and `productionGate`, `apps/api/src/runtime-config.ts` L113-L141 since #1343) stays until the P0 gate review (#1287)
 records "go" and a separate change, reviewed under that gate, lifts it.
 
 ## How this draft becomes a decision
 
 1. The owner answers the day-15 rows (sections 2 to 5) on #1256 by 29 December 2026, or
    #1250 records each "default applied, not decided" on or after that date.
-2. This ADR is amended with the answer, status line "Accepted (day-15 rows); day-45 rows open",
-   and merged. It does not merge before step 1.
+2. A follow-up PR amends this ADR with the answer and the status line "Accepted (day-15 rows);
+   day-45 rows open". Until that PR merges, no row here is decided, whatever `main` contains.
 3. The day-45 rows (sections 6 to 10) are amended the same way by 28 January 2027.
 
 A recommended default below is a proposal from #1256. It is not an answer, and it cannot
@@ -56,7 +59,7 @@ apply before its date.
 | Option | What changes | Compatibility evidence | Risk |
 |---|---|---|---|
 | (a) Web on Pages; API, workers and PostgreSQL in one managed region **(proposed default)** | API, relay, verifier and database run as containers or managed services in one region; Pages unchanged. Retire the `gefi-api` and `gefi-compliance` deploy jobs and any deployed root Jekyll Worker | Matches ADR-0001; the Pages pipeline and #1205 already run; Dockerfiles exist for api, web, quant, verifier; the API uses `@hono/node-server`, `node:fs`/`node:http` modules (e.g. `identity-relay.ts`, `admission-bundle-runtime.ts`) and `postgres` | A second platform to operate (region provider, secrets, backups). Needs #1284 staging. |
-| (b) Everything on Cloudflare Workers | Port `apps/api` to Workers; database through a Workers-reachable PostgreSQL (e.g. Hyperdrive) or D1 | **No evidence yet.** Hono runs on Workers, but `apps/api` imports Node-only modules (13 non-test, non-fixture files under `apps/api/src` import `node:fs`, `node:http`, `node:net` or `node:child_process`), and `packages/db` uses the `postgres` TCP driver. Contradicts ADR-0001 | Rewrite risk; would need a compatibility spike before choosing. |
+| (b) Everything on Cloudflare Workers | Port `apps/api` to Workers; database through a Workers-reachable PostgreSQL (e.g. Hyperdrive) or D1 | **No evidence yet.** Hono runs on Workers, but `apps/api` imports Node-only modules (at `49803a89`, 15 non-test, non-fixture files under `apps/api/src` import `node:fs`, `node:http`, `node:net` or `node:child_process`; 13 did at `7ea8ec55`), and `packages/db` uses the `postgres` TCP driver. Contradicts ADR-0001 | Rewrite risk; would need a compatibility spike before choosing. |
 | (c) Everything on a container platform at another provider | Move the web app off Pages too | `Dockerfile.web` exists; but the Pages build, preview and fork workflows and #1205's cookie/host settings would be redone | Loses the working Pages pipeline. |
 
 Rollback authority until #1258 row 8 names the break-glass holder: the owner (proposed).

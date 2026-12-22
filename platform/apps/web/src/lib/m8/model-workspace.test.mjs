@@ -126,9 +126,9 @@ test("empty, zero, invalid and fractional percentages", () => {
     assert.equal(invalid.ok, false, text);
     assert.match(invalid.errors["A-03"], /such as 3 or 2\.5/, text);
   }
-  for (const [text, fraction] of [["2.5", 0.025], ["0.5", 0.005], ["14.3", 0.143], ["-0.25", -0.0025], ["6.25", 0.0625], ["100", 1], ["3%", 0.03]]) {
+  for (const [text, fraction] of [["2.5", 0.025], ["0.5", 0.005], ["14.3", 0.143], ["-0.25", -0.0025], ["6.25", 0.0625], ["100", 1], ["3%", 0.03], ["3 %", 0.03]]) {
     assert.equal(parsePercent(text), fraction, text);
-    assert.equal(percentText(fraction), text.replace("%", ""), text);
+    assert.equal(percentText(fraction), text.replace("%", "").trim(), text);
   }
   assert.equal(parseInputs({ ...raw(), "A-04": "100.5" }).errors["A-04"], "Use a percentage from 0 to 100 (72 = 72% of revenue).");
   assert.equal(parseInputs({ ...raw(), "A-03": "-100" }).errors["A-03"], "Use monthly growth above -100% and at most 100% (6 = 6% per month).");
