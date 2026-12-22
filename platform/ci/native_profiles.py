@@ -127,7 +127,8 @@ def owner_migrations(label, report, revision):
     of its SQL file. Any other owner is refused: its journal cannot be read from this checkout.
     """
     owner = report["ownerSourceRevision"]
-    entries = json.loads((DRIZZLE / "meta/_journal.json").read_text(encoding="utf-8"))["entries"]
+    journal = DRIZZLE / "meta/_journal.json"
+    entries = json.loads(journal.read_text(encoding="utf-8"))["entries"]
     if owner == revision:
         length = len(entries)
     elif owner in FROZEN_OWNERS:
@@ -137,6 +138,9 @@ def owner_migrations(label, report, revision):
     expected = [{"id": index, "hash": sha(DRIZZLE / f"{entry['tag']}.sql")} for index, entry in enumerate(entries[:length], 1)]
     if len(expected) != length or report["migrations"] != expected:
         raise Rejected(f"{label}_migrations_mismatch:{owner}")
+    if owner == revision:
+        if report.get("migrationJournal") != {"entries": length, "sha256": sha(journal)}:
+            raise Rejected(f"{label}_journal_identity_mismatch:{owner}")
 
 
 def receipt_binding(label, receipt, report, required, *counted):

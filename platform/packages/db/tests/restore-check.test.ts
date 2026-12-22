@@ -153,6 +153,24 @@ describe.skipIf(!adminUrl)("scheduled restore check against a restored pg_dump",
     await expect(runRestoreCheck({ adminUrl: adminUrl!, backup: await dump(), previous: records[2], pgBin }))
       .rejects.toThrow("previous_record_not_passing");
   }, 60_000);
+  it("restores a backup whose full identifier exceeds PostgreSQL's name limit", async () => {
+    const backup = { ...await dump(), id: "synthetic-postgres-backup-" + "a".repeat(64) };
+    const record = await check(backup, 11);
+    expect(record).toMatchObject({ status: "passed", backup: { id: backup.id } });
+    expect(Buffer.byteLength(record.target)).toBeLessThanOrEqual(63);
+  }, 60_000);
+
+  it("isolates two restores of the same backup started in the same second", async () => {
+    const backup = await dump();
+    const opts = { adminUrl: adminUrl!, backup, previous: null, pgBin, now: at(12), verifyAuditChain: chainOk };
+    const results = await Promise.allSettled([runRestoreCheck(opts), runRestoreCheck(opts)]);
+    for (const result of results) {
+      expect(result).toMatchObject({ status: "fulfilled", value: { status: "passed", restoredCopyDropped: true } });
+    }
+    const targets = results.flatMap(result => result.status === "fulfilled" ? [result.value.target] : []);
+    expect(new Set(targets).size).toBe(2);
+    expect(await leftover()).toEqual([]);
+  }, 60_000);
 });
 
 describe("restore-check notification (stub transport only)", () => {

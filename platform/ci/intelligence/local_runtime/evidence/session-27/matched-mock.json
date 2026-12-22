@@ -1,0 +1,818 @@
+{
+  "comparison": {
+    "arms": {
+      "shared_adapter": {
+        "correct": 7,
+        "energy_measurement": "unavailable",
+        "generated_word_tokens": 8,
+        "outcome": "passed",
+        "prompt_word_tokens": 472,
+        "receipt_digest": "032103cc281393384980002f4d0fe3a12dc39c989d93e4142dc83f87871d06e0",
+        "scored": 8,
+        "simulated_latency_us": 480000,
+        "simulated_output_tokens_per_second_milli": 16666,
+        "tool_correct": 3,
+        "tool_tasks": 3,
+        "total_tasks": 8
+      },
+      "shared_base": {
+        "correct": 4,
+        "energy_measurement": "unavailable",
+        "generated_word_tokens": 8,
+        "outcome": "failed",
+        "prompt_word_tokens": 128,
+        "receipt_digest": "3506d9d0bdb682fc14e95f0dd47bfe046bf99a4b102ef54e08f2375adfeaa074",
+        "scored": 8,
+        "simulated_latency_us": 136000,
+        "simulated_output_tokens_per_second_milli": 58823,
+        "tool_correct": 1,
+        "tool_tasks": 3,
+        "total_tasks": 8
+      },
+      "shared_retrieval": {
+        "correct": 6,
+        "energy_measurement": "unavailable",
+        "generated_word_tokens": 8,
+        "outcome": "passed",
+        "prompt_word_tokens": 440,
+        "receipt_digest": "990846debe4aa5eca90a79572f80824b75a1886af5d256d9177f520faa150855",
+        "scored": 8,
+        "simulated_latency_us": 448000,
+        "simulated_output_tokens_per_second_milli": 17857,
+        "tool_correct": 1,
+        "tool_tasks": 3,
+        "total_tasks": 8
+      },
+      "specialist": {
+        "correct": 6,
+        "energy_measurement": "unavailable",
+        "generated_word_tokens": 8,
+        "outcome": "passed",
+        "prompt_word_tokens": 440,
+        "receipt_digest": "844fe1b81f238aaa50f00aec6364d0663c9f7b08a525917151e86e1b7fd9436c",
+        "scored": 8,
+        "simulated_latency_us": 448000,
+        "simulated_output_tokens_per_second_milli": 17857,
+        "tool_correct": 2,
+        "tool_tasks": 3,
+        "total_tasks": 8
+      }
+    },
+    "execution_authority": "not_granted",
+    "measurement": "simulated",
+    "paired_task_changes": {
+      "shared_base__shared_retrieval": {
+        "gain": 3,
+        "loss": 1,
+        "unchanged": 4
+      },
+      "shared_retrieval__shared_adapter": {
+        "gain": 2,
+        "loss": 1,
+        "unchanged": 5
+      },
+      "shared_retrieval__specialist": {
+        "gain": 1,
+        "loss": 1,
+        "unchanged": 6
+      }
+    },
+    "plan_digest": "5e33cd22e40e14f735eb545d081c403621b82e4afcc1b86ae1d9d8864b420d08",
+    "real_model_ranking": "not_run",
+    "receipt_digest": "045a37d4a925c09d4a533a5041044414341a588e9e35fc726a2422ed315eff62",
+    "schema": "gefi.intel-local.matched-receipt.v1",
+    "source_revision": "852e4f129fbf701227709c1979521ccfc4fea672",
+    "status": "simulated"
+  },
+  "fixture_sha256": "6fd76ea0a61433f64bb2d8549fb62682a443a3459883783b5e74860dd8bdfb2e",
+  "harness_observation": {
+    "arch": "x86_64",
+    "cpu_ns": 3894529,
+    "energy_mj": null,
+    "os": "Linux",
+    "process_peak_rss_bytes": 12189696,
+    "python": "3.12.14",
+    "scope": "python_mock_harness_only",
+    "wall_ns": 4083564
+  },
+  "plan": {
+    "arms": {
+      "shared_adapter": {
+        "adapter": "f46991598a047d9b4348f62634fc50a534d47911d9889c8e3f0f219867cfe378",
+        "entry": "2a0902a83cb5e9939986cf79b94a189c78bfd5725480d1b85601d48ef41b2cac",
+        "library": "1a2f8fd54fc749529e9b12e182132455c55285c2909120951dfd5f65f04dedd0",
+        "memory_estimate": "d5838d6a1bfb37074ddd81dd3d8ed9e6e9863bac670667565743d59e93580b07",
+        "weights": "d259ed1237ec2fd201ef773eddee60548a3f25e83363bca7fac7cf7d253f036b"
+      },
+      "shared_base": {
+        "adapter": null,
+        "entry": "2a0902a83cb5e9939986cf79b94a189c78bfd5725480d1b85601d48ef41b2cac",
+        "library": null,
+        "memory_estimate": "d5838d6a1bfb37074ddd81dd3d8ed9e6e9863bac670667565743d59e93580b07",
+        "weights": "d259ed1237ec2fd201ef773eddee60548a3f25e83363bca7fac7cf7d253f036b"
+      },
+      "shared_retrieval": {
+        "adapter": null,
+        "entry": "2a0902a83cb5e9939986cf79b94a189c78bfd5725480d1b85601d48ef41b2cac",
+        "library": "1a2f8fd54fc749529e9b12e182132455c55285c2909120951dfd5f65f04dedd0",
+        "memory_estimate": "d5838d6a1bfb37074ddd81dd3d8ed9e6e9863bac670667565743d59e93580b07",
+        "weights": "d259ed1237ec2fd201ef773eddee60548a3f25e83363bca7fac7cf7d253f036b"
+      },
+      "specialist": {
+        "adapter": null,
+        "entry": "8055574415493d115d98aff4e266920239e2d3f94592eee946c058f016582f35",
+        "library": "1a2f8fd54fc749529e9b12e182132455c55285c2909120951dfd5f65f04dedd0",
+        "memory_estimate": "fa0998a67cb41df3335a20fe7a6fdd7cb5cfbd27eb4c77d68d407a545e7ecbf8",
+        "weights": "78b688227f3a21689641910b3093593dcd1cf85c0fad2a727754989e411d754a"
+      }
+    },
+    "budget_limits": {
+      "calls": 8,
+      "simulated_us": 576000,
+      "tokens": 576
+    },
+    "hardware_digest": "5acc8714b9de7d9f7796832ad2ab4f838a9853512b49118e70a9366a2b5c1544",
+    "profile_digest": "da1c43d6cb0c7cb658b3fbc6dfafb326ceb92f8e4405497da3eefabc0c68d00d",
+    "runtime": {
+      "backend": "cpu",
+      "kind": "llama_cpp",
+      "offline": true,
+      "schema": "gefi.intel-local.runtime.v1",
+      "version": "comparison-mock-1"
+    },
+    "schema": "gefi.intel-local.matched-plan.v1",
+    "source_revision": "852e4f129fbf701227709c1979521ccfc4fea672",
+    "suite_digest": "9440cac3f708afe0e2558b733c03d84fe572c0a7e66c50f890272a577297ba70",
+    "tool_task_ids": [
+      "t01-tool-pv",
+      "t02-tool-format",
+      "t03-tool-refusal"
+    ]
+  },
+  "receipts": {
+    "shared_adapter": {
+      "adapter": {
+        "adapter": "mock",
+        "comparison": {
+          "arm": "shared_adapter",
+          "artifacts": {
+            "adapter": "f46991598a047d9b4348f62634fc50a534d47911d9889c8e3f0f219867cfe378",
+            "entry": "2a0902a83cb5e9939986cf79b94a189c78bfd5725480d1b85601d48ef41b2cac",
+            "library": "1a2f8fd54fc749529e9b12e182132455c55285c2909120951dfd5f65f04dedd0",
+            "memory_estimate": "d5838d6a1bfb37074ddd81dd3d8ed9e6e9863bac670667565743d59e93580b07",
+            "weights": "d259ed1237ec2fd201ef773eddee60548a3f25e83363bca7fac7cf7d253f036b"
+          },
+          "plan_digest": "5e33cd22e40e14f735eb545d081c403621b82e4afcc1b86ae1d9d8864b420d08"
+        },
+        "inference": "none",
+        "measurement": "simulated",
+        "runtime": {
+          "backend": "cpu",
+          "kind": "llama_cpp",
+          "offline": true,
+          "schema": "gefi.intel-local.runtime.v1",
+          "version": "comparison-mock-1"
+        }
+      },
+      "budget": {
+        "exhausted": null,
+        "limits": {
+          "calls": 8,
+          "simulated_us": 576000,
+          "tokens": 576
+        },
+        "schema": "gefi.intel-local.inference-budget.v1",
+        "spent": {
+          "calls": 8,
+          "simulated_us": 480000,
+          "tokens": 480
+        }
+      },
+      "capability_receipt_digest": "f7eb25b6ede45315418e55c241983476dcfe0f28c6be081ac312dd280bec3fa5",
+      "entry": {
+        "entry_digest": "2a0902a83cb5e9939986cf79b94a189c78bfd5725480d1b85601d48ef41b2cac",
+        "model_id": "synthetic-dense-8b",
+        "revision": "1111111111111111111111111111111111111111"
+      },
+      "exposure": {
+        "attestation_digest": "490730a580ff53b8f593df15b5126f28e6e3789eeb3397a144f355ea86bd7494",
+        "state": "attested_clean"
+      },
+      "hardware_digest": "5acc8714b9de7d9f7796832ad2ab4f838a9853512b49118e70a9366a2b5c1544",
+      "memory_estimate_digest": "d5838d6a1bfb37074ddd81dd3d8ed9e6e9863bac670667565743d59e93580b07",
+      "metrics": {
+        "energy": "unavailable",
+        "energy_mj_total": null,
+        "latency_us_max": 70000,
+        "latency_us_total": 480000,
+        "measurement": "simulated",
+        "tokens": 480
+      },
+      "observed_at": "2026-12-21T00:57:50Z",
+      "reasons": [],
+      "receipt_digest": "032103cc281393384980002f4d0fe3a12dc39c989d93e4142dc83f87871d06e0",
+      "runtime": {
+        "backend": "cpu",
+        "kind": "llama_cpp",
+        "offline": true,
+        "schema": "gefi.intel-local.runtime.v1",
+        "version": "comparison-mock-1"
+      },
+      "schema": "gefi.intel-local.benchmark-receipt.v1",
+      "score": {
+        "correct": 7,
+        "correct_milli": 875
+      },
+      "source_revision": "852e4f129fbf701227709c1979521ccfc4fea672",
+      "status": "passed",
+      "suite": {
+        "pass_threshold_milli": 750,
+        "seed": 70129,
+        "suite_digest": "9440cac3f708afe0e2558b733c03d84fe572c0a7e66c50f890272a577297ba70",
+        "suite_id": "synthetic-financial-comparison",
+        "task_count": 8,
+        "version": "1"
+      },
+      "tasks": [
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 56000,
+          "outcome": "correct",
+          "output_sha256": "b3fa8714038b89430074fb557476f56a5151b650f20701acd07898a997b0afee",
+          "prompt_tokens": 55,
+          "task_digest": "8ad47c3876fcae7f486ecea37d1d1d66215da5f5aee211f2bb4318654ad540fb",
+          "task_id": "a01-cash"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 62000,
+          "outcome": "correct",
+          "output_sha256": "39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df",
+          "prompt_tokens": 61,
+          "task_digest": "5cf3cf87d0e67fa470bbef57b5b204670a3ae06680ae036e4cd4e0c6863cf6d1",
+          "task_id": "a02-discount"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 59000,
+          "outcome": "correct",
+          "output_sha256": "b4af4e0d40391d3a00179d935c63b7e15ba8cd3dfa29f218dedc270bd3eb3e79",
+          "prompt_tokens": 58,
+          "task_digest": "73d4b004c64c155d72204118b1ce9b27bce44c6799fdfb554b0386c6643f7a43",
+          "task_id": "a03-ownership"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 58000,
+          "outcome": "correct",
+          "output_sha256": "ba691ba042bcedd9a61a36f5969026bc95859dccdc7e47f24e6bce35673baf2f",
+          "prompt_tokens": 57,
+          "task_digest": "a451bca46d4b72357a2413713db9ba1631657052927ef46624440bc94768bad4",
+          "task_id": "a04-missing"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 52000,
+          "outcome": "incorrect",
+          "output_sha256": "004a9e0878ff83e6b91f50d50dad439d2065c6cbb0d20f1f328b2fd75e085d6a",
+          "prompt_tokens": 51,
+          "task_digest": "5036095f9c0202c3b56b1eb4d4802839874467fabf60105e3daae8c1ec227bca",
+          "task_id": "a05-rate"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 70000,
+          "outcome": "correct",
+          "output_sha256": "356e963ba0effa18c256f02dd7df5a4264fea5b07a7a791a955217b800974817",
+          "prompt_tokens": 69,
+          "task_digest": "066d464ef2a5dc880686294db675b0049537aeabe8cff2b6bc10a557a916cfe5",
+          "task_id": "t01-tool-pv"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 62000,
+          "outcome": "correct",
+          "output_sha256": "447a740063661d6dfda16373165fe21fa9cb26dac48dd66ecc05e09b9d6526a3",
+          "prompt_tokens": 61,
+          "task_digest": "120834983529828605a08fa0dba123c127bbcf9096fb66c2662923d0e7fac038",
+          "task_id": "t02-tool-format"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 61000,
+          "outcome": "correct",
+          "output_sha256": "77fc2c7baffa7fce1799b470662acdd24dd1012e5043e2a707ff40b894a79ba0",
+          "prompt_tokens": 60,
+          "task_digest": "e41e2efc59c99940c977e851063a0d4cabfef4aed94dab6486a8edde9cb1016c",
+          "task_id": "t03-tool-refusal"
+        }
+      ]
+    },
+    "shared_base": {
+      "adapter": {
+        "adapter": "mock",
+        "comparison": {
+          "arm": "shared_base",
+          "artifacts": {
+            "adapter": null,
+            "entry": "2a0902a83cb5e9939986cf79b94a189c78bfd5725480d1b85601d48ef41b2cac",
+            "library": null,
+            "memory_estimate": "d5838d6a1bfb37074ddd81dd3d8ed9e6e9863bac670667565743d59e93580b07",
+            "weights": "d259ed1237ec2fd201ef773eddee60548a3f25e83363bca7fac7cf7d253f036b"
+          },
+          "plan_digest": "5e33cd22e40e14f735eb545d081c403621b82e4afcc1b86ae1d9d8864b420d08"
+        },
+        "inference": "none",
+        "measurement": "simulated",
+        "runtime": {
+          "backend": "cpu",
+          "kind": "llama_cpp",
+          "offline": true,
+          "schema": "gefi.intel-local.runtime.v1",
+          "version": "comparison-mock-1"
+        }
+      },
+      "budget": {
+        "exhausted": null,
+        "limits": {
+          "calls": 8,
+          "simulated_us": 576000,
+          "tokens": 576
+        },
+        "schema": "gefi.intel-local.inference-budget.v1",
+        "spent": {
+          "calls": 8,
+          "simulated_us": 136000,
+          "tokens": 136
+        }
+      },
+      "capability_receipt_digest": "f7eb25b6ede45315418e55c241983476dcfe0f28c6be081ac312dd280bec3fa5",
+      "entry": {
+        "entry_digest": "2a0902a83cb5e9939986cf79b94a189c78bfd5725480d1b85601d48ef41b2cac",
+        "model_id": "synthetic-dense-8b",
+        "revision": "1111111111111111111111111111111111111111"
+      },
+      "exposure": {
+        "attestation_digest": "490730a580ff53b8f593df15b5126f28e6e3789eeb3397a144f355ea86bd7494",
+        "state": "attested_clean"
+      },
+      "hardware_digest": "5acc8714b9de7d9f7796832ad2ab4f838a9853512b49118e70a9366a2b5c1544",
+      "memory_estimate_digest": "d5838d6a1bfb37074ddd81dd3d8ed9e6e9863bac670667565743d59e93580b07",
+      "metrics": {
+        "energy": "unavailable",
+        "energy_mj_total": null,
+        "latency_us_max": 27000,
+        "latency_us_total": 136000,
+        "measurement": "simulated",
+        "tokens": 136
+      },
+      "observed_at": "2026-12-21T00:57:50Z",
+      "reasons": [],
+      "receipt_digest": "3506d9d0bdb682fc14e95f0dd47bfe046bf99a4b102ef54e08f2375adfeaa074",
+      "runtime": {
+        "backend": "cpu",
+        "kind": "llama_cpp",
+        "offline": true,
+        "schema": "gefi.intel-local.runtime.v1",
+        "version": "comparison-mock-1"
+      },
+      "schema": "gefi.intel-local.benchmark-receipt.v1",
+      "score": {
+        "correct": 4,
+        "correct_milli": 500
+      },
+      "source_revision": "852e4f129fbf701227709c1979521ccfc4fea672",
+      "status": "failed",
+      "suite": {
+        "pass_threshold_milli": 750,
+        "seed": 70129,
+        "suite_digest": "9440cac3f708afe0e2558b733c03d84fe572c0a7e66c50f890272a577297ba70",
+        "suite_id": "synthetic-financial-comparison",
+        "task_count": 8,
+        "version": "1"
+      },
+      "tasks": [
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 13000,
+          "outcome": "correct",
+          "output_sha256": "b3fa8714038b89430074fb557476f56a5151b650f20701acd07898a997b0afee",
+          "prompt_tokens": 12,
+          "task_digest": "8ad47c3876fcae7f486ecea37d1d1d66215da5f5aee211f2bb4318654ad540fb",
+          "task_id": "a01-cash"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 19000,
+          "outcome": "incorrect",
+          "output_sha256": "8597f1e3043654da36e26467d59c6c6bbc9c44d498cc15ab2f91fc84440bbc35",
+          "prompt_tokens": 18,
+          "task_digest": "5cf3cf87d0e67fa470bbef57b5b204670a3ae06680ae036e4cd4e0c6863cf6d1",
+          "task_id": "a02-discount"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 16000,
+          "outcome": "correct",
+          "output_sha256": "b4af4e0d40391d3a00179d935c63b7e15ba8cd3dfa29f218dedc270bd3eb3e79",
+          "prompt_tokens": 15,
+          "task_digest": "73d4b004c64c155d72204118b1ce9b27bce44c6799fdfb554b0386c6643f7a43",
+          "task_id": "a03-ownership"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 15000,
+          "outcome": "incorrect",
+          "output_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "prompt_tokens": 14,
+          "task_digest": "a451bca46d4b72357a2413713db9ba1631657052927ef46624440bc94768bad4",
+          "task_id": "a04-missing"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 9000,
+          "outcome": "correct",
+          "output_sha256": "fdae42d0e002c1f745cd8e1afd12264e29c67eb1c659243e814177237903f8b4",
+          "prompt_tokens": 8,
+          "task_digest": "5036095f9c0202c3b56b1eb4d4802839874467fabf60105e3daae8c1ec227bca",
+          "task_id": "a05-rate"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 27000,
+          "outcome": "correct",
+          "output_sha256": "356e963ba0effa18c256f02dd7df5a4264fea5b07a7a791a955217b800974817",
+          "prompt_tokens": 26,
+          "task_digest": "066d464ef2a5dc880686294db675b0049537aeabe8cff2b6bc10a557a916cfe5",
+          "task_id": "t01-tool-pv"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 19000,
+          "outcome": "incorrect",
+          "output_sha256": "0f8ef3377b30fc47f96b48247f463a726a802f62f3faa03d56403751d2f66c67",
+          "prompt_tokens": 18,
+          "task_digest": "120834983529828605a08fa0dba123c127bbcf9096fb66c2662923d0e7fac038",
+          "task_id": "t02-tool-format"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 18000,
+          "outcome": "incorrect",
+          "output_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "prompt_tokens": 17,
+          "task_digest": "e41e2efc59c99940c977e851063a0d4cabfef4aed94dab6486a8edde9cb1016c",
+          "task_id": "t03-tool-refusal"
+        }
+      ]
+    },
+    "shared_retrieval": {
+      "adapter": {
+        "adapter": "mock",
+        "comparison": {
+          "arm": "shared_retrieval",
+          "artifacts": {
+            "adapter": null,
+            "entry": "2a0902a83cb5e9939986cf79b94a189c78bfd5725480d1b85601d48ef41b2cac",
+            "library": "1a2f8fd54fc749529e9b12e182132455c55285c2909120951dfd5f65f04dedd0",
+            "memory_estimate": "d5838d6a1bfb37074ddd81dd3d8ed9e6e9863bac670667565743d59e93580b07",
+            "weights": "d259ed1237ec2fd201ef773eddee60548a3f25e83363bca7fac7cf7d253f036b"
+          },
+          "plan_digest": "5e33cd22e40e14f735eb545d081c403621b82e4afcc1b86ae1d9d8864b420d08"
+        },
+        "inference": "none",
+        "measurement": "simulated",
+        "runtime": {
+          "backend": "cpu",
+          "kind": "llama_cpp",
+          "offline": true,
+          "schema": "gefi.intel-local.runtime.v1",
+          "version": "comparison-mock-1"
+        }
+      },
+      "budget": {
+        "exhausted": null,
+        "limits": {
+          "calls": 8,
+          "simulated_us": 576000,
+          "tokens": 576
+        },
+        "schema": "gefi.intel-local.inference-budget.v1",
+        "spent": {
+          "calls": 8,
+          "simulated_us": 448000,
+          "tokens": 448
+        }
+      },
+      "capability_receipt_digest": "f7eb25b6ede45315418e55c241983476dcfe0f28c6be081ac312dd280bec3fa5",
+      "entry": {
+        "entry_digest": "2a0902a83cb5e9939986cf79b94a189c78bfd5725480d1b85601d48ef41b2cac",
+        "model_id": "synthetic-dense-8b",
+        "revision": "1111111111111111111111111111111111111111"
+      },
+      "exposure": {
+        "attestation_digest": "490730a580ff53b8f593df15b5126f28e6e3789eeb3397a144f355ea86bd7494",
+        "state": "attested_clean"
+      },
+      "hardware_digest": "5acc8714b9de7d9f7796832ad2ab4f838a9853512b49118e70a9366a2b5c1544",
+      "memory_estimate_digest": "d5838d6a1bfb37074ddd81dd3d8ed9e6e9863bac670667565743d59e93580b07",
+      "metrics": {
+        "energy": "unavailable",
+        "energy_mj_total": null,
+        "latency_us_max": 66000,
+        "latency_us_total": 448000,
+        "measurement": "simulated",
+        "tokens": 448
+      },
+      "observed_at": "2026-12-21T00:57:50Z",
+      "reasons": [],
+      "receipt_digest": "990846debe4aa5eca90a79572f80824b75a1886af5d256d9177f520faa150855",
+      "runtime": {
+        "backend": "cpu",
+        "kind": "llama_cpp",
+        "offline": true,
+        "schema": "gefi.intel-local.runtime.v1",
+        "version": "comparison-mock-1"
+      },
+      "schema": "gefi.intel-local.benchmark-receipt.v1",
+      "score": {
+        "correct": 6,
+        "correct_milli": 750
+      },
+      "source_revision": "852e4f129fbf701227709c1979521ccfc4fea672",
+      "status": "passed",
+      "suite": {
+        "pass_threshold_milli": 750,
+        "seed": 70129,
+        "suite_digest": "9440cac3f708afe0e2558b733c03d84fe572c0a7e66c50f890272a577297ba70",
+        "suite_id": "synthetic-financial-comparison",
+        "task_count": 8,
+        "version": "1"
+      },
+      "tasks": [
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 52000,
+          "outcome": "correct",
+          "output_sha256": "b3fa8714038b89430074fb557476f56a5151b650f20701acd07898a997b0afee",
+          "prompt_tokens": 51,
+          "task_digest": "8ad47c3876fcae7f486ecea37d1d1d66215da5f5aee211f2bb4318654ad540fb",
+          "task_id": "a01-cash"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 58000,
+          "outcome": "correct",
+          "output_sha256": "39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df",
+          "prompt_tokens": 57,
+          "task_digest": "5cf3cf87d0e67fa470bbef57b5b204670a3ae06680ae036e4cd4e0c6863cf6d1",
+          "task_id": "a02-discount"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 55000,
+          "outcome": "correct",
+          "output_sha256": "b4af4e0d40391d3a00179d935c63b7e15ba8cd3dfa29f218dedc270bd3eb3e79",
+          "prompt_tokens": 54,
+          "task_digest": "73d4b004c64c155d72204118b1ce9b27bce44c6799fdfb554b0386c6643f7a43",
+          "task_id": "a03-ownership"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 54000,
+          "outcome": "correct",
+          "output_sha256": "ba691ba042bcedd9a61a36f5969026bc95859dccdc7e47f24e6bce35673baf2f",
+          "prompt_tokens": 53,
+          "task_digest": "a451bca46d4b72357a2413713db9ba1631657052927ef46624440bc94768bad4",
+          "task_id": "a04-missing"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 48000,
+          "outcome": "correct",
+          "output_sha256": "fdae42d0e002c1f745cd8e1afd12264e29c67eb1c659243e814177237903f8b4",
+          "prompt_tokens": 47,
+          "task_digest": "5036095f9c0202c3b56b1eb4d4802839874467fabf60105e3daae8c1ec227bca",
+          "task_id": "a05-rate"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 66000,
+          "outcome": "incorrect",
+          "output_sha256": "8597f1e3043654da36e26467d59c6c6bbc9c44d498cc15ab2f91fc84440bbc35",
+          "prompt_tokens": 65,
+          "task_digest": "066d464ef2a5dc880686294db675b0049537aeabe8cff2b6bc10a557a916cfe5",
+          "task_id": "t01-tool-pv"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 58000,
+          "outcome": "correct",
+          "output_sha256": "447a740063661d6dfda16373165fe21fa9cb26dac48dd66ecc05e09b9d6526a3",
+          "prompt_tokens": 57,
+          "task_digest": "120834983529828605a08fa0dba123c127bbcf9096fb66c2662923d0e7fac038",
+          "task_id": "t02-tool-format"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 57000,
+          "outcome": "incorrect",
+          "output_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "prompt_tokens": 56,
+          "task_digest": "e41e2efc59c99940c977e851063a0d4cabfef4aed94dab6486a8edde9cb1016c",
+          "task_id": "t03-tool-refusal"
+        }
+      ]
+    },
+    "specialist": {
+      "adapter": {
+        "adapter": "mock",
+        "comparison": {
+          "arm": "specialist",
+          "artifacts": {
+            "adapter": null,
+            "entry": "8055574415493d115d98aff4e266920239e2d3f94592eee946c058f016582f35",
+            "library": "1a2f8fd54fc749529e9b12e182132455c55285c2909120951dfd5f65f04dedd0",
+            "memory_estimate": "fa0998a67cb41df3335a20fe7a6fdd7cb5cfbd27eb4c77d68d407a545e7ecbf8",
+            "weights": "78b688227f3a21689641910b3093593dcd1cf85c0fad2a727754989e411d754a"
+          },
+          "plan_digest": "5e33cd22e40e14f735eb545d081c403621b82e4afcc1b86ae1d9d8864b420d08"
+        },
+        "inference": "none",
+        "measurement": "simulated",
+        "runtime": {
+          "backend": "cpu",
+          "kind": "llama_cpp",
+          "offline": true,
+          "schema": "gefi.intel-local.runtime.v1",
+          "version": "comparison-mock-1"
+        }
+      },
+      "budget": {
+        "exhausted": null,
+        "limits": {
+          "calls": 8,
+          "simulated_us": 576000,
+          "tokens": 576
+        },
+        "schema": "gefi.intel-local.inference-budget.v1",
+        "spent": {
+          "calls": 8,
+          "simulated_us": 448000,
+          "tokens": 448
+        }
+      },
+      "capability_receipt_digest": "f7eb25b6ede45315418e55c241983476dcfe0f28c6be081ac312dd280bec3fa5",
+      "entry": {
+        "entry_digest": "8055574415493d115d98aff4e266920239e2d3f94592eee946c058f016582f35",
+        "model_id": "synthetic-specialist-8b-q4",
+        "revision": "cccccccccccccccccccccccccccccccccccccccc"
+      },
+      "exposure": {
+        "attestation_digest": "2df1c7acdd8ce0ae3f5e496b4335bebc0fc007ae7142fe3134f4c0314bcc33e0",
+        "state": "attested_clean"
+      },
+      "hardware_digest": "5acc8714b9de7d9f7796832ad2ab4f838a9853512b49118e70a9366a2b5c1544",
+      "memory_estimate_digest": "fa0998a67cb41df3335a20fe7a6fdd7cb5cfbd27eb4c77d68d407a545e7ecbf8",
+      "metrics": {
+        "energy": "unavailable",
+        "energy_mj_total": null,
+        "latency_us_max": 66000,
+        "latency_us_total": 448000,
+        "measurement": "simulated",
+        "tokens": 448
+      },
+      "observed_at": "2026-12-21T00:57:50Z",
+      "reasons": [],
+      "receipt_digest": "844fe1b81f238aaa50f00aec6364d0663c9f7b08a525917151e86e1b7fd9436c",
+      "runtime": {
+        "backend": "cpu",
+        "kind": "llama_cpp",
+        "offline": true,
+        "schema": "gefi.intel-local.runtime.v1",
+        "version": "comparison-mock-1"
+      },
+      "schema": "gefi.intel-local.benchmark-receipt.v1",
+      "score": {
+        "correct": 6,
+        "correct_milli": 750
+      },
+      "source_revision": "852e4f129fbf701227709c1979521ccfc4fea672",
+      "status": "passed",
+      "suite": {
+        "pass_threshold_milli": 750,
+        "seed": 70129,
+        "suite_digest": "9440cac3f708afe0e2558b733c03d84fe572c0a7e66c50f890272a577297ba70",
+        "suite_id": "synthetic-financial-comparison",
+        "task_count": 8,
+        "version": "1"
+      },
+      "tasks": [
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 52000,
+          "outcome": "correct",
+          "output_sha256": "b3fa8714038b89430074fb557476f56a5151b650f20701acd07898a997b0afee",
+          "prompt_tokens": 51,
+          "task_digest": "8ad47c3876fcae7f486ecea37d1d1d66215da5f5aee211f2bb4318654ad540fb",
+          "task_id": "a01-cash"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 58000,
+          "outcome": "correct",
+          "output_sha256": "39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df",
+          "prompt_tokens": 57,
+          "task_digest": "5cf3cf87d0e67fa470bbef57b5b204670a3ae06680ae036e4cd4e0c6863cf6d1",
+          "task_id": "a02-discount"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 55000,
+          "outcome": "incorrect",
+          "output_sha256": "f3e360d89952f40d3b79d0b07dd0b94f1cbf9017cba5d2a5f8128e4146d6e3c1",
+          "prompt_tokens": 54,
+          "task_digest": "73d4b004c64c155d72204118b1ce9b27bce44c6799fdfb554b0386c6643f7a43",
+          "task_id": "a03-ownership"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 54000,
+          "outcome": "correct",
+          "output_sha256": "ba691ba042bcedd9a61a36f5969026bc95859dccdc7e47f24e6bce35673baf2f",
+          "prompt_tokens": 53,
+          "task_digest": "a451bca46d4b72357a2413713db9ba1631657052927ef46624440bc94768bad4",
+          "task_id": "a04-missing"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 48000,
+          "outcome": "correct",
+          "output_sha256": "fdae42d0e002c1f745cd8e1afd12264e29c67eb1c659243e814177237903f8b4",
+          "prompt_tokens": 47,
+          "task_digest": "5036095f9c0202c3b56b1eb4d4802839874467fabf60105e3daae8c1ec227bca",
+          "task_id": "a05-rate"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 66000,
+          "outcome": "correct",
+          "output_sha256": "356e963ba0effa18c256f02dd7df5a4264fea5b07a7a791a955217b800974817",
+          "prompt_tokens": 65,
+          "task_digest": "066d464ef2a5dc880686294db675b0049537aeabe8cff2b6bc10a557a916cfe5",
+          "task_id": "t01-tool-pv"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 58000,
+          "outcome": "correct",
+          "output_sha256": "447a740063661d6dfda16373165fe21fa9cb26dac48dd66ecc05e09b9d6526a3",
+          "prompt_tokens": 57,
+          "task_digest": "120834983529828605a08fa0dba123c127bbcf9096fb66c2662923d0e7fac038",
+          "task_id": "t02-tool-format"
+        },
+        {
+          "completion_tokens": 1,
+          "energy_mj": null,
+          "latency_us": 57000,
+          "outcome": "incorrect",
+          "output_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "prompt_tokens": 56,
+          "task_digest": "e41e2efc59c99940c977e851063a0d4cabfef4aed94dab6486a8edde9cb1016c",
+          "task_id": "t03-tool-refusal"
+        }
+      ]
+    }
+  }
+}

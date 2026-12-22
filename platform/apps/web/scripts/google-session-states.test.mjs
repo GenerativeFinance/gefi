@@ -186,12 +186,21 @@ test("#1231 account switch: the previous account's session is invalid after the 
   assert.equal(await readGoogleSession(new Request(origin + "/", { headers: { Cookie: a.session } }), env), undefined);
 });
 
-test("#1231 rejected callback while signed in clears the existing session (gap: #61, #1273)", { todo: "signInError clears only the flow cookie" }, async (t) => {
+test("#1231 rejected callback for a pending sign-in clears the previous browser session (#61)", async (t) => {
   const services = fakeServices(t);
   const a = await signIn(t, services, alice);
   const flow = await begin();
   const response = await finishGoogle(callback({ ...flow, state: "wrong", extraCookie: a.session }), env);
   assert.match(cookies(response)["__Host-gefi-session"] ?? "", /Max-Age=0/);
+});
+
+test("#1231 callback with no pending sign-in leaves the browser session alone (#61)", async (t) => {
+  const services = fakeServices(t);
+  const existing = await signIn(t, services, alice);
+  const response = await finishGoogle(callback({
+    state: "unexpected", code: "unexpected", extraCookie: existing.session,
+  }), env);
+  assertRejected(response);
 });
 
 test("#1231 revoked membership on the next request (#61): the proxy rechecks every request and passes the denial through", async (t) => {
