@@ -202,6 +202,18 @@
 .app .report-dialog dd { margin: 0; }
 .app .report-dialog fieldset { border: 1px solid #7180ac; border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
 @media (max-width: 480px) { .app .report-dialog dl { grid-template-columns: 1fr; } .app .report-dialog dd { margin-bottom: 0.25rem; } }
+/* G02-S14: full-screen export dialog at phone widths, with full-width 44 px actions. */
+@media (max-width: 390px) {
+  .app .report-dialog { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  .app .report-dialog .dialog-actions { flex-direction: column; align-items: stretch; }
+}
+.app .report-dialog .dialog-actions .btn { min-height: 44px; }
+.app .report-dialog .preview-scroll { max-height: 40vh; overflow: auto; }
+.app .report-dialog .preview-scroll th { overflow-wrap: anywhere; }
+/* G02-S13 / S15: full-width 44 px controls at narrow widths. */
+@media (max-width: 390px) {
+  .app .narrow-full { width: 100%; min-height: 44px; justify-content: center; }
+}
 
 .app .wrap-json { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Buttons that name long immutable identifiers (run and review UUIDs) wrap instead of widening the page. */
@@ -286,3 +298,10 @@
 .app .btn.s.acs-open{height:auto;min-height:44px;display:inline-flex;align-items:center}
 .app .acs-tiles{display:none}
 @media(max-width:360px){.app .acs-table{display:none}.app .acs-tiles{display:grid}}
+
+@media print { .app .no-print { display: none !important; } }
+/* G02-S13 Print beside the local report: only that report is printed (the class is set while printing). */
+@media print {
+  html.print-local-report .app :not([data-testid=local-report]):not([data-testid=local-report] *):not(:has([data-testid=local-report])) { display: none !important; }
+  html.print-local-report .app, html.print-local-report .app :has([data-testid=local-report]) { display: block !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; position: static !important; width: auto !important; min-height: 0 !important; }
+}

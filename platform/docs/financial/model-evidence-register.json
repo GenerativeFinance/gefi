@@ -19,13 +19,13 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 107,
-    "registeredStudiesOfCatalogueModels": 67,
+    "declaredVersions": 108,
+    "registeredStudiesOfCatalogueModels": 68,
     "studiesResultsUnread": 18,
     "studiesNoResults": 3,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 4,
-    "modelsWithRoutedApiVersion": 9,
+    "modelsWithRoutedApiVersion": 10,
     "ownersAssigned": 0
   },
   "models": [
@@ -1942,6 +1942,13 @@
           "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c",
           "relation": "no_registered_experiment",
           "importClosure": "not_pinned"
+        },
+        {
+          "version": "fund-cash-model-1.0.0",
+          "file": "fund-cash-model-1.0.0.json",
+          "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -1956,11 +1963,25 @@
             "kind": "final",
             "recordedStatus": "passed"
           }
+        },
+        {
+          "studyId": "gfm39-fund-lifecycle-conformance",
+          "experimentId": "GF-M39",
+          "protocolFile": "gfm39-fund-lifecycle-conformance.json",
+          "protocolSha256": "3fb548fb4873c1a80c06f02eedeec7f6d2ca689abb759db2e60b1afc76e95b52",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "fund-cash-model-1_0_0"
+      ],
+      "issue": 151,
       "owner": "unassigned"
     },
     {

@@ -1,0 +1,6 @@
+/* G03-S12: codes break at underscores and stay visible at 320 px; one block per answer at 390 px (dataset-versions .stack). */
+.code { font-family: var(--m); font-size: 12.5px; overflow-wrap: anywhere; word-break: break-word; }
+.wrap { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  :global(.app) .action.action { display: flex; width: 100%; min-height: 44px; height: auto; white-space: normal; justify-content: center; text-align: center; }
+}

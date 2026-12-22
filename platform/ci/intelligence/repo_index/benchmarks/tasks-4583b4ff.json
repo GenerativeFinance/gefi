@@ -1,0 +1,149 @@
+{
+ "commit": "4583b4ff4eb1b885d70ce80e90369f6d38c15a66",
+ "include": [
+  "platform/packages/db/src/",
+  "platform/apps/api/src/",
+  "platform/packages/schemas/src/",
+  "platform/ci/"
+ ],
+ "labelling": "Relevant units were chosen by reading the source at the pinned commit, before any method was run. Parameters (retrieval.PARAMETERS) were fixed before the first run and not tuned afterwards; the dev split was run first and the held-out split second.",
+ "schema": "gefi.repo-retrieval-tasks/v1",
+ "tasks": [
+  {
+   "id": "dev-01",
+   "query": "Which journal checks reject a migration whose when timestamp is not after the previous entry?",
+   "relevant": [
+    "platform/packages/db/src/migration-guard.ts#journalIssues@function",
+    "platform/packages/db/src/migration-guard.ts#journalOrderIssues@function"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "dev-02",
+   "query": "verifyBillingSignature",
+   "relevant": [
+    "platform/apps/api/src/billing-signature.ts#verifyBillingSignature@function"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "dev-03",
+   "query": "How are unittest result counts parsed from runner output in the bounded checks?",
+   "relevant": [
+    "platform/ci/bounded_checks.py#unittest_counts@function"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "dev-04",
+   "query": "readPortfolioResult and the manifest verification it relies on",
+   "relevant": [
+    "platform/apps/api/src/model-results/portfolio-readback.ts#readPortfolioResult@function",
+    "platform/packages/schemas/src/domain/manifests.ts#verifyManifest@function"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "dev-05",
+   "query": "Where does the CI aggregate decide whether a reported lane passed, and how are its counts validated?",
+   "relevant": [
+    "platform/ci/aggregate.py#report_passed@function",
+    "platform/ci/run.py#valid_counts@function"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "dev-06",
+   "query": "Compare the migration hashes a database applied with the tracked migration files",
+   "relevant": [
+    "platform/packages/db/src/migration-guard.ts#appliedMigrationReport@function",
+    "platform/packages/db/src/migration-guard.ts#readTrackedMigrations@function"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "dev-07",
+   "query": "AccessError",
+   "relevant": [
+    "platform/apps/api/src/authorization.ts#AccessError@class"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "dev-08",
+   "query": "admissionBundle and the byte digest helper it uses",
+   "relevant": [
+    "platform/packages/schemas/src/domain/admission-bundle.ts#admissionBundle@function",
+    "platform/packages/schemas/src/domain/common.ts#bytesDigest@function"
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "heldout-01",
+   "query": "Which function compares a branch's migration journal against the base journal it will merge into?",
+   "relevant": [
+    "platform/packages/db/src/migration-guard.ts#journalOrderIssues@function"
+   ],
+   "split": "heldout"
+  },
+  {
+   "id": "heldout-02",
+   "query": "resolve the changed range for a pull_request event",
+   "relevant": [
+    "platform/ci/change_range.py#resolve@function"
+   ],
+   "split": "heldout"
+  },
+  {
+   "id": "heldout-03",
+   "query": "How does the API call the zk verifier to verify an aggregation proof, and which request schema does it use?",
+   "relevant": [
+    "platform/apps/api/src/zk-verify-client.ts#verifyAggregationProof@function",
+    "platform/packages/schemas/src/service-contracts.ts#AggregationVerifyRequestSchema@constant"
+   ],
+   "split": "heldout"
+  },
+  {
+   "id": "heldout-04",
+   "query": "vitest_counts",
+   "relevant": [
+    "platform/ci/bounded_checks.py#vitest_counts@function"
+   ],
+   "split": "heldout"
+  },
+  {
+   "id": "heldout-05",
+   "query": "Which readiness check creates the database connection, and where is the database client created?",
+   "relevant": [
+    "platform/apps/api/src/readiness.ts#createReadiness@function",
+    "platform/packages/db/src/index.ts#createDb@function"
+   ],
+   "split": "heldout"
+  },
+  {
+   "id": "heldout-06",
+   "query": "assess_recovery and the count validation it calls",
+   "relevant": [
+    "platform/ci/recovery_profile.py#assess_recovery@function",
+    "platform/ci/run.py#valid_counts@function"
+   ],
+   "split": "heldout"
+  },
+  {
+   "id": "heldout-07",
+   "query": "Where is the counts dictionary with collected, passed, failed and skipped built?",
+   "relevant": [
+    "platform/ci/run.py#counts@function"
+   ],
+   "split": "heldout"
+  },
+  {
+   "id": "heldout-08",
+   "query": "scopedDomainId",
+   "relevant": [
+    "platform/apps/api/src/domain-access.ts#scopedDomainId@constant"
+   ],
+   "split": "heldout"
+  }
+ ]
+}

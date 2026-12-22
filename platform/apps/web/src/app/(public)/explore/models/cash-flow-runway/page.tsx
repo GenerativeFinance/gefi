@@ -77,7 +77,7 @@ export default function CashFlowRunwayPage() {
 <tr><td>Operating expenses</td><td className="mono sm">opex₁ × (1 + opex growth)^(t−1)</td></tr>
 <tr><td>Net cash flow</td><td className="mono sm">gross profit − opex</td></tr>
 <tr><td>Cash</td><td className="mono sm">previous cash + net cash flow</td></tr>
-<tr><td>Runway</td><td className="sm">last month with cash ≥ 0 (“24+” if never negative)</td></tr>
+<tr><td>Runway</td><td className="sm">full months before month-end cash first goes below zero (“24+” if never)</td></tr>
 </tbody></table></div>
 <p className="sm mu" style={{marginTop: "10px"}}>Not modelled: tax, financing, working-capital timing, seasonality. <Link href="/resources/methods/runway-calculation">Read the full method</Link></p>
 </div>

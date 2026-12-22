@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
+import { SpinOffReference } from "@/components/m8/spin-off-reference";
 import { RecordedMetric } from "@/components/m8/recorded-metric";
 import { OptionsResearchEvidence } from "@/components/m8/options-research-evidence";
 import { EvaluationSelectedRun } from "@/components/m8/evaluation-selected-run";
@@ -84,6 +85,8 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
         <MergerDealTimeline read={await readMergerTimeline(mergerArchive)} />
         <SpinOffAssumptions read={await readSpinOffAssumptions(separation)} />
         <OptionsResearchEvidence study={params.optionsStudy} attempt={params.optionsAttempt} runId={runId} />
+
+        <SpinOffReference />
 
         <YieldCurveEvidence />
 

@@ -1,0 +1,308 @@
+{
+  "comment": "Hand-written expected mapping for the #1610 fixtures. Each assertion's file, path, ordinal, outcome and declared id are written by hand; the id fields are computed by expected-ids.mjs (node:crypto), a second implementation of the identity. vitest.json and node.tap come from the same file and must give the same ids.",
+  "lane": "fixture",
+  "group": "intelligence-sample",
+  "root": "platform/ci/intelligence/fixtures/assertions",
+  "absolute_root": "/ROOT",
+  "samples": {
+    "sample.case.mjs": {
+      "verdict": "failed",
+      "findings": [
+        "duplicate_identity:platform/ci/intelligence/fixtures/assertions/sample.case.mjs:repeats/same title"
+      ],
+      "assertions": [
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "ledger",
+            "posts a balanced entry"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "posts a balanced entry",
+          "id": "ga1:f5279644fc0201285411b9eb65cf67e7"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "ledger",
+            "rounding",
+            "keeps minor units exact"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "keeps minor units exact",
+          "id": "ga1:167f22f54df20dfdbc37b0148323dc93"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "ledger",
+            "rounding",
+            "refuses a fractional minor unit"
+          ],
+          "ordinal": 1,
+          "outcome": "failed",
+          "declared": "refuses a fractional minor unit",
+          "id": "ga1:07ba77209d137a60d13909c60297fe90"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "repeats",
+            "same title"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "same title",
+          "id": "ga1:f58b1a88b8f5fd814aeeb4ab2a1a0740"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "repeats",
+            "same title"
+          ],
+          "ordinal": 2,
+          "outcome": "passed",
+          "declared": "same title #2",
+          "id": "ga1:3c0b99d65c299367247ce2a05a2e55c9"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "spaced title with tab"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "spaced title with tab",
+          "id": "ga1:c406d0489eb0524c7a71fdd0421b9ca4"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "skipped case"
+          ],
+          "ordinal": 1,
+          "outcome": "skipped",
+          "declared": "skipped case",
+          "id": "ga1:1ad59dff96b8b91d20101f3feaed8a49"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "todo case"
+          ],
+          "ordinal": 1,
+          "outcome": "todo",
+          "declared": "todo case",
+          "id": "ga1:df654cbcf17f088e47e904bd19cc9310"
+        }
+      ]
+    },
+    "sample_case.py": {
+      "verdict": "failed",
+      "findings": [],
+      "assertions": [
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample_case.py",
+          "path": [
+            "Ledger",
+            "test_balanced"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "Ledger.test_balanced",
+          "id": "ga1:e0a22fe44a3f93cfb0dd876391152aa6"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample_case.py",
+          "path": [
+            "Ledger",
+            "test_fails"
+          ],
+          "ordinal": 1,
+          "outcome": "failed",
+          "declared": "Ledger.test_fails",
+          "id": "ga1:fa678e4067992cf89976be84665ebf93"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample_case.py",
+          "path": [
+            "Ledger",
+            "test_known_gap"
+          ],
+          "ordinal": 1,
+          "outcome": "skipped",
+          "declared": "Ledger.test_known_gap",
+          "id": "ga1:7ece89b72972cb9b63b14bf5fc089750"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample_case.py",
+          "path": [
+            "Ledger",
+            "test_prints_before_result"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "Ledger.test_prints_before_result",
+          "id": "ga1:b69b90c8308ab1e4d9703877878661a8"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample_case.py",
+          "path": [
+            "Ledger",
+            "test_skipped"
+          ],
+          "ordinal": 1,
+          "outcome": "skipped",
+          "declared": "Ledger.test_skipped",
+          "id": "ga1:35c682329279c3f035bf7abfb5fe9d1f"
+        }
+      ]
+    },
+    "node-load-failure.tap": {
+      "verdict": "failed",
+      "findings": [],
+      "assertions": [
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "sample.case.mjs"
+          ],
+          "ordinal": 1,
+          "outcome": "failed",
+          "declared": "sample.case.mjs",
+          "id": "ga1:6ffcbed2bc6e476263b1f69fe4dc6c79"
+        }
+      ]
+    },
+    "vitest-file-failure.json": {
+      "verdict": "failed",
+      "findings": [
+        "duplicate_identity:platform/ci/intelligence/fixtures/assertions/sample.case.mjs:repeats/same title"
+      ],
+      "assertions": [
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "ledger",
+            "posts a balanced entry"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "posts a balanced entry",
+          "id": "ga1:f5279644fc0201285411b9eb65cf67e7"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "ledger",
+            "rounding",
+            "keeps minor units exact"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "keeps minor units exact",
+          "id": "ga1:167f22f54df20dfdbc37b0148323dc93"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "repeats",
+            "same title"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "same title",
+          "id": "ga1:f58b1a88b8f5fd814aeeb4ab2a1a0740"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "repeats",
+            "same title"
+          ],
+          "ordinal": 2,
+          "outcome": "passed",
+          "declared": "same title #2",
+          "id": "ga1:3c0b99d65c299367247ce2a05a2e55c9"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "spaced title with tab"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "spaced title with tab",
+          "id": "ga1:c406d0489eb0524c7a71fdd0421b9ca4"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "skipped case"
+          ],
+          "ordinal": 1,
+          "outcome": "skipped",
+          "declared": "skipped case",
+          "id": "ga1:1ad59dff96b8b91d20101f3feaed8a49"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "todo case"
+          ],
+          "ordinal": 1,
+          "outcome": "todo",
+          "declared": "todo case",
+          "id": "ga1:df654cbcf17f088e47e904bd19cc9310"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/sample.case.mjs",
+          "path": [
+            "(failure outside any test case)"
+          ],
+          "ordinal": 1,
+          "outcome": "failed",
+          "declared": "(failure outside any test case)",
+          "id": "ga1:3b4a971442833e6114966e8f3572d005"
+        }
+      ]
+    },
+    "node-hook-failure.tap": {
+      "tap_file": "hook.case.mjs",
+      "verdict": "failed",
+      "findings": [],
+      "assertions": [
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/hook.case.mjs",
+          "path": [
+            "hooked",
+            "passes on its own"
+          ],
+          "ordinal": 1,
+          "outcome": "passed",
+          "declared": "passes on its own",
+          "id": "ga1:b7b656590af37acd9ff323f4559c164e"
+        },
+        {
+          "file": "platform/ci/intelligence/fixtures/assertions/hook.case.mjs",
+          "path": [
+            "hooked"
+          ],
+          "ordinal": 1,
+          "outcome": "failed",
+          "declared": "hooked",
+          "id": "ga1:d979b53fd1235ad7f9d482fdbaa791ca"
+        }
+      ]
+    }
+  },
+  "refused": {
+    "node-truncated.tap": "tap_truncated",
+    "node-bail-out.tap": "tap_bail_out",
+    "vitest-unknown-status.json": "vitest_status_unknown",
+    "vitest-outside-root.json": "file_outside_root"
+  }
+}
