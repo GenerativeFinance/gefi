@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bytesDigest, digest, DOMAIN_VERSION, type Admission } from "../packages/schemas/src/domain/common.ts";
@@ -11,7 +11,7 @@ import { admitOwnerReferenceStudies } from "./financial-owner-reference-admissio
 import { experimentCoverage } from "./experiment-coverage.mts";
 import { checkWallClockDeclaration, GFM_REPLAY_WALL_CLOCK_ENFORCED, replayGfmExperiments } from "./gfm-replay.mts";
 import { fileSha256, gfmManifestV2, summarizeManifestV2, type GfmProtocol } from "./gfm-manifest-v2.mts";
-import { GFM_REPORT_DETAIL_ENFORCED, admitGfmExperiments, loadProtocols, producerIdentity } from "./gfm-experiment-admission.mts";
+import { GFM_REPORT_DETAIL_ENFORCED, admitGfmExperiments, loadProtocols, producerIdentity, reportDetailSummary } from "./gfm-experiment-admission.mts";
 import { checkModelDeclarations } from "./model-declarations.mts";
 import { checkModelEvidenceRegister } from "./model-evidence-register.mts";
 import { discoverRegisteredStudies } from "./registered-studies.mts";
@@ -402,6 +402,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
 try {
   const summary = await run();
   writeFileSync(join(output, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, reportDetailSummary(summary.gfmReportDetail));
   console.log(JSON.stringify({ sourceRevision: summary.sourceRevision, suites: summary.suites, components: summary.components.length }));
 } catch (error) {
   // #967: a failed summary says where and why; a failure before the revision is read leaves not-run.json instead,
