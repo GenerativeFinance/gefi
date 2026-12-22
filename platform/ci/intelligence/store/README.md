@@ -188,8 +188,9 @@ export. The importer only reads. Nothing in this package writes to the register.
 **The header contract is unconfirmed.** The column counts come from #1622. The header texts in
 `register_contract.v1.json` are placeholders, because the live sheet could not be read from the build environment.
 Before a real import, someone with read access must replace each `header` with the sheet's exact text and set
-`status` to `confirmed`. Until then a real export is refused with `header_mismatch`, which is the intended
-fail-closed behaviour. Every report carries `contract_status`.
+`status` to `confirmed`. The importer returns `contract_unconfirmed` before writing anything until that review
+is recorded, even when an export matches the placeholders. Tests pass an explicit synthetic header contract.
+Every report carries `contract_status`.
 
 | Situation | Result |
 |---|---|
@@ -211,6 +212,9 @@ fail-closed behaviour. Every report carries `contract_status`.
   resolves to the same record. `register.resolve(store, tab, id)` accepts a current or a historical ID.
 - **Staged rows are kept verbatim** in `register_staging`, formula text included. Anything that exports them back
   to a spreadsheet must escape them again.
+- **Reconciliation.** The importer resolves stored IDs under the batch's write transaction. It compares the
+  stored fields and their digest, the retained version, the evidence or crosswalk target, and every staged row.
+  A licence or rights status copied from a row describes that historical source. It grants no use rights.
 - **Limits:** 50,000 rows per tab and 50,000 characters per cell (the contract's values).
 - **Register records are a separate table from `artifacts`.** A register resource is a citation, not stored bytes.
   Linking a resource to a fetched artifact belongs to the collector slices.
