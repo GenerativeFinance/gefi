@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {canonical} from '@gefi/schemas/domain/common';
 import type {DraftPolicy} from './service.js';
-import {evidenceClasses} from './grounding.js';
+import {evidenceClasses,reconciliationStatus} from './grounding.js';
 const id=z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const configuration=z.object({templateId:id,templateVersion:id}).strict();
 const requiredRoles=['deal_file','financials','valuation','risk'];
@@ -14,7 +14,6 @@ export const memoPolicy:DraftPolicy={experimentId:'GF-M77',validate:(context,sou
  if(role('deal_file').some(s=>s.manifest.body.parameters.reviewed!==true))throw new Error('reviewed_deal_file_required');
  const missing=requiredRoles.filter(r=>!role(r).length),risks=sources.flatMap(s=>s.payload.facts.filter(f=>f.qualifiers.includes('adverse')||f.qualifiers.includes('covenant_breached')).map(f=>({sourceId:s.sourceId,factId:f.id,severity:f.severity,qualifiers:f.qualifiers})));
  if(risks.some(r=>r.severity!=='critical'))throw new Error('adverse_risk_requires_critical_marker');
- const residual=role('financials').flatMap(s=>s.payload.facts).find(f=>f.metric==='reconciliation_residual');
- const reconciliation=!residual||residual.value===null?'unavailable':/^-?0(?:\.0+)?$/.test(residual.value)?'engine_reconciled':'failed';
+ const reconciliation=reconciliationStatus(role('financials'));
  return {templateId:c.templateId,templateVersion:c.templateVersion,sections:sections.map(name=>({name,status:missing.length?'contains_missing_information':'source_bound'})),missingInformation:missing.map(role=>({role,status:'missing_source'})),criticalRisks:risks,assumptions:sources.flatMap(s=>s.payload.facts.filter(f=>f.basis==='forecast'||f.basis==='scenario').map(f=>({sourceId:s.sourceId,factId:f.id,basis:f.basis}))),reconciliation,evidenceClasses:evidenceClasses(sources),approvalBlockedReasons:[...missing.map(r=>'missing_'+r),...(reconciliation==='engine_reconciled'?[]:['financial_reconciliation_'+reconciliation])],judgment:'professional_review_required'};
 }};
