@@ -110,21 +110,27 @@ def assemble(commit: str, tree: str, config: dict, records: list[dict]) -> dict:
                  "files": records})
 
 
+def record_cache_key(path: str, mode: str, blob: str, extractor: str, max_bytes: int) -> tuple:
+    return path, mode, blob, extractor, max_bytes
+
+
 def build_index(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE, max_bytes: int = MAX_BLOB_BYTES,
                 cache: dict | None = None) -> dict:
-    """Full build. `cache` (optional) maps (path, blob, extractor, max_bytes) -> record and is filled as it goes;
+    """Full build. `cache` (optional) maps (path, mode, blob, extractor, max_bytes) -> record and is filled as it goes;
     a cached record is reused without reading its blob, which is what makes an update incremental (#1634)."""
     tree = GitTree(repo, commit, tuple(include), tuple(exclude))
     config = config_of(include, exclude, max_bytes)
     records = []
+    keys = {p: record_cache_key(p, entry.mode, entry.blob, S.EXTRACTOR_VERSION, max_bytes)
+            for p, entry in tree.entries.items()}
     wanted = [p for p in tree.paths() if language_of(p) is not None
-              and (cache is None or (p, tree.entries[p].blob, S.EXTRACTOR_VERSION, max_bytes) not in cache)]
+              and (cache is None or keys[p] not in cache)]
     sizes = _sizes(tree, wanted)
     readable = [p for p in wanted if sizes[p] <= max_bytes]
     data = tree.read_many(readable) if readable else {}
     for path in tree.paths():
         entry = tree.entries[path]
-        key = (path, entry.blob, S.EXTRACTOR_VERSION, max_bytes)
+        key = keys[path]
         if cache is not None and key in cache:
             records.append(cache[key])
             continue

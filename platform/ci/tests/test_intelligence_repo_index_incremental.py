@@ -7,6 +7,7 @@ written by hand next to the step.
 """
 from __future__ import annotations
 
+import copy
 import os
 import tempfile
 import unittest
@@ -101,8 +102,36 @@ class Replay(unittest.TestCase):
         g1 = U.build_generation(self.repo, self.commits[1], include=("lib/",), previous=g0)
         self.assertEqual((g1["stats"]["mode"], g1["stats"]["fullRebuildReason"]), ("full", "selection_changed"))
 
+    def test_modified_previous_cache_is_not_reused(self):
+        previous = U.build_generation(self.repo, self.commits[0])
+        altered = copy.deepcopy(previous)
+        altered["index"]["files"][0]["mode"] = "100755"
+        updated = U.build_generation(self.repo, self.commits[1], previous=altered)
+        index, graph = self.full(self.commits[1])
+        self.assertEqual((updated["index"], updated["graph"]), (index, graph))
+        self.assertEqual((updated["stats"]["fullRebuildReason"], updated["stats"]["filesReused"]),
+                         ("previous_generation_unverified", 0))
+
 
 class Claims(unittest.TestCase):
+    def test_mode_only_change_rebuilds_index_and_invalidates_the_claim(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            [old] = make_repo(repo, [{"entry.py": "def launch():\n    return 1\n"}])
+            git(repo, "update-index", "--chmod=+x", "entry.py")
+            git(repo, "commit", "-q", "-m", "mark entry executable")
+            new = git(repo, "rev-parse", "HEAD").strip()
+            previous = U.build_generation(repo, old)
+            current = U.build_generation(repo, new, previous=previous)
+            fresh = U.build_generation(repo, new)
+            self.assertEqual((current["index"], current["graph"]), (fresh["index"], fresh["graph"]))
+            before, after = previous["index"]["files"][0], current["index"]["files"][0]
+            self.assertEqual(before["blob"], after["blob"])
+            self.assertEqual((before["mode"], after["mode"], current["stats"]["filesReused"]), ("100644", "100755", 0))
+            [loc] = I.find(previous["index"], "launch")
+            self.assertEqual(U.invalidate_claims(repo, [{"id": "launcher", "evidence": [loc]}], previous, current),
+                             [{"id": "launcher", "status": "dependency_changed", "paths": ["entry.py"]}])
+
     def test_claims_are_invalidated_by_evidence_and_dependencies(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = os.path.join(tmp, "repo")
