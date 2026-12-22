@@ -147,6 +147,45 @@ NEGATIVE = [
 ]
 
 
+# GitHub's published artifact storage hosts (api.github.com/meta, domains.actions_inbound.full_domains, read
+# 2026-12-22): productionresultssa<N>.blob.core.windows.net for N in 0-19, 30-49 and 100-199. Owner-approved on #1605.
+GITHUB_STORAGE_NUMBERS = [*range(0, 20), *range(30, 50), *range(100, 200)]
+GITHUB_STORAGE_HOSTS = [f"productionresultssa{n}.blob.core.windows.net" for n in GITHUB_STORAGE_NUMBERS]
+DOWNLOAD_HOSTS_SNAPSHOT = ROOT / "platform/ci/intelligence/github-download-hosts.v1.json"
+
+
+class CollectorEgress(unittest.TestCase):
+    """The collector may reach the GitHub API and GitHub's exact artifact storage hosts, nothing else."""
+
+    def test_collector_egress_is_the_api_plus_exactly_the_published_storage_hosts(self):
+        self.assertEqual(worker(SPEC, "collector")["egress_hosts"], ["api.github.com", *GITHUB_STORAGE_HOSTS])
+        self.assertEqual(len(GITHUB_STORAGE_HOSTS), 140)
+
+    def test_only_the_collector_calls_out(self):
+        for wid in ("indexer", "reader"):
+            self.assertEqual(worker(SPEC, wid)["egress_hosts"], [], wid)
+
+    def test_the_redirect_hosts_observed_on_this_repository_are_allowed(self):
+        hosts = set(worker(SPEC, "collector")["egress_hosts"])
+        for n in (3, 5, 6, 31):
+            self.assertIn(f"productionresultssa{n}.blob.core.windows.net", hosts)
+
+    def test_a_storage_host_outside_the_published_set_is_refused(self):
+        hosts = set(worker(SPEC, "collector")["egress_hosts"])
+        for n in (20, 29, 50, 99, 200):
+            self.assertNotIn(f"productionresultssa{n}.blob.core.windows.net", hosts)
+        spec = mutate(lambda s: worker(s, "collector")["egress_hosts"].append("*.blob.core.windows.net"))
+        self.assertIn("egress_wildcard", codes(infra.validate_isolation(spec, PRODUCTION)))
+
+    def test_matches_the_ci_download_host_snapshot_when_present(self):
+        # The snapshot is owned by the CI intelligence work (#1614, draft #1819). Until it lands there is nothing to
+        # compare, and the explicit list above is the check; once it lands, both files must change together.
+        if not DOWNLOAD_HOSTS_SNAPSHOT.exists():
+            self.skipTest("platform/ci/intelligence/github-download-hosts.v1.json is not on this revision yet")
+        snapshot = json.loads(DOWNLOAD_HOSTS_SNAPSHOT.read_text())
+        self.assertEqual(sorted(set(snapshot["hosts"])), sorted(GITHUB_STORAGE_HOSTS))
+
+
 class NegativeCases(unittest.TestCase):
     def test_each_mutation_fails_closed_with_its_finding(self):
         self.assertGreaterEqual(len(NEGATIVE), 50)
