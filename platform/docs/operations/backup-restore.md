@@ -32,7 +32,7 @@ One check:
 
 1. Reads the backup file. Missing gives `failed` with `backup_missing:<id>`. If a digest was declared and the bytes differ,
    it gives `backup_digest_mismatch:<id>`.
-2. Restores it with `pg_restore --exit-on-error` into a new `release-validation-restore-<id>-<time>` database. It never
+2. Restores it with `pg_restore --exit-on-error` into a new `release-validation-restore-<short-id>-<random-suffix>` database. Concurrent checks use separate targets. It never
    touches any other database. A file `pg_restore` cannot read gives `backup_unreadable:<id>`.
 3. Runs this revision's migrator, then requires the exact applied history, hash and time of every migration, at this
    revision's head. Otherwise it gives `migrations_not_at_head:<hash>`, or `extra_applied_<n>` for migrations this

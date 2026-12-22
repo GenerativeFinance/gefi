@@ -6,6 +6,7 @@ import {
   originStatus,
   parseLearningOrigin,
   returnHref,
+  runwayMethodHref,
 } from "./learning-context.ts";
 
 const LOCAL = "LOCAL-RUN-0b6f8a52-1c3d-4e5f-9a7b-1234567890ab";
@@ -50,4 +51,12 @@ test("an expired session run is reported as lost; a lost comparison is reported 
   assert.equal(originStatus(origin, ["RUN-2291", "RUN-2292", LOCAL]), "available");
   assert.equal(originStatus(origin, ["RUN-2291", "RUN-2292"]), "run_lost");
   assert.equal(originStatus({ ...origin, compare: "LOCAL-RUN-00000000-0000-0000-0000-000000000000" }, [LOCAL]), "comparison_lost");
+});
+
+test("the method link binds an exact demo model version and a named metric", () => {
+  const identity = { modelId: "MDL-0007", modelVersion: "1.3" };
+  assert.equal(runwayMethodHref(identity), "/resources/methods/runway-calculation#mdl-0007-v1-3");
+  assert.equal(runwayMethodHref(identity, "runway"), "/resources/methods/runway-calculation#mdl-0007-v1-3-m2");
+  assert.equal(runwayMethodHref({ ...identity, modelVersion: "1.2" }, "runway"), undefined);
+  assert.equal(runwayMethodHref({ ...identity, modelId: "GF-M38" }, "runway"), undefined);
 });

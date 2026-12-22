@@ -183,6 +183,20 @@ class GatedLaneTests(unittest.TestCase):
                 entry, _ = self.judge(changes=changes)
                 self.assertEqual((entry["status"], entry["reason"]), ("failed", reason))
 
+    def test_malformed_paths_and_lane_details_fail_closed(self):
+        for change in (
+            lambda report: report["paths"].append({}),
+            lambda report: report["lanes"]["playground"].pop("reason"),
+            lambda report: report["lanes"]["playground"].update(applies=1),
+            lambda report: report["lanes"]["playground"].update(matched=[]),
+            lambda report: report["lanes"].update(unexpected=None),
+        ):
+            with self.subTest(change=change):
+                changes = copy.deepcopy(self.changes)
+                change(changes)
+                entry, _ = self.judge(changes=changes)
+                self.assertEqual((entry["status"], entry["reason"]), ("failed", "changes_invalid"))
+
     def test_shared_caller_fans_out_per_root(self):
         contract = gated("audit-playground", "audit-platform")
         changes = lane_gate.changes_report(["playground/pnpm-lock.yaml"], SHA, contract)

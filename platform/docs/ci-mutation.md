@@ -20,10 +20,10 @@ default, not an agreed one: #1235 leaves the choice of assertions and their owne
 
 | Outcome | Meaning |
 |---|---|
-| `killed` | The test command failed on the mutant. The report also says whether each named test was among the failures. |
+| `killed` | The test command failed on the mutant and every expected test was reported failing by exact name. |
 | `survived` | The test command passed on the mutant. An entry with an `accepted_reason` is listed as an accepted survivor in every report. |
 | `not_run` | Nothing was measured. Reasons: `budget_exhausted`, `prerequisite_missing` (with what is missing), `mutant_did_not_apply:occurrences=N` or `:file_missing`, `baseline_failed`, `prior_restore_failed`. |
-| `error` | The runner or its infrastructure failed: `timeout` (per-mutant limit reached), `restore_failed`, `infra_exit_code:N` (for example unittest's 5, "no tests ran"), `runner_exception:...`. |
+| `error` | The runner could not verify the result: `timeout` (per-mutant limit reached), `restore_failed`, `infra_exit_code:N` (for example unittest's 5, "no tests ran"), `runner_exception:...`, or `expected_test_failures_unverified` (nonzero exit without every named failure). |
 
 `not_run` and `error` are counted separately per cache state and in the totals. They are never counted as
 `killed` (#967: absent evidence is not a pass). A run is `completed` only if every result is `killed` or

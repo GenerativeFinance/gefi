@@ -54,6 +54,10 @@ POSTGRES_FIXTURES = {
     "test-privacy-mechanism.sh": {
         "postgres-privacy-mechanism": "tests/privacy-mechanism-ledger.test.ts",
     },
+    "test-row-level-security.sh": {
+        "postgres-row-level-security": "tests/row-level-security.test.ts",
+        "postgres-row-level-security-routes": "tests/route-authorization.test.ts",
+    },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
     },
@@ -116,6 +120,19 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-route-authorization": (
+        "route inventory and two-tenant authorization against PostgreSQL runs the default route matrix as the fixture superuser",
+    ),
+    "postgres-row-level-security-routes": (
+        "route inventory and two-tenant authorization against PostgreSQL runs the route matrix as the restricted application role "
+        "without BYPASSRLS (#1274)",
+    ),
+    "postgres-row-level-security": (
+        "forced row-level security through the restricted application role live: cross-tenant reads are empty, "
+        "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
+        "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
+        "the operator role, the application role is still confined",
+    ),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
@@ -409,10 +426,11 @@ def _vitest_counts(raw):
 
 def vitest_report(path):
     try:
-        raw = json.loads(path.read_text())
-    except (OSError, ValueError):
+        report_text = path.read_bytes()
+    except OSError:
         return {}, counts(0, 0)
     try:
+        raw = json.loads(report_text)
         return raw, _vitest_counts(raw)
     except (ValueError, KeyError, TypeError, AttributeError) as error:
         # Distinguish a present but invalid record from a command with no evidence. The refusal travels as a
