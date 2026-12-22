@@ -211,10 +211,13 @@ def _verify(bundle: dict) -> dict:
     registered = versions[model["declared_version"]]
     if model["declaration_sha256"] != registered["declaration_sha256"]:
         raise Refusal("model_declaration_mismatch", model["declared_version"])
+    if model["source_revision"] != registered.get("source_revision"):
+        raise Refusal("model_source_revision_mismatch", model["declared_version"])
     if model["declared_version"] not in IMPLEMENTED:
         raise Refusal("model_version_unsupported", model["declared_version"])
     lines_spec = IMPLEMENTED[model["declared_version"]]
-    if digest(declaration()) != registered["declaration_sha256"]:
+    model_declaration = declaration()
+    if digest(model_declaration) != registered["declaration_sha256"]:
         raise Refusal("model_declaration_mismatch", "implementation_drift")
 
     # Inputs: frozen payload, digest, vintage, cutoff and staleness.
@@ -238,7 +241,16 @@ def _verify(bundle: dict) -> dict:
         latest = max((v for v in known.values() if v["available_at"] <= cutoff), key=lambda v: (v["available_at"], v["vintage_id"]))
         if latest["vintage_id"] != i["vintage_id"]:
             raise Refusal("superseded_input_vintage", f"{key}:{latest['vintage_id']}")
-        payloads[i["name"]] = frozen[key]
+        payload = frozen[key]
+        if not isinstance(payload, dict):
+            raise Refusal("malformed_input_payload", key)
+        if payload.get("currency") != model_declaration["currency"]:
+            raise Refusal("input_currency_mismatch", key)
+        if i["name"] == "flow_forecast":
+            receipts, payments = payload.get("receipts_minor"), payload.get("payments_minor")
+            if not isinstance(receipts, list) or not isinstance(payments, list) or not receipts or len(receipts) != len(payments):
+                raise Refusal("malformed_input_payload", "flow_forecast:periods")
+        payloads[i["name"]] = payload
     if report.get("input_digest") != input_set_digest(report["inputs"]):
         raise Refusal("input_set_digest_mismatch")
 
@@ -295,6 +307,9 @@ def _verify(bundle: dict) -> dict:
             raise Refusal("evidence_not_bound_to_inputs", e["evidence_id"])
         if e["status"] != "passed":
             raise Refusal("evidence_not_passed", f"{e['evidence_id']}:{e['status']}")
+        stored_coverage = stored["record"].get("covers")
+        if not isinstance(stored_coverage, list) or any(line_id not in stored_coverage for line_id in e["covers"]):
+            raise Refusal("evidence_coverage_mismatch", e["evidence_id"])
         for line_id in e["covers"]:
             covered.setdefault(line_id, []).append(e["evidence_id"])
     for line_id in sorted(lines_spec):

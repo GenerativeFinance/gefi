@@ -73,7 +73,7 @@ class Fake:
 
 HOSTS = ("pipelines.actions.githubusercontent.com", "productionresultssa7.blob.core.windows.net")
 POLICY = c.Policy(REPO, download_hosts=HOSTS)
-EXPECTED = c.Expected(HEAD, RUN, NAME)
+EXPECTED = c.Expected(HEAD, str(RUN), NAME)
 
 
 def run(meta=None, fake=None, ledger=None, policy=POLICY, expected=EXPECTED):
@@ -85,7 +85,7 @@ class Positive(unittest.TestCase):
     def test_collects_bound_artifact_and_summarises_members(self):
         result, fake = run()
         self.assertEqual(result["status"], "collected", result)
-        self.assertEqual(result["contract"], "gefi.ci-intel.collected-artifact.v1")
+        self.assertEqual(result["contract"], "gefi.ci-intel.collected-artifact.v2")
         self.assertEqual(result["hosts"], ["api.github.com", "productionresultssa7.blob.core.windows.net"])
         self.assertEqual([(e["name"], e["kind"], e["records"]) for e in result["entries"]],
                          [("events.jsonl", "jsonl", 2), ("lanes/python.json", "json", 1)])
@@ -211,9 +211,30 @@ class Binding(unittest.TestCase):
             self.assertEqual((result["status"], result["reason"]), ("refused", "metadata_invalid"), meta)
 
     def test_expected_values_are_validated(self):
-        for bad in (("abc", RUN, NAME), (HEAD, 0, NAME), (HEAD, RUN, "../x")):
-            with self.assertRaises(ValueError):
+        for bad in (("abc", str(RUN), NAME), (HEAD, "0", NAME), (HEAD, str(RUN), "../x"), (HEAD.upper(), str(RUN), NAME),
+                    (HEAD, RUN, NAME), (HEAD, "0042", NAME), (HEAD, "42.0", NAME), (HEAD, " 42", NAME)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
                 c.Expected(*bad)
+
+    def test_run_id_must_be_an_integer_in_metadata(self):
+        self.refused("run_mismatch", workflow_run={"id": str(RUN), "head_sha": HEAD})
+        self.refused("run_mismatch", workflow_run={"id": True, "head_sha": HEAD})
+
+    def test_document_uses_the_1609_attribution_names(self):
+        result, _ = run()
+        self.assertEqual((result["sha"], result["run_id"], result["repository"]), (HEAD, str(RUN), REPO))
+        self.assertNotIn("head_sha", result)
+
+    def test_expected_matches_the_manifest_attribution_rules(self):
+        from intelligence import manifest
+        attribution = {"repository": REPO, "sha": HEAD, "run_id": str(RUN), "run_attempt": 1, "job": "python"}
+        self.assertIsNone(manifest.attribution_error(attribution))
+        c.Expected(attribution["sha"], attribution["run_id"], NAME)
+        for field, value in (("sha", HEAD.upper()), ("run_id", "0"), ("run_id", RUN)):
+            with self.subTest(field=field, value=value):
+                self.assertIsNotNone(manifest.attribution_error({**attribution, field: value}))
+                with self.assertRaises(ValueError):
+                    c.Expected(**{"sha": HEAD, "run_id": str(RUN), "artifact_name": NAME, field: value})
 
 
 class Digest(unittest.TestCase):

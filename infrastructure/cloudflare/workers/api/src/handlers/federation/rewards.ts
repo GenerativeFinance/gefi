@@ -43,6 +43,9 @@ export const distributeRewardsHandler: Handler = async (rc) => {
   }
   let body: DistributeBody;
   try { body = (await rc.request.json()) as DistributeBody; } catch { return Response.json({ ok: false, error: "invalid_body" }, { status: 400 }); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return Response.json({ ok: false, error: "invalid_body" }, { status: 400 });
+  }
   if (!body.round_id || !body.total_pool_wei || !Array.isArray(body.recipients) || body.recipients.length === 0) {
     return Response.json({ ok: false, error: "missing_required" }, { status: 400 });
   }
