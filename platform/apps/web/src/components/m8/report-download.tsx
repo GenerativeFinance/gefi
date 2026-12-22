@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useId, useRef, useState, type MouseEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { usd } from "@/lib/m8/fixtures";
 import { comparisonReport, comparisonReportExport } from "@/lib/m8/report-comparison";
 import { exportPreviewRows, type ExportScope } from "@/lib/m8/export-preview";
@@ -60,9 +60,13 @@ export function ReportDownload({
   const shownComparison = withComparison ? comparison : null;
   const file = comparisonReportExport(run, decision, includeDraft, withComparison ? compare : undefined);
   const rows = exportPreviewRows(file);
-  const scopeQuestion = compare
+  const scopeQuestion = canCompare && compare
     ? `Choose one scope: this run only, or this run compared with ${compare.id}.`
     : "Choose one scope: this run only.";
+
+  useLayoutEffect(() => {
+    if (scopeMissing && dialog.current?.open) scopeError.current?.focus();
+  }, [scopeMissing]);
 
   function chooseScope(next: ExportScope) {
     setScope(next);
@@ -72,10 +76,11 @@ export function ReportDownload({
 
   function download() {
     if (unavailable) return;
-    if (!scope) {
-      setScopeMissing(true);
+    if (!scope || (scope === "comparison" && !canCompare)) {
+      setScope(null);
+      if (scopeMissing) scopeError.current?.focus();
+      else setScopeMissing(true);
       setError(false);
-      window.setTimeout(() => scopeError.current?.focus(), 0);
       return;
     }
     let url: string | undefined;
