@@ -138,3 +138,72 @@ test("aborting a control read closes the upstream request and allows a new read"
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test("control proxy stops an oversized body stream and keeps the error private (#1524)", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response());
+  let reads = 0;
+  let cancelled = false;
+  const body = new ReadableStream({
+    pull(controller) {
+      reads += 1;
+      if (reads < 4) controller.enqueue(new Uint8Array(524_288));
+      else controller.close();
+    },
+    cancel() { cancelled = true; },
+  }, { highWaterMark: 0 });
+  const request = new Request("https://browser.example/api/control/v1/models", {
+    method: "POST", headers: { "content-type": "application/json" }, body, duplex: "half",
+  });
+  const response = await forwardControlRequest(request, ["v1", "models"], { GEFI_MODE: "demo" });
+  assert.equal(response.status, 413);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), { error: "request_too_large" });
+  assert.equal(reads, 3);
+  assert.equal(cancelled, true);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("control proxy forwards an exactly bounded streamed request unchanged (#1524)", async (t) => {
+  const body = Uint8Array.from({ length: 1_048_576 }, (_, index) => index % 251);
+  const fetch = t.mock.method(globalThis, "fetch", async (_target, options) => {
+    assert.deepEqual(new Uint8Array(options.body), body);
+    return new Response("accepted");
+  });
+  const request = new Request("https://browser.example/api/control/v1/models", {
+    method: "POST",
+    headers: { "content-type": "application/json", "content-length": String(body.byteLength) },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(body.subarray(0, 31));
+        controller.enqueue(body.subarray(31));
+        controller.close();
+      },
+    }),
+    duplex: "half",
+  });
+  const response = await forwardControlRequest(request, ["v1", "models"], { GEFI_MODE: "demo" });
+  assert.equal(await response.text(), "accepted");
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(fetch.mock.callCount(), 1);
+});
+
+test("control proxy cancels a pending body read when the request is aborted (#1524)", { timeout: 1500 }, async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response());
+  const abort = new AbortController();
+  let started;
+  const reading = new Promise(resolve => { started = resolve; });
+  let cancelled = false;
+  const request = new Request("https://browser.example/api/control/v1/models", {
+    method: "POST", signal: abort.signal, duplex: "half",
+    body: new ReadableStream({
+      pull() { started(); },
+      cancel() { cancelled = true; },
+    }, { highWaterMark: 0 }),
+  });
+  const response = forwardControlRequest(request, ["v1", "models"], { GEFI_MODE: "demo" });
+  await reading;
+  abort.abort();
+  assert.equal((await response).status, 499);
+  assert.equal(cancelled, true);
+  assert.equal(fetch.mock.callCount(), 0);
+});

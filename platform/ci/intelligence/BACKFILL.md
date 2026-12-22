@@ -1,6 +1,6 @@
 # Historical backfill checkpoints (#1613)
 
-Contract `gefi.ci-intel.backfill-checkpoint.v1`. Code: `platform/ci/intelligence/backfill.py`, which is stdlib only. Parent: #1594.
+Contract `gefi.ci-intel.backfill-checkpoint.v2`. Code: `platform/ci/intelligence/backfill.py`, which is stdlib only. Parent: #1594.
 
 ## Purpose
 
@@ -13,14 +13,14 @@ This module makes no network call and creates no schedule or workflow. The calle
 
 ## Inputs
 
-**Descriptors**: `{repository, run_id, run_attempt, head_sha, created_at (YYYY-MM-DDTHH:MM:SSZ), artifact_id, artifact_digest (sha256:<hex>)}`. A descriptor that fails validation goes to `rejected`, keyed by its own digest, with a reason. It is never processed.
+**Descriptors**: `{repository, run_id, run_attempt, sha, created_at (YYYY-MM-DDTHH:MM:SSZ), artifact_id, artifact_digest (sha256:<hex>)}`. `repository`, `sha`, `run_id` and `run_attempt` follow the #1609 attribution (`intelligence/manifest.py`): `sha` is 40 lower-case hex, `run_id` a decimal string with no leading zero, and `run_attempt` an integer from 1 to 1000. A descriptor that fails validation goes to `rejected`, keyed by its own digest, with a reason. It is never processed.
 
 The rejection reasons are:
 - `descriptor_not_object`
 - `repository_mismatch`
 - `run_id_invalid`
 - `run_attempt_invalid`
-- `head_sha_invalid`
+- `sha_invalid`
 - `created_at_invalid`
 - `artifact_id_invalid`
 - `artifact_digest_invalid`
@@ -31,7 +31,7 @@ The rejection reasons are:
 
 | Concern | Rule |
 |---|---|
-| Order | Items run by `(created_at, run_id, run_attempt, artifact_id)`, whatever order the input arrives in. `cursor` records the largest key that is done. An item that arrives later, behind the cursor, is still processed. |
+| Order | Items run by `(created_at, run_id, run_attempt, artifact_id)`, whatever order the input arrives in. `run_id` is compared as a number, so run 9 comes before run 10, and `cursor` stores it as a number. `cursor` records the largest key that is done. An item that arrives later, behind the cursor, is still processed. |
 | Idempotency | The key is `run_id/run_attempt/artifact_id`. A key already done with the same digest is a `duplicate` and is not processed. A key done with another digest is a `conflict`: it is recorded and the original kept. |
 | Outcomes | Only a processor `status` of `collected` or `duplicate` marks an item `done`. A refusal, a quarantine, a missing or malformed outcome, or an exception is `failed`, with its reason and attempt count. |
 | Retries | A failed item is retried on a later run. After `max_attempts` (default 3) it moves to `dead_letter` and is not retried automatically. |
@@ -45,7 +45,7 @@ The checkpoint is a JSON object with these keys:
 
 ```
 {contract, binding{repository, ingester_revision, process_contract}, max_attempts, cursor, runs,
- done{key: {artifact_digest, head_sha, created_at, status}}, failed{key: {artifact_digest, attempts, reason}},
+ done{key: {artifact_digest, sha, created_at, status}}, failed{key: {artifact_digest, attempts, reason}},
  dead_letter{...}, conflicts{key: {kept, seen}}, rejected{sha256:<descriptor digest>: reason}, checkpoint_sha256}
 ```
 
@@ -57,8 +57,8 @@ Run from `platform/ci`:
 python3 -m unittest tests.test_intelligence_backfill
 ```
 
-The 20 tests cover:
-- order and tie-breaking;
+The 24 tests cover:
+- order and tie-breaking, including run 9 before run 10;
 - resuming after a simulated crash, without reprocessing;
 - limits;
 - late items;
@@ -66,7 +66,7 @@ The 20 tests cover:
 - a digest conflict that keeps the original;
 - refusal, quarantine and missing outcomes not counting as done;
 - retry, then dead letter;
-- rejected descriptors;
+- rejected descriptors, and agreement with the #1609 attribution rules;
 - tampering, a stale ingester revision, a repository change and a processor-contract change;
 - malformed checkpoints;
 - an atomic write that fails partway.
@@ -81,5 +81,5 @@ The change adds new files only, and nothing imports them. To roll back, delete `
 
 - `done` grows with the history it covers. A real deployment should bound each checkpoint to a time window. There is no compaction yet.
 - One writer per checkpoint file is assumed. There is no file lock, so concurrent backfills need separate files or an external lock.
-- The descriptor fields `head_sha`, `run_id`, `artifact_id` and `artifact_digest` are provisional until the #1609 manifest lands. I've asked GeFi Session 02 to coordinate.
+- v2 aligned the descriptor with #1609: `head_sha` became `sha`, `run_id` became a decimal string, and `run_attempt` is capped at 1000. A v1 checkpoint is refused with `checkpoint_contract_mismatch`; none was written outside tests.
 - No run against real GitHub history. That would need API access, which this change does not request.

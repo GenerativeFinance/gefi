@@ -353,6 +353,7 @@ export function createApp(
   app.post("/v1/federation/rounds", async (c) => {
     const store = c.get("store");
     const raw=await c.req.json().catch(()=>null);
+    if (demo && (!raw || typeof raw !== "object" || Array.isArray(raw))) return c.json({error:"invalid_round_configuration"},400);
     const parsedRound=demo?null:RoundCreateSchema.safeParse(raw);
     if(!demo && !parsedRound?.success) return c.json({error:"invalid_round_configuration"},400);
     const body = (parsedRound?.success?parsedRound.data:raw) as {

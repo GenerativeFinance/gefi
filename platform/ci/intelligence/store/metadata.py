@@ -33,7 +33,9 @@ class StoreError(Exception):
 
 def _constraint(error: sqlite3.Error) -> StoreError:
     text = str(error)
-    for code in ("alias_target_missing", "alias_immutable", "receipt_append_only", "artifact_identity_immutable"):
+    for code in ("alias_target_missing", "alias_immutable", "receipt_append_only", "artifact_identity_immutable",
+                 "rights_history_preserved", "dedup_decision_final", "crosswalk_target_missing",
+                 "crosswalk_immutable", "register_history_preserved"):
         if code in text:
             return StoreError(code, text)
     if "FOREIGN KEY" in text:
@@ -79,6 +81,14 @@ class Writer:
         self._insert("rights", {"artifact_id": artifact_id, "right_kind": kind, "decision": decision, "basis": basis,
                                 "decided_by": decided_by, "decided_at": self._now})
         self.written.append(("right", f"{artifact_id}/{kind}"))
+
+    def execute(self, sql: str, params: tuple = ()) -> int:
+        """Runs one statement inside this batch, with constraint errors mapped to `StoreError` codes. Used by the
+        policy modules in this package (rights, dedup). Returns the number of rows changed."""
+        try:
+            return self._conn.execute(sql, params).rowcount
+        except sqlite3.Error as error:
+            raise _constraint(error) from error
 
     def alias(self, namespace: str, alias: str, entity_kind: str, entity_id: str) -> None:
         self._insert("aliases", {"namespace": namespace, "alias": alias, "entity_kind": entity_kind,
@@ -131,9 +141,18 @@ class ProjectStore:
 
     # Reads: always scoped to this project.
     def count(self, table: str) -> int:
-        if table not in {"batches", "artifacts", "claims", "evidence", "rights", "aliases", "receipts"}:
+        if table not in {"batches", "artifacts", "claims", "evidence", "rights", "aliases", "receipts",
+                         "register_resources", "register_evidence", "register_versions", "register_crosswalk",
+                         "register_staging"}:
             raise StoreError("table_unknown", table)
         return self._conn.execute(f"SELECT count(*) FROM {table} WHERE project_id = ?", (self.project_id,)).fetchone()[0]
+
+    def select(self, sql: str, params: tuple = ()) -> list[tuple]:
+        """Read-only query bound to this project. `sql` must filter on `project_id = ?` as its first placeholder;
+        this project's id is passed as that parameter, so a caller cannot read another project by mistake."""
+        if not sql.lstrip().upper().startswith("SELECT") or "project_id = ?" not in sql:
+            raise StoreError("query_unscoped", sql[:60])
+        return self._conn.execute(sql, (self.project_id, *params)).fetchall()
 
     def artifact(self, artifact_id: str) -> dict[str, Any] | None:
         row = self._conn.execute("SELECT artifact_id, sha256, bytes, media_type, storage_state FROM artifacts "
