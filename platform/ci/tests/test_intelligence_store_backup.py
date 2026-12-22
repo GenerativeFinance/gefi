@@ -59,7 +59,10 @@ class TestOnlyCipher:
 
 
 def _register_rows(store):
-    contract = register.load_contract()
+    # The synthetic fixture contract keeps a historical-ID column and a resource reference, so the drill covers the
+    # crosswalk table too. The live contract has neither.
+    contract = register.load_contract(Path(__file__).resolve().parent / "fixtures"
+                                      / "intelligence_register_synthetic_contract.json")
     heads = {t: [c["header"] for c in contract["tabs"][t]["columns"]] for t in ("resources", "evidence")}
 
     def row(tab, **values):
@@ -69,7 +72,7 @@ def _register_rows(store):
         store, batch_id="a3", source_revision="sheet-1", now=NOW,
         resources=[heads["resources"], row("resources", resource_id="RES-1", title="Report", historical_ids="R-1"),
                    row("resources", resource_id="RES-2", title="=cmd")],
-        evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")])
+        evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")], contract=contract)
 
 
 def build_store():

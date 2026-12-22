@@ -1,9 +1,12 @@
 """GEFI-INT-04.03 (#1622): Master Register import, staging, reconciliation and historical identity crosswalk.
 
-Fixtures are synthetic. The header texts follow register_contract.v1.json, which is unconfirmed against the live
-register. Expected counts below are written by hand from the fixture rows, not computed by the importer.
+Most tests run against fixtures/intelligence_register_synthetic_contract.json, a synthetic contract that keeps a
+single-column ID, a historical-ID column and an evidence-to-resource reference, so the crosswalk and orphan paths stay
+covered. LiveContract runs against register_contract.v2.json, the live sheet's audited headers. Rows are synthetic and
+expected counts are written by hand from them, not computed by the importer.
 """
 import copy
+import json
 import sqlite3
 import sys
 import tempfile
@@ -18,7 +21,8 @@ from intelligence.store import migrate as mg  # noqa: E402
 from intelligence.store import register as rg  # noqa: E402
 
 NOW = "2026-12-19T00:00:00Z"
-CONTRACT = rg.load_contract()
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "intelligence_register_synthetic_contract.json"
+CONTRACT = rg.load_contract(FIXTURE)
 R_FIELDS = [c["field"] for c in CONTRACT["tabs"]["resources"]["columns"]]
 E_FIELDS = [c["field"] for c in CONTRACT["tabs"]["evidence"]["columns"]]
 R_HEAD = [c["header"] for c in CONTRACT["tabs"]["resources"]["columns"]]
@@ -61,6 +65,7 @@ def fresh(project="alpha"):
 
 
 def run(store, resources=None, evidence=None, batch="b1", **kw):
+    kw.setdefault("contract", CONTRACT)
     return rg.import_register(store, resources=copy.deepcopy(resources or BASE_RESOURCES),
                               evidence=copy.deepcopy(evidence or BASE_EVIDENCE), batch_id=batch,
                               source_revision="sheet-rev-1", now=NOW, **kw)
@@ -72,9 +77,32 @@ def register_counts(store):
 
 
 class Contract(unittest.TestCase):
-    def test_contract_has_19_resource_and_10_evidence_columns_and_is_marked_unconfirmed(self):
+    def test_the_fixture_contract_is_marked_synthetic(self):
         self.assertEqual((len(R_HEAD), len(E_HEAD)), (19, 10))
-        self.assertEqual(CONTRACT["status"], "unconfirmed")
+        self.assertEqual(CONTRACT["status"], "synthetic_fixture")
+
+    def test_an_inconsistent_contract_is_refused(self):
+        def broken(change):
+            contract = copy.deepcopy(CONTRACT)
+            change(contract)
+            path = Path(tempfile.mkdtemp()) / "c.json"
+            self.addCleanup(lambda: path.unlink() or path.parent.rmdir())
+            path.write_text(json.dumps(contract))
+            return path
+        cases = {
+            "id field not required": lambda c: c["tabs"]["resources"].update(id_fields=["resource_id", "publisher"]),
+            "no id field": lambda c: c["tabs"]["resources"].update(id_fields=[]),
+            "unknown historical column": lambda c: c["tabs"]["evidence"].update(historical_ids_field="aliases"),
+            "historical column is the id": lambda c: c["tabs"]["resources"].update(historical_ids_field="resource_id"),
+            "reference on resources": lambda c: c["tabs"]["resources"].update(reference={"field": "title",
+                                                                                          "tab": "resources"}),
+            "optional reference": lambda c: c["tabs"]["evidence"].update(required=["evidence_id"]),
+            "repeated header": lambda c: c["tabs"]["evidence"]["columns"][3].update(header="Locator"),
+        }
+        for name, change in cases.items():
+            with self.subTest(name), self.assertRaises(md.StoreError) as caught:
+                rg.load_contract(broken(change))
+            self.assertEqual(caught.exception.code, "contract_invalid")
 
     def test_a_header_row_that_differs_imports_nothing(self):
         cases = {"renamed": [R_HEAD[:2] + ["Name"] + R_HEAD[3:]], "reordered": [[R_HEAD[1], R_HEAD[0]] + R_HEAD[2:]],
@@ -104,7 +132,7 @@ class CleanImport(unittest.TestCase):
         self.assertEqual(report.staged, {})
         self.assertEqual(report.crosswalk_added, 4)  # R-17, OLD-0001, R-18, E-9
         self.assertEqual(report.resolved_by_historical_id, 1)
-        self.assertEqual(report.contract_status, "unconfirmed")
+        self.assertEqual(report.contract_status, "synthetic_fixture")
         self.assertEqual(register_counts(store), {"register_resources": 3, "register_evidence": 3,
                                                   "register_versions": 6, "register_crosswalk": 4,
                                                   "register_staging": 0, "batches": 1, "receipts": 1})
@@ -141,7 +169,7 @@ class CleanImport(unittest.TestCase):
         _, a = fresh()
         _, b = fresh()
         from_csv = rg.import_register(a, resources=rg.read_csv(folder / "r.csv"), evidence=rg.read_csv(folder / "e.csv"),
-                                      batch_id="b1", source_revision="x", now=NOW)
+                                      batch_id="b1", source_revision="x", now=NOW, contract=CONTRACT)
         self.assertEqual(from_csv.input_sha256, run(b).input_sha256)
 
 
@@ -368,3 +396,122 @@ class ProjectIsolation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Copied by hand from the read-only audit of the live sheet (22 Dec 2026), not generated from the contract file.
+AUDIT_RESOURCE_HEADERS = ("Agent | Wave | Source file | Entry ID | Resource | Category | Engineering purpose | "
+                          "Official URL | Version / revision | License | Storage / indexing rights | RAG rights | "
+                          "Commercial reuse rights | Training rights | Redistribution rights | Requirements / size | "
+                          "Priority | Verification | Acquisition | Agent ID | Review date | Next action").split(" | ")
+AUDIT_EVIDENCE_HEADERS = ("Agent | Wave | Source file | Entry ID | Agent ID | UTC date | Claim / field | Official URL | "
+                          "Quote / locator | Revision | Result | Rights / restrictions | Next action").split(" | ")
+LIVE = rg.load_contract()
+
+
+def live_row(tab, **values):
+    return [values.get(c["field"], "") for c in LIVE["tabs"][tab]["columns"]]
+
+
+def live_run(store, resources, evidence, batch="L1"):
+    return rg.import_register(store, resources=[AUDIT_RESOURCE_HEADERS, *resources],
+                              evidence=[AUDIT_EVIDENCE_HEADERS, *evidence], batch_id=batch,
+                              source_revision="sheet-rev-live", now=NOW)
+
+
+class LiveContract(unittest.TestCase):
+    def test_the_contract_matches_the_audited_live_headers(self):
+        self.assertEqual(LIVE["status"], "headers_confirmed")
+        self.assertEqual([c["header"] for c in LIVE["tabs"]["resources"]["columns"]], AUDIT_RESOURCE_HEADERS)
+        self.assertEqual([c["header"] for c in LIVE["tabs"]["evidence"]["columns"]], AUDIT_EVIDENCE_HEADERS)
+        self.assertEqual((LIVE["tabs"]["resources"]["sheet_tab"], LIVE["tabs"]["evidence"]["sheet_tab"]),
+                         ("Resource Register", "Evidence Log"))
+        for tab in rg.TABS:
+            self.assertIsNone(LIVE["tabs"][tab]["historical_ids_field"])
+            self.assertIsNone(LIVE["tabs"][tab]["reference"])
+
+    def test_entry_ids_are_scoped_to_agent_and_wave_and_kept_as_written(self):
+        _, store = fresh()
+        report = live_run(store, resources=[
+            live_row("resources", agent="C02", wave="1", source_file="c02_w1.csv", entry_id="R001", resource="PyTorch"),
+            live_row("resources", agent="PPLX", wave="2", source_file="pplx_w2.csv", entry_id="R001", resource="JAX"),
+            live_row("resources", agent="C02", wave="2", source_file="c02_w2.csv", entry_id="R001", resource="ONNX"),
+        ], evidence=[
+            live_row("evidence", agent="C02", wave="1", entry_id="E001", claim_field="License",
+                     official_url="https://example.com/licence", quote_locator="section 2"),
+        ])
+        self.assertEqual(report.counts["resources"]["inserted"], 3)
+        self.assertEqual(report.counts["evidence"]["inserted"], 1)
+        self.assertEqual(report.staged, {})
+        self.assertEqual(sorted(r[0] for r in store.select("SELECT resource_id FROM register_resources "
+                                                           "WHERE project_id = ?")),
+                         ["C02:1:R001", "C02:2:R001", "PPLX:2:R001"])
+        (fields,) = store.select("SELECT fields_json FROM register_resources WHERE project_id = ? AND resource_id = ?",
+                                 ("PPLX:2:R001",))[0]
+        self.assertEqual(json.loads(fields)["entry_id"], "R001")
+        self.assertEqual(json.loads(fields)["source_file"], "pplx_w2.csv")
+        self.assertEqual(rg.resolve(store, "resources", "C02:1:R001"), "C02:1:R001")
+        self.assertIsNone(rg.resolve(store, "resources", "R001"))  # a bare Entry ID is ambiguous, so never resolved
+
+    def test_evidence_is_stored_unlinked_because_the_evidence_log_has_no_resource_column(self):
+        _, store = fresh()
+        live_run(store, resources=[live_row("resources", agent="C02", wave="1", entry_id="R001",
+                                            official_url="https://example.com/a")],
+                 evidence=[live_row("evidence", agent="C02", wave="1", entry_id="E001",
+                                    official_url="https://example.com/a")])
+        # A matching URL is not a link: the audit says URL alone is not a reliable join.
+        self.assertEqual(store.select("SELECT evidence_id, resource_id FROM register_evidence WHERE project_id = ?"),
+                         [("C02:1:E001", None)])
+        self.assertEqual(store.count("register_crosswalk"), 0)
+
+    def test_the_same_agent_wave_and_entry_id_with_different_content_is_staged_not_merged(self):
+        _, store = fresh()
+        report = live_run(store, resources=[
+            live_row("resources", agent="C02", wave="1", source_file="a.csv", entry_id="R001", resource="PyTorch"),
+            live_row("resources", agent="C02", wave="1", source_file="b.csv", entry_id="R001", resource="PyTorch"),
+            live_row("resources", agent="C02", wave="1", source_file="a.csv", entry_id="R002", resource="JAX"),
+            live_row("resources", agent="C02", wave="1", source_file="a.csv", entry_id="R002", resource="JAX"),
+        ], evidence=[])
+        self.assertEqual(report.staged, {"duplicate_in_batch": 2})
+        self.assertEqual(report.counts["resources"]["identical_repeats"], 1)
+        self.assertEqual([r[0] for r in store.select("SELECT resource_id FROM register_resources WHERE project_id = ?")],
+                         ["C02:1:R002"])
+
+    def test_identity_parts_that_are_missing_or_ambiguous_are_staged(self):
+        _, store = fresh()
+        report = live_run(store, resources=[
+            live_row("resources", agent="Gemini 2", wave="2", entry_id="W02-07"),   # row 2: a space is allowed
+            live_row("resources", agent="C02", wave="", entry_id="R003"),           # row 3: no wave
+            live_row("resources", agent="C02:1", wave="1", entry_id="R004"),        # row 4: ":" would be ambiguous
+            live_row("resources", agent="C02", wave="1", entry_id=" R005"),          # row 5: outer space is trimmed
+        ], evidence=[])
+        self.assertEqual(report.counts["resources"]["admitted"], 2)
+        self.assertEqual(store.select("SELECT tab, row_number, reason FROM register_staging WHERE project_id = ? "
+                                      "ORDER BY row_number"),
+                         [("resources", 3, "required_missing"), ("resources", 4, "identifier_invalid")])
+        self.assertEqual(rg.resolve(store, "resources", "Gemini 2:2:W02-07"), "Gemini 2:2:W02-07")
+        self.assertEqual(rg.resolve(store, "resources", "C02:1:R005"), "C02:1:R005")
+
+
+class EvidenceLinkMigration(unittest.TestCase):
+    def test_a_database_at_0003_with_linked_evidence_upgrades_and_keeps_every_row(self):
+        conn = mg.connect()
+        _OPEN.append(conn)
+        self.assertEqual(mg.migrate(conn, mg.load()[:3], now=NOW), [1, 2, 3])
+        store = md.ProjectStore(conn, "alpha")
+        run(store)
+        before = {t: conn.execute(f"SELECT * FROM {t} ORDER BY 1, 2").fetchall()
+                  for t in ("register_resources", "register_evidence", "register_crosswalk", "register_versions")}
+        self.assertEqual(mg.migrate(conn, now=NOW), [4])
+        for table, rows in before.items():
+            self.assertEqual(conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall(), rows, table)
+        self.assertEqual(mg.schema_digest(conn), mg.schema_digest(fresh()[0]))
+        # The rebuilt table keeps its guards: no delete, a present link must exist, crosswalk targets must exist.
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "register_history_preserved"):
+            conn.execute("DELETE FROM register_evidence")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "FOREIGN KEY"):
+            conn.execute("INSERT INTO register_evidence VALUES ('alpha', 'EV-X', 'RES-NONE', '{}', ?, 'b1', 'b1')",
+                         ("0" * 64,))
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "crosswalk_target_missing"):
+            conn.execute("INSERT INTO register_crosswalk VALUES ('alpha', 'master-register:evidence', 'H-1', "
+                         "'evidence', 'EV-NONE', 'b1')")
+        conn.execute("INSERT INTO register_evidence VALUES ('alpha', 'EV-U', NULL, '{}', ?, 'b1', 'b1')", ("0" * 64,))

@@ -54,12 +54,12 @@ class Migrations(unittest.TestCase):
     def test_fresh_database_gets_every_table_and_a_ledger_row(self):
         conn = mg.connect()
         self.addCleanup(conn.close)
-        self.assertEqual(mg.migrate(conn, now=NOW), [1, 2, 3])
+        self.assertEqual(mg.migrate(conn, now=NOW), [1, 2, 3, 4])
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertEqual(tables, EXPECTED_TABLES)
         self.assertEqual(conn.execute("SELECT version, name FROM intel_schema_migrations").fetchall(),
                          [(1, "intelligence_metadata"), (2, "rights_history_and_dedup"),
-                          (3, "master_register")])
+                          (3, "master_register"), (4, "register_evidence_unlinked")])
 
     def test_replay_is_a_no_op_and_two_fresh_builds_have_the_same_schema(self):
         conn = fresh()
@@ -80,7 +80,7 @@ class Migrations(unittest.TestCase):
         self.addCleanup(conn.close)
         self.assertEqual(mg.migrate(conn, mg.load()[:1], now=NOW), [1])
         seeded(conn)
-        self.assertEqual(mg.migrate(conn, now=NOW), [2, 3])
+        self.assertEqual(mg.migrate(conn, now=NOW), [2, 3, 4])
         self.assertEqual(mg.schema_digest(conn), mg.schema_digest(fresh()))
         self.assertEqual(md.ProjectStore(conn, "alpha").count("evidence"), 1)
 
@@ -102,13 +102,13 @@ class Migrations(unittest.TestCase):
 
     def test_a_migration_that_fails_part_way_leaves_nothing_behind(self):
         conn = fresh()
-        broken = mg.load() + [mg.Migration(4, "broken", "c" * 64,
+        broken = mg.load() + [mg.Migration(5, "broken", "c" * 64,
                                            "CREATE TABLE half_done (a INTEGER);\nINSERT INTO no_such_table VALUES (1);\n")]
         with self.assertRaises(sqlite3.OperationalError):
             mg.migrate(conn, broken, now=NOW)
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertNotIn("half_done", tables)
-        self.assertEqual(conn.execute("SELECT max(version) FROM intel_schema_migrations").fetchone()[0], 3)
+        self.assertEqual(conn.execute("SELECT max(version) FROM intel_schema_migrations").fetchone()[0], 4)
 
     def test_the_sql_file_has_no_transaction_statements_for_d1(self):
         for migration in mg.load():

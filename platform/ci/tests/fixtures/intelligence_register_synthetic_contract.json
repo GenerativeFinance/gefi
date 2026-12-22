@@ -1,15 +1,19 @@
 {
-  "schema": "gefi.intel-register-contract.v1",
-  "status": "unconfirmed",
-  "status_note": "Column counts (19 resources, 10 evidence) come from #1622. The header texts are placeholders: the live Master Register could not be read from the build environment. Replace each `header` with the sheet's exact header text before any real import; the importer refuses a header row that differs.",
+  "schema": "gefi.intel-register-contract.v2",
+  "status": "synthetic_fixture",
+  "status_note": "Test fixture, not the live register. It keeps a single-column ID, a historical-ID column and an evidence-to-resource reference so the importer's crosswalk and orphan paths stay covered; the live register (register_contract.v2.json) has none of the three.",
   "namespace": "master-register",
   "id_pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$",
+  "id_component_pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$",
   "historical_id_separators": [";", "|", "\n"],
   "max_rows_per_tab": 50000,
   "max_cell_chars": 50000,
   "tabs": {
     "resources": {
-      "id_field": "resource_id",
+      "sheet_tab": "Resources",
+      "id_fields": ["resource_id"],
+      "historical_ids_field": "historical_ids",
+      "reference": null,
       "required": ["resource_id", "title"],
       "columns": [
         {"field": "resource_id", "header": "Resource ID"},
@@ -34,9 +38,11 @@
       ]
     },
     "evidence": {
-      "id_field": "evidence_id",
-      "required": ["evidence_id", "resource_id"],
+      "sheet_tab": "Evidence",
+      "id_fields": ["evidence_id"],
+      "historical_ids_field": "historical_ids",
       "reference": {"field": "resource_id", "tab": "resources"},
+      "required": ["evidence_id", "resource_id"],
       "columns": [
         {"field": "evidence_id", "header": "Evidence ID"},
         {"field": "historical_ids", "header": "Historical IDs"},

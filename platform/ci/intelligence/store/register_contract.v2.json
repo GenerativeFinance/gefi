@@ -1,0 +1,66 @@
+{
+  "schema": "gefi.intel-register-contract.v2",
+  "status": "headers_confirmed",
+  "status_note": "Headers are the exact row-1 values of the live Master Register's 'Resource Register' and 'Evidence Log' tabs, from a read-only audit of all 163 tabs on 22 Dec 2026. The record identity is inferred, not declared by the sheet: Entry ID is scoped to its agent and wave, so a record is Agent:Wave:Entry ID, the same form as the 'Canonical candidate' column of the 'Canonical Reconciliation' tab (e.g. C02:1:R001). The Evidence Log has no resource column, so evidence is imported unlinked. Neither tab has a historical-ID column.",
+  "namespace": "master-register",
+  "id_pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,127}$",
+  "id_component_pattern": "^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,63}$",
+  "historical_id_separators": [";", "|", "\n"],
+  "max_rows_per_tab": 50000,
+  "max_cell_chars": 50000,
+  "tabs": {
+    "resources": {
+      "sheet_tab": "Resource Register",
+      "id_fields": ["agent", "wave", "entry_id"],
+      "historical_ids_field": null,
+      "reference": null,
+      "required": ["agent", "wave", "entry_id"],
+      "columns": [
+        {"field": "agent", "header": "Agent"},
+        {"field": "wave", "header": "Wave"},
+        {"field": "source_file", "header": "Source file"},
+        {"field": "entry_id", "header": "Entry ID"},
+        {"field": "resource", "header": "Resource"},
+        {"field": "category", "header": "Category"},
+        {"field": "engineering_purpose", "header": "Engineering purpose"},
+        {"field": "official_url", "header": "Official URL"},
+        {"field": "version_revision", "header": "Version / revision"},
+        {"field": "license", "header": "License"},
+        {"field": "storage_indexing_rights", "header": "Storage / indexing rights"},
+        {"field": "rag_rights", "header": "RAG rights"},
+        {"field": "commercial_reuse_rights", "header": "Commercial reuse rights"},
+        {"field": "training_rights", "header": "Training rights"},
+        {"field": "redistribution_rights", "header": "Redistribution rights"},
+        {"field": "requirements_size", "header": "Requirements / size"},
+        {"field": "priority", "header": "Priority"},
+        {"field": "verification", "header": "Verification"},
+        {"field": "acquisition", "header": "Acquisition"},
+        {"field": "agent_id", "header": "Agent ID"},
+        {"field": "review_date", "header": "Review date"},
+        {"field": "next_action", "header": "Next action"}
+      ]
+    },
+    "evidence": {
+      "sheet_tab": "Evidence Log",
+      "id_fields": ["agent", "wave", "entry_id"],
+      "historical_ids_field": null,
+      "reference": null,
+      "required": ["agent", "wave", "entry_id"],
+      "columns": [
+        {"field": "agent", "header": "Agent"},
+        {"field": "wave", "header": "Wave"},
+        {"field": "source_file", "header": "Source file"},
+        {"field": "entry_id", "header": "Entry ID"},
+        {"field": "agent_id", "header": "Agent ID"},
+        {"field": "utc_date", "header": "UTC date"},
+        {"field": "claim_field", "header": "Claim / field"},
+        {"field": "official_url", "header": "Official URL"},
+        {"field": "quote_locator", "header": "Quote / locator"},
+        {"field": "revision", "header": "Revision"},
+        {"field": "result", "header": "Result"},
+        {"field": "rights_restrictions", "header": "Rights / restrictions"},
+        {"field": "next_action", "header": "Next action"}
+      ]
+    }
+  }
+}
