@@ -78,7 +78,7 @@ inventory is `inventory.json` plus `image-binding.json`, from `container_invento
 
 ### Not done yet
 
-These steps need `platform-docker.yml`, which the #971 order holds (#1159, then #970, then #1286):
+These steps need `platform-docker.yml`, which the #971 order holds (#1159, merged on 14 December 2026; then #970, then #1286, both open on 15 December 2026):
 
 - running the OCI export, inventory, SBOM and a pinned scanner for each built image in the workflow;
 - uploading the results named with the commit and the image digest.

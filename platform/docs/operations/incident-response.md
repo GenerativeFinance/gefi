@@ -89,3 +89,22 @@ The lead brings each of these to the owner and legal. They decide; this runbook 
 
 - Write a review within five business days (*proposed*): timeline, cause, what worked, gaps and one follow-up issue per gap.
 - Update the affected rows in [`platform/security/release-gates.json`](../../security/release-gates.json) (#1281) only with evidence links. An incident never marks a row `passed`.
+
+## Technical rehearsal on 20 December 2026
+
+Scenario: the private verifier or its provider becomes unavailable. Exercised from
+source `4a7e14802f5c04113ff79eb0e55de62fc6fdaa50` using local fixture identities, a
+disposable relay socket, and synthetic upstream responses. The exercised checks
+are the authority for this record.
+
+| Exercise | Observed evidence | Follow-up |
+|---|---|---|
+| A provider or key-set request fails | [API issuer and relay tests](../../apps/api/src/identity-issuers.test.ts) pass. The private binding reports an unavailable verifier, and the API fails closed. | Validate the same response and recovery on the approved staging path with provisioned fixture identities under [#61](https://github.com/GenerativeFinance/gefi/issues/61). |
+| An operator reads identity readiness during the failure | [Readiness tests](../../apps/api/src/identity-readiness.test.ts) pass. The identity check distinguishes an unavailable dependency and withholds private configuration from the response. | Confirm the candidate deployment binds the staged verifier and exercise the operator action from [#1271](https://github.com/GenerativeFinance/gefi/issues/1271). |
+| Containment requires revoking previously issued sessions | The [browser test](../../apps/web/scripts/google-session-states.test.mjs) tracks copied-cookie revocation as pending. Expiring a browser cookie is insufficient evidence of server-side revocation. | Prove next-request revocation with the durable lifecycle from [#1273](https://github.com/GenerativeFinance/gefi/issues/1273). |
+
+The identity, relay, readiness and runtime test files passed 36 tests on Node
+24.22.3 in this rehearsal. The fixture tested technical containment only. The
+incident lead, communications and legal roles did not convene, and the monitored
+contact and notification commitments still require the owner's decision under
+[#1282](https://github.com/GenerativeFinance/gefi/issues/1282).

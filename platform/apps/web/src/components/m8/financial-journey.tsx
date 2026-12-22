@@ -15,7 +15,7 @@ import {
   journeyQuery,
   MODELS,
   parseInputs,
-  parsePercent,
+  readRunwayInput,
   percentText,
   resultSentence,
   roundedFigureDifference,
@@ -301,10 +301,11 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
     );
     if (!result.ok) {
       setErrors(result.errors);
-      const first = Object.keys(result.errors)[0];
-      (
-        form.current?.elements.namedItem(first) as HTMLInputElement | null
-      )?.focus();
+      const first = ASM_0007_V4.find(({ id }) => result.errors[id]);
+      if (first) {
+        // Commit the error description before moving focus so assistive technology can read it.
+        requestAnimationFrame(() => (form.current?.elements.namedItem(first.id) as HTMLInputElement | null)?.focus());
+      }
       return;
     }
     setErrors({});
@@ -544,8 +545,8 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         <form noValidate ref={form} onSubmit={calculate} className="card col">
           <h2 className="b">Edit sourced assumptions</h2>
           <p className="sm mu">
-            Enter rates as percentages: 6 means 6% per month and is calculated
-            as 0.06. Fixed 24-month
+            Use a period for decimals, whatever your browser language. For USD, type 5400000 or 5,400,000.
+            For rates, type 2.5 for 2.5%. Commas are only for grouping USD. Fixed 24-month
             horizon, Jan 2027–Dec 2028. End-of-month cash = prior cash + revenue
             × gross margin − operating expenses. No financing or working-capital
             lag is modeled.
@@ -556,60 +557,62 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             </div>
           )}
           <div className="g2">
-            {ASM_0007_V4.map((assumption) => (
-              <div className="col" key={assumption.id}>
-                <label htmlFor={`draft-${assumption.id}`} className="sm b">
-                  {assumption.name} · {assumption.id} (
-                  {isPercent(assumption.unit)
-                    ? assumption.unit === "%/month"
-                      ? "% per month"
-                      : "% of revenue"
-                    : assumption.unit}
-                  )
-                </label>
-                <div className="row" style={{ alignItems: "center", gap: "0.375rem" }}>
-                  <input
-                    id={`draft-${assumption.id}`}
-                    className="btn"
-                    style={{ flex: 1, minWidth: 0 }}
-                    name={assumption.id}
-                    inputMode="decimal"
-                    value={draft[assumption.id]}
-                    onChange={(event) =>
-                      setDraft({ ...draft, [assumption.id]: event.target.value })
-                    }
-                    aria-invalid={!!errors[assumption.id]}
-                    aria-describedby={`help-${assumption.id}${
-                      isPercent(assumption.unit) &&
-                      Number.isFinite(parsePercent(draft[assumption.id] ?? ""))
-                        ? ` read-${assumption.id}`
-                        : ""
-                    }`}
-                  />
-                  {isPercent(assumption.unit) && (
-                    <span aria-hidden="true" className="sm">%</span>
-                  )}
+            {ASM_0007_V4.map((assumption) => {
+              const reading = readRunwayInput(assumption, draft[assumption.id]);
+              const showReading = reading.ok && isPercent(assumption.unit);
+              return (
+                <div className="col" key={assumption.id}>
+                  <label htmlFor={`draft-${assumption.id}`} className="sm b">
+                    {assumption.name} · {assumption.id} (
+                    {isPercent(assumption.unit)
+                      ? assumption.unit === "%/month"
+                        ? "% per month"
+                        : "% of revenue"
+                      : assumption.unit}
+                    )
+                  </label>
+                  <div className="row" style={{ alignItems: "center", gap: "0.375rem" }}>
+                    <input
+                      id={`draft-${assumption.id}`}
+                      className="btn"
+                      style={{ flex: 1, minWidth: 0 }}
+                      name={assumption.id}
+                      inputMode="decimal"
+                      value={draft[assumption.id]}
+                      onChange={(event) =>
+                        setDraft({ ...draft, [assumption.id]: event.target.value })
+                      }
+                      aria-invalid={!!errors[assumption.id]}
+                      aria-describedby={`help-${assumption.id}${
+                        showReading
+                          ? ` read-${assumption.id}`
+                          : ""
+                      }`}
+                    />
+                    {isPercent(assumption.unit) && (
+                      <span aria-hidden="true" className="sm">%</span>
+                    )}
+                  </div>
+                  {showReading && (
+                      <p id={`read-${assumption.id}`} className="xs" data-testid={`reading-${assumption.id}`}>
+                        Read as{" "}
+                        {formatAssumptionValue({
+                          unit: assumption.unit,
+                          value: reading.value,
+                        })}{" "}
+                        · calculated as {reading.value}
+                      </p>
+                    )}
+                  <p
+                    id={`help-${assumption.id}`}
+                    className={`xs ${errors[assumption.id] ? "bad-t" : "mu"}`}
+                  >
+                    {errors[assumption.id] ??
+                      `Fixture source: ${assumption.source} · owner ${assumption.owner}. Edited values are user-defined demo overrides.`}
+                  </p>
                 </div>
-                {isPercent(assumption.unit) &&
-                  Number.isFinite(parsePercent(draft[assumption.id] ?? "")) && (
-                    <p id={`read-${assumption.id}`} className="xs" data-testid={`reading-${assumption.id}`}>
-                      Read as{" "}
-                      {formatAssumptionValue({
-                        unit: assumption.unit,
-                        value: parsePercent(draft[assumption.id]),
-                      })}{" "}
-                      · calculated as {parsePercent(draft[assumption.id]) || 0}
-                    </p>
-                  )}
-                <p
-                  id={`help-${assumption.id}`}
-                  className={`xs ${errors[assumption.id] ? "bad-t" : "mu"}`}
-                >
-                  {errors[assumption.id] ??
-                    `Fixture source: ${assumption.source} · owner ${assumption.owner}. Edited values are user-defined demo overrides.`}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="row">
             <button className="btn p" type="submit">

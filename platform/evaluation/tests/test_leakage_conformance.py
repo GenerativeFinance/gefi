@@ -1436,6 +1436,38 @@ class LeakageConformanceTableTests(unittest.TestCase):
         self.assertEqual(probed, 34)  # 9 GF-M01, 4 M68, 3 each M67 M04 M05 M55 M61, 2 each M63 M53, 1 each M51 M02
 
 
+class FxQuoteSnapshotCutoffTests(unittest.TestCase):
+    def test_rejects_future_quote_sizes_and_accepts_the_same_quote_at_the_cutoff(self):
+        from fx_triangular_paper_replay import build_input, load_protocol
+        from gefi_quant.fx_triangular import fx_triangular
+
+        protocol = load_protocol()
+        base = build_input(protocol, next(case for case in protocol['cases'] if case['id'] == 'fresh-control'))
+        path = protocol['targetPath']
+
+        def funded_start(config):
+            cycle = next(row for row in fx_triangular(config)['cycles'] if row['path'] == path)
+            return F(**{key: int(value) for key, value in cycle['executedStartNotional']['exact'].items()})
+
+        self.assertEqual(funded_start(base), 1000)
+        constrained = deepcopy(base)
+        quote = next(q for q in constrained['quotes'] if q['id'] == 'eurusd')
+        cutoff = constrained['asOfTimestampMs']
+        # Buying EUR at the 1.25 USD ask with exactly one EUR of capacity funds at most 1.25 USD.
+        quote.update(timestampMs=cutoff, askSize='1')
+        self.assertEqual(funded_start(constrained), F(5, 4))
+
+        # This API takes a complete quote snapshot, not a mixed-vintage tape. A future row refuses the snapshot.
+        for offset in (1, 1000):
+            with self.subTest(milliseconds_after_cutoff=offset):
+                quote['timestampMs'] = cutoff + offset
+                with self.assertRaises(NumericalError) as caught:
+                    funded_start(constrained)
+                self.assertEqual(caught.exception.code, 'QUOTE_AFTER_AS_OF')
+                self.assertEqual(caught.exception.field, 'quotes.timestampMs')
+        self.assertEqual(funded_start(base), 1000)
+
+
 # --------------------------------------------------------------------------------------------- discovery rule
 #
 # Reviewed rule (#1237): a non-test module directly under platform/evaluation/ whose name contains one of
