@@ -18,6 +18,24 @@ verified, benign lesson from the reviewed repair programme. A failed or
 merely proposed repair has no eligibility. This package does not ingest
 historical repair logs or private evaluation data.
 
+Two methods may be compared on one identical population. That counts as one
+failure population. A partial overlap, or the same method twice, is refused.
+
+### Consolidated experience
+
+`consolidation.consolidate` merges admitted lessons with the same skill and
+content into one record and keeps every source. A shared reproduction receipt
+counts once. Excluded lessons are counted by reason. `select` orders gaps by
+the number of failed populations and picks the best-reproduced clean records.
+`recheck` compares an issued selection with current revocations and holdouts,
+and returns the replacement when it is stale. A record survives on its other
+sources when only one source is revoked.
+
+Limits: records merge on exact content digests, so reworded lessons stay
+separate. The caller must run `recheck` before each use. No lesson content is
+stored and no training is authorized. To roll back, use the curriculum output
+directly, as before.
+
 ## Knowledge generations
 
 A synthetic authority supplies an already approved baseline, fixed
