@@ -1,3 +1,5 @@
+import { RUNWAY_METHOD_HREF } from "./learning-context.ts";
+
 export type LearningDocument = {
   id: string; title: string; role: string; contract: string; scope: string;
   paragraphs: string[]; example: string; errors: string[]; limitations: string[];
@@ -11,7 +13,7 @@ export const LEARNING_DOCS: LearningDocument[] = [
     example: "Opening 10,000 USD + receipts 1,000 USD − payments 2,500 USD = closing 8,500 USD.\nThe next period opens at 8,500 USD. This arithmetic example is not a stored GeFi run.",
     errors: ["Blank, non-finite or out-of-range input: correct the named field before calculating.", "A LOCAL-RUN ID disappears after reload: return to the builder and calculate a new run. No baseline is substituted for the lost result."],
     limitations: ["Local snapshots and read markers live in browser memory only. They are not approvals, saved projects or certificates.", "The demo does not model tax, working capital or customer-specific accounting policy. No confidence band or predictive accuracy is established."],
-    related: [{ label: "Read every runway formula and input convention", href: "/resources/methods/runway-calculation" }, { label: "Open the labelled baseline example", href: "/models/builder?model=MDL-0007&run=RUN-2291" }] },
+    related: [{ label: "Read every runway formula and input convention", href: RUNWAY_METHOD_HREF }, { label: "Open the labelled baseline example", href: "/models/builder?model=MDL-0007&run=RUN-2291" }] },
   { id: "cash-review", title: "Review and export an authorized cash result", role: "Project member / reviewer", contract: "Owner API v1 · cashflow-1-0-0",
     scope: "Engineering reference · service actions require a configured owner API, current identity and project grants.",
     paragraphs: ["Choose the project and exact returned model version in the authorized cash page. The run, manifest, receipt and verified output identify the calculation. A model edit does not rewrite the historical result or approve a new version for execution.", "Input changes use proposal, independent review and apply. Recalculate only after the operator admits the new version and its scenario policy. Reviewers approve the exact result bytes; every assigned reviewer must have a current counted approval before export."],

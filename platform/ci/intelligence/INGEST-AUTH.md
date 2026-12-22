@@ -46,7 +46,7 @@ envelope is at most 4 KiB.
    project**, so cross-project use fails here.
 4. Lifetime positive and ≤ `max_lifetime` (300 s); `issued_at` ≤ now + `skew` (60 s); `expires_at` > now − `skew`.
 5. HMAC compared with `hmac.compare_digest`.
-6. sha256 of the payload equals `payload_digest`.
+6. The payload fits the configured limit, at most 4 MiB, and its sha256 equals `payload_digest`.
 7. Optional expected revision equals the signed one.
 8. Nonce consumed. Last, so a request that fails any earlier check never uses up a nonce.
 
@@ -77,12 +77,18 @@ done here.
 `keyring_invalid`, `envelope_too_large`, `envelope_invalid`, `duplicate_key`, `field_unknown`, `field_missing`,
 `field_format`, `contract_unknown`, `key_unknown`, `key_revoked`, `key_not_valid_now`, `issuer_mismatch`,
 `project_mismatch`, `repository_mismatch`, `audience_mismatch`, `issued_in_future`, `expired`, `lifetime_invalid`,
-`signature_invalid`, `payload_modified`, `revision_mismatch`, `replay`, `store_unavailable`.
+`signature_invalid`, `payload_modified`, `payload_too_large`, `clock_invalid`, `revision_mismatch`, `replay`, `store_unavailable`.
 
 ## Operations
 
 - **Recovery:** the nonce table is the only state. If it is lost, refuse all ingestion until `max_lifetime + skew`
   (6 minutes) has passed, then start with an empty table: every envelope that could be replayed has expired by then.
+- **Transport limits:** the caller must cap the incoming stream before buffering it and set the verifier limit
+  no higher than the queue's limit. Refusals consume no nonce.
+- **Durable handoff:** the SQLite composition test exercises parsing, redaction, verification and enqueue in order.
+  A deployed adapter still needs a single atomic nonce-and-delivery write, or an inbox in the nonce transaction
+  with recoverable dispatch. Otherwise a crash between verification and enqueue can consume a nonce without
+  retaining the delivery.
 - **Rollback:** delete `ingest_auth.py`, this file and `tests/test_intelligence_ingest_auth.py`. Nothing else imports
   them, and nothing was provisioned.
 

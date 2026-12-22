@@ -168,3 +168,57 @@ test("the page's dataset statement is the one the fixture records", () => {
   assert.equal(DATASET_STATEMENT, inputs.datasetStatement);
   assert.equal(DATASET_STATEMENT, fixture.datasetStatement);
 });
+
+test("a lost response leaves storage unknown and retry reuses the same run", async () => {
+  const saved = new Map();
+  const fetchBefore = globalThis.fetch;
+  globalThis.fetch = async (_url, init) => {
+    const key = init.headers["Idempotency-Key"];
+    const existing = saved.get(key);
+    if (existing) {
+      assert.equal(init.body, existing.body);
+      return Response.json({ ...existing.run, replayed: true });
+    }
+    saved.set(key, { body: init.body, run: run({ status: "passed" }) });
+    return Response.json({ error: "control_api_unavailable" }, { status: 503 });
+  };
+  try {
+    const body = packRequestBody(MODEL, 3, inputs.valuation.base);
+    const request = () => requestPackRun(scope, vcVersionId, body, "same-intent-key", new AbortController().signal);
+    await assert.rejects(request(), (error) => {
+      const outcome = vcOutcome(error);
+      assert.equal(outcome.kind, "unavailable");
+      assert.match(outcome.message, /storage status is unknown/i);
+      assert.doesNotMatch(outcome.message, /nothing was stored/i);
+      assert.equal(outcome.keepInputs, true);
+      return true;
+    });
+    const retry = await request();
+    assert.equal(saved.size, 1);
+    assert.equal(retry.replayed, true);
+    assert.equal(retry.runId, saved.get("same-intent-key").run.runId);
+  } finally {
+    globalThis.fetch = fetchBefore;
+  }
+});
+
+test("a recorded sensitivity run can only support one grid cell", () => {
+  const spec = inputs.valuation.grid;
+  const cells = fixture.results.valuation.grid.cells.map((cell, idx) => ({
+    exitMultiplePpm: cell.exitMultiplePpm, roundCount: cell.roundCount,
+    run: idx < 2 ? { runId: "same-receipt-run" } : null,
+  }));
+  assert.throws(() => checkGrid(spec, cells), /grid_run_reused/);
+  cells[1].run = { runId: "separate-receipt-run" };
+  assert.doesNotThrow(() => checkGrid(spec, cells));
+});
+
+test("negative or fractional round counts cannot silently select a different schedule", () => {
+  const spec = { ...inputs.valuation.grid, roundCounts: [-1, 1.5] };
+  for (const roundCount of spec.roundCounts) {
+    assert.throws(
+      () => gridCellInput(inputs.valuation.base, spec, spec.exitMultiplePpm[0], roundCount),
+      /grid_cell_outside_spec/,
+    );
+  }
+});

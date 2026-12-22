@@ -88,7 +88,7 @@ export type PackOutcome =
   | { kind: "not_calculated"; runId: string; status: "blocked" | "failed" | "inconclusive" | "not_run"; reason: string; keepInputs: true }
   | { kind: "unavailable"; code: string; message: string; keepInputs: true };
 
-const UNAVAILABLE = "The control API did not answer in time. Nothing was stored; your inputs are kept.";
+const UNAVAILABLE = "The control API did not confirm the run. Its storage status is unknown. Your inputs are kept. Retry with the same request key.";
 
 /** Maps one GF-M32 run, or a failed call, to the state the page shows. Inputs are always kept on anything but a result. */
 export function vcOutcome(run: PackRun | PackRequestError): PackOutcome {
@@ -113,7 +113,8 @@ export type GridCell = { exitMultiplePpm: number; roundCount: number; run: { run
 
 /** The base input with exitMultiplePpm and the first roundCount scheduled rounds replaced; nothing else changes. */
 export function gridCellInput(base: Record<string, unknown>, grid: GridSpec, exitMultiplePpm: number, roundCount: number) {
-  if (!grid.exitMultiplePpm.includes(exitMultiplePpm) || !grid.roundCounts.includes(roundCount) || roundCount > grid.roundSchedule.length) {
+  if (!grid.exitMultiplePpm.includes(exitMultiplePpm) || !grid.roundCounts.includes(roundCount) ||
+    !Number.isInteger(roundCount) || roundCount < 0 || roundCount > grid.roundSchedule.length) {
     throw new Error("grid_cell_outside_spec");
   }
   return { ...base, exitMultiplePpm,
@@ -131,12 +132,17 @@ export function gridCellText(cell: GridCell) {
 export function checkGrid(grid: GridSpec, cells: GridCell[]) {
   const expected = new Set(grid.exitMultiplePpm.flatMap((m) => grid.roundCounts.map((r) => `${m}:${r}`)));
   const seen = new Set<string>();
+  const storedRuns = new Set<string>();
   for (const cell of cells) {
     const key = `${cell.exitMultiplePpm}:${cell.roundCount}`;
     if (!expected.has(key)) throw new Error("grid_cell_outside_spec");
     if (seen.has(key)) throw new Error("grid_cell_repeated");
     seen.add(key);
     gridCellText(cell);
+    if (cell.run !== null) {
+      if (storedRuns.has(cell.run.runId)) throw new Error("grid_run_reused");
+      storedRuns.add(cell.run.runId);
+    }
   }
   if (seen.size !== expected.size) throw new Error("grid_cell_missing");
   return cells.map((cell) => ({ ...cell, text: gridCellText(cell) }));

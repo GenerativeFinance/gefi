@@ -1,0 +1,26 @@
+{
+  "hardware": {
+    "accelerator_discovery": "not_attempted",
+    "accelerators": [],
+    "arch": "x86_64",
+    "cpu_logical_cores": 5,
+    "memory": {
+      "kind": "discrete",
+      "system_bytes": 35743723520
+    },
+    "os": "linux",
+    "schema": "gefi.intel-local.hardware.v1",
+    "source": "probe"
+  },
+  "host_limits": {
+    "effective_cpu_millicores": 4000,
+    "hardware_digest": "12f58940dc43b45500dc24261cb3889428054005305f3e4d29ec7285ec49e62e",
+    "memory_ceiling_bytes": 34359738368,
+    "memory_headroom_bytes": 33310498816,
+    "observation_digest": "b7f820f82483e80d55fb77ba71dc69ffe2a8724c76e768bbf3e758025010d916",
+    "reason": null,
+    "schema": "gefi.intel-local.host-limits.v1",
+    "source": "linux_visible_cgroup_v2",
+    "status": "observed"
+  }
+}
