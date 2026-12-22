@@ -393,7 +393,8 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     modelDeclarations: modelDeclarations.totals,
     registeredStudies: registeredStudies.totals,
     gfmReplays: gfmReplays.map(({ experimentId, classification, receipt }) => ({ experimentId, classification, mode: receipt.mode, status: receipt.status })),
-    // #1228: declared wall-clock values that are not one finite, non-negative number; informational while `enforced` is false.
+    // #1228: declared wall-clock values that are not one finite, non-negative number. While `enforced` is true
+    // any such value has already failed the lane, so `invalid` is empty in a passing summary.
     gfmReplayWallClock: { enforced: GFM_REPLAY_WALL_CLOCK_ENFORCED, checked: gfmReplays.filter(r => r.wallClockMetrics.length).length,
       invalid: gfmReplays.flatMap(r => r.wallClockFindings) },
     ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
