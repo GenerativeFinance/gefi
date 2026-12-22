@@ -177,13 +177,16 @@ class CollectorEgress(unittest.TestCase):
         spec = mutate(lambda s: worker(s, "collector")["egress_hosts"].append("*.blob.core.windows.net"))
         self.assertIn("egress_wildcard", codes(infra.validate_isolation(spec, PRODUCTION)))
 
-    def test_matches_the_ci_download_host_snapshot_when_present(self):
-        # The snapshot is owned by the CI intelligence work (#1614, draft #1819). Until it lands there is nothing to
-        # compare, and the explicit list above is the check; once it lands, both files must change together.
-        if not DOWNLOAD_HOSTS_SNAPSHOT.exists():
-            self.skipTest("platform/ci/intelligence/github-download-hosts.v1.json is not on this revision yet")
-        snapshot = json.loads(DOWNLOAD_HOSTS_SNAPSHOT.read_text())
-        self.assertEqual(sorted(set(snapshot["hosts"])), sorted(GITHUB_STORAGE_HOSTS))
+    def test_every_storage_host_list_on_this_revision_is_the_same(self):
+        # The CI intelligence work (#1614, draft #1819) adds its own snapshot of these hosts. The isolation spec is always
+        # compared; the snapshot joins the comparison once it is in the tree, so from then on both must change together.
+        lists = {"isolation.v1.json": [h for h in worker(SPEC, "collector")["egress_hosts"] if h.startswith("productionresultssa")]}
+        if DOWNLOAD_HOSTS_SNAPSHOT.exists():
+            lists[DOWNLOAD_HOSTS_SNAPSHOT.name] = json.loads(DOWNLOAD_HOSTS_SNAPSHOT.read_text())["hosts"]
+        for name, hosts in lists.items():
+            with self.subTest(name):
+                self.assertEqual(len(hosts), len(set(hosts)))
+                self.assertEqual(sorted(hosts), sorted(GITHUB_STORAGE_HOSTS))
 
 
 class NegativeCases(unittest.TestCase):
