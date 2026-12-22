@@ -164,7 +164,7 @@ def metrics(retrieved: list[str], relevant: list[str]) -> dict:
             "precision": round(hits / len(retrieved), 6) if retrieved else 0.0}
 
 
-def evaluate(corpus: Corpus, tasks: dict, methods=METHODS, p=PARAMETERS) -> dict:
+def evaluate(corpus: Corpus, tasks: dict, methods=METHODS, p=PARAMETERS, *, retain_locators=False) -> dict:
     """Run every task through every method at the same budget. A task whose commit differs from the corpus, or
     whose labels name a unit not in the corpus, is `invalid` with its reason, and it is excluded from the
     aggregates with a count. It is never scored as zero or as a success."""
@@ -181,6 +181,8 @@ def evaluate(corpus: Corpus, tasks: dict, methods=METHODS, p=PARAMETERS) -> dict
             got = corpus.retrieve(method, task["query"], p=p)
             row["methods"][method] = {"ids": [r["id"] for r in got], "linesUsed": sum(r["lines"] for r in got),
                                       **metrics([r["id"] for r in got], task["relevant"])}
+            if retain_locators:
+                row["methods"][method]["locators"] = [r["locator"] for r in got]
         rows.append(row)
     aggregates = {}
     for split in sorted({r["split"] for r in rows}):
@@ -211,7 +213,8 @@ def recompute(result: dict) -> list[str]:
         chosen = [row for row in result["tasks"] if row["split"] == split]
         for method, agg in by_method.items():
             recall = round(sum(row["methods"][method]["recall"] for row in chosen) / len(chosen), 6)
-            if agg["meanRecall"] != recall or agg["tasks"] != len(chosen):
+            precision = round(sum(row["methods"][method]["precision"] for row in chosen) / len(chosen), 6)
+            if agg["meanRecall"] != recall or agg["meanPrecision"] != precision or agg["tasks"] != len(chosen):
                 problems.append(f"aggregate {split}/{method} does not follow from its tasks")
     body = {k: v for k, v in result.items() if k != "digest"}
     if hashlib.sha256(canonical_bytes(body)).hexdigest() != result["digest"]:

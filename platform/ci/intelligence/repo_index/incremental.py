@@ -15,8 +15,9 @@ changed interfaces and additions.
 **Claims.** Claims are statements derived from a generation and backed by locators. After an update a claim is:
 
 - `stale_blob` or `missing_path` if its own evidence changed or is gone;
-- `dependency_changed` if a file it depends on changed, through the previous generation's resolved import, re-export,
-  call, mod, use and foreign-key edges;
+- `dependency_changed` if either generation's dependency closure has a changed file or a changed resolution;
+- `analysis_changed` if the index selection or graph resolver configuration changed;
+- `evidence_missing` or `invalid_evidence_origin` when the original generation cannot establish the justification;
 - otherwise `valid`.
 
 A claim is never silently carried forward.
