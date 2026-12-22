@@ -144,3 +144,17 @@ test("#1249: the method page's downside Jul and Aug 2028 figures equal the exact
   }
   assert.match(page, new RegExp(`= <b>${dollars(EXACT.baseline[0].net)}</b>`), "the Jan 2027 worked example");
 });
+
+test("the versioned method keeps the first shortfall when cash later recovers", () => {
+  const exact = exactRun(q(120n, 100n));
+  const balances = exact.map(period => sub(period.cash, q(5_300_000n)));
+  const firstNegative = balances.findIndex(([numerator]) => numerator < 0n);
+  const recovery = balances.findIndex(([numerator], i) => i > firstNegative && numerator > 0n);
+  assert.equal(firstNegative, 0);
+  assert.equal(dollars(balances[firstNegative]), "−170,400");
+  assert.equal(exact[recovery].label, "Dec 2027");
+  const article = read("src/app/(public)/resources/methods/runway-calculation/page.tsx");
+  assert.match(article, /MDL-0007 v1\.3/);
+  assert.match(article, /January 2027 closes at −170,400 USD, so runway is 0 months/);
+  assert.match(article, /Cash returns above zero in December 2027/);
+});

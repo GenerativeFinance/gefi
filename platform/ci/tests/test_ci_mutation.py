@@ -106,6 +106,24 @@ class ClassificationTests(FixtureCase):
         self.assertEqual(fixture.digest(), before)
         self.assertEqual(list(fixture.scratch.iterdir()), [], "scratch copies are removed")
 
+    def test_a_failure_in_a_different_test_is_not_a_kill_in_either_cache_state(self):
+        tests = TESTS.replace("test_positive(self)", "test_positive_extra(self)")
+        report = self.fixture([KILLED], tests=tests).run()
+        self.assertEqual({v for v in outcomes(report).values()}, {("error", "expected_test_failures_unverified")})
+        self.assertEqual(report["totals"], {"killed": 0, "survived": 0, "not_run": 0, "error": 2})
+        self.assertTrue(all(v["named_tests_failed"] == {"test_positive": False} for v in report["results"]))
+
+    def test_only_exact_assertion_names_match_the_unittest_and_tap_evidence(self):
+        output = "\n".join((
+            "test_boundary_extra (test_module.Case.test_boundary_extra) ... FAIL",
+            "test_missing_setup (test_module.Case.test_missing_setup) ... ERROR",
+            "test_valid (test_module.Case.test_valid) (sample=1) ... FAIL",
+            "not ok 2 - valuation keeps the prior attempt",
+            "    not ok 1 - nested case",
+        ))
+        names = ["test_boundary", "test_missing_setup", "test_valid", "valuation keeps the prior attempt", "nested case"]
+        self.assertEqual(ci_mutation.named_tests_failed(output, names), dict(zip(names, (False, False, True, True, True))))
+
     def test_a_mutant_that_does_not_apply_exactly_once_is_not_run(self):
         report = self.fixture([seed("absent", "return x < 0", "return x"),
                                seed("twice", "    return ", "    return not ")]).run(caches=("clean",))

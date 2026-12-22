@@ -64,3 +64,46 @@ test("zero and negative growth stay distinct and each monthly balance reconciles
     for(const [i,p] of r.run.periods.entries())assert.ok(Math.abs(p.cash-((i?r.run.periods[i-1].cash:5400000)+p.netCashFlow))<0.005);
   }
 });
+
+test("1,100 dot rates match an integer oracle and all 1,100 comma rates are refused", () => {
+  for (const scale of [10, 100]) {
+    const digits = String(scale).length - 1;
+    for (let numerator = 0; numerator < 10 * scale; numerator++) {
+      const whole = Math.floor(numerator / scale);
+      const fraction = String(numerator % scale).padStart(digits, "0");
+      const rate = `${whole}.${fraction}`;
+      const accepted = calculateRunwayForm({ ...form(), "A-03": rate }, 6);
+      assert.ok(accepted.ok, rate);
+      assert.equal(sourceBoundExplanation(accepted.run).growth, numerator / (scale * 100), rate);
+
+      const comma = `${whole},${fraction}`;
+      const refused = calculateRunwayForm({ ...form(), "A-03": comma }, 6);
+      assert.equal(refused.ok, false, comma);
+      assert.match(refused.errors["A-03"], /period for decimals/, comma);
+    }
+  }
+});
+
+test("malformed grouping and embedded whitespace yield a field error without a result", () => {
+  const money = ["5,40,000", "54,00,000", "5.400.000", "1.234,56", "1,234.5,6", "5 400 000", "5\u202f400\u202f000", "1,000,000,000,001"];
+  for (const id of ["A-01", "A-02", "A-05"]) {
+    for (const value of money) {
+      const result = calculateRunwayForm({ ...form(), [id]: value }, 7);
+      assert.equal(result.ok, false, `${id}: ${value}`);
+      assert.ok(result.errors[id], value);
+    }
+  }
+  for (const id of ["A-03", "A-04", "A-06"]) {
+    for (const value of ["2,5", "1,000", "2 .5", "2. 5", "2\t5", "2.5 %", "1,234.56", "2\u00a05"]) {
+      const result = calculateRunwayForm({ ...form(), [id]: value }, 7);
+      assert.equal(result.ok, false, `${id}: ${value}`);
+      assert.ok(result.errors[id], value);
+    }
+  }
+  const accepted = calculateRunwayForm({ ...form(), "A-01": " 5,400,000.25 ", "A-03": " 2.5% " }, 8);
+  assert.ok(accepted.ok);
+  const bundle = reportBundle(accepted.run);
+  assert.equal(bundle.assumptions.find(({ id }) => id === "A-01").value, 5_400_000.25);
+  assert.equal(bundle.assumptions.find(({ id }) => id === "A-03").value, 0.025);
+  assert.equal(bundle.explanation.growth, 0.025);
+});
