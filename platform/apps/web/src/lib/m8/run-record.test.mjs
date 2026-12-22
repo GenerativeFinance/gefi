@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { statusMapping } from "@gefi/schemas";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -80,6 +81,7 @@ test("read stored evidence issues GET requests only and checks every attempt and
 
 test("a receipt or attempt from another run or project is refused, not shown", async () => {
   for (const bad of [receipt("att-1", { runId: "run-other" }), receipt("att-1", { scope: { tenantId: "org-1", projectId: "PRJ-001" } }),
+    receipt("att-1", { scope: { tenantId: "org-2", projectId: link.projectId } }),
     receipt("att-1", { modelVersionId: "runway-1_0_0" })]) {
     const fetches = stub({
       "/v1/projects": projects(),
@@ -104,11 +106,15 @@ test("artifact bytes are returned only when the header and bytes match the recei
     [{ "x-content-sha256": r.artifact.sha256 }, "hellO", "artifact_bytes_mismatch"],
     [{ "x-content-sha256": "0".repeat(64) }, "hello", "artifact_digest_header_mismatch"],
   ]) {
-    const fetches = stub({ [path]: () => [200, body, headers] });
+    const fetches = stub({
+      "/v1/projects": projects(),
+      [`${base}/receipts/${r.id}`]: () => [200, r],
+      [path]: () => [200, body, headers],
+    });
     try {
       const result = await readArtifact(link, r);
       assert.equal(result.ok ? true : result.code, expected);
-      assert.equal(fetches.calls[0].method, "GET");
+      assert.deepEqual(fetches.calls.map(call => call.method), ["GET", "GET", "GET"]);
     } finally { fetches.restore(); }
   }
 });
@@ -142,7 +148,8 @@ test("every status shows printed text; an unknown value is Not recorded", () => 
   for (const value of ["not_run", "blocked", "failed", "passed", "inconclusive"]) {
     const text = statusText(value);
     assert.ok(text.label.length > 0 && text.meaning.length > 0, value);
-    assert.notEqual(text.label, "Not recorded");
+    const expected = statusMapping("outcome", value);
+    assert.deepEqual(text, { label: expected.label, meaning: expected.meaning });
   }
   assert.equal(statusText("passed").label, "Passed in a recorded evidence check");
   for (const value of ["verified", "", null, undefined, 1, "PASSED"]) assert.equal(statusText(value).label, "Not recorded");
@@ -164,4 +171,82 @@ test("an exact-replay attempt shows under the attempt it replays, in its origina
     { attempt: at("att-2", "2027-01-02T00:00:00.000Z"), receipts: [], evidence: null },
   ];
   assert.deepEqual(attemptTree(reads).map(({ read, depth }) => [read.attempt.id, depth]), [["att-1", 0], ["replay-1", 1], ["att-2", 0]]);
+});
+
+test("the attempt read cannot substitute a different parent or timestamp", async () => {
+  const listed = at("att-1", "2027-01-01T00:00:00.000Z");
+  for (const patch of [{ parentAttemptId: "other" }, { createdAt: "2027-01-02T00:00:00.000Z" }]) {
+    const fetches = stub({
+      "/v1/projects": projects(),
+      [`${base}/runs/${link.runId}`]: () => [200, run([listed])],
+      [`${base}/attempts/${listed.id}`]: () => [200, { attempt: { ...listed, ...patch }, receipts: [], evidence: null }],
+    });
+    try {
+      assert.deepEqual(await readRunRecord(link), { kind: "unavailable", status: 502, code: "attempt_identity_mismatch" });
+    } finally { fetches.restore(); }
+  }
+});
+
+test("a changed tenant with the same project ID or a revoked grant never reaches the artifact", async () => {
+  const r = receipt("att-1");
+  for (const response of [
+    () => [200, { organizationId: "org-2", projectIds: [link.projectId] }],
+    projects(["unrelated-project"]),
+    () => [401, { error: "unauthorized" }],
+  ]) {
+    const fetches = stub({ "/v1/projects": response });
+    try {
+      assert.deepEqual(await readArtifact(link, r), { ok: false, code: "artifact_access_unavailable" });
+      assert.deepEqual(fetches.calls, [{ url: "/api/control/v1/projects", method: "GET" }]);
+    } finally { fetches.restore(); }
+  }
+});
+
+test("substituted receipt metadata with identical artifact bytes is withheld before download", async () => {
+  const r = receipt("att-1");
+  for (const change of [{ attemptId: "att-2" }, { modelVersionId: "other-version" },
+    { scope: { ...r.scope, tenantId: "org-2" } }]) {
+    const receiptPath = `${base}/receipts/${r.id}`;
+    const fetches = stub({ "/v1/projects": projects(), [receiptPath]: () => [200, { ...r, ...change }] });
+    try {
+      assert.deepEqual(await readArtifact(link, r), { ok: false, code: "artifact_identity_mismatch" });
+      assert.deepEqual(fetches.calls.map(call => call.url), ["/api/control/v1/projects", `/api/control${receiptPath}`]);
+    } finally { fetches.restore(); }
+  }
+});
+
+test("a receipt selected for a different run is rejected without any owner fetch", async () => {
+  const fetches = stub({});
+  try {
+    assert.deepEqual(await readArtifact(link, receipt("att-1", { runId: "old-selection" })), {
+      ok: false, code: "artifact_identity_mismatch",
+    });
+    assert.deepEqual(fetches.calls, []);
+  } finally { fetches.restore(); }
+});
+
+test("the authorized GF-M38 fixture retains its own version, attempt and artifact", async () => {
+  const route = { ...link, runId: "run-gfm38" };
+  const modelVersionId = "runway-1_0_0";
+  const attempt = at("att-runway", "2027-01-01T00:00:00.000Z", null, route.runId);
+  const record = { ...run([attempt]), runId: route.runId, modelDefinitionId: "model-startup-runway-tracker", modelVersionId };
+  const output = receipt(attempt.id, { runId: route.runId, modelVersionId });
+  const outputPath = `${base}/receipts/${output.id}`;
+  const fetches = stub({
+    "/v1/projects": projects(),
+    [`${base}/runs/${route.runId}`]: () => [200, record],
+    [`${base}/attempts/${attempt.id}`]: () => [200, { attempt, receipts: [output], evidence: null }],
+    [outputPath]: () => [200, output],
+    [`${outputPath}/artifact`]: () => [200, "hello", { "x-content-sha256": output.artifact.sha256 }],
+  });
+  try {
+    const result = await readRunRecord(route);
+    assert.equal(result.kind, "record");
+    assert.equal(result.run.modelVersionId, modelVersionId);
+    assert.deepEqual(result.attempts[0].receipts, [output]);
+    const artifact = await readArtifact(route, result.attempts[0].receipts[0]);
+    assert.ok(artifact.ok);
+    assert.equal(new TextDecoder().decode(artifact.bytes), "hello");
+    assert.ok(fetches.calls.every(call => call.method === "GET"));
+  } finally { fetches.restore(); }
 });

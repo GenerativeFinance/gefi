@@ -79,6 +79,14 @@ class EntryTests(unittest.TestCase):
         with self.assertRaisesRegex(Refusal, "model_not_registered"):
             reg.get("synthetic-dense-8b", "f" * 40)
 
+    def test_reading_an_entry_does_not_expose_stored_rights_or_weight_state(self):
+        reg = registry.Registry()
+        original = reg.register(DENSE)
+        received = reg.get(DENSE["model_id"], DENSE["revision"])
+        received["rights"]["grants"]["local_inference"] = False
+        received["weights"].clear()
+        self.assertEqual(registry.entry_digest(reg.get(DENSE["model_id"], DENSE["revision"])), original)
+
 
 class AcquisitionTests(unittest.TestCase):
     def test_unknown_rights_or_licence_block_acquisition_and_nothing_is_authorized(self):
