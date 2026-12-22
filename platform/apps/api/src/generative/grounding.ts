@@ -55,6 +55,17 @@ export function assembleGroundedDraft(sources:GroundedSource[],raw:unknown){
  const quotes=plan.quotes.map(q=>{const source=sources.find(s=>s.sourceId===q.sourceId),p=source?.payload.paragraphs.find(p=>p.id===q.paragraphId);if(!source||!p)throw new Error('quote_not_found');return {...q,text:p.text,trust:'untrusted_source_data' as const,artifactDigest:source.receipt.artifact.sha256};});
  return {kind:'grounded_citation_draft' as const,watermark:'DRAFT' as const,facts:selected,quotes,conflicts,limitations:[...new Set(sources.flatMap(s=>s.payload.limitations))],completeWorkloadProof:'unsupported_complete_workload' as const,languageGeneration:'not_run' as const};
 }
+/** One historical reconciliation fact must account for the result being reviewed. */
+export function reconciliationStatus(sources: readonly GroundedSource[]) {
+  const residuals = sources.flatMap(source =>
+    source.payload.facts.filter(fact => fact.metric === 'reconciliation_residual'));
+  const [residual] = residuals;
+  if (residuals.length !== 1 || residual.basis !== 'historical' || residual.value === null) {
+    return 'unavailable';
+  }
+  return /^-?0(?:\.0+)?$/.test(residual.value) ? 'engine_reconciled' : 'failed';
+}
+
 /** Sources whose figures are diligence findings rather than engine records: deal files, risk reviews, diligence notes. */
 export const DILIGENCE_ROLES=['deal_file','risk','diligence'] as const;
 type ClassifiedFact={sourceId:string;factId:string;metric:string;basis:z.infer<typeof Fact>['basis'];role:string|null};
