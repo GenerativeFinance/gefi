@@ -1,6 +1,6 @@
 # Capital budgeting, fund returns and realised-risk successors
 
-The repository owner approved these three Python entry points on 22 December 2026 (#1246, #1247, #1248). Approval covers the model rules below. It does not add a declaration, an API route or an experiment result: GF-M40, GF-M41 and GF-M70 experiments keep their registered status. Their tests use retained public synthetic inputs. The existing declarations, API dispatch and registered experiment outcomes continue to identify the original versions.
+The repository owner approved these three Python entry points on 22 December 2026 (#1246, #1247, #1248). Approval covers the model rules below. It does not add an API route or an experiment result: GF-M40, GF-M41 and GF-M70 experiments keep their registered status. Their tests use retained public synthetic inputs. The existing declarations, API dispatch and registered experiment outcomes continue to identify the original versions.
 
 ## GF-M41 capital budgeting 1.0.1
 
@@ -16,7 +16,7 @@ The seven-row reference profile `capital-budgeting-101-2026-12-15` uses the same
 
 For a unique result, `gross.irr.annualRate` and `net.irr.annualRate` are authoritative JSON decimal strings. The bracket endpoints and minor-unit NPV residual are decimal strings, and the residual is evaluated using the exported rate. If neither endpoint meets the residual bound, the rate is null and the state is inconclusive. Other undefined and unavailable states retain their original meanings. Consumers must preserve the string for calculations and can convert it for display.
 
-**Approved rules (#1247).** The decimal string is authoritative. The 18 declarations that pin `dated_returns.py` stay on that solver; moving one is a separate model-version change.
+**Approved rules (#1247).** The decimal string is authoritative. The 18 existing declarations that pin `dated_returns.py` stay on that solver; moving one is a separate model-version change.
 
 **Contract for the 1.0.1 rate**
 
@@ -28,7 +28,7 @@ For a unique result, `gross.irr.annualRate` and `net.irr.annualRate` are authori
 
 **Float tolerance review.** The financial conformance profile `fund-performance` compares float fields with an absolute tolerance of 1e-12. That setting measures agreement between two runs of 1.0.0, not the accuracy of its rate, and it stays unchanged for 1.0.0. It must not be carried over to 1.0.1: the rate, bracket and residual are strings, so a 1.0.1 profile compares them exactly and needs a tolerance of 0 for them.
 
-**Still open.** `fund-performance-1.0.1` has no declaration. A new declaration must name an accountable owner (#1278), so it waits for that name. The contract above is its source text.
+**Declaration.** `declarations/fund-performance-1.0.1.json` carries this contract, with the Founder as accountable owner (named by the repository owner on 22 December 2026). It adds no API route and moves no dependent model. It pins `dated_returns.py` too, because 1.0.1 runs that solver before choosing the exported rate.
 
 ## GF-M70 realised evaluation 1.1.0
 
