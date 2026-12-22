@@ -35,6 +35,15 @@ older epochs, conflicting documents at one epoch and updates that drop a prior r
 The operator supplies a trusted minimum epoch when opening the store, including after restoring
 a backup. Consumers must refresh from the authority and supply a trusted clock.
 
+After a policy or revocation-key change, open the store with the new trust and pass the old one as `previous_trust`.
+The next feed must be signed under the new trust, advance the epoch and repeat every earlier revocation. The old trust
+only checks the feed already stored. A generation signed under an old policy stays unreadable, so a policy change also
+needs a new generation. Without `previous_trust` the refresh is refused. Do not delete the database to get past that:
+it holds the replay and revocation history.
+
+A feed is cumulative and limited to 256 KiB, which is about 3,900 revoked candidate digests. A larger feed is refused, and
+context stops when the stored one expires. The authority must plan for that limit; no compaction is defined yet.
+
 The local SQLite transaction commits the package, active pointer, previous pointer, replay nonce
 and generation high-water mark together. An explicit rollback rechecks the prior package against
 the current feed and preserves the high-water mark. Every context read verifies the stored signature,
