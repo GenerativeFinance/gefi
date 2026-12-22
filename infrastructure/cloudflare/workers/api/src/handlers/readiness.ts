@@ -41,13 +41,20 @@ export interface ReadinessReport {
   checks: Record<string, ReadinessState>;
 }
 
-const REGIONAL_HOST_RE = /^https:\/\/(eu|us)\.api\./;
+const REGIONAL_HOST_RE = /^(eu|us)\.api\./;
 
 function resolveRole(env: ApiEnv): ApiRole | null {
   if (env.ENVIRONMENT === "dev") return "dev";
   if (env.ENVIRONMENT === "staging") return "staging";
   if (env.ENVIRONMENT !== "prod") return null;
-  const regionalHost = REGIONAL_HOST_RE.test(env.API_PUBLIC_URL ?? "");
+  let publicUrl: URL;
+  try {
+    publicUrl = new URL(env.API_PUBLIC_URL);
+  } catch {
+    return null;
+  }
+  if (publicUrl.protocol !== "https:" || publicUrl.username || publicUrl.password) return null;
+  const regionalHost = REGIONAL_HOST_RE.test(publicUrl.hostname);
   if (env.API_TOPOLOGY === "edge" && !regionalHost) return "edge";
   if (env.API_TOPOLOGY === "regional" && regionalHost) return "regional";
   return null;

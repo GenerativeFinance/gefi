@@ -51,7 +51,7 @@ because any of those would let someone confirm a guess. `findings` lists `{path,
 
 | Reason | When |
 |---|---|
-| `unclassified_field` | a field, key or scalar has no rule. An undeclared key is echoed only if it is a short identifier that no detector flags; otherwise it is `<undeclared-key>`. |
+| `unclassified_field` | a field, key or scalar has no rule. An undeclared key appears as `<undeclared-key>` under the nearest declared parent. |
 | `attribution_invalid` | an attribution value does not match its format |
 | `residual_secret` | after redaction, the serialized output (both `ensure_ascii` forms) still matches a detector or literal |
 | `value_type_refused` | a value is not JSON (bytes, for example) |

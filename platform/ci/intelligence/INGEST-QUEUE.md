@@ -32,7 +32,7 @@ No D1 run has been done.
 | Same id, different payload | Refused (`idempotency_conflict`); the stored message is never overwritten. |
 | Same record key, different body | The message is dead-lettered (`record_conflict`); the first record is kept. |
 | Crash between writes | Records, checkpoint, message state and audit entry are committed in one `BEGIN IMMEDIATE` transaction. A process killed inside it (tested with `os._exit` after the record write and after the checkpoint write) leaves no record and no checkpoint, and the message stays `pending`. |
-| Concurrent workers | The handler runs outside the transaction; the commit is conditional on the message still being `pending` with the same attempt count. A worker that loses the race gets `lost_race` and writes nothing. |
+| Concurrent workers | The handler runs outside the transaction. Completion, retry and dead-letter writes require a `pending` message with both the same attempt count and the same operator replay count. A worker that loses the race gets `lost_race` and writes nothing, even if operator replay reset the attempt count to a previously used value. |
 | Bounded retries | `Retryable` and unexpected handler errors retry after `backoff(n) = min(cap, base · 2^(n−1))`. At `max_attempts` the message is dead-lettered (`retries_exhausted`). Defaults: 5 attempts, 30 s base, 1 h cap. |
 | Poison | `Poison`, invalid handler output (not a list of `Record`s, bad or duplicate keys, NaN, non-JSON) or a record conflict dead-letters at once. |
 | Operator replay | `replay_dead_letter(message_id, actor, reason)` needs a named operator (not `system`) and a one-line reason of 8–500 characters. It resets the attempt budget and is written to the audit log in the same transaction. |
