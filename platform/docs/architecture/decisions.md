@@ -6,10 +6,10 @@ second decision table and no copy of a row's status: they cite the row (section 
 files that do). Session 01 maintains this file; other sessions submit updates to it rather
 than starting another register.
 
-Snapshot: 15 December 2026 (day 1 of the plan), `main` at
-`49803a8932c1f57b92a8af2047cb36ede35c4fba`, issue comments read between 15:10 and 15:30 UTC
+Snapshot: 22 December 2026 (day 8 of the plan), `main` at
+`e4ecc3ca`, issue comments read at about 18:50 UTC
 (evidence keys in section 1). On that date **no question in #1254 to #1258 has an owner
-answer**. One default applies from that date, the partner-results store (row 1255-2d); it
+answer**. One default applies, since 15 December 2026: the partner-results store (row 1255-2d). It
 is recorded as "default applied, not decided" and is not an answer. Every other default
 date is in the future: 24 December 2026, 29 December 2026 and 28 January 2027.
 
@@ -31,20 +31,24 @@ date is in the future: 24 December 2026, 29 December 2026 and 28 January 2027.
 - **Evidence** names a key in section 1: what was read, where and when.
 - When a row changes, change status, date, evidence and source together, and name any issue
   the change re-plans. Add a change-log line (section 6).
-  `platform/ci/tests/test_decision_register.py` checks the status list, the evidence keys and
-  that no default is applied before its date.
+  `platform/ci/tests/test_decision_register.py` checks the status list, the evidence keys,
+  that no default is applied before its date, and that an answered #1254 to #1258 row links the
+  comment that answers it. A comment on an issue is not an answer: E-1254 to E-1258 lists the issues
+  whose comments hold none, and an issue leaves that list when its first answer is recorded.
 - Decision cards with the options and their consequences are in
-  `platform/docs/architecture/decision-cards/` (PR #1350, open on 15 December 2026); the
+  `platform/docs/architecture/decision-cards/` (#1350, merged 20 December 2026); the
   issues remain the place where the owner answers. Cards carry no status of their own.
 
-## 1. Evidence read on 15 December 2026
+## 1. Evidence read on 15 and 22 December 2026
 
 | Key | What was read | Result |
 |---|---|---|
-| E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 15:10 to 15:30 UTC | 0 comments on each issue. No owner answer exists on any of them. |
+| E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 22 Dec 2026, 18:50 UTC | No owner answer on #1254, #1255, #1256, #1257, #1258. #1257 has no comment. #1254, #1255 and #1258 have one each, a work claim that says it is not an answer. #1256 has one, [an input on a Cloudflare option](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7746283434) that leaves the choices open "before an owner decision". On 15 Dec 2026 none had a comment. |
 | E-1255P2 | #1255 body, heading "Part 2. Commercial route and partner-results store (founder with legal; answer by 28 January 2027, day 45; the store default applies from day 1)", and its rule "With no answer by a part's date, work proceeds on its default and #1250 records 'default applied, not decided'" | The store row's default applies from day 1, 15 December 2026. The other three part 2 rows default on 28 January 2027. |
-| E-1250 | `gh api repos/GenerativeFinance/gefi/issues/1250/comments`, 15:15 UTC | 2 comments, both 15 December 2026: S07 migration numbers (13:34 UTC) and the S11 #1288 claims sweep (14:47 UTC). Neither records an answer or an applied default. The 1255-2d entry was posted at 15:46 UTC: https://github.com/GenerativeFinance/gefi/issues/1250#issuecomment-7740400990. |
-| E-ADR2 | `ADR-0002-deployment-and-identity.md` on `main`; PR #1351; PR #1420 | ADR-0002 merged on 15 December 2026 (#1351, merge `fa81f526`) with status "Proposed (draft). Not accepted. No row below is decided." Merging it recorded no answer. #1420 (a note saying so) is open. |
+| E-1250 | `gh api repos/GenerativeFinance/gefi/issues/1250/comments`, 22 Dec 2026, 18:50 UTC | 6 comments. One records an applied default, for 1255-2d (15 Dec 2026): https://github.com/GenerativeFinance/gefi/issues/1250#issuecomment-7740400990. The others are migration numbers, two copies of the #1288 claims sweep, a roadmap handoff and an evidence handoff. None records an answer. |
+| E-ADR2 | `ADR-0002-deployment-and-identity.md` on `main`; PR #1351; PR #1420 | ADR-0002 merged on 15 December 2026 (#1351, merge `fa81f526`) with status "Proposed (draft). Not accepted. No row below is decided." Merging it recorded no answer. #1420, a note saying so, merged on 22 December 2026. |
+| E-ADR3 | `ADR-0003-bias-control-layer.md` | Drafted 22 December 2026 with status "Proposed (draft). Not accepted." It prepares rows 1258-5 and 1258-6 and records no answer. |
+| E-775 | PR #775; #1247; `platform/docs/financial/model-evidence-register.json` | #775 merged on 20 December 2026, so GF-M39 has a routed version. #1247 (GF-M40) is open and GF-M40 has none. |
 | E-92 | [#92 comment 7604590565](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7604590565) (10 Dec 2026 23:55 UTC) and [7605470495](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7605470495) (11 Dec 2026 00:35 UTC) | Both exist and record the owner decisions in rows 92-1 to 92-3. |
 | E-90 | `gh api repos/GenerativeFinance/gefi/issues/90/comments` | 24 comments; the newest (15 Dec 2026 14:03 UTC) is a work claim. No owner answer on rewards. |
 | E-INV | `platform/apps/web/src/lib/site/inventory.ts` L78-L83 at `49803a89` | Unchanged since `7ea8ec55` (no commit touches the file in `7ea8ec55..49803a89`). |
@@ -84,7 +88,7 @@ deciders and three dates (E-1255P2).
 | [1255-1d](https://github.com/GenerativeFinance/gefi/issues/1255) | 1 · Display labels | Founder | 24 Dec 2026 | The closed label list #1289 implements | open | E-1255 | #1289 |
 | [1255-1e](https://github.com/GenerativeFinance/gefi/issues/1255) | 1 · Catalogue | Founder | 24 Dec 2026 | Closed at GF-M92 for 90 days | open | E-1255 | all model lanes |
 | [1255-1f](https://github.com/GenerativeFinance/gefi/issues/1255) | 1 · Model owners | Founder | 24 Dec 2026 | One accountable owner per pack model (#1278) | open | E-1255 | #1278 |
-| [1255-1g](https://github.com/GenerativeFinance/gefi/issues/1255) | 1 · Next workflow | Founder | 24 Dec 2026 | Fund (GF-M39 to GF-M40) once #775 merges | open | E-1255 | #1279 |
+| [1255-1g](https://github.com/GenerativeFinance/gefi/issues/1255) | 1 · Next workflow | Founder | 24 Dec 2026 | Fund (GF-M39 to GF-M40) once #775 merges (merged 20 Dec 2026; GF-M40 still waits on #1247) | open | E-1255, E-775 | #1279 |
 | [1255-2a](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Pilot route | Founder with legal | 28 Jan 2027 (day 45) | Fixed fee invoiced off-platform, after the #1254 entity trigger | open | E-1255 | #1251, #1233 |
 | [1255-2b](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Prices, trials, creator rewards | Founder with legal | 28 Jan 2027 | Private prices, no trials, no creator rewards | open | E-1255 | #1233, #90 |
 | [1255-2c](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Marketplace gate | Founder with legal | 28 Jan 2027 | Closed for 12 months | open | E-1255 | #106 |
@@ -151,8 +155,8 @@ and default from: 29 Dec 2026 (day 15).
 | [1258-2](https://github.com/GenerativeFinance/gefi/issues/1258) | Retrospective access | Owner | 29 Dec 2026 | Allowed only when registered before window data is accessed, logged and prior viewing declared | open | E-1258 | #1268, #1269 |
 | [1258-3](https://github.com/GenerativeFinance/gefi/issues/1258) | Review scopes | Owner | 29 Dec 2026 | `numerical_validation`, `scientific_evaluation`, `research_use`, `paper_use`; live refused | open | E-1258 | #1264, #98 |
 | [1258-4](https://github.com/GenerativeFinance/gefi/issues/1258) | "Independent" | Owner | 29 Dec 2026 | A separate authorized person who neither created the run nor requested the review | open | E-1258 | #1264, #1270 |
-| [1258-5](https://github.com/GenerativeFinance/gefi/issues/1258) | Backtest engine (ADR-0003) | Owner | 29 Dec 2026 | Own the bias-control layer over `backtest.py` | open | E-1258 | ADR-0003 (evidence lane) |
-| [1258-6](https://github.com/GenerativeFinance/gefi/issues/1258) | Demo quant service | Owner | 29 Dec 2026 | Keep it, named and labelled as a demo | open | E-1258 | #1271 |
+| [1258-5](https://github.com/GenerativeFinance/gefi/issues/1258) | Backtest engine (ADR-0003) | Owner | 29 Dec 2026 | Own the bias-control layer over `backtest.py` | open | E-1258, E-ADR3 | ADR-0003 (evidence lane) |
+| [1258-6](https://github.com/GenerativeFinance/gefi/issues/1258) | Demo quant service | Owner | 29 Dec 2026 | Keep it, named and labelled as a demo | open | E-1258, E-ADR3 | ADR-0003, #1271 |
 | [1258-7](https://github.com/GenerativeFinance/gefi/issues/1258) | Gate approver | Owner | 29 Dec 2026 | The founder and an external security reviewer | open | E-1258 | #1287 |
 | [1258-8](https://github.com/GenerativeFinance/gefi/issues/1258) | Rollback and break-glass holder | Owner | 29 Dec 2026 | The owner; each use logged and reviewed | open | E-1258 | #1282, 1256-1 |
 | [1258-9](https://github.com/GenerativeFinance/gefi/issues/1258) | External test | Owner | 29 Dec 2026 | External penetration test of staging before real data | open | E-1258 | #1287 |
@@ -246,3 +250,4 @@ outside this file, and on PR #1350's branch. Details: `doc-corrections-2026-12-1
 |---|---|---|
 | 14 Dec 2026 | Register created; D-01 to D-06 moved from `migration-tasks.md`; #1254 to #1258, #92, #90 and `inventory.ts` overrides indexed. No row answered or defaulted by this change. | S01 (Refs #1291) |
 | 15 Dec 2026 | Every row given its decider, default date, status and evidence key; evidence read live (section 1). 1255-2d set to "default applied, not decided" from 15 Dec 2026 under #1255 part 2's day-1 rule; no owner answered it. ADR-0002 recorded as merged as a proposal; 1256 rows stay `open`. Section 4 indexes four decision packets; section 5 lists the files that cite rows. No row answered. | S01 (Refs #1291, #1255) |
+| 22 Dec 2026 | Evidence re-read. The issues now have comments, none of them an owner answer, so section 1 lists that per issue and the test no longer relies on "0 comments". #775, #1350 and #1420 recorded as merged. ADR-0003 drafted as a proposal for 1258-5 and 1258-6. No row answered or defaulted. | Refs #1254, #1255, #1258 |

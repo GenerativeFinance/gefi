@@ -14,7 +14,9 @@ tables below do not restate it; they link the register rows. A proposed default 
 It may be recorded only on or after its date, and only as "default applied, not decided", in the
 register with a dated #1250 entry.
 
-On 15 December 2026 #1254, #1255, #1256, #1257 and #1258 have no comment (live issues).
+On 15 December 2026 #1254, #1255, #1256, #1257 and #1258 had no comment. On 22 December 2026 some
+have comments and none has an owner answer (register, E-1254 to E-1258). The cards for #1254, #1255
+and #1258 list what changed on `main` in between.
 
 | Card | Issue | Decider | Questions | Register rows (status) |
 |---|---|---|---|---|
