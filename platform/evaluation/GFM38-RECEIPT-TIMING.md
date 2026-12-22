@@ -11,4 +11,4 @@ PYTHONPATH=evaluation python -m unittest discover -s evaluation/tests -p test_gf
 timeout 60 python evaluation/gfm38_receipt_timing.py final /fresh/path/attempt.json
 ```
 
-The conditional dependence is present by construction. Real invoice timestamps, customer-level holdouts, source rights and independent calibration remain necessary for broader use. Project execution and alert delivery stay with their existing owners. No earlier benchmark or attempt was modified.
+The conditional dependence is present by construction. The conditional result assumes the stable/strained label is correct at every origin; it does not show that such a label can be obtained, or how the forecast performs when the label is wrong. Real invoice timestamps, customer-level holdouts, source rights and independent calibration remain necessary for broader use. Project execution and alert delivery stay with their existing owners. No earlier benchmark or attempt was modified.
