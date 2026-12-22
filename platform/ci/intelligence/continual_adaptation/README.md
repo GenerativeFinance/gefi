@@ -35,6 +35,34 @@ knowledge. Treat the identities and revocation feeds as authenticated
 inputs from their existing owners, including the repair, admission,
 specialist, and independent qualification workstreams.
 
+One admission covers one content digest. A training review counts only when it
+appears in the review authority's registry and is not revoked.
+
+### Adapter experiment design
+
+`experiment_design.design` reviews a proposal and runs nothing. It binds:
+
+- a dataset manifest, with record fingerprints, an independent admission and
+  cleared rights for training and derivative weights that last until the
+  experiment ends
+- a frozen baseline without an adapter
+- one adapter specification with rank, parameter and step limits and at least
+  three distinct seeds
+- a paired evaluation plan whose tasks are held out and include a protected
+  control
+
+Contamination controls compare fingerprints, so held-out text stays with its
+custodian. A record is contaminated if it matches a held-out record exactly
+after normalisation, shares at least half of the smaller record's five-word
+shingles, or concerns the same entity. One unqualified dataset rejects the
+whole design. The best result is `design_ready_for_review`, always with a
+separate training approval outstanding and `execution_authorized: false`.
+
+Limits: the 50% overlap limit is a proposed value for owner review.
+Paraphrases and translations are not detected. Unsalted hashes of short
+records can be guessed, so fingerprints of private holdouts must stay with the
+evaluator. To roll back, stop calling the module; it stores no state.
+
 The frozen synthetic fixture compares a broad lexical selector plus an
 exact access check against two changes. One filters by scope before
 selection. The other adds approved metadata aliases while preserving the

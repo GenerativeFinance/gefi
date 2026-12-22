@@ -77,8 +77,12 @@ class AdmittedInput:
             raise Refused("training_split_not_approved")
 
 
-def review_design(method, components, inputs, *, reviewers, revoked, holdout_digests, training_review=None):
-    """Validate a proposal's declared input rights. Execution authority is external."""
+def review_design(method, components, inputs, *, reviewers, revoked, holdout_digests, training_review=None,
+                  registered_training_reviews=frozenset()):
+    """Validate a proposal's declared input rights. Execution authority is external.
+
+    A training review counts only when the review authority has registered it.
+    """
     if revoked is None or holdout_digests is None:
         raise Refused("revocation_or_holdout_registry_unavailable")
     token(components, SHA256)
@@ -86,15 +90,22 @@ def review_design(method, components, inputs, *, reviewers, revoked, holdout_dig
         raise Refused("adaptation_design_invalid")
     training = method in ("adapter", "fine-tuning")
     use = "training" if training else "adaptation"
-    seen = set()
+    seen, admissions = set(), set()
     for item in inputs:
         if item.content_digest in seen:
             raise Refused("adaptation_input_duplicate")
         item.validate(use=use, reviewers=reviewers, revoked=revoked, holdout_digests=holdout_digests)
+        if item.admission_digest in admissions:
+            raise Refused("admission_reused_for_other_content")
+        admissions.add(item.admission_digest)
         seen.add(item.content_digest)
     if training and training_review is not None:
         token(training_review, SHA256)
-    reasons = ["separate_training_approval_missing"] if training and training_review is None else []
+    reasons = []
+    if training and training_review is None:
+        reasons = ["separate_training_approval_missing"]
+    elif training and (training_review not in registered_training_reviews or training_review in revoked):
+        reasons = ["training_review_not_registered"]
     body = {"schema": "gefi.int12.adaptation-design.v1", "method": method, "components": components,
             "input_content": sorted(seen), "admissions": sorted({item.admission_digest for item in inputs}),
             "source_versions": sorted({item.version_digest for item in inputs}),
