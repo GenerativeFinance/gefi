@@ -33,3 +33,18 @@ it('separates historical facts, forecasts and diligence findings without promoti
  const reclassified=memoPolicy.validate(marked.c,marked.sources,marked.plan).evidenceClasses as typeof classes;
  expect(reclassified.diligence.map(key)).toContain('financials:cash');expect(reclassified.historical.map(key)).not.toContain('financials:cash');
 });
+
+it('blocks a memo with contradictory residuals even if the first one is zero', async () => {
+  const f = await fixture();
+  const { facts } = f.sources.find(s => s.sourceId === 'financials')!.payload;
+  facts.push({ ...facts.find(f => f.id === 'residual')!, id: 'other-residual', value: '0.01' });
+  expect(memoPolicy.validate(f.c, f.sources, f.plan).approvalBlockedReasons)
+    .toContain('financial_reconciliation_unavailable');
+});
+
+it('cannot use a forecast zero as proof that historical financials reconciled', async () => {
+  const f = await fixture();
+  f.sources.find(s => s.sourceId === 'financials')!.payload.facts.find(f => f.id === 'residual')!.basis = 'forecast';
+  expect(memoPolicy.validate(f.c, f.sources, f.plan).approvalBlockedReasons)
+    .toContain('financial_reconciliation_unavailable');
+});

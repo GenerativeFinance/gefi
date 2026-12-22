@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useWorkspace } from "@/components/m8/workspace-provider";
-import { ASM_0007_V4, periodLabel } from "@/lib/m8/fixtures";
+import { ASM_0007_V4, periodLabel, type Assumption } from "@/lib/m8/fixtures";
 import {
   baselineDraft,
   draftText,
   formatAssumptionValue,
+  isPercent,
   journeyQuery,
+  readRunwayInput,
   reportBundle,
   sourceBoundExplanation,
   summarizeRun,
@@ -55,25 +57,16 @@ import { RunwayCashChart } from "./runway-cash-chart";
  * result that was not kept says so rather than showing another result.
  * Percentage-point text reaches the shared parser unchanged (6 → 0.06 once).
  */
-type Field = { id: string; label: string; unit: "usd" | "pct"; hint: string; initial: string };
+type Field = { id: string; label: string; unit: Assumption["unit"]; hint: string; initial: string };
 
 const FIELDS: Field[] = [
-  { id: "A-01", label: "Opening cash (USD)", unit: "usd", hint: "Sample: Dec 31, 2026", initial: "5400000" },
-  { id: "A-02", label: "Revenue, first month (USD)", unit: "usd", hint: "Sample: Jan 2027", initial: "180000" },
-  { id: "A-03", label: "Monthly revenue growth (%)", unit: "pct", hint: "Sample baseline 6, downside example 2", initial: "2" },
-  { id: "A-04", label: "Gross margin (%)", unit: "pct", hint: "Share of revenue kept after direct costs", initial: "72" },
-  { id: "A-05", label: "Operating expenses, first month (USD)", unit: "usd", hint: "Sample: Jan 2027", initial: "400000" },
-  { id: "A-06", label: "Opex growth (% per month)", unit: "pct", hint: "Sample: 1", initial: "1" },
+  { id: "A-01", label: "Opening cash (USD)", unit: "USD", hint: "Sample: Dec 31, 2026", initial: "5400000" },
+  { id: "A-02", label: "Revenue, first month (USD)", unit: "USD/month", hint: "Sample: Jan 2027", initial: "180000" },
+  { id: "A-03", label: "Monthly revenue growth (%)", unit: "%/month", hint: "Sample baseline 6, downside example 2", initial: "2" },
+  { id: "A-04", label: "Gross margin (%)", unit: "% of revenue", hint: "Share of revenue kept after direct costs", initial: "72" },
+  { id: "A-05", label: "Operating expenses, first month (USD)", unit: "USD/month", hint: "Sample: Jan 2027", initial: "400000" },
+  { id: "A-06", label: "Opex growth (% per month)", unit: "%/month", hint: "Sample: 1", initial: "1" },
 ];
-
-const MESSAGE: Record<string, string> = {
-  "A-01": "Enter a USD amount from 0 to 1,000,000,000,000, digits only (for example 5400000).",
-  "A-02": "Enter a USD amount from 0 to 1,000,000,000,000, digits only.",
-  "A-03": "Enter a monthly rate above −100% and at most 100%. For 2% type 2.",
-  "A-04": "Enter a margin from 0 to 100. For 72% type 72.",
-  "A-05": "Enter a USD amount from 0 to 1,000,000,000,000, digits only.",
-  "A-06": "Enter a monthly rate above −100% and at most 100%. For 1% type 1.",
-};
 
 const LOCAL = RESULT_KINDS.browser_local.label;
 const ordered = (v: Record<string, string>) => Object.fromEntries(FIELDS.map((f) => [f.id, v[f.id] ?? ""]));
@@ -180,10 +173,11 @@ export function RunwayTry() {
   function runWith(input: Record<string, string>) {
     const result = calculateRunwayForm(input, ++seq.current);
     if (!result.ok) {
-      setErrors(Object.fromEntries(Object.keys(result.errors).filter((k) => k !== "_form").map((k) => [k, MESSAGE[k] ?? result.errors[k]])));
+      setErrors(result.errors);
       setFormError(result.errors._form ?? null);
       setStatus("");
-      focus("try-errors");
+      const first = FIELDS.find(({ id }) => result.errors[id]);
+      focus(first ? `try-${first.id}` : "try-errors");
       return;
     }
     setErrors({});
@@ -228,7 +222,7 @@ export function RunwayTry() {
   }
 
   function download() {
-    if (!run) return;
+    if (!run || stale) return;
     const blob = new Blob([JSON.stringify(reportBundle(run), null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -336,21 +330,42 @@ export function RunwayTry() {
               {run && <p style={{ marginTop: 4 }}>Your last result is marked out of date.</p>}
             </div>
           )}
+          <p className="sm mu" id="try-number-format" style={{ marginBottom: 12 }}>
+            Use a period for decimals, whatever your browser language. For USD, type 5400000 or 5,400,000.
+            For rates, type 2.5 for 2.5%. Commas are only for grouping USD.
+          </p>
           <div className="g2" style={{ gap: 16, gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))" }}>
-            {FIELDS.map((f) => (
-              <div key={f.id} className={`fld${errors[f.id] ? " bad" : ""}`}>
-                <label htmlFor={`try-${f.id}`}>{f.label}</label>
-                <input
-                  id={`try-${f.id}`}
-                  inputMode="decimal"
-                  value={values[f.id]}
-                  onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))}
-                  aria-invalid={errors[f.id] ? true : undefined}
-                  aria-describedby={`try-${f.id}-h`}
-                />
-                <span id={`try-${f.id}-h`} className={errors[f.id] ? "errt" : "hint"}>{errors[f.id] ?? f.hint}</span>
-              </div>
-            ))}
+            {FIELDS.map((f) => {
+              const reading = readRunwayInput(f, values[f.id]);
+              const showReading = reading.ok && isPercent(f.unit);
+              return (
+                <div key={f.id} className={`fld${errors[f.id] ? " bad" : ""}`}>
+                  <label htmlFor={`try-${f.id}`}>{f.label}</label>
+                  <input
+                    id={`try-${f.id}`}
+                    inputMode="decimal"
+                    value={values[f.id]}
+                    onChange={(e) => {
+                      setValues((v) => ({ ...v, [f.id]: e.target.value }));
+                      setErrors((previous) => {
+                        if (!previous[f.id]) return previous;
+                        const remaining = { ...previous };
+                        delete remaining[f.id];
+                        return remaining;
+                      });
+                    }}
+                    aria-invalid={errors[f.id] ? true : undefined}
+                    aria-describedby={`try-${f.id}-h${showReading ? ` try-${f.id}-reading` : ""} try-number-format`}
+                  />
+                  <span id={`try-${f.id}-h`} className={errors[f.id] ? "errt" : "hint"}>{errors[f.id] ?? f.hint}</span>
+                  {showReading && (
+                    <span id={`try-${f.id}-reading`} className="hint">
+                      Read as {formatAssumptionValue({ unit: f.unit, value: reading.value })} ({reading.value} in the calculation).
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
           <div className="row" style={{ marginTop: 18 }}>
             <button id="try-calc" className="btn p" type="submit">Calculate</button>

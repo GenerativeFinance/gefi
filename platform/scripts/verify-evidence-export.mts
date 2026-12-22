@@ -1,22 +1,54 @@
-// Offline verifier for a GeFi evidence export (#1267). Needs only `pnpm install` at the recorded commit: no network and
-// no GeFi service. Exit 0 when the archive verifies; 1 with the altered item named; 2 on a usage error.
-//   tsx scripts/verify-evidence-export.mts <archive.tar> [--contents-sha256 <hex>]
-import { readFileSync } from "node:fs";
+// Offline verifier for a GeFi evidence export (#1267).
+// From platform/: pnpm evidence:verify <archive.tar> [--contents-sha256 <hex>]
+import { readFileSync, statSync } from "node:fs";
+import { parseArgs } from "node:util";
 import { verifyEvidenceExport } from "../packages/schemas/src/domain/evidence-export.ts";
 
-const args = process.argv.slice(2);
-const flag = args.indexOf("--contents-sha256");
-const expected = flag >= 0 ? args[flag + 1] : undefined;
-const files = args.filter((_, i) => i !== flag && i !== flag + 1);
-if (files.length !== 1 || (flag >= 0 && !/^[a-f0-9]{64}$/.test(expected ?? ""))) {
-  console.error("usage: verify-evidence-export.mts <archive.tar> [--contents-sha256 <hex>]");
-  process.exit(2);
+function argumentsFrom(args: string[]) {
+  const { values, positionals, tokens } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: { "contents-sha256": { type: "string" } },
+    tokens: true,
+  });
+  const expected = values["contents-sha256"];
+  const digestOptions = tokens.filter((token) => token.kind === "option" && token.name === "contents-sha256");
+  if (positionals.length !== 1 || digestOptions.length > 1 || (expected !== undefined && !/^[a-f0-9]{64}$/.test(expected))) {
+    throw new Error("invalid_arguments");
+  }
+  return { file: positionals[0]!, expected };
 }
-const result = await verifyEvidenceExport(new Uint8Array(readFileSync(files[0]!)), { expectedContentsSha256: expected });
-if (result.ok) {
-  console.log(JSON.stringify({ ok: true, sha256: result.sha256, contentsSha256: result.contentsSha256, bundleDigest: result.contents.bundleDigest,
-    anchored: expected !== undefined, members: result.contents.members.map(({ path, role, inclusion }) => ({ path, role, inclusion })) }));
-} else {
-  console.log(JSON.stringify(result));
-  process.exitCode = 1;
+
+async function main() {
+  let options;
+  try {
+    options = argumentsFrom(process.argv.slice(2));
+  } catch {
+    console.error("usage: pnpm evidence:verify <archive.tar> [--contents-sha256 <hex>]");
+    return 2;
+  }
+  let archive: Uint8Array;
+  try {
+    if (!statSync(options.file).isFile()) throw new Error("archive_not_file");
+    archive = readFileSync(options.file);
+  } catch {
+    console.log(JSON.stringify({ ok: false, item: "archive", error: "export_archive_unreadable" }));
+    return 1;
+  }
+  const result = await verifyEvidenceExport(archive, { expectedContentsSha256: options.expected });
+  if (!result.ok) {
+    console.log(JSON.stringify(result));
+    return 1;
+  }
+  console.log(JSON.stringify({
+    ok: true,
+    sha256: result.sha256,
+    contentsSha256: result.contentsSha256,
+    bundleDigest: result.contents.bundleDigest,
+    anchored: options.expected !== undefined,
+    members: result.contents.members.map(({ path, role, inclusion }) => ({ path, role, inclusion })),
+  }));
+  return 0;
 }
+
+process.exitCode = await main();

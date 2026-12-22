@@ -20,6 +20,17 @@ describe("contribution assurance labels", () => {
     return { state, app, post, roundId: created.id as string };
   }
 
+  it("rejects non-object round requests without changing the cohort or budget", async () => {
+    const { state, post } = await round();
+    for (const body of [null, [], false, 42, "round"]) {
+      const denied = await post("/v1/federation/rounds", body);
+      expect(denied.status).toBe(400);
+      expect(await denied.json()).toEqual({ error: "invalid_round_configuration" });
+    }
+    expect(state.trainingRounds).toHaveLength(1);
+    expect(state.budgetReservations).toHaveLength(1);
+  });
+
   it("labels a contribution that declares no DP as unverified, even though it is stored clipped", async () => {
     const { state, post, roundId } = await round();
     const response = await post(`/v1/federation/rounds/${roundId}/updates`, {

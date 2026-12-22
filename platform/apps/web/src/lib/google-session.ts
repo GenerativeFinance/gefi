@@ -39,8 +39,10 @@ function redirect(location: string, ...cookies: string[]) {
   return new Response(null, { status: 303, headers });
 }
 
-function signInError() {
-  return redirect("/sign-in?error=google", cookie(FLOW_COOKIE, "", 0));
+function signInError(clearSession = false) {
+  const cookies = [cookie(FLOW_COOKIE, "", 0)];
+  if (clearSession) cookies.push(cookie(SESSION_COOKIE, "", 0));
+  return redirect("/sign-in?error=google", ...cookies);
 }
 
 // Domain separation gives the browser session its own encryption key, derived
@@ -91,14 +93,21 @@ export async function finishGoogle(request: Request, env: Env = process.env) {
   const config = googleConfig(request, env);
   if (!config) return new Response("Google sign-in is unavailable.", { status: 503, headers: sessionHeaders });
   const query = new URL(request.url).searchParams;
-  const flow = cookieValue(request.headers.get("cookie"), FLOW_COOKIE);
-  const code = query.get("code");
-  if (!flow || !code || code.length > 2048 || query.has("error") ||
-      query.getAll("code").length !== 1 || query.getAll("state").length !== 1) return signInError();
+  const cookies = request.headers.get("cookie");
+  const flow = cookieValue(cookies, FLOW_COOKIE);
+  if (!flow) return signInError();
+
+  let clearSession = false;
+  const reject = () => signInError(clearSession);
   try {
     const { state, nonce, verifier } = await unseal(flow, config, "flow");
-    if (typeof state !== "string" || state !== query.get("state") ||
-        typeof nonce !== "string" || typeof verifier !== "string") return signInError();
+    if (typeof state !== "string" || typeof nonce !== "string" || typeof verifier !== "string") return reject();
+
+    // Only a browser with an authenticated pending flow is trying to replace its current session.
+    clearSession = cookieValue(cookies, SESSION_COOKIE) !== undefined;
+    const code = query.get("code");
+    if (!code || code.length > 2048 || query.has("error") ||
+        query.getAll("code").length !== 1 || query.getAll("state").length !== 1 || state !== query.get("state")) return reject();
 
     const response = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST", redirect: "error", cache: "no-store",
@@ -110,25 +119,25 @@ export async function finishGoogle(request: Request, env: Env = process.env) {
     });
     if (!response.ok) {
       await response.body?.cancel();
-      return signInError();
+      return reject();
     }
     const { id_token: token } = await response.json();
-    if (typeof token !== "string" || token.length > 2400) return signInError();
+    if (typeof token !== "string" || token.length > 2400) return reject();
     const { payload } = await jwtVerify(token, GOOGLE_KEYS, {
       issuer: [GOOGLE_ISSUER, "accounts.google.com"], audience: config.clientId,
       algorithms: ["RS256"], requiredClaims: ["sub", "iat", "exp", "nonce"],
     });
     if (payload.nonce !== nonce || payload.azp && payload.azp !== config.clientId ||
         typeof payload.sub !== "string" || !/^\d{1,255}$/.test(payload.sub) ||
-        typeof payload.email !== "string" || payload.email.length > 254 || payload.email_verified !== true) return signInError();
+        typeof payload.email !== "string" || payload.email.length > 254 || payload.email_verified !== true) return reject();
 
     const seconds = Math.min(SESSION_SECONDS, payload.exp! - Math.floor(Date.now() / 1000));
-    if (seconds <= 0) return signInError();
+    if (seconds <= 0) return reject();
     const session = await seal({ token, email: payload.email }, config, "session", seconds);
-    if (session.length > 3800) return signInError();
+    if (session.length > 3800) return reject();
     return redirect("/workspace/access", cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
   } catch {
-    return signInError();
+    return reject();
   }
 }
 
