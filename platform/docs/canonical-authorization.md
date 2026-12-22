@@ -146,9 +146,10 @@ To run hosted acceptance, the operator must supply:
   provider or relay outage that can be restored safely.
 
 OAuth app secrets belong to the private verifier. Participant and service
-credentials remain on their dedicated routes. The current controlled Node
-composition uses `GEFI_MODE=demo` with an authenticated PostgreSQL tenant and
-private relay. The production startup guard remains a separate deployment gate.
+credentials remain on their dedicated routes. The controlled Node composition
+can run as `GEFI_MODE=demo` with an authenticated PostgreSQL tenant and private
+relay, or as `GEFI_MODE=staging`, which requires all of them (see "Runtime
+modes" below). The production startup guard remains a separate deployment gate.
 This repository’s workspace access route consumes the handoff. Hosted session
 issuance and OAuth exchange are operator dependencies.
 
@@ -210,6 +211,26 @@ fixture uses an HttpOnly session reference and keeps the bearer on the server.
 The test verifies revoked-session sign-in, outage recovery, fresh role and grant
 readback, and rejection of service and participant credentials.
 
+### Accepted issuers and MFA assurance (#1272)
+
+Accepted identity issuers are configuration, not code.
+
+- **One value, two copies.** The gefi-auth verifier reads `infrastructure/cloudflare/workers/auth/src/issuers.json`. The API reads an identical copy at `platform/apps/api/src/identity-issuers.json`. `platform/ci/tests/test_identity_issuers.py` fails if the copies differ, or if an issuer or key-set URL appears as a literal in the verifier source or `authorization.ts`.
+- **Per environment.** Each environment (`dev`, `staging`, `prod`) lists entries of kind `oidc` or `github-oauth`.
+  - An `oidc` entry gives the issuer, the accepted `iss` values, the JWKS URL, the binding that holds the client id (the audience), the subject prefix and pattern, whether a verified email is required, and `mfa`.
+  - The verifier selects the environment from `AUTH_ENVIRONMENT`, which `wrangler.jsonc` sets per Wrangler environment. The API selects it from `GEFI_IDENTITY_ENVIRONMENT`.
+- **Fail closed.**
+  - An unset or unknown `AUTH_ENVIRONMENT` answers 503.
+  - An unknown `GEFI_IDENTITY_ENVIRONMENT` answers 503.
+  - An unset `GEFI_IDENTITY_ENVIRONMENT` accepts only the issuers that every environment lists.
+  - A key-set timeout, network failure or invalid key set answers 503 `auth_unavailable`. It never falls back to demo mode.
+- **MFA.** `mfa` is `null` or `{ "claim": "amr" | "acr", "anyOf": [...] }`.
+  - When set, a token without a listed `amr` value (or with an `acr` outside the list) is refused with 401 `mfa_required`. The relay passes that body through, and the API returns `mfa_required` instead of `unauthorized`.
+  - A `github-oauth` entry with `mfa` set refuses every GitHub token, because GitHub OAuth asserts no assurance claim.
+- **Users resolve by issuer-namespaced subject only** (`google|…`, `github|…`). They never resolve by email.
+- **Key rotation.** The verifier fetches the provider's JWKS on demand and refetches when it sees an unknown `kid`, so a provider rotating keys needs no change here. Changing an issuer's JWKS URL or client id is a configuration change to both copies, reviewed like code. Rotating an OAuth client secret is covered by `platform/docs/security/secrets-inventory.md`.
+- **Not decided.** The committed configuration encodes the behaviour on main at `7ea8ec55`: Google and GitHub are accepted in every environment, and no entry requires MFA. The identity provider, the MFA claim, the verifier and GitHub's restriction to `dev` are owner decisions in #1256. No default is applied before its date.
+
 ### Canonical process
 
 The authenticated PostgreSQL entry requires `GEFI_MODE=demo`, `DATABASE_URL`, a
@@ -245,6 +266,36 @@ For isolated tests/demos, memory must be explicitly injected or `{mode:"demo"}`
 passed. Demo mode is rejected in a production process. Persistence process tests
 use a localhost-only, `NODE_ENV=test` guarded fixture bootstrap instead of weakening
 the ordinary runtime's missing-adapter guard.
+
+### Runtime modes
+
+`GEFI_MODE` must be `demo`, `staging` or `production`; anything else, including
+unset, refuses to start (`apps/api/src/runtime-config.ts`, #1271).
+
+| Mode | Storage and identity | Binding | Proof verification | Start-up |
+| --- | --- | --- | --- | --- |
+| `demo` | Memory store or PostgreSQL; `ApiSecurity` may be `demo` (no credential) | `0.0.0.0` with memory, loopback with PostgreSQL | `simulation` with memory, `unavailable` with PostgreSQL | Starts; loopback quant and verifier defaults allowed |
+| `staging` | PostgreSQL and authenticated identity only; never a memory repository | Exactly `GEFI_BIND_HOST`; unset or wildcard is refused | Always `unavailable` | Refused with a named `staging_*` code for each missing precondition |
+| `production` | PostgreSQL required | — | — | Refused unless `PRODUCTION_GATE_RECORD` names a `decision: go` record in `docs/security/gate-reviews/` |
+
+The staging preconditions and their codes:
+
+| Code | Requirement |
+| --- | --- |
+| `staging_database_required` | `DATABASE_URL` names PostgreSQL |
+| `staging_organization_required` | `GEFI_ORGANIZATION_ID` is a provisioned organization UUID |
+| `staging_identity_verifier_required` | `GEFI_IDENTITY_SOCKET` and `GEFI_IDENTITY_AUDIENCE` name the private verifier |
+| `staging_accepted_issuers_required` | `GEFI_IDENTITY_ENVIRONMENT` selects the accepted-issuer configuration (#1272) |
+| `staging_bind_host_required` | `GEFI_BIND_HOST` is one private, non-wildcard address |
+| `staging_services_required` | `QUANT_ENGINE_URL` and `ZK_VERIFIER_URL` are set explicitly |
+
+In staging, `/ready` reports `ok: false` while the database or the identity
+verifier is not configured or unavailable, and while storage is not PostgreSQL.
+`productionReady` is always `false`.
+
+The production refusal lists the open #1281 P0 rows (`platform/security/release-gates.json`).
+`PRODUCTION_GATE_RECORD` is `null`, and only a merged #1287 gate review that records
+`go` can name a record. No session sets it. Staging has not been deployed (#1284).
 
 ## Migration and ownership
 

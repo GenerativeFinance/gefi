@@ -141,7 +141,7 @@ export function readRegistry(
     return {
       kind: "unavailable",
       reason:
-        "The authenticated, durable model-version API is not connected. Demo fixtures have not been substituted. Required: #58, #59, #81 and #82.",
+        "The authenticated, durable model-version API is not connected. Demo fixtures have not been substituted.",
     };
   return { kind: "demo", items: filterModels(query) };
 }
@@ -428,4 +428,30 @@ export function reportExport(
         ? "included_by_user_choice"
         : "excluded",
   };
+}
+
+/** G02-S09 result sentence, built from the run summary: runway and the first month-end below zero. */
+export function resultSentence(run: RunSnapshot) {
+  const summary = summarizeRun(run);
+  if (!summary.firstNegative) return `Cash stays above zero through ${run.periods.at(-1)!.label}.`;
+  const months = summary.runway === "1" ? "1 full month" : `${summary.runway} full months`;
+  return `Cash lasts ${months}. It first goes below zero in ${summary.firstNegative.label} (${signedUsd(summary.firstNegative.cash)} USD).`;
+}
+
+export type BaselineChange = Readonly<{ id: string; name: string; baseline: string; value: string }>;
+/** Assumptions whose value differs from the baseline run, as "baseline → this run" text. */
+export function changedInputs(run: RunSnapshot, baseline: RunSnapshot): BaselineChange[] {
+  return run.assumptions.flatMap((a) => {
+    const before = baseline.assumptions.find((b) => b.id === a.id);
+    if (!before || before.value === a.value) return [];
+    return [{ id: a.id, name: a.name, baseline: formatAssumptionValue(before), value: formatAssumptionValue(a) }];
+  });
+}
+
+/**
+ * Difference of the two closing figures after each is rounded to whole dollars. The comparison itself
+ * subtracts unrounded values; this is shown only as a footnote where the two readings differ.
+ */
+export function roundedFigureDifference(base: RunSnapshot, comparison: RunSnapshot) {
+  return Math.round(summarizeRun(base).closing) - Math.round(summarizeRun(comparison).closing);
 }
