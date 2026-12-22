@@ -216,9 +216,9 @@ try {
     await page.locator("#try-status").getByText("Calculated in this tab · not saved").waitFor();
     const result = await page.locator(".card.dark").innerText();
     assert.match(result, /20 months/);
-    assert.match(result, /Sep 2028 \(−\$179,205\)/);
-    assert.match(result, /−\$927,715/);
-    assert.match(result, /−\$2,124,028/);
+    assert.match(result, /Sep 2028 \(−179,205 USD\)/);
+    assert.match(result, /−927,715 USD/);
+    assert.match(result, /−2,124,028 USD/);
     const local = page.getByTestId("local-run");
     assert.match(await local.innerText(), /Run LOCAL-RUN-[0-9a-f-]+ was calculated here/);
     await local.getByRole("link", { name: "I want to keep work like this" }).click();
