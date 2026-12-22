@@ -1,13 +1,49 @@
 import { readGoogleSession } from "./google-session.ts";
 import { readWebConfig } from "../../runtime-config.mjs";
 
+const MAX_REQUEST_BYTES = 1_048_576;
+
+async function readControlBody(request: Request, signal: AbortSignal): Promise<ArrayBuffer | null> {
+  if (Number(request.headers.get("content-length")) > MAX_REQUEST_BYTES) {
+    void request.body?.cancel().catch(() => undefined);
+    return null;
+  }
+  signal.throwIfAborted();
+  if (!request.body) return new ArrayBuffer(0);
+
+  const reader = request.body.getReader();
+  const cancel = () => { void reader.cancel().catch(() => undefined); };
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    let size = 0;
+    let buffer: Uint8Array<ArrayBuffer> | undefined;
+    for (;;) {
+      const { done, value } = await reader.read();
+      signal.throwIfAborted();
+      if (done) return buffer ? buffer.buffer.slice(0, size) : new ArrayBuffer(0);
+      if (value.byteLength > MAX_REQUEST_BYTES - size) {
+        cancel();
+        return null;
+      }
+      if (value.byteLength === 0) continue;
+      // Bound retained storage regardless of the number and size of the chunks.
+      buffer ??= new Uint8Array(MAX_REQUEST_BYTES);
+      buffer.set(value, size);
+      size += value.byteLength;
+    }
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    reader.releaseLock();
+  }
+}
+
 export async function forwardControlRequest(request: Request, path: string[], env: Record<string, string | undefined> = process.env): Promise<Response> {
   let config;
   try { config = readWebConfig(env); }
-  catch { return Response.json({ error: "runtime_not_configured" }, { status: 503 }); }
+  catch { return Response.json({ error: "runtime_not_configured" }, { status: 503, headers: { "cache-control": "no-store" } }); }
   if (!path.length || !["v1", "health", "ready", "live"].includes(path[0])
       || path.some((segment) => [".", ".."].includes(segment) || segment.includes("/"))) {
-    return Response.json({ error: "invalid_control_path" }, { status: 400 });
+    return Response.json({ error: "invalid_control_path" }, { status: 400, headers: { "cache-control": "no-store" } });
   }
   const headers = new Headers();
   for (const name of ["authorization", "content-type", "accept", "idempotency-key", "x-request-id", "x-gefi-tool-source"]) {
@@ -28,13 +64,9 @@ export async function forwardControlRequest(request: Request, path: string[], en
   target.search = new URL(request.url).search;
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(5_000)]);
   try {
-    let body: ArrayBuffer | undefined;
-    if (!["GET", "HEAD"].includes(request.method)) {
-      if (Number(request.headers.get("content-length")) > 1_048_576) {
-        return Response.json({ error: "request_too_large" }, { status: 413 });
-      }
-      body = await request.arrayBuffer();
-      if (body.byteLength > 1_048_576) return Response.json({ error: "request_too_large" }, { status: 413 });
+    const body = ["GET", "HEAD"].includes(request.method) ? undefined : await readControlBody(request, signal);
+    if (body === null) {
+      return Response.json({ error: "request_too_large" }, { status: 413, headers: { "cache-control": "no-store" } });
     }
     const upstream = await fetch(target, {
       method: request.method, headers, body, redirect: "error", cache: "no-store", signal,

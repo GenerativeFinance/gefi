@@ -231,10 +231,12 @@ class FailClosed(unittest.TestCase):
         return caught.exception
 
     def test_unclassified_fields_are_refused(self):
-        self.refused(dict(ATTRIBUTION, new_field="x"), "unclassified_field", "new_field")
-        self.refused(dict(ATTRIBUTION, runner={"labels": [], "hostname": "x"}), "unclassified_field", "runner.hostname")
-        self.refused(dict(ATTRIBUTION, steps=[{"name": "x", "exit": 1}]), "unclassified_field", "steps[].exit")
-        self.refused(dict(ATTRIBUTION, test={"nested": 1}), "unclassified_field", "test.nested")
+        self.refused(dict(ATTRIBUTION, new_field="x"), "unclassified_field", "<undeclared-key>")
+        self.refused(dict(ATTRIBUTION, runner={"labels": [], "hostname": "x"}), "unclassified_field",
+                     "runner.<undeclared-key>")
+        self.refused(dict(ATTRIBUTION, steps=[{"name": "x", "exit": 1}]), "unclassified_field",
+                     "steps[].<undeclared-key>")
+        self.refused(dict(ATTRIBUTION, test={"nested": 1}), "unclassified_field", "test.<undeclared-key>")
         # A scalar where only a container is declared has no class of its own.
         self.refused(dict(ATTRIBUTION, runner="plain"), "unclassified_field", "runner")
         self.refused(dict(ATTRIBUTION, steps=["plain"]), "unclassified_field", "steps[]")
@@ -242,6 +244,7 @@ class FailClosed(unittest.TestCase):
     def test_an_undeclared_key_that_is_a_secret_is_not_echoed(self):
         self.refused(dict(ATTRIBUTION, **{c("github_classic"): 1}), "unclassified_field", "<undeclared-key>")
         self.refused(dict(ATTRIBUTION, **{"a b": 1}), "unclassified_field", "<undeclared-key>")
+        self.refused(dict(ATTRIBUTION, syntheticCanary=1), "unclassified_field", "<undeclared-key>")
 
     def test_attribution_must_match_its_format(self):
         self.refused(dict(ATTRIBUTION, revision=c("github_classic")), "attribution_invalid", "revision")
