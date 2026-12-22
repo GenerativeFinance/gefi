@@ -71,8 +71,8 @@ let sourceRevision: string | undefined;
 let stage = "checkout";
 let stageDetail: string | undefined;
 
-function command(program: string, args: string[], env = pythonEnv) {
-  const result = spawnSync(program, args, { cwd: root, env, encoding: "utf8", timeout: 120_000, maxBuffer: 4 * 1024 * 1024 });
+function command(program: string, args: string[], env = pythonEnv, timeout = 120_000) {
+  const result = spawnSync(program, args, { cwd: root, env, encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024 });
   if (result.stderr) process.stderr.write(result.stderr);
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${program} failed with exit code ${result.status}: ${result.stdout}`);
@@ -173,7 +173,8 @@ async function run() {
   const vitestReport = join(output, "vitest.json");
   stage = "typescript-suite";
   try {
-    command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--reporter=json", `--outputFile=${vitestReport}`], { ...pythonEnv, ...reportEnv });
+    // The calc suite includes the independent Python reference run, whose own limit is 180 s.
+    command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--reporter=json", `--outputFile=${vitestReport}`], { ...pythonEnv, ...reportEnv }, 300_000);
   } finally {
     if (existsSync(vitestReport)) {
       const ts = JSON.parse(readFileSync(vitestReport, "utf8"));
@@ -190,7 +191,7 @@ r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover(s
 failed=len(r.errors)+len(r.failures)+len(r.unexpectedSuccesses)
 skipped=len(r.skipped)+len(r.expectedFailures)
 print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,failed=failed,skipped=skipped)))`;
-  suites.python = JSON.parse(command(python, ["-c", pythonTestRunner, join(quantRoot, "tests")]));
+  suites.python = JSON.parse(command(python, ["-c", pythonTestRunner, join(quantRoot, "tests")], pythonEnv, 300_000));
   requirePassingSuite(suites.python);
 
   const components = [];
