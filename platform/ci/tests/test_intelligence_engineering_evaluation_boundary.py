@@ -101,8 +101,11 @@ class CustodyTests(unittest.TestCase):
             self.checkout("evaluator", "score-held-out")
         with self.assertRaisesRegex(Denied, "fixture_unavailable"):
             self.store.public_task(caller="agent", task="synthetic-case", version="v1")
-        self.store.register(caller="custodian", **{**self.definition, "version": "v2"})
-        self.assertEqual(self.checkout("evaluator", "score-held-out", "v2"), self.definition["solution"])
+        with self.assertRaisesRegex(Denied, "fixture_content_contaminated"):
+            self.store.register(caller="custodian", **{**self.definition, "version": "v2"})
+        fresh = {**self.definition, "version": "v3", "prompt": b"fresh prompt", "solution": b"fresh answer"}
+        self.store.register(caller="custodian", **fresh)
+        self.assertEqual(self.checkout("evaluator", "score-held-out", "v3"), b"fresh answer")
 
     def test_audit_identity_and_separation(self):
         with self.assertRaisesRegex(Denied, "evaluator_must_be_separate"):
