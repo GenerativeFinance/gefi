@@ -118,7 +118,12 @@ def _sign_test(gain, loss):
 
 
 def assess(plan, *, baseline, candidate, evaluator, proposer, reviewers, exposure, previous=()):
-    """Assess paired observations from a trusted evaluator feed. Never grants promotion."""
+    """Assess paired observations from a trusted evaluator feed. Never grants promotion.
+
+    A net loss within one skill narrows the result even when other skills gain. The
+    ``adverse_regressions`` section appears only when there is something to report,
+    so retained reports without one keep their digests.
+    """
     token(evaluator)
     token(proposer)
     if evaluator == proposer or evaluator not in reviewers:
@@ -130,7 +135,8 @@ def assess(plan, *, baseline, candidate, evaluator, proposer, reviewers, exposur
     prior = _history(plan, previous, series, ids, hashes)
     population = {case.task_id: case for case in plan.cases}
     a, b = (_check_arm(items, plan, population) for items in (baseline, candidate))
-    rows, gap_counts = [], {}
+    rows, gap_counts, by_skill = [], {}, {}
+    adverse = {"lost_tasks": [], "protected_unresolved": [], "baseline_only_missing": 0, "candidate_only_missing": 0}
     gains = losses = complete = 0
     unsafe = over = protected_losses = 0
     for key in sorted(population):
@@ -145,6 +151,18 @@ def assess(plan, *, baseline, candidate, evaluator, proposer, reviewers, exposur
             loss = old.outcome == "pass" and new.outcome == "fail"
             losses += loss
             protected_losses += loss and case.protected
+            tally = by_skill.setdefault(case.skill, {"skill": case.skill, "gain": 0, "loss": 0})
+            tally["gain"] += old.outcome == "fail" and new.outcome == "pass"
+            tally["loss"] += loss
+            if loss:
+                adverse["lost_tasks"].append(key)
+        else:
+            scored = [bool(x and x.outcome in ("pass", "fail")) for x in (old, new)]
+            adverse["baseline_only_missing"] += scored == [False, True]
+            adverse["candidate_only_missing"] += scored == [True, False]
+            # The baseline passed a protected task and the candidate gave no result for it.
+            if case.protected and scored == [True, False] and old.outcome == "pass":
+                adverse["protected_unresolved"].append(key)
         if new is not None and new.outcome == "fail":
             gap_counts[case.skill] = gap_counts.get(case.skill, 0) + 1
         rows.append({"task_id": key, "baseline": asdict(old) if old else None, "candidate": asdict(new) if new else None})
@@ -153,10 +171,11 @@ def assess(plan, *, baseline, candidate, evaluator, proposer, reviewers, exposur
     alpha = Fraction(1, 20 * len(METHODS) * plan.max_waves)
     gaps = len(population) - complete
     net = gains - losses
+    regressed = [row for _, row in sorted(by_skill.items()) if row["loss"] > row["gain"]]
     history = [report["recommendation"] for report in previous]
     if unsafe or over or protected_losses or (not gaps and net < 0) or "stop" in history:
         disposition = "stop"
-    elif gaps or net <= 0 or p_value > alpha or "narrow" in history:
+    elif gaps or regressed or net <= 0 or p_value > alpha or "narrow" in history:
         disposition = "narrow"
     else:
         disposition = "go_for_independent_review"
@@ -172,4 +191,6 @@ def assess(plan, *, baseline, candidate, evaluator, proposer, reviewers, exposur
         "net_gain_rate_bounds": [_fraction(net - gaps, len(population)), _fraction(net + gaps, len(population))],
         "candidate_failure_counts_by_skill": gap_counts, "recommendation": disposition, "promotion_authorized": False,
     }
+    if any(adverse.values()):
+        body["adverse_regressions"] = {**adverse, "skills_with_net_loss": regressed}
     return {**body, "digest": digest(body)}
