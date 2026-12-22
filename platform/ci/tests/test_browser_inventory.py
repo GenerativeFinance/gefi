@@ -60,6 +60,7 @@ class InventoryTests(unittest.TestCase):
             "batch or skip": ({"batch": None, "skip_reason": None}, "neither a batch nor a skip reason"),
             "both": ({"batch": "nightly-url-01", "skip_reason": "x"}, "both a batch and a skip reason"),
             "local pass": ({"last_true_pass": "passed locally 14 Dec"}, "last_true_pass must be the URL"),
+            "another repository": ({"last_true_pass": "https://github.com/someone/fork/actions/runs/123"}, "last_true_pass must be the URL"),
             "stale derivation": ({"runner": "self_hosted" if self.rows[0]["runner"] != "self_hosted" else "url"}, "runner is"),
         }
         for label, (change, message) in cases.items():
@@ -70,6 +71,27 @@ class InventoryTests(unittest.TestCase):
         rows = copy.deepcopy(self.rows)
         rows[0]["last_true_pass"] = "https://github.com/GenerativeFinance/gefi/actions/runs/123/attempts/1"
         self.assertEqual(inventory.problems(rows), [])
+
+    def test_verify_runs_accepts_only_a_completed_successful_run(self):
+        rows = copy.deepcopy(self.rows)[:5]
+        urls = ["https://github.com/GenerativeFinance/gefi/actions/runs/%d" % n for n in (1, 2, 3, 4)]
+        for row, url in zip(rows, urls):
+            row["last_true_pass"] = url
+        rows[3]["last_true_pass"] = urls[3] + "/attempts/2"
+        runs = {("1", None): {"status": "completed", "conclusion": "success"},
+                ("2", None): {"status": "completed", "conclusion": "failure"},
+                ("3", None): {"status": "in_progress", "conclusion": None}}
+
+        def read(run_id, attempt):
+            if (run_id, attempt) not in runs:
+                raise RuntimeError("HTTP 404")
+            return runs[(run_id, attempt)]
+
+        found = inventory.verify_runs(rows, read=read)
+        self.assertEqual(len(found), 3, found)
+        self.assertIn("completed/failure, not a success", found[0])
+        self.assertIn("in_progress/None, not a success", found[1])
+        self.assertIn("could not be read (HTTP 404)", found[2])
 
     def test_write_keeps_hand_fields_and_is_stable(self):
         edited = copy.deepcopy(self.rows)

@@ -52,6 +52,17 @@ try {
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", { name: "Export selected snapshot" });
     await dialog.waitFor();
+    // G02-S14: focus starts on the dialog heading; no scope is preselected and Download without one makes no file.
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "export-heading");
+    await dialog.getByRole("button", { name: "Download selected demo report (JSON)" }).click();
+    const scopeError = dialog.getByTestId("export-scope-error");
+    await scopeError.waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), "export-scope-error");
+    assert.match(await scopeError.innerText(), /Choose one scope: this run only, or this run compared with RUN-2292\. No file was made\./);
+    await scopeError.getByRole("link").click();
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("type")), "radio");
+    await dialog.getByRole("radio", { name: "This run compared with RUN-2292" }).check();
+    assert.equal(await dialog.getByTestId("export-scope-error").count(), 0);
     assert.equal(await dialog.getByTestId("export-direction").innerText(), headline.split(" Convention:")[0]);
     assert.match(await dialog.getByTestId("export-compared-runs").innerText(), /^Base RUN-2291 .* · Comparison RUN-2292 /);
     assert.match(await dialog.getByTestId("export-changed-inputs").innerText(), /A-03 Revenue growth: 6% per month → 2% per month/);
@@ -87,6 +98,8 @@ try {
     await page.getByText("Comparison run RUN-9999 is not available").first().waitFor();
     assert.equal(await page.getByTestId("comparison-report").count(), 0);
     await page.getByRole("button", { name: "Preview JSON export" }).click();
+    assert.equal(await page.getByRole("radio", { name: /compared with/ }).count(), 0, "no comparison scope for a missing run");
+    await page.getByRole("radio", { name: "This run only" }).check();
     assert.equal(await page.getByTestId("export-comparison").innerText(), "No comparison run is included.");
     await page.getByRole("button", { name: "Close preview" }).click();
     // Recovery: choosing an existing comparison restores the report.

@@ -10,7 +10,7 @@ import type { ApiEnv } from "@gefi/shared-types";
 
 const ctx = { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as unknown as ExecutionContext;
 const path = "/v1/federation/rounds/r1";
-const authEnv = { GITHUB_OAUTH_CLIENT_ID: "our-app", GITHUB_OAUTH_CLIENT_SECRET: "test-secret", AUTH_USER_AUDIENCE: "gefi-api:user:dev" };
+const authEnv = { GITHUB_OAUTH_CLIENT_ID: "our-app", GITHUB_OAUTH_CLIENT_SECRET: "test-secret", AUTH_USER_AUDIENCE: "gefi-api:user:dev", AUTH_ENVIRONMENT: "dev" };
 let tenantId: string;
 let membership: boolean;
 let tenantStatus: string;

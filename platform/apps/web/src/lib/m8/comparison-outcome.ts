@@ -43,7 +43,8 @@ export function comparisonOutcome(base: RunSnapshot, comparison: RunSnapshot): C
   const sameRun = base.id === comparison.id;
   const [b, c] = rows;
   let shortfall: string;
-  if (sameRun) shortfall = "Base and comparison are the same run, so there is nothing to compare. Choose a different comparison run.";
+  if (sameRun)
+    shortfall = `Base and comparison are both ${base.id}. A comparison needs two different runs, so no difference is calculated and no zero is shown as a result.`;
   else if (b.firstNegativeMonth === null && c.firstNegativeMonth === null)
     shortfall = "Neither run goes below zero cash through Dec 2028.";
   else if (b.firstNegativeMonth === null || c.firstNegativeMonth === null) {

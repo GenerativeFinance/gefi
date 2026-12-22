@@ -33,7 +33,13 @@ try {
     await page.getByText("Reading the credit study requires no borrower inputs.", { exact: false }).waitFor();
     await page.getByText("No confirmed model price.", { exact: false }).waitFor();
     assert.equal(await page.getByRole("button", { name: "Run · not available" }).isDisabled(), true);
-    assert.equal(await page.getByRole("link", { name: "Open the sample evaluation" }).count(), 0);
+    // G02-S17.sample: the one sample evaluation is linked from the labelled sections table, and nowhere else.
+    assert.equal(await page.getByRole("link", { name: "Open the sample evaluation" }).count(), 1);
+    const sections = page.getByRole("region", { name: "What exists for Credit Oracle" });
+    assert.equal(await sections.getByRole("link", { name: "Open the sample evaluation", exact: true }).getAttribute("href"), "/evaluation#sample-evaluation");
+    assert.equal(await page.getByRole("heading", { level: 1, name: "Credit Oracle" }).getAttribute("aria-describedby"), "kind");
+    assert.equal(await page.locator("#kind").innerText(), "Demo fixture · synthetic sample");
+    assert.equal(await page.getByText(/AUC|0\.781/).count(), 0);
     assert.equal(await noOverflow(), true);
 
     await link("Read the synthetic credit evaluation").press("Enter");

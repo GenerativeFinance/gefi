@@ -1,0 +1,20 @@
+/* G03-S10 and S11: four tiles per row, two at 390 px, one at 320 px; one field per row; full-width 44 px actions. */
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles :global(.kv) { font-size: 15px; overflow-wrap: anywhere; }
+.form { display: grid; gap: 16px; max-width: 640px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.field input[type="text"], .field select, .field textarea { width: 100%; max-width: 100%; height: auto; min-height: 36px; }
+.field textarea { padding: 8px 10px; }
+.check { display: flex; gap: 8px; align-items: center; min-height: 32px; }
+.wrap { overflow-wrap: anywhere; }
+.summary { align-items: stretch; }
+.summary ul { margin: 0; padding-left: 18px; }
+@media (max-width: 640px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .check { min-height: 44px; }
+  /* Outranks the shared small-button height (.app .btn.s). */
+  :global(.app) .action.action { display: flex; width: 100%; min-height: 44px; height: auto; white-space: normal; justify-content: center; text-align: center; }
+}
+@media (max-width: 359px) {
+  .tiles { grid-template-columns: 1fr; }
+}
