@@ -76,5 +76,5 @@ test("the unavailable states the rows describe are in the cited sources", () => 
   const contact = readFileSync(join(app, "(public)/contact/actions.ts"), "utf8");
   assert.match(contact, /if \(!endpoint\) return \{ status: "unavailable" \}/, "contact form is unavailable without a webhook");
   const proxy = readFileSync(join(platform, "apps/web/src/lib/control-proxy.ts"), "utf8");
-  assert.match(proxy, /runtime_not_configured" \}, \{ status: 503 \}/, "the proxy answers 503 without an API address");
+  assert.match(proxy, /runtime_not_configured" \}, \{ status: 503, headers: \{ "cache-control": "no-store" \} \}/, "the proxy answers 503 without an API address");
 });

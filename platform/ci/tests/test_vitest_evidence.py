@@ -193,6 +193,21 @@ class ObservedVitestReportTests(unittest.TestCase):
         leaf = lane_gate.lane_report("pages", "candidate", "1", vitest=[("unit", str(self.path))])["checks"][0]
         self.assertEqual((leaf["status"], leaf["reason"]), ("blocked", "not_run"))
 
+    def test_unparseable_report_is_refused_but_missing_report_is_absent(self):
+        import lane_gate
+        for contents in (b"", b'{"testResults":', bytes([255])):
+            with self.subTest(contents=contents):
+                self.path.write_bytes(contents)
+                raw, value = run.vitest_report(self.path)
+                self.assertEqual(value, run.counts(0, 0))
+                self.assertIn("vitest_report_rejected:", failures.vitest_failure(raw)["message"])
+                leaf = lane_gate.lane_report("pages", "candidate", "1", vitest=[("unit", str(self.path))])
+                check = leaf["checks"][0]
+                self.assertEqual((check["status"], check["reason"]), ("failed", "counts_invalid"))
+                self.assertIn("vitest_report_rejected:", leaf["first_failure"]["message"])
+        self.path.unlink()
+        self.assertEqual(run.vitest_report(self.path), ({}, run.counts(0, 0)))
+
     def test_failed_hooks_and_files_keep_the_report_for_the_first_failure(self):
         raw, value = self.read(OBSERVED["file without tests beside a passing file"][0])
         self.assertEqual(value, run.counts(0, 0))
