@@ -4,12 +4,20 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import {
+  PROVIDER_PREVIEW_DATE,
+  RIGHTS_UNKNOWN_EXAMPLE,
+  RightsBundleError,
+  rightsDay,
+  rightsErrorCopy,
   rightsFileLimit,
   rightsPreview,
+  rightsVerdict,
+  sharingHref,
   verifyRightsBundle,
   type RightsBundle,
 } from "@/lib/m8/dataset-rights";
 import example from "@/lib/m8/dataset-rights-example.json";
+import providerExample from "@/lib/m8/dataset-rights-provider-example.json";
 import styles from "./dataset-rights.module.css";
 
 const remediation = {
@@ -20,46 +28,66 @@ const remediation = {
 
 type State =
   | { kind: "reading" }
-  | { kind: "error"; message: string }
-  | { kind: "ready"; bundle: RightsBundle; source: "example" | "selected" }
+  | { kind: "error"; title: string; text: string; task: string }
+  | {
+      kind: "ready";
+      bundle: RightsBundle;
+      source: "example" | "provider" | "selected";
+      /** The date the preview opened on; "Return to …" goes back to it. */
+      opened: string;
+    }
+  | { kind: "unknown" }
   | null;
+
+type Source = "example" | "provider" | File;
 
 export function DatasetRightsReader() {
   const [state, setState] = useState<State>(null);
   const [date, setDate] = useState("");
   const generation = useRef(0);
+  const dateField = useRef<HTMLInputElement>(null);
   const dateValid = z.iso.date().safeParse(date).success;
 
-  async function inspect(file: File | null) {
+  async function inspect(source: Source) {
     const current = ++generation.current;
+    const file = source instanceof File ? source : null;
     setState({ kind: "reading" });
+    let raw: unknown = null;
     try {
       if (file && file.size > rightsFileLimit)
         throw new Error("Choose a metadata file of 1 MiB or less.");
-      const raw = file ? JSON.parse(await file.text()) : example;
+      raw = file
+        ? JSON.parse(await file.text())
+        : source === "provider"
+          ? providerExample
+          : example;
       const bundle = await verifyRightsBundle(raw);
       if (generation.current === current) {
-        setDate(
-          file
-            ? new Date().toISOString().slice(0, 10)
-            : bundle.snapshot.body.asOf.slice(0, 10),
-        );
+        const opened = file
+          ? new Date().toISOString().slice(0, 10)
+          : source === "provider"
+            ? PROVIDER_PREVIEW_DATE
+            : bundle.snapshot.body.asOf.slice(0, 10);
+        setDate(opened);
         setState({
           kind: "ready",
           bundle,
-          source: file ? "selected" : "example",
+          source: file ? "selected" : (source as "example" | "provider"),
+          opened,
         });
       }
     } catch (error) {
-      if (generation.current === current)
+      if (generation.current !== current) return;
+      if (error instanceof RightsBundleError || error instanceof z.ZodError || error instanceof SyntaxError) {
+        const projectId = (raw as { dataset?: { scope?: { projectId?: unknown } } } | null)?.dataset?.scope?.projectId;
+        const code = error instanceof RightsBundleError ? error.code : "not_usable";
+        setState({ kind: "error", ...rightsErrorCopy(code, typeof projectId === "string" ? projectId : null, error.message) });
+      } else
         setState({
           kind: "error",
-          message:
-            error instanceof Error &&
-            !(error instanceof z.ZodError) &&
-            !(error instanceof SyntaxError)
-              ? error.message
-              : "The selected file does not match the shared dataset metadata, snapshot and policy schemas.",
+          title: "The file could not be checked",
+          text: error instanceof Error ? error.message : "The file could not be read.",
+          task: "You can still: choose a different file, or load the bundled example.",
         });
     }
   }
@@ -73,6 +101,8 @@ export function DatasetRightsReader() {
   const bundle = state?.kind === "ready" ? state.bundle : null;
   const preview =
     bundle && dateValid ? rightsPreview(bundle, date + "T00:00:00Z") : null;
+  const verdict =
+    bundle && dateValid ? rightsVerdict(bundle, date + "T00:00:00Z") : null;
   return (
     <div className="col">
       <form
@@ -100,32 +130,119 @@ export function DatasetRightsReader() {
             className="btn"
             type="button"
             onClick={() => {
-              void inspect(null);
+              void inspect("example");
             }}
           >
             Open synthetic example
           </button>
+          <button
+            className="btn"
+            type="button"
+            onClick={() => {
+              void inspect("provider");
+            }}
+          >
+            Load the bundled example
+          </button>
+          <button
+            className="btn"
+            type="button"
+            onClick={() => {
+              generation.current++;
+              setState({ kind: "unknown" });
+            }}
+          >
+            Open {RIGHTS_UNKNOWN_EXAMPLE.snapshotId} {RIGHTS_UNKNOWN_EXAMPLE.name} (no recorded terms)
+          </button>
         </div>
       </form>
       {state?.kind === "reading" && (
-        <p role="status">Checking snapshot and policy identities…</p>
+        <div role="status" className="card col">
+          <p className="b">Checking snapshot and policy identities…</p>
+          <p className="sm">
+            The browser is recomputing the identities from the file. Nothing is
+            sent anywhere.
+          </p>
+          <dl className="kvs">
+            <dt>Recorded terms</dt>
+            <dd>Checking…</dd>
+            <dt>Current authorization</dt>
+            <dd>Not evaluated</dd>
+          </dl>
+        </div>
       )}
       {state?.kind === "error" && (
-        <p role="alert" className="call wa">
-          {state.message}
-        </p>
+        <div role="alert" className="call wa col">
+          <p className="b">{state.title}</p>
+          <p className="sm">{state.text}</p>
+          <p className="sm">{state.task}</p>
+        </div>
       )}
+      {state?.kind === "unknown" && <RightsUnknown />}
       {state?.kind === "ready" && bundle && (
         <section className="card col" aria-label="Dataset rights preview">
           <h2>{bundle.dataset.name}</h2>
           <p>
             {state.source === "example"
               ? "Synthetic example"
-              : "Local metadata files"}{" "}
+              : state.source === "provider"
+                ? "Bundled provider example"
+                : "Local metadata files"}{" "}
             · Current provider policy and workspace permission are unavailable
             here.
           </p>
-          <dl className="kvs">
+          <p className={"sm mu " + styles.wrap}>
+            {bundle.dataset.id} {bundle.dataset.name} ·{" "}
+            {bundle.snapshot.body.id} · {bundle.snapshotPolicy.id} v
+            {bundle.snapshotPolicy.version}
+            {dateValid ? ` · preview date ${rightsDay(date)} (UTC)` : ""} · file
+            stays on this device
+          </p>
+          {verdict && (
+            <div
+              role="status"
+              className={
+                "st col" +
+                (verdict.key === "revoked"
+                  ? " err"
+                  : verdict.key === "inactive" || verdict.key === "unavailable"
+                    ? " warn"
+                    : "")
+              }
+            >
+              <h3 className="sm b">{verdict.title}</h3>
+              <p className="sm">{verdict.text}</p>
+              <p className="sm mu">{verdict.task}</p>
+            </div>
+          )}
+          {verdict && (
+            <dl className={"kvs " + styles.facts}>
+              <dt>Recorded terms</dt>
+              <dd>{verdict.recordedTerms}</dd>
+              {verdict.key !== "revoked" && (
+                <>
+                  <dt>Terms active</dt>
+                  <dd>{verdict.termsActive}</dd>
+                  <dt>Retention ends</dt>
+                  <dd>{verdict.retentionEnds}</dd>
+                </>
+              )}
+              {verdict.key === "revoked" && (
+                <>
+                  <dt>Existing outputs</dt>
+                  <dd>
+                    {remediation[verdict.existingArtifactAction]}; this preview
+                    does not carry it out
+                  </dd>
+                </>
+              )}
+              <dt>Raw records</dt>
+              <dd>{verdict.rawRecords}</dd>
+              <dt>Current authorization</dt>
+              <dd>{verdict.currentAuthorization} · no service route answers it here</dd>
+            </dl>
+          )}
+          <dl className={"kvs " + styles.facts}>
             <dt>Dataset and snapshot</dt>
             <dd>
               <code>{bundle.dataset.id}</code> ·{" "}
@@ -208,10 +325,26 @@ export function DatasetRightsReader() {
                 type="date"
                 value={date}
                 className="btn"
+                ref={dateField}
                 onChange={(event) => setDate(event.currentTarget.value)}
               />
             </label>
           </div>
+          {(verdict?.key === "inactive" || verdict?.key === "unavailable") && (
+            <div>
+              <button
+                className="btn"
+                type="button"
+                onClick={() => {
+                  setDate(state.opened);
+                  // The button goes with the state it answers; the date field holds the restored date.
+                  dateField.current?.focus();
+                }}
+              >
+                Return to {rightsDay(state.opened)}
+              </button>
+            </div>
+          )}
           {preview ? (
             <>
               {preview.inactive && (
@@ -227,14 +360,19 @@ export function DatasetRightsReader() {
                 role="region"
                 aria-label="Use and disclosure preview"
               >
-                <table className={"tbl " + styles.terms}>
+                <table
+                  className={"tbl " + styles.terms}
+                  aria-label="Uses under the recorded terms"
+                >
                   <caption>
                     Compatibility with the supplied terms at midnight UTC
                   </caption>
                   <thead>
                     <tr>
                       <th scope="col">Action</th>
-                      <th scope="col">Recorded terms</th>
+                      <th scope="col">Recorded terms on the preview date</th>
+                      <th scope="col">Output allowed</th>
+                      <th scope="col">What it means for sharing</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -246,14 +384,29 @@ export function DatasetRightsReader() {
                             {action.output.replaceAll("_", " ")}
                           </span>
                         </th>
-                        <td>
-                          {action.reason ?? "Compatible with supplied terms"}
+                        <td data-label="Recorded terms on the preview date">
+                          {action.terms}
+                        </td>
+                        <td data-label="Output allowed">
+                          {action.outputAllowed}
+                        </td>
+                        <td data-label="What it means for sharing">
+                          {action.sharingMeaning}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+              {verdict?.sharing && (
+                <p>
+                  <Link className="btn" href={verdict.sharing} prefetch={false}>
+                    {verdict.key === "revoked"
+                      ? "See what this means for sharing"
+                      : "Choose a sharing method"}
+                  </Link>
+                </p>
+              )}
             </>
           ) : (
             <p role="status">
@@ -270,5 +423,52 @@ export function DatasetRightsReader() {
         </section>
       )}
     </div>
+  );
+}
+
+/** SNP-0029 has no policy bound, so there is nothing to evaluate and no uses table. */
+function RightsUnknown() {
+  const record = RIGHTS_UNKNOWN_EXAMPLE;
+  const sharing = sharingHref(record.datasetId, "norights");
+  return (
+    <section className="card col" aria-labelledby="h-rights-unknown">
+      <h2 id="h-rights-unknown">{record.name}</h2>
+      <p className={"sm mu " + styles.wrap}>
+        {record.datasetId} {record.name} · {record.snapshotId} · no policy
+        recorded · bundled provider record
+      </p>
+      <div role="status" className="st warn col">
+        <h3 className="sm b">{record.title}</h3>
+        <p className="sm">{record.text}</p>
+        <p className="sm mu">{record.task}</p>
+      </div>
+      <dl className={"kvs " + styles.facts}>
+        <dt>Dataset and snapshot</dt>
+        <dd>
+          <code>{record.datasetId}</code> · <code>{record.snapshotId}</code>
+        </dd>
+        <dt>Provider and project</dt>
+        <dd>
+          {record.providerId} · {record.projectId}
+        </dd>
+        <dt>Recorded terms</dt>
+        <dd>None recorded</dd>
+        <dt>Terms active</dt>
+        <dd>— · unknown, no policy is bound</dd>
+        <dt>Retention ends</dt>
+        <dd>— · unknown, no policy is bound</dd>
+        <dt>Raw records</dt>
+        <dd>{record.rawRecords}</dd>
+        <dt>Current authorization</dt>
+        <dd>Not evaluated · no service route answers it here</dd>
+      </dl>
+      {sharing && (
+        <p>
+          <Link className="btn" href={sharing} prefetch={false}>
+            See the sharing methods for it
+          </Link>
+        </p>
+      )}
+    </section>
   );
 }

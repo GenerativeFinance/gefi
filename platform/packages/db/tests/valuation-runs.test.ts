@@ -878,4 +878,100 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect(await ambiguous.json()).toEqual({ error: "invalid_valuation_history_query" });
     }
   }, 15_000);
+
+  // #1231 part 2: every surface that serves a stored valuation run rechecks current authorization on each read.
+  // Case ids SR-01 to SR-04 are stable so a later gate can require them by name. Revocation on the next request is
+  // #61's rule, applied here to stored runs. Each case puts back what it removed, so the rest of the suite is unchanged.
+  async function storedRun() {
+    const [row] = await sql`select o.receipt, m.manifest->'body'->'parameters' as parameters
+      from domain_run_outputs o join domain_run_manifests m on m.id=o.manifest_id and m.organization_id=o.organization_id
+      where o.organization_id=${org} and o.receipt->>'modelVersionId'='real-options-1_0_0'
+        and m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'runId' limit 1`;
+    const receipt = OutputReceipt.parse(row.receipt);
+    const base = `/v1/projects/${project}`;
+    const attempt = await (await unconfigured.request(`${base}/attempts/${receipt.attemptId}`, { headers })).json();
+    // The surfaces that serve a stored run: history list, reopen, attempt, receipt, evidence and artifact download.
+    const surfaces = {
+      list: `${base}/model-registry/real-options-1_0_0/runs?modelId=${model}`,
+      reopen: `${base}/runs/${receipt.runId}`,
+      attempt: `${base}/attempts/${receipt.attemptId}`,
+      receipt: `${base}/receipts/${receipt.id}`,
+      evidence: `${base}/evidence/${attempt.evidence.id}`,
+      artifact: `${base}/receipts/${receipt.id}/artifact`,
+    };
+    // Values private to this stored run: its identifiers and digests, the scenario's recorded source, and a result
+    // value from the artifact bytes. None may appear in a denial or in another workspace.
+    const artifact = JSON.parse(Buffer.from(await (await unconfigured.request(surfaces.artifact, { headers })).arrayBuffer()).toString());
+    const privateValues = [receipt.runId, receipt.id, receipt.manifestId, receipt.attemptId, attempt.evidence.id,
+      receipt.artifact.sha256, row.parameters.inputSha256, row.parameters.requestDigest, row.parameters.scenario.source,
+      `"underlyingStaticNpvMinor":${JSON.stringify(artifact.output.underlyingStaticNpvMinor)}`];
+    expect(privateValues.every(value => typeof value === "string" && value.length > 8)).toBe(true);
+    type Read = { status: number; text: string };
+    const readAll = async (target = unconfigured): Promise<Record<string, Read>> => Object.fromEntries(await Promise.all(Object.entries(surfaces).map(
+      async ([name, path]) => { const response = await target.request(path, { headers }); return [name, { status: response.status, text: await response.text() }]; })));
+    // The same app instance serves every read, so a denial after a success could only be skipped through a cache.
+    const expectServed = async () => {
+      for (const [name, read] of Object.entries(await readAll())) expect({ name, status: read.status }).toEqual({ name, status: 200 });
+    };
+    const expectHidden = (name: string, text: string) => {
+      for (const value of privateValues) expect({ name, leaked: text.includes(value) }).toEqual({ name, leaked: false });
+    };
+    const expectDenied = (reads: Record<string, Read>, status: number, error: string) => {
+      for (const [name, read] of Object.entries(reads)) {
+        // A recoverable denial: one status and JSON error code, and nothing else.
+        expect({ name, status: read.status, body: JSON.parse(read.text) }).toEqual({ name, status, body: { error } });
+        expectHidden(name, read.text);
+      }
+    };
+    return { readAll, expectServed, expectDenied };
+  }
+
+  it("#1231 SR-01: removing the membership denies every stored-run read on the next request, and re-adding restores it", async () => {
+    const { readAll, expectServed, expectDenied } = await storedRun();
+    await expectServed();
+    // Removing the membership also removes the member's project and provider grants (the foreign keys cascade).
+    const grants = await sql`select * from domain_project_grants where organization_id=${org} and user_id=${user}`;
+    const providerGrants = await sql`select * from domain_dataset_provider_grants where organization_id=${org} and user_id=${user}`;
+    const [membership] = await sql`delete from memberships where organization_id=${org} and user_id=${user} returning *`;
+    try {
+      expect(await sql`select 1 from domain_project_grants where organization_id=${org} and user_id=${user}`).toHaveLength(0);
+      expectDenied(await readAll(), 403, "membership_required");
+    } finally {
+      await sql`insert into memberships ${sql(membership)}`;
+      await sql`insert into domain_project_grants ${sql(grants)}`;
+      if (providerGrants.length) await sql`insert into domain_dataset_provider_grants ${sql(providerGrants)}`;
+    }
+    await expectServed();
+  }, 30_000);
+
+  it("#1231 SR-02: revoking the project grant denies every stored-run read without disclosure, and restoring it serves them", async () => {
+    const { readAll, expectServed, expectDenied } = await storedRun();
+    await expectServed();
+    await sql`update domain_project_grants set revoked_at=now() where organization_id=${org} and project_id=${project} and user_id=${user}`;
+    try {
+      expectDenied(await readAll(), 404, "not_found");
+    } finally {
+      await sql`update domain_project_grants set revoked_at=null where organization_id=${org} and project_id=${project} and user_id=${user}`;
+    }
+    await expectServed();
+  }, 30_000);
+
+  it("#1231 SR-03: after a tenant switch, the same person sees nothing of workspace A's stored run in workspace B", async () => {
+    const { readAll, expectServed, expectDenied } = await storedRun();
+    await expectServed();
+    // The same subject owns another organization holding a project with the same id, and asks it for A's model and
+    // run ids. Workspace B neither serves them nor says they exist.
+    const foreign = createApp(reopenedRepo, foreignOrg, security);
+    expectDenied(await readAll(foreign), 404, "not_found");
+    await expectServed();
+  }, 30_000);
+
+  it("#1231 SR-04: an identity with no membership in the organization is denied every stored-run read", async () => {
+    const { readAll, expectServed, expectDenied } = await storedRun();
+    const stranger = createApp(reopenedRepo, org, { ...security, verifyIdentity: async () => ({ active: true, credential_type: "user",
+      claims: { iss: "https://github.com", sub: "github|8099", aud: "valuation-test",
+        iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }) });
+    expectDenied(await readAll(stranger), 403, "membership_required");
+    await expectServed();
+  }, 30_000);
 });

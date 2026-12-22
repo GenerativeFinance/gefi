@@ -46,6 +46,7 @@ const workerEnv = {
   GITHUB_OAUTH_CLIENT_ID: "fixture-staging-app",
   GITHUB_OAUTH_CLIENT_SECRET: "fixture-verifier-only",
   AUTH_USER_AUDIENCE: audience,
+  AUTH_ENVIRONMENT: "staging",
 };
 
 const realFetch = globalThis.fetch;

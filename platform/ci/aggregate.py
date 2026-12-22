@@ -159,20 +159,22 @@ def classify(lane, report, result, revision, source):
     return job_reason(result)
 
 
-def producer_of(report, attempt):
+def producer_of(report, attempt, run_id=None):
     """#1223 part A, informational: (producer, reused_from_attempt, producer_status) for a lane report.
 
-    A report with no complete producer block is producer_unknown; one written in another attempt of this run is
-    marked reused. Neither changes the pass or fail decision: the reuse rule (part B) is an owner decision.
+    Incomplete producer metadata is unknown. An attempt is reusable only within the same workflow run.
+    These diagnostics leave the acceptance decision to the existing gate and the part B owner policy.
     """
     value = report.get("producer") if isinstance(report, dict) else None
     if not isinstance(value, dict) or any(not isinstance(value.get(field), str) or not value[field] for field in PRODUCER_FIELDS):
         return None, None, "producer_unknown"
+    if run_id is not None and value["run_id"] != str(run_id):
+        return value, None, "foreign_run"
     reused = attempt is not None and str(value["run_attempt"]) != str(attempt)
     return value, reused, "reused" if reused else "current_attempt"
 
 
-def assess(reports, jobs, revision, source, tier="pr", attempt=None):
+def assess(reports, jobs, revision, source, tier="pr", attempt=None, run_id=None):
     checks = []
     for lane in required_lanes(tier):
         job = jobs.get(lane)
@@ -185,7 +187,7 @@ def assess(reports, jobs, revision, source, tier="pr", attempt=None):
             okay = okay and decided
         entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result,
                  "report": report_presence(report, lane)}
-        entry["producer"], entry["reused_from_attempt"], entry["producer_status"] = producer_of(report, attempt)
+        entry["producer"], entry["reused_from_attempt"], entry["producer_status"] = producer_of(report, attempt, run_id)
         if okay:
             entry["reason"] = detail if lane == "containers" else "passed"
         else:
@@ -219,7 +221,9 @@ def produced(check):
         return ""
     if status == "producer_unknown":
         return " [producer unknown]"
-    attempt = check["producer"]["run_attempt"]
+    attempt = shown(check["producer"]["run_attempt"])
+    if status == "foreign_run":
+        return f' [run {shown(check["producer"]["run_id"])}, attempt {attempt}, foreign]'
     return f" [attempt {attempt}, reused]" if status == "reused" else f" [attempt {attempt}]"
 
 
@@ -259,7 +263,8 @@ def main():
     candidate = identity()
     revision = os.environ["GITHUB_SHA"]
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
-    checks = assess(reports, jobs, revision, candidate["source_sha256"], tier, os.environ.get("GITHUB_RUN_ATTEMPT"))
+    checks = assess(reports, jobs, revision, candidate["source_sha256"], tier, os.environ.get("GITHUB_RUN_ATTEMPT"),
+                    run_id=os.environ.get("GITHUB_RUN_ID"))
     if tier == "pr":
         # #966: path-filtered lanes; a lane gates only once the merge contract makes it a required_lane.
         changes, lane_reports = lane_gate.load(RESULTS)

@@ -19,13 +19,13 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 107,
-    "registeredStudiesOfCatalogueModels": 68,
+    "declaredVersions": 108,
+    "registeredStudiesOfCatalogueModels": 69,
     "studiesResultsUnread": 18,
     "studiesNoResults": 3,
     "studyOutcomeDisagreementModels": 4,
-    "studyOutcomeDisagreementPairs": 5,
-    "modelsWithRoutedApiVersion": 9,
+    "studyOutcomeDisagreementPairs": 4,
+    "modelsWithRoutedApiVersion": 10,
     "ownersAssigned": 0
   },
   "models": [
@@ -61,6 +61,18 @@
           "protocolSha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292",
           "discovery": "results_unread",
           "outcome": null
+        },
+        {
+          "studyId": "gfm01-named-vintage-replay",
+          "experimentId": "GF-M01",
+          "protocolFile": "gfm01-named-vintage-replay-v1.json",
+          "protocolSha256": "2871b3978a49a6ca5bbf1088a143cc3b4b8da600750ed029ef405f8028c03b91",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
         },
         {
           "studyId": "gfm01-vintage-replay",
@@ -310,6 +322,18 @@
         }
       ],
       "registeredStudies": [
+        {
+          "studyId": "credit-concentration",
+          "experimentId": "GF-M06-CC",
+          "protocolFile": "credit-concentration-v1.json",
+          "protocolSha256": "6340a59f94170233ef93d9db264f2ba056a85af25fab7d8799c8c204ba953e69",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        },
         {
           "studyId": "gfm06-credit-calibration",
           "experimentId": "GF-M06",
@@ -1942,6 +1966,13 @@
           "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c",
           "relation": "no_registered_experiment",
           "importClosure": "not_pinned"
+        },
+        {
+          "version": "fund-cash-model-1.0.0",
+          "file": "fund-cash-model-1.0.0.json",
+          "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -1956,11 +1987,25 @@
             "kind": "final",
             "recordedStatus": "passed"
           }
+        },
+        {
+          "studyId": "gfm39-fund-lifecycle-conformance",
+          "experimentId": "GF-M39",
+          "protocolFile": "gfm39-fund-lifecycle-conformance.json",
+          "protocolSha256": "3fb548fb4873c1a80c06f02eedeec7f6d2ca689abb759db2e60b1afc76e95b52",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "fund-cash-model-1_0_0"
+      ],
+      "issue": 151,
       "owner": "unassigned"
     },
     {

@@ -9,16 +9,20 @@ runs them. This file keeps one row per script in `inventory.json`:
   or the Next control proxy; `external` = needs a database, a Python service or another worktree);
 - kept by hand and never overwritten: `owner`, `batch`, `skip_reason`, `next_review` and `last_true_pass`.
 
-`last_true_pass` changes only when a CI run of that script passes; a local run is evidence, not a CI pass. A script
-with no `batch` must give a `skip_reason`. A script added without a row, or a row whose script was removed, fails
-`--check`.
+`last_true_pass` changes only when a CI run of that script passes; a local run is evidence, not a CI pass. `--check`
+accepts only a run URL of this repository (GenerativeFinance/gefi). It cannot see whether that run succeeded:
+`--verify-runs` (network, `gh` authenticated) additionally reads each named run from the Actions API and fails unless
+it completed with conclusion `success`. Run it when writing a `last_true_pass`. A script with no `batch` must give a
+`skip_reason`. A script added without a row, or a row whose script was removed, fails `--check`.
 
-    python3 platform/ci/browser/inventory.py --check     # what python-ci-tests runs
-    python3 platform/ci/browser/inventory.py --write     # add rows for new scripts, refresh derived fields
+    python3 platform/ci/browser/inventory.py --check                 # what python-ci-tests runs (offline)
+    python3 platform/ci/browser/inventory.py --check --verify-runs   # also confirm each last_true_pass run succeeded
+    python3 platform/ci/browser/inventory.py --write                 # add rows for new scripts, refresh derived fields
 """
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -29,12 +33,14 @@ INVENTORY = Path(__file__).with_name("inventory.json")
 SUFFIX = "-browser-check.mjs"
 
 # Environment a served-build runner provides to every script. Anything else is a further need.
-PROVIDED = {"CHROMIUM_EXECUTABLE_PATH", "WEB_TEST_URL", "WEB_TEST_EVIDENCE", "SCREENSHOT_DIR", "WEB_SCREENSHOT_DIR",
+PROVIDED = {"CHROMIUM_EXECUTABLE_PATH", "CHROMIUM_BIN", "WEB_TEST_URL", "WEB_TEST_EVIDENCE", "SCREENSHOT_DIR", "WEB_SCREENSHOT_DIR",
             "TEST_SOURCE_REVISION"}
 EXTERNAL = re.compile(r"DATABASE_URL|_PYTHON$|_WORKTREE$|FIXTURE_URL$|_REVIEW_ID$|_BEARER$|TEST_RUNWAY_EVIDENCE")
 HAND_FIELDS = ("owner", "batch", "skip_reason", "next_review", "last_true_pass")
 UNASSIGNED = "unassigned: owner decision on #1230"
 # The five journeys #1230 step 2 starts with, and the step-1 preview interaction's source.
+REPOSITORY = "GenerativeFinance/gefi"
+RUN_URL = re.compile(r"https://github\.com/GenerativeFinance/gefi/actions/runs/(\d+)(?:/attempts/(\d+))?")
 JOURNEYS = ("runway-workspace", "workspace-access", "cash-export-scope", "comparison-outcome", "a11y-structure")
 
 
@@ -117,9 +123,33 @@ def problems(rows):
             found.append(f"{name}: neither a batch nor a skip reason")
         if row.get("batch") and row.get("skip_reason"):
             found.append(f"{name}: both a batch and a skip reason")
-        if row.get("last_true_pass") is not None and not re.fullmatch(
-                r"https://github\.com/[^/]+/[^/]+/actions/runs/\d+(/attempts/\d+)?", str(row["last_true_pass"])):
-            found.append(f"{name}: last_true_pass must be the URL of the CI run that passed")
+        if row.get("last_true_pass") is not None and not RUN_URL.fullmatch(str(row["last_true_pass"])):
+            found.append(f"{name}: last_true_pass must be the URL of a {REPOSITORY} Actions run that passed")
+    return found
+
+
+def gh_run(run_id, attempt):
+    path = f"repos/{REPOSITORY}/actions/runs/{run_id}" + (f"/attempts/{attempt}" if attempt else "")
+    out = subprocess.run(["gh", "api", path, "--jq", "{status, conclusion}"], capture_output=True, text=True, timeout=60)
+    if out.returncode != 0:
+        raise RuntimeError(out.stderr.strip()[:200] or f"gh api exited {out.returncode}")
+    return json.loads(out.stdout)
+
+
+def verify_runs(rows, read=gh_run):
+    """Problems for each last_true_pass whose run is unreadable or did not complete successfully."""
+    found = []
+    for row in rows:
+        match = RUN_URL.fullmatch(str(row.get("last_true_pass") or ""))
+        if not match:
+            continue
+        try:
+            run = read(match.group(1), match.group(2))
+        except Exception as error:  # noqa: BLE001 - an unreadable run is a problem, never a pass
+            found.append(f"{row['script']}: last_true_pass run could not be read ({error})")
+            continue
+        if run.get("status") != "completed" or run.get("conclusion") != "success":
+            found.append(f"{row['script']}: last_true_pass run is {run.get('status')}/{run.get('conclusion')}, not a success")
     return found
 
 
@@ -132,6 +162,7 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
+    parser.add_argument("--verify-runs", action="store_true", help="read each last_true_pass run from the Actions API")
     args = parser.parse_args(argv)
     document = load()
     if args.write:
@@ -140,6 +171,8 @@ def main(argv=None):
                                          "scripts": rows}, indent=2) + "\n")
         document = load()
     found = problems(document["scripts"])
+    if args.verify_runs:
+        found += verify_runs(document["scripts"])
     for line in found:
         print(line, file=sys.stderr)
     counts = {}

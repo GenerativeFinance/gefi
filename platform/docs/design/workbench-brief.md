@@ -9,14 +9,18 @@ file and the issue comments differ, the issue comment governs and this file is c
 
 ## What is decided and what is not
 
-| Item | State on 14 Dec 2026 | Decider and date |
+Nothing in this table is decided. Each item is a proposed default; its status (open,
+answered, or "default applied, not decided") is kept only in the decision register,
+`platform/docs/architecture/decisions.md`, under the row named here.
+
+| Item (proposed default, not decided) | Register row | Decider and default date |
 |---|---|---|
-| First workflow and persona (venture round pack; analyst at a VC, private-market or family-office team, with a different person reviewing) | **Proposed default, not decided** | Founder, #1255 part 1, 24 Dec 2026 |
-| Role words "analyst", "reviewer", "owner" | **Proposed default, not decided** | Repository owner, #1255 part 3, 29 Dec 2026 |
-| Result-origin words "First-party run", "Reported", "Synthetic fixture", "Demo" | **Proposed default, not decided** | same |
-| What closes a design issue (exported board plus field-to-source table) | **Proposed default, not decided** | same |
-| Fate of the August queue in `tasks/`, the Drive design PDFs and legacy model fields | **Proposed default, not decided** (archive; drop the fields from new boards) | same |
-| Display labels for model status | **Proposed default, not decided** (#1289's closed list) | Founder, #1255 part 1 |
+| First workflow and persona (venture round pack; analyst at a VC, private-market or family-office team, with a different person reviewing) | 1255-1a, 1255-1b | Founder, #1255 part 1, 24 Dec 2026 |
+| Role words "analyst", "reviewer", "owner" | 1255-3a | Repository owner, #1255 part 3, 29 Dec 2026 |
+| Result-origin words "First-party run", "Reported", "Synthetic fixture", "Demo" | 1255-3a | same |
+| What closes a design issue (exported board plus field-to-source table) | 1255-3b | same |
+| Fate of the August queue in `tasks/`, the Drive design PDFs and legacy model fields (archive; drop the fields from new boards) | 1255-3c | same |
+| Display labels for model status (#1289's closed list) | 1255-1d | Founder, #1255 part 1, 24 Dec 2026 |
 
 No board may be run with these words as if approved. Before a board is run, replace each
 proposed word with the recorded answer, or with the default once #1250 records it as
@@ -37,7 +41,9 @@ Also: #95 pilot shell and identity states (after #1272); #103 evaluation card (a
 ## Repository facts at `7ea8ec55`
 
 - G01 to G10 are exported specs under `platform/docs/design/g01-g10/`; every record is a
-  fictional fixture. `platform/docs/design/g11-workbench/` does not exist yet.
+  fictional fixture. At `7ea8ec55`, `platform/docs/design/g11-workbench/` did not exist; on
+  `main` since #1317 it holds only fixture data (`g11-workbench/data/northwind-vc*.json`), and no
+  G11 board is exported.
 - The run manifest (`packages/schemas/src/domain/manifests.ts` L7-L12) binds model definition and
   version, source revision and digest, environment digest, engine, datasets, transforms,
   numerical semantics, parameters, policies, ceilings and requested assurance. It has no
@@ -48,13 +54,13 @@ Also: #95 pilot shell and identity states (after #1272); #103 evaluation card (a
 
 ## Rules every new board repeats
 
-- No prompt or prefix is taken from `tasks/` (its prefix carries a certification and SLA strip).
+- No prompt or prefix is taken from `tasks/` (its prefix carries claims that #1290's phrase list forbids).
 - Boards export to `platform/docs/design/g11-workbench/` in the G01 to G10 format.
-- Must not show: fabricated verification, compliance, payment or live-execution receipts;
-  certification or compliance badges; SLA, uptime or latency figures; user, customer or
-  institution counts; performance metrics without a linked study id; any differential-privacy
-  epsilon or participant count; "real-time" or "live"; prices, popularity, GA or BETA; risk or
-  jurisdiction chips; federation or FZKML on a board; status by colour alone.
+- Must not show any phrase in #1290's claim-phrase list (`platform/ci/claim-phrases.json`, added by
+  #1356), in any of its categories. The lint over `platform/docs/design/` checks boards against that
+  list, so this brief names the list instead of quoting it. Also never shown: receipts for actions
+  that did not happen, performance figures without a linked study id, prices or popularity, risk or
+  jurisdiction chips, and status shown by colour alone.
 - Fixture records are fictional and labelled: Northwind Analytics (demo), project PRJ-014
   (Atlas), MDL-0007 v1.3, RUN-2291, RUN-2292, DS-0102 v3, the Northwind Series A case.
 - A board never shows a field before it exists on `main` or in a merged schema.

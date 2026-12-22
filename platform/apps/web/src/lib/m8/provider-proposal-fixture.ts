@@ -75,3 +75,15 @@ export async function readProviderProposalFixture(revision: string, catalogue: r
     decision,
   } as const;
 }
+
+export const providerProposalStatusLabel = { pending: "Pending policy check", refused: "Refused", eligible: "Eligible for review" } as const;
+
+/** One comparison row per revision, each read through the same identity checks; a revision that fails them reads as unavailable. */
+export async function providerProposalRows(catalogue: readonly CatalogueVersion[] = VERSIONS) {
+  return Promise.all(providerProposalRevisionIds.map(async revision => {
+    const read = await readProviderProposalFixture(revision, catalogue).catch(() => null);
+    return read
+      ? { revision, available: true as const, source: read.source, output: read.output, submittedAt: read.submittedAt, checkedAt: read.checkedAt, outcome: providerProposalStatusLabel[read.status] }
+      : { revision, available: false as const };
+  }));
+}

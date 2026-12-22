@@ -1,0 +1,32 @@
+TAP version 13
+# file:///VITEST/node_modules/@vitest/runner/dist/chunk-artifact.js:1848
+# \\t\\tvalidateTags(runner.config, suiteTags);
+# \\t\\t                    ^
+# TypeError: Cannot read properties of undefined (reading 'config')
+#     at initSuite (file:///VITEST/node_modules/@vitest/runner/dist/chunk-artifact.js:1848:23)
+#     at createSuiteCollector (file:///VITEST/node_modules/@vitest/runner/dist/chunk-artifact.js:1709:2)
+#     at Object.suiteFn (file:///VITEST/node_modules/@vitest/runner/dist/chunk-artifact.js:1951:10)
+#     at chain (file:///VITEST/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)
+#     at file:///ROOT/sample.case.mjs:7:1
+# Node.js v22.23.5
+# Subtest: sample.case.mjs
+not ok 1 - sample.case.mjs
+  ---
+  duration_ms: 65.970142
+  type: 'test'
+  location: '/ROOT/sample.case.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71.388522

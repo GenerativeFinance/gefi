@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "./index.js";
 
-const env = { GITHUB_OAUTH_CLIENT_ID: "our-app", GITHUB_OAUTH_CLIENT_SECRET: "secret", AUTH_USER_AUDIENCE: "gefi-api:user:test" };
+const env = { GITHUB_OAUTH_CLIENT_ID: "our-app", GITHUB_OAUTH_CLIENT_SECRET: "secret", AUTH_USER_AUDIENCE: "gefi-api:user:test", AUTH_ENVIRONMENT: "dev" };
 const request = () => new Request("https://gefi-auth/v1/verify", { method: "POST", headers: { Authorization: "Bearer gho_valid" } });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 describe("Private GitHub identity verifier", () => {

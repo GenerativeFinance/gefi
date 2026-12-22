@@ -60,3 +60,39 @@ Evidence: a hand case (the merged borrow-constrained panel; (1 − r) × 1.04995
 gives 475.73694 bps; all four grid cells hand-multiplied) and 2 methods
 (break-even bracketing by engine reruns; monotonicity in borrow fee; grid
 limit). Descriptive only; GF-M52 stays `not_run`.
+
+## Universe, causal periods, turnover and delistings (S09, 15 Dec 2026)
+
+`tests/test_cross_sectional_reversion_universe.py` adds 8 collected methods. They check the unchanged
+`cross-sectional-reversion-1.0.0` against independent restatements.
+
+- **Causal periods.**
+  - A change on t−L+1 or t moves the formation. A change on t−L or t+1 does not.
+  - The schedule is: first formation at L, then every H dates, trade at formation + lag. There is no formation
+    whose trade would land on or after the last date. This is checked for L ∈ {1, 4}, H ∈ {1, 3, 5} and lag ∈ {1, 2, 3}.
+  - Truncating the panel after a trade date leaves that formation unchanged.
+- **Universe construction.**
+  - A name listed mid-panel joins only once every lookback date is present. Dates before listing count as absent,
+    not as zero.
+  - A name that is unavailable or delisted on the formation date is not eligible.
+  - A name that delists after the formation date stays in that formation. A survivor-only panel visibly changes the
+    weights.
+- **Turnover.** Every dated row's turnover equals Σ|target − held book| at the trade date, and the held book loses
+  a delisted name on its delisting date. Trade cost is turnover × rate. Borrow is fee × the short gross held. Net
+  exposure follows the reduced book.
+
+**Finding (recorded, producer unchanged).** If a name delists between formation and trade, inside the
+signal-to-trade lag, the whole run is refused with `HELD_RETURN_MISSING`. The formation target is executed
+unchanged at the trade date. A held name with a missing (`unavailable`) return is refused the same way.
+
+This fails closed: no P&L is invented. But a realistic universe with delistings inside the lag cannot be
+simulated. A successor version would re-check eligibility at the trade date, as a declared policy. The retained
+nested replay pins the producer, so that change is the repository owner's decision and is not made here.
+
+The mutation checks ran on scratch copies of the package, never on the working tree. Four mutants were caught:
+- a lookback window shifted one date earlier
+- trade at formation + lag − 1
+- delisted names left in the book
+- absent pre-listing dates accepted
+
+Treating a formation-date delisting as eligible is an equivalent mutant: the lookback window already excludes it.

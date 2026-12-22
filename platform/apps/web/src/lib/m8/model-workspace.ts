@@ -141,7 +141,7 @@ export function readRegistry(
     return {
       kind: "unavailable",
       reason:
-        "The authenticated, durable model-version API is not connected. Demo fixtures have not been substituted. Required: #58, #59, #81 and #82.",
+        "The authenticated, durable model-version API is not connected. Demo fixtures have not been substituted.",
     };
   return { kind: "demo", items: filterModels(query) };
 }
@@ -243,36 +243,55 @@ export function draftText(a: Pick<Assumption, "value" | "unit">) {
 export function baselineDraft() {
   return Object.fromEntries(ASM_0007_V4.map((a) => [a.id, draftText(a)]));
 }
+// Both editors use period decimals in every browser locale. Validate USD grouping
+// while the commas are still present. A rate never uses grouping.
+const usdEntry = /^-?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?$/;
+
+export function readRunwayInput(
+  assumption: Pick<Assumption, "id" | "unit">,
+  input: string = "",
+): { ok: true; value: number } | { ok: false; message: string } {
+  const text = input.trim();
+  const rate = isPercent(assumption.unit);
+  if (!text) {
+    return { ok: false, message: rate
+      ? "Enter a percentage; this input cannot be blank."
+      : "Enter a USD amount; this input cannot be blank." };
+  }
+  const value = rate
+    ? (/\s/.test(text) ? NaN : parsePercent(text))
+    : (usdEntry.test(text) ? Number(text.replaceAll(",", "")) : NaN);
+  if (!Number.isFinite(value)) {
+    return { ok: false, message: rate
+      ? "Enter a percentage such as 3 or 2.5. Use a period for decimals, with no commas or internal spaces."
+      : "Enter USD such as 5400000 or 5,400,000. Use a period for decimals and group digits in threes if using commas." };
+  }
+  if (!rate && (value < 0 || value > 1e12)) {
+    return { ok: false, message: "Use a USD amount between 0 and 1,000,000,000,000." };
+  }
+  if (assumption.id === "A-04" && (value < 0 || value > 1)) {
+    return { ok: false, message: "Use a percentage from 0 to 100 (72 = 72% of revenue)." };
+  }
+  if ((assumption.id === "A-03" || assumption.id === "A-06") && (value <= -1 || value > 1)) {
+    return { ok: false, message: "Use monthly growth above -100% and at most 100% (6 = 6% per month)." };
+  }
+  return { ok: true, value: value === 0 ? 0 : value };
+}
+
 export function parseInputs(
   raw: Record<string, string>,
-):
-  { ok: true; assumptions: Assumption[] } | { ok: false; errors: FieldErrors } {
+): { ok: true; assumptions: Assumption[] } | { ok: false; errors: FieldErrors } {
   const errors: FieldErrors = {};
   if (Object.keys(raw).some((id) => !ASM_0007_V4.some((a) => a.id === id)))
     errors._form = "This fixed graph does not support additional assumptions.";
-  const assumptions = ASM_0007_V4.map((a) => {
-    const text = raw[a.id]?.trim() ?? "";
-    const parsed = !text ? NaN : isPercent(a.unit) ? parsePercent(text) : /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
-    const value = parsed === 0 ? 0 : parsed; // "-0" is zero
-    if (!text)
-      errors[a.id] = isPercent(a.unit)
-        ? "Enter a percentage; this input cannot be blank."
-        : "Enter a USD amount; this input cannot be blank.";
-    else if (!Number.isFinite(value))
-      errors[a.id] = isPercent(a.unit)
-        ? "Enter a percentage as a number, such as 3 or 2.5 (meaning 3% or 2.5%)."
-        : "Enter a plain number of USD, such as 400000.";
-    else if (
-      (a.id === "A-01" || a.id === "A-02" || a.id === "A-05") &&
-      (value < 0 || value > 1e12)
-    )
-      errors[a.id] = "Use a USD amount between 0 and 1,000,000,000,000.";
-    else if (a.id === "A-04" && (value < 0 || value > 1))
-      errors[a.id] = "Use a percentage from 0 to 100 (72 = 72% of revenue).";
-    else if ((a.id === "A-03" || a.id === "A-06") && (value <= -1 || value > 1))
-      errors[a.id] =
-        "Use monthly growth above -100% and at most 100% (6 = 6% per month).";
-    return {
+  const assumptions = ASM_0007_V4.flatMap((a) => {
+    const parsed = readRunwayInput(a, raw[a.id]);
+    if (!parsed.ok) {
+      errors[a.id] = parsed.message;
+      return [];
+    }
+    const { value } = parsed;
+    return [{
       ...a,
       value,
       source:
@@ -283,7 +302,7 @@ export function parseInputs(
         value === a.value
           ? a.owner
           : "Local demo editor (identity not verified)",
-    };
+    }];
   });
   return Object.keys(errors).length
     ? { ok: false, errors }
@@ -428,4 +447,30 @@ export function reportExport(
         ? "included_by_user_choice"
         : "excluded",
   };
+}
+
+/** G02-S09 result sentence, built from the run summary: runway and the first month-end below zero. */
+export function resultSentence(run: RunSnapshot) {
+  const summary = summarizeRun(run);
+  if (!summary.firstNegative) return `Cash stays above zero through ${run.periods.at(-1)!.label}.`;
+  const months = summary.runway === "1" ? "1 full month" : `${summary.runway} full months`;
+  return `Cash lasts ${months}. It first goes below zero in ${summary.firstNegative.label} (${signedUsd(summary.firstNegative.cash)} USD).`;
+}
+
+export type BaselineChange = Readonly<{ id: string; name: string; baseline: string; value: string }>;
+/** Assumptions whose value differs from the baseline run, as "baseline → this run" text. */
+export function changedInputs(run: RunSnapshot, baseline: RunSnapshot): BaselineChange[] {
+  return run.assumptions.flatMap((a) => {
+    const before = baseline.assumptions.find((b) => b.id === a.id);
+    if (!before || before.value === a.value) return [];
+    return [{ id: a.id, name: a.name, baseline: formatAssumptionValue(before), value: formatAssumptionValue(a) }];
+  });
+}
+
+/**
+ * Difference of the two closing figures after each is rounded to whole dollars. The comparison itself
+ * subtracts unrounded values; this is shown only as a footnote where the two readings differ.
+ */
+export function roundedFigureDifference(base: RunSnapshot, comparison: RunSnapshot) {
+  return Math.round(summarizeRun(base).closing) - Math.round(summarizeRun(comparison).closing);
 }

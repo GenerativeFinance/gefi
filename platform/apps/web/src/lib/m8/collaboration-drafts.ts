@@ -45,10 +45,10 @@ function offsetMinutes(utcMs: number, timeZone: string) {
   return Math.round((asUtc - utcMs) / 60_000);
 }
 
-/** Wall-clock date and time in a named zone → ISO UTC instant, or null if the zone or time does not exist. */
-export function zonedToUtc(date: string, time: string, timeZone: string): string | null {
+/** Wall-clock date and time in a named zone → ISO UTC instant, or null if the zone or time does not exist. `zones` lists the zones a form offers (G08 schedules add Europe/Zurich). */
+export function zonedToUtc(date: string, time: string, timeZone: string, zones: readonly string[] = TIMEZONES): string | null {
   const d = /^(\d{4})-(\d\d)-(\d\d)$/.exec(date), t = /^(\d\d):(\d\d)$/.exec(time);
-  if (!d || !t || !(TIMEZONES as readonly string[]).includes(timeZone)) return null;
+  if (!d || !t || !zones.includes(timeZone)) return null;
   const wall = Date.UTC(+d[1], +d[2] - 1, +d[3], +t[1], +t[2]);
   const check = new Date(wall);
   if (check.getUTCDate() !== +d[3] || check.getUTCMonth() !== +d[2] - 1 || +t[1] > 23 || +t[2] > 59) return null;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteIcon } from "@/components/site/icon";
 import { PendingFact } from "@/components/site/pending-fact";
+import { CERTIFICATION_DECISION, CERTIFICATION_OWNER, CERTIFICATIONS, CERTIFICATIONS_AS_OF } from "@/lib/site/certifications";
 
 type QuestionKey = "data" | "where" | "who" | "training" | "kept" | "export";
 const QUESTIONS: { key: QuestionKey; label: string }[] = [
@@ -129,12 +130,11 @@ export default function PrivacyPage() {
 <section className="sec alt" id="security-status" aria-labelledby="sec">
 <div className="wrap">
 <h2 id="sec" className="h3">Security and certification status</h2>
-<p className="mu" style={{marginTop: "8px", maxWidth: "720px"}}>GeFi holds no security certification yet. The table shows what is in progress, from one shared status list.</p>
-<div className="g4" style={{marginTop: "20px"}}>
-<div className="card"><p className="b">SOC 2 Type II</p><span className="st down" style={{marginTop: "8px"}}><SiteIcon name="clock" size={12} />In progress</span><p className="xs mu" style={{marginTop: "8px"}}>No report issued</p></div>
-<div className="card"><p className="b">ISO 27001</p><span className="st down" style={{marginTop: "8px"}}><SiteIcon name="clock" size={12} />In progress</span><p className="xs mu" style={{marginTop: "8px"}}>Not certified</p></div>
-<div className="card"><p className="b">ISO 42001</p><span className="st down" style={{marginTop: "8px"}}><SiteIcon name="clock" size={12} />In progress</span><p className="xs mu" style={{marginTop: "8px"}}>Not certified</p></div>
-<div className="card"><p className="b">GDPR · EU AI Act</p><span className="st spec" style={{marginTop: "8px"}}>Self-assessed alignment</span><p className="xs mu" style={{marginTop: "8px"}}>Not an external certification</p></div>
+<p className="mu" style={{marginTop: "8px", maxWidth: "720px"}}>GeFi holds no security certification. No audit engagement, auditor or report is recorded for any of them. These cards are read from the certification list in <span className="mono">lib/site/certifications.ts</span>, as of {CERTIFICATIONS_AS_OF}; its owner is the {CERTIFICATION_OWNER.toLowerCase()}. Certification wording is an open decision (<a href={CERTIFICATION_DECISION.url}>issue #{CERTIFICATION_DECISION.issue}</a>).</p>
+<div className="g3" style={{marginTop: "20px"}}>
+{CERTIFICATIONS.map((row) => (
+<div className="card" key={row.id}><p className="b">{row.name}</p><span className="st spec" style={{marginTop: "8px"}}>{row.status}</span><p className="xs mu" style={{marginTop: "8px"}}>{row.evidence ? <a href={row.evidence}>{row.note}</a> : row.note}</p></div>
+))}
 </div>
 <div className="row" style={{marginTop: "24px"}}><Link className="btn" href="/legal#open-items">See what’s not confirmed yet</Link><Link className="btn q" href="/contact">Ask a privacy question</Link></div>
 </div>
