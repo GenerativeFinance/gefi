@@ -1,0 +1,55 @@
+# Repeated-gap curriculum and reviewed generation changes
+
+The curriculum consumes independently admitted reports and counts a
+competency gap only after distinct, fresh evaluation populations record
+failures for that skill. A repeated receipt counts once; overlapping task
+populations and unadmitted reports are refused. Safety observations are
+escalated for independent review. The public curriculum contains skill
+counts and separate practice source identities. It omits held-out task
+identities, observations, and answers.
+
+An eligible practice item needs an allowed content class, a clear and
+independent admission, explicit practice rights, an approved practice split,
+and a separately reproduced receipt. Revocation of any of those evidence
+identities or overlap with known holdout content excludes the item. If
+no authorized item remains, the gap is retained as
+`admitted_practice_missing`. The historical repair interface expects a
+verified, benign lesson from the reviewed repair programme. A failed or
+merely proposed repair has no eligibility. This package does not ingest
+historical repair logs or private evaluation data.
+
+## Knowledge generations
+
+A synthetic authority supplies an already approved baseline, fixed
+authorization roles, and pinned tool, approval and holdout controls.
+A separate reviewer first registers the design with independently
+admitted input records and a current holdout registry. Only the designated
+proposer can stage that exact registered design against the active parent. Each candidate pins the changed component plus its source versions,
+content and admissions. Inherited admission and source dependencies survive
+a generation change.
+
+Authenticated evaluators register their exact reports with the authority.
+A separate reviewer can switch the reference pointer only after the
+declared number of registered fresh waves all meet the review criteria. Unfavorable regression, missing observations, changed
+component identity, withdrawn evidence and stale generation epochs block
+the transition. This reference handles retrieval, organization and prompt
+designs; adapter and fine-tuning activation require a separate authority.
+
+Review, pointer update, evidence withdrawal and rollback are transactions
+in an authority-owned SQLite database. Revocation restores the nearest
+reviewed ancestor with clean retained evidence, or halts the reference
+when none is available. A human-reviewed rollback can select an eligible
+ancestor explicitly. The append-only event chain records each pointer
+change and its evidence identities. An expected epoch prevents competing
+reviewers from consuming the same current generation state.
+
+Actor identities, trusted independent admission, current revocation state,
+and real production or specialist qualification must come from the
+separately operated source services. Every transition here records
+`production_authorized: false`; the database is a synthetic reference,
+with no integration into the deployable knowledge pointer or sign-off
+system. No training, data acquisition, or self-approval occurs.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -W error::ResourceWarning -m unittest discover -s platform/ci/tests -p 'test_intelligence_continual_adaptation*.py' -v
+```

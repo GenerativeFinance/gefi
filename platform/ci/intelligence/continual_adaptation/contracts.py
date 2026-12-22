@@ -97,6 +97,7 @@ def review_design(method, components, inputs, *, reviewers, revoked, holdout_dig
     reasons = ["separate_training_approval_missing"] if training and training_review is None else []
     body = {"schema": "gefi.int12.adaptation-design.v1", "method": method, "components": components,
             "input_content": sorted(seen), "admissions": sorted({item.admission_digest for item in inputs}),
+            "source_versions": sorted({item.version_digest for item in inputs}),
             "training_review": training_review, "status": "blocked" if reasons else "design_ready_for_review",
             "reason": reasons, "execution_authorized": False}
     return {**body, "digest": digest(body)}
