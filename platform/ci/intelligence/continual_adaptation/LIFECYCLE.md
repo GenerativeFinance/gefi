@@ -35,6 +35,18 @@ component identity, withdrawn evidence and stale generation epochs block
 the transition. This reference handles retrieval, organization and prompt
 designs; adapter and fine-tuning activation require a separate authority.
 
+Approval also requires measured retention in every wave: the parent and the
+candidate must both pass at least one task, and no skill may lose more tasks
+than it gains. A registered report for the same series cannot be left out of
+the approval; only an independent withdrawal removes it. Withdrawing a task
+digest or a series digest has the same effect as withdrawing each report
+scored on it.
+
+Limits: a report filed under a renamed series is not linked to the candidate
+here, so the evaluator must keep series unique. A child generation keeps its
+own approval when only its parent's evaluation is withdrawn. After a halt the
+reference stays halted and a new authority database is needed.
+
 Review, pointer update, evidence withdrawal and rollback are transactions
 in an authority-owned SQLite database. Revocation restores the nearest
 reviewed ancestor with clean retained evidence, or halts the reference

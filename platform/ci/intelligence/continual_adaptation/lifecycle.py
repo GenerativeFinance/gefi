@@ -11,6 +11,23 @@ _METHODS = {"improved-retrieval", "knowledge-organization", "prompt-evolution"}
 _CONTROLS = ("tool_policy", "approval_policy", "holdout_policy")
 
 
+def _retention(report):
+    """Require measured retention: the parent passed something, and no skill lost more than it gained."""
+    skills = {case["task_id"]: case["skill"] for case in report["population"]}
+    retained, net = 0, {}
+    for row in report["paired"]:
+        old, new = row["baseline"], row["candidate"]
+        if not old or not new:
+            continue
+        retained += old["outcome"] == new["outcome"] == "pass"
+        skill = skills[row["task_id"]]
+        net[skill] = net.get(skill, 0) + (new["outcome"] == "pass") - (old["outcome"] == "pass")
+    if any(value < 0 for value in net.values()):
+        raise Refused("generation_skill_regression")
+    if not retained:
+        raise Refused("generation_retention_not_measured")
+
+
 class Lifecycle:
     """The database belongs to an authenticated review process, outside agent access."""
 
@@ -84,6 +101,16 @@ class Lifecycle:
     def _safe(conn, identity, body, report):
         assets = {identity, report, *body["admissions"], *body.get("dependencies", ()),
                   *(v for v in body["profile"].values() if v is not None)}
+        return not any(row[0] in assets for row in conn.execute("SELECT id FROM revocations"))
+
+    @staticmethod
+    def _report_clean(conn, identity):
+        """A report also falls with its series or any task it was scored on."""
+        row = conn.execute("SELECT body FROM evaluator_reports WHERE id=?", (identity,)).fetchone()
+        if row is None:
+            return False
+        report = strict_loads(row[0])
+        assets = {identity, report["series_digest"], *(case["task_digest"] for case in report["population"])}
         return not any(row[0] in assets for row in conn.execute("SELECT id FROM revocations"))
 
     @staticmethod
@@ -205,12 +232,18 @@ class Lifecycle:
                         or seen_tasks & tasks):
                     raise Refused("generation_evaluation_population_invalid")
                 seen_tasks.update(tasks)
-                if not self._safe(conn, generation, body, identity):
+                _retention(report)
+                if not self._safe(conn, generation, body, identity) or not self._report_clean(conn, identity):
                     raise Refused("generation_evidence_revoked")
                 evidence.append(identity)
                 previous = identity
             if not self._safe(conn, generation, body, body["learning_review"]):
                 raise Refused("generation_evidence_revoked")
+            # A registered report for this series cannot be left out. Only an independent withdrawal removes it.
+            for (identity, raw) in conn.execute("SELECT id, body FROM evaluator_reports").fetchall():
+                if (identity not in evidence and strict_loads(raw).get("series_digest") == series
+                        and self._report_clean(conn, identity)):
+                    raise Refused("registered_evaluation_omitted")
             # Retain the whole evidence set for later revocation checks.
             conn.execute("UPDATE generations SET reviewed=1, report=? WHERE id=?", (dumps(evidence), generation))
             conn.execute("UPDATE state SET active=?, epoch=?", (generation, epoch + 1))
@@ -220,7 +253,9 @@ class Lifecycle:
     def _eligible(cls, conn, identity, body, reviewed, evidence):
         reports = strict_loads(evidence) if isinstance(evidence, bytes) else [evidence]
         identities = [*reports, body.get("learning_review")]
-        return reviewed and all(cls._safe(conn, identity, body, item) for item in identities)
+        # Only the authority-supplied root has no evaluator report.
+        return (reviewed and all(cls._safe(conn, identity, body, item) for item in identities)
+                and (body["parent"] is None or all(cls._report_clean(conn, item) for item in reports)))
 
     def _fallback(self, conn, start, target=None):
         current = start
