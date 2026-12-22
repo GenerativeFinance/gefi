@@ -54,9 +54,11 @@ import zipfile
 from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
 
-CONTRACT = "gefi.ci-intel.collected-artifact.v1"
+CONTRACT = "gefi.ci-intel.collected-artifact.v2"
 DIGEST = re.compile(r"^sha256:(?P<hex>[0-9a-f]{64})$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
+# The attribution rules of `manifest.attribution_error` (#1609): `run_id` is a decimal string, as GITHUB_RUN_ID is.
+RUN_ID = re.compile(r"^[1-9][0-9]{0,19}$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 ARTIFACT_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
 API_HOST = "api.github.com"
@@ -114,14 +116,18 @@ class Policy:
 
 @dataclasses.dataclass(frozen=True)
 class Expected:
-    """What the trusted caller already knows from its own event, never from the artifact."""
-    head_sha: str
-    run_id: int
+    """What the trusted caller already knows from its own event, never from the artifact.
+
+    Field names and types follow the #1609 attribution: `sha` is the 40-hex commit, `run_id` a decimal string.
+    """
+    sha: str
+    run_id: str
     artifact_name: str
 
     def __post_init__(self):
-        if not SHA.match(self.head_sha) or not isinstance(self.run_id, int) or self.run_id <= 0 \
-                or not ARTIFACT_NAME.match(self.artifact_name):
+        if not isinstance(self.sha, str) or not SHA.match(self.sha) \
+                or not isinstance(self.run_id, str) or not RUN_ID.match(self.run_id) \
+                or not isinstance(self.artifact_name, str) or not ARTIFACT_NAME.match(self.artifact_name):
             raise ValueError("expected_invalid")
 
 
@@ -169,10 +175,11 @@ def check_metadata(metadata: Mapping, policy: Policy, expected: Expected) -> tup
         raise Refused("digest_malformed")
     if metadata.get("expired") is not False:
         raise Refused("artifact_expired")
-    if run.get("id") != expected.run_id:
+    # GitHub's artifact metadata gives the run id as a JSON integer and the commit as `workflow_run.head_sha`.
+    if type(run.get("id")) is not int or str(run["id"]) != expected.run_id:
         raise Refused("run_mismatch")
-    if run.get("head_sha") != expected.head_sha:
-        raise Refused("stale_revision", f"artifact head {str(run.get('head_sha'))[:12]} is not {expected.head_sha[:12]}")
+    if run.get("head_sha") != expected.sha:
+        raise Refused("stale_revision", f"artifact head {str(run.get('head_sha'))[:12]} is not {expected.sha[:12]}")
     if metadata.get("name") != expected.artifact_name:
         raise Refused("artifact_name_mismatch")
     size = metadata.get("size_in_bytes")
@@ -327,13 +334,13 @@ def inspect_archive(data: bytes, policy: Policy) -> list[dict]:
 
 def collect(metadata: Mapping, policy: Policy, expected: Expected, transport: Transport, ledger: Ledger,
             token: str | None = None) -> dict:
-    """Run every control and return one `collected-artifact.v1` document. Never raises `Refused`.
+    """Run every control and return one `collected-artifact.v2` document. Never raises `Refused`.
 
     `status` is `collected`, `duplicate`, `refused` or `quarantined` (a digest mismatch). Only `collected` carries
     entries, and only `collected` is recorded in the ledger.
     """
     document = {"contract": CONTRACT, "status": "refused", "reason": None, "detail": None,
-                "repository": policy.repository, "head_sha": expected.head_sha, "run_id": expected.run_id,
+                "repository": policy.repository, "sha": expected.sha, "run_id": expected.run_id,
                 "artifact_name": expected.artifact_name, "artifact_id": None, "artifact_digest": None,
                 "hosts": [], "bytes": None, "observed_sha256": None, "entries": []}
     try:

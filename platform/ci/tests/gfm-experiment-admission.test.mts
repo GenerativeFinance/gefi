@@ -490,16 +490,19 @@ test("admitGfmExperiments carries a real report's detail inconsistency beside th
   assert.deepEqual(edited.inconsistent, { "GF-M38": ["computation"] });
   assert.deepEqual(edited.statuses, base.statuses);
 
-  // A second, different edit reaches the projection the same way: a reversed criterion outcome on GF-M64.
+  // A second, different edit reaches the projection the same way: a reversed GF-M64 criterion and a self-consistent undercount.
   const { protocol } = fixture("GF-M64");
   const criterion = protocol.criteria[0].id;
   const outcome = project(await admit(reports => {
     const path = join(reports, "GF-M64.json");
     const report = JSON.parse(readFileSync(path, "utf8"));
     report.criterionOutcomes[criterion] = reverse(report.criterionOutcomes[criterion]);
+    assert.equal(report.population.modelExecutions, 52);
+    report.population.modelExecutions -= 1;
+    report.metrics.find((metric: { id: string }) => metric.id === "reexecution-mismatch-count").denominator -= 1;
     writeFileSync(path, JSON.stringify(report));
   }));
-  assert.deepEqual(outcome.inconsistent, { "GF-M64": [`criterion_outcome:${criterion}`] });
+  assert.deepEqual(outcome.inconsistent, { "GF-M64": [`criterion_outcome:${criterion}`, "expected_execution_inventory"] });
   assert.deepEqual(outcome.statuses, base.statuses);
   t.diagnostic(`admitGfmExperiments: ${Object.keys(base.statuses).length} admitted; edits reported ${JSON.stringify({ ...edited.inconsistent, ...outcome.inconsistent })}`);
 });

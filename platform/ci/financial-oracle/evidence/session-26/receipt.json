@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "gefi.financial-oracle-qualification-receipt/v1",
+  "repository": "GenerativeFinance/gefi",
+  "baseSha": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+  "testedSource": "7dbcd67d2c28e984ce1ece40eab1a82c55467118",
+  "testedTree": "18e141b69f59c98caae0a793e9fc3a07589e5456",
+  "runtime": {
+    "python": "3.12.14",
+    "numpy": "2.3.5"
+  },
+  "scope": "synthetic arithmetic and evidence binding",
+  "independentReview": "pending",
+  "admission": "not_submitted",
+  "profiles": [
+    {
+      "id": "int08-vintage-regression-1.0.0",
+      "issue": 1644,
+      "pr": 1768,
+      "head": "e4d5f9c3c4783d7b1459f40dfdf1b76095b097de",
+      "testsPassed": 6,
+      "files": [
+        {
+          "path": "platform/evaluation/int08_vintage_regression_oracle.py",
+          "bytes": 4503,
+          "sha256": "49f0e0d53d72b0969bbf8416daa2435d1d7f8df91f1a7a7d18b6672e66d64ef6"
+        },
+        {
+          "path": "platform/evaluation/tests/test_int08_vintage_regression_oracle.py",
+          "bytes": 4428,
+          "sha256": "bddeecf9fdb9ed00cff699c505ff132929291110b91efebb95c209affc43a8e6"
+        }
+      ]
+    },
+    {
+      "id": "int08-weighted-loss-tail-1.0.0",
+      "issue": 1643,
+      "pr": 1770,
+      "head": "39af3aa361f4f21526f48b4f25f37ecf98e02cec",
+      "testsPassed": 6,
+      "files": [
+        {
+          "path": "platform/evaluation/int08_weighted_tail_oracle.py",
+          "bytes": 1823,
+          "sha256": "02de2ba6b8b814c24c66fa835e073e4efff3f86417dbc0000ad4f76dd184f627"
+        },
+        {
+          "path": "platform/evaluation/tests/test_int08_weighted_tail_oracle.py",
+          "bytes": 2917,
+          "sha256": "73f9063a2cc095a02617792fd864e7d47319766a08426820b4896ee31509ad51"
+        }
+      ]
+    },
+    {
+      "id": "int08-quote-band-1.0.0",
+      "issue": 1642,
+      "pr": 1771,
+      "head": "d25b7c96a068ec806d03ed92883f8edaf43b5e18",
+      "testsPassed": 7,
+      "files": [
+        {
+          "path": "platform/evaluation/int08_quote_band_oracle.py",
+          "bytes": 3969,
+          "sha256": "7afbe929ee6d3f49117d93ad45edd782db46e6595bd59118216c659773d0dbaf"
+        },
+        {
+          "path": "platform/evaluation/tests/test_int08_quote_band_oracle.py",
+          "bytes": 4324,
+          "sha256": "eeb16c044813b0ebb4b4a4c2d1db98613ed817e0920d5ada38bd065ebb098a6d"
+        }
+      ]
+    },
+    {
+      "id": "int08-gaussian-sequential-budget-1.0.0",
+      "issue": 1645,
+      "pr": 1773,
+      "head": "504919f0cd44286b0553b118fed008df4701ee94",
+      "testsPassed": 6,
+      "files": [
+        {
+          "path": "platform/evaluation/int08_gaussian_budget_oracle.py",
+          "bytes": 3618,
+          "sha256": "0bb4fbb7300a10db1310daa876a1217b7e62c2764fbc0a72bf9c221c0365ac21"
+        },
+        {
+          "path": "platform/evaluation/tests/test_int08_gaussian_budget_oracle.py",
+          "bytes": 3879,
+          "sha256": "03e356389d5bfb4377ecb1e10b79d29128d46f784fb7ab6af2da8240204c8db2"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/evaluation python3 -W error::ResourceWarning -m unittest discover -s platform/evaluation/tests -p 'test_int08_*_oracle.py' -v",
+      "passed": 122,
+      "failed": 0,
+      "skipped": 0,
+      "retainedLog": {
+        "path": "evaluation-suite.log",
+        "bytes": 20247,
+        "sha256": "99544269d005c81b8529efb06b81dceab7d11ce2ceb45ecd406bda3858db0af1"
+      }
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -W error::ResourceWarning -m unittest discover -s platform/ci/tests -p test_oracle_report_reproducibility.py -v",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "retainedLog": {
+        "path": "report-suite.log",
+        "bytes": 3316,
+        "sha256": "18f49a59f5c041a008f2cd3c82dca3bb3b81293fa6ce8243ba27b4cd0250b87f"
+      }
+    }
+  ]
+}

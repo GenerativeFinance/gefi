@@ -33,6 +33,11 @@ export const GFM_REPORT_DETAIL_ENFORCED = false;
 /** A protocol may register a descriptive metric as unavailable for its population; the reason is mandatory. */
 const UNAVAILABLE = /^unavailable: \S/;
 
+// Independently specified scope is versioned beside the protocols. Unlisted experiments retain their existing checks.
+const expectedInventory = JSON.parse(readFileSync(
+  new URL("../evaluation/gfm-expected-inventory.v1.json", import.meta.url), "utf8",
+)).experiments as Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number }>;
+
 type Protocol = {
   experimentId: string; version: string; modelDefinitionId: string; declaredBeforeExecution: boolean; engine: string;
   population: { study: string; inputSha256: string; caseIds: string[];
@@ -325,6 +330,19 @@ export async function admitGfmExperiments(opts: {
     const status = validateReport(report, protocol, protocolSha256, plan, opts.pythonVersion);
     // Reported beside the decision (summary.json gfmReportDetail); refused only once GFM_REPORT_DETAIL_ENFORCED is set.
     const detailInconsistencies = reportDetailInconsistencies(report, protocol, plan, status);
+    const inventory = expectedInventory[protocol.experimentId];
+    if (inventory) {
+      if (inventory.protocolSha256 !== protocolSha256) {
+        detailInconsistencies.push("expected_inventory_protocol");
+      } else {
+        const reference = report.metrics.find(metric => metric.id === "reference-check-agreement");
+        if (reference?.denominator !== inventory.referenceChecks) detailInconsistencies.push("expected_reference_inventory");
+        const reexecution = report.metrics.find(metric => metric.id === "reexecution-mismatch-count");
+        if (report.population.modelExecutions !== inventory.modelExecutions || reexecution?.denominator !== inventory.modelExecutions) {
+          detailInconsistencies.push("expected_execution_inventory");
+        }
+      }
+    }
     if (GFM_REPORT_DETAIL_ENFORCED && detailInconsistencies.length) {
       throw new Error(`gfm_report_detail:${protocol.experimentId}:${detailInconsistencies.join(",")}`);
     }
