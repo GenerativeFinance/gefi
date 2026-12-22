@@ -1,0 +1,39 @@
+{
+  "id": "credit-concentration-v1",
+  "experimentId": "GF-M06-CC",
+  "issue": 1561,
+  "scope": "synthetic_numerical_validation",
+  "horizon": "one fixed period, with a single terminal default indicator",
+  "currency": "USD",
+  "minorDigits": 2,
+  "borrowerPd": "0.02",
+  "lossSeverity": "0.60",
+  "population": {
+    "equal": [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000],
+    "concentrated": [5500, 500, 500, 500, 500, 500, 500, 500, 500, 500]
+  },
+  "commonShockProbability": {
+    "independent": "0",
+    "mixed": "0.25",
+    "fully_shared": "1"
+  },
+  "model": "Draw a dependence regime per path, independent of all default draws. Under the common regime, every borrower shares one Bernoulli default draw. Otherwise borrowers have independent Bernoulli defaults. The marginal PD stays constant. Loss is defaulted exposure times fixed fractional loss severity.",
+  "sample": {
+    "seed": 15612026,
+    "pathsPerCase": 100000,
+    "randomness": "CPython Random, separately seeded per named case using the first eight bytes of SHA-256 of case ID as a seed offset. Draw exact marginal probabilities with integer randrange."
+  },
+  "baseline": "Exact independent Bernoulli enumeration across all 1024 masks with an explicit common-shock mixture. Expected loss fraction is 0.012 for every case by linearity.",
+  "metrics": {
+    "expectedLoss": "portfolio exposure share lost, exact sample mean",
+    "var99": "generalized inverse 99th percentile of the loss distribution, exact sample rank",
+    "expectedShortfall99": "mean loss in the largest 1% of probability mass, including fractional mass at the quantile atom"
+  },
+  "maxAbsoluteErrorExposureFractions": {
+    "expectedLoss": "0.0015",
+    "var99": "0.065",
+    "expectedShortfall99": "0.04"
+  },
+  "acceptance": "Each of six named cases must be within all three registered absolute tolerances; analytical expectation must equal 0.012 exactly. Retain failures without changing the sample or thresholds.",
+  "limits": "Sensitivity fixture only. Equal marginal PD and fixed severity do not validate a credit model, estimate realistic dependence, value recovery or describe cash timing. Tail statistics are conditional on this invented distribution."
+}
