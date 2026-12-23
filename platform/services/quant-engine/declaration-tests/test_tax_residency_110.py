@@ -7,10 +7,13 @@ undeclared-jurisdiction fixtures, and pin the field by hand on small synthetic c
 Synthetic placeholders AA/BB/CC only; not real states, rules or treaties. Not tax advice.
 """
 import copy
+from datetime import date, timedelta
 from hashlib import sha256
 import json
 from pathlib import Path
+import random
 import unittest
+from unittest import mock
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -194,6 +197,41 @@ class TaxResidency110Tests(unittest.TestCase):
         for period in (last, first):
             out = v110.classify_tax_residency(ask(period, *period))
             self.assertEqual(out["trace"][0]["countedDays"], 29)
+
+    def test_a_long_stay_is_cut_to_the_period_and_changes_no_value(self):
+        rng, sizes = random.Random(129), []
+        listed = v100._dates
+
+        def dates(a, b):
+            sizes.append((b - a).days)
+            return listed(a, b)
+
+        def ask(stays, partial):
+            c = config(stays, as_of="9999-12-31", rule_sets=[rule_set(start="0001-01-01", partial=partial)])
+            c["period"] = {"start": "2028-01-01", "end": "2028-12-31"}
+            return c
+        for i in range(150):
+            # Stays before, across, inside and after the period, sharing travel days now and then.
+            edges = sorted(rng.sample(range(-420, 800), 8))
+            stays = [stay(f"s{k}", rng.choice(("AA", "BB", "CC")), *((date(2028, 1, 1) + timedelta(days=d)).isoformat()
+                          for d in (edges[k], edges[k + 1]))) for k in rng.sample(range(7), 5)]
+            c = ask(stays, partial=bool(i % 2))
+            self.assertOnlyAdds(*both(c))
+        far = ask([stay("s1", "CC", "0001-01-01", "2028-02-01"), stay("s2", "AA", "2028-02-01", "9999-12-31")], False)
+        cases = {"ruleSets": far["ruleSets"], "requestedAssurance": "none",
+                 "cases": [{"id": "k1", "asOfDate": far["asOfDate"], "period": far["period"], "ruleSetRef": far["ruleSetRef"],
+                            "facts": far["facts"], "expected": {"outcome": "resident", "residentJurisdiction": "AA"}}]}
+        with mock.patch.object(v100, "_dates", dates):
+            out = v110.classify_tax_residency(copy.deepcopy(far))
+            scored = v110.evaluate_residency_cases(copy.deepcopy(cases))
+        self.assertLessEqual(max(sizes), 367)
+        # 2 February to 31 December 2028 is 334 days; 1 January to 1 February is 32.
+        self.assertEqual((out["trace"][0]["countedDays"], out[FIELD]["coveredDays"], out["unaccountedDays"]), (334, 32, 0))
+        self.assertEqual(scored["cases"][0]["predicted"]["outcome"], out["outcome"])
+        overlap = ask([stay("s1", "AA", "2020-01-01", "2021-01-01"), stay("s2", "BB", "2020-06-01", "2020-07-01")], True)
+        with self.assertRaises(NumericalError) as raised:
+            v110.classify_tax_residency(overlap)
+        self.assertEqual(raised.exception.code, "OVERLAPPING_STAYS")
 
     def test_declaration_is_rebuilt_and_describes_live_output(self):
         declared, example = build.declaration()
