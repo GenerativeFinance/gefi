@@ -1,7 +1,7 @@
 // #1542: what a saved model definition says. Typed inputs, a closed set of operations over them, and the constraints the
 // result must meet. There is nowhere to put code, a script, a file or a network address.
 import { z } from "zod";
-import { canonical, digest, Digest, Id } from "./common";
+import { bytesDigest, canonical, digest, Digest, Id } from "./common";
 
 const Decimal = z.string().regex(/^-?(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,12})?$/).refine(value => !/^-0(?:\.0+)?$/.test(value), "negative zero");
 const Label = z.string().trim().min(1).max(200);
@@ -79,6 +79,9 @@ export type ModelDefinitionBody = z.infer<typeof ModelDefinitionBody>;
 export function materialPart(body: ModelDefinitionBody) { const { notes: _notes, ...rest } = body; return rest; }
 export const bodyDigest = (body: ModelDefinitionBody) => digest("model-definition-body", body);
 export const materialDigest = (body: ModelDefinitionBody) => digest("model-definition-material", materialPart(body));
+
+/** The digest a pinned Python model takes of its own input: SHA-256 of sorted, compact JSON, as in `venture_sensitivity.input_digest`. */
+export const calculationInputDigest = (input: unknown) => bytesDigest(new TextEncoder().encode(canonical(input)));
 
 /** What differs between two definitions, one line per input, formula, constraint, dependency or setting. */
 export function definitionChanges(from: ModelDefinitionBody, to: ModelDefinitionBody) {
