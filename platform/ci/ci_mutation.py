@@ -3,11 +3,11 @@
 Applies each seeded regression from a seed list to a scratch copy of the checkout (never the checkout itself),
 runs only that seed's bounded test command, and classifies the result:
 
-  killed    the test command failed on the mutant (the assertion caught the regression)
+  killed    the command failed and the output reports every expected named test failing
   survived  the test command passed on the mutant
   not_run   nothing was measured: the overall budget ran out, a prerequisite is missing, the mutant did not
             apply exactly once, the unmutated baseline failed, or an earlier warm restore failed
-  error     the runner or its infrastructure failed (a per-mutant timeout is an error with reason "timeout")
+  error     the runner could not verify a result (such as a timeout or a failed command without the named tests)
 
 not_run and error are counted on their own and never as killed: absent evidence is not a pass (#967).
 
@@ -154,10 +154,15 @@ def named_tests_failed(output, names):
     """Whether each expected test is reported failing in verbose unittest or node:test output; None if none named."""
     if not names:
         return None
-    lines = output.splitlines()
-    def failed(name):
-        return any(name in line and re.search(r"\.\.\. (FAIL|ERROR)\b|^not ok\b|^\s*not ok\b", line) for line in lines)
-    return {name: failed(name) for name in names}
+    unittest_failure = re.compile(r"^\s*(\S+) \([^)]+\).* \.\.\. FAIL$")
+    tap_failure = re.compile(r"^\s*not ok [0-9]+ - (.+)$")
+    failures = set()
+    for line in output.splitlines():
+        match = unittest_failure.fullmatch(line) or tap_failure.fullmatch(line)
+        if match:
+            failures.add(match[1])
+    return {name: name in failures for name in names}
+
 
 
 def apply_mutant(path, find, replace):
@@ -270,8 +275,12 @@ class Runner:
                                tail=tail(output))
         if code == 0:
             return self.result(seed, cache, "survived", "tests_passed", seconds=round(seconds, 3))
+        named_failures = named_tests_failed(output, seed.get("expected_failing", []))
+        if not named_failures or not all(named_failures.values()):
+            return self.result(seed, cache, "error", "expected_test_failures_unverified", exit_code=code,
+                               seconds=round(seconds, 3), named_tests_failed=named_failures, tail=tail(output))
         return self.result(seed, cache, "killed", "tests_failed", exit_code=code, seconds=round(seconds, 3),
-                           named_tests_failed=named_tests_failed(output, seed.get("expected_failing", [])))
+                           named_tests_failed=named_failures)
 
     def run_clean(self, seeds):
         results = []

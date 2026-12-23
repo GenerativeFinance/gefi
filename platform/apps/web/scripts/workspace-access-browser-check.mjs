@@ -99,10 +99,14 @@ const upstream = createServer(async (request, response) => {
 });
 upstream.listen(0, "127.0.0.1");
 await once(upstream, "listening");
-const reservation = reservePort().listen(0, "127.0.0.1");
-await once(reservation, "listening");
-const { port } = reservation.address();
-await new Promise((resolve) => reservation.close(resolve));
+// WEB_TEST_PORT pins the web server's port (for example inside a reserved range); otherwise a free port is used.
+let port = Number(process.env.WEB_TEST_PORT) || 0;
+if (!port) {
+  const reservation = reservePort().listen(0, "127.0.0.1");
+  await once(reservation, "listening");
+  port = reservation.address().port;
+  await new Promise((resolve) => reservation.close(resolve));
+}
 const base = `http://127.0.0.1:${port}`;
 const endpoint = `${base}/api/workspace/access`;
 const require = createRequire(import.meta.url);
@@ -263,7 +267,7 @@ try {
     await select.press("b");
     await prompt.getByRole("button", { name: "Discard assumptions and switch" }).press("Enter");
     await page.waitForURL(beta);
-    await shown(/Active project beta/);
+    await shown(/Active project beta\..*discarded only because you chose to discard them/);
     await page.locator("#authorized-project:focus-visible").waitFor();
     await page.getByRole("link", { name: "Inspect project model versions" }).press("Enter");
     await page.waitForURL("**/workspace/models?project=beta");
@@ -290,6 +294,29 @@ try {
   await shown(/current browser session is required/);
   assert.deepEqual(calls, []);
   assert.deepEqual(await options(), ["Select a project"]);
+  // G01-S04 signed out: the entry action comes after "Check access again" and before the catalogue.
+  const signIn = page.getByRole("link", { name: "Sign in through your organization" });
+  assert.equal(await signIn.getAttribute("href"), "/workspace/access/sign-in?return=%2Fworkspace%2Faccess");
+  await page.locator("header.top").getByText("Signed out", { exact: true }).waitFor();
+  await refresh.focus();
+  for (const name of ["Sign in through your organization", "Open the demo workspace", "Browse the public model catalogue"]) {
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), name, `signed-out Tab order reaches ${name}`);
+  }
+  // G01-S04 offline: no request is made and no private record is shown.
+  const offlineStart = calls.length;
+  await context.setOffline(true);
+  await shown(/You are offline\. Access cannot be checked without a connection/);
+  await refresh.click();
+  await shown(/You are offline\. Access cannot be checked without a connection/);
+  // G01-S06: an offline answer is also an alert, and focus stays on "Check access again".
+  await page.getByRole("alert").filter({ hasText: "You are offline." }).waitFor({ state: "attached" });
+  assert.equal(await refresh.evaluate((node) => node === document.activeElement), true, "focus stays on Check access again while offline");
+  assert.equal(await select.isDisabled(), true);
+  await page.locator("header.top").getByText("Offline", { exact: true }).waitFor();
+  await context.setOffline(false);
+  await shown(/current browser session is required/);
+  assert.equal(calls.length, offlineStart);
 
   const catalogue = page.getByRole("link", { name: "Browse the public model catalogue" });
   async function retryTo(pattern) {
@@ -312,6 +339,11 @@ try {
       assert.equal(await refresh.evaluate((node) => node === document.activeElement), true);
       assert.equal(await select.isDisabled(), true);
       await page.keyboard.press("Tab");
+      assert.equal(await page.getByRole("link", { name: "Request access" }).evaluate((node) => node === document.activeElement), true);
+      assert.equal(await page.getByRole("link", { name: "Request access" }).getAttribute("href"), "/contact?topic=access");
+      await page.keyboard.press("Tab");
+      assert.equal(await page.getByRole("link", { name: "Open the demo workspace" }).evaluate((node) => node === document.activeElement), true);
+      await page.keyboard.press("Tab");
       assert.equal(await catalogue.evaluate((node) => node === document.activeElement), true);
       await page.keyboard.press("Enter");
       await page.waitForURL("**/explore/models");
@@ -326,6 +358,8 @@ try {
     await retryTo(/no authorized projects.*Ask the project owner to grant you access/);
     assert.equal(await select.isDisabled(), true);
     assert.equal(await refresh.evaluate((node) => node === document.activeElement), true);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.getByRole("link", { name: "Open the demo workspace" }).evaluate((node) => node === document.activeElement), true);
     await page.keyboard.press("Tab");
     assert.equal(await catalogue.evaluate((node) => node === document.activeElement), true);
     await page.keyboard.press("Enter");
@@ -421,7 +455,7 @@ try {
   await shown(/Choose an authorized project/);
 
   for (const [authenticator, message] of [
-    ["expired", /current browser session/],
+    ["expired", /Your session has ended/],
     ["revoked", /does not have workspace access/],
   ]) {
     await select.selectOption("alpha");
@@ -430,6 +464,12 @@ try {
     await refresh.click();
     await shown(message);
     assert.deepEqual(await options(), ["Select a project"]);
+    if (authenticator === "expired") {
+      // G01-S06 expired: the list is cleared and sign-in returns to the same project link.
+      assert.equal(await page.getByRole("link", { name: "Sign in through your organization" }).getAttribute("href"),
+        "/workspace/access/sign-in?return=%2Fworkspace%2Faccess%3Fproject%3Dalpha");
+      assert.equal(await page.getByRole("region", { name: "Projects returned for this session" }).count(), 0);
+    }
     token = "first";
     await refresh.click();
     await shown(/Active project alpha/);
@@ -480,9 +520,9 @@ try {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/workspace/access", "/admin"]) {
-      const empty = "This session has no authorized projects. Ask the project owner to grant you access, then check access again.";
-      const loading = "Checking workspace access…";
-      const unavailable = "The workspace access service is unavailable. Try checking again.";
+      const empty = "This session has no authorized projects. You are a member of the organization, but no project has been granted to you. Ask the project owner to grant you access, then check access again. There is no project to choose yet.";
+      const loading = "Checking workspace access… The page is asking the access service who you are. No project is shown while the answer is pending.";
+      const unavailable = "The workspace access service is unavailable. The service did not answer. This is not a refusal: nothing was decided about your access and nothing was changed.";
       const assertStatus = async (expected) => {
         const current = status.filter({ hasText: expected });
         await current.waitFor();
@@ -511,12 +551,16 @@ try {
       try {
         await page.keyboard.press("Enter");
         assert.equal(await assertStatus(loading), statusId);
+        assert.equal(await refresh.getAttribute("aria-busy"), "true");
         assert.equal(await page.getByText(identities.first.userId, { exact: true }).count(), 0);
       } finally {
         pausedRead.resolve();
       }
       assert.equal((await failedRead).status(), 503);
       assert.equal(await assertStatus(unavailable), statusId);
+      assert.equal(await refresh.getAttribute("aria-busy"), null);
+      await page.getByRole("alert").filter({ hasText: "The workspace access service is unavailable." }).waitFor({ state: "attached" });
+      assert.equal(await refresh.evaluate((node) => node === document.activeElement), true, "focus stays on Check access again when unavailable");
       assert.equal(await page.getByText(identities.first.userId, { exact: true }).count(), 0);
 
       projectMode = "normal";
@@ -530,6 +574,38 @@ try {
       console.log(`${path} at ${width}px: empty, pending and unavailable share a stable description; keyboard retry recovered alpha.`);
     }
   }
+
+  // G01-S06: the project table, the header and an offline answer that keeps the last list with its time.
+  token = "first";
+  projects = ["alpha", project];
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${base}/workspace/access?project=alpha`);
+    await shown(/Active project alpha/);
+    const region = page.getByRole("region", { name: "Projects returned for this session" });
+    assert.equal(await region.getAttribute("tabindex"), "0");
+    assert.equal(await region.getByRole("link", { name: "Open models for alpha" }).getAttribute("href"), "/workspace/models?project=alpha");
+    assert.equal(await region.getByRole("link").count(), 2);
+    const header = page.locator("header.top");
+    await header.getByText(`Signed in · ${identities.first.userId}`, { exact: true }).waitFor();
+    assert.equal(await header.getByRole("link", { name: "Project access: alpha" }).getAttribute("href"), "/workspace/access?project=alpha");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `table at ${width}px scrolls inside its region`);
+    const offlineStart = calls.length;
+    await context.setOffline(true);
+    await shown(/You are offline\. The projects shown were true at \d\d:\d\d UTC and cannot be rechecked now/);
+    assert.equal(await page.getByRole("link", { name: "Inspect project model versions" }).count(), 0);
+    assert.equal(await region.getByRole("link").count(), 0);
+    assert.equal(await select.isDisabled(), true);
+    assert.equal(await select.inputValue(), "alpha");
+    await header.getByText("Offline", { exact: true }).waitFor();
+    await refresh.click();
+    await shown(/You are offline/);
+    assert.equal(calls.length, offlineStart, "no request while offline");
+    await context.setOffline(false);
+    await shown(/Active project alpha/);
+    await region.getByRole("link", { name: "Open models for alpha" }).waitFor();
+  }
+  console.log("Project table, service header and offline snapshot passed at 1440px, 390px and 320px.");
 
   token = "second";
   async function checkNativeZoom() {

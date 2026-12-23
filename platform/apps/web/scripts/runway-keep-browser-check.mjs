@@ -72,10 +72,10 @@ try {
     await page.getByTestId("try-stale").getByRole("button", { name: "Recalculate" }).click();
     await page.locator("#try-status").getByText("Calculated in this tab · not saved").waitFor();
 
-    // S03.invalid: summary takes focus; the link moves to the field.
+    // S03.invalid: first invalid field takes focus; the summary link also reaches it.
     await setField(page, "Gross margin (%)", "150");
     await page.getByRole("button", { name: "Calculate", exact: true }).click();
-    await page.waitForFunction(() => document.activeElement?.id === "try-errors");
+    await page.waitForFunction(() => document.activeElement?.id === "try-A-04");
     await page.locator("#try-errors").getByRole("link", { name: /^Gross margin/ }).click();
     assert.equal(await field(page, "Gross margin (%)").evaluate((i) => i === document.activeElement && i.getAttribute("aria-invalid") === "true"), true);
     await setField(page, "Gross margin (%)", "72");

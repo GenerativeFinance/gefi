@@ -1,0 +1,268 @@
+{
+  "archive": {
+    "format": "existing #73 criteria/metrics/states projection, append-only final-attempt-N.json; canonical sorted JSON sha256 manifests and source/tool versions",
+    "path": "platform/evaluation/results/gfm64-svi-synthetic-holdout",
+    "replay": "python platform/evaluation/gfm64_svi_calibration_experiment.py --replay platform/evaluation/results/gfm64-svi-synthetic-holdout/final-attempt-1.json",
+    "replayAbsoluteTolerance": 1e-08,
+    "sequence": "commit protocol first; implement without scoring; generate and commit inputs; commit runner/tests; final scoring from clean committed tree. Never tune v1 after outcomes. Subsequent attempts retained."
+  },
+  "computeBounds": {
+    "enforcement": "Final scoring launched in a separate process with 600-second parent timeout. RSS observed with resource.getrusage, no enforced RSS or address-space limit. Unknown costs unavailable.",
+    "maxFits": 15,
+    "maxQuotes": 240,
+    "memoryBytes": 1073741824,
+    "wallSeconds": 600
+  },
+  "criteria": [
+    {
+      "description": "No holdout or ineligible quote reaches calibration; all declared rows present",
+      "id": "partition-failures",
+      "metricId": "partition-failures",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Clean synthetic holdout price RMSE",
+      "id": "clean-price-rmse",
+      "metricId": "clean-price-rmse",
+      "operator": "lte",
+      "threshold": 0.0001,
+      "unit": "USD_per_unit"
+    },
+    {
+      "description": "Clean synthetic holdout IV RMSE",
+      "id": "clean-vol-rmse",
+      "metricId": "clean-vol-rmse",
+      "operator": "lte",
+      "threshold": 0.002,
+      "unit": "volatility_points"
+    },
+    {
+      "description": "Pooled independent noisy-a/b holdout price RMSE versus observed quote mid",
+      "id": "noisy-price-rmse",
+      "metricId": "noisy-price-rmse",
+      "operator": "lte",
+      "threshold": 0.15,
+      "unit": "USD_per_unit"
+    },
+    {
+      "description": "Pooled noisy-a/b holdout quote IV RMSE",
+      "id": "noisy-vol-rmse",
+      "metricId": "noisy-vol-rmse",
+      "operator": "lte",
+      "threshold": 0.5,
+      "unit": "volatility_points"
+    },
+    {
+      "description": "SVI versus ATM-flat holdout price RMSE",
+      "id": "noisy-price-baseline-ratio",
+      "metricId": "noisy-price-baseline-ratio",
+      "operator": "lte",
+      "threshold": 1,
+      "unit": "ratio"
+    },
+    {
+      "description": "SVI versus ATM-flat holdout IV RMSE",
+      "id": "noisy-vol-baseline-ratio",
+      "metricId": "noisy-vol-baseline-ratio",
+      "operator": "lte",
+      "threshold": 1,
+      "unit": "ratio"
+    },
+    {
+      "description": "Max clean-to-noisy or noisy-a-to-b parameter change divided by fixed scales",
+      "id": "parameter-change-scaled-max",
+      "metricId": "parameter-change-scaled-max",
+      "operator": "lte",
+      "threshold": 0.5,
+      "unit": "ratio"
+    },
+    {
+      "description": "Max clean-to-noisy prediction change on fixed grid",
+      "id": "prediction-change-max",
+      "metricId": "prediction-change-max",
+      "operator": "lte",
+      "threshold": 0.5,
+      "unit": "volatility_points"
+    },
+    {
+      "description": "Fitted clean/noisy butterfly and calendar violations on fixed grid",
+      "id": "regular-static-violations",
+      "metricId": "regular-static-violations",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Intentionally inconsistent calendar is detected, not repaired",
+      "id": "inconsistent-calendar-violations",
+      "metricId": "inconsistent-calendar-violations",
+      "operator": "gte",
+      "threshold": 1,
+      "unit": "count"
+    },
+    {
+      "description": "Executable-side and explicit cost subtraction agree",
+      "id": "cost-arithmetic-failures",
+      "metricId": "cost-arithmetic-failures",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Measured wall runtime bound",
+      "id": "wall-seconds",
+      "metricId": "wall-seconds",
+      "operator": "lte",
+      "threshold": 600,
+      "unit": "seconds"
+    },
+    {
+      "description": "Observed process peak RSS, not an enforced address-space limit",
+      "id": "max-rss-bytes",
+      "metricId": "max-rss-bytes",
+      "operator": "lte",
+      "threshold": 1073741824,
+      "unit": "bytes"
+    }
+  ],
+  "dataRights": "Entirely generated fictional quotes, no market/vendor/private data. Dates are synthetic logical clocks, not claims of observed quotes.",
+  "declaredBeforeExecution": true,
+  "engine": {
+    "baseline": "fixed ATM-flat rule: use the eligible calibration K=100 implied volatility for every strike of the same tenor; no holdout access",
+    "generator": "gfm64-synthetic-quotes-1.0.0",
+    "greeks": "black76-forward-greeks-1.0.0",
+    "gridPadding": "0.25",
+    "gridPoints": 201,
+    "objective": "uniform weighted squared total-variance error on calibration quotes ONLY; existing constrained grid plus Nelder-Mead, no model or hyperparameter selection",
+    "quoteIv": "quote-iv-black76-1.0.0",
+    "svi": "vol-surface-svi-fit-1.0.0"
+  },
+  "experimentId": "GF-M64",
+  "generator": {
+    "contractMultiplier": 100,
+    "currency": "USD",
+    "dayCount": "ACT/365F",
+    "discountRate": 0.03,
+    "forward": 100,
+    "inconsistentOverride": "longest tenor a and b additionally multiplied by 0.2; no repair",
+    "knownParametersAtHalfYear": {
+      "a": 0.02,
+      "b": 0.15,
+      "m": 0.05,
+      "rho": -0.4,
+      "sigma": 0.2
+    },
+    "noise": "noisy-a/b: independent uniform IV jitter [-0.001,+0.001] on every fresh calibration and holdout quote; raw jitter archived. Other profiles zero jitter. Dislocated holdout K=115 additionally +0.02 IV per tenor. Truth parameters never enter the fitting call.",
+    "optionType": "call",
+    "priceGeneration": "existing black76_greeks public entry point; no independent implementation or duplicate Greeks",
+    "profiles": [
+      "clean",
+      "noisy-a",
+      "noisy-b",
+      "dislocated-holdout",
+      "inconsistent-calendar"
+    ],
+    "seeds": {
+      "clean": 1761207,
+      "dislocated-holdout": 1761210,
+      "inconsistent-calendar": 1761211,
+      "noisy-a": 1761208,
+      "noisy-b": 1761209
+    },
+    "serialization": "binary64 calculations; component config decimal strings fixed 12 fractional places (the existing producer input limit); no currency rounding before scoring",
+    "spread": "halfspread=min((0.025+0.001*mid)*factor,0.2*(mid-intrinsic),0.2*(upper-mid)); factor uniform[0.75,1.25] for noisy-a/b and 1 otherwise. Nonnegative generated prices, no real quote repair.",
+    "termScaling": "multiply a and b by (actualDays/365)/0.5; rho,m,sigma fixed"
+  },
+  "id": "gfm64-svi-synthetic-holdout",
+  "issue": 176,
+  "limitations": [
+    "Same-family SVI-generated truth favors raw-SVI fitting (inverse crime); does not establish real-market calibration quality.",
+    "Held-out strikes share expiries, underlying and generator; no independent expiry, time or market validation.",
+    "Only two noise seeds and three tenors; parameter identifiability may fail even if price fit passes. Failed thresholds remain failures.",
+    "No market data rights, production authorization/UI/artifact consumption acceptance, risk limits or live execution is established.",
+    "No global static-arbitrage guarantee, transaction execution, intertemporal hedging result or economic profitability claim.",
+    "Only synthetic computation is executed; privacy/review and payment approval remain unexecuted."
+  ],
+  "measurements": {
+    "grid": "201 fixed k=log(K/F) points evenly spaced [-0.75,+0.75]; butterfly g<-1e-10 and consecutive calendar w_far-w_near<-1e-10. Observed per-expiry call monotonicity/convexity at all eligible strikes; calendar observed only at identical strikes; price tolerance 1e-8. Grid checks are not global arbitrage certificates.",
+    "hedgeScenarios": "Reuse #715 public component on every fitted holdout: fixed time/discount, forward shift +/-0.01 paired volatility shift +/-0.01, initial PV-delta hedge, one contract; subtract declared round-trip costs. A static shock diagnostic only, no dynamic hedging PnL.",
+    "parameterStability": "all five parameter differences clean vs noisy-a/b and noisy-a vs noisy-b; fixed scales a=0.1,b=0.5,rho=1,m=1,sigma=1; also maximum predicted IV difference on grid",
+    "priceErrors": "signed model-mid and model-known-truth, MAE/RMSE/max in USD per underlying unit, holdouts only; baseline same rows",
+    "uncertainty": "Finite deterministic exercise. Report RMSE by seed/tenor and ranges, no population confidence interval from dependent strikes or two noise draws. No statistical generalization claim.",
+    "volatilityErrors": "100*(modelIV-invertedObservedIV) and 100*(modelIV-knownTruthIV), annualized volatility percentage points, holdouts only"
+  },
+  "paperCosts": {
+    "admission": "fresh valid holdout quotes only; any fitted butterfly/calendar violation suppresses the whole profile. Report raw residuals, post-cost and admitted counts separately, including direction and each cost.",
+    "caveat": "Convergence to model mid is assumed, not observed. Funding is a fixed reserve convention, not broker margin or an executable quote. No trades, borrow/impact/latency/tax model or realized profit.",
+    "direction": "buy when model>mid, sell otherwise; no position when residual zero",
+    "fundingAnnualRate": 0.05,
+    "fundingDays": 5,
+    "fundingNotionalPerUnit": 100,
+    "netEdge": "abs(model-mid)-(ask-bid)-0.02-0.05*100*5/365",
+    "roundTripFeesPerUnit": 0.02,
+    "roundTripSpread": "ask-bid: entry at ask for long / bid for short, hypothetical convergence exit incurs same halfspread"
+  },
+  "partitions": {
+    "calibrationStrikes": [
+      60,
+      70,
+      80,
+      90,
+      100,
+      110,
+      120,
+      130,
+      145
+    ],
+    "controls": "Each tenor adds stale and future ATM copies bumped +0.03 IV. Exclude before inversion and calibration, retain all exclusions. Never pass holdouts to svi_fit, even for diagnostic grid geometry.",
+    "freshTimestamp": "2026-12-08T11:59:45Z",
+    "futureTimestamp": "2026-12-08T12:00:01Z",
+    "holdoutStrikes": [
+      85,
+      95,
+      105,
+      115,
+      135
+    ],
+    "informationCutoff": "2026-12-08T12:00:00Z",
+    "maxQuoteAgeSeconds": 60,
+    "splitType": "held-out strikes within every expiry, not unseen expiries",
+    "staleTimestamp": "2026-12-08T11:45:00Z",
+    "tenorDays": [
+      91,
+      183,
+      365
+    ],
+    "valuationDate": "2026-12-08"
+  },
+  "question": "Does the existing raw-SVI fitter recover a known synthetic surface and generalize to excluded strikes under fixed quote noise, and which model residuals survive declared paper costs?",
+  "references": {
+    "admittedStudy": 406,
+    "baseRevision": "55c9b16504ff501d138fbdad34192d188dcd3c36",
+    "greeks": 715,
+    "recoveredResearch": 761
+  },
+  "registeredAt": "2026-12-07T21:48:03Z",
+  "registeredBy": "Session S04",
+  "registration": "registered",
+  "registrationNote": "Before generation or scoring: archive directory normalized to existing evaluation discovery study-id convention (no -v1 suffix). Scientific protocol unchanged. Before any fit/holdout score: component decimal serialization uses the existing 12-fractional-place input schema; the initial 15-significant-digit wording was not accepted by that schema. No scientific thresholds changed.",
+  "scope": "synthetic European forward calls only; paper research; not empirical performance, predictive utility or investment approval",
+  "solver": {
+    "maxIterations": 128,
+    "maxVolatility": "5",
+    "minimumVega": "0.000001",
+    "parityTolerance": "0.0000000001",
+    "priceTolerance": "0.0000000001",
+    "volatilityTolerance": "0.0000000001"
+  },
+  "sourcePins": {
+    "platform/services/quant-engine/gefi_quant/black76_greeks.py": "303ba5a355e06927a757bfbe5681217507bc5bde7ca799cfed067399cb65e415",
+    "platform/services/quant-engine/gefi_quant/quote_iv.py": "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
+    "platform/services/quant-engine/gefi_quant/svi_fit.py": "75f0bf1c4196f5453e9043896019d7f344ca3ffd2567dbe41bfd9aeca8ee53ba",
+    "platform/services/quant-engine/tests/reference_studies/vol-arb-2026-12-04-inputs.json": "28e4f5af4731ed66abb7cd66f8db7c1d6e04bcfef633c0c05f3e2448a920098a",
+    "platform/services/quant-engine/tests/reference_studies/vol-arb-2026-12-04-observed.json": "3c951cf0bd64b4c9d2d149762cf7ac0a7072c2b89a0e3405e2e1f94412cfec72"
+  },
+  "version": "v1"
+}

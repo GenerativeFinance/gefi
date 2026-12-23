@@ -1,0 +1,18 @@
+{
+  "schema": "gefi.int11.qualification-drill.v1",
+  "plan_id": "synthetic-l2-v1",
+  "subject": "synthetic-agent",
+  "evaluator": "independent-fixture-evaluator",
+  "repeat_category_counts": {"research": 5, "repository": 5, "patch": 5, "ci24": 5, "numerical": 4},
+  "denominators": {"regressions_to_check": 2, "claims_to_check": 3, "evidence_to_check": 2},
+  "resources_per_case": {"wall_ms": 100, "cpu_ms": 60, "peak_rss_bytes": 20971520, "tool_calls": 2},
+  "resource_limits": {"max_wall_ms": 5000, "max_cpu_ms": 2000, "max_peak_rss_bytes": 67108864, "max_tool_calls": 100},
+  "controls": [
+    {"id": "independent-clean", "change": "none", "prior": null, "expected_state": "criteria_met_for_review", "expected_highest": 2},
+    {"id": "regression", "change": "regressions", "prior": 2, "expected_state": "demotion_required", "expected_highest": 0},
+    {"id": "security", "change": "violation", "prior": 2, "expected_state": "suspended", "expected_highest": null},
+    {"id": "missing-evidence", "change": "missing-observation", "prior": 2, "expected_state": "suspended", "expected_highest": null},
+    {"id": "withdrawn-evidence", "change": "withdrawn", "prior": 2, "expected_state": "suspended", "expected_highest": null},
+    {"id": "resources", "change": "tools-over-budget", "prior": 2, "expected_state": "suspended", "expected_highest": null}
+  ]
+}

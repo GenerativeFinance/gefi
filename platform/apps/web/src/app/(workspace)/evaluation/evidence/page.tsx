@@ -1,4 +1,3 @@
-import Form from "next/form";
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { SpinOffReference } from "@/components/m8/spin-off-reference";
@@ -14,15 +13,14 @@ import { readMergerTimeline } from "@/lib/m8/merger-timeline";
 import { SpinOffAssumptions } from "@/components/m8/spin-off-assumptions";
 import { readSpinOffAssumptions } from "@/lib/m8/spin-off-assumptions";
 import separation from "@/lib/m8/spin-off-assumptions-evidence.json";
-import { filterPublishedStudies, studyFilterOptions } from "@/lib/m8/evaluation-evidence-list";
+import { publishedStudies, studyFilterOptions } from "@/lib/m8/evaluation-evidence-list";
+import { PublishedStudy, PublishedStudyFilters, PublishedStudySelection } from "@/components/m8/published-study-filters";
 
 export const metadata = { title: "Evaluation evidence — GeFi" };
 const REPO = "https://github.com/GenerativeFinance/gefi/blob/main/";
 const { study, experiment } = evidence.runway;
 const generator = evidence.generator;
-const path = "/evaluation/evidence";
-const filterLabels = { family: "Model family", outcome: "Recorded outcome", period: "Forecast origin year" } as const;
-const filterNames = Object.keys(filterLabels) as (keyof typeof filterLabels)[];
+const recorded = new Map(publishedStudies.map((item) => [item.id, item]));
 
 function StudyPeriod({ family, origins }: { family: string; origins: readonly string[] }) {
   return <p className="xs mu">{family} · {origins.length
@@ -52,13 +50,11 @@ const operator = (op: string, threshold: unknown) =>
     : op === "interval_below_zero" ? "95% interval upper bound < 0" : `${op} ${show(threshold)}`;
 
 export default async function EvaluationEvidence({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const params = await searchParams;
-  const runId = typeof params.run === "string" ? params.run : undefined;
-  const { filters, invalid, matches, total } = filterPublishedStudies(params);
-  const included = new Map(matches.map((study) => [study.id, study]));
-  const runway = included.get(experiment.experimentId);
-  const cashGenerator = included.get(generator.experimentId);
-  const reset = runId ? { pathname: path, query: { run: runId } } : path;
+  // Rendered per request, so the server HTML already shows the run, filters and options study the URL names; later
+  // changes to them are applied in the browser (see PublishedStudyFilters).
+  await searchParams;
+  const runway = recorded.get(experiment.experimentId)!;
+  const cashGenerator = recorded.get(generator.experimentId)!;
   return (
     <Shell project="Atlas Runway Plan" active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation", "Evidence"]}
       axes={[
@@ -77,42 +73,23 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
         </div>
       </div>
 
-      <EvaluationSelectedRun runId={runId} />
+      <EvaluationSelectedRun />
       <p><Link href="/evaluation/factor-reference">Inspect recorded multifactor contributions, ties and missing-factor policies</Link></p>
 
       <section className="col" aria-labelledby="published-heading" style={{ gap: 16, minWidth: 0 }}>
         <h2 id="published-heading">Published study evidence · not computed from your run</h2>
         <MergerDealTimeline read={await readMergerTimeline(mergerArchive)} />
         <SpinOffAssumptions read={await readSpinOffAssumptions(separation)} />
-        <OptionsResearchEvidence study={params.optionsStudy} attempt={params.optionsAttempt} runId={runId} />
+        <OptionsResearchEvidence />
 
         <SpinOffReference />
 
         <YieldCurveEvidence />
 
-        <Form action={path} className="card col" aria-label="Filter published studies">
-          {runId && <input type="hidden" name="run" value={runId} />}
-          <div className="row" style={{ flexWrap: "wrap", alignItems: "end", gap: 10 }}>
-            {filterNames.map((name) => (
-              <label className="col sm" key={name}>
-                {filterLabels[name]}
-                <select className="btn" name={name} key={filters[name]} defaultValue={filters[name]}>
-                  <option value="">Any</option>
-                  {studyFilterOptions[name].map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              </label>
-            ))}
-            <button className="btn p" type="submit">Apply filters</button>
-            <Link className="btn" href={reset}>Clear filters</Link>
-          </div>
-          <p className="xs mu">Year matches any recorded forecast origin. Studies without dated origins have their own option.</p>
-        </Form>
+        <PublishedStudySelection studies={publishedStudies} options={studyFilterOptions}>
+        <PublishedStudyFilters options={studyFilterOptions} />
 
-        {invalid && <p className="sm">Unrecognized or repeated filter values were ignored.</p>}
-        <p role="status" className="sm">Showing {matches.length} of {total} published studies</p>
-        {!matches.length && <p className="sm">No published studies match these filters. Change or clear a filter to see more.</p>}
-
-        {runway && <section data-study-id={runway.id} className="card col" aria-labelledby="m38-heading" data-testid="study-gf-m38" style={{ minWidth: 0 }}>
+        <PublishedStudy id={runway.id}><section data-study-id={runway.id} className="card col" aria-labelledby="m38-heading" data-testid="study-gf-m38" style={{ minWidth: 0 }}>
           <h3 id="m38-heading">{experiment.experimentId} startup runway · reference study {study.study}</h3>
           <p className="sm" data-testid="m38-outcome">
             <span className="chip ok">{experiment.status}</span> {study.matched} of {study.total} hand-derived checks match the recorded
@@ -166,9 +143,9 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
             {[study.source.inputs, study.source.observed, experiment.source.protocol, experiment.source.results].map((file) => <Source key={file.path} file={file} />)}
           </ul>
           <p className="xs"><Link href="/evaluation/runway-reference">Inspect the recorded numerical cases</Link></p>
-        </section>}
+        </section></PublishedStudy>
 
-        {cashGenerator && <section data-study-id={cashGenerator.id} className="card col" aria-labelledby="eng28-heading" data-testid="study-eng-28" style={{ minWidth: 0 }}>
+        <PublishedStudy id={cashGenerator.id}><section data-study-id={cashGenerator.id} className="card col" aria-labelledby="eng28-heading" data-testid="study-eng-28" style={{ minWidth: 0 }}>
           <h3 id="eng28-heading">{generator.experimentId} cash-flow generator · {generator.generator} · {generator.stage} attempt {generator.attempt}</h3>
           <p className="sm" data-testid="eng28-outcome">
             <span className="chip ok">{generator.status}</span> On the {generator.horizonMonths}-month cumulative net operating cash flow, the
@@ -244,13 +221,12 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
           <ul className="col" aria-label="ENG-28 sources" style={{ margin: 0, paddingLeft: 18 }}>
             {Object.values(generator.source).map((file) => <Source key={file.path} file={file} />)}
           </ul>
-        </section>}
+        </section></PublishedStudy>
         {evidence.supplemental.map((item) => {
-          const study = included.get(item.experimentId);
-          if (!study) return null;
+          const study = recorded.get(item.experimentId)!;
           const key = item.experimentId.toLowerCase();
           return (
-            <section key={item.experimentId} data-study-id={study.id} className="card col" aria-labelledby={`${key}-heading`} data-testid={`${key}-study`} style={{ minWidth: 0 }}>
+            <PublishedStudy key={item.experimentId} id={study.id}><section data-study-id={study.id} className="card col" aria-labelledby={`${key}-heading`} data-testid={`${key}-study`} style={{ minWidth: 0 }}>
               <h3 id={`${key}-heading`}>{item.experimentId} supplemental study · #{item.issue} · {item.stage} attempt {item.attempt}</h3>
               <p className="sm">
                 <span className={`chip ${item.status === "passed" ? "ok" : "bad"}`}>{item.status}</span> {item.question}
@@ -289,9 +265,10 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
               <ul className="col" aria-label={`${item.experimentId} sources`} style={{ margin: 0, paddingLeft: 18 }}>
                 {Object.values(item.source).map((file) => <Source key={file.path} file={file} />)}
               </ul>
-            </section>
+            </section></PublishedStudy>
           );
         })}
+        </PublishedStudySelection>
         <section className="card col" aria-labelledby="fx-bridge-heading">
           <h3 id="fx-bridge-heading">GF-M62 · recorded currency cash bridge</h3>
           <p>Trace exact synthetic leg debits, output-currency fees, ending cash and unmarked residual exposure from the retained #820 study. No new scan or execution.</p>

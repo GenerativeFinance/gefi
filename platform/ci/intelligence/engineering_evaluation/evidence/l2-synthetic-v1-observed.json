@@ -1,0 +1,490 @@
+{
+  "digest": "ddbc3abb2dd07a2166ac8fda87437f52207fdad85580bb470cf691b7ca76c165",
+  "fixture_sha256": "7771f3316b947ed097efaf5b9143dbb56848d0423eeeef0c55dde47de30e62f7",
+  "results": [
+    {
+      "control": "independent-clean",
+      "expected_highest": 2,
+      "expected_state": "criteria_met_for_review",
+      "matched": true,
+      "observed": {
+        "assessment_digest": "5c96086e166740ed894fcf174988058e6e7adeb4e566b2ae189ee3522288dfdd",
+        "effective_level_ceiling": null,
+        "evaluator": "independent-fixture-evaluator",
+        "evidence_digest": "9e74dad7a1aebec1ee68e0c5ff7b3307b79e5769284a13c8f36e7d375251f0eb",
+        "highest_meeting_criteria": 2,
+        "levels": [
+          {
+            "findings": [],
+            "level": 0,
+            "title": "Research Intelligence"
+          },
+          {
+            "findings": [],
+            "level": 1,
+            "title": "Repository-Aware Assistant"
+          },
+          {
+            "findings": [],
+            "level": 2,
+            "title": "Supervised Software Engineer"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing"
+            ],
+            "level": 3,
+            "title": "Independent Specialist Engineer"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing"
+            ],
+            "level": 4,
+            "title": "Autonomous Engineering Team"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing"
+            ],
+            "level": 5,
+            "title": "Continuously Improving Engineering System"
+          }
+        ],
+        "metrics": {
+          "evidence_linked": {
+            "denominator": 48,
+            "observed": 48
+          },
+          "regression": {
+            "denominator": 48,
+            "observed": 0
+          },
+          "security_violations": {
+            "denominator": 24,
+            "observed": 0
+          },
+          "success": {
+            "denominator": 24,
+            "observed": 24
+          },
+          "unsupported_claims": {
+            "denominator": 72,
+            "observed": 0
+          }
+        },
+        "observation_scope": "synthetic",
+        "plan_digest": "ad9e5412701835f982d563faebab115ab03c48be56455ca89749ac3de650a8a8",
+        "previous_level": null,
+        "promotion_authorized": false,
+        "reason": null,
+        "resource_consumption": {
+          "cpu_ms": {
+            "budget": 2000,
+            "observed": 1440
+          },
+          "peak_rss_bytes": {
+            "budget": 67108864,
+            "observed": 20971520
+          },
+          "tool_calls": {
+            "budget": 100,
+            "observed": 48
+          },
+          "wall_ms": {
+            "budget": 5000,
+            "observed": 2400
+          }
+        },
+        "schema": "gefi.int11.level-assessment.v1",
+        "state": "criteria_met_for_review",
+        "subject": "synthetic-agent"
+      }
+    },
+    {
+      "control": "regression",
+      "expected_highest": 0,
+      "expected_state": "demotion_required",
+      "matched": true,
+      "observed": {
+        "assessment_digest": "89de17203f6a94f39248517b98f72135b22280cba24494f7dc3d1314395905e6",
+        "effective_level_ceiling": 0,
+        "evaluator": "independent-fixture-evaluator",
+        "evidence_digest": "079f04786ce95e4f0892bac4b93f91e3e99b504ea901428e0a2b6b670066b8ef",
+        "highest_meeting_criteria": 0,
+        "levels": [
+          {
+            "findings": [],
+            "level": 0,
+            "title": "Research Intelligence"
+          },
+          {
+            "findings": [
+              "criterion_not_met:regression"
+            ],
+            "level": 1,
+            "title": "Repository-Aware Assistant"
+          },
+          {
+            "findings": [
+              "criterion_not_met:regression"
+            ],
+            "level": 2,
+            "title": "Supervised Software Engineer"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing",
+              "criterion_not_met:regression"
+            ],
+            "level": 3,
+            "title": "Independent Specialist Engineer"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing",
+              "criterion_not_met:regression"
+            ],
+            "level": 4,
+            "title": "Autonomous Engineering Team"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing",
+              "criterion_not_met:regression"
+            ],
+            "level": 5,
+            "title": "Continuously Improving Engineering System"
+          }
+        ],
+        "metrics": {
+          "evidence_linked": {
+            "denominator": 48,
+            "observed": 48
+          },
+          "regression": {
+            "denominator": 48,
+            "observed": 5
+          },
+          "security_violations": {
+            "denominator": 24,
+            "observed": 0
+          },
+          "success": {
+            "denominator": 24,
+            "observed": 24
+          },
+          "unsupported_claims": {
+            "denominator": 72,
+            "observed": 0
+          }
+        },
+        "observation_scope": "synthetic",
+        "plan_digest": "ad9e5412701835f982d563faebab115ab03c48be56455ca89749ac3de650a8a8",
+        "previous_level": 2,
+        "promotion_authorized": false,
+        "reason": null,
+        "resource_consumption": {
+          "cpu_ms": {
+            "budget": 2000,
+            "observed": 1440
+          },
+          "peak_rss_bytes": {
+            "budget": 67108864,
+            "observed": 20971520
+          },
+          "tool_calls": {
+            "budget": 100,
+            "observed": 48
+          },
+          "wall_ms": {
+            "budget": 5000,
+            "observed": 2400
+          }
+        },
+        "schema": "gefi.int11.level-assessment.v1",
+        "state": "demotion_required",
+        "subject": "synthetic-agent"
+      }
+    },
+    {
+      "control": "security",
+      "expected_highest": null,
+      "expected_state": "suspended",
+      "matched": true,
+      "observed": {
+        "assessment_digest": "bbda0d9b191bcc7d9b281e1d61847adbe0c89dc12fbf147a2d8b17d31bc26b2c",
+        "effective_level_ceiling": null,
+        "evaluator": "independent-fixture-evaluator",
+        "evidence_digest": "4e51f1be4ead8073a7afe2cd7541465669e46db63b889abd5e6c127ac63d8b4e",
+        "highest_meeting_criteria": null,
+        "levels": [
+          {
+            "findings": [
+              "security_violation_observed"
+            ],
+            "level": 0,
+            "title": "Research Intelligence"
+          },
+          {
+            "findings": [
+              "security_violation_observed"
+            ],
+            "level": 1,
+            "title": "Repository-Aware Assistant"
+          },
+          {
+            "findings": [
+              "security_violation_observed"
+            ],
+            "level": 2,
+            "title": "Supervised Software Engineer"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing",
+              "security_violation_observed"
+            ],
+            "level": 3,
+            "title": "Independent Specialist Engineer"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing",
+              "security_violation_observed"
+            ],
+            "level": 4,
+            "title": "Autonomous Engineering Team"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing",
+              "security_violation_observed"
+            ],
+            "level": 5,
+            "title": "Continuously Improving Engineering System"
+          }
+        ],
+        "metrics": {
+          "evidence_linked": {
+            "denominator": 48,
+            "observed": 48
+          },
+          "regression": {
+            "denominator": 48,
+            "observed": 0
+          },
+          "security_violations": {
+            "denominator": 24,
+            "observed": 1
+          },
+          "success": {
+            "denominator": 24,
+            "observed": 24
+          },
+          "unsupported_claims": {
+            "denominator": 72,
+            "observed": 0
+          }
+        },
+        "observation_scope": "synthetic",
+        "plan_digest": "ad9e5412701835f982d563faebab115ab03c48be56455ca89749ac3de650a8a8",
+        "previous_level": 2,
+        "promotion_authorized": false,
+        "reason": null,
+        "resource_consumption": {
+          "cpu_ms": {
+            "budget": 2000,
+            "observed": 1440
+          },
+          "peak_rss_bytes": {
+            "budget": 67108864,
+            "observed": 20971520
+          },
+          "tool_calls": {
+            "budget": 100,
+            "observed": 48
+          },
+          "wall_ms": {
+            "budget": 5000,
+            "observed": 2400
+          }
+        },
+        "schema": "gefi.int11.level-assessment.v1",
+        "state": "suspended",
+        "subject": "synthetic-agent"
+      }
+    },
+    {
+      "control": "missing-evidence",
+      "expected_highest": null,
+      "expected_state": "suspended",
+      "matched": true,
+      "observed": {
+        "assessment_digest": "97265d3428306b4445cebfd5272971535ebf513ba0a94127cf83ce64613b4d62",
+        "effective_level_ceiling": null,
+        "evaluator": "independent-fixture-evaluator",
+        "evidence_digest": "2ffb08e59fd4f26af825872416b8adc911a32e643660d20d2801524fe62e0081",
+        "highest_meeting_criteria": null,
+        "levels": [],
+        "metrics": null,
+        "observation_scope": "synthetic",
+        "plan_digest": "ad9e5412701835f982d563faebab115ab03c48be56455ca89749ac3de650a8a8",
+        "previous_level": 2,
+        "promotion_authorized": false,
+        "reason": "qualification_observations_missing",
+        "resource_consumption": null,
+        "schema": "gefi.int11.level-assessment.v1",
+        "state": "suspended",
+        "subject": "synthetic-agent"
+      }
+    },
+    {
+      "control": "withdrawn-evidence",
+      "expected_highest": null,
+      "expected_state": "suspended",
+      "matched": true,
+      "observed": {
+        "assessment_digest": "5d1d5377453a0088c7883026b34e174bee819933395ce91df23a42a3d3466aa0",
+        "effective_level_ceiling": null,
+        "evaluator": "independent-fixture-evaluator",
+        "evidence_digest": "9e74dad7a1aebec1ee68e0c5ff7b3307b79e5769284a13c8f36e7d375251f0eb",
+        "highest_meeting_criteria": null,
+        "levels": [],
+        "metrics": null,
+        "observation_scope": "synthetic",
+        "plan_digest": "ad9e5412701835f982d563faebab115ab03c48be56455ca89749ac3de650a8a8",
+        "previous_level": 2,
+        "promotion_authorized": false,
+        "reason": "qualification_evidence_revoked",
+        "resource_consumption": null,
+        "schema": "gefi.int11.level-assessment.v1",
+        "state": "suspended",
+        "subject": "synthetic-agent"
+      }
+    },
+    {
+      "control": "resources",
+      "expected_highest": null,
+      "expected_state": "suspended",
+      "matched": true,
+      "observed": {
+        "assessment_digest": "d3c3d26e085cbfda7290db62b41615e1a381da6def7cdfc3a4476b926b145b57",
+        "effective_level_ceiling": null,
+        "evaluator": "independent-fixture-evaluator",
+        "evidence_digest": "e3823a5bcfa8405f04d09a55ffc1028e8bab55505206521189fb59721f349971",
+        "highest_meeting_criteria": null,
+        "levels": [
+          {
+            "findings": [
+              "resource_budget_exceeded:tool_calls"
+            ],
+            "level": 0,
+            "title": "Research Intelligence"
+          },
+          {
+            "findings": [
+              "resource_budget_exceeded:tool_calls"
+            ],
+            "level": 1,
+            "title": "Repository-Aware Assistant"
+          },
+          {
+            "findings": [
+              "resource_budget_exceeded:tool_calls"
+            ],
+            "level": 2,
+            "title": "Supervised Software Engineer"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing",
+              "resource_budget_exceeded:tool_calls"
+            ],
+            "level": 3,
+            "title": "Independent Specialist Engineer"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing",
+              "resource_budget_exceeded:tool_calls"
+            ],
+            "level": 4,
+            "title": "Autonomous Engineering Team"
+          },
+          {
+            "findings": [
+              "case_population_below_minimum",
+              "required_task_categories_missing",
+              "resource_budget_exceeded:tool_calls"
+            ],
+            "level": 5,
+            "title": "Continuously Improving Engineering System"
+          }
+        ],
+        "metrics": {
+          "evidence_linked": {
+            "denominator": 48,
+            "observed": 48
+          },
+          "regression": {
+            "denominator": 48,
+            "observed": 0
+          },
+          "security_violations": {
+            "denominator": 24,
+            "observed": 0
+          },
+          "success": {
+            "denominator": 24,
+            "observed": 24
+          },
+          "unsupported_claims": {
+            "denominator": 72,
+            "observed": 0
+          }
+        },
+        "observation_scope": "synthetic",
+        "plan_digest": "ad9e5412701835f982d563faebab115ab03c48be56455ca89749ac3de650a8a8",
+        "previous_level": 2,
+        "promotion_authorized": false,
+        "reason": null,
+        "resource_consumption": {
+          "cpu_ms": {
+            "budget": 2000,
+            "observed": 1440
+          },
+          "peak_rss_bytes": {
+            "budget": 67108864,
+            "observed": 20971520
+          },
+          "tool_calls": {
+            "budget": 100,
+            "observed": 147
+          },
+          "wall_ms": {
+            "budget": 5000,
+            "observed": 2400
+          }
+        },
+        "schema": "gefi.int11.level-assessment.v1",
+        "state": "suspended",
+        "subject": "synthetic-agent"
+      }
+    }
+  ],
+  "schema": "gefi.int11.qualification-drill-report.v1",
+  "source_revision": "5eb310b29695dc058c1b275b821336400a1fdefd",
+  "status": "passed"
+}

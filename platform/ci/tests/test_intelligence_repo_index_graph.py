@@ -185,6 +185,10 @@ class KnownGraph(unittest.TestCase):
                          ("Account", "resolved", "packages/schemas/src/domain/accounts.ts"))
         self.assertEqual(result["graph"], self.graph["digest"])
 
+    def test_routes_do_not_relabel_a_graph_from_another_commit(self):
+        with self.assertRaisesRegex(ValueError, "graph is not bound"):
+            R.build_routes(self.repo, self.c2, graph=self.graph)
+
 
 class MissingImport(unittest.TestCase):
     def test_deleting_a_target_turns_its_edges_unresolved(self):

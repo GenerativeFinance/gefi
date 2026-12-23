@@ -30,10 +30,11 @@ These values are not secret, but changing them changes who can sign in or which 
 | `GOOGLE_OAUTH_CLIENT_ID` | Web; `gefi-auth` | Pages variable; Worker variable | Audience of Google ID tokens; part of the session-key derivation |
 | `GITHUB_OAUTH_CLIENT_ID` | `gefi-auth` | Worker variable | Selects the GitHub OAuth app |
 | `AUTH_USER_AUDIENCE` | `gefi-auth` ([`wrangler.jsonc`](https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/infrastructure/cloudflare/workers/auth/wrangler.jsonc)) | Worker `vars` per environment | API audience of minted tokens |
-| `AUTH_ENVIRONMENT` | `gefi-auth` | Worker variable set per environment in `infrastructure/cloudflare/workers/auth/wrangler.jsonc` | Selects the accepted identity issuer configuration. An unset or unknown environment makes verification unavailable. |
+| `AUTH_ENVIRONMENT` | `gefi-auth` ([`wrangler.jsonc`](https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/infrastructure/cloudflare/workers/auth/wrangler.jsonc)) | Worker `vars` per environment | Selects the accepted issuer set; unset or unknown fails closed |
 | `GEFI_IDENTITY_AUDIENCE`, `GEFI_AUTH_ORIGIN`, `GEFI_IDENTITY_RELAY_SOCKET` | API identity relay and node identity | API process environment | Which verifier the API trusts, and with which audience |
 | `GEFI_ORGANIZATION_ID` | API, [`runtime.ts` L35-L40](https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/apps/api/src/runtime.ts#L35-L40) | API process environment | The single tenant the process serves |
 | `API_INTERNAL_URL` | Web control proxy | Pages variable | Where the web forwards `/v1` calls and the session Bearer token |
+| `GEFI_IDENTITY_ENVIRONMENT` | Web sign-in, API | Pages variable (web); API process environment | Selects the accepted-issuer list (#1272, #1273). Unset accepts only issuers every environment lists |
 | `GEFI_MODE`, `NODE_ENV` | API, web | Process environment, Pages variable | `production` is refused at start-up today |
 | `POSTGRES_PASSWORD` in `platform/infra/docker/docker-compose.yml` | Local compose only | Committed demo value `gefi_demo_only` | Must never be reused outside local demo |
 

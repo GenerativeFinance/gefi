@@ -28,9 +28,11 @@ class Keys(unittest.TestCase):
     def test_invalid_key_parts_are_refused(self):
         for args, code in ((("Alpha", "approved", ABC_SHA), "project_invalid"),
                            (("../beta", "approved", ABC_SHA), "project_invalid"),
+                           (("alpha\n", "approved", ABC_SHA), "project_invalid"),
                            (("alpha", "public", ABC_SHA), "zone_invalid"),
                            (("alpha", "approved", ABC_SHA.upper()), "digest_invalid"),
-                           (("alpha", "approved", ABC_SHA[:-1]), "digest_invalid")):
+                           (("alpha", "approved", ABC_SHA[:-1]), "digest_invalid"),
+                           (("alpha", "approved", ABC_SHA + "\n"), "digest_invalid")):
             with self.assertRaises(bs.BlobError) as caught:
                 bs.blob_key(*args)
             self.assertEqual(caught.exception.code, code)
@@ -161,6 +163,7 @@ class NoPublicAccess(unittest.TestCase):
                          ["missing_setting:cors_origins", "missing_setting:custom_domains",
                           "missing_setting:presigned_urls", "missing_setting:r2_dev_url"])
         self.assertEqual(bs.check_private({**bs.PRIVATE_POLICY, "website": True}), ["unknown_setting:website"])
+        self.assertEqual(bs.check_private({**bs.PRIVATE_POLICY, "public_access": 0}), ["not_private:public_access"])
 
 
 class WithMetadata(unittest.TestCase):
@@ -199,6 +202,16 @@ class WithMetadata(unittest.TestCase):
             with self.meta.batch("b1", source="test", source_revision="r1", input_sha256="1" * 64, now=NOW) as w:
                 bs.record_artifact(w, self.blobs, ABC, "art-1", "text/plain")
         self.assertEqual((self.meta.count("artifacts"), len(self.bucket.objects)), (0, 0))
+
+    def test_same_length_corruption_does_not_admit_a_metadata_row(self):
+        key = bs.blob_key("alpha", "quarantine", ABC_SHA)
+        self.bucket.objects[key] = b"xyz"
+        with self.assertRaises(bs.BlobError) as caught:
+            with self.meta.batch("b1", source="test", source_revision="r1", input_sha256="1" * 64, now=NOW) as w:
+                bs.record_artifact(w, self.blobs, ABC, "art-1", "text/plain")
+        self.assertEqual(caught.exception.code, "existing_object_mismatch")
+        self.assertEqual(self.bucket.objects, {key: b"xyz"})
+        self.assertEqual((self.meta.count("artifacts"), self.meta.count("receipts"), self.meta.count("batches")), (0, 0, 0))
 
     def test_a_writer_for_another_project_is_refused(self):
         beta = md.ProjectStore(self.conn, "beta")

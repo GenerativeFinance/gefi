@@ -7,6 +7,7 @@ written by hand next to the step.
 """
 from __future__ import annotations
 
+import copy
 import os
 import tempfile
 import unittest
@@ -101,8 +102,36 @@ class Replay(unittest.TestCase):
         g1 = U.build_generation(self.repo, self.commits[1], include=("lib/",), previous=g0)
         self.assertEqual((g1["stats"]["mode"], g1["stats"]["fullRebuildReason"]), ("full", "selection_changed"))
 
+    def test_modified_previous_cache_is_not_reused(self):
+        previous = U.build_generation(self.repo, self.commits[0])
+        altered = copy.deepcopy(previous)
+        altered["index"]["files"][0]["mode"] = "100755"
+        updated = U.build_generation(self.repo, self.commits[1], previous=altered)
+        index, graph = self.full(self.commits[1])
+        self.assertEqual((updated["index"], updated["graph"]), (index, graph))
+        self.assertEqual((updated["stats"]["fullRebuildReason"], updated["stats"]["filesReused"]),
+                         ("previous_generation_unverified", 0))
+
 
 class Claims(unittest.TestCase):
+    def test_mode_only_change_rebuilds_index_and_invalidates_the_claim(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            [old] = make_repo(repo, [{"entry.py": "def launch():\n    return 1\n"}])
+            git(repo, "update-index", "--chmod=+x", "entry.py")
+            git(repo, "commit", "-q", "-m", "mark entry executable")
+            new = git(repo, "rev-parse", "HEAD").strip()
+            previous = U.build_generation(repo, old)
+            current = U.build_generation(repo, new, previous=previous)
+            fresh = U.build_generation(repo, new)
+            self.assertEqual((current["index"], current["graph"]), (fresh["index"], fresh["graph"]))
+            before, after = previous["index"]["files"][0], current["index"]["files"][0]
+            self.assertEqual(before["blob"], after["blob"])
+            self.assertEqual((before["mode"], after["mode"], current["stats"]["filesReused"]), ("100644", "100755", 0))
+            [loc] = I.find(previous["index"], "launch")
+            self.assertEqual(U.invalidate_claims(repo, [{"id": "launcher", "evidence": [loc]}], previous, current),
+                             [{"id": "launcher", "status": "dependency_changed", "paths": ["entry.py"]}])
+
     def test_claims_are_invalidated_by_evidence_and_dependencies(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = os.path.join(tmp, "repo")
@@ -124,7 +153,24 @@ class Claims(unittest.TestCase):
             later = [claim(g1, "base", "lib/x.py"), claim(g1, "use", "lib/y.py")]
             self.assertEqual([(v["id"], v["status"], v["paths"]) for v in U.invalidate_claims(repo, later, g1, g2)], [
                 ("lib/x.py:base", "missing_path", ["lib/x.py"]),
-                ("lib/y.py:use", "dependency_changed", ["lib/x.py"]),
+                ("lib/y.py:use", "dependency_changed", ["lib/x.py", "lib/y.py"]),
+            ])
+
+    def test_newly_resolved_edge_invalidates_unchanged_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            old, new = make_repo(repo, [STEPS[0], {"later.ts": "export const later = () => 1;\n"}])
+            previous, current = (U.build_generation(repo, commit) for commit in (old, new))
+            [loc] = I.find(previous["index"], "c")
+            [new_loc] = I.find(current["index"], "c")
+            self.assertEqual(loc["blob"], new_loc["blob"])
+            verdicts = U.invalidate_claims(repo, [{"id": "resolved", "evidence": [loc]},
+                                                   {"id": "no_evidence", "evidence": []},
+                                                   {"id": "wrong_origin", "evidence": [new_loc]}], previous, current)
+            self.assertEqual(verdicts, [
+                {"id": "resolved", "status": "dependency_changed", "paths": ["c.ts", "later.ts"]},
+                {"id": "no_evidence", "status": "evidence_missing", "paths": []},
+                {"id": "wrong_origin", "status": "invalid_evidence_origin", "paths": []},
             ])
 
 
@@ -153,6 +199,23 @@ class GenerationStore(unittest.TestCase):
         current = store.read_current()
         self.assertEqual((current["name"], current["index"]["digest"]), (name, self.g1["index"]["digest"]))
         self.assertEqual(store.history(), [ST.Store.name_of(self.g0), name])
+
+    def test_same_index_with_another_graph_is_a_distinct_generation(self):
+        store = self.fresh()
+        prior = store.current_name()
+        graph = G.build_graph(self.repo, self.commits[0], python_roots=("lib",), index=self.g0["index"])
+        updated = {**self.g0, "graph": graph}
+        self.assertNotEqual(store.publish(updated), prior)
+        self.assertEqual(store.read_current()["graph"]["digest"], graph["digest"])
+        self.assertEqual(store.rollback(), prior)
+        self.assertEqual(store.read_current()["graph"]["digest"], self.g0["graph"]["digest"])
+
+    def test_publishing_mixed_revisions_leaves_the_current_pointer(self):
+        store = self.fresh()
+        before = store.current_name()
+        with self.assertRaisesRegex(ST.StoreError, "graph provenance differs"):
+            store.publish({**self.g0, "graph": self.g1["graph"]})
+        self.assertEqual(store.current_name(), before)
 
     def test_crash_at_every_step_leaves_a_valid_current(self):
         n0, n1 = ST.Store.name_of(self.g0), ST.Store.name_of(self.g1)

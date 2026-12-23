@@ -2,11 +2,10 @@
  "schema": "gefi-model-example-inventory-v1",
  "about": "One row per declared model version (#1232). Regenerate with `python3 ci/model_example_inventory.py generate` from platform/; `check` compares this file with the tree. 'replayed' means a test module in a counted CI group opened the example and imported the producer module while it ran, and passed when this was generated; 'replayed_outside_counted_groups' the same outside any counted group; 'read_not_replayed' a Python test opened the example without importing the producer; 'named_by_node_test_only' only a Node test names the file (reading, writing or structure checks, not a replay); 'unread' nothing names it; 'no_executable_example' no example names the version. A row's status is its best example's.",
  "totals": {
-  "declarations": 104,
-  "replayed": 87,
-  "no_executable_example": 15,
-  "unread": 1,
-  "named_by_node_test_only": 1
+  "declarations": 108,
+  "replayed": 91,
+  "no_executable_example": 14,
+  "named_by_node_test_only": 3
  },
  "rows": [
   {
@@ -236,6 +235,7 @@
      ],
      "readBy": [],
      "nodeTestsNaming": [
+      "apps/web/src/lib/m8/lease-buy-result.test.mjs (directory and suffix only; templated name possible)",
       "packages/db/tests/valuation-runs.test.ts"
      ],
      "status": "replayed"
@@ -267,7 +267,7 @@
    "published": {
     "guides": [
      "docs/financial/separation-models.md:67",
-     "docs/financial/valuation-api.md:27"
+     "docs/financial/valuation-api.md:29"
     ],
     "learning": [],
     "publication": []
@@ -362,6 +362,48 @@
         "tests": 6,
         "failed": 0
        }
+      },
+      {
+       "test": "services/quant-engine/declaration-tests/test_gfm12_decision_authority_110.py",
+       "group": "python-gfm12-decision-authority-declaration-tests",
+       "observed": {
+        "tests": 5,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/claim-anomaly-1.1.0.json",
+   "sha256": "73123b23aa4bf77c0377d97e337a3b41c6dde6c7df925aa3534cb2a8ba9a2ee1",
+   "version": "claim-anomaly-1.1.0",
+   "modelVersionId": "claim-anomaly-1_1_0",
+   "producerModule": "gefi_quant.claim_anomaly_110",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/claim-anomaly-1.1.0-example.json",
+     "sha256": "75b77af7f881a1bd97f2a6fa4feed3106b38ebf447b8ebdbb45c158e5643d946",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "services/quant-engine/declaration-tests/test_gfm12_decision_authority_110.py",
+       "group": "python-gfm12-decision-authority-declaration-tests",
+       "observed": {
+        "tests": 5,
+        "failed": 0
+       }
       }
      ],
      "readBy": [],
@@ -449,7 +491,9 @@
       }
      ],
      "readBy": [],
-     "nodeTestsNaming": [],
+     "nodeTestsNaming": [
+      "apps/api/src/model-results/convertible-terms.test.mjs"
+     ],
      "status": "replayed"
     }
    ],
@@ -1019,6 +1063,35 @@
    "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
   },
   {
+   "declaration": "services/quant-engine/declarations/fund-cash-model-1.0.0.json",
+   "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+   "version": "fund-cash-model-1.0.0",
+   "modelVersionId": "fund-cash-model-1_0_0",
+   "producerModule": "gefi_quant.fund_cash_model",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/fund-cash-model-1.0.0-example.json",
+     "sha256": "78479b767aeaa0eb1c0e85ebc4bad62c2666fcfab53bc9a74d75854f503f5361",
+     "kind": "declaration-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "apps/api/src/fund-cash-contract.test.ts",
+      "apps/web/src/lib/m8/fund-cash.test.mjs",
+      "packages/db/tests/fund-cash-runs.test.ts"
+     ],
+     "status": "named_by_node_test_only"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "named_by_node_test_only",
+   "reason": null
+  },
+  {
    "declaration": "services/quant-engine/declarations/futures-calendar-marks-1.0.0.json",
    "sha256": "4afef997e6d0e2aeb6b695407a1452aa022ef6c57083df66740fe0b6c1968a08",
    "version": "futures-calendar-marks-1.0.0",
@@ -1141,7 +1214,16 @@
        }
       }
      ],
-     "readBy": [],
+     "readBy": [
+      {
+       "test": "services/quant-engine/tests/test_growth_equity_break_even_irr.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      }
+     ],
      "nodeTestsNaming": [],
      "status": "replayed"
     }
@@ -1438,6 +1520,7 @@
      ],
      "readBy": [],
      "nodeTestsNaming": [
+      "apps/web/src/lib/m8/lease-buy-result.test.mjs",
       "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
      ],
      "status": "replayed"
@@ -1476,6 +1559,7 @@
      ],
      "readBy": [],
      "nodeTestsNaming": [
+      "apps/web/src/lib/m8/lease-buy-result.test.mjs (directory and suffix only; templated name possible)",
       "packages/db/tests/valuation-runs.test.ts"
      ],
      "status": "replayed"
@@ -1506,7 +1590,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:24",
+     "docs/financial/valuation-api.md:25",
      "docs/financial/valuation-models.md:16",
      "docs/financial/valuation-models.md:18"
     ],
@@ -1782,10 +1866,19 @@
      "path": "services/quant-engine/declarations/monte-carlo-run-1.0.0-example.json",
      "sha256": "18b8ae2f872423f847ae42190e23ccfdfc61a34cf3f4ceb53cccd58fe0e17c32",
      "kind": "declaration-example",
-     "replayedBy": [],
+     "replayedBy": [
+      {
+       "test": "services/quant-engine/tests/test_monte_carlo_run.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 3,
+        "failed": 0
+       }
+      }
+     ],
      "readBy": [],
      "nodeTestsNaming": [],
-     "status": "unread"
+     "status": "replayed"
     }
    ],
    "published": {
@@ -1793,7 +1886,7 @@
     "learning": [],
     "publication": []
    },
-   "status": "unread",
+   "status": "replayed",
    "reason": null
   },
   {
@@ -1858,6 +1951,14 @@
      "sha256": "e8ffd8a480fb7e223e9de3aa0113288897a45016f3ba7c6cd43e0e679748c846",
      "kind": "declaration-example",
      "replayedBy": [
+      {
+       "test": "evaluation/tests/test_gfm67_ranking_reference.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 28,
+        "failed": 0
+       }
+      },
       {
        "test": "evaluation/tests/test_multifactor_ranking_declaration.py",
        "group": "python-evaluation-tests",
@@ -1965,6 +2066,14 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 6,
+        "failed": 0
+       }
+      },
+      {
+       "test": "services/quant-engine/tests/test_payment_quote_identity.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 8,
         "failed": 0
        }
       }
@@ -2121,6 +2230,14 @@
         "tests": 9,
         "failed": 0
        }
+      },
+      {
+       "test": "services/quant-engine/tests/test_purchase_allocation_identities.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 3,
+        "failed": 0
+       }
       }
      ],
      "readBy": [],
@@ -2221,6 +2338,14 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 9,
+        "failed": 0
+       }
+      },
+      {
+       "test": "services/quant-engine/tests/test_re_development_unit_inventory.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 4,
         "failed": 0
        }
       }
@@ -2325,6 +2450,14 @@
         "tests": 9,
         "failed": 0
        }
+      },
+      {
+       "test": "services/quant-engine/tests/test_real_estate_rent_roll_reconciliation.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 5,
+        "failed": 0
+       }
       }
      ],
      "readBy": [],
@@ -2401,6 +2534,14 @@
         "tests": 8,
         "failed": 0
        }
+      },
+      {
+       "test": "services/quant-engine/tests/test_re_underwriting_noi_separation.py",
+       "group": "python-quant-engine-tests",
+       "observed": {
+        "tests": 6,
+        "failed": 0
+       }
       }
      ],
      "readBy": [],
@@ -2439,6 +2580,7 @@
      ],
      "readBy": [],
      "nodeTestsNaming": [
+      "apps/web/src/lib/m8/lease-buy-result.test.mjs (directory and suffix only; templated name possible)",
       "packages/db/tests/valuation-runs.test.ts"
      ],
      "status": "replayed"
@@ -2469,7 +2611,7 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/valuation-api.md:25",
+     "docs/financial/valuation-api.md:26",
      "docs/financial/valuation-models.md:16",
      "docs/financial/valuation-models.md:18"
     ],
@@ -2914,6 +3056,7 @@
      ],
      "readBy": [],
      "nodeTestsNaming": [
+      "apps/web/src/lib/m8/lease-buy-result.test.mjs (directory and suffix only; templated name possible)",
       "packages/db/tests/valuation-runs.test.ts"
      ],
      "status": "replayed"
@@ -2945,7 +3088,7 @@
    "published": {
     "guides": [
      "docs/financial/separation-models.md:66",
-     "docs/financial/valuation-api.md:26"
+     "docs/financial/valuation-api.md:28"
     ],
     "learning": [],
     "publication": []
@@ -3356,14 +3499,74 @@
    "version": "vc-valuation-1.0.0",
    "modelVersionId": "vc-valuation-1_0_0",
    "producerModule": "gefi_quant.vc_valuation",
-   "examples": [],
+   "examples": [
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M32-request.json",
+     "sha256": "216b925348223fc130e3af61014f6e4cd160a4ef3ff5535792ea57c8aa7ec404",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    },
+    {
+     "path": "docs/financial/examples/valuation-api/GF-M32-response.json",
+     "sha256": "71aab7c74dab34a3372df07f3558fadafb864c840dd08f4d35334d4247132cfc",
+     "kind": "published-example",
+     "replayedBy": [],
+     "readBy": [],
+     "nodeTestsNaming": [
+      "apps/web/src/lib/m8/dataset-run-selection.test.mjs (directory and suffix only; templated name possible)",
+      "packages/db/tests/valuation-runs.test.ts (directory and suffix only; templated name possible)"
+     ],
+     "status": "named_by_node_test_only"
+    }
+   ],
+   "published": {
+    "guides": [
+     "docs/financial/valuation-api.md:27"
+    ],
+    "learning": [],
+    "publication": []
+   },
+   "status": "named_by_node_test_only",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/vendor-dependencies-1.0.0.json",
+   "sha256": "eb2a2bdc60ce6b129dc0e8b92a87ecf091c9d64c31e2bc18ae1fefdf03d006f5",
+   "version": "vendor-dependencies-1.0.0",
+   "modelVersionId": "vendor-dependencies-1_0_0",
+   "producerModule": "gefi_quant.vendor_dependencies",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/vendor-dependencies-1.0.0-example.json",
+     "sha256": "5b7b4e16c39f5d1f5d14182de6da2b95a9a38ffadaaad09c21783a3be4fd9fee",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "evaluation/tests/test_vendor_dependencies_declaration.py",
+       "group": "python-evaluation-tests",
+       "observed": {
+        "tests": 8,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
    "published": {
     "guides": [],
     "learning": [],
     "publication": []
    },
-   "status": "no_executable_example",
-   "reason": "no example file next to the declaration and no published example names this version; the model owner has recorded no reason (#1232 owner decision 3)"
+   "status": "replayed",
+   "reason": null
   },
   {
    "declaration": "services/quant-engine/declarations/vendor-identity-review-1.0.0.json",
@@ -3450,6 +3653,56 @@
        "group": "python-evaluation-tests",
        "observed": {
         "tests": 6,
+        "failed": 0
+       }
+      },
+      {
+       "test": "services/quant-engine/declaration-tests/test_vol_arb_width_declaration.py",
+       "group": "python-vol-arb-width-declaration-tests",
+       "observed": {
+        "tests": 4,
+        "failed": 0
+       }
+      },
+      {
+       "test": "services/quant-engine/tests/test_m64_vol_arb_width.py",
+       "group": "python-relative-value-model-tests",
+       "observed": {
+        "tests": 7,
+        "failed": 0
+       }
+      }
+     ],
+     "readBy": [],
+     "nodeTestsNaming": [],
+     "status": "replayed"
+    }
+   ],
+   "published": {
+    "guides": [],
+    "learning": [],
+    "publication": []
+   },
+   "status": "replayed",
+   "reason": null
+  },
+  {
+   "declaration": "services/quant-engine/declarations/vol-arb-black76-residual-1.1.0.json",
+   "sha256": "f9e2f08b2466df9754a1ab02c6dcef7e7c0367fbd5cda6798733ad7e1b713fb3",
+   "version": "vol-arb-black76-residual-1.1.0",
+   "modelVersionId": "vol-arb-black76-residual-1_1_0",
+   "producerModule": "gefi_quant.vol_arb_width",
+   "examples": [
+    {
+     "path": "services/quant-engine/declarations/vol-arb-black76-residual-1.1.0-example.json",
+     "sha256": "e5729e8fd90e13a63e7195bedc6c8a6323c84a40302039bdbb31a2f41811f52f",
+     "kind": "declaration-example",
+     "replayedBy": [
+      {
+       "test": "services/quant-engine/declaration-tests/test_vol_arb_width_declaration.py",
+       "group": "python-vol-arb-width-declaration-tests",
+       "observed": {
+        "tests": 4,
         "failed": 0
        }
       }

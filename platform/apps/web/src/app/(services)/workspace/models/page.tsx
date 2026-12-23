@@ -5,7 +5,7 @@ export const metadata = { title: "Authorized models — GeFi" };
 
 export default function WorkspaceModelsPage() {
   return (
-    <section className="max-w-3xl space-y-6">
+    <section className="flex max-w-3xl min-w-0 flex-col gap-6">
       <h1 className="text-3xl font-semibold">Authorized models</h1>
       <p className="text-slate-300">
         The model versions stored in a project you are currently granted, read from the owner API. The link keeps the
