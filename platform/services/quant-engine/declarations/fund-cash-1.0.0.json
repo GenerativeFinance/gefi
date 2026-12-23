@@ -1,0 +1,437 @@
+{
+ "declaration": "model-version-declaration",
+ "modelDefinitionId": "model-fund-cash-flow-modeler",
+ "experimentId": "GF-M39",
+ "issue": 151,
+ "producer": {
+  "version": "fund-cash-1.0.0",
+  "modelVersionId": "fund-cash-1_0_0",
+  "module": "gefi_quant.fund_cash",
+  "entry": "gefi_quant.fund_cash.fund_cash_flow",
+  "path": "services/quant-engine/gefi_quant/fund_cash.py",
+  "sha256": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8",
+  "dependencies": [
+   {
+    "path": "services/quant-engine/gefi_quant/__init__.py",
+    "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cap_table.py",
+    "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cash.py",
+    "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/debt.py",
+    "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/discounting.py",
+    "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/waterfall.py",
+    "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+   }
+  ]
+ },
+ "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+ "dataRequirement": "none",
+ "capability": "deterministic",
+ "permittedUse": [
+  "Synthetic or caller-assumption fund cash planning research."
+ ],
+ "prohibitedUses": [
+  "Issuing a capital call or distribution notice, or moving money.",
+  "Presenting a plan as a forecast of realised calls, distributions or fund performance.",
+  "Use on real fund or investor records, or in a production or automated workflow, without separate authorization."
+ ],
+ "units": {
+  "money": "Integer minor units of one currency as decimal strings. Closing cash can be negative.",
+  "fulfillment": "callFulfillmentPpm is the share of each requested call that the LP pays, in parts per million."
+ },
+ "horizon": "1 to 120 contiguous periods of 1 to 366 days from startDate; 1 to 100 LPs. A new fund with no earlier activity.",
+ "rounding": "Calls and distributions are split by largest remainder with ID ties. Paid amounts are half-even to a minor unit.",
+ "missingValues": "Every field is required and nothing is imputed. forecastError is always unavailable because the input has no realised observations.",
+ "refusals": {
+  "typed": "NumericalError codes: LP_LIMIT, LEDGER_ID, DUPLICATE_LP, POSITIVE_COMMITMENT_REQUIRED, PERIOD_LIMIT, PERIOD_BOUNDARY, DATE_ORDER, FUND_POLICY, INVESTMENT_PERIOD_EXCEEDED, RECYCLING_DOUBLE_COUNT, RECYCLING_PERIOD_EXCEEDED, RECYCLING_LIMIT, RECYCLING_SOURCE_EXHAUSTED, RECALLABLE_EXCEEDS_DISTRIBUTION, CALL_CAPACITY_EXCEEDED, and the shared amount, date, currency and field codes.",
+  "assurance": "This version has no requestedAssurance input, so it cannot return a blocked proof result."
+ },
+ "limitations": [
+  "fundingGapMinor compares closing cash with the recycling reserve at period end. It does not show shortfalls within a period.",
+  "Fees and expenses are supplied amounts, not computed from terms.",
+  "When several amounts in one period are invalid, which one the refusal names is not fixed.",
+  "The output has no configuration digest; the caller must bind the input."
+ ],
+ "evidence": {
+  "referenceStudy": {
+   "profile": "fund-cash-s04-2026-12-04",
+   "inputs": {
+    "path": "services/quant-engine/tests/reference_studies/fund-cash-s04-2026-12-04-inputs.json",
+    "sha256": "7ef92dab9f4e0dce730452b18eaa9b577b1704ed7aace157940699b859a08b05"
+   },
+   "observations": {
+    "path": "services/quant-engine/tests/reference_studies/fund-cash-s04-2026-12-04-observed.json",
+    "sha256": "a38c337713b751738ca7e80518b3b789b856872942d8c01c07d79b20737de246"
+   }
+  },
+  "experimentStatus": "not_run",
+  "tests": [
+   "services/quant-engine/tests/test_fund_cash.py",
+   "evaluation/tests/test_fund_cash_declaration.py"
+  ]
+ },
+ "inputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+   "currency",
+   "minorDigits",
+   "startDate",
+   "investmentPeriodEndExclusive",
+   "recyclingEndExclusive",
+   "recyclingLimitMinor",
+   "allocationPolicy",
+   "openingPolicy",
+   "lps",
+   "periods"
+  ],
+  "properties": {
+   "currency": {
+    "type": "string",
+    "pattern": "^[A-Z]{3}$"
+   },
+   "minorDigits": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 6
+   },
+   "startDate": {
+    "type": "string",
+    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+   },
+   "investmentPeriodEndExclusive": {
+    "type": "string",
+    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+   },
+   "recyclingEndExclusive": {
+    "type": "string",
+    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+   },
+   "recyclingLimitMinor": {
+    "type": "string",
+    "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+   },
+   "allocationPolicy": {
+    "const": "remaining_uncalled_commitment_and_original_commitment_distributions"
+   },
+   "openingPolicy": {
+    "const": "new_fund_zero_prior_activity"
+   },
+   "lps": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "id",
+      "commitmentMinor",
+      "callFulfillmentPpm"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "commitmentMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "callFulfillmentPpm": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000
+      }
+     },
+     "additionalProperties": false
+    },
+    "minItems": 1,
+    "maxItems": 100
+   },
+   "periods": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "startDate",
+      "endExclusive",
+      "ordinaryCallMinor",
+      "recallCallMinor",
+      "investmentsMinor",
+      "recycledInvestmentMinor",
+      "feesMinor",
+      "expensesMinor",
+      "portfolioDistributionsMinor",
+      "lpDistributionsMinor",
+      "recallableLpDistributionsMinor",
+      "retainedForRecyclingMinor"
+     ],
+     "properties": {
+      "startDate": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "endExclusive": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "ordinaryCallMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "recallCallMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "investmentsMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "recycledInvestmentMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "feesMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "expensesMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "portfolioDistributionsMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "lpDistributionsMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "recallableLpDistributionsMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "retainedForRecyclingMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      }
+     },
+     "additionalProperties": false
+    },
+    "minItems": 1,
+    "maxItems": 120
+   }
+  },
+  "additionalProperties": false
+ },
+ "outputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "model",
+   "modelVersion",
+   "experimentStatus",
+   "assurance",
+   "currency",
+   "minorDigits",
+   "periods",
+   "computationStatus",
+   "endingUnfundedOriginalCommitmentMinor",
+   "endingRecallableUncalledMinor",
+   "forecastError",
+   "noticeStatus"
+  ],
+  "properties": {
+   "model": {
+    "const": "GF-M39"
+   },
+   "modelVersion": {
+    "const": "fund-cash-1.0.0"
+   },
+   "experimentStatus": {
+    "const": "not_run"
+   },
+   "assurance": {
+    "const": "unsupported_complete_workload"
+   },
+   "currency": {
+    "type": "string",
+    "pattern": "^[A-Z]{3}$"
+   },
+   "minorDigits": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 6
+   },
+   "periods": {
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 120,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "startDate",
+      "endExclusive",
+      "openingCashMinor",
+      "actualContributionsMinor",
+      "closingCashMinor",
+      "closingRecyclingReserveMinor",
+      "fundingGapMinor",
+      "lps",
+      "cumulativeRecycledInvestmentMinor",
+      "cashResidualMinor",
+      "recyclingResidualMinor"
+     ],
+     "properties": {
+      "startDate": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "endExclusive": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "openingCashMinor": {
+       "type": "string",
+       "pattern": "^(?:0|-?[1-9][0-9]*)$"
+      },
+      "actualContributionsMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]*)$"
+      },
+      "closingCashMinor": {
+       "type": "string",
+       "pattern": "^(?:0|-?[1-9][0-9]*)$"
+      },
+      "closingRecyclingReserveMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]*)$"
+      },
+      "fundingGapMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]*)$"
+      },
+      "lps": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 100,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "lpId",
+         "ordinaryCallMinor",
+         "recallCallMinor",
+         "actualContributionMinor",
+         "distributionMinor",
+         "unfundedOriginalCommitmentMinor",
+         "uncalledOriginalCommitmentMinor",
+         "unpaidCallsMinor",
+         "recallableUncalledMinor",
+         "commitmentResidualMinor"
+        ],
+        "properties": {
+         "lpId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+         },
+         "ordinaryCallMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+         },
+         "recallCallMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+         },
+         "actualContributionMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+         },
+         "distributionMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+         },
+         "unfundedOriginalCommitmentMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+         },
+         "uncalledOriginalCommitmentMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+         },
+         "unpaidCallsMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+         },
+         "recallableUncalledMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)$"
+         },
+         "commitmentResidualMinor": {
+          "const": "0"
+         }
+        }
+       }
+      },
+      "cumulativeRecycledInvestmentMinor": {
+       "type": "string",
+       "pattern": "^(?:0|[1-9][0-9]*)$"
+      },
+      "cashResidualMinor": {
+       "const": "0"
+      },
+      "recyclingResidualMinor": {
+       "const": "0"
+      }
+     }
+    }
+   },
+   "computationStatus": {
+    "enum": [
+     "funded_plan",
+     "unfunded_plan"
+    ]
+   },
+   "endingUnfundedOriginalCommitmentMinor": {
+    "type": "string",
+    "pattern": "^(?:0|[1-9][0-9]*)$"
+   },
+   "endingRecallableUncalledMinor": {
+    "type": "string",
+    "pattern": "^(?:0|[1-9][0-9]*)$"
+   },
+   "forecastError": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "status",
+     "reason"
+    ],
+    "properties": {
+     "status": {
+      "const": "unavailable"
+     },
+     "reason": {
+      "const": "no_realised_observations"
+     }
+    }
+   },
+   "noticeStatus": {
+    "const": "simulation_only_not_issued"
+   }
+  }
+ }
+}

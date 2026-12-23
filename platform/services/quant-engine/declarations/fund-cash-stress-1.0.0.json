@@ -1,0 +1,1120 @@
+{
+ "declaration": "model-version-declaration",
+ "modelDefinitionId": "model-fund-cash-flow-modeler",
+ "experimentId": "GF-M39",
+ "issue": 151,
+ "producer": {
+  "version": "fund-cash-stress-1.0.0",
+  "modelVersionId": "fund-cash-stress-1_0_0",
+  "module": "gefi_quant.fund_cash_stress",
+  "entry": "gefi_quant.fund_cash_stress.fund_cash_stress",
+  "path": "services/quant-engine/gefi_quant/fund_cash_stress.py",
+  "sha256": "db693d57128f963d5b492326332ceac217856c881b8ee2945de7981faf0f6a7b",
+  "dependencies": [
+   {
+    "path": "services/quant-engine/gefi_quant/__init__.py",
+    "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cap_table.py",
+    "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cash.py",
+    "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/debt.py",
+    "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/discounting.py",
+    "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/fund_cash.py",
+    "sha256": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/fund_cash_scenarios.py",
+    "sha256": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/reference_common.py",
+    "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/waterfall.py",
+    "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+   }
+  ]
+ },
+ "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+ "dataRequirement": "none",
+ "capability": "deterministic",
+ "permittedUse": [
+  "Synthetic or caller-assumption fund cash planning research."
+ ],
+ "prohibitedUses": [
+  "Issuing a capital call or distribution notice, or moving money.",
+  "Presenting a plan as a forecast of realised calls, distributions or fund performance.",
+  "Use on real fund or investor records, or in a production or automated workflow, without separate authorization."
+ ],
+ "units": {
+  "money": "integer minor units of base.currency as decimal strings",
+  "shift": "Whole plan periods.",
+  "fulfillment": "parts per million of each requested call",
+  "delta": "Stressed minus baseline, in minor units."
+ },
+ "horizon": "The fund-cash-1.0.0 horizon, with 1 to 20 named stresses. Early deployment stops at the first period; exits delayed past the last period are dropped and counted.",
+ "rounding": "As fund-cash-1.0.0. All differences are exact.",
+ "missingValues": "A stressed plan that breaks a fund rule is reported as infeasible with null metrics and its error code. It is left out of the liquidity requirement and listed there.",
+ "refusals": {
+  "typed": "NumericalError codes: STRESS_LIMIT, DUPLICATE_STRESS, EMPTY_STRESS, UNKNOWN_LP, DUPLICATE_LP, OVERRIDE_LIMIT, and the fund-cash-1.0.0 codes for an invalid base plan.",
+  "assurance": "proof_required returns a blocked result."
+ },
+ "limitations": [
+  "Stresses are caller-chosen what-if cases with no probability attached.",
+  "The liquidity requirement covers the baseline and feasible stresses only, so it can understate need when stresses are infeasible.",
+  "The module's second entry, fund_cash_reconciliation, reports this version string but has a different contract and is not covered by this declaration."
+ ],
+ "evidence": {
+  "referenceStudy": {
+   "profile": "fund-cash-stress-2026-12-04",
+   "inputs": {
+    "path": "services/quant-engine/tests/reference_studies/fund-cash-stress-2026-12-04-inputs.json",
+    "sha256": "727b10115c1c8811edef1d968ccfb83d9b47b41a8128d590d75d6587b604ff2e"
+   },
+   "observations": {
+    "path": "services/quant-engine/tests/reference_studies/fund-cash-stress-2026-12-04-observed.json",
+    "sha256": "715a7cd6a9891604bbaa85bf58d477befe3d42853d50cadb04b4754c3f4500d7"
+   }
+  },
+  "experimentStatus": "not_run",
+  "tests": [
+   "services/quant-engine/tests/test_fund_cash_stress.py",
+   "evaluation/tests/test_fund_cash_stress_declaration.py"
+  ]
+ },
+ "inputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "requestedAssurance",
+   "base",
+   "stresses"
+  ],
+  "properties": {
+   "requestedAssurance": {
+    "enum": [
+     "none",
+     "proof_required"
+    ]
+   },
+   "base": {
+    "type": "object",
+    "required": [
+     "currency",
+     "minorDigits",
+     "startDate",
+     "investmentPeriodEndExclusive",
+     "recyclingEndExclusive",
+     "recyclingLimitMinor",
+     "allocationPolicy",
+     "openingPolicy",
+     "lps",
+     "periods"
+    ],
+    "properties": {
+     "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+     },
+     "minorDigits": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "startDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+     },
+     "investmentPeriodEndExclusive": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+     },
+     "recyclingEndExclusive": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+     },
+     "recyclingLimitMinor": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+     },
+     "allocationPolicy": {
+      "const": "remaining_uncalled_commitment_and_original_commitment_distributions"
+     },
+     "openingPolicy": {
+      "const": "new_fund_zero_prior_activity"
+     },
+     "lps": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "commitmentMinor",
+        "callFulfillmentPpm"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "commitmentMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "callFulfillmentPpm": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000000
+        }
+       },
+       "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 100
+     },
+     "periods": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "startDate",
+        "endExclusive",
+        "ordinaryCallMinor",
+        "recallCallMinor",
+        "investmentsMinor",
+        "recycledInvestmentMinor",
+        "feesMinor",
+        "expensesMinor",
+        "portfolioDistributionsMinor",
+        "lpDistributionsMinor",
+        "recallableLpDistributionsMinor",
+        "retainedForRecyclingMinor"
+       ],
+       "properties": {
+        "startDate": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "endExclusive": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "ordinaryCallMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "recallCallMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "investmentsMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "recycledInvestmentMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "feesMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "expensesMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "portfolioDistributionsMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "lpDistributionsMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "recallableLpDistributionsMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        "retainedForRecyclingMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        }
+       },
+       "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 120
+     }
+    },
+    "additionalProperties": false
+   },
+   "stresses": {
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 20,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "advanceInvestmentPeriods",
+      "delayExitPeriods",
+      "recyclingLimitMinor",
+      "fulfillmentOverrides"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "advanceInvestmentPeriods": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 119
+      },
+      "delayExitPeriods": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 120
+      },
+      "recyclingLimitMinor": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "fulfillmentOverrides": {
+       "type": "array",
+       "minItems": 0,
+       "maxItems": 100,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "lpId",
+         "callFulfillmentPpm"
+        ],
+        "properties": {
+         "lpId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+         },
+         "callFulfillmentPpm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "outputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "units",
+     "currency",
+     "minorDigits",
+     "callNotices",
+     "baseline",
+     "baselineReconciliation",
+     "stresses",
+     "computedStressCount",
+     "infeasibleStressCount",
+     "liquidityRequirement"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M39"
+     },
+     "modelVersion": {
+      "const": "fund-cash-stress-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "computed_provisional"
+     },
+     "units": {
+      "const": {
+       "money": "integer minor units of base.currency as decimal strings",
+       "shift": "whole slice-1 periods",
+       "fulfillment": "parts per million of each requested call",
+       "delta": "stressed minus baseline, minor units"
+      }
+     },
+     "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+     },
+     "minorDigits": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "callNotices": {
+      "const": "not_issued_forecast_only"
+     },
+     "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "planStatus",
+       "maxFundingGapMinor",
+       "firstFundingGapPeriod",
+       "fundingGapPeriodCount",
+       "minClosingCashMinor",
+       "endingCashMinor",
+       "totalCalledMinor",
+       "totalPaidMinor",
+       "endingUnpaidCallsMinor",
+       "totalDistributedMinor",
+       "endingUnfundedOriginalCommitmentMinor",
+       "endingRecallableUncalledMinor",
+       "cumulativeRecycledInvestmentMinor",
+       "recyclingHeadroomMinor",
+       "pacing"
+      ],
+      "properties": {
+       "planStatus": {
+        "enum": [
+         "funded_plan",
+         "unfunded_plan"
+        ]
+       },
+       "maxFundingGapMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "firstFundingGapPeriod": {
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "fundingGapPeriodCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 120
+       },
+       "minClosingCashMinor": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+       },
+       "endingCashMinor": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+       },
+       "totalCalledMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "totalPaidMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "endingUnpaidCallsMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "totalDistributedMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "endingUnfundedOriginalCommitmentMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "endingRecallableUncalledMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "cumulativeRecycledInvestmentMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "recyclingHeadroomMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "pacing": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 120,
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "startDate",
+          "calledMinor",
+          "paidMinor",
+          "distributedMinor",
+          "closingCashMinor",
+          "fundingGapMinor"
+         ],
+         "properties": {
+          "startDate": {
+           "type": "string",
+           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "calledMinor": {
+           "type": "string",
+           "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "paidMinor": {
+           "type": "string",
+           "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "distributedMinor": {
+           "type": "string",
+           "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "closingCashMinor": {
+           "type": "string",
+           "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "fundingGapMinor": {
+           "type": "string",
+           "pattern": "^(?:0|[1-9][0-9]*)$"
+          }
+         }
+        }
+       }
+      }
+     },
+     "baselineReconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "status",
+       "method",
+       "checks"
+      ],
+      "properties": {
+       "status": {
+        "const": "passed"
+       },
+       "method": {
+        "const": "identities recomputed from config and plan rows; residuals summed over periods and LPs"
+       },
+       "checks": {
+        "type": "array",
+        "minItems": 9,
+        "maxItems": 9,
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "check",
+          "status",
+          "absoluteResidualMinor"
+         ],
+         "properties": {
+          "check": {
+           "enum": [
+            "call_allocation_conservation",
+            "distribution_allocation_conservation",
+            "contribution_conservation",
+            "fulfillment_rule",
+            "cash_roll_forward",
+            "called_paid_unpaid_reconciliation",
+            "commitment_reconciliation",
+            "recallable_capacity_reconciliation",
+            "recycling_no_double_count"
+           ]
+          },
+          "status": {
+           "const": "passed"
+          },
+          "absoluteResidualMinor": {
+           "const": "0"
+          }
+         }
+        }
+       }
+      }
+     },
+     "stresses": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+       "oneOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "stressId",
+          "axes",
+          "shift",
+          "status",
+          "errorCode",
+          "errorField",
+          "metrics",
+          "deltas",
+          "reconciliation"
+         ],
+         "properties": {
+          "stressId": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "axes": {
+           "type": "array",
+           "minItems": 1,
+           "maxItems": 4,
+           "items": {
+            "enum": [
+             "accelerated_deployment",
+             "delayed_exits",
+             "recycling_limit",
+             "defaulting_participants"
+            ]
+           },
+           "uniqueItems": true
+          },
+          "shift": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "investmentCallItems",
+            "clampedToFirstPeriodItems",
+            "distributionExitItems",
+            "beyondTermExitItems",
+            "droppedPortfolioDistributionsMinor",
+            "droppedLpDistributionsMinor",
+            "policy"
+           ],
+           "properties": {
+            "investmentCallItems": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 120
+            },
+            "clampedToFirstPeriodItems": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 120
+            },
+            "distributionExitItems": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 120
+            },
+            "beyondTermExitItems": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 120
+            },
+            "droppedPortfolioDistributionsMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "droppedLpDistributionsMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "policy": {
+             "const": "advance_clamped_to_first_period; exits_beyond_term_dropped_and_counted"
+            }
+           }
+          },
+          "status": {
+           "const": "computed"
+          },
+          "errorCode": {
+           "const": null
+          },
+          "errorField": {
+           "const": null
+          },
+          "metrics": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "planStatus",
+            "maxFundingGapMinor",
+            "firstFundingGapPeriod",
+            "fundingGapPeriodCount",
+            "minClosingCashMinor",
+            "endingCashMinor",
+            "totalCalledMinor",
+            "totalPaidMinor",
+            "endingUnpaidCallsMinor",
+            "totalDistributedMinor",
+            "endingUnfundedOriginalCommitmentMinor",
+            "endingRecallableUncalledMinor",
+            "cumulativeRecycledInvestmentMinor",
+            "recyclingHeadroomMinor",
+            "pacing"
+           ],
+           "properties": {
+            "planStatus": {
+             "enum": [
+              "funded_plan",
+              "unfunded_plan"
+             ]
+            },
+            "maxFundingGapMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "firstFundingGapPeriod": {
+             "anyOf": [
+              {
+               "type": "string",
+               "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "fundingGapPeriodCount": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 120
+            },
+            "minClosingCashMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "endingCashMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "totalCalledMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "totalPaidMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "endingUnpaidCallsMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "totalDistributedMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "endingUnfundedOriginalCommitmentMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "endingRecallableUncalledMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "cumulativeRecycledInvestmentMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "recyclingHeadroomMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "pacing": {
+             "type": "array",
+             "minItems": 1,
+             "maxItems": 120,
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+               "startDate",
+               "calledMinor",
+               "paidMinor",
+               "distributedMinor",
+               "closingCashMinor",
+               "fundingGapMinor"
+              ],
+              "properties": {
+               "startDate": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+               },
+               "calledMinor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+               },
+               "paidMinor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+               },
+               "distributedMinor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+               },
+               "closingCashMinor": {
+                "type": "string",
+                "pattern": "^(?:0|-?[1-9][0-9]*)$"
+               },
+               "fundingGapMinor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+               }
+              }
+             }
+            }
+           }
+          },
+          "deltas": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "maxFundingGapMinor",
+            "minClosingCashMinor",
+            "endingCashMinor",
+            "totalCalledMinor",
+            "totalPaidMinor",
+            "endingUnpaidCallsMinor",
+            "totalDistributedMinor",
+            "endingUnfundedOriginalCommitmentMinor",
+            "endingRecallableUncalledMinor",
+            "cumulativeRecycledInvestmentMinor"
+           ],
+           "properties": {
+            "maxFundingGapMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "minClosingCashMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "endingCashMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "totalCalledMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "totalPaidMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "endingUnpaidCallsMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "totalDistributedMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "endingUnfundedOriginalCommitmentMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "endingRecallableUncalledMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            },
+            "cumulativeRecycledInvestmentMinor": {
+             "type": "string",
+             "pattern": "^(?:0|-?[1-9][0-9]*)$"
+            }
+           }
+          },
+          "reconciliation": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "status",
+            "method",
+            "checks"
+           ],
+           "properties": {
+            "status": {
+             "const": "passed"
+            },
+            "method": {
+             "const": "identities recomputed from config and plan rows; residuals summed over periods and LPs"
+            },
+            "checks": {
+             "type": "array",
+             "minItems": 9,
+             "maxItems": 9,
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+               "check",
+               "status",
+               "absoluteResidualMinor"
+              ],
+              "properties": {
+               "check": {
+                "enum": [
+                 "call_allocation_conservation",
+                 "distribution_allocation_conservation",
+                 "contribution_conservation",
+                 "fulfillment_rule",
+                 "cash_roll_forward",
+                 "called_paid_unpaid_reconciliation",
+                 "commitment_reconciliation",
+                 "recallable_capacity_reconciliation",
+                 "recycling_no_double_count"
+                ]
+               },
+               "status": {
+                "const": "passed"
+               },
+               "absoluteResidualMinor": {
+                "const": "0"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "stressId",
+          "axes",
+          "shift",
+          "status",
+          "errorCode",
+          "errorField",
+          "metrics",
+          "deltas",
+          "reconciliation"
+         ],
+         "properties": {
+          "stressId": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "axes": {
+           "type": "array",
+           "minItems": 1,
+           "maxItems": 4,
+           "items": {
+            "enum": [
+             "accelerated_deployment",
+             "delayed_exits",
+             "recycling_limit",
+             "defaulting_participants"
+            ]
+           },
+           "uniqueItems": true
+          },
+          "shift": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "investmentCallItems",
+            "clampedToFirstPeriodItems",
+            "distributionExitItems",
+            "beyondTermExitItems",
+            "droppedPortfolioDistributionsMinor",
+            "droppedLpDistributionsMinor",
+            "policy"
+           ],
+           "properties": {
+            "investmentCallItems": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 120
+            },
+            "clampedToFirstPeriodItems": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 120
+            },
+            "distributionExitItems": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 120
+            },
+            "beyondTermExitItems": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 120
+            },
+            "droppedPortfolioDistributionsMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "droppedLpDistributionsMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]*)$"
+            },
+            "policy": {
+             "const": "advance_clamped_to_first_period; exits_beyond_term_dropped_and_counted"
+            }
+           }
+          },
+          "status": {
+           "const": "infeasible_stressed_plan"
+          },
+          "errorCode": {
+           "type": "string",
+           "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "errorField": {
+           "type": "string"
+          },
+          "metrics": {
+           "const": null
+          },
+          "deltas": {
+           "const": null
+          },
+          "reconciliation": {
+           "const": null
+          }
+         }
+        }
+       ]
+      }
+     },
+     "computedStressCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+     },
+     "infeasibleStressCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+     },
+     "liquidityRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "maxFundingGapMinor",
+       "attainedBy",
+       "excludedInfeasibleStressIds",
+       "basis"
+      ],
+      "properties": {
+       "maxFundingGapMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+       },
+       "attainedBy": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 21,
+        "items": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        }
+       },
+       "excludedInfeasibleStressIds": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 20,
+        "items": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        }
+       },
+       "basis": {
+        "const": "baseline and computed stresses only; infeasible stresses are excluded and listed"
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "code"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M39"
+     },
+     "modelVersion": {
+      "const": "fund-cash-stress-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "blocked"
+     },
+     "code": {
+      "const": "UNSUPPORTED_CAPABILITY"
+     }
+    }
+   }
+  ]
+ }
+}
