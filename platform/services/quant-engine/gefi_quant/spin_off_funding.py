@@ -3,7 +3,7 @@
 spin-off-1.0.0 and 1.1.0 accept a negative opening balance and look for a funding gap only at each period
 close. An entity that starts short and recovers inside the first period is therefore reported as computed with
 a zero gap. This version returns the 1.1.0 output unchanged under ``spinOffPerimeter`` and adds the opening
-gap, the largest gap over every tested date and a status that blocks on either.
+gap, the largest gap over every tested date and a status that blocks on either, or on an unmapped balance.
 """
 
 from .cash import day
@@ -32,6 +32,9 @@ def spin_off_separation_funding(c):
     parent, spin = (_entity(separation[f"{side}OpeningCashMinor"], when, base["periods"], side)
                     for side in ("parent", "spin"))
     opening_gap = any(int(entity["openingFundingGapMinor"]) for entity in (parent, spin))
+    status = "blocked_separation_funding" if opening_gap else base["computationStatus"]
+    if status == "computed" and perimeter["perimeterStatus"] == "blocked_unmapped_balance":
+        status = "blocked_unmapped_balance"
     return {
         "model": "GF-M25",
         "modelVersion": VERSION,
@@ -39,7 +42,7 @@ def spin_off_separation_funding(c):
         "assurance": "unsupported_complete_workload",
         "currency": base["currency"],
         "minorDigits": base["minorDigits"],
-        "computationStatus": "blocked_separation_funding" if opening_gap else base["computationStatus"],
+        "computationStatus": status,
         "separationFunding": {
             "separationDate": when,
             # Only a complete 1.1.0 perimeter ties the opening cash to a balance sheet.
