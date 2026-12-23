@@ -14,6 +14,7 @@ import { fileSha256, gfmManifestV2, summarizeManifestV2, type GfmProtocol } from
 import { GFM_REPORT_DETAIL_ENFORCED, admitGfmExperiments, loadProtocols, producerIdentity, reportDetailSummary } from "./gfm-experiment-admission.mts";
 import { checkModelDeclarations } from "./model-declarations.mts";
 import { checkModelEvidenceRegister } from "./model-evidence-register.mts";
+import { environmentIdentity, sourceIdentity } from "./financial-identity.mts";
 import { discoverRegisteredStudies } from "./registered-studies.mts";
 import { admissionBundle } from "./gfm-admission-bundle.mts";
 import { projectNumericalReceiptStatus } from "../packages/schemas/src/domain/receipt-status-projection.ts";
@@ -85,22 +86,6 @@ function requirePassingSuite(value: Suite | null) {
   return value;
 }
 
-/** The source the financial tier depends on, measured from the checkout (re-measured independently by the replay). */
-async function sourceIdentity() {
-  const revision = git("rev-parse", "HEAD");
-  const sourceTree = git("ls-tree", "-r", "HEAD", "--", "packages/calc", "packages/schemas", "services/quant-engine", "evaluation",
-    "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/gfm-manifest-v2.mts", "ci/gfm-admission-bundle.mts", "ci/gfm-replay.mts", "ci/model-declarations.mts", "ci/import_closure.py", "ci/registered-studies.mts", "ci/experiment-coverage.mts", "ci/compared-reference-admission.mts",
-    "ci/quote-iv-reference-admission.mts", "ci/variance-curve-reference-admission.mts", "ci/financial-conformance.mts",
-    "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml");
-  return { revision, sourceDigest: await bytesDigest(new TextEncoder().encode(sourceTree)) };
-}
-
-/** The interpreters and platform the run executes on (re-measured independently by the replay). */
-async function environmentIdentity() {
-  const runtime = { node: process.version, pnpm: command("pnpm", ["--version"]), python: command(python, ["--version"]), platform: process.platform, arch: process.arch };
-  return { runtime, environmentDigest: await digest("environment", runtime) };
-}
-
 async function run() {
   if (git("status", "--porcelain")) throw new Error("financial conformance requires a clean checkout");
   mkdirSync(dirname(output), { recursive: true });
@@ -109,8 +94,8 @@ async function run() {
   stage = "fixtures";
   const catalogue = validateRegistry(JSON.parse(readFileSync(join(root, "packages/schemas/src/domain/catalogue.v1.json"), "utf8")));
   const byExperiment = new Map(catalogue.map((definition) => [definition.experimentId, definition]));
-  const { sourceDigest } = await sourceIdentity();
-  const { runtime, environmentDigest } = await environmentIdentity();
+  const { sourceDigest } = await sourceIdentity(root);
+  const { runtime, environmentDigest } = await environmentIdentity(root, python);
   const runnerBytes = readFileSync(fileURLToPath(import.meta.url));
   const engine = { id: "financial-conformance-runner", sha256: await bytesDigest(runnerBytes), bytes: runnerBytes.length, mediaType: "text/typescript" };
   const policy = await digest("policy", { fixtureScope: "public_synthetic", requestedAssurance: "none" });
@@ -295,8 +280,8 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     { measurement: { module: string; dependencies: { module: string }[] } };
   // The replay runner measures its own identity now, from the checkout, the reference plans and the interpreters,
   // instead of reusing the values frozen into the manifests.
-  const replaySource = await sourceIdentity();
-  const replayEnvironment = await environmentIdentity();
+  const replaySource = await sourceIdentity(root);
+  const replayEnvironment = await environmentIdentity(root, python);
   const replayPlans = JSON.parse(readFileSync(join(root, "ci/financial-owner-reference-plans.json"), "utf8"));
   const replayReports = join(output, "gfm-replay-reports");
   let replayed = false;
