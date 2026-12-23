@@ -44,7 +44,10 @@ pnpm evidence:reproduce export.tar
 ```
 
 `evidence:verify` checks the bytes ([details](evidence-export-verification.md)). `evidence:reproduce` rebuilds the bundle from the
-records, runs the model again and compares the output. It needs the interpreter the original run used to answer `identical`.
+records, runs the model again and compares the output. It needs the interpreter the original run used to answer `identical`. A file missing
+from the checkout is refused by name.
+
+Someone who reproduces the venture round pack follows [this packet](reproductions/README.md).
 
 ## Limits
 
