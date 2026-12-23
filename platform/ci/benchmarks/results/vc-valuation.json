@@ -7,14 +7,14 @@
   "declarationSha256": "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
   "inputSha256": "9ce073def0366bc587210f16821036b8e68239e2c7f2e3cceabe3edfd23b0d22",
   "referenceSha256": "916cafa916a2d8d2eb12d57458e82bdcd368052a8b276b67e9e258a276da298b",
-  "sourceRevision": null,
-  "runtime": null,
+  "sourceRevision": "0e129c7bd1a3acf2369f456633db2ba76f985b39",
+  "runtime": "CPython 3.13.18",
   "comparisons": [
     {
       "baselineId": "hand-derivation",
       "baselineKind": "independent hand derivation",
-      "outcome": "not_run",
-      "reason": "registered_not_run",
+      "outcome": "passed",
+      "reason": null,
       "tolerance": [
         {
           "id": "no-difference",
@@ -37,7 +37,27 @@
           "rationale": "A run that compares fewer values must not pass. The producer reports a refused case as an error code without its field, and its declared input schema refuses moic-with-day-count before the model runs, so three registered checks cannot be compared."
         }
       ],
-      "observed": null
+      "observed": {
+        "compared": 21,
+        "differences": [],
+        "notObserved": [
+          {
+            "case": "dilution-after-exit",
+            "path": "field",
+            "expected": "date"
+          },
+          {
+            "case": "moic-with-day-count",
+            "path": "errorCode",
+            "expected": "TARGET_TERMS_REQUIRED"
+          },
+          {
+            "case": "moic-with-day-count",
+            "path": "field",
+            "expected": "target"
+          }
+        ]
+      }
     }
   ]
 }

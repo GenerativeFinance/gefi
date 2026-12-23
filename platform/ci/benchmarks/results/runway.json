@@ -7,14 +7,14 @@
   "declarationSha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
   "inputSha256": "3ce94e9affeb566d0ac18d16d1e54cf92ece1c17b0840dfb059f93c4a1f73746",
   "referenceSha256": "72a3ced05e176eb5fa583456b8e01f37e930435f6d2a85046304501f1d917443",
-  "sourceRevision": null,
-  "runtime": null,
+  "sourceRevision": "0e129c7bd1a3acf2369f456633db2ba76f985b39",
+  "runtime": "CPython 3.13.18",
   "comparisons": [
     {
       "baselineId": "hand-derivation",
       "baselineKind": "independent hand derivation",
-      "outcome": "not_run",
-      "reason": "registered_not_run",
+      "outcome": "passed",
+      "reason": null,
       "tolerance": [
         {
           "id": "no-difference",
@@ -37,13 +37,33 @@
           "rationale": "A run that compares fewer values must not pass. The producer reports a refused case as an error code without its field, so three registered field checks cannot be compared."
         }
       ],
-      "observed": null
+      "observed": {
+        "compared": 31,
+        "differences": [],
+        "notObserved": [
+          {
+            "case": "stale-blocked",
+            "path": "field",
+            "expected": "sourceObservedOn"
+          },
+          {
+            "case": "zero-funding-rejected",
+            "path": "field",
+            "expected": "seed"
+          },
+          {
+            "case": "int64-hiring-overflow-refused",
+            "path": "field",
+            "expected": "hiringCostMinor"
+          }
+        ]
+      }
     },
     {
       "baselineId": "atlas-exact-balances",
       "baselineKind": "independent recomputation of another method",
       "outcome": "not_run",
-      "reason": "registered_not_run",
+      "reason": "method_not_shown_to_match",
       "tolerance": [],
       "observed": null
     }
