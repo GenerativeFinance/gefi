@@ -1,0 +1,42 @@
+# Funding workflow reference
+
+Offline reference for [#1570](https://github.com/GenerativeFinance/gefi/issues/1570), [#1571](https://github.com/GenerativeFinance/gefi/issues/1571) and [#1572](https://github.com/GenerativeFinance/gefi/issues/1572). It never submits an application, contacts a funder, pays anyone or changes a project's cash. Every sponsor, notice and award in its tests is fictional.
+
+The code is `platform/packages/schemas/src/domain/funding-workflow.ts`. It continues from the [funding scope](funding-scope-reference.md) reference and the merged notice, eligibility and funding-gap references.
+
+## Sponsorships and bounties
+
+- They are separate types. Both state the rights, evaluation rules, reviewer, maintenance owner, withdrawal and dispute terms.
+- Saving needs the digest of the preview and a project chosen by id. Fixtures cannot be imported.
+- An exclusive task has one claimant. A competition has several, and at most one accepted submission.
+- The reviewer is never the sponsor or a contributor. A rights dispute reopens an accepted submission.
+- Requested, documented and received amounts are separate totals for each currency. Accepted work changes none of them.
+
+## Application package
+
+- The budget must equal the request and the match contribution.
+- A recipient sees only permitted claims and attachments. Confidential lines are merged into one amount. A single confidential line is refused, because the merged amount would show it.
+- An approval belongs to one package digest. Any change to a reviewed part invalidates it.
+- The notice revision, state, deadline, currency and ceiling, the reviewer's grant, open conditions and project access are checked again at export.
+
+## Submissions
+
+- A portal visit, an export, a stated submission and an independently checked acknowledgment are four different records.
+- A resubmission is a separately reviewed package, linked to one that was returned.
+- One award is recorded. A contradictory amount becomes a dispute for a reviewer, and the first documented amount stays.
+- A late receipt is kept and does not revive a withdrawn application.
+
+## Not done
+
+- No storage, route or UI. `funding-brief.ts` still keeps drafts in the browser tab.
+- Permitted funding activities depend on #1254, which is unanswered.
+- Post-award restrictions and obligations are in the merged award reconciliation (#1573).
+- Caller-supplied times, grants and notices are trusted here. A service must supply them.
+
+## Reproduce
+
+From `platform/packages/schemas`:
+
+```sh
+pnpm exec vitest run src/domain/funding-workflow.test.ts
+```
