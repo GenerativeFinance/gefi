@@ -119,7 +119,8 @@ class ProjectFundingRequirementTests(unittest.TestCase):
         with_interest = project_funding_requirement(config(events, proposedDraw=proposed, covenantTests=[test]))
         self.assertEqual(with_interest["leastDraw"]["principalMinor"], "6060607")  # ceil(6,000,000 / 0.99)
         self.assertEqual(with_interest["covenantTests"][0]["drawInterestMinor"], "60607")
-        self.assertEqual(codes(with_interest), ["covenant_breach_after_draw"])
+        # The loan stays out after its one interest payment, so what accrues from there is also unresolved.
+        self.assertEqual(codes(with_interest), ["interest_unpaid_at_horizon_end", "covenant_breach_after_draw"])
         # Interest paid on the test date belongs to that test, and only to that one.
         pair = [{**test, "id": "same-day", "testDate": "2026-04-01"}, test]
         rows = project_funding_requirement(config(events, proposedDraw=proposed, covenantTests=pair))["covenantTests"]
@@ -135,6 +136,50 @@ class ProjectFundingRequirementTests(unittest.TestCase):
         bridge[1]["amountMinor"] = str(60 * K - 1)
         self.assertEqual(project_funding_requirement(config(bridge, proposedDraw=proposed))["leastDraw"]["unavailableReason"],
                          "deficit_after_repayment")
+
+    def test_covenant_counts_principal_repaid_in_its_window(self):
+        # 60,000 of cash flow against 40,000 of other service is 1.5. With the 60,000 repayment it is 60/100 = 0.6.
+        bridge = [event("a", "2026-04-01", 60 * K), event("in", "2026-06-01", 60 * K, "receipt")]
+        tests = [{"id": f"t{when}", "testDate": when, "cfadsMinor": str(60 * K), "scheduledDebtServiceMinor": str(40 * K),
+                  "minimumPpm": 1_250_000, "termsEvidenceId": "covenant-v1"} for when in ("2026-06-30", "2026-07-01", "2026-12-31")]
+        proposed = draw(repayment={"date": "2026-07-01", "order": 1})
+        result = project_funding_requirement(config(bridge, proposedDraw=proposed, covenantTests=tests))
+        self.assertEqual([(row["coverage"], row["drawPrincipalMinor"], row["debtServiceMinor"], row["status"]) for row in result["covenantTests"]],
+                         [({"numerator": "3", "denominator": "2"}, "0", str(40 * K), "met"),
+                          ({"numerator": "3", "denominator": "5"}, str(60 * K), str(100 * K), "breach"),
+                          ({"numerator": "3", "denominator": "2"}, "0", str(40 * K), "met")])
+        self.assertEqual(codes(result), ["covenant_breach_after_draw"])
+        self.assertFalse(draft_brief(result)["coverage"]["decisionReady"])
+
+    def test_draw_outstanding_past_maturity_is_unresolved(self):
+        # Left out until the horizon ends on 2027-03-01, or repaid on 2026-07-01. Maturity on that same day is in time.
+        bridge = [event("a", "2026-04-01", 60 * K), event("in", "2026-06-01", 60 * K, "receipt")]
+        repaid = {"date": "2026-07-01", "order": 1}
+        for events, repayment, maturity, late in ((FLAT, None, "2027-02-28", True), (FLAT, None, "2027-03-01", False),
+                                                  (bridge, repaid, "2026-06-30", True), (bridge, repaid, "2026-07-01", False)):
+            with self.subTest(maturity=maturity):
+                result = project_funding_requirement(config(events, proposedDraw=draw(facility=facility(maturityDate=maturity), repayment=repayment)))
+                self.assertEqual(result["leastDraw"]["principalMinor"], str(60 * K))
+                self.assertEqual(result["unresolvedConditions"], [{"code": "draw_outstanding_past_maturity", "evidenceId": "terms-v1"}] if late else [])
+                self.assertEqual(result["status"], "requirement_unresolved" if late else "requirement_conditional")
+        solvent = config(FLAT, openingSettledCashMinor=str(60 * K), proposedDraw=draw(facility=facility(maturityDate="2026-06-30")))
+        self.assertEqual(codes(project_funding_requirement(solvent)), [])
+
+    def test_interest_left_unpaid_at_the_horizon_end_is_reported(self):
+        # 2026-03-02 to 2027-03-01 is 364 days. Never paid: 6,000,000 x 12% x 364/360 = 728,000 cents.
+        # Paid once on 2026-04-01: 6,060,607 accrues ceil(735,353.65) = 735,354, less the 60,607 paid, is 674,747.
+        events = [event("a", "2026-04-01", 60 * K)]
+        paid = [{"date": "2026-04-01", "order": 2}]
+        for rate, payments, owed in ((120_000, [], "728000"), (120_000, paid, "674747"), (0, [], "0"), (0, paid, "0")):
+            with self.subTest(rate=rate, payments=len(payments)):
+                result = project_funding_requirement(config(events, proposedDraw=draw(annualRatePpm=rate, interestPayments=payments)))
+                self.assertEqual(result["hypotheticalFundedSchedule"]["accruedUnpaidInterestMinor"], owed)
+                self.assertEqual(codes(result), ["interest_unpaid_at_horizon_end"] if rate else [])
+        # Interest settled with the repayment leaves nothing owed.
+        final = {"date": "2026-07-01", "order": 1}
+        cleared = draw(annualRatePpm=120_000, interestPayments=[final], repayment={**final, "order": 2})
+        result = project_funding_requirement(config([*events, event("in", "2026-06-01", 70 * K, "receipt")], proposedDraw=cleared))
+        self.assertEqual((result["hypotheticalFundedSchedule"]["accruedUnpaidInterestMinor"], codes(result)), ("0", []))
 
     def test_brief_leads_with_the_deficit_and_withholds_coverage(self):
         passing = {"id": "q2", "testDate": "2026-06-30", "cfadsMinor": str(125 * K), "scheduledDebtServiceMinor": str(100 * K),
@@ -171,9 +216,15 @@ class ProjectFundingRequirementTests(unittest.TestCase):
 
     def test_refusals(self):
         slot = {"date": "2026-04-01", "order": 2}
+        whole = event("x", "2026-04-01", 1)
         for changes, code in (
             ({"proposedDraw": draw(requestDate="2026-02-28")}, "DRAW_OUTSIDE_HORIZON"),
             ({"proposedDraw": draw(settlementDelayDays=364)}, "DRAW_OUTSIDE_HORIZON"),
+            ({"proposedDraw": draw(requestDate="9999-12-31", settlementDelayDays=1)}, "DRAW_OUTSIDE_HORIZON"),
+            ({"events": [{}]}, "INPUT_FIELDS"), ({"events": ["x"]}, "INPUT_FIELDS"),
+            ({"events": [{key: value for key, value in whole.items() if key != "state"}]}, "INPUT_FIELDS"),
+            ({"events": [{**whole, "instrument": []}]}, "INVALID_EVENT_CLASSIFICATION"),
+            ({"events": [{**whole, "kind": "receipt", "state": {}}]}, "INVALID_EVENT_CLASSIFICATION"),
             ({"proposedDraw": draw(annualRatePpm=1_000_000, interestPayments=[{"date": "2027-02-28", "order": 1}],
                                    requestDate="2026-03-01")}, "INTEREST_EXCEEDS_PRINCIPAL"),
             ({"proposedDraw": draw(annualRatePpm=1, repayment=slot)}, "REPAYMENT_WITHOUT_FINAL_INTEREST"),
