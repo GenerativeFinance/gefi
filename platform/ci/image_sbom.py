@@ -30,6 +30,7 @@ SCHEMA_SHA256 = {
     "jsf-0.82.schema.json": "8bae002c25e723db7ee1f26afde680ae1a2b1a8f6b4b4b0fd65dc3becb090aae",
 }
 DIGEST = re.compile(r"^sha256:[a-f0-9]{64}$")
+HEX_SHA256 = re.compile(r"^[a-f0-9]{64}$")
 REVISION = re.compile(r"^[a-f0-9]{40}$")
 # The serial number is derived from the image and source, so one image at one revision always gets one serial.
 SERIAL_NAMESPACE = uuid.UUID("6f1d3c2e-8f0b-5b7a-9c1e-1286a0b5d000")
@@ -59,10 +60,26 @@ def convert(inventory, binding):
         raise SbomError("source_revision_unbound")
     if not isinstance(manifest, str) or not DIGEST.fullmatch(manifest):
         raise SbomError("manifest_digest_invalid")
+    config = binding.get("configDigest")
+    if not isinstance(config, str) or not DIGEST.fullmatch(config):
+        raise SbomError("config_digest_invalid")
+    candidate, rootfs, rootfs_bytes = inventory.get("candidate"), binding.get("rootfsSha256"), binding.get("rootfsBytes")
+    if (not isinstance(candidate, dict) or candidate.get("mediaType") != "application/x-tar"
+            or not isinstance(rootfs, str) or not HEX_SHA256.fullmatch(rootfs) or candidate.get("sha256") != rootfs
+            or type(rootfs_bytes) is not int or rootfs_bytes <= 0
+            or type(candidate.get("bytes")) is not int or candidate["bytes"] != rootfs_bytes):
+        raise SbomError("rootfs_unbound")
+
     images = [c for c in inventory["components"] if c["kind"] == "native_package"]
-    if len(images) != 1 or images[0]["version"] != manifest:
+    if len(images) != 1:
         raise SbomError("image_component_unbound")
     image = images[0]
+    image_source = image.get("source")
+    if (image.get("version") != manifest or not image.get("name") or image["name"] != binding.get("image")
+            or not isinstance(image_source, dict) or not image_source.get("path")
+            or image_source["path"] != binding.get("dockerfile") or image_source.get("revision") != revision
+            or image_source.get("artifactDigest") != manifest.removeprefix("sha256:")):
+        raise SbomError("image_component_unbound")
     ref = lambda c: c["id"]
     root = {
         "type": "container", "bom-ref": ref(image), "name": binding["image"], "version": manifest,

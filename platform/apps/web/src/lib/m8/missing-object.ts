@@ -76,7 +76,7 @@ export function missingState(state: MissingObject): MissingState {
     case "unknown_page":
       return {
         heading: "Workspace page not found",
-        detail: "No workspace page exists at this address.",
+        detail: `No workspace page exists at this address (${state.path}).`,
         links: [
           { href: "/home", label: "Return to Home" },
           { href: REGISTRY_HREF, label: "Browse the model registry" },

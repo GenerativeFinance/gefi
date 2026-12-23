@@ -138,16 +138,17 @@ try {
     // #98: a conditional approval that does not name the open critical finding is blocked, with focus on the reason.
     await page.getByRole("button", { name: "Keep decision draft in this session" }).click();
     await page.getByRole("alert").filter({ hasText: "Conditional approval blocked: F-1 is critical and open" }).waitFor();
-    assert.equal(await page.evaluate(() => document.activeElement?.id), "decision-reason");
+    await page.waitForFunction(() => document.activeElement?.dataset.testid === "decision-error-summary");
     await page.getByLabel("Reason and remaining conditions").fill(`${rationale} Condition: F-1 funded before Aug 2028.`);
     await page.getByRole("button", { name: "Keep decision draft in this session" }).click();
-    await page.getByRole("status").filter({ hasText: "Decision draft attached to RUN-2292" }).waitFor();
+    await page.getByRole("status").filter({ hasText: "Draft saved in this session for RUN-2292. Not submitted. No one was notified." }).waitFor();
     actions.push("kept the decision draft for RUN-2292");
 
     // 7. Reports keeps the pair, and the export contains it.
     await page.getByRole("navigation", { name: "Financial journey" }).getByRole("link", { name: "Reports" }).click();
     await page.waitForURL(/\/reports\?.*run=RUN-2292&compare=RUN-2291/);
     await page.getByRole("button", { name: "Preview JSON export" }).click();
+    await page.getByRole("radio", { name: "This run compared with RUN-2291" }).check();
     const exportLine = await page.getByTestId("export-comparison").innerText();
     assert.ok(exportLine.includes(`RUN-2292 minus RUN-2291 closing cash = USD ${swapped.signed}`), exportLine);
     const [download] = await Promise.all([

@@ -19,7 +19,8 @@ const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-a11y-structure";
 mkdirSync(output, { recursive: true });
 const routes = [
-  ...readdirSync(new URL("../src/app/(workspace)/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${d.name}`),
+  // A route group directory such as "(evidence-missing)" is not an address.
+  ...readdirSync(new URL("../src/app/(workspace)/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("(")).map((d) => `/${d.name}`),
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();

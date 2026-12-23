@@ -3,7 +3,9 @@
 Status: **draft template, not reviewed by counsel** (Refs #1251, #1254 question 6).
 Nothing in this file is an offer. No proposal based on it is sent before counsel has
 reviewed a named revision of this file and the review is recorded in section 9. Sending and
-contracting are owner actions.
+contracting are owner actions. This template has no signature or acceptance block, and
+neither it nor a filled copy authorises anyone (including an automated session) to send,
+sign, accept or commit to a proposal on GeFi's behalf.
 
 Placeholders are in `{{DOUBLE_BRACES}}`. A filled copy is kept only in the private store
 #1255 part 2 names, never in this repository. No price, partner name or company figure is
@@ -17,6 +19,8 @@ written here.
   14 December 2026, and the proposed default is to register before any payment).
 - Partner: `{{PARTNER_LEGAL_NAME}}` (private store only; the repository uses the
   pseudonymous id `{{PARTNER_ID}}`).
+- Governing law and jurisdiction: `{{GOVERNING_LAW_AND_JURISDICTION}}` (#1254 question 2;
+  written by counsel, not decided).
 
 ## 2. Purpose
 
@@ -78,6 +82,9 @@ Targets are set with the partner before the first session and are not changed af
 GeFi results are research outputs for qualified review. They are not advice. Features
 marked unavailable, simulated or demo in the product are not in scope.
 
+Liability, confidentiality and data-processing terms: `{{LEGAL_TERMS}}`, written by
+counsel. This template states none of them.
+
 ## 9. Counsel review (required before any proposal is sent)
 
 | Template revision (commit of this file) | Reviewed by (role, not name) | Review date | Outcome | Changes required |
@@ -91,4 +98,5 @@ The proposal record (`partner-results.schema.json`, kind `proposal`) cannot leav
 
 | Revision | Change | Counsel review |
 |---|---|---|
-| this commit | First draft (S01, 14 Dec 2026) | `not_run`: no counsel is named yet (#1254 question 6 open) |
+| first draft (#1348) | First draft (S01, 14 Dec 2026) | `not_run`: no counsel is named yet (#1254 question 6 open) |
+| this commit | Jurisdiction and legal-terms placeholders; no-authority statement (S01, 15 Dec 2026) | `not_run`: no counsel is named yet (#1254 question 6 open) |

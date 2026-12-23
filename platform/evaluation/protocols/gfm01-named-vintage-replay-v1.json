@@ -1,0 +1,110 @@
+{
+  "id": "gfm01-vintage-replay-v2",
+  "version": "v2",
+  "experimentId": "GF-M01",
+  "issue": 1245,
+  "registeredAt": "2026-12-21T00:16:54Z",
+  "scope": "synthetic_named_target_release_calendar",
+  "producer": "macro-nowcast-1.0.0",
+  "seed": 12452026,
+  "firstSyntheticYear": 2040,
+  "geographies": {
+    "SYN-A": {
+      "seedOffset": 0,
+      "cycleOffset": 0,
+      "stressHundredths": 75
+    },
+    "SYN-B": {
+      "seedOffset": 1000,
+      "cycleOffset": 3,
+      "stressHundredths": -75
+    }
+  },
+  "targets": {
+    "gdp_growth": {
+      "policy": {
+        "transform": "qoq",
+        "annualisationFactor": 1,
+        "compounding": "none",
+        "unit": "percent"
+      },
+      "interceptHundredths": 120,
+      "slopeHundredths": 7,
+      "seedOffset": 0,
+      "cycleOffset": 0
+    },
+    "inflation": {
+      "policy": {
+        "transform": "yoy",
+        "annualisationFactor": 1,
+        "compounding": "none",
+        "unit": "percent"
+      },
+      "interceptHundredths": 180,
+      "slopeHundredths": 5,
+      "seedOffset": 100,
+      "cycleOffset": 5
+    },
+    "unemployment": {
+      "policy": {
+        "transform": "level",
+        "annualisationFactor": null,
+        "compounding": "none",
+        "unit": "percent_of_labour_force"
+      },
+      "interceptHundredths": 520,
+      "slopeHundredths": 3,
+      "seedOffset": 200,
+      "cycleOffset": 10
+    }
+  },
+  "stress": {
+    "fromQuarterIndex": 16,
+    "targetIds": [
+      "gdp_growth"
+    ],
+    "description": "An imposed additive GDP-growth shift in percentage points of +0.75 in SYN-A and -0.75 in SYN-B, from quarter index 16 inclusive. It shifts the first and revised GDP vintages, with the revision noise unchanged. Inflation and unemployment are unshifted. This scenario has no assigned probability or empirical interpretation."
+  },
+  "trainingWindowQuarters": 8,
+  "developmentQuarterIndices": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "finalQuarterIndices": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "horizons": {
+    "m1": 1,
+    "m2": 2
+  },
+  "informationCutoff": "2042-01-01T00:00:00Z",
+  "releaseSchedule": "Indicator for month m is published on day 10 of m+1. Forecast on day 15 of the second and third month in each target quarter. Target first release is day 20 of the month after the quarter, revised value is published 3 months later. Score first release only. Past revisions enter a forecast only after timestamped release.",
+  "syntheticProcess": "Independent Python Random streams seeded by global seed plus named geography and target offsets. Use one level indicator per target and separately generated first-release and revision noise. No v1 dates or random streams are reused. Use the fixed producer and method in both splits without fitting to held-out labels. Rolling training updates only after the applicable publication has occurred.",
+  "syntheticParameters": {
+    "indicatorBase": 20,
+    "quarterCycleMultiplier": 7,
+    "cycleLength": 19,
+    "monthlyJitterInclusive": 4,
+    "firstReleaseJitterHundredthsInclusive": 16,
+    "revisionJitterHundredthsInclusive": 80,
+    "quarterMeanRounding": "Floor slope times sum(monthly) / 3 to integer hundredths before adding intercept and target jitter."
+  },
+  "baseline": "last_release, with the exact same per-origin available information and target units",
+  "metrics": "MAE, RMSE, empirical coverage at nominal 80%, and average absolute origin-to-origin revision within each quarter. Report model and baseline errors stratified by target, geography and horizon. Retain all refusals, scored origins and leakage counts.",
+  "criteria": {
+    "required": "48 development and 96 final predictions. Zero targets published at forecast origin, zero mismatches under removal or value mutation of unpublished releases, and a released-only last-target baseline.",
+    "maxRelativeMaePerTarget": "1",
+    "minimumIntervalCoveragePerTarget": "0.70",
+    "rule": "Any integrity or measured threshold failure fails the stage. Any unavailable forecast or required metric yields inconclusive unless a criterion already failed."
+  },
+  "limits": "Synthetic qualification only. Coverage is an observation on this population, not a calibrated guarantee. Requires permitted first-release and revision vintages, independently checked publication timestamps, representative geography-specific indicators and separately registered empirical evaluation for any real-use claim."
+}

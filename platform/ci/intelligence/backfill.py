@@ -11,12 +11,15 @@ A backfill walks historical run artifacts and hands each one to a `process` call
 
 **Inputs**
 - Descriptors (one per artifact):
-  `{repository, run_id, run_attempt, head_sha, created_at, artifact_id, artifact_digest}`.
+  `{repository, run_id, run_attempt, sha, created_at, artifact_id, artifact_digest}`. `repository`, `sha`, `run_id` and
+  `run_attempt` follow the #1609 attribution (`intelligence/manifest.py`): `sha` is 40 lower-case hex, `run_id` a
+  decimal string and `run_attempt` an integer from 1 to 1000.
   They come from the caller, for example a saved listing; this module makes no network call.
 - A `Binding` of `{repository, ingester_revision, process_contract}`.
 
 **Order**
-Descriptors are processed by `(created_at, run_id, run_attempt, artifact_id)`, whatever order they arrive in.
+Descriptors are processed by `(created_at, run_id, run_attempt, artifact_id)`, whatever order they arrive in. `run_id`
+is compared as a number, so run 9 comes before run 10.
 
 **Idempotency**
 The item key is `run_id/run_attempt/artifact_id`.
@@ -50,7 +53,8 @@ import tempfile
 from pathlib import Path
 from typing import Callable, Iterable, Mapping
 
-CONTRACT = "gefi.ci-intel.backfill-checkpoint.v1"
+CONTRACT = "gefi.ci-intel.backfill-checkpoint.v2"
+RUN_ID = re.compile(r"^[1-9][0-9]{0,19}$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -61,7 +65,7 @@ DONE_STATUSES = frozenset({"collected", "duplicate"})
 CHECKPOINT_REASONS = frozenset({"checkpoint_not_json", "checkpoint_contract_mismatch", "checkpoint_tampered",
                                 "checkpoint_binding_mismatch", "checkpoint_shape_invalid"})
 DESCRIPTOR_REASONS = frozenset({"descriptor_not_object", "repository_mismatch", "run_id_invalid", "run_attempt_invalid",
-                                "head_sha_invalid", "created_at_invalid", "artifact_id_invalid", "artifact_digest_invalid"})
+                                "sha_invalid", "created_at_invalid", "artifact_id_invalid", "artifact_digest_invalid"})
 
 
 class CheckpointRefused(Exception):
@@ -100,12 +104,13 @@ def validate_descriptor(descriptor, binding: Binding) -> str | None:
         return "descriptor_not_object"
     if descriptor.get("repository") != binding.repository:
         return "repository_mismatch"
-    if not _positive_int(descriptor.get("run_id")):
+    run_id = descriptor.get("run_id")
+    if not isinstance(run_id, str) or not RUN_ID.match(run_id):
         return "run_id_invalid"
-    if not _positive_int(descriptor.get("run_attempt")):
+    if not _positive_int(descriptor.get("run_attempt")) or descriptor["run_attempt"] > 1000:
         return "run_attempt_invalid"
-    if not isinstance(descriptor.get("head_sha"), str) or not SHA.match(descriptor["head_sha"]):
-        return "head_sha_invalid"
+    if not isinstance(descriptor.get("sha"), str) or not SHA.match(descriptor["sha"]):
+        return "sha_invalid"
     created = descriptor.get("created_at")
     if not isinstance(created, str) or not TIMESTAMP.match(created):
         return "created_at_invalid"
@@ -125,7 +130,7 @@ def item_key(descriptor: Mapping) -> str:
 
 
 def order_key(descriptor: Mapping) -> tuple:
-    return descriptor["created_at"], descriptor["run_id"], descriptor["run_attempt"], descriptor["artifact_id"]
+    return descriptor["created_at"], int(descriptor["run_id"]), descriptor["run_attempt"], descriptor["artifact_id"]
 
 
 def new_checkpoint(binding: Binding, max_attempts: int = 3) -> dict:
@@ -237,7 +242,7 @@ def run(path: Path, binding: Binding, descriptors: Iterable, process: Process, l
         except Exception as error:  # a processor failure is recorded, never treated as done
             reason = f"process_error:{type(error).__name__}"
         if reason is None:
-            checkpoint["done"][key] = {"artifact_digest": digest, "head_sha": descriptor["head_sha"],
+            checkpoint["done"][key] = {"artifact_digest": digest, "sha": descriptor["sha"],
                                        "created_at": descriptor["created_at"], "status": status}
             checkpoint["failed"].pop(key, None)
             if checkpoint["cursor"] is None or list(order_key(descriptor)) > checkpoint["cursor"]:
