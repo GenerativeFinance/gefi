@@ -40,14 +40,12 @@ The #1226 repair (adding `experimentId`, or renaming the file) keeps a protocol 
 { "path": "<new path>", "sha256": "<new digest>", "repair": { "issue": 1226, "from": { "path": "<old path>", "sha256": "<old digest>" } } }
 ```
 
-## Policy still open
+## Policy
 
-Two rules follow the defaults proposed in #1258. Its owner has not answered them, and no default applies before 29 December 2026:
+The owner settled two rules on 23 December 2026 (#1258 rows 1 and 2):
 
 - **Thresholds (row 1).** Each is fixed per protocol, with a rationale. An exact invariant is an `eq` criterion.
 - **Retrospective access (row 2).** A study of data its author had already viewed is `exploratory`, never `confirmatory`.
-
-A different answer changes `ProtocolCriterion` or `PriorAccess`.
 
 ## Limits
 

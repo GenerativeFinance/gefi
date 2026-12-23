@@ -7,7 +7,7 @@ import { Criterion } from "./evidence";
  * every level, here and in the exported `research-protocol.schema.json`. `ci/study-protocol-check.mts` holds every
  * newly registered protocol to it; protocols registered earlier are grandfathered by digest and never rewritten.
  *
- * Two fields follow the defaults PROPOSED in #1258, which its owner had not answered when this was written:
+ * Two fields follow the owner's answer to #1258 (23 December 2026, rows 1 and 2):
  * - row 1: every threshold belongs to its protocol, is fixed before execution and carries a rationale; an exact
  *   invariant is an `eq` criterion;
  * - row 2: a study whose author had already viewed the data is `exploratory`, never `confirmatory`.
@@ -22,7 +22,7 @@ const Texts = z.array(Text).min(1);
 /** The four model classes of the web's `MODEL_CLASSES` index; `ci/tests/study-protocol-check.test.mts` holds them equal. */
 export const ModelClass = z.enum(["financial_reconciliation", "predictive_evaluation", "generative_diagnostics", "strategy_backtesting"]);
 
-/** What the author knew of the data at registration. `previously_viewed` can only be exploratory (#1258 row 2, proposed). */
+/** What the author knew of the data at registration. `previously_viewed` can only be exploratory (#1258 row 2). */
 const PriorAccess = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("not_viewed"), designation: z.enum(["confirmatory", "exploratory"]), statement: Text }).strict(),
   z.object({ kind: z.literal("registered_before_access"), designation: z.enum(["confirmatory", "exploratory"]), accessLog: Text }).strict(),
