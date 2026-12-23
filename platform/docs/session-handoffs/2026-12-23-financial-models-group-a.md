@@ -39,7 +39,7 @@ The 26 model issues share six criteria:
 | #123 | GF-M10 Fraud graph | partial | none | partial | Study failed | [#1384](https://github.com/GenerativeFinance/gefi/pull/1384), [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) |
 | #124 | GF-M11 Transaction-monitoring explainer | partial | none | partial | No independent blinded result | [#1883](https://github.com/GenerativeFinance/gefi/pull/1883) |
 | #125 | GF-M12 Claim fraud vision | partial | none | partial | Study failed | [#1384](https://github.com/GenerativeFinance/gefi/pull/1384) |
-| #126 | GF-M13 Trade finance documents | partial | none | met | Passed, synthetic | none |
+| #126 | GF-M13 Trade finance documents | partial | none | met | Passed, synthetic | [#1951](https://github.com/GenerativeFinance/gefi/pull/1951) |
 | #127 | GF-M14 Cross-border payment router | partial | none | partial | Passed, synthetic | [#1901](https://github.com/GenerativeFinance/gefi/pull/1901) |
 | #128 | GF-M15 KYB graph | partial | none | met | Passed, synthetic | [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) |
 | #129 | GF-M16 Tax residency | partial | none | partial | No retained study | [#1211](https://github.com/GenerativeFinance/gefi/pull/1211) |
@@ -70,7 +70,7 @@ The 26 model issues share six criteria:
 | #123 | Escalation wrapper, after #1210 | Permitted transactions with delayed labels (#85); `modelVersion` on blocked output |
 | #124 | Declare the review-metric modules | Fresh independent blinded set; qualified analysts |
 | #125 | Declare the score and image evaluators | Adjudicated images with rights; `modifiedAt` decision |
-| #126 | `proof_required` handling, after checking with the author of #773; declare reconciliation, bundle and presentation modules | Representative document bundles |
+| #126 | `proof_required` handling, after checking with the author of #773; typed refusals for a list or object in place of a field name; declare bundle and presentation modules | Representative document bundles |
 | #127 | Declare the payment calendar and route evaluators | Permitted quotes and settled outcomes |
 | #128 | Bind screening evidence to a result | Registry ground truth; edge-age policy |
 | #129 | Conflicting-residence wrapper, coordinated with #1211 | Approved dated jurisdiction and treaty pack |
@@ -120,6 +120,7 @@ Every pull request listed is open. Heads are as of this record.
 | [#1941](https://github.com/GenerativeFinance/gefi/pull/1941) | #115 | `68b2e1f1f` | `black-litterman-returns-1.0.0`: expected returns from an equilibrium prior and investor views |
 | [#1944](https://github.com/GenerativeFinance/gefi/pull/1944) | #151 | `66bbfb47f` | Declarations for the fund cash plan, scenario and stress producers |
 | [#1949](https://github.com/GenerativeFinance/gefi/pull/1949) | #140 | `2d7dfbc06` | `recapitalization-before-after-1.0.0`: keeping the old debt against refinancing it |
+| [#1951](https://github.com/GenerativeFinance/gefi/pull/1951) | #126 | `02958b689` | `trade-doc-recon-1.0.0`: declaration for the unchanged reconciliation producer |
 
 [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
 
@@ -129,7 +130,7 @@ Every pull request listed is open. Heads are as of this record.
   - `test_gfm73_execution_references`, only when the suite is split into shards. `test_execution_holdout_retained` patches the trainer and then imports `execution_stress` for the first time, which keeps the mock. It passes alone. Importing `execution_stress` at the top of that test would fix it. Not fixed here.
 - The financial lane passes on the first seven of those branches merged: 2,362 Python and 76 TypeScript tests.
 - #1936 added to that scratch merge: all 2,378 quant tests pass, and 2,257 evaluation tests ran with only the error above.
-- #1940, #1941, #1944 and #1949 added to that merge, with the evaluation suite split into three parts: all 2,397 quant and 2,285 evaluation tests and the nine TypeScript declaration checks pass. The error above did not occur with that split.
+- #1940, #1941, #1944, #1949 and #1951 added to that merge, with the evaluation suite split into three parts: all 2,397 quant and 2,291 evaluation tests and the nine TypeScript declaration checks pass. The error above did not occur with that split.
 - Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixes it.
 
 ### Merge order
