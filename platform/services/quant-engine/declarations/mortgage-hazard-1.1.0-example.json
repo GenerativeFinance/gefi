@@ -1,0 +1,261 @@
+{
+ "input": {
+  "loan": {
+   "id": "loan-1",
+   "servicerId": "sv-a",
+   "vintage": "2021",
+   "currency": "USD",
+   "minorDigits": 2,
+   "balanceMinor": "30000000",
+   "noteRatePercent": "6.5",
+   "remainingTermMonths": 360,
+   "loanAgeMonths": 0,
+   "propertyValueMinor": "40000000"
+  },
+  "model": {
+   "id": "mnl-hazard",
+   "version": "1.0.0",
+   "default": {
+    "intercept": "-7",
+    "age": "0.01",
+    "ltv": "2",
+    "incentive": "0"
+   },
+   "prepay": {
+    "intercept": "-5",
+    "age": "0.005",
+    "ltv": "-0.5",
+    "incentive": "0.8"
+   }
+  },
+  "scenario": {
+   "id": "path",
+   "sourceId": "synthetic-path",
+   "asOfDate": "2026-12-31",
+   "baseHousePriceIndex": "100",
+   "lossSeverity": "0.25",
+   "months": [
+    {
+     "month": "2027-01",
+     "marketRatePercent": "6.5",
+     "housePriceIndex": "100"
+    },
+    {
+     "month": "2027-02",
+     "marketRatePercent": "7",
+     "housePriceIndex": "98.5"
+    },
+    {
+     "month": "2027-03",
+     "marketRatePercent": "7.5",
+     "housePriceIndex": "95"
+    },
+    {
+     "month": "2027-04",
+     "marketRatePercent": "6",
+     "housePriceIndex": "90"
+    },
+    {
+     "month": "2027-05",
+     "marketRatePercent": "4.5",
+     "housePriceIndex": "92"
+    },
+    {
+     "month": "2027-06",
+     "marketRatePercent": "4",
+     "housePriceIndex": "96.25"
+    }
+   ]
+  },
+  "horizonMonths": 6,
+  "requestedAssurance": "none"
+ },
+ "output": {
+  "model": "GF-M08",
+  "modelVersion": "mortgage-hazard-1.1.0",
+  "configurationSha256": "e17124ad413ef73060ac6e23dc494ee16e11f73d8505486d125c2e672edddb37",
+  "experimentStatus": "not_run",
+  "assurance": "unsupported_complete_workload",
+  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+  "computationStatus": "completed",
+  "loanId": "loan-1",
+  "servicerId": "sv-a",
+  "vintage": "2021",
+  "currency": "USD",
+  "scenario": {
+   "id": "path",
+   "sourceId": "synthetic-path",
+   "asOfDate": "2026-12-31",
+   "firstMonth": "2027-01",
+   "lastMonth": "2027-06"
+  },
+  "scheduledPaymentMinor": "189620",
+  "periods": [
+   {
+    "month": 1,
+    "calendarMonth": "2027-01",
+    "loanAgeMonths": 1,
+    "marketRatePercent": "6.500000000000",
+    "incentivePercentagePoints": "0.000000000000",
+    "propertyValueMinor": "40000000",
+    "ltv": "0.750000000000",
+    "defaultHazard": "0.004091909129",
+    "prepayHazard": "0.004613614659",
+    "survival": "0.991294476212",
+    "cumulativeDefault": "0.004091909129",
+    "cumulativePrepay": "0.004613614659",
+    "expectedSurvivingBalanceMinor": "29711950",
+    "cashFlowsMinor": {
+     "interest": "161835",
+     "scheduledPrincipal": "26884",
+     "prepaidPrincipal": "138408",
+     "defaultedBalance": "122757",
+     "recovery": "92068",
+     "loss": "30689"
+    },
+    "investorCashMinor": "419195"
+   },
+   {
+    "month": 2,
+    "calendarMonth": "2027-02",
+    "loanAgeMonths": 2,
+    "marketRatePercent": "7.000000000000",
+    "incentivePercentagePoints": "-0.500000000000",
+    "propertyValueMinor": "39400000",
+    "ltv": "0.760732994924",
+    "defaultHazard": "0.004228595673",
+    "prepayHazard": "0.003095772461",
+    "survival": "0.984033870539",
+    "cumulativeDefault": "0.008283692662",
+    "cumulativePrepay": "0.007682436800",
+    "expectedSurvivingBalanceMinor": "29467497",
+    "cashFlowsMinor": {
+     "interest": "160259",
+     "scheduledPrincipal": "26832",
+     "prepaidPrincipal": "91981",
+     "defaultedBalance": "125640",
+     "recovery": "94230",
+     "loss": "31410"
+    },
+    "investorCashMinor": "373302"
+   },
+   {
+    "month": 3,
+    "calendarMonth": "2027-03",
+    "loanAgeMonths": 3,
+    "marketRatePercent": "7.500000000000",
+    "incentivePercentagePoints": "-1.000000000000",
+    "propertyValueMinor": "38000000",
+    "ltv": "0.788042447368",
+    "defaultHazard": "0.004514278459",
+    "prepayHazard": "0.002058832853",
+    "survival": "0.977565706373",
+    "cumulativeDefault": "0.012725895566",
+    "cumulativePrepay": "0.009708398061",
+    "expectedSurvivingBalanceMinor": "29247004",
+    "cashFlowsMinor": {
+     "interest": "158895",
+     "scheduledPrincipal": "26800",
+     "prepaidPrincipal": "60669",
+     "defaultedBalance": "133024",
+     "recovery": "99768",
+     "loss": "33256"
+    },
+    "investorCashMinor": "346132"
+   },
+   {
+    "month": 4,
+    "calendarMonth": "2027-04",
+    "loanAgeMonths": 4,
+    "marketRatePercent": "6.000000000000",
+    "incentivePercentagePoints": "0.500000000000",
+    "propertyValueMinor": "36000000",
+    "ltv": "0.831061055556",
+    "defaultHazard": "0.004944005310",
+    "prepayHazard": "0.006689393119",
+    "survival": "0.966193295020",
+    "cumulativeDefault": "0.017558985610",
+    "cumulativePrepay": "0.016247719370",
+    "expectedSurvivingBalanceMinor": "28880131",
+    "cashFlowsMinor": {
+     "interest": "157638",
+     "scheduledPrincipal": "26631",
+     "prepaidPrincipal": "195645",
+     "defaultedBalance": "144597",
+     "recovery": "108448",
+     "loss": "36149"
+    },
+    "investorCashMinor": "488362"
+   },
+   {
+    "month": 5,
+    "calendarMonth": "2027-05",
+    "loanAgeMonths": 5,
+    "marketRatePercent": "4.500000000000",
+    "incentivePercentagePoints": "2.000000000000",
+    "propertyValueMinor": "36800000",
+    "ltv": "0.812245516304",
+    "defaultHazard": "0.004734892688",
+    "prepayHazard": "0.022183422420",
+    "survival": "0.940184999449",
+    "cumulativeDefault": "0.022133807178",
+    "cumulativePrepay": "0.037681193373",
+    "expectedSurvivingBalanceMinor": "28076672",
+    "cashFlowsMinor": {
+     "interest": "155694",
+     "scheduledPrincipal": "26054",
+     "prepaidPrincipal": "640660",
+     "defaultedBalance": "136744",
+     "recovery": "102558",
+     "loss": "34186"
+    },
+    "investorCashMinor": "924967"
+   },
+   {
+    "month": 6,
+    "calendarMonth": "2027-06",
+    "loanAgeMonths": 6,
+    "marketRatePercent": "4.000000000000",
+    "incentivePercentagePoints": "2.500000000000",
+    "propertyValueMinor": "38500000",
+    "ltv": "0.775660337662",
+    "defaultHazard": "0.004394935307",
+    "prepayHazard": "0.033491844694",
+    "survival": "0.904564417215",
+    "cumulativeDefault": "0.026265859427",
+    "cumulativePrepay": "0.069169723358",
+    "expectedSurvivingBalanceMinor": "26987734",
+    "cashFlowsMinor": {
+     "interest": "151413",
+     "scheduledPrincipal": "25204",
+     "prepaidPrincipal": "940340",
+     "defaultedBalance": "123395",
+     "recovery": "92546",
+     "loss": "30849"
+    },
+    "investorCashMinor": "1209503"
+   }
+  ],
+  "terminal": {
+   "survival": "0.904564417215",
+   "cumulativeDefault": "0.026265859427",
+   "cumulativePrepay": "0.069169723358",
+   "massConserved": true,
+   "survivorsMatured": false
+  },
+  "totalsMinor": {
+   "interest": "945734",
+   "scheduledPrincipal": "158405",
+   "prepaidPrincipal": "2067703",
+   "defaultedBalance": "786158",
+   "recovery": "589619",
+   "loss": "196540"
+  },
+  "servicingActions": "reviewer_decision_required",
+  "limitations": [
+   "hazard coefficients and the scenario path are caller-supplied, not estimated or forecast here",
+   "no recovery lag, modification or cure states",
+   "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+  ]
+ }
+}
