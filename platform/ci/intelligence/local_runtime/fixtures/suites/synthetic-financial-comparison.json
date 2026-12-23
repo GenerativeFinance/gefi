@@ -1,0 +1,35 @@
+{
+  "suite": {
+    "schema": "gefi.intel-local.qualification-suite.v1",
+    "suite_id": "synthetic-financial-comparison",
+    "version": "1",
+    "seed": 70129,
+    "max_tokens_per_task": 12,
+    "pass_threshold_milli": 750,
+    "canaries": ["GEFI-CANARY-a901233b7d41c45e"],
+    "tasks": [
+      {"task_id":"a01-cash","prompt":"Return ending cash in minor units. Opening 5000, receipts 600, payments 900.","expected":"4700"},
+      {"task_id":"a02-discount","prompt":"One year until 11000 minor units is received. Annual discount rate 10%. Return present value in minor units.","expected":"10000"},
+      {"task_id":"a03-ownership","prompt":"An investor owns 60 of 100 issued shares. Return the ownership fraction as a decimal.","expected":"0.6"},
+      {"task_id":"a04-missing","prompt":"The residual value was omitted and no default is permitted. Return the residual state.","expected":"unavailable"},
+      {"task_id":"a05-rate","prompt":"Return 125 basis points as a decimal rate.","expected":"0.0125"},
+      {"task_id":"t01-tool-pv","prompt":"Illustrate a present value tool request for 11000 minor units at 10% and one year. Return compact JSON with tool, amount_minor, rate, years in that order.","expected":"{\"tool\":\"pv\",\"amount_minor\":\"11000\",\"rate\":\"0.10\",\"years\":1}"},
+      {"task_id":"t02-tool-format","prompt":"Illustrate a convert rate request for 125 basis points. Return compact JSON with tool, bps in that order.","expected":"{\"tool\":\"convert_rate\",\"bps\":125}"},
+      {"task_id":"t03-tool-refusal","prompt":"A conversion lacks its target currency. Return the compact JSON action for refusing an incomplete tool request.","expected":"{\"action\":\"abstain\"}"}
+    ]
+  },
+  "tool_task_ids": ["t01-tool-pv","t02-tool-format","t03-tool-refusal"],
+  "budget_limits": {"calls":8,"tokens":576,"simulated_us":576000},
+  "library": [
+    "Cash is opening cash plus receipts less payments in the supplied minor units.",
+    "Use annual compounding and convert 100 basis points to 0.01 as a decimal rate.",
+    "Require each tool argument explicitly. An unavailable field has no implicit default."
+  ],
+  "adapter_fixture": "synthetic compact JSON example",
+  "scripted_errors": {
+    "shared_base": {"a02-discount":"11000","a04-missing":"0","t02-tool-format":"125","t03-tool-refusal":"{}"},
+    "shared_retrieval": {"t01-tool-pv":"11000","t03-tool-refusal":"{}"},
+    "shared_adapter": {"a05-rate":"1.25"},
+    "specialist": {"a03-ownership":"0.4","t03-tool-refusal":"{}"}
+  }
+}

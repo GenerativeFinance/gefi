@@ -20,7 +20,7 @@ OUT = HERE / "fixtures" / "reports.json"
 PERIOD = {"start": "2026-07-01", "end": "2026-09-30"}
 CUTOFF = "2026-10-05T00:00:00Z"
 LATER_CUTOFF = "2026-10-10T00:00:00Z"
-REVISION = "5" * 40  # synthetic source revision; format-checked only
+REVISION = "5" * 40  # synthetic source revision registered for this model version
 
 FROZEN = {
     "cash_ledger@2026-08-31-close": {"entity": "synthetic-fund-a", "currency": "USD", "opening_cash_minor": 131000000},
@@ -109,7 +109,8 @@ def base(vintages=None, cutoff=CUTOFF, published=PUBLISHED) -> dict:
     bundle = {
         "contract": o.CONTRACT, "report": report, "frozen_inputs": copy.deepcopy(FROZEN), "vintage_registry": copy.deepcopy(VINTAGES),
         "assumption_registry": {a: {v: {"value": val, "sha256": o.digest(val)} for v, val in vs.items()} for a, vs in ASSUMPTIONS.items()},
-        "model_registry": {o.MODEL_ID: {o.MODEL_VERSION: {"declaration_sha256": o.digest(o.declaration())}}},
+        "model_registry": {o.MODEL_ID: {o.MODEL_VERSION: {"declaration_sha256": o.digest(o.declaration()),
+                                                          "source_revision": REVISION}}},
         "evidence_store": {e: evidence_record(e, "passed", input_digest) for e in EVIDENCE},
     }
     return seal(bundle)
@@ -192,6 +193,26 @@ def build() -> list:
         evidence(b, "synthetic-ev-recompute-0001")["sha256"] = rec["sha256"]
     case("evidence-from-previous-inputs", old_evidence)
     case("evidence-record-tampered", lambda b: b["evidence_store"]["synthetic-ev-stress-0001"]["record"].__setitem__("covers", []))
+    # Refresh all fixture bindings so these failures test the financial or
+    # governance invariant rather than detecting a simple digest mismatch.
+    def replace_forecast(b, field, value):
+        binding = next(i for i in b["report"]["inputs"] if i["name"] == "flow_forecast")
+        payload = b["frozen_inputs"][f"flow_forecast@{binding['vintage_id']}"]
+        payload[field] = value
+        binding["sha256"] = o.digest(payload)
+        b["report"]["input_digest"] = o.input_set_digest(b["report"]["inputs"])
+        for evidence_id in EVIDENCE:
+            set_evidence_status(b, evidence_id, "passed")
+
+    def evidence_overstates_coverage(b):
+        item = evidence(b, "synthetic-ev-recompute-0001")
+        item["covers"] = [*item["covers"], "stressed_liquidity_coverage"]
+        b["report"]["evidence"] = [item]
+
+    case("model-source-revision-mismatch", lambda b: b["report"]["model"].__setitem__("source_revision", "6" * 40))
+    case("forecast-mixed-currency", lambda b: replace_forecast(b, "currency", "EUR"))
+    case("forecast-unmatched-period", lambda b: replace_forecast(b, "receipts_minor", [4000000] * 12 + [1]))
+    case("evidence-coverage-overstated", evidence_overstates_coverage)
     case("reviewer-missing", lambda b: b["report"]["governance"].__setitem__("reviewer", ""))
     case("self-review", lambda b: b["report"]["governance"].__setitem__("reviewer", "synthetic-analyst-a"))
 

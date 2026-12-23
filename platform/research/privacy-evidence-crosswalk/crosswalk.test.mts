@@ -44,8 +44,8 @@ test("a changed test count in a cited file is reported as stale", () => {
   const removed = verifyCopy((root) => change(root, "services/privacy-accountant/tests/test_handoff.py", /\n    def test_[a-z_]+\(self\):/, "\n    def helper_removed(self):"));
   assert.deepEqual(removed, ["L7: services/privacy-accountant/tests/test_handoff.py defines 3 tests, crosswalk records 4"]);
   const added = verifyCopy((root) => change(root, "apps/api/src/index.test.ts", /$/, "\nit(\"synthetic extra\", () => {});\n"));
-  assert.deepEqual(added, ["L1: apps/api/src/index.test.ts defines 8 tests, crosswalk records 7", "L2: apps/api/src/index.test.ts defines 8 tests, crosswalk records 7",
-    "M5: apps/api/src/index.test.ts defines 8 tests, crosswalk records 7"]);
+  assert.deepEqual(added, ["L1: apps/api/src/index.test.ts defines 9 tests, crosswalk records 8", "L2: apps/api/src/index.test.ts defines 9 tests, crosswalk records 8",
+    "M5: apps/api/src/index.test.ts defines 9 tests, crosswalk records 8"]);
 });
 
 test("missing evidence, a removed assertion or a renamed check is reported for each row that cites it", () => {

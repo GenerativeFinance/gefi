@@ -19,13 +19,13 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 108,
-    "registeredStudiesOfCatalogueModels": 67,
+    "declaredVersions": 109,
+    "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 18,
     "studiesNoResults": 3,
     "studyOutcomeDisagreementModels": 4,
-    "studyOutcomeDisagreementPairs": 4,
-    "modelsWithRoutedApiVersion": 9,
+    "studyOutcomeDisagreementPairs": 5,
+    "modelsWithRoutedApiVersion": 10,
     "ownersAssigned": 0
   },
   "models": [
@@ -61,6 +61,18 @@
           "protocolSha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292",
           "discovery": "results_unread",
           "outcome": null
+        },
+        {
+          "studyId": "gfm01-named-vintage-replay",
+          "experimentId": "GF-M01",
+          "protocolFile": "gfm01-named-vintage-replay-v1.json",
+          "protocolSha256": "2871b3978a49a6ca5bbf1088a143cc3b4b8da600750ed029ef405f8028c03b91",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
         },
         {
           "studyId": "gfm01-vintage-replay",
@@ -311,6 +323,18 @@
       ],
       "registeredStudies": [
         {
+          "studyId": "credit-concentration",
+          "experimentId": "GF-M06-CC",
+          "protocolFile": "credit-concentration-v1.json",
+          "protocolSha256": "6340a59f94170233ef93d9db264f2ba056a85af25fab7d8799c8c204ba953e69",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
+          }
+        },
+        {
           "studyId": "gfm06-credit-calibration",
           "experimentId": "GF-M06",
           "protocolFile": "gfm06-credit-calibration-v1.json",
@@ -425,6 +449,18 @@
             "attempt": "final-attempt-1.json",
             "kind": "final",
             "recordedStatus": "failed"
+          }
+        },
+        {
+          "studyId": "mortgage-origin-cutoffs",
+          "experimentId": "GF-M08-ORIGIN",
+          "protocolFile": "mortgage-origin-cutoffs-v2.json",
+          "protocolSha256": "d00332c8ab10cdcc440dc207bbab2bac45b2de68c324740c64446fece8e17291",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "attempt-1.json",
+            "kind": "single",
+            "recordedStatus": "passed"
           }
         }
       ],
@@ -1942,6 +1978,13 @@
           "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c",
           "relation": "no_registered_experiment",
           "importClosure": "not_pinned"
+        },
+        {
+          "version": "fund-cash-model-1.0.0",
+          "file": "fund-cash-model-1.0.0.json",
+          "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -1956,11 +1999,25 @@
             "kind": "final",
             "recordedStatus": "passed"
           }
+        },
+        {
+          "studyId": "gfm39-fund-lifecycle-conformance",
+          "experimentId": "GF-M39",
+          "protocolFile": "gfm39-fund-lifecycle-conformance.json",
+          "protocolSha256": "3fb548fb4873c1a80c06f02eedeec7f6d2ca689abb759db2e60b1afc76e95b52",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "fund-cash-model-1_0_0"
+      ],
+      "issue": 151,
       "owner": "unassigned"
     },
     {
@@ -1978,11 +2035,19 @@
       "experiment": null,
       "referenceStudies": [],
       "referencePlans": [],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "fund-performance-1.0.1",
+          "file": "fund-performance-1.0.1.json",
+          "sha256": "732fe6ee014e0e36ed1cad5088abd1b1be0c63c4b48c813be6236f7c3746fb5e",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
       "routedApiVersions": [],
-      "issue": null,
+      "issue": 152,
       "owner": "unassigned"
     },
     {
@@ -2980,13 +3045,6 @@
           "sha256": "cd4c7fb6c98c210f7c32b9f215f7271c40edc757650c5709629606b2171ae0db",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
-        },
-        {
-          "version": "pairs-trading-1.0.0",
-          "file": "pairs-trading-1.0.0.json",
-          "sha256": "a9cb9355c550f407389738f8050c030db5b11fb1207400f5faffef7d9e6e518e",
-          "relation": "no_registered_experiment",
-          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -3343,6 +3401,18 @@
             "kind": "final",
             "recordedStatus": "passed"
           }
+        },
+        {
+          "studyId": "gfm64-svi-synthetic-holdout",
+          "experimentId": "GF-M64",
+          "protocolFile": "gfm64-svi-synthetic-holdout-v1.json",
+          "protocolSha256": "3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0",
+          "discovery": "attempts_read",
+          "outcome": {
+            "attempt": "final-attempt-1.json",
+            "kind": "final",
+            "recordedStatus": "passed"
+          }
         }
       ],
       "disagreements": [
@@ -3350,6 +3420,15 @@
           "studyId": "gfm64-dated-paper-hedge",
           "studyExperimentId": "GF-M64-HEDGE",
           "studyProtocolSha256": "8ab9503ec998a7e66dce98acbbe135512a268ba5bdd9f9185242df9c174a48c3",
+          "studyStatus": "passed",
+          "experimentStatus": "failed",
+          "experimentProtocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",
+          "direction": "experiment_failed_study_passed"
+        },
+        {
+          "studyId": "gfm64-svi-synthetic-holdout",
+          "studyExperimentId": "GF-M64",
+          "studyProtocolSha256": "3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0",
           "studyStatus": "passed",
           "experimentStatus": "failed",
           "experimentProtocolSha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea",

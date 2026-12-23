@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { MemoryStore } from "@gefi/db";
+import identityIssuers from "./identity-issuers.json" with { type: "json" };
 
 export type Principal = { userId: string; organizationId: string; subject: string; email: string; role: string };
 export type ApiSecurity = { mode: "demo" } | {
@@ -8,19 +9,28 @@ export type ApiSecurity = { mode: "demo" } | {
   /** Trusted server-side adapter for PR #210's PRIVATE service binding; never client claims. */
   verifyIdentity: (request: Request) => Promise<unknown>;
   checkAvailability?: () => Promise<void>;
+  /** Entry of `identity-issuers.json` (dev, staging or prod). Unset accepts only issuers common to every environment. */
+  identityEnvironment?: string;
 };
 export class AccessError extends Error {
   constructor(public status: 401 | 403 | 404 | 503, message: string) { super(message); }
 }
 const envelope = z.object({
   active: z.literal(true), credential_type: z.literal("user"),
-  claims: z.discriminatedUnion("iss", [
-    z.object({ iss: z.literal("https://github.com"), sub: z.string().regex(/^github\|[1-9][0-9]*$/),
-      aud: z.string().min(1), iat: z.number().int(), exp: z.number().int() }),
-    z.object({ iss: z.literal("https://accounts.google.com"), sub: z.string().regex(/^google\|\d{1,255}$/),
-      aud: z.string().min(1), iat: z.number().int(), exp: z.number().int() }),
-  ]),
+  claims: z.object({ iss: z.string().min(1), sub: z.string().min(1), aud: z.string().min(1), iat: z.number().int(), exp: z.number().int() }),
 });
+type IssuerEntry = { kind: "oidc" | "github-oauth"; issuer: string; subjectPrefix: string; subjectPattern: string };
+const issuerConfig = identityIssuers as unknown as { environments: Record<string, { issuers: IssuerEntry[] }> };
+/** Accepted issuers for one environment of `identity-issuers.json`, the same file as the gefi-auth verifier's
+ * `issuers.json` (#1272). Without an environment, only issuers every environment accepts (the most restrictive set). */
+export function acceptedIssuers(environment?: string): IssuerEntry[] {
+  if (environment !== undefined) {
+    if (!Object.hasOwn(issuerConfig.environments, environment)) throw new AccessError(503, "identity_environment_unknown");
+    return issuerConfig.environments[environment]!.issuers;
+  }
+  const all = Object.values(issuerConfig.environments).map(e => e.issuers);
+  return (all[0] ?? []).filter(entry => all.every(list => list.some(other => JSON.stringify(other) === JSON.stringify(entry))));
+}
 export async function verifiedSubject(request: Request, security: Exclude<ApiSecurity,{mode:"demo"}>): Promise<string> {
   const credential = request.headers.get("authorization") ?? "";
   if (credential.length > 4103 || !/^Bearer (?:gho_[A-Za-z0-9]+|[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)$/.test(credential)) {
@@ -31,8 +41,12 @@ export async function verifiedSubject(request: Request, security: Exclude<ApiSec
   catch (error) { if (error instanceof AccessError) throw error; throw new AccessError(503,"identity_verifier_unavailable"); }
   const parsed = envelope.safeParse(result);
   const now = Math.floor(Date.now()/1000);
-  const issuer = credential.startsWith("Bearer gho_") ? "https://github.com" : "https://accounts.google.com";
-  if (!parsed.success || parsed.data.claims.iss !== issuer || parsed.data.claims.aud !== security.audience || parsed.data.claims.iat > now ||
+  const kind = credential.startsWith("Bearer gho_") ? "github-oauth" : "oidc";
+  const entry = parsed.success ? acceptedIssuers(security.identityEnvironment).find(e => e.kind === kind && e.issuer === parsed.data.claims.iss) : undefined;
+  const subject = parsed.success && entry && parsed.data.claims.sub.startsWith(`${entry.subjectPrefix}|`)
+    ? parsed.data.claims.sub.slice(entry.subjectPrefix.length + 1) : undefined;
+  if (!parsed.success || !entry || subject === undefined || !new RegExp(entry.subjectPattern).test(subject) ||
+      parsed.data.claims.aud !== security.audience || parsed.data.claims.iat > now ||
       parsed.data.claims.exp <= now || parsed.data.claims.exp > now+300 || parsed.data.claims.exp <= parsed.data.claims.iat || parsed.data.claims.exp-parsed.data.claims.iat > 300) {
     throw new AccessError(401,"unauthorized");
   }
@@ -84,8 +98,19 @@ export function isProjectEvidenceRoute(method: string, path: string) {
     /^\/v1\/projects\/[^/]+\/receipts\/[^/]+\/warnings$/.test(path));
 }
 
+/** Opening a browser session (#1273): the one route an identity token may call without a session id. */
+export function isBrowserSessionCreateRoute(method: string, path: string) {
+  return method === "POST" && path === "/v1/browser-sessions";
+}
+
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
+  // #1273: every member opens and ends their own browser session; owners and admins end another member's.
+  if (isBrowserSessionCreateRoute(method, path) || method === "POST" && path === "/v1/browser-sessions/current/revocations") return;
+  if (method === "POST" && /^\/v1\/users\/[^/]+\/browser-sessions\/revocations$/.test(path)) {
+    if (["owner", "admin"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
   if(path.startsWith('/v1/generative/')) {
     if(method==='GET'&&/^\/v1\/generative\/(drafts\/[^/]+|attempts)$/.test(path)&&['owner','admin','analyst','developer','reviewer','viewer','regulator'].includes(principal.role))return;
     if(method==='POST'&&/^\/v1\/generative\/drafts\/[^/]+\/reviews$/.test(path)&&['owner','admin','analyst','reviewer'].includes(principal.role))return;
@@ -148,9 +173,15 @@ export function privateBindingVerifier(binding: { fetch(request: Request): Promi
       method:"POST", headers:{Authorization:request.headers.get("authorization") ?? ""},
       signal:AbortSignal.timeout(6000), redirect:"manual",
     }));
+    if (response.status === 401) {
+      // Preserve the verifier's distinct assurance refusal (#1272); every other 401 stays `unauthorized`.
+      let code: unknown;
+      try { code = (await response.json() as { error?: unknown })?.error; } catch { code = undefined; }
+      throw new AccessError(401, code === "mfa_required" ? "mfa_required" : "unauthorized");
+    }
     if (response.status !== 200) {
       await response.body?.cancel();
-      throw new AccessError(response.status === 401 ? 401 : 503, response.status === 401 ? "unauthorized" : "identity_verifier_unavailable");
+      throw new AccessError(503, "identity_verifier_unavailable");
     }
     return response.json();
   };

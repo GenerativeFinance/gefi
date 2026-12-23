@@ -1,0 +1,2628 @@
+{
+  "artifacts": {
+    "platform/evaluation/fixtures/mortgage-origin-admission-v1.json": "25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e",
+    "platform/evaluation/fixtures/mortgage-origin-cutoffs-v1.json": "9ce1fb9ca25bed30fcf3e34ea7fe79b43674c08c00d4a16d7109a211b12a0a02",
+    "platform/evaluation/mortgage_origin_cutoffs.py": "f0bbf628bdfdb8fdbbef556f2dc74c744d528423592286be85b6949f8ec37ea0",
+    "platform/evaluation/protocols/mortgage-origin-cutoffs-v1.json": "ccdf5df4f67ee78e79b983baa57fe4b0651ceb044dba7ea5ec52b83f30e8c083",
+    "platform/evaluation/record_mortgage_origin_cutoffs.py": "0f0086d757413456d34714250aaa043a16307d92e98279cafc942a289060d3eb",
+    "platform/evaluation/tests/mortgage-origin-admission.test.mts": "f7c30175f187ba4bb5af989290c1f432aafd7a6c733d582702bc551d463ad37f",
+    "platform/evaluation/tests/test_mortgage_origin_cutoffs.py": "4ec645760ad030cbcb9736db0959bc2b189b7daede28e3ab320b08879e5d0860"
+  },
+  "audit": {
+    "cohortMembership": {
+      "future_time": 2,
+      "held_out_servicer": 2,
+      "later_vintage": 5,
+      "later_vintage_held_out_servicer": 1
+    },
+    "counts": {
+      "excluded": 5,
+      "included": 5,
+      "origins": 10
+    },
+    "exclusions": {
+      "feature_unavailable_at_origin": 1,
+      "outcome_unavailable_by_as_of": 1,
+      "right_censored": 2,
+      "terminal_before_origin": 1
+    },
+    "forecastExecution": "not_run",
+    "includedLabels": {
+      "default": 1,
+      "prepaid": 1,
+      "survival": 3
+    },
+    "inputSha256": "5378b1ef43a2ac5c6b6f1b31207bc95eb94205a6af5c32aee8dc4eb96ec17aea",
+    "limitations": [
+      "Synthetic provider-declared metadata; no authentic servicing source or forecast accuracy established.",
+      "Labels are observed fixture indicators, not predicted probabilities. Unknown/censored labels are null.",
+      "First censor boundary is unobserved; terminal events end exposure without reallocating to the other cause.",
+      "No historical hazard fit, final projection, study outcome change or authorized admission receipt."
+    ],
+    "origins": [
+      {
+        "availableFeatureIds": [
+          "a-ltv"
+        ],
+        "availableOutcomeIds": [
+          "a-may"
+        ],
+        "cohort": "future_time",
+        "dimensions": {
+          "futureOrigin": true,
+          "heldOutServicer": false,
+          "laterOrigination": false
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "knownHistoryIds": [
+          "a-apr"
+        ],
+        "label": {
+          "default": 0,
+          "prepaid": 0,
+          "survival": 1
+        },
+        "loanId": "a",
+        "observedTerminalEvent": null,
+        "originAt": "2024-05-01T00:00:00Z",
+        "originId": "future-a",
+        "originationAt": "2023-01-01T00:00:00Z",
+        "servicerId": "fit-servicer",
+        "state": "included",
+        "unavailableFeatureIds": [],
+        "withheldOutcomeIds": []
+      },
+      {
+        "availableFeatureIds": [
+          "b-ltv"
+        ],
+        "availableOutcomeIds": [
+          "b-mar"
+        ],
+        "cohort": "later_vintage",
+        "dimensions": {
+          "futureOrigin": false,
+          "heldOutServicer": false,
+          "laterOrigination": true
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "knownHistoryIds": [
+          "b-feb"
+        ],
+        "label": {
+          "default": 1,
+          "prepaid": 0,
+          "survival": 0
+        },
+        "loanId": "b",
+        "observedTerminalEvent": {
+          "eventTime": "2024-03-31T00:00:00Z",
+          "recordId": "b-mar",
+          "status": "default"
+        },
+        "originAt": "2024-03-01T00:00:00Z",
+        "originId": "later-b",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "fit-servicer",
+        "state": "included",
+        "unavailableFeatureIds": [],
+        "withheldOutcomeIds": []
+      },
+      {
+        "availableFeatureIds": [
+          "c-ltv"
+        ],
+        "availableOutcomeIds": [
+          "c-mar"
+        ],
+        "cohort": "held_out_servicer",
+        "dimensions": {
+          "futureOrigin": false,
+          "heldOutServicer": true,
+          "laterOrigination": false
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "knownHistoryIds": [
+          "c-feb"
+        ],
+        "label": {
+          "default": 0,
+          "prepaid": 1,
+          "survival": 0
+        },
+        "loanId": "c",
+        "observedTerminalEvent": {
+          "eventTime": "2024-03-31T00:00:00Z",
+          "recordId": "c-mar",
+          "status": "prepaid"
+        },
+        "originAt": "2024-03-01T00:00:00Z",
+        "originId": "held-c",
+        "originationAt": "2023-01-01T00:00:00Z",
+        "servicerId": "held-servicer",
+        "state": "included",
+        "unavailableFeatureIds": [],
+        "withheldOutcomeIds": []
+      },
+      {
+        "availableFeatureIds": [
+          "d-ltv"
+        ],
+        "availableOutcomeIds": [
+          "d-mar"
+        ],
+        "cohort": "later_vintage_held_out_servicer",
+        "dimensions": {
+          "futureOrigin": false,
+          "heldOutServicer": true,
+          "laterOrigination": true
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-03-31T00:00:00Z",
+        "knownHistoryIds": [
+          "d-feb"
+        ],
+        "label": null,
+        "loanId": "d",
+        "observedTerminalEvent": null,
+        "originAt": "2024-03-01T00:00:00Z",
+        "originId": "joint-d",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "held-servicer",
+        "state": "right_censored",
+        "unavailableFeatureIds": [],
+        "withheldOutcomeIds": []
+      },
+      {
+        "availableFeatureIds": [],
+        "availableOutcomeIds": [
+          "e-mar"
+        ],
+        "cohort": "later_vintage",
+        "dimensions": {
+          "futureOrigin": false,
+          "heldOutServicer": false,
+          "laterOrigination": true
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-03-31T00:00:00Z",
+        "knownHistoryIds": [
+          "e-feb"
+        ],
+        "label": null,
+        "loanId": "e",
+        "observedTerminalEvent": null,
+        "originAt": "2024-03-01T00:00:00Z",
+        "originId": "late-feature-e",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "fit-servicer",
+        "state": "feature_unavailable_at_origin",
+        "unavailableFeatureIds": [
+          "e-ltv"
+        ],
+        "withheldOutcomeIds": []
+      },
+      {
+        "availableFeatureIds": [
+          "e-ltv"
+        ],
+        "availableOutcomeIds": [
+          "e-apr"
+        ],
+        "cohort": "later_vintage",
+        "dimensions": {
+          "futureOrigin": false,
+          "heldOutServicer": false,
+          "laterOrigination": true
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-04-30T00:00:00Z",
+        "knownHistoryIds": [
+          "e-feb",
+          "e-mar"
+        ],
+        "label": {
+          "default": 0,
+          "prepaid": 0,
+          "survival": 1
+        },
+        "loanId": "e",
+        "observedTerminalEvent": null,
+        "originAt": "2024-04-01T00:00:00Z",
+        "originId": "later-origin-e",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "fit-servicer",
+        "state": "included",
+        "unavailableFeatureIds": [],
+        "withheldOutcomeIds": []
+      },
+      {
+        "availableFeatureIds": [
+          "f-ltv"
+        ],
+        "availableOutcomeIds": [],
+        "cohort": "held_out_servicer",
+        "dimensions": {
+          "futureOrigin": true,
+          "heldOutServicer": true,
+          "laterOrigination": false
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "knownHistoryIds": [
+          "f-apr"
+        ],
+        "label": null,
+        "loanId": "f",
+        "observedTerminalEvent": null,
+        "originAt": "2024-05-01T00:00:00Z",
+        "originId": "late-outcome-f",
+        "originationAt": "2023-01-01T00:00:00Z",
+        "servicerId": "held-servicer",
+        "state": "outcome_unavailable_by_as_of",
+        "unavailableFeatureIds": [],
+        "withheldOutcomeIds": [
+          "f-may"
+        ]
+      },
+      {
+        "availableFeatureIds": [
+          "g-ltv"
+        ],
+        "availableOutcomeIds": [],
+        "cohort": "future_time",
+        "dimensions": {
+          "futureOrigin": true,
+          "heldOutServicer": false,
+          "laterOrigination": false
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "knownHistoryIds": [
+          "g-feb",
+          "g-mar"
+        ],
+        "label": null,
+        "loanId": "g",
+        "observedTerminalEvent": null,
+        "originAt": "2024-05-01T00:00:00Z",
+        "originId": "terminated-g",
+        "originationAt": "2023-01-01T00:00:00Z",
+        "servicerId": "fit-servicer",
+        "state": "terminal_before_origin",
+        "unavailableFeatureIds": [],
+        "withheldOutcomeIds": []
+      },
+      {
+        "availableFeatureIds": [
+          "h-ltv"
+        ],
+        "availableOutcomeIds": [
+          "h-mar"
+        ],
+        "cohort": "later_vintage",
+        "dimensions": {
+          "futureOrigin": false,
+          "heldOutServicer": false,
+          "laterOrigination": true
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "knownHistoryIds": [
+          "h-feb"
+        ],
+        "label": null,
+        "loanId": "h",
+        "observedTerminalEvent": null,
+        "originAt": "2024-03-01T00:00:00Z",
+        "originId": "censored-h",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "fit-servicer",
+        "state": "right_censored",
+        "unavailableFeatureIds": [],
+        "withheldOutcomeIds": []
+      },
+      {
+        "availableFeatureIds": [
+          "i-ltv"
+        ],
+        "availableOutcomeIds": [
+          "i-mar"
+        ],
+        "cohort": "later_vintage",
+        "dimensions": {
+          "futureOrigin": false,
+          "heldOutServicer": false,
+          "laterOrigination": true
+        },
+        "evaluationAsOf": "2024-07-01T00:00:00Z",
+        "horizonEnd": "2024-03-31T00:00:00Z",
+        "knownHistoryIds": [
+          "i-feb"
+        ],
+        "label": {
+          "default": 0,
+          "prepaid": 0,
+          "survival": 1
+        },
+        "loanId": "i",
+        "observedTerminalEvent": null,
+        "originAt": "2024-03-01T00:00:00Z",
+        "originId": "censor-after-i",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "fit-servicer",
+        "state": "included",
+        "unavailableFeatureIds": [],
+        "withheldOutcomeIds": []
+      }
+    ],
+    "sharedAdmission": "not_executed",
+    "version": "mortgage-origin-cutoffs-1.0.0"
+  },
+  "changedPinnedFiles": [],
+  "compute": {
+    "childRssBytes": null,
+    "monetaryCost": null,
+    "parentMaxRssBytes": 23527424,
+    "scope": "Parent observations, no OS enforcement or aggregate subprocess RSS",
+    "wallSeconds": 8.112659125006758
+  },
+  "criteria": {
+    "changedPinnedFiles": {
+      "actual": 0,
+      "operator": "eq",
+      "outcome": "passed",
+      "threshold": 0,
+      "unit": "files"
+    },
+    "falseKnownOutcomes": {
+      "actual": 0,
+      "operator": "eq",
+      "outcome": "passed",
+      "threshold": 0,
+      "unit": "origins"
+    },
+    "included": {
+      "actual": 5,
+      "operator": "eq",
+      "outcome": "passed",
+      "threshold": 5,
+      "unit": "origins"
+    },
+    "matchedOrigins": {
+      "actual": 10,
+      "operator": "eq",
+      "outcome": "passed",
+      "threshold": 10,
+      "unit": "origins"
+    }
+  },
+  "environment": {
+    "node": "v26.8.1",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.14 (main, Sep 29 2026, 14:50:19) [Clang 22.1.3 ]",
+    "tsxLoader": "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi/platform/node_modules/.pnpm/tsx@4.23.15/node_modules/tsx/dist/loader.mjs"
+  },
+  "input": {
+    "evaluationAsOf": "2024-07-01T00:00:00Z",
+    "expected": {
+      "excluded": 5,
+      "included": 5,
+      "includedLabels": {
+        "default": 1,
+        "prepaid": 1,
+        "survival": 3
+      },
+      "membership": {
+        "future_time": 2,
+        "held_out_servicer": 2,
+        "later_vintage": 5,
+        "later_vintage_held_out_servicer": 1
+      },
+      "originCount": 10
+    },
+    "features": [
+      {
+        "availableAt": "2024-05-01T00:00:00Z",
+        "eventTime": "2024-04-30T00:00:00Z",
+        "id": "a-ltv",
+        "loanId": "a",
+        "name": "ltv",
+        "value": "0.8"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "b-ltv",
+        "loanId": "b",
+        "name": "ltv",
+        "value": "0.8"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "c-ltv",
+        "loanId": "c",
+        "name": "ltv",
+        "value": "0.8"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "d-ltv",
+        "loanId": "d",
+        "name": "ltv",
+        "value": "0.8"
+      },
+      {
+        "availableAt": "2024-03-05T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "e-ltv",
+        "loanId": "e",
+        "name": "ltv",
+        "value": "0.8"
+      },
+      {
+        "availableAt": "2024-05-01T00:00:00Z",
+        "eventTime": "2024-04-30T00:00:00Z",
+        "id": "f-ltv",
+        "loanId": "f",
+        "name": "ltv",
+        "value": "0.8"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "g-ltv",
+        "loanId": "g",
+        "name": "ltv",
+        "value": "0.8"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "h-ltv",
+        "loanId": "h",
+        "name": "ltv",
+        "value": "0.8"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "i-ltv",
+        "loanId": "i",
+        "name": "ltv",
+        "value": "0.8"
+      }
+    ],
+    "futureOriginFrom": "2024-05-01T00:00:00Z",
+    "heldOutServicers": [
+      "held-servicer"
+    ],
+    "laterOriginationFrom": "2024-01-01T00:00:00Z",
+    "loans": [
+      {
+        "loanId": "a",
+        "originationAt": "2023-01-01T00:00:00Z",
+        "servicerId": "fit-servicer"
+      },
+      {
+        "loanId": "b",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "fit-servicer"
+      },
+      {
+        "loanId": "c",
+        "originationAt": "2023-01-01T00:00:00Z",
+        "servicerId": "held-servicer"
+      },
+      {
+        "loanId": "d",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "held-servicer"
+      },
+      {
+        "loanId": "e",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "fit-servicer"
+      },
+      {
+        "loanId": "f",
+        "originationAt": "2023-01-01T00:00:00Z",
+        "servicerId": "held-servicer"
+      },
+      {
+        "loanId": "g",
+        "originationAt": "2023-01-01T00:00:00Z",
+        "servicerId": "fit-servicer"
+      },
+      {
+        "loanId": "h",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "fit-servicer"
+      },
+      {
+        "loanId": "i",
+        "originationAt": "2024-02-01T00:00:00Z",
+        "servicerId": "fit-servicer"
+      }
+    ],
+    "origins": [
+      {
+        "declaredCohort": "future_time",
+        "expected": {
+          "cohort": "future_time",
+          "label": {
+            "default": 0,
+            "prepaid": 0,
+            "survival": 1
+          },
+          "state": "included"
+        },
+        "features": [
+          "a-ltv"
+        ],
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "id": "future-a",
+        "loanId": "a",
+        "originAt": "2024-05-01T00:00:00Z"
+      },
+      {
+        "declaredCohort": "later_vintage",
+        "expected": {
+          "cohort": "later_vintage",
+          "label": {
+            "default": 1,
+            "prepaid": 0,
+            "survival": 0
+          },
+          "state": "included"
+        },
+        "features": [
+          "b-ltv"
+        ],
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "id": "later-b",
+        "loanId": "b",
+        "originAt": "2024-03-01T00:00:00Z"
+      },
+      {
+        "declaredCohort": "held_out_servicer",
+        "expected": {
+          "cohort": "held_out_servicer",
+          "label": {
+            "default": 0,
+            "prepaid": 1,
+            "survival": 0
+          },
+          "state": "included"
+        },
+        "features": [
+          "c-ltv"
+        ],
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "id": "held-c",
+        "loanId": "c",
+        "originAt": "2024-03-01T00:00:00Z"
+      },
+      {
+        "declaredCohort": "later_vintage_held_out_servicer",
+        "expected": {
+          "cohort": "later_vintage_held_out_servicer",
+          "label": null,
+          "state": "right_censored"
+        },
+        "features": [
+          "d-ltv"
+        ],
+        "horizonEnd": "2024-03-31T00:00:00Z",
+        "id": "joint-d",
+        "loanId": "d",
+        "originAt": "2024-03-01T00:00:00Z"
+      },
+      {
+        "declaredCohort": "later_vintage",
+        "expected": {
+          "cohort": "later_vintage",
+          "label": null,
+          "state": "feature_unavailable_at_origin"
+        },
+        "features": [
+          "e-ltv"
+        ],
+        "horizonEnd": "2024-03-31T00:00:00Z",
+        "id": "late-feature-e",
+        "loanId": "e",
+        "originAt": "2024-03-01T00:00:00Z"
+      },
+      {
+        "declaredCohort": "later_vintage",
+        "expected": {
+          "cohort": "later_vintage",
+          "label": {
+            "default": 0,
+            "prepaid": 0,
+            "survival": 1
+          },
+          "state": "included"
+        },
+        "features": [
+          "e-ltv"
+        ],
+        "horizonEnd": "2024-04-30T00:00:00Z",
+        "id": "later-origin-e",
+        "loanId": "e",
+        "originAt": "2024-04-01T00:00:00Z"
+      },
+      {
+        "declaredCohort": "held_out_servicer",
+        "expected": {
+          "cohort": "held_out_servicer",
+          "label": null,
+          "state": "outcome_unavailable_by_as_of"
+        },
+        "features": [
+          "f-ltv"
+        ],
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "id": "late-outcome-f",
+        "loanId": "f",
+        "originAt": "2024-05-01T00:00:00Z"
+      },
+      {
+        "declaredCohort": "future_time",
+        "expected": {
+          "cohort": "future_time",
+          "label": null,
+          "state": "terminal_before_origin"
+        },
+        "features": [
+          "g-ltv"
+        ],
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "id": "terminated-g",
+        "loanId": "g",
+        "originAt": "2024-05-01T00:00:00Z"
+      },
+      {
+        "declaredCohort": "later_vintage",
+        "expected": {
+          "cohort": "later_vintage",
+          "label": null,
+          "state": "right_censored"
+        },
+        "features": [
+          "h-ltv"
+        ],
+        "horizonEnd": "2024-05-31T00:00:00Z",
+        "id": "censored-h",
+        "loanId": "h",
+        "originAt": "2024-03-01T00:00:00Z"
+      },
+      {
+        "declaredCohort": "later_vintage",
+        "expected": {
+          "cohort": "later_vintage",
+          "label": {
+            "default": 0,
+            "prepaid": 0,
+            "survival": 1
+          },
+          "state": "included"
+        },
+        "features": [
+          "i-ltv"
+        ],
+        "horizonEnd": "2024-03-31T00:00:00Z",
+        "id": "censor-after-i",
+        "loanId": "i",
+        "originAt": "2024-03-01T00:00:00Z"
+      }
+    ],
+    "profile": "mortgage-origin-cutoffs-1.0.0",
+    "requiredFeatures": [
+      "ltv"
+    ],
+    "scope": "synthetic_metadata_conformance_not_forecast_performance",
+    "servicing": [
+      {
+        "availableAt": "2024-05-01T00:00:00Z",
+        "eventTime": "2024-04-30T00:00:00Z",
+        "id": "a-apr",
+        "loanId": "a",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-06-05T00:00:00Z",
+        "eventTime": "2024-05-31T00:00:00Z",
+        "id": "a-may",
+        "loanId": "a",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "b-feb",
+        "loanId": "b",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-04-05T00:00:00Z",
+        "eventTime": "2024-03-31T00:00:00Z",
+        "id": "b-mar",
+        "loanId": "b",
+        "status": "default"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "c-feb",
+        "loanId": "c",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-04-05T00:00:00Z",
+        "eventTime": "2024-03-31T00:00:00Z",
+        "id": "c-mar",
+        "loanId": "c",
+        "status": "prepaid"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "d-feb",
+        "loanId": "d",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-04-05T00:00:00Z",
+        "eventTime": "2024-03-31T00:00:00Z",
+        "id": "d-mar",
+        "loanId": "d",
+        "status": "censored"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "e-feb",
+        "loanId": "e",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-04-01T00:00:00Z",
+        "eventTime": "2024-03-31T00:00:00Z",
+        "id": "e-mar",
+        "loanId": "e",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-05-05T00:00:00Z",
+        "eventTime": "2024-04-30T00:00:00Z",
+        "id": "e-apr",
+        "loanId": "e",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-05-01T00:00:00Z",
+        "eventTime": "2024-04-30T00:00:00Z",
+        "id": "f-apr",
+        "loanId": "f",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-07-05T00:00:00Z",
+        "eventTime": "2024-05-31T00:00:00Z",
+        "id": "f-may",
+        "loanId": "f",
+        "status": "default"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "g-feb",
+        "loanId": "g",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-04-05T00:00:00Z",
+        "eventTime": "2024-03-31T00:00:00Z",
+        "id": "g-mar",
+        "loanId": "g",
+        "status": "prepaid"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "h-feb",
+        "loanId": "h",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-04-05T00:00:00Z",
+        "eventTime": "2024-03-31T00:00:00Z",
+        "id": "h-mar",
+        "loanId": "h",
+        "status": "censored"
+      },
+      {
+        "availableAt": "2024-03-01T00:00:00Z",
+        "eventTime": "2024-02-29T00:00:00Z",
+        "id": "i-feb",
+        "loanId": "i",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-04-05T00:00:00Z",
+        "eventTime": "2024-03-31T00:00:00Z",
+        "id": "i-mar",
+        "loanId": "i",
+        "status": "current"
+      },
+      {
+        "availableAt": "2024-05-05T00:00:00Z",
+        "eventTime": "2024-04-30T00:00:00Z",
+        "id": "i-apr",
+        "loanId": "i",
+        "status": "censored"
+      }
+    ]
+  },
+  "limitations": [
+    "Synthetic loan metadata only; provider declarations are not authenticated servicing histories.",
+    "No hazard fit or forecast utility, IPCW estimation, new calibration result or servicing recommendation.",
+    "Original mortgage failed and credit inconclusive remain unchanged; historical unknown start times remain unknown.",
+    "Shared composition proposal is for S02 review; no shared/API/DB/CI contract edited or admission receipt minted."
+  ],
+  "planCommit": "8f4f5e16f004caab159d31260d8a1b897ee8754c",
+  "retainedMortgage": {
+    "decision": {
+      "criteria": {
+        "cash-flow-error-future-time": "failed",
+        "cash-flow-error-held-out-servicers": "failed",
+        "cash-flow-error-later-vintages": "passed",
+        "censoring-accounting-violation-count": "passed",
+        "fit-unavailable-count": "passed",
+        "ibs-default-future-time": "failed",
+        "ibs-default-held-out-servicers": "inconclusive",
+        "ibs-default-later-vintages": "inconclusive",
+        "ibs-prepay-future-time": "passed",
+        "ibs-prepay-held-out-servicers": "passed",
+        "ibs-prepay-later-vintages": "passed",
+        "producer-cross-check-mismatch-count": "passed",
+        "reconciliation-violation-count": "passed",
+        "reexecution-mismatch-count": "passed",
+        "split-violation-count": "passed",
+        "undetected-canary-count": "passed"
+      },
+      "status": "failed"
+    },
+    "newFitOrProjection": "not_run",
+    "sha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24"
+  },
+  "scope": "synthetic_mortgage_cutoff_and_shared_contract_conformance_not_forecast_study",
+  "sharedContractObservations": {
+    "fixtureClock": {
+      "evaluationStartedAt": "2026-12-08T00:01:00Z",
+      "now": "2026-12-08T00:02:00Z",
+      "registeredAt": "2026-12-08T00:00:00Z",
+      "scope": "Fictional contract test clock, never historical study timestamps."
+    },
+    "fixtureSha256": "25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e",
+    "observations": [
+      {
+        "id": "cohort-only-positive",
+        "manifestDatasets": [
+          {
+            "datasetId": "mortgage-origins",
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot"
+          }
+        ],
+        "protocol": {
+          "dataSplit": {
+            "datasetId": "mortgage-origins",
+            "excluded": [
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "a-ltv"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "b-ltv"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "c-ltv"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "a-apr"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "b-feb"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "c-feb"
+              }
+            ],
+            "holdout": {
+              "cohorts": [
+                {
+                  "id": "later-vintage",
+                  "records": [
+                    "b-mar"
+                  ],
+                  "rule": "time"
+                },
+                {
+                  "id": "held-servicer",
+                  "records": [
+                    "c-mar"
+                  ],
+                  "rule": "entity"
+                },
+                {
+                  "id": "future-origin",
+                  "records": [
+                    "a-may"
+                  ],
+                  "rule": "time"
+                }
+              ],
+              "cutoff": "2024-01-15T00:00:00Z",
+              "entities": {
+                "fit-servicer": [
+                  "fit-a",
+                  "validate-a",
+                  "a-may",
+                  "b-mar"
+                ],
+                "held-servicer": [
+                  "c-mar"
+                ]
+              },
+              "kind": "cohorts"
+            },
+            "priorTestEvaluations": [],
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot",
+            "test": [
+              "b-mar",
+              "c-mar",
+              "a-may"
+            ],
+            "train": [
+              "fit-a"
+            ],
+            "validation": [
+              "validate-a"
+            ]
+          },
+          "experimentId": "mortgage-origin-contract-fixture",
+          "registeredAt": "2026-12-08T00:00:00Z",
+          "version": "v1"
+        },
+        "result": {
+          "cohorts": [
+            {
+              "id": "later-vintage",
+              "inFittingPeriod": false,
+              "records": 1,
+              "rule": "time",
+              "sharesFittingEntities": true
+            },
+            {
+              "id": "held-servicer",
+              "inFittingPeriod": false,
+              "records": 1,
+              "rule": "entity",
+              "sharesFittingEntities": false
+            },
+            {
+              "id": "future-origin",
+              "inFittingPeriod": false,
+              "records": 1,
+              "rule": "time",
+              "sharesFittingEntities": true
+            }
+          ],
+          "counts": {
+            "excluded": 6,
+            "test": 3,
+            "train": 1,
+            "validation": 1
+          },
+          "dataVersions": [
+            "mortgage-origin-snapshot"
+          ],
+          "limitations": [
+            "Entity membership is declared by the protocol; snapshot metadata does not prove it.",
+            "Cohort later-vintage shares entities with fitting: it measures later periods of in-sample entities, not new entities.",
+            "Cohort future-origin shares entities with fitting: it measures later periods of in-sample entities, not new entities.",
+            "Provider record metadata and quality declarations are not evidence of truthful records."
+          ],
+          "splitDigest": "a4166d5db34e0e62fe41b5bd02c307994ac7afca3e2586045f8f79f5d602d3b8",
+          "testSetDigest": "45b97b4c7a8d719258345f741fc12ce687933a248d57b724b7784faed061e2fd"
+        },
+        "snapshot": {
+          "body": {
+            "asOf": "2024-07-01T00:00:00Z",
+            "contentDigest": "25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e",
+            "correctionReason": null,
+            "datasetId": "mortgage-origins",
+            "id": "mortgage-origin-snapshot",
+            "interval": {
+              "end": "2024-08-01T00:00:00Z",
+              "start": "2023-01-01T00:00:00Z"
+            },
+            "parentSnapshotId": null,
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "providerId": "synthetic-servicing",
+            "quality": [
+              {
+                "checkId": "synthetic-fixture",
+                "limitation": "Provider declarations, no real servicing or historical attempt",
+                "status": "passed"
+              }
+            ],
+            "records": [
+              {
+                "availableAt": "2023-12-05T00:00:00Z",
+                "eventTime": "2023-11-30T00:00:00Z",
+                "id": "fit-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-01-05T00:00:00Z",
+                "eventTime": "2023-12-31T00:00:00Z",
+                "id": "validate-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-apr",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-06-05T00:00:00Z",
+                "eventTime": "2024-05-31T00:00:00Z",
+                "id": "a-may",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "b-mar",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "c-mar",
+                "vintageId": "synthetic-v1"
+              }
+            ],
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "projectId": "project-a",
+              "tenantId": "tenant-a"
+            }
+          },
+          "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d"
+        }
+      },
+      {
+        "id": "full-composition-context-refusal",
+        "manifestDatasets": [
+          {
+            "datasetId": "mortgage-origins",
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot"
+          }
+        ],
+        "protocol": {
+          "dataSplit": {
+            "context": [
+              "a-ltv",
+              "b-ltv",
+              "c-ltv",
+              "a-apr",
+              "b-feb",
+              "c-feb"
+            ],
+            "datasetId": "mortgage-origins",
+            "excluded": [],
+            "holdout": {
+              "cohorts": [
+                {
+                  "id": "later-vintage",
+                  "records": [
+                    "b-mar"
+                  ],
+                  "rule": "time"
+                },
+                {
+                  "id": "held-servicer",
+                  "records": [
+                    "c-mar"
+                  ],
+                  "rule": "entity"
+                },
+                {
+                  "id": "future-origin",
+                  "records": [
+                    "a-may"
+                  ],
+                  "rule": "time"
+                }
+              ],
+              "cutoff": "2024-01-15T00:00:00Z",
+              "entities": {
+                "fit-servicer": [
+                  "fit-a",
+                  "validate-a",
+                  "a-ltv",
+                  "a-apr",
+                  "a-may",
+                  "b-ltv",
+                  "b-feb",
+                  "b-mar"
+                ],
+                "held-servicer": [
+                  "c-ltv",
+                  "c-feb",
+                  "c-mar"
+                ]
+              },
+              "kind": "cohorts"
+            },
+            "origins": [
+              {
+                "entity": "fit-servicer",
+                "history": [
+                  "a-ltv",
+                  "a-apr"
+                ],
+                "originAt": "2024-05-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "a-may"
+                ],
+                "unitId": "future-a"
+              },
+              {
+                "entity": "fit-servicer",
+                "history": [
+                  "b-ltv",
+                  "b-feb"
+                ],
+                "originAt": "2024-03-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "b-mar"
+                ],
+                "unitId": "later-b"
+              },
+              {
+                "entity": "held-servicer",
+                "history": [
+                  "c-ltv",
+                  "c-feb"
+                ],
+                "originAt": "2024-03-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "c-mar"
+                ],
+                "unitId": "held-c"
+              }
+            ],
+            "priorTestEvaluations": [],
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot",
+            "test": [
+              "b-mar",
+              "c-mar",
+              "a-may"
+            ],
+            "train": [
+              "fit-a"
+            ],
+            "validation": [
+              "validate-a"
+            ]
+          },
+          "experimentId": "mortgage-origin-contract-fixture",
+          "registeredAt": "2026-12-08T00:00:00Z",
+          "version": "v1"
+        },
+        "result": {
+          "error": "research_split_invalid:mortgage-origin-contract-fixture:context"
+        },
+        "snapshot": {
+          "body": {
+            "asOf": "2024-07-01T00:00:00Z",
+            "contentDigest": "25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e",
+            "correctionReason": null,
+            "datasetId": "mortgage-origins",
+            "id": "mortgage-origin-snapshot",
+            "interval": {
+              "end": "2024-08-01T00:00:00Z",
+              "start": "2023-01-01T00:00:00Z"
+            },
+            "parentSnapshotId": null,
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "providerId": "synthetic-servicing",
+            "quality": [
+              {
+                "checkId": "synthetic-fixture",
+                "limitation": "Provider declarations, no real servicing or historical attempt",
+                "status": "passed"
+              }
+            ],
+            "records": [
+              {
+                "availableAt": "2023-12-05T00:00:00Z",
+                "eventTime": "2023-11-30T00:00:00Z",
+                "id": "fit-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-01-05T00:00:00Z",
+                "eventTime": "2023-12-31T00:00:00Z",
+                "id": "validate-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-apr",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-06-05T00:00:00Z",
+                "eventTime": "2024-05-31T00:00:00Z",
+                "id": "a-may",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "b-mar",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "c-mar",
+                "vintageId": "synthetic-v1"
+              }
+            ],
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "projectId": "project-a",
+              "tenantId": "tenant-a"
+            }
+          },
+          "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d"
+        }
+      },
+      {
+        "id": "diagnostic-origins-refusal",
+        "manifestDatasets": [
+          {
+            "datasetId": "mortgage-origins",
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot"
+          }
+        ],
+        "protocol": {
+          "dataSplit": {
+            "datasetId": "mortgage-origins",
+            "excluded": [
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "a-ltv"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "b-ltv"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "c-ltv"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "a-apr"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "b-feb"
+              },
+              {
+                "reason": "diagnostic control omits conditioning, not per-origin validation",
+                "recordId": "c-feb"
+              }
+            ],
+            "holdout": {
+              "cohorts": [
+                {
+                  "id": "later-vintage",
+                  "records": [
+                    "b-mar"
+                  ],
+                  "rule": "time"
+                },
+                {
+                  "id": "held-servicer",
+                  "records": [
+                    "c-mar"
+                  ],
+                  "rule": "entity"
+                },
+                {
+                  "id": "future-origin",
+                  "records": [
+                    "a-may"
+                  ],
+                  "rule": "time"
+                }
+              ],
+              "cutoff": "2024-01-15T00:00:00Z",
+              "entities": {
+                "fit-servicer": [
+                  "fit-a",
+                  "validate-a",
+                  "a-may",
+                  "b-mar"
+                ],
+                "held-servicer": [
+                  "c-mar"
+                ]
+              },
+              "kind": "cohorts"
+            },
+            "origins": [
+              {
+                "entity": "fit-servicer",
+                "history": [
+                  "a-ltv",
+                  "a-apr"
+                ],
+                "originAt": "2024-05-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "a-may"
+                ],
+                "unitId": "future-a"
+              },
+              {
+                "entity": "fit-servicer",
+                "history": [
+                  "b-ltv",
+                  "b-feb"
+                ],
+                "originAt": "2024-03-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "b-mar"
+                ],
+                "unitId": "later-b"
+              },
+              {
+                "entity": "held-servicer",
+                "history": [
+                  "c-ltv",
+                  "c-feb"
+                ],
+                "originAt": "2024-03-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "c-mar"
+                ],
+                "unitId": "held-c"
+              }
+            ],
+            "priorTestEvaluations": [],
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot",
+            "test": [
+              "b-mar",
+              "c-mar",
+              "a-may"
+            ],
+            "train": [
+              "fit-a"
+            ],
+            "validation": [
+              "validate-a"
+            ]
+          },
+          "experimentId": "mortgage-origin-contract-fixture",
+          "registeredAt": "2026-12-08T00:00:00Z",
+          "version": "v1"
+        },
+        "result": {
+          "error": "research_split_invalid:mortgage-origin-contract-fixture:cohorts_with_origins",
+          "limitation": "History remains excluded in this diagnostic; not a valid proposed admission"
+        },
+        "snapshot": {
+          "body": {
+            "asOf": "2024-07-01T00:00:00Z",
+            "contentDigest": "25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e",
+            "correctionReason": null,
+            "datasetId": "mortgage-origins",
+            "id": "mortgage-origin-snapshot",
+            "interval": {
+              "end": "2024-08-01T00:00:00Z",
+              "start": "2023-01-01T00:00:00Z"
+            },
+            "parentSnapshotId": null,
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "providerId": "synthetic-servicing",
+            "quality": [
+              {
+                "checkId": "synthetic-fixture",
+                "limitation": "Provider declarations, no real servicing or historical attempt",
+                "status": "passed"
+              }
+            ],
+            "records": [
+              {
+                "availableAt": "2023-12-05T00:00:00Z",
+                "eventTime": "2023-11-30T00:00:00Z",
+                "id": "fit-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-01-05T00:00:00Z",
+                "eventTime": "2023-12-31T00:00:00Z",
+                "id": "validate-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-apr",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-06-05T00:00:00Z",
+                "eventTime": "2024-05-31T00:00:00Z",
+                "id": "a-may",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "b-mar",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "c-mar",
+                "vintageId": "synthetic-v1"
+              }
+            ],
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "projectId": "project-a",
+              "tenantId": "tenant-a"
+            }
+          },
+          "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d"
+        }
+      },
+      {
+        "id": "held-origin-positive",
+        "manifestDatasets": [
+          {
+            "datasetId": "mortgage-origins",
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot"
+          }
+        ],
+        "protocol": {
+          "dataSplit": {
+            "context": [
+              "c-ltv",
+              "c-feb"
+            ],
+            "datasetId": "mortgage-origins",
+            "excluded": [
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "a-ltv"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "b-ltv"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "a-apr"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "b-feb"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "a-may"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "b-mar"
+              }
+            ],
+            "holdout": {
+              "cutoff": "2024-01-15T00:00:00Z",
+              "entities": {
+                "fit-servicer": [
+                  "fit-a",
+                  "validate-a"
+                ],
+                "held-servicer": [
+                  "c-ltv",
+                  "c-feb",
+                  "c-mar"
+                ]
+              },
+              "kind": "entity_and_time"
+            },
+            "origins": [
+              {
+                "entity": "held-servicer",
+                "history": [
+                  "c-ltv",
+                  "c-feb"
+                ],
+                "originAt": "2024-03-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "c-mar"
+                ],
+                "unitId": "held-c"
+              }
+            ],
+            "priorTestEvaluations": [],
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot",
+            "test": [
+              "c-mar"
+            ],
+            "train": [
+              "fit-a"
+            ],
+            "validation": [
+              "validate-a"
+            ]
+          },
+          "experimentId": "mortgage-origin-contract-fixture",
+          "registeredAt": "2026-12-08T00:00:00Z",
+          "version": "v1"
+        },
+        "result": {
+          "counts": {
+            "context": 2,
+            "excluded": 6,
+            "origins": {
+              "development": 0,
+              "final": 1,
+              "historyReads": 2
+            },
+            "test": 1,
+            "train": 1,
+            "validation": 1
+          },
+          "dataVersions": [
+            "mortgage-origin-snapshot"
+          ],
+          "limitations": [
+            "Entity membership is declared by the protocol; snapshot metadata does not prove it.",
+            "Provider record metadata and quality declarations are not evidence of truthful records."
+          ],
+          "originsDigest": "6b24bf14d97f6a18d46c2a6e539f6a406f32157d83145ab9e47d83609158189d",
+          "splitDigest": "de95eb2d704d27cddeaa586ba2e9cb540e3160c36a1eceaecda624d635b3e70f",
+          "testSetDigest": "a89bd3fc4deac20dabe7f51ffb8b14cc26fa2c142d151c145ae3c7c58f69f2a1"
+        },
+        "snapshot": {
+          "body": {
+            "asOf": "2024-07-01T00:00:00Z",
+            "contentDigest": "25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e",
+            "correctionReason": null,
+            "datasetId": "mortgage-origins",
+            "id": "mortgage-origin-snapshot",
+            "interval": {
+              "end": "2024-08-01T00:00:00Z",
+              "start": "2023-01-01T00:00:00Z"
+            },
+            "parentSnapshotId": null,
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "providerId": "synthetic-servicing",
+            "quality": [
+              {
+                "checkId": "synthetic-fixture",
+                "limitation": "Provider declarations, no real servicing or historical attempt",
+                "status": "passed"
+              }
+            ],
+            "records": [
+              {
+                "availableAt": "2023-12-05T00:00:00Z",
+                "eventTime": "2023-11-30T00:00:00Z",
+                "id": "fit-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-01-05T00:00:00Z",
+                "eventTime": "2023-12-31T00:00:00Z",
+                "id": "validate-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-apr",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-06-05T00:00:00Z",
+                "eventTime": "2024-05-31T00:00:00Z",
+                "id": "a-may",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "b-mar",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "c-mar",
+                "vintageId": "synthetic-v1"
+              }
+            ],
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "projectId": "project-a",
+              "tenantId": "tenant-a"
+            }
+          },
+          "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d"
+        }
+      },
+      {
+        "id": "delayed-history-refusal",
+        "manifestDatasets": [
+          {
+            "datasetId": "mortgage-origins",
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "snapshotDigest": "fac929dc5379907b6c8b77d7123932da4a05e4709697e1a9d1bf037402e64796",
+            "snapshotId": "mortgage-origin-snapshot"
+          }
+        ],
+        "protocol": {
+          "dataSplit": {
+            "context": [
+              "c-ltv",
+              "c-feb"
+            ],
+            "datasetId": "mortgage-origins",
+            "excluded": [
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "a-ltv"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "b-ltv"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "a-apr"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "b-feb"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "a-may"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "b-mar"
+              }
+            ],
+            "holdout": {
+              "cutoff": "2024-01-15T00:00:00Z",
+              "entities": {
+                "fit-servicer": [
+                  "fit-a",
+                  "validate-a"
+                ],
+                "held-servicer": [
+                  "c-ltv",
+                  "c-feb",
+                  "c-mar"
+                ]
+              },
+              "kind": "entity_and_time"
+            },
+            "origins": [
+              {
+                "entity": "held-servicer",
+                "history": [
+                  "c-ltv",
+                  "c-feb"
+                ],
+                "originAt": "2024-03-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "c-mar"
+                ],
+                "unitId": "held-c"
+              }
+            ],
+            "priorTestEvaluations": [],
+            "snapshotDigest": "fac929dc5379907b6c8b77d7123932da4a05e4709697e1a9d1bf037402e64796",
+            "snapshotId": "mortgage-origin-snapshot",
+            "test": [
+              "c-mar"
+            ],
+            "train": [
+              "fit-a"
+            ],
+            "validation": [
+              "validate-a"
+            ]
+          },
+          "experimentId": "mortgage-origin-contract-fixture",
+          "registeredAt": "2026-12-08T00:00:00Z",
+          "version": "v1"
+        },
+        "result": {
+          "error": "research_history_unavailable:mortgage-origin-contract-fixture:held-c:c-ltv"
+        },
+        "snapshot": {
+          "body": {
+            "asOf": "2024-07-01T00:00:00Z",
+            "contentDigest": "25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e",
+            "correctionReason": null,
+            "datasetId": "mortgage-origins",
+            "id": "mortgage-origin-snapshot",
+            "interval": {
+              "end": "2024-08-01T00:00:00Z",
+              "start": "2023-01-01T00:00:00Z"
+            },
+            "parentSnapshotId": null,
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "providerId": "synthetic-servicing",
+            "quality": [
+              {
+                "checkId": "synthetic-fixture",
+                "limitation": "Provider declarations, no real servicing or historical attempt",
+                "status": "passed"
+              }
+            ],
+            "records": [
+              {
+                "availableAt": "2023-12-05T00:00:00Z",
+                "eventTime": "2023-11-30T00:00:00Z",
+                "id": "fit-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-01-05T00:00:00Z",
+                "eventTime": "2023-12-31T00:00:00Z",
+                "id": "validate-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-02T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-apr",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-06-05T00:00:00Z",
+                "eventTime": "2024-05-31T00:00:00Z",
+                "id": "a-may",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "b-mar",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "c-mar",
+                "vintageId": "synthetic-v1"
+              }
+            ],
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "projectId": "project-a",
+              "tenantId": "tenant-a"
+            }
+          },
+          "snapshotDigest": "fac929dc5379907b6c8b77d7123932da4a05e4709697e1a9d1bf037402e64796"
+        }
+      },
+      {
+        "id": "delayed-outcome-snapshot-refusal",
+        "records": [
+          {
+            "availableAt": "2023-12-05T00:00:00Z",
+            "eventTime": "2023-11-30T00:00:00Z",
+            "id": "fit-a",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-01-05T00:00:00Z",
+            "eventTime": "2023-12-31T00:00:00Z",
+            "id": "validate-a",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-05-01T00:00:00Z",
+            "eventTime": "2024-04-30T00:00:00Z",
+            "id": "a-ltv",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-03-01T00:00:00Z",
+            "eventTime": "2024-02-29T00:00:00Z",
+            "id": "b-ltv",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-03-01T00:00:00Z",
+            "eventTime": "2024-02-29T00:00:00Z",
+            "id": "c-ltv",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-05-01T00:00:00Z",
+            "eventTime": "2024-04-30T00:00:00Z",
+            "id": "a-apr",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-03-01T00:00:00Z",
+            "eventTime": "2024-02-29T00:00:00Z",
+            "id": "b-feb",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-03-01T00:00:00Z",
+            "eventTime": "2024-02-29T00:00:00Z",
+            "id": "c-feb",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-06-05T00:00:00Z",
+            "eventTime": "2024-05-31T00:00:00Z",
+            "id": "a-may",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-04-05T00:00:00Z",
+            "eventTime": "2024-03-31T00:00:00Z",
+            "id": "b-mar",
+            "vintageId": "synthetic-v1"
+          },
+          {
+            "availableAt": "2024-07-05T00:00:00Z",
+            "eventTime": "2024-03-31T00:00:00Z",
+            "id": "c-mar",
+            "vintageId": "synthetic-v1"
+          }
+        ],
+        "result": {
+          "boundary": "SnapshotBody before split admission",
+          "error": "invalid event/availability/vintage boundary"
+        },
+        "snapshotAsOf": "2024-07-01T00:00:00Z"
+      },
+      {
+        "id": "profile-proposal-not-implemented",
+        "manifestDatasets": [
+          {
+            "datasetId": "mortgage-origins",
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot"
+          }
+        ],
+        "protocol": {
+          "dataSplit": {
+            "context": [
+              "a-ltv",
+              "b-ltv",
+              "c-ltv",
+              "a-apr",
+              "b-feb",
+              "c-feb"
+            ],
+            "datasetId": "mortgage-origins",
+            "excluded": [],
+            "holdout": {
+              "cohorts": [
+                {
+                  "id": "later-vintage",
+                  "records": [
+                    "b-mar"
+                  ],
+                  "rule": "time"
+                },
+                {
+                  "id": "held-servicer",
+                  "records": [
+                    "c-mar"
+                  ],
+                  "rule": "entity"
+                },
+                {
+                  "id": "future-origin",
+                  "records": [
+                    "a-may"
+                  ],
+                  "rule": "time"
+                }
+              ],
+              "cutoff": "2024-01-15T00:00:00Z",
+              "entities": {
+                "fit-servicer": [
+                  "fit-a",
+                  "validate-a",
+                  "a-ltv",
+                  "a-apr",
+                  "a-may",
+                  "b-ltv",
+                  "b-feb",
+                  "b-mar"
+                ],
+                "held-servicer": [
+                  "c-ltv",
+                  "c-feb",
+                  "c-mar"
+                ]
+              },
+              "kind": "cohorts"
+            },
+            "origins": [
+              {
+                "entity": "fit-servicer",
+                "history": [
+                  "a-ltv",
+                  "a-apr"
+                ],
+                "originAt": "2024-05-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "a-may"
+                ],
+                "unitId": "future-a"
+              },
+              {
+                "entity": "fit-servicer",
+                "history": [
+                  "b-ltv",
+                  "b-feb"
+                ],
+                "originAt": "2024-03-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "b-mar"
+                ],
+                "unitId": "later-b"
+              },
+              {
+                "entity": "held-servicer",
+                "history": [
+                  "c-ltv",
+                  "c-feb"
+                ],
+                "originAt": "2024-03-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "c-mar"
+                ],
+                "unitId": "held-c"
+              }
+            ],
+            "priorTestEvaluations": [],
+            "profile": "cohort-origins-v1",
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot",
+            "test": [
+              "b-mar",
+              "c-mar",
+              "a-may"
+            ],
+            "train": [
+              "fit-a"
+            ],
+            "validation": [
+              "validate-a"
+            ]
+          },
+          "experimentId": "mortgage-origin-contract-fixture",
+          "registeredAt": "2026-12-08T00:00:00Z",
+          "version": "v1"
+        },
+        "result": {
+          "error": "research_split_invalid:mortgage-origin-contract-fixture"
+        },
+        "snapshot": {
+          "body": {
+            "asOf": "2024-07-01T00:00:00Z",
+            "contentDigest": "25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e",
+            "correctionReason": null,
+            "datasetId": "mortgage-origins",
+            "id": "mortgage-origin-snapshot",
+            "interval": {
+              "end": "2024-08-01T00:00:00Z",
+              "start": "2023-01-01T00:00:00Z"
+            },
+            "parentSnapshotId": null,
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "providerId": "synthetic-servicing",
+            "quality": [
+              {
+                "checkId": "synthetic-fixture",
+                "limitation": "Provider declarations, no real servicing or historical attempt",
+                "status": "passed"
+              }
+            ],
+            "records": [
+              {
+                "availableAt": "2023-12-05T00:00:00Z",
+                "eventTime": "2023-11-30T00:00:00Z",
+                "id": "fit-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-01-05T00:00:00Z",
+                "eventTime": "2023-12-31T00:00:00Z",
+                "id": "validate-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-apr",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-06-05T00:00:00Z",
+                "eventTime": "2024-05-31T00:00:00Z",
+                "id": "a-may",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "b-mar",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "c-mar",
+                "vintageId": "synthetic-v1"
+              }
+            ],
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "projectId": "project-a",
+              "tenantId": "tenant-a"
+            }
+          },
+          "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d"
+        }
+      },
+      {
+        "id": "rights-revocation-refusal",
+        "manifestDatasets": [
+          {
+            "datasetId": "mortgage-origins",
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot"
+          }
+        ],
+        "protocol": {
+          "dataSplit": {
+            "context": [
+              "c-ltv",
+              "c-feb"
+            ],
+            "datasetId": "mortgage-origins",
+            "excluded": [
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "a-ltv"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "b-ltv"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "a-apr"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "b-feb"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "a-may"
+              },
+              {
+                "reason": "other mortgage cohort outside this positive control",
+                "recordId": "b-mar"
+              }
+            ],
+            "holdout": {
+              "cutoff": "2024-01-15T00:00:00Z",
+              "entities": {
+                "fit-servicer": [
+                  "fit-a",
+                  "validate-a"
+                ],
+                "held-servicer": [
+                  "c-ltv",
+                  "c-feb",
+                  "c-mar"
+                ]
+              },
+              "kind": "entity_and_time"
+            },
+            "origins": [
+              {
+                "entity": "held-servicer",
+                "history": [
+                  "c-ltv",
+                  "c-feb"
+                ],
+                "originAt": "2024-03-01T00:00:00Z",
+                "stage": "final",
+                "targets": [
+                  "c-mar"
+                ],
+                "unitId": "held-c"
+              }
+            ],
+            "priorTestEvaluations": [],
+            "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d",
+            "snapshotId": "mortgage-origin-snapshot",
+            "test": [
+              "c-mar"
+            ],
+            "train": [
+              "fit-a"
+            ],
+            "validation": [
+              "validate-a"
+            ]
+          },
+          "experimentId": "mortgage-origin-contract-fixture",
+          "registeredAt": "2026-12-08T00:00:00Z",
+          "version": "v1"
+        },
+        "result": {
+          "boundary": "Current dataset policy",
+          "error": "research_rights_blocked"
+        },
+        "snapshot": {
+          "body": {
+            "asOf": "2024-07-01T00:00:00Z",
+            "contentDigest": "25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e",
+            "correctionReason": null,
+            "datasetId": "mortgage-origins",
+            "id": "mortgage-origin-snapshot",
+            "interval": {
+              "end": "2024-08-01T00:00:00Z",
+              "start": "2023-01-01T00:00:00Z"
+            },
+            "parentSnapshotId": null,
+            "policyDigest": "06a1992402935b8a506160517ac0c7a2f99e41a3515a6659433e9c1d14d13e6f",
+            "providerId": "synthetic-servicing",
+            "quality": [
+              {
+                "checkId": "synthetic-fixture",
+                "limitation": "Provider declarations, no real servicing or historical attempt",
+                "status": "passed"
+              }
+            ],
+            "records": [
+              {
+                "availableAt": "2023-12-05T00:00:00Z",
+                "eventTime": "2023-11-30T00:00:00Z",
+                "id": "fit-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-01-05T00:00:00Z",
+                "eventTime": "2023-12-31T00:00:00Z",
+                "id": "validate-a",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-ltv",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-05-01T00:00:00Z",
+                "eventTime": "2024-04-30T00:00:00Z",
+                "id": "a-apr",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "b-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-03-01T00:00:00Z",
+                "eventTime": "2024-02-29T00:00:00Z",
+                "id": "c-feb",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-06-05T00:00:00Z",
+                "eventTime": "2024-05-31T00:00:00Z",
+                "id": "a-may",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "b-mar",
+                "vintageId": "synthetic-v1"
+              },
+              {
+                "availableAt": "2024-04-05T00:00:00Z",
+                "eventTime": "2024-03-31T00:00:00Z",
+                "id": "c-mar",
+                "vintageId": "synthetic-v1"
+              }
+            ],
+            "schemaDigest": "0c45ad35ab7978322530df1f7fd432e2f8f2d3b488736b5b752c4bb7889cd655",
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "projectId": "project-a",
+              "tenantId": "tenant-a"
+            }
+          },
+          "snapshotDigest": "96b864a376b0b80748ab46845439195c5a79ee0e08d8cb90be133aac8a81778d"
+        }
+      }
+    ],
+    "proposal": {
+      "fieldChange": "One optional profile discriminator; keep existing context, origins and cohorts shapes.",
+      "profile": "cohort-origins-v1",
+      "rules": [
+        "Allow context with cohorts only in this new profile; preserve every record partition and all rights/snapshot/reuse checks.",
+        "Infer exactly one cohort per origin from its target records; reject targets spanning cohorts or lacking cover.",
+        "Apply entity exclusion only to entity/entity_and_time cohorts, allow time cohorts to share fitting entities explicitly.",
+        "Check history event and availability against its own origin, targets after origin, all target records bounded by snapshot.asOf (existing SnapshotBody rule).",
+        "Entity-only cohorts may originate before global cutoff; timed cohorts preserve their declared time rule.",
+        "Time-cohort conditioning may read same-entity fitting history if declared; held-entity histories remain test/context only.",
+        "Mortgage-specific origination vintage and per-loan identity must be validated/bound by model owner; generic servicer entity metadata cannot prove them.",
+        "No historical startedAt reconstruction, no current-source permission, durable attempt or receipt implied."
+      ],
+      "status": "owner_proposal_not_implemented"
+    },
+    "scope": "Synthetic in-memory shared-function controls, not historical study admission or durable authority",
+    "version": "mortgage-origin-contract-observations-1"
+  },
+  "sharedFixtureCommit": "9fb5c6053da0c63e47400620be8909912c676ef7",
+  "sourcePins": {
+    "platform/ci/gfm-research-admission.mts": "287c2681b2d4e5d9feb6f0623d8441b749502e58c06fe60e794345c394c36fca",
+    "platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+    "platform/evaluation/results/gfm08-mortgage-competing-risk/development-attempt-1.json": "dd7196042dd5f8e62c8702afde2da6dbd99367437420fff7d0e7318cf2c2f6f1",
+    "platform/evaluation/results/gfm08-mortgage-competing-risk/final-attempt-1.json": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24",
+    "platform/packages/schemas/src/domain/datasets.ts": "b9be92c6c3d6e3350abc214c51add42b6a4cc33b17221540a5d09df23b580a82",
+    "platform/services/quant-engine/gefi_quant/mortgage_hazard.py": "ff61cae7f4f61ec60b6376c5fb18164ed8e95ea7bcc536a06fdf52e2b7489f1d"
+  },
+  "sourceRevision": "2e272dcd87fd3200ea8b58a90a39d3b6649b0e8a",
+  "status": "passed",
+  "tests": [
+    {
+      "collected": 12,
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "evaluation/tests",
+        "-p",
+        "test_mortgage_origin_cutoffs.py",
+        "-v"
+      ],
+      "exitCode": 0,
+      "kind": "python",
+      "log": "test_all_ten_independent_inclusion_and_label_decisions (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_all_ten_independent_inclusion_and_label_decisions) ... ok\ntest_availability_and_timestamp_boundaries_are_validated (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_availability_and_timestamp_boundaries_are_validated) ... ok\ntest_cross_loan_substitutions_missing_and_duplicate_features (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_cross_loan_substitutions_missing_and_duplicate_features) ... ok\ntest_default_and_prepay_are_exclusive_and_pre_origin_events_end_risk (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_default_and_prepay_are_exclusive_and_pre_origin_events_end_risk) ... ok\ntest_delayed_outcome_does_not_disclose_status_or_become_survival (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_delayed_outcome_does_not_disclose_status_or_become_survival) ... ok\ntest_delayed_servicing_is_not_read_into_earlier_origin_history (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_delayed_servicing_is_not_read_into_earlier_origin_history) ... ok\ntest_first_unobserved_censor_boundary_is_excluded_at_equality (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_first_unobserved_censor_boundary_is_excluded_at_equality) ... ok\ntest_future_origin_is_not_relabelled_as_new_origination_or_servicer (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_future_origin_is_not_relabelled_as_new_origination_or_servicer) ... ok\ntest_no_fit_prediction_or_mutation (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_no_fit_prediction_or_mutation) ... ok\ntest_origin_and_not_final_snapshot_controls_feature_availability (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_origin_and_not_final_snapshot_controls_feature_availability) ... ok\ntest_registered_population_and_original_failed_study_unchanged (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_registered_population_and_original_failed_study_unchanged) ... ok\ntest_target_can_be_observed_after_origin_but_by_evaluation_as_of (test_mortgage_origin_cutoffs.MortgageOriginCutoffTests.test_target_can_be_observed_after_origin_but_by_evaluation_as_of) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.035s\n\nOK\n",
+      "skipped": 0
+    },
+    {
+      "collected": 8,
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "evaluation/tests",
+        "-p",
+        "test_credit_mortgage_retained_acceptance.py",
+        "-v"
+      ],
+      "exitCode": 0,
+      "kind": "python",
+      "log": "test_amount_unit_interval_and_status_substitutions_are_refused (test_credit_mortgage_retained_acceptance.RetainedAcceptance.test_amount_unit_interval_and_status_substitutions_are_refused) ... ok\ntest_complete_audit_performs_no_fit_prediction_or_final_execution (test_credit_mortgage_retained_acceptance.RetainedAcceptance.test_complete_audit_performs_no_fit_prediction_or_final_execution) ... ok\ntest_missing_or_duplicate_observations_are_refused (test_credit_mortgage_retained_acceptance.RetainedAcceptance.test_missing_or_duplicate_observations_are_refused) ... ok\ntest_original_contracts_rederive_from_registered_metrics_without_mutation (test_credit_mortgage_retained_acceptance.RetainedAcceptance.test_original_contracts_rederive_from_registered_metrics_without_mutation) ... ok\ntest_population_dataset_and_contract_substitutions_are_refused (test_credit_mortgage_retained_acceptance.RetainedAcceptance.test_population_dataset_and_contract_substitutions_are_refused) ... ok\ntest_registered_decision_cannot_be_relabelled_even_with_matching_contract (test_credit_mortgage_retained_acceptance.RetainedAcceptance.test_registered_decision_cannot_be_relabelled_even_with_matching_contract) ... ok\ntest_strict_zero_boundary_is_not_silently_promoted_by_shared_lte (test_credit_mortgage_retained_acceptance.RetainedAcceptance.test_strict_zero_boundary_is_not_silently_promoted_by_shared_lte) ... ok\ntest_threshold_substitution_is_refused (test_credit_mortgage_retained_acceptance.RetainedAcceptance.test_threshold_substitution_is_refused) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 7.236s\n\nOK\n",
+      "skipped": 0
+    },
+    {
+      "collected": 8,
+      "command": [
+        "node",
+        "--import",
+        "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi/platform/node_modules/.pnpm/tsx@4.23.15/node_modules/tsx/dist/loader.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "evaluation/tests/mortgage-origin-admission.test.mts"
+      ],
+      "exitCode": 0,
+      "kind": "node",
+      "log": "TAP version 13\n# Subtest: actual shared gate admits cohort-only metadata without claiming per-origin validation\nok 1 - actual shared gate admits cohort-only metadata without claiming per-origin validation\n  ---\n  duration_ms: 20.61825\n  type: 'test'\n  ...\n# Subtest: exact mortgage cohorts plus context and origins fails at the context guard\nok 2 - exact mortgage cohorts plus context and origins fails at the context guard\n  ---\n  duration_ms: 1.979917\n  type: 'test'\n  ...\n# Subtest: diagnostic removal of context isolates the explicit cohorts-with-origins refusal\nok 3 - diagnostic removal of context isolates the explicit cohorts-with-origins refusal\n  ---\n  duration_ms: 1.482625\n  type: 'test'\n  ...\n# Subtest: ordinary held-entity origin admits targets available after prediction and by snapshot as-of\nok 4 - ordinary held-entity origin admits targets available after prediction and by snapshot as-of\n  ---\n  duration_ms: 1.969584\n  type: 'test'\n  ...\n# Subtest: actual origin check rejects a delayed servicing feature even in the admitted snapshot\nok 5 - actual origin check rejects a delayed servicing feature even in the admitted snapshot\n  ---\n  duration_ms: 1.632\n  type: 'test'\n  ...\n# Subtest: existing snapshot schema refuses outcome publication after evaluation snapshot as-of\nok 6 - existing snapshot schema refuses outcome publication after evaluation snapshot as-of\n  ---\n  duration_ms: 1.098125\n  type: 'test'\n  ...\n# Subtest: proposed opt-in profile is honestly unsupported by the unchanged current parser\nok 7 - proposed opt-in profile is honestly unsupported by the unchanged current parser\n  ---\n  duration_ms: 1.014542\n  type: 'test'\n  ...\n# Subtest: current policy revocation still blocks the otherwise valid held-origin control\nok 8 - current policy revocation still blocks the otherwise valid held-origin control\n  ---\n  duration_ms: 1.003875\n  type: 'test'\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 242.473583\n",
+      "skipped": 0
+    },
+    {
+      "collected": 9,
+      "command": [
+        "node",
+        "--import",
+        "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi/platform/node_modules/.pnpm/tsx@4.23.15/node_modules/tsx/dist/loader.mjs",
+        "--test",
+        "--test-reporter=tap",
+        "ci/tests/gfm-research-admission.test.mts"
+      ],
+      "exitCode": 0,
+      "kind": "node",
+      "log": "TAP version 13\n# Subtest: admits a declared entity-and-time holdout over one bound snapshot\nok 1 - admits a declared entity-and-time holdout over one bound snapshot\n  ---\n  duration_ms: 14.041833\n  type: 'test'\n  ...\n# Subtest: rejects leakage across the time or entity holdout\nok 2 - rejects leakage across the time or entity holdout\n  ---\n  duration_ms: 2.819375\n  type: 'test'\n  ...\n# Subtest: requires the split to partition the bound snapshot's records\nok 3 - requires the split to partition the bound snapshot's records\n  ---\n  duration_ms: 1.687625\n  type: 'test'\n  ...\n# Subtest: binds the manifest to the declared snapshot and re-evaluates rights now\nok 4 - binds the manifest to the declared snapshot and re-evaluates rights now\n  ---\n  duration_ms: 3.739042\n  type: 'test'\n  ...\n# Subtest: requires every earlier evaluation of overlapping test records to be declared, across snapshot corrections\nok 5 - requires every earlier evaluation of overlapping test records to be declared, across snapshot corrections\n  ---\n  duration_ms: 3.72225\n  type: 'test'\n  ...\n# Subtest: requires a valid registration made before the evaluation started\nok 6 - requires a valid registration made before the evaluation started\n  ---\n  duration_ms: 1.63225\n  type: 'test'\n  ...\n# Subtest: rejects a manifest binding with another schema digest and an entity map given as an array\nok 7 - rejects a manifest binding with another schema digest and an entity map given as an array\n  ---\n  duration_ms: 0.68875\n  type: 'test'\n  ...\n# Subtest: admits separate test cohorts, each under its own rule, and reports what each shares with fitting (\\#633)\nok 8 - admits separate test cohorts, each under its own rule, and reports what each shares with fitting (\\#633)\n  ---\n  duration_ms: 1.167042\n  type: 'test'\n  ...\n# Subtest: holds each cohort to its rule and requires the cohorts to partition the test set\nok 9 - holds each cohort to its rule and requires the cohorts to partition the test set\n  ---\n  duration_ms: 2.271417\n  type: 'test'\n  ...\n1..9\n# tests 9\n# suites 0\n# pass 9\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 217.577042\n",
+      "skipped": 0
+    }
+  ]
+}

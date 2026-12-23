@@ -1,0 +1,14 @@
+{
+  "schema": "gefi.int12.synthetic-retrieval-study.v1",
+  "conditions": {"budget_per_task": {"calls": 1, "document_visits": 12}, "purpose": "synthetic-reference-selection", "waves": 2},
+  "holdout_conditions": {"minimum_complete_pairs": 12, "protected_positions": [10, 11, 12]},
+  "corpus_rule": {"alias_positions": [1, 2, 3], "domain_topic": "valuation", "unique_topics": ["cash", "risk"], "order": "asc"},
+  "waves": [
+    {"prefix": "w1", "scopes": ["bank", "credit", "delta", "energy", "fund", "growth", "holdco", "income", "lease", "cashflow", "riskbook", "absent"]},
+    {"prefix": "w2", "scopes": ["margin", "network", "option", "portfolio", "rate", "securitization", "term", "utility", "venture", "liquidity", "underwriting", "unavailable"]}
+  ],
+  "expected": {
+    "improved-retrieval": {"gain": 9, "loss": 0, "protected_loss": 0, "recommendation": "go_for_independent_review"},
+    "knowledge-organization": {"gain": 3, "loss": 0, "protected_loss": 0, "recommendation": "narrow"}
+  }
+}
