@@ -10,12 +10,20 @@ not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally 
 | `migrations/0001_intelligence_metadata.sql` | #1620 | Tables, checks, composite foreign keys and integrity triggers |
 | `migrate.py` | #1620 | Forward-only, checksum-pinned migration runner; `schema_digest` for replay and restore checks |
 | `metadata.py` | #1620 | `ProjectStore` / `Writer`: every write in one batch transaction, every read scoped to one project |
+| `migrations/0002_rights_history_and_dedup.sql` | #1623 | Rights history, URL/revision sources, deduplication candidates |
+| `rights.py` | #1623 | Deny-by-default admission per use, with separate rights and history |
+| `dedup.py` | #1623 | URL canonicalization, same-URL revision pairing, similarity candidates, human decisions, contradictions |
+| `backup.py` | #1624 | Sealed snapshots with a digest manifest, offline verification, isolated restore drill |
+| `migrations/0003_master_register.sql` | #1622 | Register records, append-only versions, immutable historical-ID crosswalk, staging |
+| `migrations/0004_register_evidence_unlinked.sql` | #1622 | Register evidence may be stored without a resource link |
+| `register.py`, `register_contract.v2.json` | #1622 | Master Register import: header contract, staging, reconciliation by readback |
 | `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
-Tests: `platform/ci/tests/test_intelligence_store_schema.py` and `test_intelligence_store_blobs.py`. Run them from `platform/ci`:
+Tests: `platform/ci/tests/test_intelligence_store_schema.py`, `test_intelligence_store_blobs.py` and
+`test_intelligence_store_rights.py`, `test_intelligence_store_backup.py` and `test_intelligence_store_register.py`. Run them from `platform/ci`:
 
 ```bash
-python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence_store_blobs
+python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence_store_blobs tests.test_intelligence_store_rights tests.test_intelligence_store_backup tests.test_intelligence_store_register
 ```
 
 ## Schema
@@ -73,8 +81,8 @@ private `gefi-intel-artifacts` R2 bucket (#1667). It is not provisioned; `Memory
 
 - **Content addressing and deduplication.** The key is the SHA-256 of the bytes. Writes are create-only (R2 `onlyIf`
   `etagDoesNotMatch: "*"`) and carry the SHA-256 so the store rejects altered bytes. Identical bytes give one object
-  (`created: false` on the second write). An existing object of a different length is reported
-  (`existing_object_mismatch`), never overwritten.
+  (`created: false` on the second write) only after the existing object's length and SHA-256 match.
+  The store reports `existing_object_mismatch` and leaves the object in place when either differs.
 - **Manifest-bound reads.** `read(entry)` needs the project, zone, exact length and SHA-256, and re-hashes the returned
   bytes. Failure codes: `digest_mismatch`, `object_missing`, `cross_project_read`, `quarantined`.
 - **Quarantine is not approved.** Received bytes land in `quarantine`. `approve()` re-verifies them and copies them to
@@ -88,7 +96,147 @@ private `gefi-intel-artifacts` R2 bucket (#1667). It is not provisioned; `Memory
   never names missing bytes.
 - **Limits.** 100 MiB per object by default (`MAX_OBJECT_BYTES`). R2's own limits apply when provisioned.
 
+## Rights and deduplication (#1623)
+
+**Rights.** Storage, index, RAG, commercial, training and redistribution are decided separately. Granting one never
+implies another. Each use needs its chain of rights:
+
+| Use | Needs granted |
+|---|---|
+| storage | storage |
+| index | storage, index |
+| rag | storage, index, rag |
+| commercial | storage, commercial |
+| training | storage, training |
+| redistribution | storage, redistribution |
+
+Admission is deny-by-default. An absent row, an `unknown` decision and a `denied` decision each deny, with reason
+codes `right_absent:<kind>`, `right_unknown:<kind>` and `right_denied:<kind>`. A decision needs a basis and a
+decider. Every decision is appended to `rights_history`, which cannot be edited, and a rights row cannot be deleted.
+
+**Deduplication** never merges or deletes:
+
+- Identical bytes are already one artifact, through content addressing.
+- The same canonical URL at a different revision gives two artifacts. Each has an `artifact_sources` row, and a
+  `same_url_new_revision` candidate pairs them. Canonicalization changes only the case of scheme and host, default
+  ports, fragments, tracking parameters, query order and trailing slashes. Path case is kept.
+- Word 3-shingle Jaccard similarity at or above the threshold (default 0.8) gives a `similar_content` candidate.
+- A candidate resolves only by a named person's decision: `same_work`, `distinct` or `newer_revision`. The decision
+  is final, and both artifacts remain.
+
+**Contradictions** stay as separate claims with their own evidence. `contradictions()` lists claims that have both
+supporting and contradicting evidence.
+
+## Backup and restore drill (#1624)
+
+**Snapshot** (`backup.snapshot`): one read transaction over every table, plus the bytes of every artifact in every
+zone where they exist. It produces:
+
+- `manifest`: plain JSON holding the schema digest, the migration ledger, each table's row count and SHA-256, each
+  blob's key, digest and length, and the payload and sealed digests. It contains no row data.
+- `sealed`: the payload under authenticated encryption (`Cipher`; `AesGcmCipher` is AES-256-GCM with a random nonce).
+  The key is supplied by the caller and is never stored.
+- `manifest_sha256`: the snapshot identity. Record it outside the archive store, for example in a receipt or the
+  operator log. Then a party that can rewrite the archive cannot also rewrite what it is checked against.
+
+A snapshot is refused when a referenced blob is missing (`source_blob_missing`) or does not match its digest
+(`source_blob_corrupt`).
+
+**Verify and restore** (`backup.verify`, `backup.restore`) check in this order: the manifest identity, the sealed
+digest and length, authenticated decryption, the payload digest, each table's count and digest, and each blob's
+digest. Only then do they write. Restore:
+
+1. Writes only into an empty database and an empty bucket (`target_not_empty`).
+2. Requires the code revision whose migrations match the manifest (`schema_version_mismatch`).
+3. Inserts every row in foreign-key order in one transaction. The append-only and history triggers are dropped and
+   re-created inside that transaction, so history isn't duplicated and the store is never visible without them.
+4. Re-derives each table digest, the schema digest and the foreign-key check, and reads every blob back.
+5. Returns a drill record with row counts, blob count and `recovery_seconds`.
+
+On any failure the database transaction rolls back and no row remains.
+
+**Isolated restore procedure (operator):**
+
+1. Create an empty target database and bucket, never the live ones. Their names and provisioning belong to INT-01
+   and need separate authorization.
+2. Check out the code revision whose migrations match the manifest.
+3. Restore with the recorded `manifest_sha256` and compare the drill record with the manifest.
+4. Only after comparison does an owner decide whether to switch readers to the restored store.
+
+**Proposed targets (not approved; owner decision in #1608):** RPO 24 h (daily snapshot), RTO 4 h, retention of 7
+daily, 4 weekly and 12 monthly snapshots (`backup.PROPOSED_POLICY`). The synthetic drill restores in well under a
+second. That says nothing about a production-sized store.
+
+**Limits:**
+
+- A snapshot covers the whole store, not a single project.
+- Blob bytes are inside the sealed payload, so its size grows with stored bytes. Large stores will need chunked
+  archives, which are not implemented.
+- A party holding both the key and the place where `manifest_sha256` is recorded could forge a consistent snapshot.
+- **The hosted Python lane never runs the AES-256-GCM cipher.** The lane has no `cryptography` package
+  (`ci/requirements.lock` does not pin it) and refuses skipped tests, so its backup tests use a test-only
+  authenticated cipher. The AES-GCM tests live in `tests/manual_intelligence_store_aes.py`, which the lane does not
+  collect. Run them by hand where `cryptography` is installed:
+  `python3 -m unittest tests.manual_intelligence_store_aes`. Without the package they fail; they never skip.
+  Pinning `cryptography` in CI is the CI owner's decision.
+
+## Master Register import (#1622)
+
+`register.import_register(store, resources=..., evidence=..., batch_id, source_revision, now)` takes the register's
+'Resource Register' tab (22 columns) and 'Evidence Log' tab (13 columns) as rows of cells, header row first. Use
+`read_csv` for a CSV export. The importer only reads. Nothing in this package writes to the register.
+
+**The header contract is confirmed; the identity rule is inferred.** `register_contract.v2.json` holds the exact row-1
+headers of both tabs, from a read-only audit of all 163 tabs on 22 Dec 2026 (`status: headers_confirmed`). Three
+things in that audit shape the import:
+
+- **Entry IDs are not unique on their own.** `Entry ID` is scoped to the agent and wave that wrote it (`R001` recurs
+  across agents), so a record's ID is `Agent:Wave:Entry ID`, e.g. `C02:1:R001`. That is the form the sheet itself
+  uses in the 'Canonical Reconciliation' tab's `Canonical candidate` column, but the sheet does not declare it as a
+  key. A part that is empty is staged `required_missing`; a part containing `:` is staged `identifier_invalid`,
+  because the joined ID would be ambiguous. The original `Entry ID` and `Source file` stay in `fields_json`.
+  Entry IDs are kept as written, bracketed notes included: `RES-071 [PENDING_REGISTER_LOOKUP]` is a different ID
+  from `RES-071`. A second audit (23 Dec 2026) found 457 of the 463 'Canonical Reconciliation' rows equal their own
+  `Agent:Wave:Original ID`. The other 6 point at another row's ID and are marked "Exact metadata match — review
+  before merge", so they are merge proposals, not merges, and the importer does not treat them as aliases.
+- **Evidence is not linked to resources.** The Evidence Log has no resource column. The audit warns that
+  `Official URL` is not a reliable join, so the importer does not guess: evidence is stored with `resource_id`
+  NULL (migration 0004). Linking needs a verified reconciliation, which is not in this slice.
+- **Neither tab has a historical-ID column**, so a live import writes no crosswalk entries. Historical and duplicate
+  IDs live in other tabs ('Canonical Reconciliation', the Gemini deduplication tabs, 'Connection Test
+  Reconciliation'), with separators that differ by tab. Importing them is a follow-up.
+
+The single-ID, historical-ID and reference paths are still in the importer, driven by the contract's `id_fields`,
+`historical_ids_field` and `reference`. Tests exercise them with
+`platform/ci/tests/fixtures/intelligence_register_synthetic_contract.json`. Every report carries `contract_status`.
+
+| Situation | Result |
+|---|---|
+| Header row differs (renamed, reordered, missing, extra column) | `header_mismatch`; nothing written |
+| Same input bytes imported again | `already_imported` with the original batch id; nothing written |
+| Same records in a new export (reordered, blank rows) | New batch; every record `unchanged`; crosswalk and counts kept |
+| Record content changed | Record `updated`; every earlier content kept in `register_versions` |
+| Cell starting `=` `+` `-` `@` tab or CR (also after leading spaces) | Row staged `formula_injection`; plain numbers and `-` placeholders admitted |
+| Wrong cell count, missing required field, invalid identifier, over-long cell | Row staged with that reason |
+| Same ID twice in one batch | Identical: collapsed and counted. Different: every occurrence staged `duplicate_in_batch` |
+| Same `Agent:Wave:Entry ID` from two source files with different content | Both rows staged `duplicate_in_batch` |
+| Evidence citing an unknown resource, or one from another project (contracts with a reference) | Staged `orphan_evidence` |
+| Evidence citing a historical resource ID (contracts with a reference) | Linked to the current resource; the cited ID is kept in `fields_json` |
+| Historical ID already mapped elsewhere, equal to a current ID, or claimed twice | Row staged `historical_id_conflict` |
+| Interrupted import, or any readback difference before commit | Whole batch rolled back (`reconcile_mismatch` for readback) |
+
+- **Identifiers are stored as written**: no case folding, and the allowed pattern is in the contract.
+- **Crosswalk.** When the contract names a historical-ID column, its IDs (split on `;`, `|` or a newline) go into
+  `register_crosswalk`, one namespace per tab. An entry can never be updated or deleted, so a historical ID always
+  resolves to the same record. `register.resolve(store, tab, id)` accepts a current or a historical ID.
+- **Staged rows are kept verbatim** in `register_staging`, formula text included. Anything that exports them back
+  to a spreadsheet must escape them again.
+- **Limits:** 50,000 rows per tab and 50,000 characters per cell (the contract's values).
+- **Register records are a separate table from `artifacts`.** A register resource is a citation, not stored bytes.
+  Linking a resource to a fetched artifact belongs to the collector slices.
+
 ## Not in this slice
 
-Master Register import (#1622), rights policy and deduplication (#1623), backup and restore (#1624),
-any binding, deployment, or CI-lane wiring.
+Any binding, deployment or CI-lane wiring. For the register: linking evidence to resources, importing the
+reconciliation and deduplication tabs as crosswalk entries, and mapping the register's five rights columns
+(storage/indexing, RAG, commercial reuse, training, redistribution) into `rights.py`.

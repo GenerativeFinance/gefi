@@ -1,5 +1,8 @@
-import { signOutGoogle } from "@/lib/google-session";
+import { runtimeBindings } from "@/lib/runtime-bindings";
+import { endGoogleSession } from "@/lib/google-session";
 
 export const dynamic = "force-dynamic";
 
-export const POST = signOutGoogle;
+export function POST(request: Request) {
+  return endGoogleSession(request, runtimeBindings());
+}

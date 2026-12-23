@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { amount, NumericalError } from "./cash-flow.js";
+import { forecastWorkingCapital101, workingCapitalPeriod101 } from "./working-capital-101.js";
 import { scheduleCollections, workingCapitalPeriod, type CollectionsInput, type WorkingCapitalInput } from "./working-capital.js";
 
 // #161 part 2A, twin of services/quant-engine/tests/test_working_capital_boundaries.py. Test-only: working-capital.ts
@@ -48,5 +49,31 @@ describe("GF-M49 malformed invoice rows (#161)", () => {
     expect(out.rows[0]!.status).toBe("missing_due_date");
     expect(out.amountByStatusMinor.missing_due_date).toBe("1000");
     expect(out.ageingReconciliationResidualMinor).toBe("0");
+  });
+});
+
+
+describe("GF-M49 1.0.1 cash-effect candidate", () => {
+  it("preserves the maximum valid cash effect and rejects the next cent", () => {
+    const valid = boundary(0n);
+    expect(workingCapitalPeriod101(valid)).toEqual({
+      ...workingCapitalPeriod(valid), modelVersion: "working-capital-1.0.1",
+    });
+    expect(code(() => workingCapitalPeriod101(boundary(1n))))
+      .toEqual(["AMOUNT_RANGE", "workingCapitalCashEffectMinor"]);
+    expect(code(() => workingCapitalPeriod101(boundary(2n)))[0]).toBe("AMOUNT_RANGE");
+  });
+
+  it("does not return a forecast carrying an unrepresentable period", () => {
+    const { currency, minorDigits, opening, ...period } = boundary(1n);
+    expect(code(() => forecastWorkingCapital101({ currency, minorDigits, opening, periods: [period] })))
+      .toEqual(["AMOUNT_RANGE", "workingCapitalCashEffectMinor"]);
+    const allowed = forecastWorkingCapital101({
+      currency, minorDigits, opening: boundary(0n).opening, periods: [{ ...period, collectionsMinor: "0" }],
+    });
+    expect(allowed.modelVersion).toBe("working-capital-1.0.1");
+    expect(allowed.periods[0]).toMatchObject({
+      modelVersion: allowed.modelVersion, workingCapitalCashEffectMinor: String(MAX),
+    });
   });
 });

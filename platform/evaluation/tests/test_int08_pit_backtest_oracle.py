@@ -7,7 +7,9 @@ Producers under test (unchanged): ``ranking_walk_forward.momentum_walk_forward``
 Scope split with neighbouring work: momentum window and universe boundaries are
 pinned by #1498; split/tie/cost reference cases by #1397; single leakage cases by
 ``test_leakage_conformance``. This file adds (a) exact-arithmetic agreement of
-the walk-forward evaluator over seeded fixtures, (b) the future-mutation
+the walk-forward evaluator over seeded fixtures, with scores recomputed
+independently from the raw input (``momentum_reference`` here and the exact
+GF-M67 reference), (b) the future-mutation
 invariance property over many mutation kinds and seeds, at screen level and at
 walk-forward level, (c) vintage/as-of selection boundaries, (d) costs, split
 effective dates, date forms, and (e) negative controls.
@@ -20,7 +22,7 @@ exactly. Bucket means, spreads, net spreads, active sector shares and rank IC
 are compared to the exact ``Fraction`` value with absolute tolerance 1e-12
 (the producer sums floats). Price momentum is compared exactly (the producer
 publishes numerator/denominator). Invariance is byte equality of canonical JSON
-after removing only the input echo and input digests.
+after removing only the input echo and input digests, each at its exact path.
 
 Lines marked "observation" pin current behaviour; they are not requirements.
 """
@@ -28,7 +30,6 @@ from copy import deepcopy
 from datetime import timedelta
 from decimal import Decimal
 from fractions import Fraction as F
-import json
 from pathlib import Path
 import random
 import sys
@@ -39,6 +40,7 @@ for path in (HERE, HERE.parent / "services/quant-engine"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+import gfm67_ranking_reference as mf_reference  # noqa: E402
 import int08_pit_backtest_oracle as o  # noqa: E402
 from gefi_quant.cash import NumericalError  # noqa: E402
 from gefi_quant.momentum_point_in_time import prepare  # noqa: E402
@@ -85,27 +87,52 @@ MULTIFACTOR_EXPECTED = {
     "universe_eligible_after": "changed:excluded",                      # value leak: future constituent revealed
     "universe_eligible_to_after": "identical",
 }
+# Walk-forward outcomes per mutation kind: some seed/cutoff pairs reach a later period that
+# refuses, others do not, so a kind can have both.
+# Kinds that never refuse are listed by omission.
+MOMENTUM_WF_OUTCOMES = {**{kind: {"ok"} for kind in MOMENTUM_EXPECTED},
+                        "price_add": {"refused:DUPLICATE_PRICE"}, "price_duplicate": {"ok", "refused:DUPLICATE_PRICE"},
+                        "price_delete_all": {"refused:INSUFFICIENT_OUTCOMES"}, "price_corrupt": {"refused:PRICE_DOMAIN"},
+                        "split_corrupt": {"refused:SPLIT_DOMAIN"}, "earnings_bad_eps": {"ok", "refused:INVALID_DECIMAL"},
+                        "expectation_corrupt": {"refused:DISPERSION_DOMAIN"}, "market_bad_close": {"refused:INVALID_DECIMAL"}}
+MULTIFACTOR_WF_OUTCOMES = {**{kind: {"ok"} for kind in MULTIFACTOR_EXPECTED},
+                           "obs_duplicate_stamp": {"ok", "refused:AMBIGUOUS_OBSERVATION"},
+                           "obs_bad_value": {"refused:INVALID_DECIMAL"}, "obs_unknown_factor": {"refused:UNKNOWN_FACTOR"},
+                           "obs_published_before_period": {"refused:PUBLISHED_BEFORE_PERIOD_END"}}
+# Sensitivity: kinds whose mutated rows did reach, and change, a later period's row.
+MOMENTUM_WF_LATER = {"split_add", "split_delete", "earnings_value", "earnings_add", "market_value", "market_delete", "delist_after"}
+MULTIFACTOR_WF_LATER = {"obs_value", "obs_delete_all", "universe_eligible_to_after"}
 # The decision core must never change, whatever the classification above says.
 MOMENTUM_CORE = ("securities", "rankings", "topBucket", "crashRegime", "window", "evaluation")
 MULTIFACTOR_CORE = ("ranking", "rankedOrder", "tieGroups", "normalisation", "meanFactorContribution", "sectorMeanScore")
 
 
-def oracle_series(request, producer, score_of):
-    """Producer scores per period (from a direct producer run) paired with outcomes."""
-    series = []
-    for p in request["periods"]:
-        out = producer(deepcopy(p["config"]))
-        series.append({"id": p["id"], "asOf": p["config"]["asOfDate"], "outcomeEnd": p["outcomeEndDate"],
-                       "scored": score_of(out), "outcomes": p["forwardReturns"]})
-    return series
+# Producer-specific walk-forward row fields, checked by the tests that use them.
+MOMENTUM_EXTRA, MULTIFACTOR_EXTRA = ("crashRegimeFlag",), ("ranked",)
 
 
-def momentum_scores(key):
-    return lambda out: {r["id"]: (r[key]["value"], r["sector"]) for r in out["securities"] if r[key] is not None}
+def oracle_series(request, scores_of):
+    """Independently computed scores per period, paired with that period's outcomes."""
+    return [{"id": p["id"], "asOf": p["config"]["asOfDate"], "outcomeEnd": p["outcomeEndDate"],
+             "scored": scores_of(p["config"]), "outcomes": p["forwardReturns"]} for p in request["periods"]]
 
 
-def multifactor_scores(out):
-    return {r["id"]: (r["score"], r["sector"]) for r in out["ranking"]}
+def momentum_scores(name):
+    return lambda config: o.momentum_reference(config)[name]
+
+
+def multifactor_scores(config):
+    """Exact GF-M67 reference scores (80-digit values of exact surds)."""
+    ref, sector = mf_reference.reference(config), {u["id"]: u["sector"] for u in config["universe"]}
+    return {s: (row["value"], sector[s]) for s, row in ref["rows"].items()}
+
+
+def outcome_of(run, request):
+    """("ok", output) or ("refused:<code>", None)."""
+    try:
+        return "ok", run(request)
+    except NumericalError as error:
+        return f"refused:{error.code}", None
 
 
 def wf_momentum(seed, cost="0.0015", horizon=50, as_ofs=WF_AS_OF):
@@ -181,24 +208,49 @@ class SplitAgreement(unittest.TestCase):
 # =========================================================================== exact evaluator agreement
 class EvaluatorAgreement(unittest.TestCase):
     def test_momentum_walk_forward_matches_exact_oracle(self):
-        checked = 0
         for seed in SEEDS:
             req = wf_momentum(seed)
             out = momentum_walk_forward(req)
-            for name, key in KEYS.items():
-                rows = o.evaluate_series(oracle_series(req, momentum_screener, momentum_scores(key)), req["buckets"], req["roundTripCost"])
-                for got, want in zip(out["rankings"][name]["periods"], rows):
-                    self.assertEqual(o.compare_row(got, want, TOL), [], (seed, name, got["periodId"]))
-                    checked += 1
-        self.assertEqual(checked, len(SEEDS) * 3 * len(WF_AS_OF))
+            self.assertEqual(set(out["rankings"]), set(KEYS))
+            flags = [o.momentum_reference(p["config"])["crashRegimeFlag"] for p in req["periods"]]
+            for name in KEYS:
+                rows = o.evaluate_series(oracle_series(req, momentum_scores(name)), req["buckets"], req["roundTripCost"])
+                self.assertEqual(len(rows), len(WF_AS_OF))
+                got = out["rankings"][name]["periods"]
+                self.assertEqual(o.compare_series(got, rows, MOMENTUM_EXTRA, TOL), [], (seed, name))
+                self.assertEqual([g["crashRegimeFlag"] for g in got], flags, (seed, name))
 
     def test_multifactor_walk_forward_matches_exact_oracle(self):
         for seed in SEEDS:
             req = wf_multifactor(seed)
-            out = multifactor_walk_forward(req)
-            rows = o.evaluate_series(oracle_series(req, multifactor_ranking, multifactor_scores), req["buckets"], req["roundTripCost"])
-            for got, want in zip(out["periods"], rows):
-                self.assertEqual(o.compare_row(got, want, TOL), [], (seed, got["periodId"]))
+            got = multifactor_walk_forward(req)["periods"]
+            rows = o.evaluate_series(oracle_series(req, multifactor_scores), req["buckets"], req["roundTripCost"])
+            self.assertEqual(len(rows), len(MULTIFACTOR_AS_OF))
+            self.assertEqual(o.compare_series(got, rows, MULTIFACTOR_EXTRA, TOL), [], seed)
+            self.assertEqual([g["ranked"] for g in got], [w["scored"] for w in rows], seed)
+
+    def test_momentum_scores_match_independent_reference(self):
+        """Price, earnings-surprise and combined percentiles are recomputed from the raw
+        input and compared as exact fractions, under both surprise conventions."""
+        compared = 0
+        for seed in SEEDS:
+            master = o.momentum_fixture(seed)
+            for a in MOMENTUM_AS_OF:
+                for convention in ("standardised_by_dispersion", "percent_of_abs_consensus"):
+                    c = dict(o.momentum_config(master, a), surpriseConvention=convention)
+                    out, want = momentum_screener(deepcopy(c)), o.momentum_reference(c)
+                    for name, key in KEYS.items():
+                        got = {r["id"]: (F(int(r[key]["exact"]["numerator"]), int(r[key]["exact"]["denominator"])), r["sector"])
+                               for r in out["securities"] if r[key] is not None}
+                        self.assertEqual(got, want[name], (seed, a, convention, name))
+                        compared += len(got)
+        self.assertGreater(compared, 400)  # up to 4 seeds x 3 dates x 2 conventions x 3 rankings x 7 names
+
+    def test_reference_refuses_an_undocumented_tie(self):
+        c = o.momentum_config(o.momentum_fixture(11), "2027-02-26")
+        c["earnings"] = c["earnings"] + [dict(e, sourceId=e["sourceId"] + "-b") for e in c["earnings"]]
+        with self.assertRaises(ValueError):
+            o.momentum_reference(c)
 
     def test_disjoint_tops_and_full_turnover(self):
         """Hand-checkable: 6 names, k=3, scores reversed between periods: top and bottom swap,
@@ -256,42 +308,43 @@ class Costs(unittest.TestCase):
 
 # =========================================================================== future-mutation invariance
 class FutureMutationInvariance(unittest.TestCase):
+    def _screen(self, run, fixture, dates, mutations, expected, core, optional=()):
+        """Every kind is applied for every seed and date. Each mutation must change the
+        config, must leave everything known on the decision date alone, and must be
+        classified as expected. Kinds in ``optional`` may have no future row to act on."""
+        applied = {}
+        for seed in SEEDS:
+            for a in dates:
+                c = dict(fixture(seed), asOfDate=a)
+                known, base = o.visible_rows(c), o.strip(run(deepcopy(c)))
+                kinds = []
+                for kind, mutated in mutations(c, random.Random(seed * 7 + len(a))):
+                    kinds.append(kind)
+                    self.assertNotEqual(mutated, c, (seed, a, kind))
+                    self.assertEqual(o.visible_rows(mutated), known, (seed, a, kind))
+                    sink = []
+                    got = o.classify(run, c, mutated, base_view=base, sink=sink)
+                    self.assertEqual(got, expected[kind], (seed, a, kind))
+                    if not got.startswith("refused"):
+                        for k in core:
+                            self.assertEqual(o.decision_bytes(sink[0][k]), o.decision_bytes(base[k]), (seed, a, kind, k))
+                self.assertEqual(len(kinds), len(set(kinds)))
+                self.assertLessEqual(set(expected) - set(kinds), set(optional), (seed, a))
+                for kind in kinds:
+                    applied[kind] = applied.get(kind, 0) + 1
+        return applied
+
     def test_momentum_screen_future_rows(self):
         """Core property at screen level: 4 seeds x 3 decision dates x 20 mutation kinds."""
-        seen = {}
-        for seed in SEEDS:
-            master = o.momentum_fixture(seed)
-            for a in MOMENTUM_AS_OF:
-                c = o.momentum_config(master, a)
-                base = o.strip(momentum_screener(deepcopy(c)))
-                for kind, mutated in o.momentum_future_mutations(c, random.Random(seed * 7 + len(a))):
-                    sink = []
-                    got = o.classify(momentum_screener, c, mutated, base_view=base, sink=sink)
-                    seen.setdefault(kind, set()).add(got)
-                    self.assertEqual(got, MOMENTUM_EXPECTED[kind], (seed, a, kind))
-                    if not got.startswith("refused"):
-                        out = sink[0]
-                        for k in MOMENTUM_CORE:
-                            self.assertEqual(json.dumps(out[k], sort_keys=True), json.dumps(base[k], sort_keys=True), (seed, a, kind, k))
-        self.assertEqual(set(seen), set(MOMENTUM_EXPECTED))
+        applied = self._screen(momentum_screener, o.momentum_fixture, MOMENTUM_AS_OF, o.momentum_future_mutations,
+                               MOMENTUM_EXPECTED, MOMENTUM_CORE, optional=("split_delete",))
+        # split_delete needs a split after the decision date; half of the 12 cases have one
+        self.assertEqual(applied, {kind: 6 if kind == "split_delete" else 12 for kind in MOMENTUM_EXPECTED})
 
     def test_multifactor_screen_future_rows(self):
-        for seed in SEEDS:
-            master = o.multifactor_fixture(seed)
-            for a in MULTIFACTOR_AS_OF:
-                c = dict(deepcopy(master), asOfDate=a)
-                base = o.strip(multifactor_ranking(deepcopy(c)))
-                kinds = set()
-                for kind, mutated in o.multifactor_future_mutations(c, random.Random(seed)):
-                    kinds.add(kind)
-                    sink = []
-                    got = o.classify(multifactor_ranking, c, mutated, base_view=base, sink=sink)
-                    self.assertEqual(got, MULTIFACTOR_EXPECTED[kind], (seed, a, kind))
-                    if not got.startswith("refused"):
-                        out = sink[0]
-                        for k in MULTIFACTOR_CORE:
-                            self.assertEqual(json.dumps(out[k], sort_keys=True), json.dumps(base[k], sort_keys=True), (seed, a, kind, k))
-                self.assertEqual(kinds, set(MULTIFACTOR_EXPECTED))
+        applied = self._screen(multifactor_ranking, o.multifactor_fixture, MULTIFACTOR_AS_OF, o.multifactor_future_mutations,
+                               MULTIFACTOR_EXPECTED, MULTIFACTOR_CORE)
+        self.assertEqual(applied, {kind: 12 for kind in MULTIFACTOR_EXPECTED})
 
     def test_past_mutation_controls_are_used(self):
         """Sensitivity: the invariance above is not vacuous. Changing the close the
@@ -314,46 +367,58 @@ class FutureMutationInvariance(unittest.TestCase):
             gone["observations"] = [x for x in gone["observations"] if x["securityId"] != "M0" or x["publishedDate"] > "2027-03-01"]
             self.assertTrue(o.classify(multifactor_ranking, mf, gone).startswith("changed:"))
 
-    def _wf_after(self, seed, i, kind_filter=None):
-        """Yield (kind, mutated request) for mutations of master rows dated after WF_AS_OF[i]."""
-        master = o.momentum_fixture(seed)
-        for kind, mc in o.momentum_future_mutations(o.momentum_config(master, WF_AS_OF[i]), random.Random(seed + i)):
-            if kind_filter and kind not in kind_filter:
-                continue
-            req = wf_momentum(seed)  # same outcomes as the unmutated run
-            for p in req["periods"]:
-                p["config"] = dict(deepcopy(mc), asOfDate=p["config"]["asOfDate"])
-            yield kind, req
+    def _wf_prefix(self, run, rows_of, fixture, request, dates, mutations, cases):
+        """Mutate master rows dated after decision i in every period's config. Rows 0..i of
+        a run that succeeds must be byte-identical (except the producer config digest).
+        Returns ({kind: set of outcomes}, kinds that changed some later row)."""
+        outcomes, later = {}, set()
+        for seed, i in cases:
+            clean = request(seed)
+            base = rows_of(run(deepcopy(clean)))
+            c = dict(fixture(seed), asOfDate=dates[i])
+            for kind, mutated in mutations(c, random.Random(seed + i)):
+                self.assertNotEqual(mutated, c, (seed, i, kind))
+                self.assertEqual(o.visible_rows(mutated), o.visible_rows(c), (seed, i, kind))
+                req = deepcopy(clean)  # same outcomes as the unmutated run
+                for p in req["periods"]:
+                    p["config"] = dict(mutated, asOfDate=p["config"]["asOfDate"])
+                status, out = outcome_of(run, req)
+                outcomes.setdefault(kind, set()).add(status)
+                if out is None:
+                    continue
+                got = rows_of(out)
+                self.assertEqual({k: len(v) for k, v in got.items()}, {k: len(dates) for k in base}, (seed, i, kind))
+                for name, rows in got.items():
+                    for j, row in enumerate(rows):
+                        same = row_bytes(row) == row_bytes(base[name][j])
+                        if j <= i:
+                            self.assertTrue(same, (seed, i, kind, name, j))
+                        elif not same:
+                            later.add(kind)
+        return outcomes, later
 
     def test_walk_forward_rows_up_to_d_are_byte_identical(self):
-        """Core property at walk-forward level: master rows dated after the i-th decision
-        date are mutated in every period's config; rows 0..i are byte-identical (except the
-        producer config digest). Refusals are recorded as liveness leaks."""
-        refusals = {}
-        for seed in SEEDS[:2]:
-            base = momentum_walk_forward(wf_momentum(seed))
-            for i in (0, 2):
-                for kind, req in self._wf_after(seed, i):
-                    try:
-                        out = momentum_walk_forward(req)
-                    except NumericalError as error:
-                        refusals.setdefault(kind, set()).add(error.code)
-                        continue
-                    for name in KEYS:
-                        for j in range(i + 1):
-                            self.assertEqual(row_bytes(out["rankings"][name]["periods"][j]), row_bytes(base["rankings"][name]["periods"][j]),
-                                             (seed, i, kind, name, j))
-        # LIVENESS LEAK: no surviving run ever changed rows 0..i, but a bad row dated after d_i fails the whole
-        # walk-forward, so rows 0..i are lost. Two causes, both observed:
-        #  * the row is invalid even though it is future to every period that refuses (screen-level validation of
-        #    future rows): price_corrupt, split_corrupt, expectation_corrupt;
-        #  * the row becomes visible to a LATER period, which legitimately refuses (duplicate close, unparsable EPS or
-        #    index close, no prices left at all), and the run is all-or-nothing.
-        self.assertEqual(refusals, {"price_corrupt": {"PRICE_DOMAIN"}, "split_corrupt": {"SPLIT_DOMAIN"},
-                                    "expectation_corrupt": {"DISPERSION_DOMAIN"},
-                                    "price_add": {"DUPLICATE_PRICE"}, "price_duplicate": {"DUPLICATE_PRICE"},
-                                    "price_delete_all": {"INSUFFICIENT_OUTCOMES"},
-                                    "earnings_bad_eps": {"INVALID_DECIMAL"}, "market_bad_close": {"INVALID_DECIMAL"}})
+        """Core property at walk-forward level. Refusals are liveness leaks: no surviving run
+        ever changed rows 0..i, but a bad row dated after d_i fails the whole walk-forward,
+        so rows 0..i are lost. Two causes, both observed:
+         * the row is invalid even though it is future to every period that refuses
+           (screen-level validation of future rows): price_corrupt, split_corrupt,
+           expectation_corrupt;
+         * the row becomes visible to a LATER period, which legitimately refuses (duplicate
+           close, unparsable EPS or index close, no prices left at all), and the run is
+           all-or-nothing."""
+        outcomes, later = self._wf_prefix(
+            momentum_walk_forward, lambda out: {k: v["periods"] for k, v in out["rankings"].items()}, o.momentum_fixture,
+            wf_momentum, WF_AS_OF, o.momentum_future_mutations, zip(SEEDS, (0, 2, 1, 3)))
+        self.assertEqual(outcomes, MOMENTUM_WF_OUTCOMES)
+        self.assertEqual(later, MOMENTUM_WF_LATER)
+
+    def test_multifactor_walk_forward_rows_up_to_d_are_byte_identical(self):
+        outcomes, later = self._wf_prefix(
+            multifactor_walk_forward, lambda out: {"all": out["periods"]}, o.multifactor_fixture,
+            wf_multifactor, MULTIFACTOR_AS_OF, o.multifactor_future_mutations, [(s, i) for s in SEEDS for i in (0, 1)])
+        self.assertEqual(outcomes, MULTIFACTOR_WF_OUTCOMES)
+        self.assertEqual(later, MULTIFACTOR_WF_LATER)
 
     def test_later_period_mutations(self):
         for seed in SEEDS[:3]:
@@ -428,15 +493,34 @@ class FutureMutationInvariance(unittest.TestCase):
         out = momentum_walk_forward(vals)["rankings"]["priceOnly"]["periods"]
         for key in ("topTurnover", "bottomTurnover", "topBucketActiveSectorShare", "evaluated", "bucketSizes"):
             self.assertEqual(out[0][key], base[0][key]); self.assertEqual(out[1][key], base[1][key])
-        top_name = sorted(momentum_scores("pricePercentile")(momentum_screener(deepcopy(req["periods"][0]["config"]))).items(),
-                          key=lambda kv: (-kv[1][0], kv[0]))[0][0]
+        scored = [momentum_scores("priceOnly")(p["config"]) for p in req["periods"][:2]]
+        frozen0 = o.evaluate_period_frozen(scored[0], req["periods"][0]["forwardReturns"], 3)
+        frozen1 = o.evaluate_period_frozen(scored[1], req["periods"][1]["forwardReturns"], 3, (frozen0["top"], frozen0["bottom"]))
+        # With every outcome present the two rules agree.
+        self.assertEqual(base[0]["bucketSizes"], [len(g) for g in frozen0["groups"]])
+        self.assertLess(abs(F(base[0]["topMinusBottom"]) - frozen0["topMinusBottom"]), TOL)
+        self.assertEqual(base[1]["topTurnover"], float(frozen1["topTurnover"]))
+
+        top_name = frozen0["groups"][0][0]
         drop = deepcopy(req); drop["periods"][0]["forwardReturns"].pop(top_name)
         out = momentum_walk_forward(drop)["rankings"]["priceOnly"]["periods"]
-        self.assertEqual(out[0]["evaluated"], base[0]["evaluated"] - 1)
-        oracle = o.evaluate_series(oracle_series(drop, momentum_screener, momentum_scores("pricePercentile")), 3, "0.0015")
-        self.assertEqual(out[1]["topTurnover"], float(oracle[1]["topTurnover"]))
-        self.assertNotEqual((out[1]["topTurnover"], out[0]["topBucketActiveSectorShare"]),
-                            (base[1]["topTurnover"], base[0]["topBucketActiveSectorShare"]))
+        exact = o.evaluate_series(oracle_series(drop, momentum_scores("priceOnly")), 3, "0.0015")
+        self.assertEqual(o.compare_series(out, exact, MOMENTUM_EXTRA, TOL), [])
+        # Each effect of the missing return is asserted separately.
+        self.assertEqual((base[0]["evaluated"], out[0]["evaluated"]), (7, 6))
+        self.assertEqual(o.changed_paths(base[0], out[0]), [
+            "bucketMeans.0", "bucketSizes.0", "evaluated", "maxAbsActiveSectorShare", "rankInformationCoefficient",
+            "topBucketActiveSectorShare.energy", "topBucketActiveSectorShare.health", "topBucketActiveSectorShare.tech",
+            "topMinusBottom", "topMinusBottomNet"])
+        self.assertEqual((round(base[0]["topMinusBottom"], 5), round(out[0]["topMinusBottom"], 5)), (0.05162, 0.07605))
+        self.assertEqual((base[1]["topTurnover"], out[1]["topTurnover"]), (1 / 3, 2 / 3))
+        self.assertEqual(o.changed_paths(base[1], out[1]), ["topMinusBottomNet", "topTurnover"])
+        # SELECTION BIAS: membership fixed at the decision date keeps the missing name in its
+        # bucket, reports it as missing, and leaves period 1's turnover alone.
+        kept = o.evaluate_period_frozen(scored[0], drop["periods"][0]["forwardReturns"], 3)
+        self.assertEqual(kept["groups"], frozen0["groups"])
+        self.assertEqual(kept["missing"], [[top_name], [], []])
+        self.assertNotEqual(exact[0]["top"], kept["top"])
 
 
 # =========================================================================== vintages / as-of
@@ -540,7 +624,8 @@ class CorporateActions(unittest.TestCase):
                  securities=[{"id": s, "sector": "x", "listedFrom": "2020-01-01", "delistDate": None} for s in "AB"],
                  prices=[{"securityId": s, "date": d, "close": v} for s in "AB" for d, v in (("2027-02-01", "100"), ("2027-03-01", "60"))],
                  corporateActions=[{"securityId": "A", "exDate": ex, "splitRatio": "2", "sourceId": "split-A"}])
-        return {r["id"]: F(r["priceMomentum"]["value"]).limit_denominator(1000) for r in momentum_screener(c)["securities"]}
+        return {r["id"]: F(int(r["priceMomentum"]["exact"]["numerator"]), int(r["priceMomentum"]["exact"]["denominator"]))
+                for r in momentum_screener(c)["securities"]}
 
     def test_split_applies_only_from_its_effective_date(self):
         """A 2:1 split: closes dated before exDate are halved. exDate == asOf (end-boundary
@@ -559,6 +644,17 @@ class CorporateActions(unittest.TestCase):
         a = o.split_adjusted_momentum(prices, [], "2027-03-01", 28, 7, 4)[0]
         b = o.split_adjusted_momentum(prices, [{"exDate": "2027-02-27", "splitRatio": "2"}], "2027-03-01", 28, 7, 4)[0]
         self.assertEqual(a, b)
+
+    def test_split_after_the_window_end_is_neutral_in_the_producer(self):
+        """The same neutrality through the producer, for a split it does apply: the window
+        ends 2027-02-22 and both splits are effective by the 2027-03-01 decision date."""
+        c = o.momentum_config(o.momentum_fixture(11), "2027-03-01")
+        c["corporateActions"] = []
+        plain = momentum_screener(deepcopy(c))
+        self.assertEqual(plain["window"]["endInclusive"], "2027-02-22")
+        for ex in ("2027-02-23", "2027-03-01"):
+            m = dict(c, corporateActions=[{"securityId": "S0", "exDate": ex, "splitRatio": "3", "sourceId": "late"}])
+            self.assertEqual(o.decision_bytes(momentum_screener(m)), o.decision_bytes(plain), ex)
 
     def test_dividends_are_not_supported(self):
         """observation: corporate actions carry splitRatio only; a dividend field is refused."""
@@ -605,7 +701,7 @@ class NegativeControls(unittest.TestCase):
     def setUp(self):
         self.req = wf_momentum(23)
         self.out = momentum_walk_forward(self.req)["rankings"]["combined"]["periods"]
-        self.oracle = o.evaluate_series(oracle_series(self.req, momentum_screener, momentum_scores("combinedPercentile")), 3, "0.0015")
+        self.oracle = o.evaluate_series(oracle_series(self.req, momentum_scores("combined")), 3, "0.0015")
 
     def test_comparator_flags_corrupted_outputs(self):
         self.assertEqual(o.compare_row(self.out[1], self.oracle[1]), [])
@@ -615,6 +711,34 @@ class NegativeControls(unittest.TestCase):
                                ("bucketMeans", lambda v: [v[0] + 1e-9] + v[1:]), ("rankInformationCoefficient", lambda v: -v)):
             row = deepcopy(self.out[1]); row[field] = corrupt(row[field])
             self.assertTrue(o.compare_row(row, self.oracle[1]), field)
+
+    def test_comparator_flags_shape_errors(self):
+        """Every list, field set, period id and period count is part of the comparison."""
+        rows = lambda: deepcopy(self.out)  # noqa: E731
+        self.assertEqual(o.compare_series(rows(), self.oracle, MOMENTUM_EXTRA), [])
+        for name, change in (("truncated", lambda v: v[:-1]), ("empty", lambda v: []), ("extra", lambda v: v + [0.0])):
+            bad = rows(); bad[1]["bucketMeans"] = change(bad[1]["bucketMeans"])
+            self.assertTrue(o.compare_row(bad[1], self.oracle[1]), name)
+            self.assertTrue(o.compare_series(bad, self.oracle, MOMENTUM_EXTRA), name)
+        renamed = rows(); renamed[2]["periodId"] = "p9"
+        self.assertEqual(o.compare_row(renamed[2], self.oracle[2]), ["periodId"])
+        no_field = rows(); no_field[0].pop("bottomTurnover")
+        new_field = rows(); new_field[0]["surprise"] = 1
+        for bad in ([], rows()[:-1], rows()[1:], rows() + rows()[-1:], rows()[::-1], renamed, no_field, new_field):
+            self.assertTrue(o.compare_series(bad, self.oracle, MOMENTUM_EXTRA))
+        self.assertTrue(o.compare_series([], []))  # nothing compared is not agreement
+
+    def test_visible_rows_flag_a_mutation_of_the_past(self):
+        c = o.momentum_config(o.momentum_fixture(11), "2027-02-26")
+        known = o.visible_rows(c)
+        for key, field in (("prices", "close"), ("earnings", "actualEps"), ("expectations", "consensusEps")):
+            m = deepcopy(c); m[key][0][field] = "55.5"
+            self.assertNotEqual(o.visible_rows(m), known, key)
+        m = deepcopy(c); m["market"]["prices"][0]["close"] = "1"
+        self.assertNotEqual(o.visible_rows(m), known)
+        for day, seen in (("2027-02-26", True), ("2027-02-27", False)):  # delisting is known only once it has happened
+            m = deepcopy(c); m["securities"][0]["delistDate"] = day
+            self.assertEqual(o.visible_rows(m) != known, seen, day)
 
     def test_comparator_flags_cost_omission(self):
         """A producer that forgot to deduct cost is caught (deduction here is >= 1e-12)."""
@@ -645,6 +769,16 @@ class NegativeControls(unittest.TestCase):
         self.assertNotEqual(o.decision_bytes(a), o.decision_bytes(b))
         b = deepcopy(a); b["input"]["buckets"] = 9; b["configurationSha256"] = "0" * 64
         self.assertEqual(o.decision_bytes(a), o.decision_bytes(b))
+
+    def test_only_the_exact_echo_paths_are_ignored(self):
+        a = momentum_walk_forward(self.req)
+        for change in (lambda x: x["rankings"]["combined"].update(input="leak"),
+                       lambda x: x["rankings"]["combined"]["summary"].update(configurationSha256="leak"),
+                       lambda x: x.update(producerConfigurationSha256="leak")):
+            b = deepcopy(a); change(b)
+            self.assertNotEqual(o.decision_bytes(a), o.decision_bytes(b))
+        with self.assertRaises(ValueError):  # NaN is not a comparable output
+            o.classify(lambda c: {"x": float("nan")}, {}, {})
 
 
 if __name__ == "__main__":

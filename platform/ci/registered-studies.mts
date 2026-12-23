@@ -37,6 +37,7 @@ import { evaluate, type ExperimentPlan, type ExperimentResult } from "../package
 
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const ATTEMPT = /^(?:(development|final)-)?attempt-(\d+)\.json$/;
+const VERSIONED_ATTEMPT = /^v\d+-attempt-\d+\.json$/;
 const CONTRACT = /^((?:(?:development|final)-)?attempt-\d+)\.contract\.json$/;
 /** #1225: an input-only file kept beside a protocol (`<id>-v<N>-inputs.json`) is not a protocol. It is listed, not read. */
 const INPUT_ONLY = /-inputs\.json$/;
@@ -264,19 +265,27 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
       + (versioned ? `${protocolsDir}/${versioned.protocolFile} registers study ${versioned.studyId}, read from ${resultsDir}/${versioned.studyId}/`
         : `expected a protocol such as ${protocolsDir}/${first}-v1.json`));
   }
+  // Historical version-prefixed files are reported by name only. Their layout does not define an accepted outcome.
+  const unmatchedVersionedAttempts = directories
+    .filter(folder => !studies.some(study => study.studyId === folder || study.studyId.startsWith(`${folder}-`) ||
+      study.protocolFile === `${folder}.json`))
+    .flatMap(folder => readdirSync(join(opts.results, folder), { withFileTypes: true })
+      .filter(entry => entry.isFile() && VERSIONED_ATTEMPT.test(entry.name))
+      .map(entry => `${folder}/${entry.name}`).sort());
   const strict = (kind: "exact" | "inexact" | "unmapped") =>
     studies.reduce((n, s) => n + s.attempts.reduce((m, a) => m + (a.contract?.strictCriteria[kind].length ?? 0), 0), 0);
   const outcome = (status: string) => studies.filter(s => s.outcome?.recordedStatus === status).length;
   return immutable({
     studies,
     studiesWithoutAttempts,
+    unmatchedVersionedAttempts,
     /** Input-only files in protocols/ (`*-inputs.json`), excluded from protocol discovery and listed here. */
     inputFiles,
     totals: {
       studies: studies.length, withAttempts: studies.filter(s => s.attempts.length).length,
       finalPassed: outcome("passed"), finalFailed: outcome("failed"), finalInconclusive: outcome("inconclusive"),
       outcomeOther: studies.filter(s => s.outcome && !["passed", "failed", "inconclusive"].includes(String(s.outcome.recordedStatus))).length,
-      noAttempt: studies.filter(s => !s.outcome).length,
+      noAttempt: studiesWithoutAttempts.length,
       noResults: studiesWithoutAttempts.filter(s => s.state === "no_results").length,
       resultsUnread: studiesWithoutAttempts.filter(s => s.state === "results_unread").length,
       attemptsUnboundToProtocol: studies.reduce((n, s) => n + s.attempts.filter(a => a.protocolBinding === "unrecorded").length, 0),

@@ -28,7 +28,7 @@ sheet or a claim of complete instrument coverage.
 
 Allocation uses Fraction through election and water-filling. Final minor units
 use largest remainder with lexicographic class-ID ties; no proceeds vanish into
-rounding. Exact and rounded residuals are returned. Displayed caps apply when
+rounding. Exact and rounded residuals are returned. See "Rounding decision" below. Displayed caps apply when
 the class retains preference; an explicitly converted class instead receives
 its common recovery. An exit grid must call this identical engine for every
 point and expose each point's decisions rather than interpolate across elections.
@@ -45,3 +45,36 @@ contractual correctness are unsupported. Debt/tax/transaction costs must already
 be reflected in the explicit distributable proceeds. Cap-table synchronization,
 versioned authorized runs and UI remain with Sessions 01/02/05. #81/#73/#67 remain
 integration/completion gates.
+
+## Rounding decision (#1242, owner, 22 Dec 2026)
+
+`largest_remainder_id_tie` stays the declared rounding rule of `waterfall-1.0.0`.
+A displayed payout may fall by one minor unit as proceeds rise, even though no
+exact payout falls. Three common classes holding 1:3:3 shares show it:
+
+| Proceeds (minor units) | a exact | a displayed | b and c exact | b and c displayed |
+|---:|---:|---:|---:|---:|
+| 70,000,003 | 10,000,000 3/7 | 10,000,001 | 30,000,001 2/7 | 30,000,001 |
+| 70,000,004 | 10,000,000 4/7 | 10,000,000 | 30,000,001 5/7 | 30,000,002 |
+
+The first total leaves one spare unit, which goes to a. The second leaves two,
+which go to b and c, so a's displayed payout falls by one.
+
+**Reason.** The rule conserves proceeds, keeps every displayed payout within one
+minor unit of its exact value and gives the closest whole-unit allocation. The
+monotone alternatives measured in
+`docs/session-handoffs/2026-12-14-s08/gfm35-rounding-evidence.md` give up one of
+those properties or pay equal holders differently, and need a new model version.
+
+**What consumers must do.** Measure marginal returns, slopes and breakpoints on
+`payoutExactMinor`, never on `payoutMinor`. When showing an allocation, show the
+exact amount, the displayed amount and the penny adjustment (displayed minus
+exact) per class. `waterfall-checks-1.1.0` returns that adjustment and lists
+every fall between neighbouring grid points.
+
+**Other `largest_remainder` callers.** The decision changes none of them:
+`fund_cash`, `liquidation`, `mbo`, `securitization`, `spin_off` and
+`spin_off_perimeter` keep their declared rounding. The same one-unit effect is
+possible wherever they split a varying total among three or more recipients. It
+has not been measured there, so none of them may claim monotone displayed
+amounts. Changing one would be a separate decision for that model.

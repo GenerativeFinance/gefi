@@ -26,8 +26,8 @@ import json
 import math
 import re
 
-from .graph import build_graph
-from .index import DEFAULT_EXCLUDE, build_index, canonical_bytes, locator, seal, verify_locator
+from .graph import build_graph, verify_graph_identity
+from .index import DEFAULT_EXCLUDE, build_index, canonical_bytes, locator, seal, verify_at_tree
 from .source import GitTree
 
 BENCHMARK_SCHEMA = "gefi.repo-retrieval-benchmark/v1"
@@ -56,7 +56,9 @@ class Corpus:
     def __init__(self, repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE, graph: dict | None = None):
         self.repo, self.commit = repo, commit
         self.index = build_index(repo, commit, include, exclude)
-        self.graph = graph or build_graph(repo, commit, include, exclude)
+        self.graph = build_graph(repo, commit, include, exclude, index=self.index) if graph is None else graph
+        if graph is not None:
+            verify_graph_identity(graph, commit, self.index["tree"], self.index)
         tree = GitTree(repo, commit, tuple(include), tuple(exclude))
         texts = {}
         ok = [r for r in self.index["files"] if r["status"] == "ok" and r["symbols"]]
@@ -162,7 +164,7 @@ def metrics(retrieved: list[str], relevant: list[str]) -> dict:
             "precision": round(hits / len(retrieved), 6) if retrieved else 0.0}
 
 
-def evaluate(corpus: Corpus, tasks: dict, methods=METHODS, p=PARAMETERS) -> dict:
+def evaluate(corpus: Corpus, tasks: dict, methods=METHODS, p=PARAMETERS, *, retain_locators=False) -> dict:
     """Run every task through every method at the same budget. A task whose commit differs from the corpus, or
     whose labels name a unit not in the corpus, is `invalid` with its reason, and it is excluded from the
     aggregates with a count. It is never scored as zero or as a success."""
@@ -179,6 +181,8 @@ def evaluate(corpus: Corpus, tasks: dict, methods=METHODS, p=PARAMETERS) -> dict
             got = corpus.retrieve(method, task["query"], p=p)
             row["methods"][method] = {"ids": [r["id"] for r in got], "linesUsed": sum(r["lines"] for r in got),
                                       **metrics([r["id"] for r in got], task["relevant"])}
+            if retain_locators:
+                row["methods"][method]["locators"] = [r["locator"] for r in got]
         rows.append(row)
     aggregates = {}
     for split in sorted({r["split"] for r in rows}):
@@ -209,7 +213,8 @@ def recompute(result: dict) -> list[str]:
         chosen = [row for row in result["tasks"] if row["split"] == split]
         for method, agg in by_method.items():
             recall = round(sum(row["methods"][method]["recall"] for row in chosen) / len(chosen), 6)
-            if agg["meanRecall"] != recall or agg["tasks"] != len(chosen):
+            precision = round(sum(row["methods"][method]["precision"] for row in chosen) / len(chosen), 6)
+            if agg["meanRecall"] != recall or agg["meanPrecision"] != precision or agg["tasks"] != len(chosen):
                 problems.append(f"aggregate {split}/{method} does not follow from its tasks")
     body = {k: v for k, v in result.items() if k != "digest"}
     if hashlib.sha256(canonical_bytes(body)).hexdigest() != result["digest"]:
@@ -218,16 +223,24 @@ def recompute(result: dict) -> list[str]:
 
 
 def assemble_context(repo: str, results: list[dict], at_commit: str) -> dict:
-    """Verify each result's locator at `at_commit` before serving its text. Stale or missing ones are rejected."""
+    """Serve only locally verified spans ranked at the requested revision."""
     served, rejected = [], []
+    paths = tuple(sorted({loc["path"] for row in results if isinstance(loc := row.get("locator"), dict)
+                          and isinstance(loc.get("path"), str) and loc["path"]}))
+    tree = GitTree(repo, at_commit, paths)
     for r in results:
-        check = verify_locator(repo, r["locator"], at_commit)
-        if check["status"] != "ok":
-            rejected.append({"id": r["id"], "status": check["status"], "locator": r["locator"]})
+        loc = r.get("locator")
+        check = verify_at_tree(tree, loc)
+        status = check["status"]
+        if status == "ok":
+            if loc.get("symbol") != r["id"]:
+                status = "invalid_locator"
+            elif loc["commit"] != at_commit:
+                status = "stale_revision"
+        if status != "ok":
+            rejected.append({"id": r["id"], "status": status, "locator": loc})
             continue
-        tree = GitTree(repo, at_commit, (r["locator"]["path"],))
-        lines = tree.read(r["locator"]["path"]).decode("utf-8").lstrip("\ufeff").replace("\r\n", "\n").split("\n")
-        loc = r["locator"]
+        lines = tree.read(loc["path"]).decode("utf-8").lstrip("\ufeff").replace("\r\n", "\n").split("\n")
         served.append({"id": r["id"], "citation": f"{loc['path']}:{loc['startLine']}-{loc['endLine']}@{at_commit}",
                        "blob": loc["blob"], "text": "\n".join(lines[loc["startLine"] - 1:loc["endLine"]])})
     return {"commit": at_commit, "served": served, "rejected": rejected}

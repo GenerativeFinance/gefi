@@ -98,8 +98,19 @@ export function isProjectEvidenceRoute(method: string, path: string) {
     /^\/v1\/projects\/[^/]+\/receipts\/[^/]+\/warnings$/.test(path));
 }
 
+/** Opening a browser session (#1273): the one route an identity token may call without a session id. */
+export function isBrowserSessionCreateRoute(method: string, path: string) {
+  return method === "POST" && path === "/v1/browser-sessions";
+}
+
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
+  // #1273: every member opens and ends their own browser session; owners and admins end another member's.
+  if (isBrowserSessionCreateRoute(method, path) || method === "POST" && path === "/v1/browser-sessions/current/revocations") return;
+  if (method === "POST" && /^\/v1\/users\/[^/]+\/browser-sessions\/revocations$/.test(path)) {
+    if (["owner", "admin"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
   if(path.startsWith('/v1/generative/')) {
     if(method==='GET'&&/^\/v1\/generative\/(drafts\/[^/]+|attempts)$/.test(path)&&['owner','admin','analyst','developer','reviewer','viewer','regulator'].includes(principal.role))return;
     if(method==='POST'&&/^\/v1\/generative\/drafts\/[^/]+\/reviews$/.test(path)&&['owner','admin','analyst','reviewer'].includes(principal.role))return;

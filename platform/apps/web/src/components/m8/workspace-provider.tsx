@@ -19,6 +19,7 @@ import { metadataIdentity, type DatasetVersion } from "@/lib/m8/data-workspace";
 import { draftSignature, type LocalDraft } from "@/lib/m8/module-workflows";
 import type { Licence } from "@/lib/m8/demo-licence";
 import { startPublication, type Publication } from "@/lib/m8/listing-publication";
+import { LOCAL_RUN_MARKER } from "@/lib/m8/home-start";
 type Decision = { choice: string; reason: string };
 const WorkspaceContext = createContext<{
   /** Demo records survive workspace route changes; a full reload starts a new session. */
@@ -51,6 +52,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [reviewDrafts, setReviewDrafts] = useState<Record<string, Decision>>({});
   const hasEditedAssumptions = ASM_0007_V4.some((a) => draft[a.id] !== draftText(a));
+  // G01-S09: only the latest local run's ID is noted for this tab, so Home can say after a reload which run was lost.
+  // Inputs and results stay in memory only.
+  useEffect(() => {
+    const latest = runs.filter((run) => run.origin === "local_session").at(-1);
+    if (!latest) return;
+    try {
+      sessionStorage.setItem(LOCAL_RUN_MARKER, latest.id);
+    } catch {
+      // Storage refused (private mode or quota): Home then shows first use after a reload.
+    }
+  }, [runs]);
   useEffect(() => {
     const changed =
       moduleDrafts.length > 0 ||

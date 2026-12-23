@@ -54,7 +54,7 @@ export const CAPABILITY_TRUTH: readonly CapabilityRow[] = [
     status: "Google sign-in in code",
     tone: "wa",
     detail:
-      "/sign-in offers Google sign-in only at https://gefi.io with a configured Google client; elsewhere it says sign-in is unavailable. The session module keeps a one-hour encrypted session cookie, and in production mode the proxy forwards it to the owner API, which checks identity and project membership. No live sign-in check is recorded here; without a session, access routes show the signed-out state.",
+      "/sign-in offers Google sign-in only at https://gefi.io with a configured Google client and owner API; elsewhere it says sign-in is unavailable. The owner API records each session for at most one hour and can end it early. The browser holds an encrypted cookie; outside demo mode the proxy forwards the session to the owner API, which checks it, the identity and project membership. No live sign-in check is recorded here; without a session, access routes show the signed-out state.",
     routes: ["/sign-in", "/workspace/access"],
     sources: [
       "apps/web/src/app/(public)/sign-in/page.tsx",
