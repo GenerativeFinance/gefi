@@ -194,8 +194,6 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/design-system/checks/page.tsx", 96, 1588), // G10-S14 what was checked
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
-  // #1259 board export (PR #1342); #1280 PR 1 builds the page and moves this row to ADDED_TEMPLATES.
-  named("(public)/resources/evidence-labels/page.tsx", 1259, 1342),
   // #1513 issue design references: one page per Claude Design issue, under the design system (#96).
   named("(workspace)/issue-designs/page.tsx", 96, 1580, 1513),
   named("(workspace)/issue-designs/[issue]/page.tsx", 96, 1580, 1513),
