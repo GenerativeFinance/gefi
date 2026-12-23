@@ -10,6 +10,13 @@ snapshots and staging maps. The fixed resource-key grammar and logical store
 keep filesystem resolution, shell, process launch, and network access outside
 the broker. A proposal manifest carries byte identities for later review.
 
+A grant can list proposal paths in `approval_required` and name `approvers`,
+who can never include the run's own subject. A proposal at such a path is
+refused until an approver authorizes its exact SHA-256. The approval works
+once and expires. Audit rows name the logical path. Denials that spend no
+budget (foreign principal, spent call budget, unknown approver) are audited up
+to 256 rows, and `unbudgeted_denials()` always gives the full count.
+
 The namespace probe supplies a closed command, process limits, empty environment
 and a three-second timeout to start a fixed inert process through Bubblewrap.
 It reports namespace startup only. Production isolation requires a qualified
