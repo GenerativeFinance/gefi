@@ -11,6 +11,7 @@ from pathlib import Path
 import platform
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -182,6 +183,24 @@ def valid_counts(value):
             and value["collected"] == value["passed"] + value["failed"] + value["skipped"]
             and value["collected"] > 0 and value["passed"] > 0 and value["failed"] == 0
             and value["skipped"] == 0)
+
+
+def retain_source(lane, group, kind, raw, root, file=None, phase="run"):
+    """Keep one check's reporter output inside this job for the informational sidecar (intelligence/lane_assertions.py).
+
+    `raw` is the output text or the report's path. Nothing here can change a check: any problem means no source is
+    kept, which the sidecar records as `not_retained` or `refused`.
+    """
+    try:
+        data = raw.encode() if isinstance(raw, str) else Path(raw).read_bytes()
+        folder = RESULTS / "assertion-sources" / lane
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{group}.{phase}.raw").write_bytes(data)
+        (folder / f"{group}.{phase}.json").write_text(json.dumps({
+            "group": group, "phase": phase, "format": kind, "file": file, "sha256": hashlib.sha256(data).hexdigest(),
+            "root": root.resolve().relative_to(ROOT.resolve().parent).as_posix(), "absolute_root": str(root.resolve())}))
+    except Exception as error:  # noqa: BLE001 - informational only, so it must never fail a lane
+        print(f"assertion source not kept for {group}: {type(error).__name__}", flush=True)
 
 
 def test_status(code, value):
@@ -500,6 +519,9 @@ def postgres_checks():
                 if name in POSTGRES_WITH_RESTORE:
                     paths.append(Path(directory) / f"{name}-restore.json")
                 phases = [postgres_phase(path, suite) for path in paths]
+                for path in paths:
+                    phase = path.stem.removeprefix(name).lstrip("-") or "run"
+                    retain_source("typescript", name, "vitest-json", path, ROOT, phase=phase)
                 value = postgres_counts(phases)
                 absent = [case for path, phase in zip(paths, phases)
                           for case in POSTGRES_LIVE_CASES.get(path.stem, ()) if (phase or {}).get(case) != "passed"]
@@ -539,6 +561,7 @@ def typescript():
                     command += ["--exclude", suite]
             code, log = execute(command)
             raw, value = vitest_report(output)
+            retain_source("typescript", f"typescript-{package}", "vitest-json", output, ROOT / ("apps" if package == "api" else "packages") / package)
             checks.append(explain({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value},
                                   failures.first(failures.vitest_failure(raw), failures.from_output(log, ROOT / "packages" / package))))
             if package in ("api", "schemas"):
@@ -550,6 +573,7 @@ def typescript():
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../ci/tests/" + replay_suite])
     value = node_test_counts(output, replay_suite)
+    retain_source("typescript", "postgres-financial-replay-consumer", "node-tap", output, ROOT / "ci/tests", replay_suite)
     checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
                    "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
     # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
@@ -557,6 +581,8 @@ def typescript():
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
     value = node_test_counts(output, review_suite)
+    retain_source("typescript", "contribution-review-tests", "node-tap", output,
+                  ROOT / "services/fl-coordinator/contribution-evaluation/tests", review_suite)
     checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
                           failures.from_output(output)))
     # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
@@ -565,6 +591,8 @@ def typescript():
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
     value = node_test_counts(output, stability_suite)
+    retain_source("typescript", "contribution-allocation-stability-tests", "node-tap", output,
+                  ROOT / "services/fl-coordinator/contribution-evaluation/tests", stability_suite)
     checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
                            "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
                           failures.from_output(output)))
@@ -680,6 +708,7 @@ def python_tests():
             continue
         log = []
         code, value = run_python_suite(folder, pattern, *extra, log=log)
+        retain_source("python", name, "unittest-verbose", "".join(log), folder)
         checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
                               failures.unittest_failure("".join(log))))
     for name, folder, variable, paths in pinned:
@@ -689,6 +718,7 @@ def python_tests():
             continue
         log = []
         code, value = run_python_suite(folder, "test_*.py", paths, python=python, log=log)
+        retain_source("python", name, "unittest-verbose", "".join(log), folder)
         checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
                               failures.unittest_failure("".join(log))))
     return write_report("python", checks)
@@ -747,6 +777,7 @@ def contracts():
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
                 raw, value = vitest_report(output)
+                retain_source("contracts", "live-typescript-rust", "vitest-json", output, ROOT / "apps/api")
                 if not raw:
                     # #967: no report was written, so nothing was asserted: absent evidence, not a failed count.
                     checks.append({"name": "live-typescript-rust", "status": "blocked", "counts": value, "exit_code": code,
@@ -984,6 +1015,7 @@ def main():
         return run_profile(args.profile, args.enable_benchmark, root=ROOT, results=RESULTS, execute=execute, identity=identity)
     if args.profile or args.enable_benchmark:
         parser.error("benchmark flags require the benchmark lane")
+    shutil.rmtree(RESULTS / "assertion-sources" / args.lane, ignore_errors=True)  # never read a previous run's output
     return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts, "containers": containers,
             "release": release, "research": research, "financial": financial}[args.lane]()
 

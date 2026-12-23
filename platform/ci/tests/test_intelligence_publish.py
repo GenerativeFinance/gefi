@@ -58,7 +58,7 @@ class NormalizedPublication(unittest.TestCase):
         self.assertEqual(self.read("python.json")["producer"]["job_id"], ENV["CI_JOB_ID"])
         self.assertEqual(receipt["attribution"], ATTRIBUTION)
         self.assertEqual(set(path.name for path in self.output.iterdir()),
-                         {"artifact-manifest.json", "python.json", "coverage.json", "failure-fingerprints.json"})
+                         {"artifact-manifest.json", "assertions.json", "python.json", "coverage.json", "failure-fingerprints.json"})
         for item in receipt["artifacts"]:
             data = (self.output / item["path"]).read_bytes()
             self.assertEqual((item["sha256"], item["bytes"]), (hashlib.sha256(data).hexdigest(), len(data)))

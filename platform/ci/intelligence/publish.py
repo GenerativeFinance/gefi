@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 from aggregate import BASE_LANES, COMMANDS, MEASURED
-from intelligence import fingerprints, manifest
+from intelligence import fingerprints, lane_assertions, manifest
 
 
 def _write_json(path, value):
@@ -41,6 +41,7 @@ def publish(source: Path, output: Path, lane: str, attribution: dict) -> dict:
         counted={lane: MEASURED[lane]},
     )
     failures = fingerprints.fingerprints(raw)
+    index, documents = lane_assertions.collect(source, lane, MEASURED[lane], parsed, attribution)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".ci-intelligence-") as staging:
         bundle = Path(staging) / "bundle"
@@ -48,6 +49,10 @@ def publish(source: Path, output: Path, lane: str, attribution: dict) -> dict:
         (bundle / report.name).write_bytes(raw)
         _write_json(bundle / "coverage.json", coverage)
         _write_json(bundle / "failure-fingerprints.json", failures)
+        _write_json(bundle / "assertions.json", index)
+        for name, document in documents.items():
+            (bundle / name).parent.mkdir(exist_ok=True)
+            _write_json(bundle / name, document)
         receipt = manifest.build(bundle, lane, attribution)
         _write_json(bundle / manifest.MANIFEST_NAME, receipt)
         verification = manifest.verify(bundle, attribution)

@@ -1,0 +1,192 @@
+"""Per-assertion documents from the reporter output a lane kept (#1610, #1611)."""
+import contextlib
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import run
+from aggregate import MEASURED
+from intelligence import lane_assertions, manifest
+from intelligence.publish import publish
+from test_intelligence_publish import ATTRIBUTION, ENV, IDENTITY
+
+GROUP = "python-ci-tests"
+SUITE = '''import unittest
+class Case(unittest.TestCase):
+    def test_one(self): self.assertEqual(1, 1)
+    def test_two(self): self.assertEqual({two}, 2)
+    @unittest.skip("not here")
+    def test_three(self): pass
+'''
+
+
+def vitest(path, **outcomes):
+    rows = [{"ancestorTitles": ["suite"], "title": name, "fullName": f"suite {name}", "status": status}
+            for name, status in outcomes.items()]
+    return json.dumps({"testResults": [{"name": str(path), "status": "passed", "assertionResults": rows}]})
+
+
+class LaneAssertions(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.platform = self.root / "platform"
+        self.results = self.platform / "ci-results"
+        self.folder = self.platform / "ci/tests"
+        self.folder.mkdir(parents=True)
+        for target, value in (("RESULTS", self.results), ("ROOT", self.platform)):
+            replaced = patch.object(run, target, value)
+            replaced.start()
+            self.addCleanup(replaced.stop)
+
+    def suite(self, two="2"):
+        """A real unittest run through the lane's own runner, kept by the lane's own helper."""
+        (self.folder / "test_sample.py").write_text(SUITE.format(two=two))
+        log = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            code, value = run.run_python_suite(self.folder, "test_*.py", log=log)
+            run.retain_source("python", GROUP, "unittest-verbose", "".join(log), self.folder)
+        return {"name": GROUP, "status": run.test_status(code, value), "exit_code": code, "counts": value}
+
+    def collect(self, *checks, lane="python", groups=(GROUP,)):
+        return lane_assertions.collect(self.results, lane, groups, {"checks": list(checks)}, ATTRIBUTION)
+
+    def reason(self, *checks, **options):
+        index, files = self.collect(*checks, **options)
+        self.assertEqual(files, {})
+        self.assertFalse(index["complete"])
+        (state,) = index["checks"].values()
+        self.assertEqual(state["state"], "refused")
+        return state["reason"]
+
+    def test_real_suite_becomes_attributed_assertions(self):
+        index, files = self.collect(self.suite())
+        self.assertTrue(index["complete"])
+        document = files[f"assertions/{GROUP}.run.json"]
+        self.assertEqual(document["attribution"], ATTRIBUTION)
+        self.assertEqual({tuple(r["path"]): (r["file"], r["outcome"]) for r in document["assertions"]}, {
+            ("Case", "test_one"): ("platform/ci/tests/test_sample.py", "passed"),
+            ("Case", "test_two"): ("platform/ci/tests/test_sample.py", "passed"),
+            ("Case", "test_three"): ("platform/ci/tests/test_sample.py", "skipped")})
+
+    def test_a_failed_case_stays_failed(self):
+        _, files = self.collect(self.suite(two="3"))
+        outcomes = {r["path"][-1]: r["outcome"] for r in files[f"assertions/{GROUP}.run.json"]["assertions"]}
+        self.assertEqual(outcomes, {"test_one": "passed", "test_two": "failed", "test_three": "skipped"})
+
+    def test_a_check_without_a_source_is_named_and_never_complete(self):
+        index, files = self.collect({"name": GROUP, "status": "passed", "counts": run.counts(1, 1)})
+        self.assertEqual((index["checks"], index["complete"], files), ({GROUP: {"state": "not_retained"}}, False, {}))
+        self.assertFalse(self.collect(groups=())[0]["complete"])
+
+    def test_counts_that_disagree_with_the_lane_report_are_refused(self):
+        check = self.suite()
+        for key in ("collected", "passed", "skipped", "failed"):
+            with self.subTest(key):
+                self.assertEqual(self.reason({**check, "counts": {**check["counts"], key: check["counts"][key] + 1}}),
+                                 "count_mismatch")
+        self.assertEqual(self.reason({**check, "counts": None}), "lane_counts_missing")
+        self.assertEqual(self.reason(), "lane_counts_missing")
+
+    def test_failed_source_cannot_stand_for_a_passed_check(self):
+        check = self.suite(two="3")
+        self.assertEqual(self.reason({**check, "status": "passed"} | {"counts": run.counts(3, 2, 0, 1)}), "count_mismatch")
+
+    def test_altered_source_is_refused(self):
+        check = self.suite()
+        raw = self.results / "assertion-sources/python" / f"{GROUP}.run.raw"
+        raw.write_bytes(raw.read_bytes().replace(b"skipped", b"ignored"))
+        self.assertEqual(self.reason(check), "source_digest_mismatch")
+        raw.unlink()
+        self.assertEqual(self.reason(check), "source_missing_or_unsafe")
+
+    def test_malformed_descriptors_are_refused(self):
+        check = self.suite()
+        path = self.results / "assertion-sources/python" / f"{GROUP}.run.json"
+        good = json.loads(path.read_text())
+        for text in ("", "[]", "{}", "[" * 5000, json.dumps({**good, "extra": 1}), json.dumps({**good, "root": 5}),
+                     json.dumps({**good, "file": []})):
+            with self.subTest(text[:40]):
+                path.write_text(text)
+                self.assertEqual(self.reason(check), "descriptor_malformed")
+        path.write_text(json.dumps({**good, "group": "python-evaluation-tests"}))
+        self.assertEqual(self.reason(check), "descriptor_group_mismatch")
+        path.write_text(json.dumps({**good, "root": "../outside"}))
+        self.assertEqual(self.reason(check), "extract_refused:root_invalid")
+
+    def test_reason_never_quotes_test_output_and_secret_like_titles_are_withheld(self):
+        token = "ghp_" + "a1B2" * 9
+        file = self.platform / "packages/calc/a.test.ts"
+        for raw, expected in ((vitest(file, **{token: "passed"}), "title_secret_like"),
+                              (vitest(file, **{"case": token}), "extract_refused:vitest_status_unknown")):
+            run.retain_source("typescript", "typescript-calc", "vitest-json", raw, self.platform / "packages/calc")
+            index, files = self.collect({"name": "typescript-calc", "status": "passed", "counts": run.counts(1, 1)},
+                                        lane="typescript", groups=("typescript-calc",))
+            self.assertEqual(index["checks"]["typescript-calc"]["reason"], expected)
+            self.assertNotIn(token, json.dumps([index, files]))
+
+    def test_phases_follow_the_lane_rule_and_must_name_the_same_cases(self):
+        name, file = "postgres-cash", self.platform / "packages/db/tests/cash-runs.test.ts"
+
+        def phases(writer, reader):
+            for phase, rows in (("run", writer), ("restore", reader)):
+                run.retain_source("typescript", name, "vitest-json", vitest(file, **rows), self.platform, phase=phase)
+            return self.collect({"name": name, "status": "passed", "counts": run.counts(2, 2)}, lane="typescript", groups=(name,))
+        index, files = phases({"write": "passed", "read": "skipped"}, {"write": "skipped", "read": "passed"})
+        self.assertEqual((index["checks"][name]["state"], len(files)), ("extracted", 2))
+        index, files = phases({"write": "passed", "read": "passed"}, {"write": "skipped", "read": "passed"})
+        self.assertEqual((index["checks"][name]["reason"], files), ("count_mismatch", {}))
+        index, files = phases({"write": "passed", "read": "passed"}, {"write": "passed"})
+        self.assertEqual((index["checks"][name]["reason"], files), ("phase_inventory_mismatch", {}))
+
+    def test_symlinked_sources_are_refused(self):
+        check = self.suite()
+        real = self.results / "assertion-sources"
+        real.rename(self.root / "elsewhere")
+        real.symlink_to(self.root / "elsewhere")
+        self.assertEqual(self.reason(check), "source_missing_or_unsafe")
+
+    def test_keeping_a_source_never_raises(self):
+        (self.folder / "test_sample.py").write_text("")
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            run.retain_source("python", GROUP, "unittest-verbose", self.root / "absent", self.folder)
+            run.retain_source("python", GROUP, "unittest-verbose", "x", self.root.parent)
+            run.retain_source("python", GROUP, "unittest-verbose", None, self.folder)
+            with patch.object(run, "RESULTS", self.folder / "test_sample.py" / "blocked"):
+                run.retain_source("python", GROUP, "unittest-verbose", "x", self.folder)
+        self.assertEqual(said.getvalue().count("assertion source not kept"), 4)
+
+    def test_a_lane_starts_without_an_earlier_runs_sources(self):
+        self.suite()
+        with patch.object(sys, "argv", ["run.py", "python"]), patch.object(run, "python_tests", return_value=0):
+            self.assertEqual(run.main(), 0)
+        self.assertFalse((self.results / "assertion-sources/python").exists())
+
+    def test_publication_carries_documents_but_no_raw_output(self):
+        check = self.suite()
+        checks = [check if name == GROUP else {"name": name, "status": "passed", "counts": run.counts(1, 1), "exit_code": 0}
+                  for name in sorted(MEASURED["python"])]
+        with patch.dict(os.environ, ENV, clear=True), patch.object(run, "identity", return_value=IDENTITY), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run.write_report("python", checks)
+        output = self.root / "bundle"
+        receipt = publish(self.results, output, "python", ATTRIBUTION)
+        self.assertEqual(manifest.verify(output, ATTRIBUTION)["verdict"], "verified")
+        listed = {item["path"]: item["sha256"] for item in receipt["artifacts"]}
+        name = f"assertions/{GROUP}.run.json"
+        self.assertEqual(listed[name], hashlib.sha256((output / name).read_bytes()).hexdigest())
+        self.assertFalse(any(path.endswith(".raw") for path in listed))
+        index = json.loads((output / "assertions.json").read_text())
+        self.assertFalse(index["complete"])
+        self.assertEqual({k for k, v in index["checks"].items() if v["state"] == "extracted"}, {GROUP})
+
+
+if __name__ == "__main__":
+    unittest.main()

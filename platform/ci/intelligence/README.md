@@ -97,7 +97,8 @@ The tests live in `platform/ci/tests`, so the existing `python-ci-tests` check c
 Each base lane stages a dedicated bundle in the runner temporary directory after its ordinary upload.
 The informational artifact is named `platform-intelligence-<lane>-attempt-<n>` and retained for seven days.
 It contains the exact normalized `<lane>.json`, `coverage.json`, `failure-fingerprints.json`, and
-`artifact-manifest.json`. The publisher reads only the normalized lane report and limits it to 64 MiB.
+`artifact-manifest.json`, `assertions.json` and one `assertions/<group>.<phase>.json` for each extracted check. The
+publisher reads the normalized lane report, limited to 64 MiB, and the raw runner output that `run.py` kept for it.
 Coverage uses the lane's existing required check names. Counted checks with missing counts, zero passes,
 failures or skips cannot earn complete coverage. Line and branch coverage are unmeasured.
 
@@ -121,9 +122,22 @@ python3 intelligence/manifest.py verify --dir /path/to/download \
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_intelligence_publish.py'
 ```
 
-Assertion extraction and the financial and browser adapters remain available for explicitly supplied
-evidence. The publisher does not collect raw test output or read browser, financial, customer, or source
-files. Authenticity, collector ingestion and historical backfill have separate contracts.
+`assertions.json` lists every check of the lane as `extracted`, `not_retained` or `refused`, with a reason. Extracted
+records are kept only when the raw output has the recorded digest and its counts equal the lane's own counts. A title
+that looks like a credential refuses the whole check. These states never change the lane's outcome.
+
+| Lane | Extracted | Not yet retained |
+| --- | --- | --- |
+| typescript | five Vitest packages, PostgreSQL suites, single-file `node --test` checks | the web suite, which runs many files under one TAP stream |
+| python | every `unittest` group and the pinned replays | |
+| contracts | the live contract suite | other contract checks, which are not test suites |
+| rust, financial | | all: no retained format has an extractor yet |
+
+A `unittest` group whose tests print to standard output can put text after its closing lines. It is then refused as
+`unittest_truncated`, because it cannot be told apart from cut-off output. `python-ci-tests` is in this state today.
+
+Raw output is not uploaded. The financial and browser adapters remain available for explicitly supplied evidence. The
+publisher does not read browser, financial, customer, or source files. Authenticity, collector ingestion and historical backfill have separate contracts.
 
 ## #1610: stable assertion identities (`gefi-ci-assertions/v1`)
 
