@@ -1,0 +1,281 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M90",
+  "version": "v2",
+  "title": "LP treasury and cash management: v1 with its randomness typed",
+  "registeredAt": "2026-12-23T14:09:28Z",
+  "registeredBy": "Session 02 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do balances, commitments, maturities and limits of the treasury schedule reconcile exactly with an independent recomputation over the reference cases and the stress grid?",
+    "rationale": "A lost minor unit or an unavailable balance counted as cash could hide a missed capital call."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, maturity-availability-violation-count, balance-conservation-residual-max, commitment-rollforward-residual-max, limit-breach-count, reexecution-mismatch-count.",
+    "null": "At least one balance, commitment, maturity, limit or replay differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "Any treasury, investment or call-funding decision",
+      "An estimate of the probability of a shortfall"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "treasury-2026-12-03",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases; no customer, market or personal data",
+        "snapshotSha256": "73d81992a3c160c95f8974b4fa9ba78e3b0367952b7f6c8c1a067e727a0b7554"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from this protocol, so no observation date applies. v1 states: Frozen reference-study inputs dated 2026-12-03 (treasury-2026-12-03), identified by inputSha256, and the stress variants declared in this protocol on 2026-12-04; no data observed after registration enters the population."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 ran on this same population before v2 was registered, and its outcome (passed) was known. v2 repeats it to record its randomness; it is not a new test."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen treasury reference study plus the declared stress grid (distribution delays, instrument lockups, counterparty outages, clustered calls)",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those v1 registered; v2 cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen treasury reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "maturity-availability-violation-count",
+      "unit": "events",
+      "description": "Over every computed run, baseline and final scenarios: maturity events dated before the instrument maturityDate or on a date when the instrument or account counterparty is in a scenario outage; positions credited more than once; maturity proceeds differing from half-even(principal x maturityMultiplier) recomputed from input; positions maturing before horizonEndExclusive with neither a maturity event nor a matured_receivable_unavailable entry; and changes of any account restrictedMinor across periods (restricted cash is never available)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "balance-conservation-residual-max",
+      "unit": "USD minor units",
+      "description": "max over every period of every scenario of every computed run of |opening(t) - closing(t-1)| (day 0: sum of input openingFree+openingRestricted+position principal) and |opening + sum distribution events + sum over positions maturing on t of (half-even(principal x multiplier) - principal) - sum call_paid events - closing|, with positions taken from input and subscription_settled events; engine residual and yield fields are not read",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "commitment-rollforward-residual-max",
+      "unit": "USD minor units",
+      "description": "max over every commitment row of every scenario of every computed run of |input uncalled - remaining - called|, |called - paid - payable|, |called - sum of input calls (after scenario date overrides) due before horizonEndExclusive| and |paid - sum of call_paid events of its calls|",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "limit-breach-count",
+      "unit": "breaches",
+      "description": "accepted proposals whose input instrument is ineligible, whose amount is outside [minSubscription, maxSubscription] or zero, or that violate tradeDate <= settlement < maturityDate < horizonEndExclusive; plus, in runs with at least one accepted proposal, daily closes of any final scenario where the recomputed available-after-reserves (free balances of accounts not in outage - (total input uncalled - calls due in horizon) - unpaid due calls) is below the applicable input cash floor, or where recomputed counterparty exposure (account balances, held principal from settlement to maturity, matured proceeds until credited) exceeds maxExposureMinor",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "liquidity-gap-max",
+      "unit": "USD minor units",
+      "description": "max of engine-reported maximumCallFundingGapMinor over the final scenarios of every computed run",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "shortfall-severity-max",
+      "unit": "USD minor units",
+      "description": "max over daily closes of final scenarios of every computed run of max(0, cash floor - recomputed available-after-reserves), recomputed as in limit-breach-count",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "missed-call-run-count",
+      "unit": "runs",
+      "description": "computed runs in which some final-scenario call has no call_paid event on or before its (overridden) due date; denominator = computed runs",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "shortfall-probability",
+      "unit": "ratio",
+      "description": "weighted share of scenarios with a shortfall. unavailable: scenario weights are supplied by the caller and not calibrated to observed call/distribution outcomes; the public synthetic population has no outcome history",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "forecast-coverage-min",
+      "unit": "ratio",
+      "description": "min over computed reference cases with positive opening uncalled commitments of (sum of input calls due before horizonEndExclusive) / (sum of opening uncalled), from inputs",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "opportunity-cost",
+      "unit": "USD minor units",
+      "description": "return forgone versus a reinvestment benchmark. unavailable: no market rate or comparable reinvestment benchmark exists in the population (no market data)",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "constraint-forgone-payoff",
+      "unit": "USD minor units",
+      "description": "sum over computed reference cases of amount x (maturityMultiplier - 1), exact, for proposals that are eligible, size-valid and inside the maturity window but rejected because a scenario became infeasible; the supplied fixed payoff, not a market opportunity cost",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "call-correlation-sensitivity",
+      "unit": "USD minor units",
+      "description": "change in shortfall for a change in call correlation. unavailable: the engine has no joint stochastic call model and the population has no calibrated call correlation; call-clustering-sensitivity is the deterministic timing stress",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "call-clustering-sensitivity",
+      "unit": "USD minor units",
+      "description": "baseline-scenario maximumCallFundingGapMinor of the clustered variant minus the supplied variant of the clusteredCalls base",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "distribution-delay-sensitivity",
+      "unit": "USD minor units",
+      "description": "final-scenario maximumCallFundingGapMinor of delayed-distribution at delay 3 minus delay 0",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "lockup-sensitivity",
+      "unit": "USD minor units",
+      "description": "final-scenario maximumCallFundingGapMinor of locked-before-maturity at +2 days minus +0 days",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "outage-infeasibility-count",
+      "unit": "cases",
+      "description": "computed reference cases whose final scenarios are all feasible without outage but some final scenario is infeasible under the bank outage variant",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "simulation-error",
+      "unit": "USD minor units",
+      "description": "Monte Carlo sampling error. unavailable: not applicable; the engine enumerates the supplied scenarios deterministically with no random sampling, so there is no simulation error; replay identity is the reexecution-mismatch-count criterion",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "model-uncertainty-gap-range",
+      "unit": "USD minor units",
+      "description": "model (assumption) uncertainty, reported separately from simulation error: max minus min of final-scenario maximumCallFundingGapMinor over the delayed-distribution runs at delays 0,1,2,3 and its two outage variants",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent hand derivation and independent recomputation",
+      "source": "reference text and checks of treasury-2026-12-03-inputs.json, written before the engine was run on them; invariants are recomputed outside the engine from inputs, daily account balances and event lists with exact integers and half-even rounding"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 54,
+      "description": "Every hand-derived check of the frozen treasury reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks registered when the study was frozen; every one must match"
+    },
+    {
+      "id": "maturity-availability-violation-count",
+      "metricId": "maturity-availability-violation-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed run, baseline and final scenarios: maturity events dated before the instrument maturityDate or on a date when the instrument or account counterparty is in a scenario outage; positions credited more than once; maturity proceeds differing from half-even(principal x maturityMultiplier) recomputed from input; positions maturing before horizonEndExclusive with neither a maturity event nor a matured_receivable_unavailable entry; and changes of any account restrictedMinor across periods (restricted cash is never available)",
+      "basis": "exact_invariant",
+      "rationale": "Matured or restricted cash is available only on the dates and accounts the input allows."
+    },
+    {
+      "id": "balance-conservation-residual-max",
+      "metricId": "balance-conservation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every period of every scenario of every computed run of |opening(t) - closing(t-1)| (day 0: sum of input openingFree+openingRestricted+position principal) and |opening + sum distribution events + sum over positions maturing on t of (half-even(principal x multiplier) - principal) - sum call_paid events - closing|, with positions taken from input and subscription_settled events; engine residual and yield fields are not read",
+      "basis": "exact_invariant",
+      "rationale": "Integer minor units are conserved exactly."
+    },
+    {
+      "id": "commitment-rollforward-residual-max",
+      "metricId": "commitment-rollforward-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every commitment row of every scenario of every computed run of |input uncalled - remaining - called|, |called - paid - payable|, |called - sum of input calls (after scenario date overrides) due before horizonEndExclusive| and |paid - sum of call_paid events of its calls|",
+      "basis": "exact_invariant",
+      "rationale": "Commitments, calls and payments are integers that must reconcile exactly."
+    },
+    {
+      "id": "limit-breach-count",
+      "metricId": "limit-breach-count",
+      "unit": "breaches",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "accepted proposals whose input instrument is ineligible, whose amount is outside [minSubscription, maxSubscription] or zero, or that violate tradeDate <= settlement < maturityDate < horizonEndExclusive; plus, in runs with at least one accepted proposal, daily closes of any final scenario where the recomputed available-after-reserves (free balances of accounts not in outage - (total input uncalled - calls due in horizon) - unpaid due calls) is below the applicable input cash floor, or where recomputed counterparty exposure (account balances, held principal from settlement to maturity, matured proceeds until credited) exceeds maxExposureMinor",
+      "basis": "exact_invariant",
+      "rationale": "Cash floors, exposure limits and eligibility are hard constraints on an accepted proposal."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "basis": "exact_invariant",
+      "rationale": "A deterministic program must return byte-identical canonical JSON and leave its input unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one v1 registered. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_experiments.py OUTPUT_DIR GF-M90@v2",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic cases only: a passed criterion is not evidence of accuracy, utility or profit in use",
+    "v1 results were known when v2 was registered, so v2 adds no independent confirmation",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v1.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/GF-M90.json",
+      "version": "v1",
+      "sha256": "1f98aa06ce4b9702588ff2173a49e6384968c59a6b3b796bd53b4eeb2cdb953d"
+    },
+    "change": "The engine enumerates supplied scenarios with no random sampling; v1 mentions simulation error only to say it does not apply, so its randomness could not be read from its prose. Typed as deterministic, as the owner confirmed (#1835)."
+  }
+}

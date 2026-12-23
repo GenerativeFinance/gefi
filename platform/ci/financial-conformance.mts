@@ -287,7 +287,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   let replayed = false;
   const gfmReplays = await replayGfmExperiments({
     runs, context, admitted: gfmExperiments,
-    inputs: experimentId => ({ protocol: readFileSync(join(gfmProtocols, `${experimentId}.json`)),
+    inputs: experimentId => ({ protocol: replayProtocols.find(({ protocol }) => protocol.experimentId === experimentId)!.bytes,
       measurement: readFileSync(join(root, "evaluation", parametersOf(experimentId).measurement.module)),
       dependencies: parametersOf(experimentId).measurement.dependencies.map(({ module }) => ({ module, bytes: readFileSync(join(root, "evaluation", module)) })) }),
     stored: experimentId => readFileSync(join(output, `gfm-experiment-${experimentId}.json`)),
@@ -337,8 +337,8 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     declarations: modelDeclarations.declarations,
     studies: registeredStudies.studies,
     protocols: Object.fromEntries(gfmExperiments.map(({ experimentId }) => {
-      const { registeredBy, registeredAt, issue } = JSON.parse(readFileSync(join(root, "evaluation/gfm_protocols", `${experimentId}.json`), "utf8"));
-      return [experimentId, { registeredBy, registeredAt, issue }];
+      const { registeredBy, registeredAt, issue } = replayProtocols.find(({ protocol }) => protocol.experimentId === experimentId)!.protocol;
+      return [experimentId, { registeredBy: registeredBy!, registeredAt: registeredAt!, issue: issue! }];
     })),
   });
   writeFileSync(join(output, "experiment-coverage.json"), JSON.stringify(coverage, null, 2) + "\n");

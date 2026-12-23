@@ -1,0 +1,303 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M65",
+  "version": "v2",
+  "title": "Avellaneda-Stoikov market-making replay: v1 with its randomness typed",
+  "registeredAt": "2026-12-23T14:09:28Z",
+  "registeredBy": "Session 02 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do the quotes, fills, cancellations, inventory and P&L of the market-making replay equal an independent recomputation from the supplied event tape?",
+    "rationale": "A wrong quote, fill or accounting entry would make every later figure of the replay wrong."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, quote-formula-mismatch-count, quote-lifecycle-mismatch-count, fill-replay-mismatch-count, accounting-mismatch-count, inventory-limit-violation-count, own-quote-cross-violation-count, quote-monotonicity-violation-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one quote, fill, accounting field, limit check, refusal or replay differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "Any trading or quoting decision",
+      "Evidence of fill rates, adverse selection or P&L in a real market"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "market-making-2026-12-04",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed event tapes and parameters; no licensed market, venue, customer or personal data",
+        "snapshotSha256": "2a375375f0cb10d9fabc309b6b92f8d82a18fa9e6238d75b86561a77a9f46706"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from this protocol, so no observation date applies. v1 states: Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 ran on this same population before v2 was registered, and its outcome (passed) was known. v2 repeats it to record its randomness; it is not a new test."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic Avellaneda-Stoikov quote replay over supplied events with supplied parameters: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those v1 registered; v2 cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen market-making-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "quote-formula-mismatch-count",
+      "unit": "quotes",
+      "description": "Quote records whose reservationPrice or optimalSpread differ from the recomputation at the posting time, mid and inventory by more than 1e-12 x max(1, |expected|), whose price is not the floored bid or ceiled ask of the reported reservation and spread on the tick grid (ask at least one tick above bid), or whose side, size or posting order differ from the recomputed requote sequence",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "quote-lifecycle-mismatch-count",
+      "unit": "quotes",
+      "description": "Quote records whose state or end time differs from the recomputed lifecycle: cancellation at next requote plus latency, effective only at a later event; suppression exactly when the worst-case inventory would pass the limit; self-cross rejection exactly when a live opposite own quote would be crossed; filled when no units remain; unfilled_at_end otherwise",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "fill-replay-mismatch-count",
+      "unit": "fills",
+      "description": "Fills in the engine output and the independent matching of each trade against the live own quotes under the declared fill policy that differ in quoteId, eventSeq, time, side, price, quantity or midAtFill, counted in either direction",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "accounting-mismatch-count",
+      "unit": "fields",
+      "description": "Per variant: finalCash, finalInventory, finalMid, both conservation residuals, total, spread-capture, inventory and adverse-selection P&L, markoutsUnavailable, fillRate, maxAbsInventory and maxMarkToMidDrawdown differing from the exact recomputation from the fills and the tape, plus quoteStateCounts differing from the records",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "inventory-limit-violation-count",
+      "unit": "events",
+      "description": "Events after which the replayed inventory's absolute value exceeds inventoryLimit",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "own-quote-cross-violation-count",
+      "unit": "events",
+      "description": "Events after which a live own bid is at or above a live own ask",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "quote-monotonicity-violation-count",
+      "unit": "grid steps",
+      "description": "Consecutive grid points at which the first quote's optimalSpread does not strictly decrease in liquidityK or strictly increase in volatility, its reservationPrice does not strictly decrease in initialInventory, or the first quoted bid-ask width moves against the optimal spread",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reference-total-pnl",
+      "unit": "currency",
+      "description": "pnl.total of first-quotes-and-fill, as a float of the exact rational",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reference-adverse-selection-cost",
+      "unit": "currency",
+      "description": "pnl.adverseSelectionCost of first-quotes-and-fill",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "boundary-touch-minus-through-fills",
+      "unit": "fills",
+      "description": "fills under touch minus fills under through over the buyTradePrices and sellTradePrices executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "latency-grid-self-cross-rejections",
+      "unit": "quotes",
+      "description": "rejected_self_cross records summed over the eight latencyPolicyVariants",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-fill-rate",
+      "unit": "ratio",
+      "description": "unavailable: no permitted order-book or trade tape exists (#85); the population is a hand-built three-event synthetic tape with a deterministic fill rule",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "market-adverse-selection",
+      "unit": "currency",
+      "description": "unavailable: no permitted market tape or venue fills; markouts are measured on synthetic mids only",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "market-realized-pnl",
+      "unit": "currency",
+      "description": "unavailable: no authorized run path (#82) or venue; quotes are simulated and no order is transmitted",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent replay from the input tape and the engine's quote records",
+      "source": "recomputation in gfm_measures/gf_m65.py from the declared conventions of avellaneda-stoikov-replay-1.0.0: requote after every mid event and every event with a fill while time < horizon; reservation = mid - inventory x gamma x sigma^2 x tau and optimal spread = gamma x sigma^2 x tau + (2 / gamma) ln(1 + gamma / k) with tau = horizon - time; bid floored and ask ceiled to tick, ask at least one tick above bid; a requote schedules cancellation of every live quote at requote time + cancel latency, effective at the first event at or after it; suppression when the side's worst-case inventory would pass the limit; touch fills at or through the quote, through fills strictly through, best price then earliest posting first; cash, inventory, mark-to-mid P&L, spread capture, adverse selection at the last mark within the markout and fill rate in exact rationals from the fills and the tape; the reference study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 10,
+      "description": "Every hand-derived check of the frozen market-making-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks registered when the study was frozen; every one must match"
+    },
+    {
+      "id": "quote-formula-mismatch-count",
+      "metricId": "quote-formula-mismatch-count",
+      "unit": "quotes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Quote records whose reservationPrice or optimalSpread differ from the recomputation at the posting time, mid and inventory by more than 1e-12 x max(1, |expected|), whose price is not the floored bid or ceiled ask of the reported reservation and spread on the tick grid (ask at least one tick above bid), or whose side, size or posting order differ from the recomputed requote sequence",
+      "basis": "preregistered_threshold",
+      "rationale": "No quote may differ; reservation price and spread allow 1e-12 relative for binary64 rounding of the logarithm, fixed in v1."
+    },
+    {
+      "id": "quote-lifecycle-mismatch-count",
+      "metricId": "quote-lifecycle-mismatch-count",
+      "unit": "quotes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Quote records whose state or end time differs from the recomputed lifecycle: cancellation at next requote plus latency, effective only at a later event; suppression exactly when the worst-case inventory would pass the limit; self-cross rejection exactly when a live opposite own quote would be crossed; filled when no units remain; unfilled_at_end otherwise",
+      "basis": "exact_invariant",
+      "rationale": "Quote states follow fixed rules from the tape, so none may differ."
+    },
+    {
+      "id": "fill-replay-mismatch-count",
+      "metricId": "fill-replay-mismatch-count",
+      "unit": "fills",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fills in the engine output and the independent matching of each trade against the live own quotes under the declared fill policy that differ in quoteId, eventSeq, time, side, price, quantity or midAtFill, counted in either direction",
+      "basis": "exact_invariant",
+      "rationale": "The declared fill policy decides every fill, so none may differ."
+    },
+    {
+      "id": "accounting-mismatch-count",
+      "metricId": "accounting-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per variant: finalCash, finalInventory, finalMid, both conservation residuals, total, spread-capture, inventory and adverse-selection P&L, markoutsUnavailable, fillRate, maxAbsInventory and maxMarkToMidDrawdown differing from the exact recomputation from the fills and the tape, plus quoteStateCounts differing from the records",
+      "basis": "exact_invariant",
+      "rationale": "Cash, inventory and P&L are exact rationals of the fills and the tape."
+    },
+    {
+      "id": "inventory-limit-violation-count",
+      "metricId": "inventory-limit-violation-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Events after which the replayed inventory's absolute value exceeds inventoryLimit",
+      "basis": "exact_invariant",
+      "rationale": "The limit is a hard constraint of the quoting policy."
+    },
+    {
+      "id": "own-quote-cross-violation-count",
+      "metricId": "own-quote-cross-violation-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Events after which a live own bid is at or above a live own ask",
+      "basis": "exact_invariant",
+      "rationale": "The policy may never hold a bid at or above its own ask."
+    },
+    {
+      "id": "quote-monotonicity-violation-count",
+      "metricId": "quote-monotonicity-violation-count",
+      "unit": "grid steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Consecutive grid points at which the first quote's optimalSpread does not strictly decrease in liquidityK or strictly increase in volatility, its reservationPrice does not strictly decrease in initialInventory, or the first quoted bid-ask width moves against the optimal spread",
+      "basis": "exact_invariant",
+      "rationale": "The closed-form quotes are monotone in each grid parameter."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result",
+      "basis": "exact_invariant",
+      "rationale": "Each invalid input has one registered error code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "A deterministic program must return byte-identical canonical JSON and leave its input unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one v1 registered. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_experiments.py OUTPUT_DIR GF-M65@v2",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic cases only: a passed criterion is not evidence of accuracy, utility or profit in use",
+    "v1 results were known when v2 was registered, so v2 adds no independent confirmation",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v1.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/GF-M65.json",
+      "version": "v1",
+      "sha256": "ea200fae7771608ccd2bb53aacac05a00ab88c562831149369c28a54a04f1dec"
+    },
+    "change": "The replay has no random element; v1 said so only in prose, beside words such as \"simulated\", so its randomness could not be read. Typed as deterministic, as the owner confirmed (#1835)."
+  }
+}
