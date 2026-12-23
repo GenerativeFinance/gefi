@@ -4,9 +4,11 @@ import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
 import { z } from "zod";
+import type { ManifestBodyV2 } from "@gefi/schemas/domain/manifests";
 import { runProducerCommand } from "./cash-producer.js";
 import fundRuntime from "./fund-cash-runtime.json" with { type: "json" };
 import { fundCashContract } from "./fund-cash-contract.js";
+import type { DataRequirement } from "./run-input-origin.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
 const valuationSourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
@@ -138,9 +140,31 @@ export type ValuationProducer = {
   engine: ModelVersion["engine"];
   configuration: ModelVersion["configuration"];
   environmentDigest: string;
+  /** What a manifest v2 records of the runner: the interpreter and every module it loads beyond the standard library. */
+  runtimeProfile: ManifestBodyV2["runtimeProfile"];
+  dependencies: ManifestBodyV2["dependencies"];
+  /** #1278: whether this version needs a bound dataset. Undefined while its declaration has no accountability record. */
+  dataRequirement: DataRequirement | undefined;
   produce(input: Record<string, unknown>, signal?: AbortSignal): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
 };
 export type ValuationProducers = ReadonlyMap<string, ValuationProducer>;
+
+const Requirement = z.enum(["none", "snapshot"]);
+const Accountability = z.object({ declarationSha256: z.string(), dataRequirement: Requirement });
+
+/** The version's declared data need (#1278): inline in its declaration, or in a companion record, which must name that declaration. */
+async function dataRequirement(tag: string, declaration: Buffer, declarationDigest: string): Promise<DataRequirement | undefined> {
+  const inline = (JSON.parse(declaration.toString("utf8")) as { dataRequirement?: unknown }).dataRequirement;
+  if (inline !== undefined) return Requirement.parse(inline);
+  const text = await readFile(new URL(`declarations/accountability/${tag}.json`, quant), "utf8").catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return;
+    throw error;
+  });
+  if (text === undefined) return;
+  const record = Accountability.parse(JSON.parse(text));
+  if (record.declarationSha256 !== declarationDigest) throw new Error("valuation_accountability_mismatch");
+  return record.dataRequirement;
+}
 
 export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): Promise<ValuationProducers | undefined> {
   const python = env.GEFI_VALUATION_PYTHON;
@@ -176,6 +200,11 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     const primary = entries.find(([name]) => name === spec.module)![1];
     const producer: ValuationProducer = {
       definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision, environmentDigest,
+      runtimeProfile: { interpreter: runtime.stdout.trim(), executableSha256: executableDigest, arch: process.arch, platform: process.platform, imageDigest: null },
+      // `-I -S` with the pinned module copies below: no site-packages, so the modules are the whole dependency set.
+      dependencies: { kind: "stdlib_only", modules: names.map(name => ({ name: name === "__init__" ? "gefi_quant" : `gefi_quant.${name}`, sha256: moduleHashes[name]! }))
+        .sort((a, b) => a.name.localeCompare(b.name)) },
+      dataRequirement: await dataRequirement(spec.tag, declaration, spec.declarationDigest),
       sourceDigest: await digest("valuation-module-set-v1", Object.fromEntries(names.map(name => [name, moduleHashes[name]]))),
       engine: { id: `gefi_quant-${spec.module}`, sha256: moduleHashes[spec.module], bytes: primary.length, mediaType: "text/x-python" },
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },

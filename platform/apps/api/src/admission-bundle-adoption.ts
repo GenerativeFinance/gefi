@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Repository } from "@gefi/db";
 import { GFM_ROLE } from "@gefi/schemas/domain/admission-bundle";
 import { authorize, bytesDigest, canonical, digest, type Scope } from "@gefi/schemas/domain/common";
@@ -29,6 +30,10 @@ export type AdmissionBundleOptions = {
   verify(bundle: unknown): Promise<VerifiedAdmissionBundle>;
   /** The producer module bytes at `path` in the checkout this API serves, or undefined if it holds none there. */
   readProducer(path: string): Promise<Uint8Array | undefined>;
+  /** The registered protocol of an experiment in that checkout; a review of its result (#1264) binds these bytes. */
+  readProtocol?(experimentId: string): Promise<Uint8Array | undefined>;
+  /** One model's row of that checkout's model evidence register; an export (#1267) prints the label it gives. */
+  readRegisterRow?(modelDefinitionId: string): Promise<unknown>;
 };
 
 /**
@@ -148,7 +153,7 @@ export async function adoptAdmissionBundle(
   await existing(() => runs.attempt(attempt), "attempt_exists", () => runs.attemptRecord(scope, attempt.id).then(row => row.attempt), attempt);
   await existing(() => runs.recordOutput(receipt), "receipt_exists", () => runs.receipt(scope, receipt.id), receipt);
   const writeReport = createDomainAccess(repository, principal, resolveProjectGrants);
-  await writeReport(async (state, access) => {
+  await writeReport(async (state, access, actor) => {
     authorize(access, scope, "runs:write");
     authorize(access, scope, "evidence:write");
     const id = scopedDomainId(scope.projectId, receipt.id);
@@ -162,6 +167,10 @@ export async function adoptAdmissionBundle(
     }
     state.runOutputArtifacts.push({ id, organizationId: scope.tenantId, projectId: scope.projectId,
       artifactId: receipt.artifact.id, content: bundle.report.content, createdAt: new Date() });
+    // The records name no person. Whoever adopted the bundle put this result in the project, so they cannot review it (#1264).
+    state.auditEvents.push({ id: randomUUID(), organizationId: scope.tenantId, actorId: actor.userId, kind: "evidence.admission_bundle.adopted",
+      subjectType: "experiment_result", subjectId: scopedDomainId(scope.projectId, result.id),
+      payload: { projectId: scope.projectId, manifestId: manifest.manifestId, receiptId: receipt.id, bundleSha256 }, createdAt: new Date() });
   }, scope.projectId);
   let repeated: boolean;
   try {

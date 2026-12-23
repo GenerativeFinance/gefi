@@ -1,11 +1,11 @@
 // Reproduces the result an evidence bundle describes (#1265).
-// From platform/: pnpm evidence:reproduce <bundle-file.json> [--python <path>] [--allow-environment-difference]
+// From platform/: pnpm evidence:reproduce <bundle-file.json | export.tar> [--python <path>] [--allow-environment-difference]
 // Prints one JSON result; `pnpm -s` keeps pnpm's own lines out of it.
 // Exit codes: 0 identical, 1 different, 2 not reproducible, inconclusive or invalid use.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { pinnedCashProducer } from "../apps/api/src/cash-producer.ts";
@@ -15,6 +15,7 @@ import { loadProtocols, producerIdentity } from "../ci/gfm-experiment-admission.
 import { WALL_CLOCK_METRICS, replayGfmExperiments } from "../ci/gfm-replay.mts";
 import { bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { EVIDENCE_ITEMS, EvidenceBundle, Reproduction, buildEvidenceBundle, type EvidenceRecords } from "../packages/schemas/src/domain/evidence-bundle.ts";
+import { readEvidencePack } from "../packages/schemas/src/domain/evidence-pack.ts";
 import { Attempt, ManifestRepository, OutputReceipt, RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CashFlowArtifactV1, CashInputV1 } from "../packages/schemas/src/financial-cash-v1.ts";
 
@@ -61,8 +62,8 @@ const fromBase64 = (value: unknown) => {
 };
 
 /** Builds the bundle and the file content `pnpm evidence:reproduce` reads. */
-export async function evidenceBundleFile(records: EvidenceRecords) {
-  const bundle = await buildEvidenceBundle(records);
+export async function evidenceBundleFile(records: EvidenceRecords, given?: EvidenceBundle) {
+  const bundle = given ?? await buildEvidenceBundle(records);
   return { version: BUNDLE_FILE_VERSION, bundle, records: { ...records, artifact: base64(records.artifact), protocol: base64(records.protocol) } };
 }
 
@@ -136,6 +137,9 @@ async function load<T>(producer: () => Promise<T>): Promise<T> {
   try {
     return await producer();
   } catch (error) {
+    const missing = error as { code?: unknown; path?: unknown } | null;
+    // A missing file is named by its place in this checkout, so that the reader knows what to restore.
+    if (missing?.code === "ENOENT" && typeof missing.path === "string") throw new NotReproducible("producer_unavailable", `missing:${relative(platform, missing.path)}`);
     throw new NotReproducible("producer_unavailable", error instanceof Error && /^[\w:.,-]{1,200}$/.test(error.message) ? error.message : undefined);
   }
 }
@@ -305,24 +309,80 @@ function interpreter(python: string) {
 
 export const EXIT = { identical: 0, different: 1, not_reproducible: 2, inconclusive: 2 } as const;
 
+/** A bundle file is a JSON object. Anything else is read as an export archive (#1267), which carries the same records. */
+async function readFileOrArchive(bytes: Uint8Array): Promise<unknown> {
+  if (bytes[0] === 0x7b) return JSON.parse(new TextDecoder().decode(bytes));
+  const { bundle, records } = await readEvidencePack(new Uint8Array(bytes));
+  return evidenceBundleFile(records, bundle);
+}
+
+const RUN_KINDS = ["cash_run", "valuation_run", "gfm_experiment"];
+export type RunSource = { api: string; project: string; kind: string; scope: string; id: string; token: string };
+
+/** The export route's address. The token leaves only over HTTPS, or to this machine. */
+export function runAddress({ api, project, kind, scope, id }: Omit<RunSource, "token">) {
+  const origin = new URL(api);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
+  if (origin.protocol !== "https:" && !(origin.protocol === "http:" && local)) throw new Error("api_not_https");
+  if (origin.username || origin.password || origin.search || origin.hash || origin.pathname !== "/") throw new Error("api_not_origin");
+  if (!RUN_KINDS.includes(kind)) throw new Error("kind");
+  return `${origin.origin}/v1/projects/${encodeURIComponent(project)}/evidence-exports/${kind}/${encodeURIComponent(id)}?scope=${encodeURIComponent(scope)}`;
+}
+
+/** Reads one approved run through the project API (#1265). The API decides who may read it; nothing is written here. */
+export async function readRun(source: RunSource, request: (url: string, init: RequestInit) => Response | Promise<Response> = fetch): Promise<Uint8Array> {
+  let response: Response, archive: Uint8Array;
+  try {
+    response = await request(runAddress(source), { headers: { Authorization: `Bearer ${source.token}` }, redirect: "error", signal: AbortSignal.timeout(60_000) });
+    archive = new Uint8Array(await response.arrayBuffer());
+  } catch {
+    throw new NotReproducible("run_unavailable", "api_unreachable");
+  }
+  if (!response.ok) {
+    let code: unknown;
+    try { code = JSON.parse(new TextDecoder().decode(archive)).error; } catch { /* The status is enough. */ }
+    throw new NotReproducible("run_unavailable", `${response.status}${typeof code === "string" && /^[a-z_]{1,80}$/.test(code) ? `:${code}` : ""}`);
+  }
+  if (response.headers.get("x-content-sha256") !== await bytesDigest(archive)) throw new NotReproducible("run_unavailable", "archive_digest_mismatch");
+  return archive;
+}
+
+const USAGE = `usage: pnpm evidence:reproduce <bundle-file.json | export.tar> [options]
+       GEFI_API_TOKEN=… pnpm evidence:reproduce <run-id> --api <https origin> --project <id> --kind <${RUN_KINDS.join(" | ")}> --scope <approved use> [options]
+options: [--python <path>] [--allow-environment-difference]`;
+
 async function main(args: string[]) {
-  let path: string, python: string, allowEnvironmentDifference: boolean;
+  let path: string, python: string, allowEnvironmentDifference: boolean, run: RunSource | null = null;
   try {
     const { values, positionals } = parseArgs({ args, allowPositionals: true,
-      options: { python: { type: "string" }, "allow-environment-difference": { type: "boolean", default: false } } });
+      options: { python: { type: "string" }, "allow-environment-difference": { type: "boolean", default: false },
+        api: { type: "string" }, project: { type: "string" }, kind: { type: "string" }, scope: { type: "string" } } });
     if (positionals.length !== 1) throw new Error("arguments");
     // pnpm runs the script in another folder; INIT_CWD is where the caller typed the path.
     path = resolve(process.env.INIT_CWD ?? process.cwd(), positionals[0]!);
     python = values.python ?? process.env.GEFI_PYTHON ?? "python3";
     allowEnvironmentDifference = values["allow-environment-difference"]!;
+    const { api, project, kind, scope } = values, token = process.env.GEFI_API_TOKEN;
+    if (api || project || kind || scope) {
+      if (!api || !project || !kind || !scope || !token) throw new Error("arguments");
+      run = { api, project, kind, scope, id: positionals[0]!, token };
+      runAddress(run);
+    }
   } catch {
-    console.error("usage: pnpm evidence:reproduce <bundle-file.json> [--python <path>] [--allow-environment-difference]");
+    console.error(USAGE);
     return 2;
   }
   let file: unknown = null;
   try {
-    if (statSync(path).isFile()) file = JSON.parse(readFileSync(path, "utf8"));
-  } catch { /* An unreadable file is reported as an invalid one. */ }
+    if (run) file = await readFileOrArchive(Buffer.from(await readRun(run)));
+    else if (statSync(path).isFile()) file = await readFileOrArchive(readFileSync(path));
+  } catch (error) {
+    // An unreadable file is reported as an invalid one, below.
+    if (error instanceof NotReproducible) {
+      console.log(JSON.stringify({ version: REPRODUCTION_VERSION, outcome: "not_reproducible", reason: error.reason, detail: error.detail } satisfies Reproduced));
+      return EXIT.not_reproducible;
+    }
+  }
   const result = await reproduce(file, { python, allowEnvironmentDifference });
   console.log(JSON.stringify(result));
   return EXIT[result.outcome];

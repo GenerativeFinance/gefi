@@ -31,6 +31,11 @@ export function acceptedIssuers(environment?: string): IssuerEntry[] {
   const all = Object.values(issuerConfig.environments).map(e => e.issuers);
   return (all[0] ?? []).filter(entry => all.every(list => list.some(other => JSON.stringify(other) === JSON.stringify(entry))));
 }
+/** Whether an identity subject is a person's GitHub or Google account in some environment. A service or missing subject is not. */
+export function isPersonSubject(subject: string | null | undefined) {
+  return !!subject && Object.values(issuerConfig.environments).some(({ issuers }) => issuers.some(({ subjectPrefix, subjectPattern }) =>
+    subject.startsWith(`${subjectPrefix}|`) && new RegExp(subjectPattern).test(subject.slice(subjectPrefix.length + 1))));
+}
 export async function verifiedSubject(request: Request, security: Exclude<ApiSecurity,{mode:"demo"}>): Promise<string> {
   const credential = request.headers.get("authorization") ?? "";
   if (credential.length > 4103 || !/^Bearer (?:gho_[A-Za-z0-9]+|[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)$/.test(credential)) {
@@ -71,6 +76,15 @@ export function isCashReviewRoute(method: string, path: string) {
     method === "POST" && new RegExp(review.source + "(?:\\/[^/]+\\/decisions)?$").test(path);
 }
 
+/** #1264: review of one evidence bundle. Project grants and the reviewer rules decide the rest. */
+export function isEvidenceReviewRoute(method: string, path: string) {
+  // An export (#1267) hands out what an approved review covers, under the same role rule as reading the review.
+  if (method === "GET" && /^\/v1\/projects\/[^/]+\/evidence-exports\/[^/]+\/[^/]+$/.test(path)) return true;
+  const reviews = /^\/v1\/projects\/[^/]+\/evidence-reviews/;
+  return method === "GET" && new RegExp(reviews.source + "(?:\\/[^/]+)?$").test(path) ||
+    method === "POST" && new RegExp(reviews.source + "(?:\\/[^/]+\\/decisions)?$").test(path);
+}
+
 /** Project-scoped activation and revocation of one admitted model version capability. */
 export function isModelActivationRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/activations(?:\/[^/]+\/revocations)?$/.test(path);
@@ -83,6 +97,13 @@ export function isEvidenceAdoptionRoute(method: string, path: string) {
 
 export function isValuationRunRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
+}
+
+/** #1265: replay of one stored valuation run, and the read of that replay. Project replay grants decide the rest. */
+export function isValuationReplayRoute(method: string, path: string) {
+  const replays = /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs\/[^/]+\/replays/;
+  return method === "POST" && new RegExp(replays.source + "$").test(path) ||
+    method === "GET" && new RegExp(replays.source + "\\/[^/]+$").test(path);
 }
 
 /** Evidence-only job lifecycle observations: supervisors append, project readers retrieve. */
@@ -119,7 +140,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   const governanceRead=method==='GET'&&/^\/v1\/governance\/reviews\/[^/]+(?:\/artifacts\/[^/]+)?$/.test(path);
   const governanceReview=method==='POST'&&/^\/v1\/governance\/reviews\/[^/]+\/(decisions|findings|remediation)$/.test(path);
-  if (isCashReviewRoute(method, path)) {
+  if (isCashReviewRoute(method, path) || isEvidenceReviewRoute(method, path)) {
     const decision = method === "POST" && path.endsWith("/decisions");
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
@@ -137,11 +158,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if(['reviewer','support'].includes(principal.role)) {
     if(governanceRead||(principal.role==='reviewer'&&governanceReview))return;
     if (principal.role === "reviewer" && method === "GET" &&
-        (isCashRoute(method, path) || isProjectEvidenceRoute(method, path))) return;
+        (isCashRoute(method, path) || isValuationReplayRoute(method, path) || isProjectEvidenceRoute(method, path))) return;
     throw new AccessError(403,'permission_denied');
   }
   if (isProjectEvidenceRoute(method, path)) return;
-  if (isCashRoute(method, path) || isValuationRunRoute(method, path)) {
+  if (isCashRoute(method, path) || isValuationRunRoute(method, path) || isValuationReplayRoute(method, path)) {
     if (method === "GET" || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
