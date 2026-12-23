@@ -30,6 +30,6 @@ separate PR that cites it through #1271. It does not promote, deploy or accept c
 
 ## For #1250
 
-- **Approvers.** Record #1258 decisions 7, 8 and 9: approvers, break-glass holder and external test. Answers are due by 29 December 2026. If there is no answer, record "default applied, not decided" with the date.
+- **Approvers.** #1258 decisions 7, 8 and 9 were answered on 23 December 2026. Still needed: the external security reviewer's name, and a tester, scope and budget for the external test.
 - **Agreements row.** File the missing plan issue for the provider and subprocessor agreements row.
 - **On no-go at the review.** Link the issue filed for each unmet row.
