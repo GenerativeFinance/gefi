@@ -77,6 +77,13 @@ class PaperLedger(unittest.TestCase):
         self.assertEqual((euro['settledMinor'], euro['payableMinor'], euro['availableMinor'], exact(result['navMinor'])), ('20000', '10050', '9950', 248_792))
         self.assertEqual([(row['eventId'], row['overdue']) for row in result['pending']], [('buy-def', True), ('dividend', False), ('sell-abc', False)])
 
+    def test_an_item_due_on_the_cutoff_date_is_not_yet_overdue(self):
+        for due, overdue in (('2026-02-05', True), ('2026-02-06', False)):
+            config = base()
+            config['events'][3]['settlesOn'] = due
+            with self.subTest(due=due):
+                self.assertEqual(by(read_ledger(config)['pending'], 'eventId')['dividend']['overdue'], overdue)
+
     def test_split_dividend_and_conversion_conserve_value(self):
         plain = base() | {'events': [], 'marks': [dict(assetId='ABC', unitPriceMinor='10000', shareBasisId='abc-0', observedOn='2026-02-06', availableOn='2026-02-06')]}
         self.assertEqual(exact(read_ledger(plain)['navMinor']), 200_000)
