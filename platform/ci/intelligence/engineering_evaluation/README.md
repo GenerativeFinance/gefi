@@ -27,7 +27,12 @@ The fixture store keeps prompt and solution views separate. Public reads return
 the prompt and its digest only. Solutions require a separately assigned evaluator
 and the specific scoring purpose. A custodian cannot be an evaluator for a
 registered fixture. Fixture identity is immutable per task/version; a reported
-training or retrieval exposure invalidates that version. Each access is bounded
+training or retrieval exposure invalidates that version, and every version that
+reuses its prompt, or its solution within the same task. Reused exposed content
+cannot be registered again, and a prompt cannot contain its own solution (when
+the solution has 8 bytes or more). Matching is byte-exact, so a paraphrase or
+reformatted copy still needs human review. Invalidation returns the solution
+checkouts already allowed, so their scores can be voided. Each access is bounded
 and records the actor, task/version, purpose class and outcome, with no solution
 bytes or digests in the public view or audit chain.
 
