@@ -44,11 +44,12 @@ def infrastructure_operating_coverage(config: dict) -> dict:
         if dscr is not None and index == last:
             operating_dscr = dscr - Fraction(paid, int(period["debtServiceDueMinor"]))
         # A finite LLCR runs to the loan's maturity, which cannot fall after the last modelled period. The payment is
-        # in it only when maturity is that period's end.
+        # in it only when maturity is that period's end and that period operates: the ratio counts no construction cash.
         maturity = max((f["maturityDate"] for f in terms["facilities"]
                         if any(d["facilityId"] == f["id"] and int(d["principalBeforePaymentMinor"]) for d in period["debt"]["facilities"])), default=None)
         operating_llcr = llcr
-        if llcr is not None and maturity == source["operatingTimeline"][-1]["endExclusive"]:
+        final = source["operatingTimeline"][-1]
+        if llcr is not None and maturity == final["endExclusive"] and final["activeDays"]:
             operating_llcr = llcr - paid / growth ** (last - index + 1) / principal
         status = _status(period["covenantStatus"], operating_dscr, operating_llcr, minimums)
         rows.append({

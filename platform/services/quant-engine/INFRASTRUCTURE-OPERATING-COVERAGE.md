@@ -23,6 +23,9 @@ with reasons, when any of these hold:
 
 A reported breach is a result, so on its own it does not make coverage unready.
 
+If the concession ends before it operates, its last period is construction. LLCR counts no construction cash, so the
+compensation was never in it and nothing is taken out.
+
 Limits: distributions and cash traps still follow the reported covenant, so a payout allowed by the compensation is not
 reversed. Handback cost stays deducted. Whether a loan agreement counts such a payment is a contract term that the
 GF-M43 owner must decide for any successor. The component is not declared, dispatched or shown on a screen, and all
