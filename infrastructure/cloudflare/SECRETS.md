@@ -1,5 +1,7 @@
 # GeFi secret inventory
 
+> The canonical platform's secrets (web, API, identity, CI) are listed in [`platform/docs/security/secrets-inventory.md`](../../platform/docs/security/secrets-inventory.md); this file covers the transitional Workers only.
+
 Canonical, single-source list of every Cloudflare Worker secret the GeFi
 backend reads, with the exact `wrangler secret put` commands to provision
 them. The TypeScript source of truth is

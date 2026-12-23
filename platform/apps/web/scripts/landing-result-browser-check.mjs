@@ -116,15 +116,20 @@ try {
     await page.keyboard.insertText("invalid");
     await page.keyboard.press("Enter");
     const status = page.locator("#try-status");
-    await status.getByText("1 input needs attention. Nothing was calculated.").waitFor();
+    // The error summary (role alert) takes focus and links to each field that needs attention.
+    const errorSummary = page.getByRole("alert").filter({ hasText: "Nothing was calculated." });
+    await errorSummary.waitFor();
+    assert.equal(await errorSummary.evaluate(el => el.id === "try-errors" && el === document.activeElement), true);
+    assert.match(await errorSummary.innerText(), /1 input needs attention/);
     assert.equal(await growth.getAttribute("aria-invalid"), "true");
+    await errorSummary.getByRole("link", { name: /^Monthly revenue growth \(%\)/ }).press("Enter");
     assert.equal(await growth.evaluate(input => input === document.activeElement), true);
 
     await page.keyboard.press("Control+a");
     await page.keyboard.insertText("2");
     await page.keyboard.press("Enter");
     await status.getByText("Calculated in this tab · not saved").waitFor();
-    const firstShortfall = "cash first falls below zero in Aug 2028 (−$258,662).";
+    const firstShortfall = "cash falls below zero in Aug 2028 (−258,662 USD).";
     await page.locator("#try").getByText(firstShortfall, { exact: false }).waitFor();
     await page.locator("#try").getByText("19 months", { exact: true }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

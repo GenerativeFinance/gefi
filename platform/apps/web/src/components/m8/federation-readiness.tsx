@@ -14,8 +14,9 @@ const CONDITION_LABEL: Record<Condition, string> = {
   authorization: "Awaiting authorization (fixture)",
   incompatible: "Incompatible data",
   connectivity: "Not connected",
+  metadata_unavailable: "Bound metadata unavailable",
 };
-const CONDITION_CHIP: Record<Condition, string> = { ready: "ok", superseded: "wa", authorization: "bad", incompatible: "wa", connectivity: "wa" };
+const CONDITION_CHIP: Record<Condition, string> = { ready: "ok", superseded: "wa", authorization: "bad", incompatible: "wa", connectivity: "wa", metadata_unavailable: "wa" };
 
 type Step = "baseline" | "dropped" | "restored";
 
@@ -43,7 +44,7 @@ export function FederationReadiness({ selected }: { selected?: string }) {
         <h3 id="fed-selected-participant" tabIndex={-1} className="sm b">Selected participant</h3>
         {participant ? (
           <>
-            <p className="sm">{participant.owner} · {participant.dataset.id} v{participant.dataset.version} · {CONDITION_LABEL[participant.condition]}</p>
+            <p className="sm">{participant.owner} · {participant.key.replace("@", " v")} · {CONDITION_LABEL[participant.condition]}</p>
             {participant.failing.length > 0 && <ul className="sm">{participant.failing.map((reason) => <li key={reason}>{reason}</li>)}</ul>}
             <p className="xs mu">{participant.nextOwner !== "None" && `Next: ${participant.nextOwner}. `}{participant.recovery}</p>
           </>
@@ -111,13 +112,17 @@ export function FederationReadiness({ selected }: { selected?: string }) {
           </thead>
           <tbody>
             {state.participants.map((p) => (
-              <tr key={p.key} data-testid={`participant-${p.dataset.id}`}>
+              <tr key={p.key} data-testid={`participant-${p.key.split("@")[0]}`}>
                 <th scope="row">
                   <Link href={`/federations?dataset=${encodeURIComponent(p.key)}#fed-selected-participant`} aria-current={participant?.key === p.key ? "true" : undefined}>
                     {p.owner}
                   </Link>
                 </th>
-                <td className="mono"><Link href={`/data?dataset=${encodeURIComponent(p.key)}`}>{p.dataset.id} v{p.dataset.version}</Link></td>
+                <td className="mono">
+                  {p.dataset
+                    ? <Link href={`/data?dataset=${encodeURIComponent(p.key)}`}>{p.key.replace("@", " v")}</Link>
+                    : p.key.replace("@", " v")}
+                </td>
                 <td><span className={`chip ${CONDITION_CHIP[p.condition]}`}>{CONDITION_LABEL[p.condition]}</span></td>
                 <td className="sm">{p.failing.length ? <ul>{p.failing.map((reason) => <li key={reason}>{reason}</li>)}</ul> : "None in fixture metadata"}</td>
                 <td className="sm">{p.recovery}<div className="xs mu">Next: {p.nextOwner}</div></td>
@@ -139,7 +144,7 @@ export function FederationReadiness({ selected }: { selected?: string }) {
 
       <nav className="row" aria-label="Return to the originating work">
         <Link className="btn s" href="/models?source=demo&q=MDL-0012">Back to {POLICY.model} in the model registry</Link>
-        {participant && <Link className="btn s" href={`/data?dataset=${encodeURIComponent(participant.key)}`}>Back to dataset {participant.dataset.id} v{participant.dataset.version}</Link>}
+        {participant && <Link className="btn s" href={`/data?dataset=${encodeURIComponent(participant.key)}`}>Back to dataset {participant.key.replace("@", " v")}</Link>}
       </nav>
     </section>
   );

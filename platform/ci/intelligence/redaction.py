@@ -252,12 +252,6 @@ class _Walk:
         self.declared = _declared(policy)
         self.findings: Counter = Counter()
 
-    def label(self, key: str) -> str:
-        """An undeclared key is echoed only if it is a short identifier that no detector flags."""
-        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", key) and not self.redactor.scan(key):
-            return key
-        return "<undeclared-key>"
-
     def string(self, text: str, path: str) -> str:
         clean, found = self.redactor.redact_text(text)
         for name, count in found.items():
@@ -306,8 +300,8 @@ class _Walk:
         for key, item in value.items():
             child = f"{path}.{key}" if path else str(key)
             if not isinstance(key, str) or child not in self.declared:
-                safe = self.label(key) if isinstance(key, str) else "<undeclared-key>"
-                raise RedactionRefused("unclassified_field", f"{path}.{safe}" if path else safe)
+                safe = f"{path}.<undeclared-key>" if path else "<undeclared-key>"
+                raise RedactionRefused("unclassified_field", safe)
             out[key] = self.value(item, child)
         return out
 

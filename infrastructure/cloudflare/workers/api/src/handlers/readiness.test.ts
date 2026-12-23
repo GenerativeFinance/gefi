@@ -102,6 +102,11 @@ describe("readiness: required bindings per role", () => {
   it.each([
     ["edge marker on a sibling host", "us", { API_TOPOLOGY: "edge" }],
     ["regional marker on the edge host", "edge", { API_TOPOLOGY: "regional" }],
+    ["edge without a public URL", "edge", { API_PUBLIC_URL: undefined }],
+    ["malformed edge URL", "edge", { API_PUBLIC_URL: "not a URL" }],
+    ["edge with an HTTP public URL", "edge", { API_PUBLIC_URL: "http://api.gefi.io" }],
+    ["edge marker on a sibling host in uppercase", "edge", { API_PUBLIC_URL: "https://EU.API.GEFI.IO" }],
+    ["regional URL with embedded user info", "us", { API_PUBLIC_URL: "https://eu.api.gefi.io@api.gefi.io" }],
     ["unknown ENVIRONMENT", "staging", { ENVIRONMENT: "preview" }],
   ] as const)("%s is a failed topology", async (_label, role, overrides) => {
     const report = await checkReadiness(env(role, overrides as Partial<ApiEnv>));

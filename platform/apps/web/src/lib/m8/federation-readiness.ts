@@ -12,6 +12,12 @@ export const POLICY = {
   configuration: "C-12",
   purpose: "credit_research_training",
   quorum: 3,
+  roster: [
+    { key: "DS-0102@3", owner: "Harbor Credit Union (demo)" },
+    { key: "DS-0108@5", owner: "Fjord Savings Bank (demo)" },
+    { key: "DS-0111@2", owner: "Lakeside Co-op (demo)" },
+    { key: "DS-0115@1", owner: "Meridian Lending (demo)" },
+  ],
   participantLocal: [
     "Raw repayment-ledger rows",
     "loan_status_12m outcome labels",
@@ -24,12 +30,12 @@ export const POLICY = {
   coordinatorNeverReceives: ["Any raw row, label or identifier", "Per-borrower predictions or gradients"],
 } as const;
 
-export type Condition = "ready" | "superseded" | "incompatible" | "authorization" | "connectivity";
+export type Condition = "ready" | "superseded" | "incompatible" | "authorization" | "connectivity" | "metadata_unavailable";
 
 export interface ParticipantReadiness {
   key: string;
   owner: string;
-  dataset: DatasetVersion;
+  dataset: DatasetVersion | null;
   condition: Condition;
   failing: string[];
   recovery: string;
@@ -39,7 +45,7 @@ export interface ParticipantReadiness {
 
 // A superseded version comes first: until the run binds the current version, the old version's own consent or schema
 // cannot make it eligible.
-const CONDITION_ORDER: Condition[] = ["superseded", "authorization", "incompatible", "connectivity"];
+const CONDITION_ORDER = ["superseded", "authorization", "incompatible", "connectivity"] as const;
 
 function conditionOf(reason: string): Condition {
   if (/^Stale version: superseded by /.test(reason)) return "superseded";
@@ -48,7 +54,7 @@ function conditionOf(reason: string): Condition {
   return "connectivity";
 }
 
-const RECOVERY: Record<Exclude<Condition, "ready" | "superseded">, { recovery: string; nextOwner: (owner: string) => string }> = {
+const RECOVERY: Record<Exclude<Condition, "ready" | "superseded" | "metadata_unavailable">, { recovery: string; nextOwner: (owner: string) => string }> = {
   authorization: {
     recovery: "Custodian approves the credit-research training purpose and records consent for this exact dataset version.",
     nextOwner: (owner) => `${owner} custodian`,
@@ -97,7 +103,7 @@ export function participantReadiness(dataset: DatasetVersion, dropped: boolean, 
   };
 }
 
-export type BlockerKind = "insufficient_quorum" | "missing_authorization" | "incompatible_metadata" | "unsupported_verification" | "service_not_integrated";
+export type BlockerKind = "insufficient_quorum" | "unavailable_metadata" | "missing_authorization" | "incompatible_metadata" | "unsupported_verification" | "service_not_integrated";
 
 export interface Blocker {
   kind: BlockerKind;
@@ -113,8 +119,27 @@ export interface FederationState {
 }
 
 /** Distinct reasons the run cannot start, most actionable first. The start service is unintegrated, which is not an outage. */
-export function federationState({ dropped = [] as string[], proofRequired = false } = {}): FederationState {
-  const participants = DATASETS.map((dataset) => participantReadiness(dataset, dropped.includes(dataset.id)));
+export function federationState({
+  dropped = [] as readonly string[],
+  proofRequired = false,
+  catalogue = DATASETS,
+}: { dropped?: readonly string[]; proofRequired?: boolean; catalogue?: readonly DatasetVersion[] } = {}): FederationState {
+  const participants = POLICY.roster.map<ParticipantReadiness>(({ key, owner }) => {
+    const versions = catalogue.filter((dataset) => datasetKey(dataset) === key);
+    if (versions.length === 1) {
+      const [dataset] = versions;
+      return { ...participantReadiness(dataset, dropped.includes(dataset.id), catalogue), owner };
+    }
+    return {
+      key,
+      owner,
+      dataset: null,
+      condition: "metadata_unavailable",
+      failing: [versions.length ? "Metadata is ambiguous for this bound version." : "Metadata for this bound version is missing."],
+      recovery: "Check the metadata for the exact bound version. Replacing a dataset version requires review of a new setup.",
+      nextOwner: "Federation operator",
+    };
+  });
   const eligible = participants.filter((p) => p.condition === "ready").length;
   const blockers: Blocker[] = [];
   if (eligible < POLICY.quorum) {
@@ -123,6 +148,15 @@ export function federationState({ dropped = [] as string[], proofRequired = fals
       title: `Insufficient quorum: ${eligible} of ${participants.length} participants eligible, ${POLICY.quorum} required`,
       detail: `${POLICY.quorum - eligible} more participant${POLICY.quorum - eligible === 1 ? " needs" : "s need"} to pass before any round can start.`,
       nextOwner: "Participant custodians listed below",
+    });
+  }
+  const unavailable = participants.filter((p) => p.condition === "metadata_unavailable");
+  if (unavailable.length) {
+    blockers.push({
+      kind: "unavailable_metadata",
+      title: "Bound participant metadata unavailable",
+      detail: unavailable.map((p) => `${p.key}: ${p.failing.join(" ")}`).join(" "),
+      nextOwner: "Federation operator",
     });
   }
   const unauthorized = participants.filter((p) => p.condition === "authorization");
@@ -146,7 +180,7 @@ export function federationState({ dropped = [] as string[], proofRequired = fals
       kind: "unsupported_verification",
       title: "Unsupported verification: proof required for classifier training",
       detail: "The standalone bounded proof relation does not cover MDL-0012 training. Requiring it blocks the run regardless of quorum.",
-      nextOwner: "Federation operator (turn off the requirement) or the proof owner (support the workload)",
+      nextOwner: "Federation operator (review required assurance) or proof owner (support the workload)",
     });
   }
   blockers.push({

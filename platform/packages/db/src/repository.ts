@@ -30,7 +30,7 @@ export function memoryRepository(state: MemoryStore): Repository {
 
 // Dependency order for incremental writes. Tables/columns never come from requests.
 const tables = {
-  organizations: "organizations", users: "users", memberships: "memberships", models: "models", modelVersions: "model_versions",
+  organizations: "organizations", users: "users", memberships: "memberships", browserSessions: "browser_sessions", models: "models", modelVersions: "model_versions",
   scenarios: "scenarios", assumptions: "assumptions", calculations: "calculations",
   participants: "participants", trainingRounds: "training_rounds",
   roundManifests: "round_manifests", roundRoster: "round_roster", clientUpdates: "client_updates",
@@ -78,6 +78,8 @@ export function postgresRepository(connectionString: string): Repository {
           let rows;
           if (key === "organizations") rows = await sql`select * from organizations where id = ${tenantId} order by id`;
           else if (key === "users") rows = await sql`select u.* from users u join memberships m on m.user_id=u.id where m.organization_id=${tenantId} order by u.created_at,u.id`;
+          // An expired session is refused like an unknown one, so only the current hour's rows are read per request.
+          else if (key === "browserSessions") rows = await sql`select * from browser_sessions where organization_id = ${tenantId} and expires_at > now() order by created_at, id`;
           else if (key === "privacyBudgets") rows = await sql`select t.* from privacy_budgets t join models m on m.id=t.model_id where m.organization_id=${tenantId} order by t.updated_at, t.id`;
           else if (key === "assumptions") rows = await sql`select t.* from assumptions t join models m on m.id=t.model_id where m.organization_id=${tenantId} order by t.effective_from, t.id`;
           else if (modelChildren.has(key)) rows = await sql`select t.* from ${sql(table)} t join models m on m.id = t.model_id where m.organization_id = ${tenantId} order by t.created_at, t.id`;

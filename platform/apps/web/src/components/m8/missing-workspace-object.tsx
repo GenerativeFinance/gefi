@@ -15,7 +15,9 @@ export function MissingWorkspaceObject({ models }: { models: ModelSummary[] }) {
   // Client navigation keeps focus on the activated link; move it to the explanation instead.
   useEffect(() => { heading.current?.focus(); }, [pathname]);
   const modelCrumb = state.kind === "malformed_version" || state.kind === "unoffered_view" ? [state.model.name] : [];
-  return <Shell active="registry" crumbs={["Models", ...modelCrumb, copy.heading]}>
+  // An address that is not a model path marks no navigation entry as current.
+  const unknownPage = state.kind === "unknown_page";
+  return <Shell active={unknownPage ? "" : "registry"} crumbs={unknownPage ? ["Workspace", copy.heading] : ["Models", ...modelCrumb, copy.heading]}>
     <section className="card col" aria-labelledby="missing-heading" data-missing={state.kind} style={{ overflowWrap: "anywhere" }}>
       <h1 id="missing-heading" ref={heading} tabIndex={-1}>{copy.heading}</h1>
       <p>{copy.detail}</p>

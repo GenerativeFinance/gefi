@@ -1,0 +1,18 @@
+/* G03-S07 to S09: one column of method cards at 390 px; full-width 44 px actions at narrow widths. */
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+.tiles :global(.kv) { font-size: 15px; overflow-wrap: anywhere; }
+.cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); list-style: none; margin: 0; padding: 0; }
+.card { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.card h3 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.wrap { overflow-wrap: anywhere; }
+.states { display: flex; flex-wrap: wrap; gap: 8px; }
+.states button { white-space: normal; height: auto; min-height: 32px; }
+.chart { display: block; width: 100%; height: auto; max-width: 420px; font-family: inherit; }
+@media (max-width: 640px) {
+  .card { padding: 12px; }
+  /* Outranks the shared small-button height (.app .btn.s). */
+  :global(.app) .action.action { display: flex; width: 100%; min-height: 44px; height: auto; white-space: normal; justify-content: center; text-align: center; }
+  .states button { min-height: 44px; }
+  /* G03-S08 tables reuse the shared stacked-table pattern; its cell labels must not drop below 12 px here. */
+  .matrix.matrix td::before { font-size: 12px; }
+}

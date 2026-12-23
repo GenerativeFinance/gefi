@@ -1,3 +1,4 @@
+import { RUNWAY_METHOD_HREF } from "@/lib/m8/learning-context";
 import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -77,9 +78,9 @@ export default function CashFlowRunwayPage() {
 <tr><td>Operating expenses</td><td className="mono sm">opex₁ × (1 + opex growth)^(t−1)</td></tr>
 <tr><td>Net cash flow</td><td className="mono sm">gross profit − opex</td></tr>
 <tr><td>Cash</td><td className="mono sm">previous cash + net cash flow</td></tr>
-<tr><td>Runway</td><td className="sm">last month with cash ≥ 0 (“24+” if never negative)</td></tr>
+<tr><td>Runway</td><td className="sm">full months before month-end cash first goes below zero (“24+” if never)</td></tr>
 </tbody></table></div>
-<p className="sm mu" style={{marginTop: "10px"}}>Not modelled: tax, financing, working-capital timing, seasonality. <Link href="/resources/methods/runway-calculation">Read the full method</Link></p>
+<p className="sm mu" style={{marginTop: "10px"}}>Not modelled: tax, financing, working-capital timing, seasonality. <Link href={RUNWAY_METHOD_HREF}>Model guide for MDL-0007 v1.3</Link></p>
 </div>
 <div className="b">
 <h2 className="h3" id="checks" tabIndex={-1}>Evaluation</h2>
@@ -94,7 +95,7 @@ export default function CashFlowRunwayPage() {
 <section className="sec" aria-labelledby="next">
 <div className="wrap card" style={{padding: "32px", display: "flex", flexWrap: "wrap", gap: "20px", justifyContent: "space-between", alignItems: "center"}}>
 <div><h2 id="next" className="h3">Want to keep your work or use your own data?</h2><p className="mu sm" style={{marginTop: "4px"}}>Saving and connected data need an account. Access is by request while sign-in is being built.</p></div>
-<div className="row"><Link className="btn p" href="/contact">Request access</Link><Link className="btn" href="/use-cases/forecast-cash-runway">See the use case</Link></div>
+<div className="row"><Link className="btn p" href="/contact?topic=access">Request access</Link><Link className="btn" href="/use-cases/forecast-cash-runway">See the use case</Link></div>
 </div>
 </section>
 

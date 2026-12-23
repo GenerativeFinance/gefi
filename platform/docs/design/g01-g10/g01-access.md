@@ -102,7 +102,7 @@
 
 | State ID | Label | Message | Primary action |
 |---|---|---|---|
-| `G01-S02.local` | Browser-local result | This result exists only in this tab — Run LOCAL-RUN-88b1fd41 was calculated here from the inputs you typed. It was not sent anywhere and it disappears on reload. | I want to keep work like this → `G01-S03` |
+| `G01-S02.local` | Browser-local result | This result exists only in this tab — Run LOCAL-RUN-88b1fd41 was calculated here from the inputs you typed. It was not sent anywhere. Keeping work in an account needs access (keeping it in this browser is G02-S05). | I want to keep work like this → `G01-S03` |
 | `G01-S02.reloaded` | After reload | The earlier result is gone — Reloading cleared the browser-local run. The form shows the default inputs again; no number from the earlier run is displayed. | Calculate with 3% growth |
 | `G01-S02.invalid` | Input refused | Enter a monthly rate above −100% and at most 100%. For 2% type 2. — Nothing was calculated. The earlier result stays on screen, marked as belonging to the earlier inputs. | Back to the result |
 | `G01-S02.offline` | Offline | The calculation still works offline — This calculation runs in your browser and needs no service. Links to other pages need a connection. | Show the result |

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { initialRuns, summarizeRun } from "./model-workspace.ts";
-import { comparisonReport, comparisonReportExport, compatibilityChecks } from "./report-comparison.ts";
+import { baselineDraft, calculateSessionRun, initialRuns, summarizeRun } from "./model-workspace.ts";
+import { comparisonReport, comparisonReportExport, compatibilityChecks, compatibilitySentence } from "./report-comparison.ts";
 
 test("a comparison report names both runs, the direction and the inputs that differ", () => {
   const [baseline, downside] = initialRuns();
@@ -77,4 +77,36 @@ test("the same run twice is refused, and a single-run file has no comparison", (
   const both = comparisonReportExport(downside, undefined, false, baseline);
   assert.equal(both.comparison.closingDifference, both.comparisonReport.closingDifference);
   assert.equal(both.comparisonReport.runs[0].runId, "RUN-2292");
+});
+
+test("G02-S10 check statuses: matches, differs and recorded, differs and blocks", async () => {
+  const { checkStatus } = await import("./report-comparison.ts");
+  const { baselineDraft, calculateSessionRun } = await import("./model-workspace.ts");
+  const [baseline] = initialRuns();
+  const local = calculateSessionRun({ ...baselineDraft(), "A-03": "3" }, 1);
+  assert.ok(local.ok);
+  const checks = compatibilityChecks(local.run, baseline);
+  assert.deepEqual(checks.map((c) => [c.field, checkStatus(c)]), [
+    ["model", "matches"],
+    ["modelVersion", "matches"],
+    ["currency", "matches"],
+    ["horizon", "matches"],
+    ["periodBasis", "matches"],
+    ["assumptionVersion", "differs, recorded"],
+    ["origin", "differs, recorded"],
+  ]);
+  assert.equal(checkStatus({ same: false, required: true }), "differs, blocks comparison");
+});
+
+test("the compatibility sentence spells the count and names the input values that differ", () => {
+  const [baseline, downside] = initialRuns();
+  const local = calculateSessionRun({ ...baselineDraft(), "A-03": "3" }, 1);
+  assert.ok(local.ok);
+  const sentence = compatibilitySentence(local.run, baseline);
+  assert.match(sentence, /^Model, model version, currency, horizon, period basis match\. Two things differ and are recorded: /);
+  assert.match(sentence, /assumption snapshot \(A-03 is 3% per month against 6% per month\)/);
+  assert.match(sentence, /; origin \(this browser tab only against demo fixture\)\.$/);
+  assert.doesNotMatch(sentence, /\d things differ/);
+  assert.match(compatibilitySentence(baseline, downside), /One thing differs and is recorded: assumption snapshot \(A-03 is 6% per month against 2% per month\)\.$/);
+  assert.match(compatibilitySentence(baseline, baseline), /match\. Nothing else differs\.$/);
 });

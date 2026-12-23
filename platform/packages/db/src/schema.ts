@@ -47,6 +47,22 @@ export const memberships = pgTable(
   (t) => [uniqueIndex("membership_org_user").on(t.organizationId, t.userId)],
 );
 
+/** One browser sign-in (#1273, migration 0037). Triggers enforce set-once revocation and revoke on member removal. */
+export const browserSessions = pgTable("browser_sessions", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  identitySubject: text("identity_subject").notNull(),
+  signInDigest: text("sign_in_digest").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  revokedReason: text("revoked_reason"),
+  revokedBy: uuid("revoked_by").references(() => users.id),
+  noticeVersion: text("notice_version"),
+  noticeAcknowledgedAt: timestamp("notice_acknowledged_at", { withTimezone: true }),
+}, table => [unique("browser_sessions_sign_in_once").on(table.organizationId, table.signInDigest)]);
+
 /** Track A — calculation graph */
 export const models = pgTable("models", {
   id: uuid("id").primaryKey().defaultRandom(),

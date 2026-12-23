@@ -51,6 +51,35 @@ The full quant suite grew from 243 to 291 collected methods. All pass under
   the bottom at 10 is confirmed at 13. All 9 training bars are purged. The long
   trade 10→16 returns .06 − 2×.001. Brier score is .04.
 
+### GF-M54 duplicate events and purged-label evidence (S09, 15 Dec 2026)
+
+`tests/test_reversal_detector_duplicates_purge.py` adds 5 methods. It checks the unchanged producer against
+independent restatements.
+
+- **Labels.** Labels are unique per (bar, direction). Any higher close before confirmation voids a top, and a lower
+  close voids a bottom. A run of rising highs gives one top, at its peak.
+- **Partition ids.** Duplicate partition ids are refused (`DUPLICATE_ID`).
+- **Purge.** A brute-force purge over 200 seeded layouts matches `purge` exactly: kept bars and the purged and
+  embargoed counts. The layouts place tests first, last, in the middle and repeated, and leave gaps. The overlap count
+  is 0 after purging but non-zero for most layouts before it, so the 0 is not vacuous.
+- **Training base rate.** It counts only labels confirmed before their own training partition ends. A bottom at
+  bar 24 that is confirmed at bar 27, after a partition ending at 26, is excluded.
+- **Mutation checks.** Five mutants were run on scratch copies of the package and all were caught:
+  - a touching window that is not purged
+  - an exclusive embargo start
+  - unconfirmed labels counted in the base rate
+  - a top not voided by a higher close
+  - an equal high treated as a new top
+
+**Finding (declared v1.0.0 behaviour, pinned and not changed).** Each signal at or above the threshold is its own
+event. Recall counts each turning point once, but precision counts every matching signal as a hit, and every signal
+opens a trade.
+- Doubling each signal on the next bar gives 12 signals for 6 turning points, precision 1.0 and 12 trades.
+- Matched one-to-one, precision would be 0.5.
+
+The declaration and the retained purged replay pin the producer. A one-to-one or de-duplicated policy therefore needs
+a successor version, and that is the repository owner's decision.
+
 ## GF-M55 — vintage-correct macro surprises
 
 - **Vintage rule.** Vintages published after the signal date are invisible. The

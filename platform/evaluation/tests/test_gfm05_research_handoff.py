@@ -71,6 +71,39 @@ class Gfm05ResearchHandoff(unittest.TestCase):
             self.assertEqual((attempt["recordedStatus"], attempt["rederivedStatus"]), ("passed", "passed"))
             self.assertLess(attempt["pairedCrpsInterval"][1], 0)
 
+    def test_status_rule_exact_threshold_boundaries(self):
+        # packages/schemas/src/domain/evidence.ts: `lt`/`gt` are strict, so a point at the threshold or an interval
+        # touching it is inconclusive; `gte`/`lte` are inclusive at the threshold. No epsilon is applied.
+        m = lambda value, interval=None: {"value": value, "unit": "u", "interval": interval}
+        c = lambda op, t=0: {"unit": "u", "operator": op, "threshold": t}
+        cases = [
+            (c("lt"), m(0), "inconclusive"), (c("gt"), m(0), "inconclusive"),
+            (c("lt", 2.5), m(2.5), "inconclusive"), (c("gt", -2.5), m(-2.5), "inconclusive"),
+            (c("lt"), m(-0.5, [-1, 0]), "inconclusive"), (c("gt"), m(0.5, [0, 1]), "inconclusive"),
+            (c("lt"), m(0.5, [0, 1]), "inconclusive"), (c("gt"), m(-0.5, [-1, 0]), "inconclusive"),
+            (c("lt"), m(-1e-300, [-1, -1e-300]), "passed"), (c("gt"), m(1e-300, [1e-300, 1]), "passed"),
+            (c("lt"), m(1e-300, [1e-300, 1]), "failed"), (c("gt"), m(-1e-300, [-1, -1e-300]), "failed"),
+            (c("gte"), m(0), "passed"), (c("lte"), m(0), "passed"),
+            (c("gte"), m(0.5, [0, 1]), "passed"), (c("lte"), m(-0.5, [-1, 0]), "passed"),
+            (c("lt"), {"value": -1, "unit": "v", "interval": None}, "inconclusive"),
+        ]
+        for criterion, metric, expected in cases:
+            with self.subTest(operator=criterion["operator"], threshold=criterion["threshold"], metric=metric):
+                self.assertEqual(handoff.criterion_outcome(criterion, metric), expected)
+
+    def test_model_documentation_keeps_the_blocker_and_the_s08_handoff_visible(self):
+        doc = (EVALUATION / "GFM05-MISSING-QUANTITY.md").read_text()
+        for needle in ("results/gfm05-research-handoff/handoff-1.json", "gfm05_research_handoff.py",
+                       "research_target_before_origin", "ci/gfm-research-admission.mts", "not_admitted",
+                       "availableAt > originAt", "S08", "cashflow_generator_experiment.py",
+                       "working_capital_forecast_experiment.py", STORED["protocol"]["sha256"][:8]):
+            self.assertIn(needle, doc)
+        for attempt in STORED["attempts"]:
+            self.assertIn(attempt["originTiming"]["timingSha256"][:8], doc)
+            for part in attempt["partitions"].values():
+                self.assertIn(part["rowsSha256"][:8], doc)
+        self.assertIn("passed failed passed failed", doc)
+
     def test_substitutions_are_refused(self):
         protocol_sha = STORED["protocol"]["sha256"]
         original = json.loads((handoff.RESULTS / handoff.ATTEMPTS["final"]).read_bytes())

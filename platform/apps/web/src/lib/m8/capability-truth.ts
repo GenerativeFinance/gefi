@@ -1,8 +1,13 @@
 /**
  * Capability truth for /programme (#94). Each row states what the application does today and cites
  * the routes and source files that show it, so a reviewer can check the claim against main.
- * `capability-truth.test.mjs` checks that every cited route and file exists, and that each route
- * said to read the owner API mounts the named reader.
+ * `capability-truth.test.mjs` checks that every cited route and file exists, that each route
+ * said to read the owner API mounts the named reader, and that OWNER_API_READERS agrees with the
+ * owner-endpoint rows of CAPABILITIES in `capability-register.ts` (#112, read here, not edited).
+ *
+ * No revision or date is written here (#1288): /programme prints the build it was rendered from,
+ * read at build time through the same `commitBuildId` that sets the Next.js build ID (#1209), or
+ * "unknown build" when no commit is available.
  */
 export type CapabilityTone = "" | "inf" | "wa" | "ol";
 
@@ -25,26 +30,45 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/admin", page: "apps/web/src/app/(workspace)/admin/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/reviews/cash", page: "apps/web/src/app/(workspace)/reviews/cash/page.tsx", reader: "AuthorizedCashReview", call: "GET /v1/financial/cash-runs/{id}/artifact" },
   { route: "/reviews/record", page: "apps/web/src/app/(workspace)/reviews/record/page.tsx", reader: "GovernanceReviewReader", call: "GET /v1/governance/reviews/{id}" },
+  { route: "/reports/documents", page: "apps/web/src/app/(workspace)/reports/documents/page.tsx", reader: "GroundedDocumentWorkflow", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (document routes)" },
+  { route: "/reports/scenario-narratives", page: "apps/web/src/app/(workspace)/reports/scenario-narratives/page.tsx", reader: "ScenarioNarrativeReader", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (scenario narrative routes)" },
+  { route: "/admin/activity", page: "apps/web/src/app/(workspace)/admin/activity/page.tsx", reader: "AuditActivityReader", call: "GET /v1/audit" },
+  { route: "/workspace/datasets", page: "apps/web/src/app/(services)/workspace/datasets/page.tsx", reader: "DatasetRunSelector", call: "/v1/projects/{id}/** (dataset snapshot and valuation routes)" },
 ];
 
-export const CAPABILITY_SNAPSHOT = { date: "Dec 9, 2026", revision: "513a50c5" } as const;
+/**
+ * Routes in OWNER_API_READERS with no owner-endpoint row in CAPABILITIES, each with its reason.
+ * The capability-truth test fails on any other listed route that the register does not hold.
+ */
+export const OWNER_API_READER_EXCEPTIONS: Readonly<Record<string, string>> = {
+  "/admin": "Mounts the /workspace/access panel (WorkspaceAccessPanel); the register records that reader once, under /workspace/access.",
+};
+
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const routeCount = (n: number) => `${COUNT_WORDS[n] ?? String(n)} routes`;
+const viaProxy = OWNER_API_READERS.filter((r) => r.route !== "/workspace").length;
 
 export const CAPABILITY_TRUTH: readonly CapabilityRow[] = [
   {
     capability: "Sign-in and sessions",
-    status: "Delegated to the deployment",
+    status: "Google sign-in in code",
     tone: "wa",
     detail:
-      "The web app has no sign-in form. Access routes forward the credential the deployment supplies to the owner API, which checks identity and project membership; without one they show the signed-out state.",
-    routes: ["/workspace/access"],
-    sources: ["apps/web/src/app/api/workspace/access/route.ts", "apps/web/src/lib/control-proxy.ts"],
+      "/sign-in offers Google sign-in only at https://gefi.io with a configured Google client and owner API; elsewhere it says sign-in is unavailable. The owner API records each session for at most one hour and can end it early. The browser holds an encrypted cookie; outside demo mode the proxy forwards the session to the owner API, which checks it, the identity and project membership. No live sign-in check is recorded here; without a session, access routes show the signed-out state.",
+    routes: ["/sign-in", "/workspace/access"],
+    sources: [
+      "apps/web/src/app/(public)/sign-in/page.tsx",
+      "apps/web/src/lib/google-session.ts",
+      "apps/web/src/app/api/workspace/access/route.ts",
+      "apps/web/src/lib/control-proxy.ts",
+    ],
   },
   {
     capability: "Owner API reads",
-    status: "Six routes",
+    status: routeCount(OWNER_API_READERS.length),
     tone: "inf",
     detail:
-      "These routes read the owner API: five through the server-side proxy, and /workspace from the configured API address. When the API is not configured or does not answer, each shows an unavailable state rather than demo data. Every other workspace screen is a labelled browser-local prototype.",
+      `These routes read the owner API: ${COUNT_WORDS[viaProxy]?.toLowerCase() ?? viaProxy} through the server-side proxy, and /workspace from the configured API address. When the API is not configured or does not answer, each shows an unavailable state rather than demo data. Every other workspace screen is a labelled browser-local prototype.`,
     routes: OWNER_API_READERS.map((r) => r.route),
     sources: ["apps/web/src/lib/control-proxy.ts", "apps/web/src/app/api/control/[...path]/route.ts", "apps/web/src/lib/calculation-reader.ts"],
   },

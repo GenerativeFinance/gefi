@@ -1,0 +1,89 @@
+{
+  "$comment": "Accepted identity issuers per environment (#1272). The API reads an identical copy at platform/apps/api/src/identity-issuers.json; platform/ci/tests/test_identity_issuers.py fails if the copies differ. This encodes the behaviour on main at 7ea8ec55: provider, MFA claim, verifier and GitHub's scope are open owner decisions in #1256, so no entry requires MFA and GitHub is not yet limited to dev. Changing either is a #1256 decision, not a default.",
+  "environments": {
+    "dev": {
+      "issuers": [
+        {
+          "kind": "oidc",
+          "issuer": "https://accounts.google.com",
+          "issuerValues": [
+            "https://accounts.google.com",
+            "accounts.google.com"
+          ],
+          "jwksUrl": "https://www.googleapis.com/oauth2/v3/certs",
+          "audienceBinding": "GOOGLE_OAUTH_CLIENT_ID",
+          "subjectPrefix": "google",
+          "subjectPattern": "^\\d{1,255}$",
+          "requireEmailVerified": true,
+          "mfa": null
+        },
+        {
+          "kind": "github-oauth",
+          "issuer": "https://github.com",
+          "apiOrigin": "https://api.github.com",
+          "clientIdBinding": "GITHUB_OAUTH_CLIENT_ID",
+          "clientSecretBinding": "GITHUB_OAUTH_CLIENT_SECRET",
+          "subjectPrefix": "github",
+          "subjectPattern": "^[1-9][0-9]*$",
+          "mfa": null
+        }
+      ]
+    },
+    "staging": {
+      "issuers": [
+        {
+          "kind": "oidc",
+          "issuer": "https://accounts.google.com",
+          "issuerValues": [
+            "https://accounts.google.com",
+            "accounts.google.com"
+          ],
+          "jwksUrl": "https://www.googleapis.com/oauth2/v3/certs",
+          "audienceBinding": "GOOGLE_OAUTH_CLIENT_ID",
+          "subjectPrefix": "google",
+          "subjectPattern": "^\\d{1,255}$",
+          "requireEmailVerified": true,
+          "mfa": null
+        },
+        {
+          "kind": "github-oauth",
+          "issuer": "https://github.com",
+          "apiOrigin": "https://api.github.com",
+          "clientIdBinding": "GITHUB_OAUTH_CLIENT_ID",
+          "clientSecretBinding": "GITHUB_OAUTH_CLIENT_SECRET",
+          "subjectPrefix": "github",
+          "subjectPattern": "^[1-9][0-9]*$",
+          "mfa": null
+        }
+      ]
+    },
+    "prod": {
+      "issuers": [
+        {
+          "kind": "oidc",
+          "issuer": "https://accounts.google.com",
+          "issuerValues": [
+            "https://accounts.google.com",
+            "accounts.google.com"
+          ],
+          "jwksUrl": "https://www.googleapis.com/oauth2/v3/certs",
+          "audienceBinding": "GOOGLE_OAUTH_CLIENT_ID",
+          "subjectPrefix": "google",
+          "subjectPattern": "^\\d{1,255}$",
+          "requireEmailVerified": true,
+          "mfa": null
+        },
+        {
+          "kind": "github-oauth",
+          "issuer": "https://github.com",
+          "apiOrigin": "https://api.github.com",
+          "clientIdBinding": "GITHUB_OAUTH_CLIENT_ID",
+          "clientSecretBinding": "GITHUB_OAUTH_CLIENT_SECRET",
+          "subjectPrefix": "github",
+          "subjectPattern": "^[1-9][0-9]*$",
+          "mfa": null
+        }
+      ]
+    }
+  }
+}
