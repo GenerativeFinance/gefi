@@ -8,9 +8,13 @@ difference staysInPeriod minus factsUsed. 1.1.0 reports that presence directly i
 `presenceOutsideDeclaredJurisdictions`: which undeclared jurisdictions, which stays, and how many
 period days they cover. Every other value, including the outcome, is 1.0.0's; the field never
 changes a result and nothing is concluded about the undeclared jurisdiction.
+
+With partialDaysCount false, 1.0.0 raises OverflowError for a stay in a declared jurisdiction that
+arrives on 9999-12-31 or departs on 0001-01-01, because the day after or before it does not exist.
+1.1.0 refuses that stay as DATE_RANGE (facts.presence).
 """
 from . import tax_residency as tr
-from .reference_common import fields, metadata, blocked
+from .reference_common import NumericalError, fields, metadata, blocked
 from .cash import day
 
 VERSION = 'tax-residency-1.1.0'
@@ -21,6 +25,14 @@ RULES = {**tr.RULES,
                                'unaccountedDays; a shared travel day counts for each jurisdiction); it enters no '
                                'day-count test, no tie-breaker and no outcome, and nothing is assessed for that '
                                'jurisdiction'}
+
+
+def _in_calendar(function, *args):
+    """1.0.0's result, with its calendar overflow at the ends of the date range as a typed refusal."""
+    try:
+        return function(*args)
+    except OverflowError as error:
+        raise NumericalError('DATE_RANGE', 'facts.presence') from error
 
 
 def _outside(stays, rs, start, end):
@@ -52,7 +64,7 @@ def classify_tax_residency(c):
     as_of = day(c['asOfDate'], 'asOfDate')
     start, end = tr._period(c['period'])
     rs = tr._select(tr._rule_sets(c['ruleSets']), c['ruleSetRef'], as_of)
-    result = tr._classify(as_of, start, end, rs, c['facts'])
+    result = _in_calendar(tr._classify, as_of, start, end, rs, c['facts'])
     result.pop('_counts')
     stays, _, _ = tr._facts(c['facts'], rs, as_of)  # the same validated, point-in-time stays _classify read
     return {**meta, 'computationStatus': 'computed_provisional', 'units': dict(UNITS), 'rules': dict(RULES),
@@ -64,7 +76,7 @@ def classify_tax_residency(c):
 
 def evaluate_residency_cases(c):
     """1.0.0's case evaluation, unchanged apart from modelVersion and rules: the added field changes no outcome."""
-    out = tr.evaluate_residency_cases(c)  # validates first, so refusals are 1.0.0's in the same order
+    out = _in_calendar(tr.evaluate_residency_cases, c)  # validates first, so refusals are 1.0.0's in the same order
     out.update(metadata(c, 'GF-M16', VERSION))
     if out['computationStatus'] != 'blocked':
         out['rules'] = dict(RULES)
