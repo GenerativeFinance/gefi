@@ -55,6 +55,28 @@ class FundCashTests(unittest.TestCase):
             with self.assertRaises(NumericalError):
                 fund_cash_flow(config)
 
+    def test_recallable_amount_is_part_of_the_lp_distribution(self):
+        # 30 is distributed in period 2 and 10 recalled in period 3.
+        config = copy.deepcopy(CASES[0]["input"])
+        config["periods"][1]["recallableLpDistributionsMinor"] = "30"
+        self.assertEqual(fund_cash_flow(config)["endingRecallableUncalledMinor"], "20")
+        config["periods"][1]["recallableLpDistributionsMinor"] = "31"
+        with self.assertRaisesRegex(NumericalError, "RECALLABLE_EXCEEDS_DISTRIBUTION"):
+            fund_cash_flow(config)
+
+    def test_retention_for_recycling_is_part_of_the_portfolio_receipts(self):
+        # Period 2 receives 40, distributes 30 and recycles 5: reserve 40 - 5 = 35, cash 15 + 40 - 30 - 5 = 20.
+        config = copy.deepcopy(CASES[0]["input"])
+        config["periods"][1]["retainedForRecyclingMinor"] = "40"
+        period = fund_cash_flow(config)["periods"][1]
+        self.assertEqual(
+            (period["closingRecyclingReserveMinor"], period["fundingGapMinor"]), ("35", "15")
+        )
+        config["periods"][1]["retainedForRecyclingMinor"] = "41"
+        with self.assertRaisesRegex(NumericalError, "RECYCLING_DOUBLE_COUNT"):
+            fund_cash_flow(config)
+
+
 
 if __name__ == "__main__":
     unittest.main()
