@@ -17,15 +17,16 @@ Nothing has been provisioned or deployed. The test results below use synthetic d
 
 | PR | Issues | Tested head | Delivers |
 |---|---|---|---|
-| #1740 (Session 21) | #1612, #1613, #1614 | `69f74c34efce` | Collector receipts, retry identity, stricter JSON; also the fix for main's failing `Platform / TypeScript` |
+| #1740 (Session 21) | #1612, #1613, #1614 | `69f74c34efce` | Collector receipts, retry identity, stricter JSON |
 | #1853 | #1605, #1607, #1608 | `451f4469bd40` | Dry-run evidence tied to one commit; malformed limits halt the kill-switch gate |
 | #1866 | #1594 | `8e9571d5faa4` | Manifest v2, which names the workflow file; v1 stays readable |
 | #1857 | #1612, #1613, #1614, #1616 to #1619 | `e2e128fbce72` | One transaction for nonce and enqueue; download-to-record test |
 | #1852 | #1620 to #1624 | `c8e296487ca5` | Register reconciliation, source identity, encrypted backup and restore |
 | #1851 | #1627, #1628, #1629 | `bc7660d23f7d` | Signed generations, local sync, CI24 |
 
-Suggested merge order: #1740 first, because it repairs main, then the others in any order. They merge together without
-conflicts.
+The six merge together without conflicts, so they can land in any order. After this snapshot, #1842 repaired
+`Platform / TypeScript` on `main`, and `main` was merged into the five Session 08 branches. The tested heads above are
+the ones before that merge, which brought in no intelligence files.
 
 #1851 and #1852 carry work whose earlier PRs were merged into feature branches and never reached `main`: #1756, #1757,
 #1824 and #1825 for INT-05, and #1747, #1749 and #1750 for INT-04.
