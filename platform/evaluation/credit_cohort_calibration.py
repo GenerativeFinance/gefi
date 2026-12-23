@@ -1,7 +1,7 @@
 """Cohort calibration readback over an admitted credit population. Refs #1561.
 
 It scores supplied horizon default probabilities on the holdout rows `credit_vintage_admission` admits, one origination
-month at a time, against a constant baseline: the admitted training default rate. Too few borrowers, missing outcomes or
+month at a time, against a constant baseline: the admitted training default rate. Too few borrowers, withheld rows or
 several loans per borrower make a cohort inconclusive. Nothing here fits a model or decides credit.
 """
 from collections import defaultdict
@@ -15,8 +15,7 @@ from gefi_quant.reference_common import fields, identity, ratio
 VERSION = 'credit-cohort-calibration-1.0.0'
 MEASURE = 'probability_of_default_within_horizon'
 Z = Fraction('1.959963984540054')  # two-sided 95%
-# Withheld rows whose outcome is unknown. Leaving them out could bias the cohort, so they count against completeness.
-OUTCOME_PENDING = ('immature_horizon', 'outcome_unavailable_at_cutoff')
+LEVEL = Fraction(1, 20)  # nominal chance that a calibrated cohort falls outside that interval
 
 
 def wilson_contains(defaults, count, probability):
@@ -61,6 +60,9 @@ def cohort_calibration(config):
     missing = sorted(r['facilityId'] for r in observed if r['split'] == 'holdout' and r['facilityId'] not in predicted)
     if missing:
         raise NumericalError('PREDICTION_MISSING', missing[0])
+    unknown = sorted(set(predicted) - {r['facilityId'] for r in population['records']})
+    if unknown:
+        raise NumericalError('PREDICTION_UNKNOWN_FACILITY', unknown[0])
 
     by_vintage = defaultdict(list)
     for record in population['records']:
@@ -68,10 +70,15 @@ def cohort_calibration(config):
             by_vintage[record['vintage']].append(record)
     cohorts = [_cohort(vintage, records, predicted, baseline, minimum, completeness) for vintage, records in sorted(by_vintage.items())]
     verdicts = {c['verdict'] for c in cohorts}
+    tested = [c for c in cohorts if c['verdict'] != 'inconclusive']
     return {'version': VERSION, 'scope': 'research_calibration_readback', 'measure': MEASURE, 'horizonMonths': population['horizonMonths'],
             'populationVersion': population['version'], 'trainingCutoff': population['trainingCutoff'], 'dataAsOf': population['dataAsOf'],
             'baseline': {'kind': 'admitted_training_default_rate', 'labels': len(training), 'rate': ratio(baseline) if training else None},
             'acceptance': dict(acceptance), 'cohorts': cohorts,
+            # Read a rejection against this count: with 20 calibrated cohorts, one rejection is expected.
+            'falseRejections': {'levelPerCohort': ratio(LEVEL), 'cohortsTested': len(tested),
+                                'cohortsRejected': sum(c['verdict'] == 'calibration_rejected' for c in tested),
+                                'expectedIfCalibrated': ratio(len(tested) * LEVEL)},
             # One rejected cohort is a finding. Otherwise a single inconclusive cohort keeps the whole result open.
             'status': 'calibration_rejected' if 'calibration_rejected' in verdicts
             else 'not_rejected' if verdicts == {'not_rejected'} else 'inconclusive',
@@ -86,8 +93,8 @@ def _cohort(vintage, records, predicted, baseline, minimum, completeness):
     labelled = [r for r in records if r['status'] == 'observed']
     count, defaults = len(labelled), sum(r['label'] for r in labelled)
     groups = len({r['borrowerGroupId'] for r in labelled})
-    pending = sum(withheld[status] for status in OUTCOME_PENDING)
-    known = Fraction(count, count + pending) if count + pending else Fraction(0)
+    # Whatever the reason, a withheld row can bias the rows that remain, so each one counts against completeness.
+    known = Fraction(count, len(records))
     result = {'vintage': vintage, 'sourceRows': len(records), 'labels': count, 'defaults': defaults, 'borrowerGroups': groups,
               'withheld': dict(sorted((k, v) for k, v in withheld.items() if v)), 'outcomeCompleteness': ratio(known)}
     reasons = []

@@ -76,6 +76,57 @@ class CohortCalibrationTests(unittest.TestCase):
                              (100, 100 - pending, {'outcome_unavailable_at_cutoff': pending}))
             self.assertEqual(cohort['verdict'], verdict)
 
+    def test_every_withheld_row_counts_against_completeness(self):
+        # 1,000 loans with 40 defaults, predicted at the true 4%. Late feature amendments withhold 900 of the 960 that
+        # survived, so the 100 labels left show 40%. One label in ten rows is not evidence against 4%.
+        config = fixture(1000, 40, '0.04')
+        for row in config['population']['facilities'][-900:]:
+            row['featuresAvailableOn'] = '2025-01-02'
+        result = cohort_calibration(config)
+        [cohort] = result['cohorts']
+        self.assertEqual((cohort['sourceRows'], cohort['labels'], cohort['withheld']), (1000, 100, {'feature_amendment_after_origin': 900}))
+        self.assertEqual((value(cohort['observedRate']), value(cohort['outcomeCompleteness'])), (Fraction(2, 5), Fraction(1, 10)))
+        self.assertEqual((cohort['verdict'], cohort['inconclusiveReasons'], result['status']), ('inconclusive', ['outcomes_incomplete'], 'inconclusive'))
+        # Mixed reasons add up: 3 amended and 2 unpublished of 100 meet the 95% floor, and one more duplicate pair does not.
+        config = fixture()
+        for row in config['population']['facilities'][-3:]:
+            row['featuresAvailableOn'] = '2025-01-02'
+        for row in config['population']['facilities'][-5:-3]:
+            row['nonDefaultEvidence']['availableOn'] = '2026-01-01'
+        [cohort] = cohort_calibration(config)['cohorts']
+        self.assertEqual((value(cohort['outcomeCompleteness']), cohort['verdict']), (Fraction(19, 20), 'not_rejected'))
+        config['population']['facilities'].append(deepcopy(config['population']['facilities'][-6]))
+        [cohort] = cohort_calibration(config)['cohorts']
+        self.assertEqual((value(cohort['outcomeCompleteness']), cohort['verdict']), (Fraction(94, 101), 'inconclusive'))
+
+    def test_expected_false_rejections_over_the_cohorts_tested(self):
+        # January: 6 of 30 default against 20%. February: all 30 do. March has 29 borrowers, so it is not tested.
+        config = fixture(30, 6)
+        for month, count, defaults in (('02', 30, 30), ('03', 29, 29)):
+            for i in range(count):
+                key, origin = f'M{month}-{i}', f'2025-{month}-01'
+                config['population']['facilities'].append(facility(key, key, origin, '2025-04-01' if i < defaults else None))
+                config['population']['holdoutBorrowerGroupIds'].append(key)
+                config['predictions'].append({'facilityId': key, 'measure': MEASURE, 'horizonMonths': 6, 'probability': '0.2'})
+        result = cohort_calibration(config)
+        self.assertEqual([c['verdict'] for c in result['cohorts']], ['not_rejected', 'calibration_rejected', 'inconclusive'])
+        self.assertEqual(result['status'], 'calibration_rejected')
+        # Two cohorts tested at 5% each: 2/20 = 1/10 of a false rejection expected.
+        self.assertEqual(result['falseRejections'], {'levelPerCohort': {'numerator': '1', 'denominator': '20'}, 'cohortsTested': 2,
+                                                     'cohortsRejected': 1, 'expectedIfCalibrated': {'numerator': '1', 'denominator': '10'}})
+        for holdout, tested in ((100, 1), (29, 0)):
+            counts = cohort_calibration(fixture(holdout))['falseRejections']
+            self.assertEqual((counts['cohortsTested'], counts['cohortsRejected'], value(counts['expectedIfCalibrated'])), (tested, 0, Fraction(tested, 20)))
+
+    def test_predictions_name_known_facilities(self):
+        config = fixture()
+        config['predictions'].append({**config['predictions'][0], 'facilityId': 'T0'})
+        self.assertEqual(cohort_calibration(config)['status'], 'not_rejected')
+        config['predictions'].append({**config['predictions'][0], 'facilityId': 'H100'})
+        with self.assertRaises(NumericalError) as caught:
+            cohort_calibration(config)
+        self.assertEqual((caught.exception.code, caught.exception.field), ('PREDICTION_UNKNOWN_FACILITY', 'H100'))
+
     def test_immature_cohort_has_no_rate_and_keeps_the_result_open(self):
         config = fixture()
         config['population']['facilities'].append(facility('Late', 'held0', '2025-08-01', '2025-09-01'))
