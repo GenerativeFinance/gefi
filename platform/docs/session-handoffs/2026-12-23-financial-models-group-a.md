@@ -28,7 +28,7 @@ The 26 model issues share six criteria:
 |---|---|---|---|---|---|---|
 | #113 | GF-M38 Startup runway | partial | partial: `runway-1_0_0` | met | Passed, synthetic exact reproduction | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859), [#1841](https://github.com/GenerativeFinance/gefi/pull/1841) |
 | #114 | GF-M01 Macro nowcast | partial | none | met | First vintage replay failed; named-target study passed | [#1759](https://github.com/GenerativeFinance/gefi/pull/1759), [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) |
-| #115 | GF-M02 Portfolio optimiser | partial | none | met | Minimum-variance study passed; regime study inconclusive | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859) |
+| #115 | GF-M02 Portfolio optimiser | partial | none | met | Minimum-variance study passed; regime study inconclusive | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859), [#1941](https://github.com/GenerativeFinance/gefi/pull/1941) |
 | #116 | GF-M03 Filing sentiment | partial | none | partial | No permitted-corpus result | [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) |
 | #117 | GF-M04 Yield-curve forecaster | partial | none | met | Joint-scenario study passed | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859) |
 | #118 | GF-M05 Commodity flows | partial | none | partial | No voyage-data result | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859), [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) |
@@ -59,7 +59,7 @@ The 26 model issues share six criteria:
 |---|---|---|
 | #113 | Declare the intramonth module after #1859 merges | Owner decisions: G09 precision rule, G10 key format (draft #1369), intramonth payment option and same-day order, retry lineage |
 | #114 | None unowned; Session 15 holds #1244 and #1245 | Survey semantics, source authentication, authentic data vintages |
-| #115 | Views (Black-Litterman) input | Covariance, cost and liquidity policy (#1257, #1258); permitted return data |
+| #115 | Route a version (Session 02) | Covariance, cost and liquidity policy (#1257, #1258); permitted return data |
 | #116 | Calibration evaluator | Permitted annotated filings |
 | #117 | Declared forecast producer; only the curve bootstrap is declared | ECB retrospective-access policy; real quotes |
 | #118 | None found | Licensed voyage data; holdout-port rule |
@@ -117,6 +117,7 @@ Every pull request listed is open. Heads are as of this record.
 | [#1935](https://github.com/GenerativeFinance/gefi/pull/1935) | #145 | `5c10d2b20` | `vc-valuation-1.1.0`: refuses a multiple on a different basis |
 | [#1936](https://github.com/GenerativeFinance/gefi/pull/1936) | #143 | `a8ebaa0f5` | `ipo-holder-ledger-1.0.0`: ownership, sales and lock-ups by holder |
 | [#1940](https://github.com/GenerativeFinance/gefi/pull/1940) | #142 | `ecc11daa0` | `growth-equity-sensitivity-1.0.0`: growth, margin or exit date changed one at a time |
+| [#1941](https://github.com/GenerativeFinance/gefi/pull/1941) | #115 | `68b2e1f1f` | `black-litterman-returns-1.0.0`: expected returns from an equilibrium prior and investor views |
 
 [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
 
@@ -125,8 +126,9 @@ Every pull request listed is open. Heads are as of this record.
 - A scratch merge of ten branches (#1869, #1875, #1883, #1888, #1895, #1901, #1907, #1915, #1918 and #1935): 2,373 quant tests and the nine TypeScript declaration checks pass. Of 2,253 evaluation tests, one errors:
   - `test_gfm73_execution_references`, only when the suite is split into shards. `test_execution_holdout_retained` patches the trainer and then imports `execution_stress` for the first time, which keeps the mock. It passes alone. Importing `execution_stress` at the top of that test would fix it. Not fixed here.
 - The financial lane passes on the first seven of those branches merged: 2,362 Python and 76 TypeScript tests.
-- #1936: all 2,378 quant tests pass with it added to that scratch merge.
+- #1936 added to that scratch merge: all 2,378 quant tests pass, and 2,257 evaluation tests ran with only the error above.
 - #1940 ran the GF-M29 tests (49) and a declaration fuzz only.
+- #1941 ran the GF-M02 and portfolio tests (86) and a declaration fuzz only.
 - Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixes it.
 
 ### Merge order
