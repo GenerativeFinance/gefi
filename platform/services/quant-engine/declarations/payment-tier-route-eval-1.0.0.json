@@ -1,0 +1,1231 @@
+{
+ "declaration": "model-version-declaration",
+ "modelDefinitionId": "model-cross-border-payment-router",
+ "experimentId": "GF-M14",
+ "issue": 127,
+ "producer": {
+  "version": "payment-tier-route-eval-1.0.0",
+  "modelVersionId": "payment-tier-route-eval-1_0_0",
+  "module": "gefi_quant.payment_tier_eval",
+  "entry": "gefi_quant.payment_tier_eval.evaluate_tier_routes",
+  "path": "services/quant-engine/gefi_quant/payment_tier_eval.py",
+  "sha256": "78e50ef045be5958bf49609833cbb1a0f967548a5187631d29678aeef92eb223",
+  "dependencies": [
+   {
+    "path": "services/quant-engine/gefi_quant/__init__.py",
+    "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cash.py",
+    "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/payment_router.py",
+    "sha256": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/payment_router_tiers.py",
+    "sha256": "a2aee84979a27289d1dda98478125f19095b9a214888e8465873f025fde20433"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/reference_common.py",
+    "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+   }
+  ]
+ },
+ "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+ "dataRequirement": "none",
+ "capability": "deterministic",
+ "operationScope": "research_replay_of_fee_tier_routes_against_a_direct_baseline",
+ "paymentInitiation": "not_supported_recommendation_only",
+ "units": {
+  "amounts": "integer minor units of the stated currency",
+  "fees": "integer minor units of the hop fromCurrency; tier bounds in the same units",
+  "fxRate": "quoteCurrency major units per 1 baseCurrency major unit (exact decimal)",
+  "cost": "destination-currency minor units, exact ratio: referenceLanded - landed",
+  "times": "UTC instants YYYY-MM-DDTHH:MM:SSZ; cut-offs HH:MM UTC",
+  "latency": "integer minutes",
+  "rates": "exact {numerator, denominator} ratios"
+ },
+ "horizon": {
+  "cases": "1 to 200 independent replay cases, each at its own requestTime. No time aggregation."
+ },
+ "rounding": {
+  "scores": "Amounts are integer minor units. Means and rates are exact ratios; arrival differences are floored to whole minutes."
+ },
+ "missingValues": {
+  "observed": "null means no observation; it is not scored. An observation of a route other than the chosen one is excluded and labelled.",
+  "baseline": "null when no single-hop route is feasible. No saving is computed.",
+  "summary": "A group with no case is null."
+ },
+ "permittedUse": [
+  "Research comparison of fee-tier route recommendations with a direct-route baseline on caller-supplied synthetic or otherwise permitted replay cases."
+ ],
+ "prohibitedUses": [
+  "Authorising, initiating, transmitting or settling a payment.",
+  "Treating the eligibility flags as a sanctions or compliance screen, or a result as a quote, savings or settlement guarantee.",
+  "Production or automated use, or use on real provider terms, without separate authorization."
+ ],
+ "limitations": [
+  "Recommendation only: no payment is authorised, initiated or transmitted.",
+  "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+  "No sanctions screening is performed; sanctionsCleared is an input flag.",
+  "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+  "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+  "Fee schedules, tiers and effective dates are caller-declared; no provider schedule is authenticated or approved.",
+  "Tier choice depends only on the amount entering the hop; no volume aggregation across payments or periods.",
+  "Replay cases and observations are caller-supplied; no predictive or savings claim is made beyond them.",
+  "In a truncated case the chosen route is the best of the paths searched, which may not be the best route."
+ ],
+ "evidence": {
+  "productAvailability": "planned",
+  "experimentStatus": "not_run",
+  "tests": [
+   "services/quant-engine/tests/test_payment_tier_eval.py",
+   "evaluation/tests/test_payment_tier_eval_declaration.py"
+  ]
+ },
+ "inputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "cases",
+   "baseline",
+   "requestedAssurance"
+  ],
+  "properties": {
+   "cases": {
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 200,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "caseId",
+      "router",
+      "observed"
+     ],
+     "properties": {
+      "caseId": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "router": {
+       "type": "object",
+       "properties": {
+        "payment": {
+         "type": "object",
+         "properties": {
+          "paymentId": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "sourceNode": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "destinationNode": {
+           "type": "string",
+           "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "sourceCurrency": {
+           "type": "string",
+           "pattern": "^[A-Z]{3}$"
+          },
+          "destinationCurrency": {
+           "type": "string",
+           "pattern": "^[A-Z]{3}$"
+          },
+          "amountMinor": {
+           "type": "string",
+           "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "referenceRate": {
+           "type": "string",
+           "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "requestTime": {
+           "type": "string",
+           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "deadline": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          }
+         },
+         "required": [
+          "paymentId",
+          "sourceNode",
+          "destinationNode",
+          "sourceCurrency",
+          "destinationCurrency",
+          "amountMinor",
+          "referenceRate",
+          "requestTime",
+          "deadline"
+         ],
+         "additionalProperties": false
+        },
+        "currencies": {
+         "type": "object",
+         "minProperties": 1,
+         "maxProperties": 50,
+         "propertyNames": {
+          "pattern": "^[A-Z]{3}$"
+         },
+         "additionalProperties": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+         }
+        },
+        "hops": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 500,
+         "items": {
+          "type": "object",
+          "properties": {
+           "hopId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+           },
+           "provider": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+           },
+           "fromNode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+           },
+           "toNode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+           },
+           "fromCurrency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+           },
+           "toCurrency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+           },
+           "fxQuote": {
+            "oneOf": [
+             {
+              "type": "object",
+              "properties": {
+               "quoteId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+               },
+               "baseCurrency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+               },
+               "quoteCurrency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+               },
+               "rate": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+               },
+               "quotedAt": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+               },
+               "expiresAt": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+               }
+              },
+              "required": [
+               "quoteId",
+               "baseCurrency",
+               "quoteCurrency",
+               "rate",
+               "quotedAt",
+               "expiresAt"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "cutoffTime": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+           },
+           "settlementMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 43200
+           },
+           "complianceEligible": {
+            "type": "boolean"
+           },
+           "sanctionsCleared": {
+            "type": "boolean"
+           },
+           "available": {
+            "type": "boolean"
+           },
+           "maxAmountMinor": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+           },
+           "feeSchedule": {
+            "oneOf": [
+             {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+               "scheduleId",
+               "scheduleVersion",
+               "sourceId",
+               "effectiveFrom",
+               "effectiveTo",
+               "tiers"
+              ],
+              "properties": {
+               "scheduleId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+               },
+               "scheduleVersion": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+               },
+               "sourceId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+               },
+               "effectiveFrom": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+               },
+               "effectiveTo": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+               },
+               "tiers": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                 "type": "object",
+                 "additionalProperties": false,
+                 "required": [
+                  "lowerMinor",
+                  "upperMinor",
+                  "fixedFeeMinor",
+                  "percentageFee"
+                 ],
+                 "properties": {
+                  "lowerMinor": {
+                   "type": "string",
+                   "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  "upperMinor": {
+                   "type": [
+                    "string",
+                    "null"
+                   ],
+                   "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  "fixedFeeMinor": {
+                   "type": "string",
+                   "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  "percentageFee": {
+                   "type": "string",
+                   "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                  }
+                 }
+                }
+               }
+              }
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "hopId",
+           "provider",
+           "fromNode",
+           "toNode",
+           "fromCurrency",
+           "toCurrency",
+           "fxQuote",
+           "cutoffTime",
+           "settlementMinutes",
+           "complianceEligible",
+           "sanctionsCleared",
+           "available",
+           "maxAmountMinor",
+           "feeSchedule"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "search": {
+         "type": "object",
+         "properties": {
+          "maxHops": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 6
+          },
+          "maxPaths": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 10000
+          }
+         },
+         "required": [
+          "maxHops",
+          "maxPaths"
+         ],
+         "additionalProperties": false
+        },
+        "objective": {
+         "enum": [
+          "min_cost",
+          "earliest_arrival"
+         ]
+        },
+        "requestedAssurance": {
+         "const": "none"
+        }
+       },
+       "required": [
+        "payment",
+        "currencies",
+        "hops",
+        "search",
+        "objective",
+        "requestedAssurance"
+       ],
+       "additionalProperties": false
+      },
+      "observed": {
+       "oneOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "routeId",
+          "landedAmountMinor",
+          "arrivedAt"
+         ],
+         "properties": {
+          "routeId": {
+           "type": "string"
+          },
+          "landedAmountMinor": {
+           "type": "string",
+           "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "arrivedAt": {
+           "type": "string",
+           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "baseline": {
+    "enum": [
+     "cheapest_direct",
+     "fastest_direct"
+    ]
+   },
+   "requestedAssurance": {
+    "enum": [
+     "none",
+     "proof_required"
+    ]
+   }
+  }
+ },
+ "outputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "paymentInitiation",
+     "routerVersion",
+     "baseline",
+     "units",
+     "rules",
+     "cases",
+     "byDestinationCurrency",
+     "thresholds",
+     "limitations"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M14"
+     },
+     "modelVersion": {
+      "const": "payment-tier-route-eval-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "computed_provisional"
+     },
+     "paymentInitiation": {
+      "const": "not_supported_recommendation_only"
+     },
+     "routerVersion": {
+      "const": "payment-router-fee-tiers-1.0.0"
+     },
+     "baseline": {
+      "enum": [
+       "cheapest_direct",
+       "fastest_direct"
+      ]
+     },
+     "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "amounts",
+       "fees",
+       "fxRate",
+       "cost",
+       "times",
+       "latency",
+       "rates"
+      ],
+      "properties": {
+       "amounts": {
+        "const": "integer minor units of the stated currency"
+       },
+       "fees": {
+        "const": "integer minor units of the hop fromCurrency; tier bounds in the same units"
+       },
+       "fxRate": {
+        "const": "quoteCurrency major units per 1 baseCurrency major unit (exact decimal)"
+       },
+       "cost": {
+        "const": "destination-currency minor units, exact ratio: referenceLanded - landed"
+       },
+       "times": {
+        "const": "UTC instants YYYY-MM-DDTHH:MM:SSZ; cut-offs HH:MM UTC"
+       },
+       "latency": {
+        "const": "integer minutes"
+       },
+       "rates": {
+        "const": "exact {numerator, denominator} ratios"
+       }
+      }
+     },
+     "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "routing",
+       "baseline",
+       "routeStatus",
+       "savingsDestinationMinor",
+       "arrivalAdvanceMinutes",
+       "landedErrorMinor",
+       "settlementErrorMinutes",
+       "aggregation"
+      ],
+      "properties": {
+       "routing": {
+        "const": "every case is routed by payment-router-fee-tiers-1.0.0 with its own maxHops, maxPaths and objective"
+       },
+       "baseline": {
+        "const": "best feasible route among all single-hop paths, from a separate search that maxPaths does not limit; cheapest_direct orders by (cost, arrival, routeId), fastest_direct by (arrival, cost, routeId)"
+       },
+       "routeStatus": {
+        "const": "recommended; no_feasible_route when a complete search found none; undetermined_search_truncated when a truncated search found none"
+       },
+       "savingsDestinationMinor": {
+        "const": "chosen landed - baseline landed, only when both exist (positive = chosen delivers more)"
+       },
+       "arrivalAdvanceMinutes": {
+        "const": "baseline arrival - chosen arrival (positive = chosen earlier)"
+       },
+       "landedErrorMinor": {
+        "const": "predicted landed - observed landed, only for an observation of the chosen route"
+       },
+       "settlementErrorMinutes": {
+        "const": "observed arrival - predicted arrival (positive = late)"
+       },
+       "aggregation": {
+        "const": "by destination currency and by complete or truncated search; amounts are never converted or pooled across either"
+       }
+      }
+     },
+     "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "caseId",
+        "destinationCurrency",
+        "search",
+        "candidatesEvaluated",
+        "routeStatus",
+        "chosenRouteId",
+        "baselineRouteId",
+        "directRouteMissedBySearch",
+        "savingsDestinationMinor",
+        "arrivalAdvanceMinutes",
+        "observation",
+        "landedErrorMinor",
+        "settlementErrorMinutes"
+       ],
+       "properties": {
+        "caseId": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "destinationCurrency": {
+         "type": "string",
+         "pattern": "^[A-Z]{3}$"
+        },
+        "search": {
+         "enum": [
+          "complete",
+          "truncated"
+         ]
+        },
+        "candidatesEvaluated": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "routeStatus": {
+         "enum": [
+          "recommended",
+          "no_feasible_route",
+          "undetermined_search_truncated"
+         ]
+        },
+        "chosenRouteId": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "baselineRouteId": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "directRouteMissedBySearch": {
+         "type": "boolean"
+        },
+        "savingsDestinationMinor": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "pattern": "^-?(0|[1-9][0-9]*)$"
+        },
+        "arrivalAdvanceMinutes": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "observation": {
+         "enum": [
+          "none",
+          "matched",
+          "observation_route_mismatch_excluded"
+         ]
+        },
+        "landedErrorMinor": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "pattern": "^-?(0|[1-9][0-9]*)$"
+        },
+        "settlementErrorMinutes": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "byDestinationCurrency": {
+      "type": "object",
+      "propertyNames": {
+       "pattern": "^[A-Z]{3}$"
+      },
+      "additionalProperties": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "complete",
+        "truncated"
+       ],
+       "properties": {
+        "complete": {
+         "oneOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "cases",
+            "recommended",
+            "baselineAvailable",
+            "recommendedRate",
+            "baselineAvailableRate",
+            "directRouteMissedBySearch",
+            "comparableCases",
+            "meanSavingsDestinationMinor",
+            "casesChosenDeliversMore",
+            "casesEqual",
+            "casesChosenDeliversLess",
+            "meanArrivalAdvanceMinutes",
+            "observedCases",
+            "meanLandedErrorMinor",
+            "meanAbsoluteLandedErrorMinor",
+            "meanLatenessMinutes"
+           ],
+           "properties": {
+            "cases": {
+             "type": "integer",
+             "minimum": 1
+            },
+            "recommended": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "baselineAvailable": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "recommendedRate": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^-?[0-9]+$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "baselineAvailableRate": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^-?[0-9]+$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "directRouteMissedBySearch": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "comparableCases": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "meanSavingsDestinationMinor": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "casesChosenDeliversMore": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "casesEqual": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "casesChosenDeliversLess": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "meanArrivalAdvanceMinutes": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "observedCases": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "meanLandedErrorMinor": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "meanAbsoluteLandedErrorMinor": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "meanLatenessMinutes": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "truncated": {
+         "oneOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "cases",
+            "recommended",
+            "baselineAvailable",
+            "recommendedRate",
+            "baselineAvailableRate",
+            "directRouteMissedBySearch",
+            "comparableCases",
+            "meanSavingsDestinationMinor",
+            "casesChosenDeliversMore",
+            "casesEqual",
+            "casesChosenDeliversLess",
+            "meanArrivalAdvanceMinutes",
+            "observedCases",
+            "meanLandedErrorMinor",
+            "meanAbsoluteLandedErrorMinor",
+            "meanLatenessMinutes"
+           ],
+           "properties": {
+            "cases": {
+             "type": "integer",
+             "minimum": 1
+            },
+            "recommended": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "baselineAvailable": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "recommendedRate": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^-?[0-9]+$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "baselineAvailableRate": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^-?[0-9]+$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "directRouteMissedBySearch": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "comparableCases": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "meanSavingsDestinationMinor": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "casesChosenDeliversMore": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "casesEqual": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "casesChosenDeliversLess": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "meanArrivalAdvanceMinutes": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "observedCases": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "meanLandedErrorMinor": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "meanAbsoluteLandedErrorMinor": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "meanLatenessMinutes": {
+             "oneOf": [
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "properties": {
+                "numerator": {
+                 "type": "string",
+                 "pattern": "^-?[0-9]+$"
+                },
+                "denominator": {
+                 "type": "string",
+                 "pattern": "^[1-9][0-9]*$"
+                }
+               }
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           }
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "thresholds": {
+      "const": "none_declared: metrics are descriptive only"
+     },
+     "limitations": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "code"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M14"
+     },
+     "modelVersion": {
+      "const": "payment-tier-route-eval-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "blocked"
+     },
+     "code": {
+      "const": "UNSUPPORTED_CAPABILITY"
+     }
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,553 @@
+{
+ "input": {
+  "cases": [
+   {
+    "caseId": "complete",
+    "router": {
+     "payment": {
+      "paymentId": "pay-1",
+      "sourceNode": "US-BANK",
+      "destinationNode": "JP-BANK",
+      "sourceCurrency": "USD",
+      "destinationCurrency": "JPY",
+      "amountMinor": "1000000",
+      "referenceRate": "150",
+      "requestTime": "2026-03-02T09:00:00Z",
+      "deadline": null
+     },
+     "currencies": {
+      "USD": 2,
+      "EUR": 2,
+      "JPY": 0
+     },
+     "hops": [
+      {
+       "hopId": "H1",
+       "provider": "prov-H1",
+       "fromNode": "US-BANK",
+       "toNode": "JP-BANK",
+       "fromCurrency": "USD",
+       "toCurrency": "JPY",
+       "fxQuote": {
+        "quoteId": "Q1",
+        "baseCurrency": "USD",
+        "quoteCurrency": "JPY",
+        "rate": "149.5",
+        "quotedAt": "2026-03-02T08:55:00Z",
+        "expiresAt": "2026-03-02T09:30:00Z"
+       },
+       "cutoffTime": "16:00",
+       "settlementMinutes": 30,
+       "complianceEligible": true,
+       "sanctionsCleared": true,
+       "available": true,
+       "maxAmountMinor": null,
+       "feeSchedule": {
+        "scheduleId": "s-H1",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic",
+        "effectiveFrom": "2026-01-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+         {
+          "lowerMinor": "1",
+          "upperMinor": null,
+          "fixedFeeMinor": "2500",
+          "percentageFee": "0.001"
+         }
+        ]
+       }
+      },
+      {
+       "hopId": "H2",
+       "provider": "prov-H2",
+       "fromNode": "US-BANK",
+       "toNode": "HUB",
+       "fromCurrency": "USD",
+       "toCurrency": "EUR",
+       "fxQuote": {
+        "quoteId": "Q2",
+        "baseCurrency": "EUR",
+        "quoteCurrency": "USD",
+        "rate": "1.25",
+        "quotedAt": "2026-03-02T08:55:00Z",
+        "expiresAt": "2026-03-02T10:00:00Z"
+       },
+       "cutoffTime": "17:00",
+       "settlementMinutes": 60,
+       "complianceEligible": true,
+       "sanctionsCleared": true,
+       "available": true,
+       "maxAmountMinor": null,
+       "feeSchedule": {
+        "scheduleId": "s-H2",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic",
+        "effectiveFrom": "2026-01-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+         {
+          "lowerMinor": "1",
+          "upperMinor": null,
+          "fixedFeeMinor": "500",
+          "percentageFee": "0"
+         }
+        ]
+       }
+      },
+      {
+       "hopId": "H3",
+       "provider": "prov-H3",
+       "fromNode": "HUB",
+       "toNode": "JP-BANK",
+       "fromCurrency": "EUR",
+       "toCurrency": "JPY",
+       "fxQuote": {
+        "quoteId": "Q3",
+        "baseCurrency": "EUR",
+        "quoteCurrency": "JPY",
+        "rate": "187.5",
+        "quotedAt": "2026-03-02T08:50:00Z",
+        "expiresAt": "2026-03-02T12:00:00Z"
+       },
+       "cutoffTime": "15:00",
+       "settlementMinutes": 120,
+       "complianceEligible": true,
+       "sanctionsCleared": true,
+       "available": true,
+       "maxAmountMinor": null,
+       "feeSchedule": {
+        "scheduleId": "s-H3",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic",
+        "effectiveFrom": "2026-01-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+         {
+          "lowerMinor": "1",
+          "upperMinor": null,
+          "fixedFeeMinor": "0",
+          "percentageFee": "0.0005"
+         }
+        ]
+       }
+      },
+      {
+       "hopId": "H4",
+       "provider": "prov-H4",
+       "fromNode": "US-BANK",
+       "toNode": "HUB",
+       "fromCurrency": "USD",
+       "toCurrency": "EUR",
+       "fxQuote": {
+        "quoteId": "Q4",
+        "baseCurrency": "USD",
+        "quoteCurrency": "EUR",
+        "rate": "0.81",
+        "quotedAt": "2026-03-02T08:55:00Z",
+        "expiresAt": "2026-03-02T09:00:00Z"
+       },
+       "cutoffTime": "16:00",
+       "settlementMinutes": 60,
+       "complianceEligible": true,
+       "sanctionsCleared": false,
+       "available": true,
+       "maxAmountMinor": null,
+       "feeSchedule": {
+        "scheduleId": "s-H4",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic",
+        "effectiveFrom": "2026-01-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+         {
+          "lowerMinor": "1",
+          "upperMinor": null,
+          "fixedFeeMinor": "0",
+          "percentageFee": "0"
+         }
+        ]
+       }
+      },
+      {
+       "hopId": "H5",
+       "provider": "prov-H5",
+       "fromNode": "HUB",
+       "toNode": "US-BANK",
+       "fromCurrency": "EUR",
+       "toCurrency": "USD",
+       "fxQuote": {
+        "quoteId": "Q5",
+        "baseCurrency": "EUR",
+        "quoteCurrency": "USD",
+        "rate": "1.2",
+        "quotedAt": "2026-03-02T08:55:00Z",
+        "expiresAt": "2026-03-02T12:00:00Z"
+       },
+       "cutoffTime": "16:00",
+       "settlementMinutes": 60,
+       "complianceEligible": true,
+       "sanctionsCleared": true,
+       "available": true,
+       "maxAmountMinor": null,
+       "feeSchedule": {
+        "scheduleId": "s-H5",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic",
+        "effectiveFrom": "2026-01-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+         {
+          "lowerMinor": "1",
+          "upperMinor": null,
+          "fixedFeeMinor": "0",
+          "percentageFee": "0"
+         }
+        ]
+       }
+      }
+     ],
+     "search": {
+      "maxHops": 3,
+      "maxPaths": 50
+     },
+     "objective": "min_cost",
+     "requestedAssurance": "none"
+    },
+    "observed": {
+     "routeId": "H2>H3",
+     "landedAmountMinor": "1498000",
+     "arrivedAt": "2026-03-02T12:30:00Z"
+    }
+   },
+   {
+    "caseId": "truncated",
+    "router": {
+     "payment": {
+      "paymentId": "pay-1",
+      "sourceNode": "US-BANK",
+      "destinationNode": "JP-BANK",
+      "sourceCurrency": "USD",
+      "destinationCurrency": "JPY",
+      "amountMinor": "1000000",
+      "referenceRate": "150",
+      "requestTime": "2026-03-02T09:00:00Z",
+      "deadline": null
+     },
+     "currencies": {
+      "USD": 2,
+      "EUR": 2,
+      "JPY": 0
+     },
+     "hops": [
+      {
+       "hopId": "H2",
+       "provider": "prov-H2",
+       "fromNode": "US-BANK",
+       "toNode": "HUB",
+       "fromCurrency": "USD",
+       "toCurrency": "EUR",
+       "fxQuote": {
+        "quoteId": "Q2",
+        "baseCurrency": "EUR",
+        "quoteCurrency": "USD",
+        "rate": "1.25",
+        "quotedAt": "2026-03-02T08:55:00Z",
+        "expiresAt": "2026-03-02T10:00:00Z"
+       },
+       "cutoffTime": "17:00",
+       "settlementMinutes": 60,
+       "complianceEligible": true,
+       "sanctionsCleared": true,
+       "available": true,
+       "maxAmountMinor": null,
+       "feeSchedule": {
+        "scheduleId": "s-H2",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic",
+        "effectiveFrom": "2026-01-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+         {
+          "lowerMinor": "1",
+          "upperMinor": null,
+          "fixedFeeMinor": "500",
+          "percentageFee": "0"
+         }
+        ]
+       }
+      },
+      {
+       "hopId": "H3",
+       "provider": "prov-H3",
+       "fromNode": "HUB",
+       "toNode": "JP-BANK",
+       "fromCurrency": "EUR",
+       "toCurrency": "JPY",
+       "fxQuote": {
+        "quoteId": "Q3",
+        "baseCurrency": "EUR",
+        "quoteCurrency": "JPY",
+        "rate": "187.5",
+        "quotedAt": "2026-03-02T08:50:00Z",
+        "expiresAt": "2026-03-02T12:00:00Z"
+       },
+       "cutoffTime": "15:00",
+       "settlementMinutes": 120,
+       "complianceEligible": true,
+       "sanctionsCleared": true,
+       "available": true,
+       "maxAmountMinor": null,
+       "feeSchedule": {
+        "scheduleId": "s-H3",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic",
+        "effectiveFrom": "2026-01-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+         {
+          "lowerMinor": "1",
+          "upperMinor": null,
+          "fixedFeeMinor": "0",
+          "percentageFee": "0.0005"
+         }
+        ]
+       }
+      },
+      {
+       "hopId": "H2B",
+       "provider": "prov-H2",
+       "fromNode": "US-BANK",
+       "toNode": "HUB",
+       "fromCurrency": "USD",
+       "toCurrency": "EUR",
+       "fxQuote": {
+        "quoteId": "Q2",
+        "baseCurrency": "EUR",
+        "quoteCurrency": "USD",
+        "rate": "1.25",
+        "quotedAt": "2026-03-02T08:55:00Z",
+        "expiresAt": "2026-03-02T10:00:00Z"
+       },
+       "cutoffTime": "17:00",
+       "settlementMinutes": 60,
+       "complianceEligible": true,
+       "sanctionsCleared": true,
+       "available": true,
+       "maxAmountMinor": null,
+       "feeSchedule": {
+        "scheduleId": "s-H2B",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic",
+        "effectiveFrom": "2026-01-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+         {
+          "lowerMinor": "1",
+          "upperMinor": null,
+          "fixedFeeMinor": "900",
+          "percentageFee": "0"
+         }
+        ]
+       }
+      },
+      {
+       "hopId": "Z1",
+       "provider": "prov-H1",
+       "fromNode": "US-BANK",
+       "toNode": "JP-BANK",
+       "fromCurrency": "USD",
+       "toCurrency": "JPY",
+       "fxQuote": {
+        "quoteId": "Q1",
+        "baseCurrency": "USD",
+        "quoteCurrency": "JPY",
+        "rate": "149.5",
+        "quotedAt": "2026-03-02T08:55:00Z",
+        "expiresAt": "2026-03-02T09:30:00Z"
+       },
+       "cutoffTime": "16:00",
+       "settlementMinutes": 30,
+       "complianceEligible": true,
+       "sanctionsCleared": true,
+       "available": true,
+       "maxAmountMinor": null,
+       "feeSchedule": {
+        "scheduleId": "s-Z1",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic",
+        "effectiveFrom": "2026-01-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+         {
+          "lowerMinor": "1",
+          "upperMinor": null,
+          "fixedFeeMinor": "2500",
+          "percentageFee": "0.001"
+         }
+        ]
+       }
+      }
+     ],
+     "search": {
+      "maxHops": 3,
+      "maxPaths": 2
+     },
+     "objective": "min_cost",
+     "requestedAssurance": "none"
+    },
+    "observed": null
+   }
+  ],
+  "baseline": "cheapest_direct",
+  "requestedAssurance": "none"
+ },
+ "output": {
+  "model": "GF-M14",
+  "modelVersion": "payment-tier-route-eval-1.0.0",
+  "configurationSha256": "8dec2e5684c3216fee649d9084a93530e64e14db094df08ddd304606ccc7b0e9",
+  "experimentStatus": "not_run",
+  "assurance": "unsupported_complete_workload",
+  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+  "computationStatus": "computed_provisional",
+  "paymentInitiation": "not_supported_recommendation_only",
+  "routerVersion": "payment-router-fee-tiers-1.0.0",
+  "baseline": "cheapest_direct",
+  "units": {
+   "amounts": "integer minor units of the stated currency",
+   "fees": "integer minor units of the hop fromCurrency; tier bounds in the same units",
+   "fxRate": "quoteCurrency major units per 1 baseCurrency major unit (exact decimal)",
+   "cost": "destination-currency minor units, exact ratio: referenceLanded - landed",
+   "times": "UTC instants YYYY-MM-DDTHH:MM:SSZ; cut-offs HH:MM UTC",
+   "latency": "integer minutes",
+   "rates": "exact {numerator, denominator} ratios"
+  },
+  "rules": {
+   "routing": "every case is routed by payment-router-fee-tiers-1.0.0 with its own maxHops, maxPaths and objective",
+   "baseline": "best feasible route among all single-hop paths, from a separate search that maxPaths does not limit; cheapest_direct orders by (cost, arrival, routeId), fastest_direct by (arrival, cost, routeId)",
+   "routeStatus": "recommended; no_feasible_route when a complete search found none; undetermined_search_truncated when a truncated search found none",
+   "savingsDestinationMinor": "chosen landed - baseline landed, only when both exist (positive = chosen delivers more)",
+   "arrivalAdvanceMinutes": "baseline arrival - chosen arrival (positive = chosen earlier)",
+   "landedErrorMinor": "predicted landed - observed landed, only for an observation of the chosen route",
+   "settlementErrorMinutes": "observed arrival - predicted arrival (positive = late)",
+   "aggregation": "by destination currency and by complete or truncated search; amounts are never converted or pooled across either"
+  },
+  "cases": [
+   {
+    "caseId": "complete",
+    "destinationCurrency": "JPY",
+    "search": "complete",
+    "candidatesEvaluated": 3,
+    "routeStatus": "recommended",
+    "chosenRouteId": "H2>H3",
+    "baselineRouteId": "H1",
+    "directRouteMissedBySearch": false,
+    "savingsDestinationMinor": "8733",
+    "arrivalAdvanceMinutes": -150,
+    "observation": "matched",
+    "landedErrorMinor": "500",
+    "settlementErrorMinutes": 30
+   },
+   {
+    "caseId": "truncated",
+    "destinationCurrency": "JPY",
+    "search": "truncated",
+    "candidatesEvaluated": 2,
+    "routeStatus": "recommended",
+    "chosenRouteId": "H2>H3",
+    "baselineRouteId": "Z1",
+    "directRouteMissedBySearch": true,
+    "savingsDestinationMinor": "8733",
+    "arrivalAdvanceMinutes": -150,
+    "observation": "none",
+    "landedErrorMinor": null,
+    "settlementErrorMinutes": null
+   }
+  ],
+  "byDestinationCurrency": {
+   "JPY": {
+    "complete": {
+     "cases": 1,
+     "recommended": 1,
+     "baselineAvailable": 1,
+     "recommendedRate": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "baselineAvailableRate": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "directRouteMissedBySearch": 0,
+     "comparableCases": 1,
+     "meanSavingsDestinationMinor": {
+      "numerator": "8733",
+      "denominator": "1"
+     },
+     "casesChosenDeliversMore": 1,
+     "casesEqual": 0,
+     "casesChosenDeliversLess": 0,
+     "meanArrivalAdvanceMinutes": {
+      "numerator": "-150",
+      "denominator": "1"
+     },
+     "observedCases": 1,
+     "meanLandedErrorMinor": {
+      "numerator": "500",
+      "denominator": "1"
+     },
+     "meanAbsoluteLandedErrorMinor": {
+      "numerator": "500",
+      "denominator": "1"
+     },
+     "meanLatenessMinutes": {
+      "numerator": "30",
+      "denominator": "1"
+     }
+    },
+    "truncated": {
+     "cases": 1,
+     "recommended": 1,
+     "baselineAvailable": 1,
+     "recommendedRate": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "baselineAvailableRate": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "directRouteMissedBySearch": 1,
+     "comparableCases": 1,
+     "meanSavingsDestinationMinor": {
+      "numerator": "8733",
+      "denominator": "1"
+     },
+     "casesChosenDeliversMore": 1,
+     "casesEqual": 0,
+     "casesChosenDeliversLess": 0,
+     "meanArrivalAdvanceMinutes": {
+      "numerator": "-150",
+      "denominator": "1"
+     },
+     "observedCases": 0,
+     "meanLandedErrorMinor": null,
+     "meanAbsoluteLandedErrorMinor": null,
+     "meanLatenessMinutes": null
+    }
+   }
+  },
+  "thresholds": "none_declared: metrics are descriptive only",
+  "limitations": [
+   "Recommendation only: no payment is authorised, initiated or transmitted.",
+   "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+   "No sanctions screening is performed; sanctionsCleared is an input flag.",
+   "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+   "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+   "Fee schedules, tiers and effective dates are caller-declared; no provider schedule is authenticated or approved.",
+   "Tier choice depends only on the amount entering the hop; no volume aggregation across payments or periods.",
+   "Replay cases and observations are caller-supplied; no predictive or savings claim is made beyond them.",
+   "In a truncated case the chosen route is the best of the paths searched, which may not be the best route."
+  ]
+ }
+}
