@@ -465,11 +465,12 @@ def discount_factor(rate, per_year, t):
     return (Q(per_year) / (per_year + rate)) ** t
 
 
-def lifetime_expected_loss(scenarios, ead, rate=None, per_year=1, horizon=None):
+def lifetime_expected_loss(scenarios, ead, rate, per_year, horizon):
     """Probability-weighted ``sum_t PD_t LGD_t EAD_t DF_t`` over the first ``horizon`` periods.
 
     ``scenarios`` maps id -> ``(weight, pd_curve, lgd_curve)``. ``rate=None``
-    means undiscounted. Returns ``(weighted, per_scenario)``.
+    means undiscounted and ``horizon=None`` means the whole life; both, and the periods
+    per year, must be stated because none has a default. Returns ``(weighted, per_scenario)``.
     """
     ead = [q(x) for x in ead]
     if any(x < 0 for x in ead):
