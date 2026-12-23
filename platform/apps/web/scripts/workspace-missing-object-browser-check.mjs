@@ -52,14 +52,11 @@ try {
     assert.match(page.url(), /\/models\/renewable-project-modeler$/);
     await page.getByRole("heading", { name: "Recorded renewable results" }).waitFor();
 
-    // 3. A view the model does not offer is distinct; focus starts on the explanation.
-    await open("/models/claim-fraud-vision/results");
-    assert.equal(await state.getAttribute("data-missing"), "unoffered_view");
-    assert.equal(await heading.textContent(), "View not offered for this model");
-    assert.match(await state.textContent(), /Claim Fraud Vision exists, but it does not offer a “results” view/);
-    await page.waitForFunction(() => document.activeElement?.id === "missing-heading");
-    await activate(recovery.getByRole("link", { name: "Return to Claim Fraud Vision" }));
-    assert.match(page.url(), /\/models\/claim-fraud-vision$/);
+    // 3. Every catalogue model now has a results view, so an address below a model that no route offers is an
+    // unmatched address (app/not-found.tsx), not a missing workspace object.
+    await open("/models/claim-fraud-vision/monitoring");
+    assert.equal(await state.getAttribute("data-missing"), "route");
+    await page.getByRole("heading", { level: 1, name: "Page not found" }).waitFor();
 
     // 4. Malformed version for a known model keeps the model; Back returns to the state; Tab reaches recovery.
     await open("/models/renewable-project-modeler/versions/v%201");
