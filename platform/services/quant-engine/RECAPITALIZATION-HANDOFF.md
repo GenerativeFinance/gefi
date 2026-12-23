@@ -11,3 +11,15 @@ Remaining: partial refinancing, equity/conversion ownership changes, before/afte
 ## Rate-sweep declaration (#140)
 
 `declarations/recapitalization-rate-sweep-1.0.0.json` pins the unchanged `recapitalization_scenarios` producer and its import closure. The nested input and outcome schemas are those of `recapitalization-1.1.0`. It records `not_run`: the registered GF-M27 study used 1.0.0.
+
+## recapitalization-before-after-1.0.0 (#140)
+
+`gefi_quant.recapitalization_before_after.recapitalization_before_after` runs the supplied old facilities as if they were kept, runs `recapitalization-1.1.0` unchanged, and compares interest, fees, coverage, maturity concentration and net debt over the same periods and operating cash flows.
+
+- The change in ending net debt is split into fees, penalties, distribution, new equity and the change in interest and recurring fees. The residual is exactly 0. A distribution appears there and never in financing cost.
+- Old facility identifiers, principal and accrued interest must match the payoff. Rates and maturities are caller inputs.
+- If either side cannot meet its payments there is no comparison, and the side is named.
+- Coverage is operating cash flow over amounts due, not a covenant definition.
+- Costs beyond the supplied periods are not compared, so a longer maturity can look cheaper than it is.
+
+No study was run on this version. Partial refinancing remains unsupported.
