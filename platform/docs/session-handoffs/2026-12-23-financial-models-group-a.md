@@ -45,7 +45,7 @@ The 26 model issues share six criteria:
 | #129 | GF-M16 Tax residency | partial | none | partial | No retained study | [#1211](https://github.com/GenerativeFinance/gefi/pull/1211) |
 | #138 | GF-M25 Spin-off | met | partial: `spin-off-1_0_0` | met | Passed, synthetic exact reproduction | [#1869](https://github.com/GenerativeFinance/gefi/pull/1869) |
 | #139 | GF-M26 Carve-out | met | partial: `carve-out-1_0_0` | met | Passed, synthetic exact reproduction | [#1875](https://github.com/GenerativeFinance/gefi/pull/1875) |
-| #140 | GF-M27 Recapitalization | partial | partial: `recapitalization-1_0_0` | met | Passed, synthetic exact reproduction | [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) |
+| #140 | GF-M27 Recapitalization | partial | partial: `recapitalization-1_0_0` | met | Passed, synthetic exact reproduction | [#1918](https://github.com/GenerativeFinance/gefi/pull/1918), [#1949](https://github.com/GenerativeFinance/gefi/pull/1949) |
 | #141 | GF-M28 Purchase price allocation | partial | none | met | Passed, synthetic exact reproduction | [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) |
 | #142 | GF-M29 Growth equity | met | none | met | Passed, synthetic exact reproduction | [#1940](https://github.com/GenerativeFinance/gefi/pull/1940) |
 | #143 | GF-M30 IPO | met | none | met | Passed, synthetic exact reproduction | [#1936](https://github.com/GenerativeFinance/gefi/pull/1936) |
@@ -76,7 +76,7 @@ The 26 model issues share six criteria:
 | #129 | Conflicting-residence wrapper, coordinated with #1211 | Approved dated jurisdiction and treaty pack |
 | #138 | Statement roll-forward | Approved perimeter; ledger rights |
 | #139 | None found | Approved allocation mapping; ledger rights |
-| #140 | Before and after comparison with supplied old-facility rates | Covenant definitions |
+| #140 | None found | Covenant definitions |
 | #141 | Route a version (Session 02) | Independent accounting, valuation and tax review |
 | #142 | Route a version (Session 02) | Owner-approved successor for the break-even return residue (-9.09e-13) |
 | #143 | Route a version (Session 02) | None recorded beyond the shared blockers |
@@ -119,6 +119,7 @@ Every pull request listed is open. Heads are as of this record.
 | [#1940](https://github.com/GenerativeFinance/gefi/pull/1940) | #142 | `ecc11daa0` | `growth-equity-sensitivity-1.0.0`: growth, margin or exit date changed one at a time |
 | [#1941](https://github.com/GenerativeFinance/gefi/pull/1941) | #115 | `68b2e1f1f` | `black-litterman-returns-1.0.0`: expected returns from an equilibrium prior and investor views |
 | [#1944](https://github.com/GenerativeFinance/gefi/pull/1944) | #151 | `66bbfb47f` | Declarations for the fund cash plan, scenario and stress producers |
+| [#1949](https://github.com/GenerativeFinance/gefi/pull/1949) | #140 | `2d7dfbc06` | `recapitalization-before-after-1.0.0`: keeping the old debt against refinancing it |
 
 [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
 
@@ -128,7 +129,7 @@ Every pull request listed is open. Heads are as of this record.
   - `test_gfm73_execution_references`, only when the suite is split into shards. `test_execution_holdout_retained` patches the trainer and then imports `execution_stress` for the first time, which keeps the mock. It passes alone. Importing `execution_stress` at the top of that test would fix it. Not fixed here.
 - The financial lane passes on the first seven of those branches merged: 2,362 Python and 76 TypeScript tests.
 - #1936 added to that scratch merge: all 2,378 quant tests pass, and 2,257 evaluation tests ran with only the error above.
-- #1940, #1941 and #1944 added to that merge, with the evaluation suite split into three parts: all 2,391 quant and 2,281 evaluation tests and the nine TypeScript declaration checks pass. The error above did not occur with that split.
+- #1940, #1941, #1944 and #1949 added to that merge, with the evaluation suite split into three parts: all 2,397 quant and 2,285 evaluation tests and the nine TypeScript declaration checks pass. The error above did not occur with that split.
 - Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixes it.
 
 ### Merge order
