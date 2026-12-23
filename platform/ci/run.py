@@ -135,6 +135,10 @@ POSTGRES_LIVE_CASES = {
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
     ),
+    "postgres-recovery-driver": (
+        "recovery driver as the operator role dumps and restores every organisation without superuser rights and leaves "
+        "the application role confined",
+    ),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",

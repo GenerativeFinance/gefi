@@ -1,8 +1,15 @@
 // Reconciliation across a schema change (#93): an additive column must not read as a rewritten row, while a
 // changed value, a backfilled new column or a changed audit row still must.
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { addedColumns, auditContinuity, backfilledColumns, reconcileDatabase, tableColumns } from "../src/recovery-driver.js";
+import { addedColumns, auditContinuity, backfilledColumns, postgresRecoveryDriver, reconcileDatabase, tableColumns, targetUrl } from "../src/recovery-driver.js";
+import { DATABASE_ROLES } from "../src/row-level-security.js";
 
 const url = process.env.TEST_RECOVERY_DATABASE_URL;
 
@@ -67,4 +74,74 @@ describe.skipIf(!url)("recovery reconciliation across additive migrations", () =
     const after = await reconcileDatabase(url!, tables, addedColumns(columns, await tableColumns(url!, tables)));
     expect(auditContinuity(before, after).continuous).toBe(false);
   });
+});
+
+// #1274: the documented operator role makes the dump and the restore. TEST_RECOVERY_PG_BIN names the client binaries
+// (default: PATH); they must be at least as new as the server. Two invented organisations, no real data.
+describe.skipIf(!url)("recovery driver as the operator role", () => {
+  const target = "release-validation-operator-role", password = "fixture-only";
+  const A = "12740000-0000-4000-8000-00000000000a", B = "12740000-0000-4000-8000-00000000000b";
+  const as = (role: string) => { const next = new URL(url!); next.username = role; next.password = password; return next.toString(); };
+  const quiet = { max: 1, onnotice: () => undefined };
+  let admin: ReturnType<typeof postgres>, dir: string;
+  const driver = (role: string) => postgresRecoveryDriver({ adminUrl: url!, snapshotDir: dir, pgBin: process.env.TEST_RECOVERY_PG_BIN,
+    operator: { url: as(role), owner: DATABASE_ROLES.migration } });
+  const onTarget = async <T>(base: string, work: (sql: ReturnType<typeof postgres>) => Promise<T>) => {
+    const sql = postgres(targetUrl(base, target), quiet);
+    try { return await work(sql); } finally { await sql.end({ timeout: 1 }); }
+  };
+
+  beforeAll(async () => {
+    dir = mkdtempSync(join(tmpdir(), "gefi-operator-recovery-"));
+    admin = postgres(url!, quiet);
+    await admin.unsafe(`drop database if exists "${target}" with (force)`);
+    await admin.unsafe(`create database "${target}"`);
+    await onTarget(url!, async sql => {
+      await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+      await sql.unsafe(readFileSync(fileURLToPath(new URL("../scripts/setup-database-roles.sql", import.meta.url)), "utf8"));
+      for (const role of Object.values(DATABASE_ROLES)) await sql.unsafe(`alter role ${role} password '${password}'`);
+      for (const [id, slug] of [[A, "operator-a"], [B, "operator-b"]] as const) {
+        await sql.begin(async tx => {
+          await tx`select set_config('gefi.organization_id', ${id}, true)`;
+          await tx`insert into organizations(id, name, slug) values(${id}, ${slug}, ${slug})`;
+          await tx`insert into models(organization_id, name) values(${id}, ${slug})`;
+        });
+      }
+    });
+  }, 120_000);
+  afterAll(async () => {
+    await admin?.unsafe(`drop database if exists "${target}" with (force)`);
+    await admin?.end({ timeout: 1 });
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("dumps and restores every organisation without superuser rights and leaves the application role confined", async () => {
+    const [role] = await admin`select rolsuper, rolcreatedb from pg_roles where rolname = ${DATABASE_ROLES.operator}`;
+    expect(role).toEqual({ rolsuper: false, rolcreatedb: false });
+    const operator = driver(DATABASE_ROLES.operator);
+    const saved = await operator.backup(target);
+    expect(saved.reconciliation.rowCounts).toMatchObject({ organizations: 2, models: 2 });
+    await onTarget(url!, sql => sql.begin(async tx => {
+      await tx`select set_config('gefi.organization_id', ${B}, true)`;
+      await tx`update models set name = 'changed after the backup' where organization_id = ${B}`;
+    }));
+    expect((await operator.reconcile(target)).stateDigest).not.toBe(saved.stateDigest);
+    await operator.restore(saved.snapshotId, target);
+    expect(await operator.reconcile(target)).toEqual(saved.reconciliation);
+    const owners = await onTarget(url!, sql => sql`select distinct tableowner as owner from pg_tables where schemaname in ('public', 'drizzle')`);
+    expect(owners.map(row => row.owner)).toEqual([DATABASE_ROLES.migration]);
+    const seen = (tenant: string) => onTarget(as(DATABASE_ROLES.application), sql => sql.begin(async tx => {
+      if (tenant) await tx`select set_config('gefi.organization_id', ${tenant}, true)`;
+      return (await tx`select name from models`).map(row => row.name);
+    }));
+    expect([await seen(A), await seen(B), await seen("")]).toEqual([["operator-a"], ["operator-b"], []]);
+  }, 120_000);
+
+  it("refuses to back up as the application role, which cannot read every row, without printing the password", async () => {
+    // Its missing grant on the migration history's sequence would already stop it; granted here, row security must.
+    await onTarget(url!, sql => sql`grant select on all sequences in schema drizzle to gefi_app`);
+    const error: Error = await driver(DATABASE_ROLES.application).backup(target).then(() => new Error("backed up"), reason => reason);
+    expect(error.message).toMatch(/row-level security policy for table/);
+    expect(JSON.stringify([error.message, (error as { cmd?: string }).cmd])).not.toContain(password);
+  }, 120_000);
 });

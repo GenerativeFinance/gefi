@@ -7,19 +7,16 @@
 // `postgresRecoveryDriver().restore` is not used: its snapshot index lives in process memory, and a scheduled check
 // starts from a backup file and the previous check's record instead.
 import { createHash, randomBytes } from "node:crypto";
-import { execFile } from "node:child_process";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import postgres from "postgres";
 import {
-  addedColumns, auditContinuity, backfilledColumns, reconcileDatabase, tableColumns, targetUrl, type Reconciliation,
+  addedColumns, auditContinuity, backfilledColumns, reconcileDatabase, runClient, tableColumns, targetUrl, type Reconciliation,
 } from "./recovery-driver.js";
 
-const run = promisify(execFile);
 const sha = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const defaultMigrations = fileURLToPath(new URL("../drizzle", import.meta.url));
 
@@ -139,7 +136,7 @@ export async function runRestoreCheck(options: RestoreCheckOptions): Promise<Res
     created = true;
     // 2. Restore. A truncated, corrupt or foreign file stops here with the backup named.
     try {
-      await run(tool("pg_restore"), ["--exit-on-error", "--no-owner", "--dbname", url, options.backup.file]);
+      await runClient(tool("pg_restore"), ["--exit-on-error", "--no-owner"], url, options.backup.file);
     } catch (error) {
       const first = String((error as { stderr?: string }).stderr ?? error).split("\n").find(Boolean) ?? "pg_restore failed";
       fail(`backup_unreadable:${options.backup.id}`);
