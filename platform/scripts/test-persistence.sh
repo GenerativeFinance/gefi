@@ -61,6 +61,10 @@ TEST_JOB_DISPATCH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/g
 docker exec "$container" createdb -U gefi gefi_output_store_test
 TEST_OUTPUT_STORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_output_store_test" \
   run_suite postgres-output-store tests/output-store.test.ts
+# #1526 restored ledger and object store from different moments, compared through a checkpoint. It creates its own copies.
+docker exec "$container" createdb -U gefi gefi_recovery_checkpoint_test
+TEST_RECOVERY_CHECKPOINT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_checkpoint_test" \
+  run_suite postgres-recovery-checkpoint tests/recovery-checkpoint.test.ts
 # Recovery reconciliation across additive migrations (#93): only a rewrite or backfill reads as changed state.
 docker exec "$container" createdb -U gefi gefi_recovery_driver_test
 TEST_RECOVERY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_driver_test" \
