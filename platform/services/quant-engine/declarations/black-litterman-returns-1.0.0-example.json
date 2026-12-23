@@ -1,0 +1,267 @@
+{
+ "input": {
+  "market": {
+   "currency": "USD",
+   "minorDigits": 2,
+   "asOfDate": "2026-01-01",
+   "period": {
+    "start": "2026-01-01",
+    "endExclusive": "2027-01-01",
+    "returnType": "simple"
+   },
+   "covarianceAsOfDate": "2026-01-01",
+   "covariancePeriod": {
+    "start": "2026-01-01",
+    "endExclusive": "2027-01-01",
+    "returnType": "simple"
+   },
+   "returnUnit": "decimal_return",
+   "covarianceUnit": "decimal_return_squared",
+   "assetIds": [
+    "A",
+    "B"
+   ],
+   "assetCurrencies": [
+    "USD",
+    "USD"
+   ],
+   "covarianceAssetIds": [
+    "A",
+    "B"
+   ],
+   "covariance": [
+    [
+     "0.04",
+     "0.01"
+    ],
+    [
+     "0.01",
+     "0.02"
+    ]
+   ],
+   "covarianceSourceId": "synthetic-covariance"
+  },
+  "equilibrium": {
+   "weights": [
+    "0.5",
+    "0.5"
+   ],
+   "weightsAsOfDate": "2026-01-01",
+   "weightsSourceId": "synthetic-weights",
+   "riskAversion": "2",
+   "priorScale": "0.25",
+   "riskFreeReturn": "0.02"
+  },
+  "views": {
+   "items": [
+    {
+     "id": "a-up",
+     "asOfDate": "2025-12-31",
+     "exposures": [
+      "1",
+      "0"
+     ],
+     "excessReturn": "0.08"
+    },
+    {
+     "id": "a-over-b",
+     "asOfDate": "2025-12-30",
+     "exposures": [
+      "1",
+      "-1"
+     ],
+     "excessReturn": "0.01"
+    }
+   ],
+   "covariance": [
+    [
+     "0.01",
+     "0.004"
+    ],
+    [
+     "0.004",
+     "0.02"
+    ]
+   ]
+  },
+  "viewCovarianceScales": [
+   "0.5",
+   "2"
+  ],
+  "requestedAssurance": "none"
+ },
+ "output": {
+  "model": "GF-M02",
+  "modelVersion": "black-litterman-returns-1.0.0",
+  "configurationSha256": "7dc4c2cd10605ac16208d11bf403dbfd737f0be009b2d0a5c87a6dddac0ffbfd",
+  "experimentStatus": "not_run",
+  "assurance": "unsupported_complete_workload",
+  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+  "currency": "USD",
+  "period": {
+   "start": "2026-01-01",
+   "endExclusive": "2027-01-01",
+   "returnType": "simple"
+  },
+  "computationStatus": "computed",
+  "assets": [
+   {
+    "assetId": "A",
+    "equilibriumWeight": {
+     "numerator": "1",
+     "denominator": "2"
+    },
+    "priorExcessReturn": {
+     "numerator": "1",
+     "denominator": "20"
+    },
+    "posteriorExcessReturn": {
+     "numerator": "589",
+     "denominator": "9355"
+    },
+    "posteriorTotalReturn": {
+     "numerator": "7761",
+     "denominator": "93550"
+    },
+    "changeByView": [
+     {
+      "viewId": "a-up",
+      "change": {
+       "numerator": "203",
+       "denominator": "9355"
+      }
+     },
+     {
+      "viewId": "a-over-b",
+      "change": {
+       "numerator": "-327",
+       "denominator": "37420"
+      }
+     }
+    ]
+   },
+   {
+    "assetId": "B",
+    "equilibriumWeight": {
+     "numerator": "1",
+     "denominator": "2"
+    },
+    "priorExcessReturn": {
+     "numerator": "3",
+     "denominator": "100"
+    },
+    "posteriorExcessReturn": {
+     "numerator": "7173",
+     "denominator": "187100"
+    },
+    "posteriorTotalReturn": {
+     "numerator": "2183",
+     "denominator": "37420"
+    },
+    "changeByView": [
+     {
+      "viewId": "a-up",
+      "change": {
+       "numerator": "203",
+       "denominator": "37420"
+      }
+     },
+     {
+      "viewId": "a-over-b",
+      "change": {
+       "numerator": "109",
+       "denominator": "37420"
+      }
+     }
+    ]
+   }
+  ],
+  "views": [
+   {
+    "viewId": "a-up",
+    "viewExcessReturn": {
+     "numerator": "2",
+     "denominator": "25"
+    },
+    "priorExcessReturn": {
+     "numerator": "1",
+     "denominator": "20"
+    },
+    "posteriorExcessReturn": {
+     "numerator": "589",
+     "denominator": "9355"
+    }
+   },
+   {
+    "viewId": "a-over-b",
+    "viewExcessReturn": {
+     "numerator": "1",
+     "denominator": "100"
+    },
+    "priorExcessReturn": {
+     "numerator": "1",
+     "denominator": "50"
+    },
+    "posteriorExcessReturn": {
+     "numerator": "4607",
+     "denominator": "187100"
+    }
+   }
+  ],
+  "meanEstimateCovariance": [
+   [
+    {
+     "numerator": "911",
+     "denominator": "187100"
+    },
+    {
+     "numerator": "289",
+     "denominator": "187100"
+    }
+   ],
+   [
+    {
+     "numerator": "289",
+     "denominator": "187100"
+    },
+    {
+     "numerator": "753",
+     "denominator": "187100"
+    }
+   ]
+  ],
+  "viewCovarianceSensitivity": [
+   {
+    "scale": "0.5",
+    "posteriorExcessReturns": [
+     {
+      "numerator": "567",
+      "denominator": "8390"
+     },
+     {
+      "numerator": "3647",
+      "denominator": "83900"
+     }
+    ]
+   },
+   {
+    "scale": "2",
+    "posteriorExcessReturns": [
+     {
+      "numerator": "1476",
+      "denominator": "25195"
+     },
+     {
+      "numerator": "17537",
+      "denominator": "503900"
+     }
+    ]
+   }
+  ],
+  "optimiserExpectedReturns": [
+   "0.082960983431",
+   "0.058337787280"
+  ],
+  "viewStatus": "caller_supplied_not_validated_forecasts"
+ }
+}
