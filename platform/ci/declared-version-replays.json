@@ -213,6 +213,13 @@
    "test": "evaluation/tests/test_fund_cash_model_example_replay.py::FundCashModelExampleReplay.test_retained_example_reproduces_exactly"
   },
   {
+   "version": "fund-performance-1.0.1",
+   "entry": "gefi_quant.fund_performance_101.fund_performance",
+   "evidence": "services/quant-engine/declarations/fund-performance-1.0.1-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_fund_performance_101_declaration.py::FundPerformance101DeclarationTests.test_example_and_every_retained_case_meet_the_schemas"
+  },
+  {
    "version": "futures-calendar-marks-1.0.0",
    "entry": "gefi_quant.futures_calendar_marks.futures_calendar_marks",
    "evidence": "services/quant-engine/declarations/futures-calendar-marks-1.0.0-example.json",
