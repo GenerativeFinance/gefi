@@ -1,8 +1,8 @@
 # Funding workflow reference
 
-Offline reference for [#1570](https://github.com/GenerativeFinance/gefi/issues/1570), [#1571](https://github.com/GenerativeFinance/gefi/issues/1571) and [#1572](https://github.com/GenerativeFinance/gefi/issues/1572). It never submits an application, contacts a funder, pays anyone or changes a project's cash. Every sponsor, notice and award in its tests is fictional.
+Offline reference for [#1570](https://github.com/GenerativeFinance/gefi/issues/1570), [#1571](https://github.com/GenerativeFinance/gefi/issues/1571), [#1572](https://github.com/GenerativeFinance/gefi/issues/1572) and the obligations in [#1573](https://github.com/GenerativeFinance/gefi/issues/1573). It never submits an application, contacts a funder, pays anyone or changes a project's cash. Every sponsor, notice and award in its tests is fictional.
 
-The code is `platform/packages/schemas/src/domain/funding-workflow.ts`. It continues from the [funding scope](funding-scope-reference.md) reference and the merged notice, eligibility and funding-gap references.
+The code is `funding-workflow.ts` and `funding-lifecycle.ts` in `platform/packages/schemas/src/domain/`. It continues from the [funding scope](funding-scope-reference.md) reference and the merged notice, eligibility and funding-gap references.
 
 ## Sponsorships and bounties
 
@@ -19,6 +19,24 @@ The code is `platform/packages/schemas/src/domain/funding-workflow.ts`. It conti
 - An approval belongs to one package digest. Any change to a reviewed part invalidates it.
 - The notice revision, state, deadline, currency and ceiling, the reviewer's grant, open conditions and project access are checked again at export.
 
+## Source evidence
+
+- An application names the digest of one funding-gap calculation (#1568). Export recomputes that digest from the stored output.
+- The calculation must be for the same project and currency, and both of its source runs must still be approved. A corrected run, or one whose approval was withdrawn, stops the export.
+- `gapCoverage` compares the request with the gap. Money expected on or after the breach day leaves the whole gap open. It says nothing about whether an award is likely.
+- The tests read the output of the Python calculation, and a Python test reproduces that file.
+
+## Stages
+
+| Stage | Meaning |
+|---|---|
+| Draft | An export check fails, a reviewer refused it, or the funder returned it. The detail names which. |
+| Approved | Every export check passes now. A person may submit it. |
+| Submitted | A person stated a submission. The detail says whether it has been checked. |
+| Awarded | An award is recorded: conditional, confirmed or disputed. |
+| Rejected | The funder declined it. |
+| Withdrawn | Before or after submission. |
+
 ## Submissions
 
 - A portal visit, an export, a stated submission and an independently checked acknowledgment are four different records.
@@ -26,11 +44,17 @@ The code is `platform/packages/schemas/src/domain/funding-workflow.ts`. It conti
 - One award is recorded. A contradictory amount becomes a dispute for a reviewer, and the first documented amount stays.
 - A late receipt is kept and does not revive a withdrawn application.
 
+## After an award
+
+- Each obligation cites a clause of the accepted terms. Every milestone in the submitted package needs one.
+- An obligation is met when all its evidence is present and its reviewer, who is not its owner, accepts it. Corrected or withdrawn evidence cancels that acceptance.
+- Only a document from the funder moves a date or waives a duty. Late evidence stays marked late.
+- Meeting an obligation records no payment. Spending and receipts stay in the merged award reconciliation (#1573).
+
 ## Not done
 
 - No storage, route or UI. `funding-brief.ts` still keeps drafts in the browser tab.
 - Permitted funding activities depend on #1254, which is unanswered.
-- Post-award restrictions and obligations are in the merged award reconciliation (#1573).
 - Caller-supplied times, grants and notices are trusted here. A service must supply them.
 
 ## Reproduce
@@ -38,5 +62,5 @@ The code is `platform/packages/schemas/src/domain/funding-workflow.ts`. It conti
 From `platform/packages/schemas`:
 
 ```sh
-pnpm exec vitest run src/domain/funding-workflow.test.ts
+pnpm exec vitest run src/domain/funding-workflow.test.ts src/domain/funding-lifecycle.test.ts
 ```

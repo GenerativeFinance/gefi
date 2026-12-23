@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { exportApplication, fundingTotals, previewApplication, previewImport, recordSubmission, recordWork, saveOffer, startWork, submissionState, submissionView, verifyApplicationFile,
   type Application, type FundingOffer, type SubmissionEvent, type WorkLog } from "./funding-workflow";
@@ -70,11 +71,13 @@ describe("work", () => {
   });
 });
 
-const application = (change: Partial<Application> = {}): Application => ({ id: "app-1", projectId: "project-1", applicantId: "institute", preparedBy: "preparer", audienceId: "fictional-agency", notice: { id: "notice-1", revision: "r1" }, fundingGapRunDigest: hash("1"), requested: { currency: "USD", minor: "10000000" }, matchMinor: "2500000",
+/** What the Python reference returned for its own fictional project. Its test keeps this file current. */
+const gap = JSON.parse(readFileSync(new URL("../../../../services/quant-engine/tests/fixtures/project-funding-gap.expected.json", import.meta.url), "utf8"));
+const application = (change: Partial<Application> = {}): Application => ({ id: "app-1", projectId: gap.sources.dated.projectId, applicantId: "institute", preparedBy: "preparer", audienceId: "fictional-agency", notice: { id: "notice-1", revision: "r1" }, fundingGapRunDigest: gap.calculationSha256, requested: { currency: "USD", minor: "10000000" }, matchMinor: "2500000",
   budget: [{ id: "staff", label: "Research staff", minor: "7000000", funding: "requested", confidential: false }, { id: "vendor-a", label: "RESTRICTED vendor A", minor: "2000000", funding: "requested", confidential: true }, { id: "vendor-b", label: "RESTRICTED vendor B", minor: "1000000", funding: "requested", confidential: true }, { id: "lab", label: "Laboratory time", minor: "2500000", funding: "match", confidential: false }],
   milestones: [{ id: "m1", dueOn: "2027-09-01" }], claims: [{ id: "c1", text: "The funding gap opens in June.", sourceDigest: hash("2"), ownerId: "finance", disclosure: "permitted", generated: true, reviewed: true }, { id: "c2", text: "RESTRICTED licence text", sourceDigest: hash("3"), ownerId: "finance", disclosure: "unlicensed", generated: false, reviewed: true }],
   attachments: [{ id: "plan", sha256: hash("4"), disclosure: "permitted" }, { id: "RESTRICTED-payroll", sha256: hash("5"), disclosure: "confidential" }], requiredAttachmentIds: ["plan"], ...change });
-const now = "2027-03-01T00:00:00Z", context = { now, readableProjectIds: ["project-1"] };
+const now = "2027-03-01T00:00:00Z", context = { now, readableProjectIds: [gap.sources.dated.projectId as string], fundingGap: gap as unknown, currentRunDigests: [gap.sources.dated.artifactSha256, gap.sources.monthly.artifactSha256] as string[] };
 const notice = (change = {}) => ({ id: "notice-1", revision: "r1", state: "open", deadline: "2027-03-15T17:00:00Z", currency: "USD", ceilingMinor: "10000000", ...change });
 const approve = async (a = application(), change = {}) => ({ packageDigest: (await previewApplication(a)).packageDigest, reviewerId: "reviewer", grantFrom: "2027-01-01T00:00:00Z", grantUntil: "2027-04-01T00:00:00Z", decision: "approve", conditions: [], dissent: ["Timeline is tight"], at: "2027-02-20T00:00:00Z", ...change });
 
@@ -109,9 +112,24 @@ describe("application package", () => {
 
   it("invalidates the approval when any reviewed part changes and hides a project that was lost", async () => {
     const approval = await approve(), a = application();
-    for (const change of [{ audienceId: "other" }, { fundingGapRunDigest: hash("9") }, { milestones: [{ id: "m1", dueOn: "2027-10-01" }] }, { attachments: [{ ...a.attachments[0]!, sha256: hash("9") }] }])
+    for (const change of [{ audienceId: "other" }, { milestones: [{ id: "m1", dueOn: "2027-10-01" }] }, { attachments: [{ ...a.attachments[0]!, sha256: hash("9") }] }])
       expect(await exportApplication({ ...a, ...change }, approval, notice(), context)).toEqual({ exported: false, reasons: ["approval_for_another_package"] });
     expect(await exportApplication(a, approval, notice(), { ...context, readableProjectIds: [] })).toEqual({ exported: false, reasons: ["not_found"] });
+  });
+});
+
+describe("source evidence", () => {
+  const refused = async (change: object, a = application()) => { const r = await exportApplication(a, await approve(a), notice(), { ...context, ...change }); return r.exported ? [] : r.reasons; };
+  it("needs the exact calculation, for this project and currency", async () => {
+    expect(await refused({ fundingGap: null })).toEqual(["gap_missing"]);
+    expect(await refused({ fundingGap: { ...gap, reserveMinor: "1" } })).toEqual(["gap_changed"]);
+    expect(await refused({}, application({ fundingGapRunDigest: hash("9") }))).toEqual(["gap_for_another_calculation"]);
+    expect(await refused({ readableProjectIds: ["project-2"] }, application({ projectId: "project-2" }))).toEqual(["gap_for_another_project"]);
+    expect(await refused({}, application({ requested: { currency: "CAD", minor: "10000000" } }))).toEqual(["gap_currency_mismatch", "notice_currency_mismatch"]);
+  });
+  it("stops when either source run is corrected or its approval is withdrawn", async () => {
+    expect(await refused({ currentRunDigests: [gap.sources.dated.artifactSha256] })).toEqual(["gap_source_not_current:synthetic-24-month"]);
+    expect(await refused({ currentRunDigests: [] })).toEqual(["gap_source_not_current:synthetic-13-week", "gap_source_not_current:synthetic-24-month"]);
   });
 });
 
