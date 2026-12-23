@@ -51,7 +51,7 @@ The 26 model issues share six criteria:
 | #143 | GF-M30 IPO | met | none | met | Passed, synthetic exact reproduction | [#1936](https://github.com/GenerativeFinance/gefi/pull/1936) |
 | #144 | GF-M31 Startup financial model | met | largely met: `startup-1_0_0` | met | Passed, synthetic exact reproduction | [#1841](https://github.com/GenerativeFinance/gefi/pull/1841) |
 | #145 | GF-M32 VC method valuation | met | partial: `vc-valuation-1_0_0` | met | Passed, synthetic exact reproduction | [#1841](https://github.com/GenerativeFinance/gefi/pull/1841), [#1935](https://github.com/GenerativeFinance/gefi/pull/1935) |
-| #151 | GF-M39 Fund cash flows | partial | partial: `fund-cash-model-1_0_0` | partial | Two studies passed; no admitted GF-M39 protocol | none |
+| #151 | GF-M39 Fund cash flows | partial | partial: `fund-cash-model-1_0_0` | partial | Two studies passed; no admitted GF-M39 protocol | [#1944](https://github.com/GenerativeFinance/gefi/pull/1944) |
 
 ### What remains for each
 
@@ -82,7 +82,7 @@ The 26 model issues share six criteria:
 | #143 | Route a version (Session 02) | None recorded beyond the shared blockers |
 | #144 | None found | Whole-customer cohort rounding policy |
 | #145 | None found | None recorded beyond the shared blockers |
-| #151 | Declare the cash, scenario and stress modules | Realized-outcome dataset; GF-M39 admission (Session 02) |
+| #151 | Declare the forecast-error and reconciliation entries | Realized-outcome dataset; GF-M39 admission (Session 02) |
 
 ## Cross-model issues
 
@@ -118,6 +118,7 @@ Every pull request listed is open. Heads are as of this record.
 | [#1936](https://github.com/GenerativeFinance/gefi/pull/1936) | #143 | `a8ebaa0f5` | `ipo-holder-ledger-1.0.0`: ownership, sales and lock-ups by holder |
 | [#1940](https://github.com/GenerativeFinance/gefi/pull/1940) | #142 | `ecc11daa0` | `growth-equity-sensitivity-1.0.0`: growth, margin or exit date changed one at a time |
 | [#1941](https://github.com/GenerativeFinance/gefi/pull/1941) | #115 | `68b2e1f1f` | `black-litterman-returns-1.0.0`: expected returns from an equilibrium prior and investor views |
+| [#1944](https://github.com/GenerativeFinance/gefi/pull/1944) | #151 | `66bbfb47f` | Declarations for the fund cash plan, scenario and stress producers |
 
 [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
 
@@ -127,8 +128,7 @@ Every pull request listed is open. Heads are as of this record.
   - `test_gfm73_execution_references`, only when the suite is split into shards. `test_execution_holdout_retained` patches the trainer and then imports `execution_stress` for the first time, which keeps the mock. It passes alone. Importing `execution_stress` at the top of that test would fix it. Not fixed here.
 - The financial lane passes on the first seven of those branches merged: 2,362 Python and 76 TypeScript tests.
 - #1936 added to that scratch merge: all 2,378 quant tests pass, and 2,257 evaluation tests ran with only the error above.
-- #1940 ran the GF-M29 tests (49) and a declaration fuzz only.
-- #1941 ran the GF-M02 and portfolio tests (86) and a declaration fuzz only.
+- #1940, #1941 and #1944 added to that merge, with the evaluation suite split into three parts: all 2,391 quant and 2,281 evaluation tests and the nine TypeScript declaration checks pass. The error above did not occur with that split.
 - Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixes it.
 
 ### Merge order
