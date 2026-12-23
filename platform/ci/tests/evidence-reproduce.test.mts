@@ -82,18 +82,19 @@ const valuationRun = (version = "startup-1_0_0", changes: Changes = {}) => {
 };
 
 /** An admitted GF-M fixture bundle: made at another revision, and possibly on another interpreter. */
-function gfmFixture(experimentId = "GF-M31"): EvidenceRecords {
-  const { manifest, plan, attempt, result, receipt, report } = json(`ci/fixtures/gfm-admission-${experimentId}.json`);
+function gfmFixture(experimentId = "GF-M31", path = `ci/fixtures/gfm-admission-${experimentId}.json`): EvidenceRecords {
+  const { manifest, plan, attempt, result, receipt, report } = json(path);
   return { kind: "gfm_experiment", createdBy: "financial-conformance", manifest, plan, attempt, result, receipt, artifact: encode(report.content),
     protocol: new Uint8Array(readFileSync(join(root, `evaluation/gfm_protocols/${experimentId}.json`))),
     reproduction: { replayClass: "exact_replay", command: `pnpm evidence:reproduce ${experimentId}.json` }, reviews: [], replays: [] };
 }
 
 /** An experiment admitted from this checkout: the fixture's records for the identity and report measured now. */
-async function gfmHere(): Promise<EvidenceRecords> {
-  const fixture = gfmFixture() as EvidenceRecords & { manifest: RunManifest; plan: object; attempt: object; result: object; receipt: { artifact: object } };
-  execFileSync(executable, [join(root, "evaluation/gfm_experiments.py"), temporary, "GF-M31"], { cwd: root, env: { ...process.env, PYTHONPATH: join(root, "services/quant-engine"), PYTHONDONTWRITEBYTECODE: "1" } });
-  const report = new Uint8Array(readFileSync(join(temporary, "GF-M31.json")));
+async function gfmHere(selection = "GF-M31", path?: string): Promise<EvidenceRecords> {
+  const [experimentId] = selection.split("@");
+  const fixture = gfmFixture(experimentId, path) as EvidenceRecords & { manifest: RunManifest; plan: object; attempt: object; result: object; receipt: { artifact: object } };
+  execFileSync(executable, [join(root, "evaluation/gfm_experiments.py"), temporary, selection], { cwd: root, env: { ...process.env, PYTHONPATH: join(root, "services/quant-engine"), PYTHONDONTWRITEBYTECODE: "1" } });
+  const report = new Uint8Array(readFileSync(join(temporary, `${experimentId}.json`)));
   const [source, environment] = [await sourceIdentity(root), await environmentIdentity(root, executable)];
   const { measurement } = JSON.parse(new TextDecoder().decode(report));
   const manifest = await buildManifest({ ...fixture.manifest.body, sourceRevision: source.revision, sourceDigest: source.sourceDigest,
@@ -225,6 +226,18 @@ test("a GF-M result admitted from this checkout reproduces through the replay li
   // Uncommitted changes are a source difference; CI always runs from a clean checkout.
   if (dirty && !process.env.CI) assert.deepEqual([result.reason, result.runnerDifferences], ["source_differs", ["source"]]);
   else assert.equal(result.outcome, "identical", JSON.stringify(result));
+});
+
+test("a GF-M88 result made under protocol v1 still reproduces under v1, though v2 now runs (#1835)", async () => {
+  const records = await gfmHere("GF-M88@v1", "ci/intelligence/fixtures/financial/cases/passed/gfm-admissions/GF-M88.json");
+  const report = JSON.parse(new TextDecoder().decode(records.artifact!)) as { experimentVersion: string; protocolSha256: string };
+  const { parameters } = (records.manifest as RunManifest).body;
+  assert.deepEqual([report.experimentVersion, report.protocolSha256], ["v1", parameters.protocolSha256]);
+  const result = await run(await stored(records));
+  const dirty = execFileSync("git", ["status", "--porcelain", "--", "."], { cwd: root, encoding: "utf8" }).trim() !== "";
+  if (dirty && !process.env.CI) assert.deepEqual([result.reason, result.runnerDifferences], ["source_differs", ["source"]]);
+  // A protocol mismatch would be `producer_differs`. It ran, and its declared wall-clock value keeps it from being exact.
+  else assert.deepEqual([result.outcome, result.reason], ["inconclusive", "approximate_rerun_wall_clock_metric"], JSON.stringify(result));
 });
 
 test("the command prints one JSON result and exits 0, 1 or 2", async () => {

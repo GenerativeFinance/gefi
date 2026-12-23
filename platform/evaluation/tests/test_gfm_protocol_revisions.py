@@ -1,0 +1,92 @@
+"""Later versions of a GF-M protocol (#1835): v2 types v1's randomness and executes everything else unchanged."""
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import gfm_experiments as gfm
+
+REVISED = ('GF-M65', 'GF-M66', 'GF-M88', 'GF-M90', 'GF-M92')
+PCG32 = 'pcg32-xsh-rr-64-32-box-muller-v1'
+WALL_CLOCK = 'simulation-runtime'
+
+
+def comparable(report):
+    """The report without its protocol identity and its one wall-clock value."""
+    rest = {k: v for k, v in report.items() if k not in ('experimentVersion', 'protocolSha256')}
+    return {**rest, 'metrics': [m for m in report['metrics'] if m['id'] != WALL_CLOCK]}
+
+
+class ProtocolRevisionTests(unittest.TestCase):
+    def test_v2_is_what_runs_and_measures_exactly_what_v1_does(self):
+        self.assertEqual([e for e in gfm.experiments() if gfm.load_protocol(e)[0]['version'] != 'v1'], list(REVISED))
+        self.assertEqual(len(gfm.experiments()), 47)
+        for experiment in REVISED:
+            first, second = gfm.run_experiment(experiment, 'v1'), gfm.run_experiment(experiment)
+            self.assertEqual((first['experimentVersion'], second['experimentVersion']), ('v1', 'v2'), experiment)
+            for report, name in ((first, f'{experiment}.json'), (second, f'{experiment}.v2.json')):
+                self.assertEqual(report['protocolSha256'], gfm.sha256((gfm.PROTOCOLS / name).read_bytes()), name)
+            self.assertEqual(comparable(first), comparable(second), experiment)
+
+    def test_command_line_selects_a_version(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for selection, version in (('GF-M65@v1', 'v1'), ('GF-M65@v2', 'v2'), ('GF-M65', 'v2')):
+                self.assertEqual(gfm.main([folder, selection]), 0)
+                self.assertEqual(json.loads((Path(folder) / 'GF-M65.json').read_text())['experimentVersion'], version)
+        for experiment in ('GF-M65', 'GF-M19'):
+            with self.assertRaisesRegex(RuntimeError, 'no registered protocol v3'):
+                gfm.load_protocol(experiment, 'v3')
+
+    def edited(self, experiment, edit):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        copy = Path(folder.name) / 'gfm_protocols'
+        shutil.copytree(gfm.PROTOCOLS, copy)
+        path = copy / f'{experiment}.v2.json'
+        document = json.loads(path.read_text())
+        edit(document)
+        path.write_text(json.dumps(document))
+        return patch.object(gfm, 'PROTOCOLS', copy)
+
+    def test_a_revision_that_disagrees_is_refused(self):
+        def randomness(**changes):
+            return lambda d: d['environment']['randomness'].update(changes)
+        cases = [
+            ('GF-M88', randomness(seeds=[42, 7]), 'declared randomness differs'),
+            ('GF-M88', randomness(seeds=[42, 7, 2027]), 'declared randomness differs'),
+            ('GF-M88', randomness(generator='mt19937'), 'declared randomness differs'),
+            ('GF-M88', lambda d: d['environment'].update(randomness={'kind': 'deterministic'}), 'declared randomness differs'),
+            ('GF-M90', lambda d: d['environment'].update(randomness={'kind': 'seeded', 'seeds': [1], 'generator': PCG32}), 'declared randomness differs'),
+            ('GF-M88', lambda d: d['criteria'][0].update(threshold=26), 'changes the criteria'),
+            ('GF-M88', lambda d: d['metrics'].pop(), 'changes the criteria or metrics'),
+            ('GF-M88', lambda d: d.update(version='v3'), 'does not supersede'),
+            ('GF-M88', lambda d: d['catalogueRevision']['supersedes'].update(sha256='0' * 64), 'does not supersede'),
+        ]
+        for experiment, edit, message in cases:
+            with self.edited(experiment, edit), self.assertRaisesRegex(RuntimeError, message):
+                gfm.load_protocol(experiment)
+
+    def test_a_seed_or_generator_used_at_execution_but_not_declared_is_refused(self):
+        """The registered grid agrees here; only the inputs handed to the model do not."""
+        real = gfm.measure_for('GF-M88')
+
+        def with_input(changes):
+            def measure(protocol, spec, run, observed):
+                metrics = real(protocol, spec, run, observed)
+                run({**spec['cases'][0]['input'], **changes})
+                return metrics
+            return patch.object(gfm, 'measure_for', lambda _: measure)
+        identity = patch.object(gfm, 'measurement_identity', lambda _: {})
+        with identity, with_input({}):
+            self.assertEqual(gfm.run_experiment('GF-M88')['status'], 'passed')
+        for changes in ({'seed': '99'}, {'rng': 'mt19937'}):
+            with identity, with_input(changes), self.assertRaisesRegex(RuntimeError, 'declared randomness differs'):
+                gfm.run_experiment('GF-M88')
+            with identity, with_input(changes):
+                self.assertEqual(gfm.run_experiment('GF-M88', 'v1')['experimentVersion'], 'v1')
+
+
+if __name__ == '__main__':
+    unittest.main()

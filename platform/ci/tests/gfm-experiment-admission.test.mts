@@ -9,6 +9,7 @@ import { bytesDigest, digest, DOMAIN_VERSION, type Admission } from "../../packa
 import { EvidenceRepository } from "../../packages/schemas/src/domain/evidence.ts";
 import { ManifestRepository } from "../../packages/schemas/src/domain/manifests.ts";
 import type { ExperimentPlan } from "../../packages/schemas/src/domain/evidence.ts";
+import { protocolVersions } from "../gfm-protocol-revision.mts";
 import { GFM_REPORT_DETAIL_ENFORCED, GFM_ROLE, REGISTERED_EXPERIMENTS, admitGfmExperiments, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, loadProtocols,
   inventoryInconsistencies, measurementIdentity, producerIdentity, producerVersionId, reportDetailInconsistencies, reportDetailSummary, unavailableLimitations, validateReport,
   type ReferencePlan } from "../gfm-experiment-admission.mts";
@@ -120,11 +121,11 @@ test("fails when a required protocol is omitted or an unregistered one appears",
 
 test("requires a reason for every metric a protocol registers as unavailable", () => {
   const dir = protocolCopy(d => {
-    const raw = JSON.parse(readFileSync(join(folder, "GF-M88.json"), "utf8"));
+    const raw = JSON.parse(readFileSync(join(folder, "GF-M89.json"), "utf8"));
     raw.descriptiveMetrics.find((m: { availability?: string }) => m.availability).availability = "unavailable:";
-    writeFileSync(join(d, "GF-M88.json"), JSON.stringify(raw));
+    writeFileSync(join(d, "GF-M89.json"), JSON.stringify(raw));
   });
-  assert.throws(() => loadProtocols(dir), /gfm_protocol_invalid:GF-M88$/);
+  assert.throws(() => loadProtocols(dir), /gfm_protocol_invalid:GF-M89$/);
 });
 
 test("admits a null metric only with its reason and rejects a registered metric that was never measured", () => {
@@ -442,11 +443,15 @@ test("every single-field edit of a real experiment report is reported but still 
 // running the producer, so an entry cannot be copied from a report whose reference count or protocol differs.
 test("the expected inventory covers every registered experiment at its current protocol and frozen study", () => {
   const { experiments } = JSON.parse(readFileSync(new URL("../../evaluation/gfm-expected-inventory.v1.json", import.meta.url), "utf8")) as
-    { experiments: Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number; basis: string; derivation: string }> };
+    { experiments: Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number; basis: string; derivation: string;
+      revisions?: { version: string; protocolSha256: string }[] }> };
   assert.deepEqual(Object.keys(experiments), REGISTERED_EXPERIMENTS);
   for (const [id, entry] of Object.entries(experiments)) {
     const { protocol, sha } = fixture(id);
-    assert.equal(entry.protocolSha256, sha, id);
+    // Counts were derived from v1; a later version has the same population, so it is listed beside them (#1835).
+    const versions = protocolVersions<{ version: string }>(folder, id).map(v => ({ version: v.protocol.version, protocolSha256: createHash("sha256").update(v.bytes).digest("hex") }));
+    assert.deepEqual([{ version: "v1", protocolSha256: entry.protocolSha256 }, ...(entry.revisions ?? [])], versions, id);
+    assert.equal(versions.at(-1)!.protocolSha256, sha, id);
     const bytes = readFileSync(new URL(`../../services/quant-engine/tests/reference_studies/${protocol.population.study}-inputs.json`, import.meta.url));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), protocol.population.inputSha256, id);
     const cases = JSON.parse(bytes.toString("utf8")).cases as { checks: unknown[] }[];
