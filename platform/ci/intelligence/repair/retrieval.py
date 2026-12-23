@@ -16,19 +16,31 @@ def git_locator(repo, revision, target):
     return matches[0] if len(matches) == 1 and matches[0]["commit"] == revision else None
 
 
+def _components(body):
+    """Every digest a repair receipt rests on. Revoking any of them revokes the lesson."""
+    found = {(body["merge"] or {}).get("record_sha256"), (body["cause"] or {}).get("evidence_sha256")}
+    for part in (body["before"], body["after"]):
+        if part is not None:
+            found |= {part["receipt_sha256"], part["evidence_sha256"], part["fixture_sha256"], part["environment_sha256"]}
+    return found - {None}
+
+
 def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, limit=10):
     """Return exact, admitted lessons and the strongest supported correction, when present.
 
     Admission and revocation sets come from the trusted catalog, outside artifact control.
     A stored lesson is anchored to the failure revision. The receipt records its fix revision separately.
+    A correction is withheld as contested when another admitted lesson records the same fix revision failing.
+    `omitted` counts applicable lessons past the limit; contested fixes are found before the limit is applied.
     """
     if not _matches(SHA, revision) or type(limit) is not int or not 1 <= limit <= 20:
         raise ValueError("query_invalid")
     if admitted is None or revoked is None:
-        return {"state": "authority_unavailable", "items": [], "correction": None, "excluded": {}}
+        return {"state": "authority_unavailable", "items": [], "correction": None, "contested": [], "omitted": 0, "excluded": {}}
+    revoked = frozenset(revoked)
     current = locate(revision, target)
     if current is None:
-        return {"state": "context_unavailable", "items": [], "correction": None, "excluded": {}}
+        return {"state": "context_unavailable", "items": [], "correction": None, "contested": [], "omitted": 0, "excluded": {}}
     items, excluded, seen = [], Counter(), set()
     for lesson in lessons:
         try:
@@ -41,6 +53,9 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
                 continue
             if receipt.get("schema") == REPAIR:
                 body = verify_repair(receipt)
+                if not revoked.isdisjoint(_components(body)):
+                    excluded["revoked_evidence"] += 1
+                    continue
                 observed_revision = body["before"]["revision"]
             elif receipt.get("schema") == OBSERVATION:
                 body = verify_observation(receipt)
@@ -60,6 +75,11 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
         items.append({"state": body["state"], "receipt": receipt, "locator": current})
     items.sort(key=lambda item: (RANK[item["state"]], item["receipt"]["receipt_sha256"]))
     visible = items[:limit]
+    failed = {item["receipt"]["after"]["revision"] for item in items if item["state"] == "unsuccessful_repair"}
+    corrections = [item["receipt"] for item in items if item["state"] == "independently_reproduced_correction"]
+    contested = {receipt["receipt_sha256"] for receipt in corrections if receipt["after"]["revision"] in failed}
     correction = next((item["receipt"]["receipt_sha256"] for item in visible
-                       if item["state"] == "independently_reproduced_correction"), None)
-    return {"state": "available", "items": visible, "correction": correction, "excluded": dict(sorted(excluded.items()))}
+                       if item["state"] == "independently_reproduced_correction"
+                       and item["receipt"]["receipt_sha256"] not in contested), None)
+    return {"state": "available", "items": visible, "correction": correction, "contested": sorted(contested),
+            "omitted": len(items) - len(visible), "excluded": dict(sorted(excluded.items()))}

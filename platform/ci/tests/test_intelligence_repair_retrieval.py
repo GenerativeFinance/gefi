@@ -6,7 +6,7 @@ import unittest
 
 from intelligence.repair import benchmark, retrieval
 from intelligence import manifest
-from intelligence.repair.history import Target, observe
+from intelligence.repair.history import Target, observe, repair, replay
 
 
 class FixtureRetrieval(unittest.TestCase):
@@ -34,6 +34,41 @@ class FixtureRetrieval(unittest.TestCase):
         self.assertEqual(self.lookup(lessons, revoked=None)["state"], "authority_unavailable")
         self.assertEqual(self.lookup(lessons, admitted=set())["excluded"], {"unadmitted": 4})
         self.assertEqual(self.lookup(lessons, locate=lambda *_: None)["state"], "context_unavailable")
+
+    def outcome(self, passed, evidence, revision="9" * 40, **extra):
+        """A repair of the same failure, hand-built so each component digest is known."""
+        def run(commit, ok, digest):
+            return replay(target=self.target, revision=commit, fixture_sha256="a" * 64, environment_sha256="b" * 64,
+                          evidence_sha256=digest * 64, executor="fixture-replay",
+                          counts={"collected": 1, "passed": int(ok), "failed": int(not ok), "skipped": 0})
+        receipt = repair(run(self.revision, False, "1"), candidate_revision=revision, author="fixture-author",
+                         after=run(revision, passed, evidence), reviewer="fixture-review", **extra)
+        return {"receipt": receipt, "locator": benchmark._locator(self.revision, self.target)}
+
+    def test_revoking_any_evidence_a_lesson_rests_on_withholds_the_lesson(self):
+        lesson = self.outcome(True, "2", merge={"revision": "9" * 40, "pull_request": 1, "record_sha256": "c" * 64},
+                              cause={"category": "timing", "evidence_sha256": "d" * 64})
+        receipt = lesson["receipt"]
+        self.assertEqual(self.lookup([lesson])["correction"], receipt["receipt_sha256"])
+        rests_on = {"before": receipt["before"]["receipt_sha256"], "after": receipt["after"]["receipt_sha256"], "before log": "1" * 64,
+                    "after log": "2" * 64, "fixture": "a" * 64, "environment": "b" * 64, "merge": "c" * 64, "cause": "d" * 64}
+        for name, digest in rests_on.items():
+            with self.subTest(name):
+                result = self.lookup([lesson], revoked={digest})
+                self.assertEqual((result["items"], result["correction"], result["excluded"]), ([], None, {"revoked_evidence": 1}))
+        self.assertEqual(self.lookup([lesson], revoked=["e" * 64])["correction"], receipt["receipt_sha256"])
+
+    def test_a_fix_that_also_failed_is_contested_even_when_the_failure_is_past_the_limit(self):
+        fixed, failed = self.outcome(True, "2"), self.outcome(False, "3")
+        other = self.outcome(True, "4", revision="8" * 40)
+        digest = fixed["receipt"]["receipt_sha256"]
+        for limit, omitted in ((10, 0), (1, 1)):
+            result = self.lookup([fixed, failed], limit=limit)
+            self.assertEqual((result["correction"], result["contested"], result["omitted"]), (None, [digest], omitted))
+        # An uncontested correction of the same failure is still served, and a revoked failure contests nothing.
+        self.assertEqual(self.lookup([fixed, failed, other])["correction"], other["receipt"]["receipt_sha256"])
+        withdrawn = self.lookup([fixed, failed], revoked={failed["receipt"]["receipt_sha256"]})
+        self.assertEqual((withdrawn["correction"], withdrawn["contested"]), (digest, []))
 
     def test_mutated_receipt_is_excluded_even_when_its_original_digest_is_admitted(self):
         entry = benchmark._lesson("case", "candidate", "merged", "current")
