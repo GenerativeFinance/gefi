@@ -32,7 +32,9 @@ credential handling, native verification, and external tool calls. Retained
 verification outcomes apply to the named subject and exact artifact. Privacy
 readback preserves conditional accounting separately from deployment
 qualification. Configuration review checks only a supplied binding list
-against a reviewed synthetic list.
+against a reviewed synthetic list. A readback refuses a retained record
+that has a missing or unknown field (`reference_fields_unsupported`), so a
+record marked revoked, withdrawn or invalid never reads back as passed.
 
 Financial outputs preserve exact rational values in the supplied minor unit.
 DCF uses periodic backward recursion with `flows_minor[0]` at time zero.
