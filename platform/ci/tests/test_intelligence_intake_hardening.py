@@ -183,7 +183,7 @@ class Parsing(unittest.TestCase):
                         infra.loads_strict(raw.decode())
 
     def test_an_empty_expected_list_is_not_a_pass(self):
-        document = {"assertions": [{"id": "ga1:" + "a" * 64, "outcome": "passed"}]}
+        document = {"assertions": [{"id": "ga1:" + "a" * 32, "outcome": "passed"}]}
         self.assertEqual(assertions.compare(document, [])["verdict"], "evidence_missing")
 
 
