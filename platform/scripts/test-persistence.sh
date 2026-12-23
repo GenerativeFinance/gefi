@@ -53,6 +53,10 @@ docker exec "$container" createdb -U gefi gefi_audit_chain_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_audit_chain_restored_test --exit-on-error < "$artifacts/audit-chain.dump"
 RESTORE_AUDIT_CHAIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_chain_restored_test" \
   run_suite postgres-audit-chain-restore tests/audit-chain.test.ts
+# #1518 exit package: every table classified, one organisation's rows, withheld values, and the standalone reader.
+docker exec "$container" createdb -U gefi gefi_tenant_exit_test
+TEST_TENANT_EXIT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tenant_exit_test" \
+  run_suite postgres-tenant-exit tests/tenant-exit.test.ts
 # Recovery reconciliation across additive migrations (#93): only a rewrite or backfill reads as changed state.
 docker exec "$container" createdb -U gefi gefi_recovery_driver_test
 TEST_RECOVERY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_driver_test" \
