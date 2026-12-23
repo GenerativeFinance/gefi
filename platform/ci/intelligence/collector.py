@@ -51,6 +51,7 @@ import json
 import re
 import stat
 import zipfile
+from pathlib import Path
 from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
 
@@ -88,6 +89,41 @@ def exact_host(host: object) -> bool:
     """A lower-case DNS name: no wildcard, pattern, port, IP literal or api.github.com itself."""
     return (isinstance(host, str) and bool(HOST.match(host)) and host != API_HOST
             and not host.split(".")[-1].isdigit())
+
+
+HOSTS_SCHEMA = "gefi.ci-intel.download-hosts.v1"
+PUBLISHED_HOSTS = Path(__file__).with_name("github-download-hosts.v1.json")
+STORAGE_HOST = re.compile(r"^productionresultssa(?:0|[1-9][0-9]{0,2})\.blob\.core\.windows\.net$")
+_HOSTS_KEYS = {"schema", "source", "field", "retrieved", "selection", "observed_redirects", "hosts"}
+
+
+def _refuse_constant(name):
+    raise ValueError(name)
+
+
+def load_download_hosts(path=PUBLISHED_HOSTS) -> tuple[str, ...]:
+    """The pinned copy of GitHub's published artifact storage hosts, validated. Raises ValueError.
+
+    The file is a reviewed snapshot of `api.github.com/meta`, not fetched at run time. Every entry must be an exact
+    storage host, sorted and unique; `observed_redirects` must be a subset. Pass the result as `Policy.download_hosts`.
+    """
+    try:
+        document = json.loads(Path(path).read_text(encoding="utf-8"),
+                              parse_constant=_refuse_constant)
+    except (OSError, ValueError) as error:
+        raise ValueError("download_hosts_unreadable") from error
+    if not isinstance(document, dict) or set(document) != _HOSTS_KEYS or document["schema"] != HOSTS_SCHEMA:
+        raise ValueError("download_hosts_shape_invalid")
+    hosts, observed = document["hosts"], document["observed_redirects"]
+    if not isinstance(hosts, list) or not hosts or not isinstance(observed, list):
+        raise ValueError("download_hosts_shape_invalid")
+    if not all(exact_host(h) and STORAGE_HOST.match(h) for h in hosts):
+        raise ValueError("download_hosts_entry_invalid")
+    if hosts != sorted(set(hosts)):
+        raise ValueError("download_hosts_not_sorted_unique")
+    if not set(observed) <= set(hosts):
+        raise ValueError("download_hosts_observed_missing")
+    return tuple(hosts)
 
 
 @dataclasses.dataclass(frozen=True)

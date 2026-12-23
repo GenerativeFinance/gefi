@@ -385,5 +385,70 @@ class Contract(unittest.TestCase):
         result, _ = run(fake=Fake(target=BLOB.replace("sa7.", "sa31.")))
         self.assertEqual(result["reason"], "url_host_refused")
 
+
+class PublishedHosts(unittest.TestCase):
+    """The pinned snapshot of GitHub's published artifact storage hosts (api.github.com/meta, 2026-12-22)."""
+
+    def setUp(self):
+        import json as _json
+        import tempfile
+        self.json, self.dir = _json, tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.document = _json.loads(c.PUBLISHED_HOSTS.read_text(encoding="utf-8"))
+
+    def write(self, **override):
+        path = Path(self.dir.name) / "hosts.json"
+        path.write_text(self.json.dumps({**self.document, **override}), encoding="utf-8")
+        return path
+
+    def test_snapshot_is_the_published_ranges_exactly(self):
+        hosts = c.load_download_hosts()
+        expected = {f"productionresultssa{n}.blob.core.windows.net"
+                    for n in [*range(0, 20), *range(30, 50), *range(100, 200)]}
+        self.assertEqual(set(hosts), expected)
+        self.assertEqual(len(hosts), 140)
+        self.assertEqual(self.document["source"], "https://api.github.com/meta")
+
+    def test_every_observed_redirect_is_in_the_snapshot(self):
+        hosts = set(c.load_download_hosts())
+        for n in (3, 5, 6, 31):
+            self.assertIn(f"productionresultssa{n}.blob.core.windows.net", hosts)
+
+    def test_policy_with_snapshot_follows_a_published_host_and_refuses_others(self):
+        policy = c.Policy(REPO, download_hosts=c.load_download_hosts())
+        result, _ = run(policy=policy, fake=Fake(target=BLOB.replace("sa7.", "sa31.")))
+        self.assertEqual(result["status"], "collected", result)
+        for host in ("productionresultssa20", "productionresultssa50", "productionresultssa200", "evilresultssa3"):
+            with self.subTest(host=host):
+                result, _ = run(policy=policy, fake=Fake(target=BLOB.replace("productionresultssa7", host)))
+                self.assertEqual(result["reason"], "url_host_refused")
+
+    def test_malformed_snapshots_are_refused(self):
+        hosts = self.document["hosts"]
+        cases = {
+            "download_hosts_entry_invalid": [dict(hosts=["*.blob.core.windows.net"]),
+                                             dict(hosts=["pipelines.actions.githubusercontent.com"]),
+                                             dict(hosts=["productionresultssa01.blob.core.windows.net"]),
+                                             dict(hosts=["Productionresultssa1.blob.core.windows.net"])],
+            "download_hosts_not_sorted_unique": [dict(hosts=list(reversed(hosts))), dict(hosts=hosts + hosts[-1:])],
+            "download_hosts_observed_missing": [dict(hosts=hosts[:1], observed_redirects=hosts[1:2])],
+            "download_hosts_shape_invalid": [dict(schema="gefi.ci-intel.download-hosts.v0"), dict(hosts=[]),
+                                             dict(hosts="productionresultssa1.blob.core.windows.net"), dict(extra=1)],
+        }
+        for reason, overrides in cases.items():
+            for override in overrides:
+                with self.subTest(reason=reason, override=str(override)[:60]), self.assertRaises(ValueError) as caught:
+                    c.load_download_hosts(self.write(**override))
+                self.assertEqual(str(caught.exception), reason)
+        path = Path(self.dir.name) / "nan.json"
+        path.write_text('{"hosts": NaN}', encoding="utf-8")
+        with self.assertRaises(ValueError) as caught:
+            c.load_download_hosts(path)
+        self.assertEqual(str(caught.exception), "download_hosts_unreadable")
+
+    def test_default_policy_still_refuses_every_redirect(self):
+        self.assertEqual(c.Policy(REPO).download_hosts, ())
+
+
 if __name__ == "__main__":
     unittest.main()

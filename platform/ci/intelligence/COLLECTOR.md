@@ -38,7 +38,22 @@ Assumptions, not tested here:
 
 Download hosts are exact, lower-case DNS names. Wildcards, regular expressions, ports, IP literals, single-label names and `api.github.com` itself are refused with `ValueError`. This matches the collector Worker's `egress_hosts` in the infrastructure isolation spec (`gefi.intel-infra.isolation.v1`, #1605), which lists only `api.github.com` today. A deployment must name the same hosts in both places, and each addition is a reviewed change there.
 
-GitHub redirects artifact downloads to a storage host whose account number varies, for example `productionresultssa31.blob.core.windows.net` (observed in this session). A host is not implied by a similar one: allowing `productionresultssa7…` does not allow `productionresultssa31…`. The exact set must come from observed redirects.
+GitHub redirects artifact downloads to a storage host whose account number varies from one download to the next: four requests from this repository went to `productionresultssa3`, `sa5`, `sa6` and `sa31` (all `.blob.core.windows.net`). A host is not implied by a similar one.
+
+### Published host snapshot
+
+GitHub publishes the exact set in `api.github.com/meta`, under `domains.actions_inbound.full_domains` (and again in `domains.actions`). `github-download-hosts.v1.json` is a reviewed snapshot of the storage entries in that list, retrieved on 2026-12-22. It holds 140 exact names, `productionresultssa<N>.blob.core.windows.net` for N in 0–19, 30–49 and 100–199, and every observed redirect is among them. No wildcard is needed, so the snapshot satisfies the isolation spec's rule against wildcards.
+
+`load_download_hosts()` validates the snapshot:
+- exact schema keys;
+- every entry an exact storage host;
+- sorted and unique;
+- `observed_redirects` a subset of `hosts`;
+- strict JSON.
+
+A deployment passes the result as `Policy.download_hosts`. The default policy still refuses every redirect, and the snapshot is never fetched at run time.
+
+When GitHub changes the list, refresh the snapshot by a reviewed edit with a new `retrieved` date. Make the same change to the collector Worker's `egress_hosts` in `infrastructure/cloudflare/intelligence/isolation.v1.json`, which belongs to the isolation spec's owner (#1605). A download that redirects to a host missing from the snapshot is refused with `url_host_refused`. That is the signal that the snapshot needs a refresh.
 
 ## Output document
 
@@ -70,7 +85,7 @@ Run from `platform/ci`:
 python3 -m unittest tests.test_intelligence_collector
 ```
 
-There are 52 tests, covering positive, negative, boundary and regression cases. Fixture archives are built in code with fixed timestamps. The fake transport records every request's headers, so credential isolation is checked directly.
+There are 57 tests, covering positive, negative, boundary and regression cases. Fixture archives are built in code with fixed timestamps. The fake transport records every request's headers, so credential isolation is checked directly.
 
 The file is `platform/ci/tests/test_intelligence_collector.py`, so the existing hosted `python-ci-tests` check discovers it, as it does #1609's `test_intelligence_manifest.py`. No workflow, check name or aggregate is changed.
 
