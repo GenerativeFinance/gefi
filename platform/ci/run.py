@@ -129,6 +129,7 @@ POSTGRES_LIVE_CASES = {
     "postgres-model-definitions": tuple(f"saved model definitions on PostgreSQL {title}" for title in (
         "two editors saving from one version get one new version and a conflict that says what changed",
         "an approval covers its content, ends with a material change and returns with the approved content",
+        "an approved version hands a pinned calculation exactly the input it names, and nothing once that changes",
         "an unsound definition, a missing permission, another project and another tenant are refused",
         "the database itself refuses rewrites, gaps, forks and an author's own approval",
         "versions, approvals and conflicts survive a crashed server",

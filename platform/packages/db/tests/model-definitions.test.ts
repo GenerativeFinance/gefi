@@ -16,6 +16,8 @@ const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const A = "15420000-0000-4000-8000-00000000000a", B = "15420000-0000-4000-8000-00000000000b";
 const user = (n: number) => `15420000-0000-4000-8000-0000000001${String(n).padStart(2, "0")}`;
 const AUTHOR = 1, SECOND = 2, REVIEWER = 3, READER = 4, OTHER_TENANT = 5;
+// The same file is read by test_venture_sensitivity.py, so both languages hold to one request and one digest.
+const venture = JSON.parse(readFileSync(at("../../../services/quant-engine/tests/approved-venture-request.json"), "utf8"));
 const edited = (edit: (body: any) => void) => { const body = definitionFixture(); edit(body); return body; };
 const taxed = (rate: string) => edited(b => { b.inputs[3].maximum = rate; });
 
@@ -85,6 +87,29 @@ if (url) describe("saved model definitions on PostgreSQL", () => {
     expect((await as(READER).read("p1", "approved", 5)).approval.status).toBe("approved");
     await as(REVIEWER).review("p1", "approved", 5, { decision: "withdrawn", reason: "Assumption no longer holds" });
     expect((await as(READER).history("p1", "approved")).versions.map(row => row.approval)).toEqual(["withdrawn", "withdrawn", "draft", "draft", "withdrawn"]);
+  }, 60_000);
+
+  it("an approved version hands a pinned calculation exactly the input it names, and nothing once that changes", async () => {
+    const { body, request } = structuredClone(venture), { dependencyId, modelVersion, input } = request;
+    const ask = (version: number, change = {}, n = READER, project = "p1") => failure(as(n).approvedInput(project, "venture", version, { dependencyId, modelVersion, input, ...change }));
+    await save(AUTHOR, "venture", body, null);
+    expect(await ask(1)).toEqual({ code: "definition_not_approved", detail: { status: "draft" } });
+    await approve(REVIEWER, "venture", 1);
+    await save(AUTHOR, "venture", { ...body, notes: ["Clearer."] }, 1);
+    expect(await as(READER).approvedInput("p1", "venture", 2, { dependencyId, modelVersion, input: Object.fromEntries(Object.entries(input).reverse()) })).toEqual(request);
+    expect((await ask(2, { input: { ...input, exitNetDebtMinor: "1" } })).code).toBe("input_not_approved");
+    expect(await ask(2, { modelVersion: "vc-valuation-2.0.0" })).toEqual({ code: "model_version_not_approved", detail: { approved: "vc-valuation-1.0.0" } });
+    expect((await ask(2, { dependencyId: "engine" })).code).toBe("input_not_pinned");
+    for (const change of [{ input: [] }, { extra: 1 }]) expect((await ask(2, change)).code).toBe("request_invalid");
+    expect((await ask(9)).code).toBe("not_found");
+    expect((await ask(2, {}, READER, "p2")).code).toBe("not_found");
+    expect((await ask(2, {}, OTHER_TENANT)).code).toBe("not_found");
+    // Pinning another input is a material change: that version is a draft, and the approved one still answers.
+    await save(AUTHOR, "venture", { ...body, dependencies: [{ ...body.dependencies[0], sha256: "b".repeat(64) }] }, 2);
+    expect(await ask(3)).toEqual({ code: "definition_not_approved", detail: { status: "draft" } });
+    expect((await ask(1)).code).toBe("ok");
+    await as(REVIEWER).review("p1", "venture", 2, { decision: "withdrawn", reason: "Multiple no longer supported" });
+    for (const version of [1, 2]) expect(await ask(version)).toEqual({ code: "definition_not_approved", detail: { status: "withdrawn" } });
   }, 60_000);
 
   it("an unsound definition, a missing permission, another project and another tenant are refused", async () => {

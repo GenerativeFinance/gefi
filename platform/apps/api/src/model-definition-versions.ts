@@ -3,7 +3,7 @@
 // An approval here says the definition was reviewed. It is not permission to run a model or to use its numbers.
 import type { TenantClient } from "@gefi/db";
 import { canonical, Id } from "@gefi/schemas/domain/common";
-import { bodyDigest, definitionChanges, materialDigest, ModelDefinitionBody } from "@gefi/schemas/domain/model-definition-body";
+import { bodyDigest, calculationInputDigest, definitionChanges, materialDigest, ModelDefinitionBody } from "@gefi/schemas/domain/model-definition-body";
 import { z } from "zod";
 import type { VerifiedDomainPrincipal } from "./domain-access.js";
 import { projectTransactions, type ProjectWork } from "./project-transactions.js";
@@ -15,6 +15,7 @@ const refuse = (code: string, detail?: unknown): never => { throw new Definition
 const Reason = z.string().trim().min(1).max(1000), Version = z.number().int().positive();
 const Save = z.strictObject({ body: z.unknown(), changeReason: Reason, headVersion: Version.nullable(), derivedFrom: Version.nullable() })
   .refine(save => (save.headVersion === null) === (save.derivedFrom === null) && (save.derivedFrom ?? 0) <= (save.headVersion ?? 0));
+const Calculation = z.strictObject({ dependencyId: Id, modelVersion: z.string().min(1).max(64), input: z.record(z.string(), z.json()) });
 const Review = z.strictObject({ decision: z.enum(["approved", "rejected", "withdrawn"]), reason: Reason });
 
 type Row = { version: number; parentVersion: number | null; derivedFrom: number | null; body: string; bodySha256: string; materialSha256: string;
@@ -91,6 +92,27 @@ export function createModelDefinitions(client: TenantClient, principal: Verified
         const rows = await versionsOf(context, definitionId), row = at(rows, version), body = await open(row);
         return { ...row, body, approval: approval(row, rows, await reviewsOf(context, definitionId)), isHead: row === rows.at(-1),
           changes: row.derivedFrom === null ? [] : definitionChanges(await open(at(rows, row.derivedFrom)), body) };
+      });
+    },
+
+    /**
+     * The request a pinned calculation may run on: the version must be approved now, and must name this exact input as a
+     * dependency. A changed input is a changed dependency, so it needs a new version and a new approval first.
+     */
+    async approvedInput(projectId: string, definitionId: string, version: number, raw: unknown) {
+      const request = Calculation.safeParse(raw);
+      if (!request.success) return refuse("request_invalid");
+      const { dependencyId, modelVersion, input } = request.data, inputSha256 = await calculationInputDigest(input);
+      return transaction(projectId, "models:read", async context => {
+        const rows = await versionsOf(context, definitionId), row = at(rows, version), body = await open(row);
+        const decided = approval(row, rows, await reviewsOf(context, definitionId));
+        if (decided.status !== "approved") return refuse("definition_not_approved", { status: decided.status });
+        const pinned = body.dependencies.find(dependency => dependency.id === dependencyId);
+        if (!pinned) return refuse("input_not_pinned");
+        if (pinned.version !== modelVersion) return refuse("model_version_not_approved", { approved: pinned.version });
+        if (pinned.sha256 !== inputSha256) return refuse("input_not_approved");
+        return { schemaVersion: "gefi.approved-calculation-input.v1" as const, projectId, definitionId, version, materialSha256: row.materialSha256,
+          approvedOnVersion: decided.onVersion, reviewerId: decided.reviewerId, dependencyId, modelVersion, inputSha256, input };
       });
     },
 
