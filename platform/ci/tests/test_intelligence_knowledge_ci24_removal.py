@@ -18,14 +18,17 @@ from intelligence.knowledge.ci24 import CONTROLS, ROOT
 
 WORKFLOW = ".github/workflows/platform-ci.yml"
 CODE = "platform/ci/intelligence/"
-# control: [(file, guard, replacement, fixtures that must fail)]
+# control: [(file, guard, replacement, fixtures that must fail)]. A tuple of guards lists equivalent spellings: exactly
+# one must be in the source. #1740 rewrites the streaming check, and either PR may merge first.
 REMOVALS = {
     "redirect_credentials": [
         (CODE + "collector.py", "elif host not in policy.download_hosts:", "elif False:", {"negative"}),
         (CODE + "collector.py", "if hop == 0 and token:", "if token:", {"positive", "negative"}),
     ],
     "digest": [(CODE + "collector.py", 'if document["observed_sha256"] != digest_hex:', "if False:", {"negative"})],
-    "streaming": [(CODE + "collector.py", "if len(buffer) > policy.max_archive_bytes:", "if False:", {"negative"})],
+    "streaming": [(CODE + "collector.py", ("if len(buffer) > policy.max_archive_bytes:",
+                                             "if len(chunk) > policy.max_archive_bytes - len(buffer):"),
+                   "if False:", {"negative"})],
     "decompression": [(CODE + "bounded_archive.py", "if written > ratio_cap:", "if False:", {"negative"})],
     "redaction": [(CODE + "redaction.py", "if redactor.scan(json.dumps(clean, ensure_ascii=False)) or redactor.scan(json.dumps(clean)):",
                    "if False:", {"negative"})],
@@ -87,8 +90,9 @@ class ControlRemoval(unittest.TestCase):
             for number, (path, guard, replacement, expected) in enumerate(removals):
                 root = self.copy()
                 source = (root / path).read_text(encoding="utf-8")
-                self.assertEqual(source.count(guard), 1, f"{control}: the guard moved; update this table: {guard}")
-                (root / path).write_text(source.replace(guard, replacement), encoding="utf-8")
+                guards = [text for text in ((guard,) if isinstance(guard, str) else guard) for _ in range(source.count(text))]
+                self.assertEqual(len(guards), 1, f"{control}: the guard moved; update this table: {guard}")
+                (root / path).write_text(source.replace(guards[0], replacement), encoding="utf-8")
                 jobs.append((control, number, expected, root))
         with ThreadPoolExecutor(4) as pool:
             for (control, number, expected, _), cases in zip(jobs, pool.map(lambda job: self.cases(job[3], job[0]), jobs)):
