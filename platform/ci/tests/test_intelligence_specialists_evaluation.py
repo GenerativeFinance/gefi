@@ -29,7 +29,7 @@ class SpecialistEvaluationTests(unittest.TestCase):
             row = actual["modes"][mode]
             self.assertEqual((row["checks_passed"], row["known_answers_completed"]), (27, eligible))
             self.assertEqual((row["negative_cases"], row["unexpected_results"]), (12, 0))
-        # Every added method both answers a case and refuses or abstains in one role's name; none is left unexercised.
+        # Every added method answers at least one case.
         answered = {task["request"]["tool"] for task in json.loads(evaluation.FIXTURE_V2.read_bytes())["tasks"] if task["kind"] == "known_answer"}
         self.assertEqual(answered, set(dispatch.POLICY_V2.tools) - set(dispatch.POLICY_V1.tools))
 
