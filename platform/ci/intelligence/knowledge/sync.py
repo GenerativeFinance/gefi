@@ -9,10 +9,17 @@ from .release import Signed, Trust, counter, verify_generation, verify_revocatio
 
 
 class LocalStore:
-    def __init__(self, database: str, trust: Trust, *, minimum_epoch: int):
+    def __init__(self, database: str, trust: Trust, *, minimum_epoch: int, previous_trust: Trust | None = None):
+        """`previous_trust` is needed once after a policy or key change, until a feed under `trust` is stored.
+
+        It only checks the feed already stored here, so that its revocations carry over. It never accepts new data.
+        """
         if not counter(minimum_epoch):
             raise Refused("minimum_epoch_invalid")
+        if previous_trust is not None and previous_trust.policy.project != trust.policy.project:
+            raise Refused("project_mismatch")
         self.trust, self.project, self.minimum_epoch = trust, trust.policy.project, minimum_epoch
+        self.previous_trust = previous_trust
         self.db = sqlite3.connect(database, isolation_level=None)
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.executescript("""
@@ -51,6 +58,15 @@ class LocalStore:
             self.db.execute("ROLLBACK")
             raise
 
+    def _stored_revocations(self, stored: Signed):
+        issued = canonical.strict_loads(stored.body)["issued_at"]
+        try:
+            return verify_revocations(stored, self.trust, issued)
+        except Refused as refusal:
+            if self.previous_trust is None or str(refusal) not in ("signed_scope_mismatch", "signing_key_untrusted"):
+                raise
+        return verify_revocations(stored, self.previous_trust, issued)
+
     def refresh_revocations(self, signed: Signed, now: int):
         incoming = verify_revocations(signed, self.trust, now)
         if incoming["epoch"] < self.minimum_epoch:
@@ -66,8 +82,7 @@ class LocalStore:
                     if signed.body != previous_body:
                         raise Refused("revocation_epoch_conflict")
                     return
-                previous = verify_revocations(Signed(previous_body, signature), self.trust,
-                                              canonical.strict_loads(previous_body)["issued_at"])
+                previous = self._stored_revocations(Signed(previous_body, signature))
                 if (previous["epoch"] != epoch or incoming["issued_at"] < previous["issued_at"]
                         or not set(previous["generations"]) <= set(incoming["generations"])
                         or not set(previous["candidate_digests"]) <= set(incoming["candidate_digests"])):
