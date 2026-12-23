@@ -47,10 +47,10 @@ The 26 model issues share six criteria:
 | #139 | GF-M26 Carve-out | met | partial: `carve-out-1_0_0` | met | Passed, synthetic exact reproduction | [#1875](https://github.com/GenerativeFinance/gefi/pull/1875) |
 | #140 | GF-M27 Recapitalization | partial | partial: `recapitalization-1_0_0` | met | Passed, synthetic exact reproduction | [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) |
 | #141 | GF-M28 Purchase price allocation | partial | none | met | Passed, synthetic exact reproduction | [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) |
-| #142 | GF-M29 Growth equity | met | none | met | Passed, synthetic exact reproduction | none |
-| #143 | GF-M30 IPO | met | none | met | Passed, synthetic exact reproduction | none |
+| #142 | GF-M29 Growth equity | met | none | met | Passed, synthetic exact reproduction | [#1940](https://github.com/GenerativeFinance/gefi/pull/1940) |
+| #143 | GF-M30 IPO | met | none | met | Passed, synthetic exact reproduction | [#1936](https://github.com/GenerativeFinance/gefi/pull/1936) |
 | #144 | GF-M31 Startup financial model | met | largely met: `startup-1_0_0` | met | Passed, synthetic exact reproduction | [#1841](https://github.com/GenerativeFinance/gefi/pull/1841) |
-| #145 | GF-M32 VC method valuation | met | partial: `vc-valuation-1_0_0` | met | Passed, synthetic exact reproduction | [#1841](https://github.com/GenerativeFinance/gefi/pull/1841) |
+| #145 | GF-M32 VC method valuation | met | partial: `vc-valuation-1_0_0` | met | Passed, synthetic exact reproduction | [#1841](https://github.com/GenerativeFinance/gefi/pull/1841), [#1935](https://github.com/GenerativeFinance/gefi/pull/1935) |
 | #151 | GF-M39 Fund cash flows | partial | partial: `fund-cash-model-1_0_0` | partial | Two studies passed; no admitted GF-M39 protocol | none |
 
 ### What remains for each
@@ -78,7 +78,7 @@ The 26 model issues share six criteria:
 | #139 | None found | Approved allocation mapping; ledger rights |
 | #140 | Before and after comparison with supplied old-facility rates | Covenant definitions |
 | #141 | Route a version (Session 02) | Independent accounting, valuation and tax review |
-| #142 | One-factor growth and margin grid; route a version (Session 02) | Owner-approved successor for the break-even return residue (-9.09e-13) |
+| #142 | Route a version (Session 02) | Owner-approved successor for the break-even return residue (-9.09e-13) |
 | #143 | Route a version (Session 02) | None recorded beyond the shared blockers |
 | #144 | None found | Whole-customer cohort rounding policy |
 | #145 | None found | None recorded beyond the shared blockers |
@@ -96,7 +96,7 @@ The 26 model issues share six criteria:
 
 ## Progress ledger
 
-Every pull request listed is open. Heads are as of this record. Two branches are pushed without a pull request, because GitHub was rate-limiting new content.
+Every pull request listed is open. Heads are as of this record.
 
 | PR | Issue | Head | Delivers |
 |---|---|---|---|
@@ -114,17 +114,19 @@ Every pull request listed is open. Heads are as of this record. Two branches are
 | [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) | #114, #116, #118 | `1ed403158` | Evaluators that count each row once |
 | [#1915](https://github.com/GenerativeFinance/gefi/pull/1915) | #120 | `35f2b4ea9` | `liquidity-stress-1.1.0`: shocks by declared exposure |
 | [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) | #140, #141 | `15a3a97fe` | Declarations for two existing producers |
-| not opened yet: `claude/adoring-johnson-dg5r2t-145-multiple-basis` | #145 | `5c10d2b20` | `vc-valuation-1.1.0`: refuses a multiple on a different basis |
-| not opened yet: `claude/adoring-johnson-dg5r2t-143-holder-ledger` | #143 | `a8ebaa0f5` | `ipo-holder-ledger-1.0.0`: ownership, sales and lock-ups by holder |
+| [#1935](https://github.com/GenerativeFinance/gefi/pull/1935) | #145 | `5c10d2b20` | `vc-valuation-1.1.0`: refuses a multiple on a different basis |
+| [#1936](https://github.com/GenerativeFinance/gefi/pull/1936) | #143 | `a8ebaa0f5` | `ipo-holder-ledger-1.0.0`: ownership, sales and lock-ups by holder |
+| [#1940](https://github.com/GenerativeFinance/gefi/pull/1940) | #142 | `ecc11daa0` | `growth-equity-sensitivity-1.0.0`: growth, margin or exit date changed one at a time |
 
 [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
 
 ### Verification so far
 
-- A scratch merge of ten branches (#1869, #1875, #1883, #1888, #1895, #1901, #1907, #1915, #1918 and the #145 branch): 2,373 quant tests and the nine TypeScript declaration checks pass. Of 2,253 evaluation tests, one errors:
+- A scratch merge of ten branches (#1869, #1875, #1883, #1888, #1895, #1901, #1907, #1915, #1918 and #1935): 2,373 quant tests and the nine TypeScript declaration checks pass. Of 2,253 evaluation tests, one errors:
   - `test_gfm73_execution_references`, only when the suite is split into shards. `test_execution_holdout_retained` patches the trainer and then imports `execution_stress` for the first time, which keeps the mock. It passes alone. Importing `execution_stress` at the top of that test would fix it. Not fixed here.
 - The financial lane passes on the first seven of those branches merged: 2,362 Python and 76 TypeScript tests.
-- The #143 branch ran focused tests only.
+- #1936: all 2,378 quant tests pass with it added to that scratch merge.
+- #1940 ran the GF-M29 tests (49) and a declaration fuzz only.
 - Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixes it.
 
 ### Merge order
