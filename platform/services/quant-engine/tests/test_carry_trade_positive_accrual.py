@@ -1,4 +1,6 @@
 from datetime import timedelta
+import json
+from pathlib import Path
 import unittest
 
 from gefi_quant.carry_trade import carry_trade as historical
@@ -64,3 +66,11 @@ class PositiveAccrualTests(unittest.TestCase):
         proof = config('-0.1', '-0.1', 3600)
         proof['requestedAssurance'] = 'proof_required'
         self.assertEqual(carry_trade(proof)['code'], 'UNSUPPORTED_CAPABILITY')
+
+    def test_retained_reference_study_reproduces_except_the_version(self):
+        path = Path(__file__).with_name('reference_studies') / 'carry-trade-2026-12-04-observed.json'
+        cases = json.loads(path.read_text())['cases']
+        self.assertEqual(len(cases), 4)
+        for case in cases:
+            with self.subTest(case=case['id']):
+                self.assertEqual(carry_trade(case['input']), {**case['observed'], 'modelVersion': VERSION})
