@@ -41,6 +41,7 @@ test("other paths fall back to a workspace page state, and bad encoding does not
   assert.equal(missingObject("/models", models).kind, "unknown_page");
   assert.equal(missingObject("/models/%E0%A4%A", models).kind, "unknown_model");
   assert.equal(missingState(missingObject("/reports/x", models)).links[0].href, "/home");
+  assert.equal(missingState(missingObject("/evidence/unknown", models)).detail, "No workspace page exists at this address (/evidence/unknown).");
 });
 
 test("no state reads as an access decision or links outside the workspace", () => {

@@ -3,9 +3,11 @@
 Code: `platform/ci/intelligence/fingerprints.py` (stdlib only). Parent: #1594.
 
 Contracts:
-- `gefi.ci-intel.failure-fingerprint.v1`
-- `gefi.ci-intel.coverage.v1`
+- `gefi.ci-intel.failure-fingerprint.v2` (receipt). The fingerprint identity tag stays `gefi.ci-intel.failure-fingerprint.v1`.
+- `gefi.ci-intel.coverage.v2`
 - message normalisation `gefi.ci-intel.message-normalization.v1`
+
+v2 aligns the attribution names with #1609 (`intelligence/manifest.py`): a receipt's `revision` is now `sha`, and coverage's `head_sha` and `observed_revisions` are now `sha` and `observed_shas`. Fingerprint values do not change: the identity still hashes the v1 tag (`FINGERPRINT_IDENTITY`), so a fingerprint recorded before v2 matches one recorded after. The input lane report keeps `run.py`'s own field name, `revision`.
 
 ## Input
 
@@ -44,10 +46,10 @@ Each non-passed check gets one receipt:
 
 ```
 {contract, normalization, fingerprint: "sha256:<hex>", lane, check, status, kind, test_id, file, line,
- normalized_message, revision, source_sha256, dirty, producer{run_id, run_attempt, job, job_id}, report_sha256}
+ normalized_message, sha, source_sha256, dirty, producer{run_id, run_attempt, job, job_id}, report_sha256}
 ```
 
-The `fingerprint` is the SHA-256 of the canonical JSON list `[contract, normalization, lane, check, kind, test_id, file, normalized_message]`.
+The `fingerprint` is the SHA-256 of the canonical JSON list `[identity, normalization, lane, check, kind, test_id, file, normalized_message]`, where `identity` is the frozen tag `gefi.ci-intel.failure-fingerprint.v1`. `sha` is the report's `revision`. `producer` is copied from the report as `run.py` wrote it, so its values are strings.
 
 **What feeds the fingerprint**
 
@@ -70,7 +72,7 @@ The `fingerprint` is the SHA-256 of the canonical JSON list `[contract, normaliz
 
 **What stays outside the fingerprint**
 
-`line`, `revision`, run and attempt ids, and counts are not part of the identity. They are kept as attributes, so the same failure on another commit or attempt has the same fingerprint.
+`line`, `sha`, run and attempt ids, and counts are not part of the identity. They are kept as attributes, so the same failure on another commit or attempt has the same fingerprint.
 
 **Trade-off**
 
@@ -78,23 +80,23 @@ The `fingerprint` is the SHA-256 of the canonical JSON list `[contract, normaliz
 
 ## Coverage
 
-`coverage(expected, reports, head_sha)` takes the expected `(lane, check)` pairs and returns:
+`coverage(expected, reports, sha)` takes the expected `(lane, check)` pairs and returns:
 
 ```
-{contract, head_sha, expected, states{...}, complete, line_coverage: "not_measured", branch_coverage: "not_measured",
- entries[{lane, check, state, status, counts, report_sha256, observed_revisions?}], unexpected[...], invalid_reports[...]}
+{contract, sha, expected, states{...}, complete, line_coverage: "not_measured", branch_coverage: "not_measured",
+ entries[{lane, check, state, status, counts, report_sha256, observed_shas?}], unexpected[...], invalid_reports[...]}
 ```
 
 Each entry's `state` is one of these:
 
 | State | Meaning |
 |---|---|
-| `passed` | Passed, at `head_sha`, with counts that are not empty. |
+| `passed` | Passed, at `sha`, with counts that are not empty. |
 | `not_passed` | The check is present but failed, blocked or skipped. |
 | `empty` | Passed, but `counts.collected == 0`. |
 | `missing` | No report for the lane, or no such check in it. |
 | `stale` | The only reports are for other revisions; they are listed. |
-| `conflict` | Two different reports for the same lane at `head_sha`. Neither is trusted. Byte-identical duplicates are not a conflict. |
+| `conflict` | Two different reports for the same lane at `sha`. Neither is trusted. Byte-identical duplicates are not a conflict. |
 
 - An invalid report covers nothing. It is listed in `invalid_reports` with its digest and reason.
 - `complete` is true only when every expected pair is `passed`.
@@ -109,7 +111,7 @@ Run from `platform/ci`:
 python3 -m unittest tests.test_intelligence_fingerprints
 ```
 
-That runs 22 tests.
+That runs 23 tests.
 
 - The golden fingerprint is the SHA-256 of a hand-written canonical identity string. The regression fixture is the real first failure of `Platform / Python` on #1435: `too many values to unpack (expected 4)`.
 - The tests are in `platform/ci/tests/test_intelligence_fingerprints.py`, so the existing hosted `python-ci-tests` check discovers them. No workflow, check name or aggregate changes.

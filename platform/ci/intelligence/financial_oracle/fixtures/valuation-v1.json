@@ -1,0 +1,1420 @@
+{
+ "contract": "gefi.financial-oracle.valuation.v1",
+ "fixtureVersion": "valuation-fixture-1.0.0",
+ "provenance": "Hand-entered expected values with derivations in each note; not produced by the oracle or a product kernel.",
+ "cases": [
+  {
+   "id": "npv:simple-irr",
+   "op": "npv",
+   "args": {
+    "flows": [
+     -100,
+     110
+    ],
+    "rate": "1/10"
+   },
+   "note": "",
+   "expect": "0"
+  },
+  {
+   "id": "npv:two-roots-at-10",
+   "op": "npv",
+   "args": {
+    "flows": [
+     -100,
+     230,
+     -132
+    ],
+    "rate": "1/10"
+   },
+   "note": "-100 + 209.0909 - 109.0909",
+   "expect": "0"
+  },
+  {
+   "id": "npv:two-roots-at-20",
+   "op": "npv",
+   "args": {
+    "flows": [
+     -100,
+     230,
+     -132
+    ],
+    "rate": "1/5"
+   },
+   "note": "",
+   "expect": "0"
+  },
+  {
+   "id": "npv:two-roots-at-0",
+   "op": "npv",
+   "args": {
+    "flows": [
+     -100,
+     230,
+     -132
+    ],
+    "rate": "0"
+   },
+   "note": "zero rate is the plain sum",
+   "expect": "-2"
+  },
+  {
+   "id": "npv:two-roots-at-15",
+   "op": "npv",
+   "args": {
+    "flows": [
+     -100,
+     230,
+     -132
+    ],
+    "rate": "3/20"
+   },
+   "note": "230/1.15 = 200; 132/1.3225 = 52800/529",
+   "expect": "100/529"
+  },
+  {
+   "id": "npv:zero-rate",
+   "op": "npv",
+   "args": {
+    "flows": [
+     1,
+     2,
+     3
+    ],
+    "rate": "0"
+   },
+   "note": "",
+   "expect": "6"
+  },
+  {
+   "id": "npv:zero-rate-project",
+   "op": "npv",
+   "args": {
+    "flows": [
+     -1000,
+     300,
+     400,
+     500
+    ],
+    "rate": "0"
+   },
+   "note": "",
+   "expect": "200"
+  },
+  {
+   "id": "npv:period-zero-undiscounted",
+   "op": "npv",
+   "args": {
+    "flows": [
+     100
+    ],
+    "rate": "1/10"
+   },
+   "note": "",
+   "expect": "100"
+  },
+  {
+   "id": "npv:negative-rate",
+   "op": "npv",
+   "args": {
+    "flows": [
+     0,
+     100
+    ],
+    "rate": "-1/2"
+   },
+   "note": "",
+   "expect": "200"
+  },
+  {
+   "id": "npv:rate-minus-one",
+   "op": "npv",
+   "args": {
+    "flows": [
+     0,
+     100
+    ],
+    "rate": "-1"
+   },
+   "note": "",
+   "refuse": "RATE_DOMAIN"
+  },
+  {
+   "id": "npv:float-rate",
+   "op": "npv",
+   "args": {
+    "flows": [
+     0,
+     100
+    ],
+    "rate": 0.1
+   },
+   "note": "",
+   "refuse": "NOT_EXACT"
+  },
+  {
+   "id": "npv:no-flows",
+   "op": "npv",
+   "args": {
+    "flows": [],
+    "rate": "0"
+   },
+   "note": "",
+   "refuse": "FLOWS"
+  },
+  {
+   "id": "npv:float-flow",
+   "op": "npv",
+   "args": {
+    "flows": [
+     0,
+     100.5
+    ],
+    "rate": "0"
+   },
+   "note": "",
+   "refuse": "NOT_INTEGER"
+  },
+  {
+   "id": "irr:unique",
+   "op": "irr",
+   "args": {
+    "flows": [
+     -100,
+     110
+    ]
+   },
+   "note": "",
+   "expect": {
+    "status": "unique",
+    "exact": [
+     "1/10"
+    ]
+   }
+  },
+  {
+   "id": "irr:two-roots",
+   "op": "irr",
+   "args": {
+    "flows": [
+     -100,
+     230,
+     -132
+    ]
+   },
+   "note": "classic 10% and 20%",
+   "expect": {
+    "status": "multiple",
+    "exact": [
+     "1/10",
+     "1/5"
+    ]
+   }
+  },
+  {
+   "id": "irr:tangent-double-root",
+   "op": "irr",
+   "args": {
+    "flows": [
+     -100,
+     220,
+     -121
+    ]
+   },
+   "note": "-100(1-1.1x)^2: one distinct root",
+   "expect": {
+    "status": "unique",
+    "exact": [
+     "1/10"
+    ]
+   }
+  },
+  {
+   "id": "irr:three-roots",
+   "op": "irr",
+   "args": {
+    "flows": [
+     -1,
+     6,
+     -11,
+     6
+    ]
+   },
+   "note": "(x-1)(2x-1)(3x-1), x = 1/(1+r)",
+   "expect": {
+    "status": "multiple",
+    "exact": [
+     "0",
+     "1",
+     "2"
+    ]
+   }
+  },
+  {
+   "id": "irr:negative",
+   "op": "irr",
+   "args": {
+    "flows": [
+     -100,
+     50
+    ]
+   },
+   "note": "",
+   "expect": {
+    "status": "unique",
+    "exact": [
+     "-1/2"
+    ]
+   }
+  },
+  {
+   "id": "irr:zero",
+   "op": "irr",
+   "args": {
+    "flows": [
+     -100,
+     100
+    ]
+   },
+   "note": "",
+   "expect": {
+    "status": "unique",
+    "exact": [
+     "0"
+    ]
+   }
+  },
+  {
+   "id": "irr:leading-zero",
+   "op": "irr",
+   "args": {
+    "flows": [
+     0,
+     -100,
+     110
+    ]
+   },
+   "note": "",
+   "expect": {
+    "status": "unique",
+    "exact": [
+     "1/10"
+    ]
+   }
+  },
+  {
+   "id": "irr:no-sign-change-positive",
+   "op": "irr",
+   "args": {
+    "flows": [
+     100,
+     100
+    ]
+   },
+   "note": "",
+   "expect": {
+    "status": "none",
+    "exact": []
+   }
+  },
+  {
+   "id": "irr:no-sign-change-negative",
+   "op": "irr",
+   "args": {
+    "flows": [
+     -100,
+     -50
+    ]
+   },
+   "note": "",
+   "expect": {
+    "status": "none",
+    "exact": []
+   }
+  },
+  {
+   "id": "irr:all-zero",
+   "op": "irr",
+   "args": {
+    "flows": [
+     0,
+     0,
+     0
+    ]
+   },
+   "note": "",
+   "expect": {
+    "status": "undefined",
+    "exact": []
+   }
+  },
+  {
+   "id": "irr:sign-changes-but-no-root",
+   "op": "irr",
+   "args": {
+    "flows": [
+     5,
+     -1,
+     0,
+     3
+    ]
+   },
+   "note": "two sign changes, NPV > 0 for every r > -1",
+   "expect": {
+    "status": "none",
+    "exact": []
+   }
+  },
+  {
+   "id": "irr:sqrt2",
+   "op": "irr",
+   "args": {
+    "flows": [
+     -1,
+     0,
+     2
+    ]
+   },
+   "note": "(1+r)^2 = 2, r = sqrt(2) - 1",
+   "expect": {
+    "status": "unique",
+    "exact": [],
+    "inY": [
+     [
+      -2,
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "irr:golden",
+   "op": "irr",
+   "args": {
+    "flows": [
+     1,
+     -3,
+     1
+    ]
+   },
+   "note": "y^2 - 3y + 1 = 0: r = (1 +- sqrt 5)/2",
+   "expect": {
+    "status": "multiple",
+    "exact": [],
+    "inY": [
+     [
+      1,
+      -3,
+      1
+     ],
+     [
+      1,
+      -3,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "irr:too-long",
+   "op": "irr",
+   "args": {
+    "flows": [
+     -1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "note": "",
+   "refuse": "FLOWS"
+  },
+  {
+   "id": "wacc:standard",
+   "op": "wacc",
+   "args": {
+    "e": 600,
+    "d": 400,
+    "re": "3/25",
+    "rd": "1/20",
+    "t": "1/4"
+   },
+   "note": "0.6*12% + 0.4*5%*0.75",
+   "expect": "87/1000"
+  },
+  {
+   "id": "wacc:all-equity",
+   "op": "wacc",
+   "args": {
+    "e": 1,
+    "d": 0,
+    "re": "1/10",
+    "rd": "1/20",
+    "t": "1/4"
+   },
+   "note": "",
+   "expect": "1/10"
+  },
+  {
+   "id": "wacc:all-debt",
+   "op": "wacc",
+   "args": {
+    "e": 0,
+    "d": 1,
+    "re": "1/10",
+    "rd": "1/20",
+    "t": "1/4"
+   },
+   "note": "",
+   "expect": "3/80"
+  },
+  {
+   "id": "wacc:zero-capital",
+   "op": "wacc",
+   "args": {
+    "e": 0,
+    "d": 0,
+    "re": "1/10",
+    "rd": "1/20",
+    "t": "1/4"
+   },
+   "note": "",
+   "refuse": "ZERO_CAPITAL"
+  },
+  {
+   "id": "wacc:tax-above-one",
+   "op": "wacc",
+   "args": {
+    "e": 1,
+    "d": 1,
+    "re": "1/10",
+    "rd": "1/20",
+    "t": "5/4"
+   },
+   "note": "",
+   "refuse": "TAX_DOMAIN"
+  },
+  {
+   "id": "wacc:negative-equity",
+   "op": "wacc",
+   "args": {
+    "e": -1,
+    "d": 1,
+    "re": "1/10",
+    "rd": "1/20",
+    "t": "1/4"
+   },
+   "note": "",
+   "refuse": "NEGATIVE_DOMAIN"
+  },
+  {
+   "id": "gordon:standard",
+   "op": "gordon",
+   "args": {
+    "flow": 100,
+    "r": "1/10",
+    "g": "1/50"
+   },
+   "note": "100*1.02/0.08",
+   "expect": "1275"
+  },
+  {
+   "id": "gordon:g-equals-r",
+   "op": "gordon",
+   "args": {
+    "flow": 100,
+    "r": "1/10",
+    "g": "1/10"
+   },
+   "note": "",
+   "refuse": "GROWTH_NOT_BELOW_DISCOUNT"
+  },
+  {
+   "id": "gordon:g-above-r",
+   "op": "gordon",
+   "args": {
+    "flow": 100,
+    "r": "1/10",
+    "g": "3/20"
+   },
+   "note": "",
+   "refuse": "GROWTH_NOT_BELOW_DISCOUNT"
+  },
+  {
+   "id": "gordon:zero-rate-decline",
+   "op": "gordon",
+   "args": {
+    "flow": 100,
+    "r": "0",
+    "g": "-1/10"
+   },
+   "note": "",
+   "expect": "900"
+  },
+  {
+   "id": "gordon:negative-flow",
+   "op": "gordon",
+   "args": {
+    "flow": -50,
+    "r": "1/10",
+    "g": "0"
+   },
+   "note": "",
+   "expect": "-500"
+  },
+  {
+   "id": "dcf:with-terminal",
+   "op": "dcf",
+   "args": {
+    "flows": [
+     100,
+     110,
+     121
+    ],
+    "r": "1/10",
+    "g": "1/50",
+    "netDebt": 50
+   },
+   "note": "each flow is worth 1000/11; TV 1542.75 discounted 3 periods",
+   "expect": {
+    "explicit": "3000/11",
+    "terminalPresentValue": "12750/11",
+    "enterpriseValue": "15750/11",
+    "equityValue": "15200/11",
+    "terminalShare": "17/21"
+   }
+  },
+  {
+   "id": "dcf:zero-rate-no-terminal",
+   "op": "dcf",
+   "args": {
+    "flows": [
+     100,
+     200
+    ],
+    "r": "0",
+    "g": null,
+    "netDebt": 0
+   },
+   "note": "",
+   "expect": {
+    "explicit": "300",
+    "terminalPresentValue": "0",
+    "enterpriseValue": "300",
+    "equityValue": "300",
+    "terminalShare": "0"
+   }
+  },
+  {
+   "id": "dcf:negative-equity",
+   "op": "dcf",
+   "args": {
+    "flows": [
+     100
+    ],
+    "r": "1/10",
+    "g": null,
+    "netDebt": 200
+   },
+   "note": "",
+   "expect": {
+    "explicit": "1000/11",
+    "terminalPresentValue": "0",
+    "enterpriseValue": "1000/11",
+    "equityValue": "-1200/11",
+    "terminalShare": "0"
+   }
+  },
+  {
+   "id": "dcf:growth-at-rate",
+   "op": "dcf",
+   "args": {
+    "flows": [
+     100
+    ],
+    "r": "1/10",
+    "g": "1/10",
+    "netDebt": 0
+   },
+   "note": "",
+   "refuse": "GROWTH_NOT_BELOW_DISCOUNT"
+  },
+  {
+   "id": "static_runway:(1000, 100, 350)",
+   "op": "static_runway",
+   "args": {
+    "cash": 1000,
+    "receipts": 100,
+    "payments": 350
+   },
+   "note": "",
+   "expect": {
+    "status": "finite",
+    "months": "4"
+   }
+  },
+  {
+   "id": "static_runway:(1000, 0, 300)",
+   "op": "static_runway",
+   "args": {
+    "cash": 1000,
+    "receipts": 0,
+    "payments": 300
+   },
+   "note": "",
+   "expect": {
+    "status": "finite",
+    "months": "10/3"
+   }
+  },
+  {
+   "id": "static_runway:(1000, 350, 350)",
+   "op": "static_runway",
+   "args": {
+    "cash": 1000,
+    "receipts": 350,
+    "payments": 350
+   },
+   "note": "",
+   "expect": {
+    "status": "unbounded",
+    "months": null
+   }
+  },
+  {
+   "id": "static_runway:(1000, 400, 350)",
+   "op": "static_runway",
+   "args": {
+    "cash": 1000,
+    "receipts": 400,
+    "payments": 350
+   },
+   "note": "",
+   "expect": {
+    "status": "unbounded",
+    "months": null
+   }
+  },
+  {
+   "id": "static_runway:(0, 0, 100)",
+   "op": "static_runway",
+   "args": {
+    "cash": 0,
+    "receipts": 0,
+    "payments": 100
+   },
+   "note": "",
+   "expect": {
+    "status": "finite",
+    "months": "0"
+   }
+  },
+  {
+   "id": "static_runway:(-5, 0, 10)",
+   "op": "static_runway",
+   "args": {
+    "cash": -5,
+    "receipts": 0,
+    "payments": 10
+   },
+   "note": "",
+   "expect": {
+    "status": "exhausted",
+    "months": null
+   }
+  },
+  {
+   "id": "static_runway:negative-receipts",
+   "op": "static_runway",
+   "args": {
+    "cash": 1,
+    "receipts": -1,
+    "payments": 0
+   },
+   "note": "",
+   "refuse": "NEGATIVE_DOMAIN"
+  },
+  {
+   "id": "zero_cash_month:(1000, 100, 350, 12)",
+   "op": "zero_cash_month",
+   "args": {
+    "cash": 1000,
+    "receipts": 100,
+    "payments": 350,
+    "horizon": 12
+   },
+   "note": "cash <= 0 at a month end counts; exactly zero is a crossing",
+   "expect": {
+    "status": "observed",
+    "month": 4
+   }
+  },
+  {
+   "id": "zero_cash_month:(1000, 0, 300, 12)",
+   "op": "zero_cash_month",
+   "args": {
+    "cash": 1000,
+    "receipts": 0,
+    "payments": 300,
+    "horizon": 12
+   },
+   "note": "cash <= 0 at a month end counts; exactly zero is a crossing",
+   "expect": {
+    "status": "observed",
+    "month": 4
+   }
+  },
+  {
+   "id": "zero_cash_month:(1000, 0, 300, 3)",
+   "op": "zero_cash_month",
+   "args": {
+    "cash": 1000,
+    "receipts": 0,
+    "payments": 300,
+    "horizon": 3
+   },
+   "note": "cash <= 0 at a month end counts; exactly zero is a crossing",
+   "expect": {
+    "status": "not_reached",
+    "month": null
+   }
+  },
+  {
+   "id": "zero_cash_month:(0, 0, 100, 12)",
+   "op": "zero_cash_month",
+   "args": {
+    "cash": 0,
+    "receipts": 0,
+    "payments": 100,
+    "horizon": 12
+   },
+   "note": "cash <= 0 at a month end counts; exactly zero is a crossing",
+   "expect": {
+    "status": "observed",
+    "month": 0
+   }
+  },
+  {
+   "id": "zero_cash_month:(900, 0, 300, 12)",
+   "op": "zero_cash_month",
+   "args": {
+    "cash": 900,
+    "receipts": 0,
+    "payments": 300,
+    "horizon": 12
+   },
+   "note": "cash <= 0 at a month end counts; exactly zero is a crossing",
+   "expect": {
+    "status": "observed",
+    "month": 3
+   }
+  },
+  {
+   "id": "zero_cash_month:(1000, 500, 100, 12)",
+   "op": "zero_cash_month",
+   "args": {
+    "cash": 1000,
+    "receipts": 500,
+    "payments": 100,
+    "horizon": 12
+   },
+   "note": "cash <= 0 at a month end counts; exactly zero is a crossing",
+   "expect": {
+    "status": "not_reached",
+    "month": null
+   }
+  },
+  {
+   "id": "days_ratio:(100, 200, 900, 30)",
+   "op": "days_ratio",
+   "args": {
+    "opening": 100,
+    "closing": 200,
+    "flow": 900,
+    "days": 30
+   },
+   "note": "",
+   "expect": {
+    "status": "finite",
+    "days": "5"
+   }
+  },
+  {
+   "id": "days_ratio:(100, 200, 0, 30)",
+   "op": "days_ratio",
+   "args": {
+    "opening": 100,
+    "closing": 200,
+    "flow": 0,
+    "days": 30
+   },
+   "note": "",
+   "expect": {
+    "status": "undefined",
+    "days": null
+   }
+  },
+  {
+   "id": "days_ratio:(None, 200, 900, 30)",
+   "op": "days_ratio",
+   "args": {
+    "opening": null,
+    "closing": 200,
+    "flow": 900,
+    "days": 30
+   },
+   "note": "",
+   "expect": {
+    "status": "unavailable",
+    "days": null
+   }
+  },
+  {
+   "id": "days_ratio:(0, 0, 100, 365)",
+   "op": "days_ratio",
+   "args": {
+    "opening": 0,
+    "closing": 0,
+    "flow": 100,
+    "days": 365
+   },
+   "note": "",
+   "expect": {
+    "status": "finite",
+    "days": "0"
+   }
+  },
+  {
+   "id": "days_ratio:period",
+   "op": "days_ratio",
+   "args": {
+    "opening": 1,
+    "closing": 1,
+    "flow": 1,
+    "days": 367
+   },
+   "note": "",
+   "refuse": "PERIOD_DAYS"
+  },
+  {
+   "id": "working_capital:standard",
+   "op": "working_capital",
+   "args": {
+    "opening": {
+     "receivables": 1000,
+     "inventory": 500,
+     "payables": 400
+    },
+    "flows": {
+     "creditSales": 3000,
+     "collections": 2800,
+     "writeoffs": 50,
+     "purchases": 1200,
+     "costOfSales": 1100,
+     "writedowns": 0,
+     "creditPurchases": 1000,
+     "supplierPayments": 900
+    },
+    "days": 30
+   },
+   "note": "DSO 1075*30/3000, DIO 550*30/1100, DPO 450*30/1000; 1850 - 150 = 1700",
+   "expect": {
+    "closing": {
+     "receivables": "1150",
+     "inventory": "600",
+     "payables": "500"
+    },
+    "dso": "43/4",
+    "dio": "15",
+    "dpo": "27/2",
+    "ccc": "49/4",
+    "change": "150",
+    "cash": "1700",
+    "income": "1850"
+   }
+  },
+  {
+   "id": "working_capital:no-credit-sales",
+   "op": "working_capital",
+   "args": {
+    "opening": {
+     "receivables": 0,
+     "inventory": 500,
+     "payables": 400
+    },
+    "flows": {
+     "creditSales": 0,
+     "collections": 0,
+     "writeoffs": 0,
+     "purchases": 1200,
+     "costOfSales": 1100,
+     "writedowns": 0,
+     "creditPurchases": 1000,
+     "supplierPayments": 900
+    },
+    "days": 30
+   },
+   "note": "DSO undefined makes CCC undefined, not zero",
+   "expect": {
+    "closing": {
+     "receivables": "0",
+     "inventory": "600",
+     "payables": "500"
+    },
+    "dso": null,
+    "dio": "15",
+    "dpo": "27/2",
+    "ccc": null,
+    "change": "0",
+    "cash": "-1100",
+    "income": "-1100"
+   }
+  },
+  {
+   "id": "working_capital:credit-exceeds-total",
+   "op": "working_capital",
+   "args": {
+    "opening": {
+     "receivables": 1000,
+     "inventory": 500,
+     "payables": 400
+    },
+    "flows": {
+     "creditSales": 3000,
+     "collections": 2800,
+     "writeoffs": 50,
+     "purchases": 1200,
+     "costOfSales": 1100,
+     "writedowns": 0,
+     "creditPurchases": 1300,
+     "supplierPayments": 900
+    },
+    "days": 30
+   },
+   "note": "",
+   "refuse": "CREDIT_PURCHASES_EXCEED_TOTAL"
+  },
+  {
+   "id": "working_capital:negative-closing",
+   "op": "working_capital",
+   "args": {
+    "opening": {
+     "receivables": 1000,
+     "inventory": 500,
+     "payables": 400
+    },
+    "flows": {
+     "creditSales": 3000,
+     "collections": 4000,
+     "writeoffs": 50,
+     "purchases": 1200,
+     "costOfSales": 1100,
+     "writedowns": 0,
+     "creditPurchases": 1000,
+     "supplierPayments": 900
+    },
+    "days": 30
+   },
+   "note": "",
+   "refuse": "NEGATIVE_CLOSING_BALANCE"
+  }
+ ]
+}

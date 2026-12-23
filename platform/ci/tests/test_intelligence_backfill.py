@@ -18,11 +18,11 @@ from intelligence import backfill as b  # noqa: E402
 REPO = "GenerativeFinance/gefi"
 INGESTER = "6958fd36cf509f1c4be50891d5cc5eedddbe4ccf"
 OTHER = "49803a8932c1f57b92a8af2047cb36ede35c4fba"
-BINDING = b.Binding(REPO, INGESTER, "gefi.ci-intel.collected-artifact.v1")
+BINDING = b.Binding(REPO, INGESTER, "gefi.ci-intel.collected-artifact.v2")
 
 
 def descriptor(n, created=None, digest=None, **override):
-    value = {"repository": REPO, "run_id": 1000 + n, "run_attempt": 1, "head_sha": f"{n:040x}",
+    value = {"repository": REPO, "run_id": str(1000 + n), "run_attempt": 1, "sha": f"{n:040x}",
              "created_at": created or f"2026-12-{10 + n:02d}T00:00:00Z", "artifact_id": 500 + n,
              "artifact_digest": digest or "sha256:" + f"{n:064x}"}
     value.update(override)
@@ -73,6 +73,14 @@ class Ordering(Base):
         processor = Recorder()
         b.run(self.path, BINDING, items, processor)
         self.assertEqual(processor.calls, [900, 502, 503])
+
+    def test_run_id_orders_as_a_number_not_as_text(self):
+        same = "2026-12-11T00:00:00Z"
+        items = [descriptor(1, created=same, run_id="10"), descriptor(2, created=same, run_id="9")]
+        processor = Recorder()
+        b.run(self.path, BINDING, items, processor)
+        self.assertEqual(processor.calls, [502, 501])
+        self.assertEqual(self.stored()["cursor"], [same, 10, 1, 501])
 
 
 class Resume(Base):
@@ -157,7 +165,7 @@ class Failures(Base):
 
 class Rejected(Base):
     def test_invalid_descriptors_are_rejected_not_processed(self):
-        bad = [descriptor(9, repository="evil/repo"), descriptor(9, head_sha="abc"), descriptor(9, run_id=True),
+        bad = [descriptor(9, repository="evil/repo"), descriptor(9, sha="abc"), descriptor(9, run_id=True),
                descriptor(9, run_attempt=0), descriptor(9, created_at="2026-12-19"), descriptor(9, created_at="2026-13-40T00:00:00Z"),
                descriptor(9, artifact_id=-1), descriptor(9, artifact_digest="md5:x"), "not an object"]
         processor = Recorder()
@@ -165,15 +173,40 @@ class Rejected(Base):
         self.assertEqual(processor.calls, [501])
         self.assertEqual((summary["rejected"], summary["complete"]), (9, False))
         self.assertEqual(sorted(self.stored()["rejected"].values()),
-                         sorted(["repository_mismatch", "head_sha_invalid", "run_id_invalid", "run_attempt_invalid",
+                         sorted(["repository_mismatch", "sha_invalid", "run_id_invalid", "run_attempt_invalid",
                                  "created_at_invalid", "created_at_invalid", "artifact_id_invalid", "artifact_digest_invalid",
                                  "descriptor_not_object"]))
 
     def test_same_bad_descriptor_is_recorded_once(self):
-        bad = descriptor(9, head_sha="abc")
+        bad = descriptor(9, sha="abc")
         b.run(self.path, BINDING, [bad], Recorder())
         b.run(self.path, BINDING, [bad], Recorder())
         self.assertEqual(len(self.stored()["rejected"]), 1)
+
+
+class Attribution(Base):
+    def test_descriptor_fields_follow_the_1609_attribution(self):
+        for field, value in (("run_id", 1001), ("run_id", "0"), ("run_id", "01001"), ("run_id", "1e3"), ("run_attempt", 1001),
+                             ("run_attempt", "1"), ("sha", OTHER.upper()), ("head_sha", OTHER)):
+            with self.subTest(field=field, value=value):
+                item = descriptor(1, **{field: value})
+                if field == "head_sha":
+                    del item["sha"]
+                self.assertIsNotNone(b.validate_descriptor(item, BINDING))
+        self.assertIsNone(b.validate_descriptor(descriptor(1, run_attempt=1000), BINDING))
+
+    def test_descriptor_agrees_with_the_manifest_attribution(self):
+        from intelligence import manifest
+        item = descriptor(1)
+        attribution = {key: item[key] for key in ("repository", "sha", "run_id", "run_attempt")}
+        self.assertIsNone(manifest.attribution_error({**attribution, "job": "python"}))
+        self.assertIsNone(b.validate_descriptor(item, BINDING))
+
+    def test_done_entry_records_sha(self):
+        b.run(self.path, BINDING, ITEMS[:1], Recorder())
+        entry = self.stored()["done"]["1001/1/501"]
+        self.assertEqual(entry["sha"], ITEMS[0]["sha"])
+        self.assertNotIn("head_sha", entry)
 
 
 class Integrity(Base):
@@ -191,7 +224,7 @@ class Integrity(Base):
         b.run(self.path, BINDING, ITEMS[:1], Recorder())
         for binding, changed in ((b.Binding(REPO, OTHER, BINDING.process_contract), "ingester_revision"),
                                  (b.Binding("Other/repo", INGESTER, BINDING.process_contract), "repository"),
-                                 (b.Binding(REPO, INGESTER, "gefi.ci-intel.collected-artifact.v2"), "process_contract")):
+                                 (b.Binding(REPO, INGESTER, "gefi.ci-intel.collected-artifact.v1"), "process_contract")):
             with self.assertRaises(b.CheckpointRefused) as caught:
                 b.run(self.path, binding, ITEMS, Recorder())
             self.assertEqual((caught.exception.reason, caught.exception.detail), ("checkpoint_binding_mismatch", changed))
@@ -203,7 +236,7 @@ class Integrity(Base):
             with self.assertRaises(b.CheckpointRefused) as caught:
                 b.load(self.path, BINDING)
             self.assertEqual(caught.exception.reason, reason)
-        wrong = b.seal(dict(b.new_checkpoint(BINDING), contract="gefi.ci-intel.backfill-checkpoint.v0"))
+        wrong = b.seal(dict(b.new_checkpoint(BINDING), contract="gefi.ci-intel.backfill-checkpoint.v1"))
         self.path.write_text(json.dumps(wrong))
         with self.assertRaises(b.CheckpointRefused) as caught:
             b.load(self.path, BINDING)
@@ -230,7 +263,7 @@ class Integrity(Base):
         b.run(self.path, BINDING, ITEMS, Recorder())
         loaded = b.load(self.path, BINDING)
         self.assertEqual(len(loaded["done"]), 5)
-        self.assertEqual(self.stored()["contract"], "gefi.ci-intel.backfill-checkpoint.v1")
+        self.assertEqual(self.stored()["contract"], "gefi.ci-intel.backfill-checkpoint.v2")
 
 
 class Arguments(unittest.TestCase):

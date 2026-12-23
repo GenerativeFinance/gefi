@@ -1,20 +1,27 @@
 # Prepared change: #1291 PR 2, archive the root claim sources and the August task queue
 
-Status: **prepared, not executed** (Refs #1291). Prepared 14 December 2026 against `main`
-`7ea8ec5531817c3022e870ff180d952d09533ff6`. No file listed here has moved.
+Status: **prepared, not executed; blocked** (Refs #1291). Prepared 14 December 2026 against `main`
+`7ea8ec5531817c3022e870ff180d952d09533ff6`; preconditions and served status re-checked on
+15 December 2026 against `49803a89`. No file listed here has moved.
 
-## Preconditions (all unmet on 14 December 2026)
+## Preconditions (re-checked 15 December 2026: still blocked)
 
-| Precondition | Source | State on 14 Dec 2026 |
-|---|---|---|
-| #1290 claims lint merged (S11) | #1291 acceptance; S01 brief | #1290 open, `state:blocked` |
-| #676 and #789 (same `_models/` and model-page files) merged, or they rebase | #1291 acceptance | #676 merged 14 Dec 2026; #789 open |
-| #1254 answer or default (certification and regulated-activity wording) | #1291 dependencies | open; default from 29 Dec 2026 |
-| #1255 part 3 answer or default (fate of the queue) | #1291 dependencies | open; default from 29 Dec 2026 |
-| #1256 answer or default (ADR-0002 hosting; rollback authority for the Jekyll Worker) | #1291 dependencies | open; ADR-0002 drafted, `Proposed` |
-| Owner confirms in Cloudflare whether a Worker named `gefi` (the root Jekyll Worker) exists | #1291 acceptance | not checked; needs Cloudflare access |
-| #1291 PR 1 merged (decision register, doc corrections) | #1291 | PR open |
-| #1159 (edits `dependency-security.yml`) and #971's CI order | #1291 hotspots | #1159 open |
+Re-checked against `main` `49803a8932c1f57b92a8af2047cb36ede35c4fba` and live issue and PR
+state on 15 December 2026 (see `doc-corrections-2026-12-15.md` section 3). **PR 2 is still
+blocked.** The first unmet precondition is the #1290 claims lint (PR #1356, a draft, not
+merged); the #1254, #1255 part 3 and #1256 decisions (rows 1254-3, 1254-4, 1255-3c and
+1256-1 in `decisions.md`) and the owner's Cloudflare check are also unmet.
+
+| Precondition | Source | State on 14 Dec 2026 | State on 15 Dec 2026 |
+|---|---|---|---|
+| #1290 claims lint merged (S11) | #1291 acceptance; S01 brief | #1290 open, `state:blocked` | **unmet**: #1290 open, `state:blocked`; PR #1356 is a draft (head `aca9c043`), stacked on open #1340 and #1341 |
+| #676 and #789 (same `_models/` and model-page files) merged, or they rebase | #1291 acceptance | #676 merged 14 Dec 2026; #789 open | met: #789 merged 15 Dec 2026 09:42 UTC; it rewrote `_models/strategy-construction-engine.md` (re-read it at PR time) |
+| #1254 answer or default (certification and regulated-activity wording) | #1291 dependencies | open; default from 29 Dec 2026 | **unmet**: rows 1254-3 and 1254-4 `open`, 0 comments; default from 29 Dec 2026 |
+| #1255 part 3 answer or default (fate of the queue) | #1291 dependencies | open; default from 29 Dec 2026 | **unmet**: row 1255-3c `open`; default from 29 Dec 2026 |
+| #1256 answer or default (ADR-0002 hosting; rollback authority for the Jekyll Worker) | #1291 dependencies | open; ADR-0002 drafted, `Proposed` | **unmet**: row 1256-1 `open`; ADR-0002 merged on 15 Dec 2026 (#1351) as `Proposed` only; default from 29 Dec 2026 |
+| Owner confirms in Cloudflare whether a Worker named `gefi` (the root Jekyll Worker) exists | #1291 acceptance | not checked; needs Cloudflare access | **unmet**: no answer on #1291 (0 comments); needs the owner's Cloudflare access |
+| #1291 PR 1 merged (decision register, doc corrections) | #1291 | PR open | met: #1349 merged 15 Dec 2026 10:59 UTC |
+| #1159 (edits `dependency-security.yml`) and #971's CI order | #1291 hotspots | #1159 open | #1159 merged 14 Dec 2026; #971 (tracker) open, so the `dependency-security.yml` edit still goes through S02 |
 
 ## What the root `wrangler.jsonc` serves today
 
@@ -22,6 +29,33 @@ It defines a Worker `gefi` that serves the Jekyll build "for local preview" (roo
 `wrangler.jsonc` L1-L14). The canonical site is the Pages project defined by
 `platform/wrangler.jsonc`. Whether a deployed Worker `gefi` still exists is unknown: the
 owner checks in Cloudflare and records the answer on #1291 before PR 2 opens.
+
+## Served status of the stale claim sources and task roots (15 December 2026)
+
+"Built" means the root Jekyll configuration (`_config.yml`) would build the file into
+`_site`; `_config.yml` L291-L324 excludes `tasks/`, `SESSION-HANDOFF.md`, `platform/`,
+`infrastructure/` and others, but not `_data/`, `_models/`, `_includes/`, `legal/` or the
+root pages. The only CI build is `dependency-security.yml` L206-L207 (`bundle exec jekyll
+build`), which builds and uploads only the Ruby audit JSON, not `_site`. No workflow deploys
+the root build. The canonical Pages project (`platform/wrangler.jsonc`) serves
+`apps/web/.pages` and none of these files. Whether a deployed Worker `gefi` serves an older
+root build is **unknown** until the owner checks Cloudflare.
+
+| Path | Claim | Root Jekyll build | Rendered by | Canonical site |
+|---|---|---|---|---|
+| `_data/trust.yml` | dated SOC 2 and ISO statuses, NDA reports, "aligned" rows | built (data) | `trust/index.md` (`/trust/`, L25, L50, L67) | not served |
+| `_data/leaderboard.json` | 28 entries `verified: true` | built (data) | `leaderboard.md` (`/leaderboard/`) | not served |
+| `_models/*.md` (93 tracked files, one in `_models/research/`) | prices, AUC figures, federated-lender counts | built (collection `models`, `output: true`, `/models/:slug/`, `_config.yml` L254-L256) | `_layouts/model.html` (not edited by this plan) | not served |
+| `_includes/app-trust.html` | "SOC 2 Compliant" (L8), "99.9% SLA" (L20) | built (include) | `_layouts/app.html` L43, `_layouts/app-solo.html` L34 | not served |
+| `legal/dpa.md` | offers a SOC 2 Type II report and an ISO 27001 certificate (L136) | built (`/dpa/`) | `layout: page` | not served |
+| `_config.yml` L217, L242-L244 | "99.9%" uptime SLA; SOC 2 and two ISO standards "in progress" | site configuration | pricing and trust templates | not served |
+| `tasks/` (queue, ledgers, reports, `prompt-library.json`) | trust strip, "Trusted by 10,000+ users" (`design-system-v2.md` L63-L70) | **not built** (`_config.yml` L321) | none; read by design prompts, and `prompt-library.json` by CI and tests | not served |
+| `SESSION-HANDOFF.md` L48-L58 | describes `tasks/` as the build source | **not built** (`_config.yml` L322) | none | not served |
+
+Consumers the 14 December list did not name, to update in PR 2: `trust/index.md` and
+`leaderboard.md` (they render the two data files and would render empty lists once the
+files move), and `_layouts/app.html` and `_layouts/app-solo.html` (they include
+`app-trust.html`; a missing include fails the Jekyll build).
 
 ## Files to move (to `archive/2026-jekyll-claims/`, with a README "not served; claims unverified; do not cite")
 

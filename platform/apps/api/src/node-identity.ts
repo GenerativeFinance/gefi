@@ -42,6 +42,7 @@ export function createNodeIdentity(env: NodeJS.ProcessEnv): Extract<ApiSecurity,
 
   return {
     mode: "authenticated", audience, verifyIdentity: privateBindingVerifier(binding),
+    identityEnvironment: env.GEFI_IDENTITY_ENVIRONMENT || undefined,
     async checkAvailability() {
       if (!(await lstat(socketPath)).isSocket()) throw new Error("identity_socket_unavailable");
       const response = await binding.fetch(new Request("https://gefi-auth/v1/verify", {

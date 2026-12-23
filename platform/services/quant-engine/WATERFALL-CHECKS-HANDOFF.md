@@ -96,3 +96,18 @@ not yet recorded.
 - No predictive or investment utility is claimed.
 - Complete-workload proof is unsupported: `proof_required` returns `blocked`/`UNSUPPORTED_CAPABILITY`.
 - Contracts (#81), the result envelope and evidence (#73) and CI tiers (#67) remain integration gates.
+
+## Version 1.1.0: displayed payout falls (#1242)
+
+`gefi_quant.waterfall_checks_110.check_waterfall`, version `waterfall-checks-1.1.0`, takes the same input
+and runs 1.0.0 unchanged. 1.0.0 keeps its bytes, because its recorded study pins them. 1.1.0 adds:
+
+- `pennyAdjustmentMinor` in every class recovery: displayed payout minus exact payout, as an exact ratio.
+- `displayedPayoutFalls`: one finding per class whose displayed payout is lower at a grid point than at the
+  grid point before it, with both proceeds values, both payouts and the exact change. `cause` is
+  `rounding_only` when the exact payout did not fall, and `exact_recovery_fell` when it did.
+- `summary.displayedPayoutFalls` and `summary.adjacentPointsNotCompared` (a neighbour failed to compute).
+
+A fall is reported, not repaired, and does not change `checkOutcome`: the declared rounding rule permits it
+(see "Rounding decision" in WATERFALL-HANDOFF.md). Only the supplied grid is compared, so a step larger than
+one minor unit can miss falls between its points.

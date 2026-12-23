@@ -88,12 +88,18 @@ def resolve(event=None, payload=None, root=REPOSITORY, fetch=True):
     if event != "push":
         raise Unknown(f"{event} event has no changed-path range")
     payload = _payload(os.environ.get("GITHUB_EVENT_PATH")) if payload is None else payload
-    before, after = (payload or {}).get("before"), (payload or {}).get("after")
+    if not isinstance(payload, dict):
+        raise Unknown("push event carries no before and after commits")
+    if any(flag in payload and not isinstance(payload[flag], bool) for flag in ("created", "deleted", "forced")):
+        raise Unknown("push event carries malformed ref lifecycle flags")
+    before, after = payload.get("before"), payload.get("after")
     if not all(isinstance(value, str) and _SHA.match(value) for value in (before, after)):
         raise Unknown("push event carries no before and after commits")
     if after != head:
         raise Unknown(f"push after {after[:12]} is not the checked-out commit {head[:12]}")
-    if not before.strip("0"):
+    if payload.get("deleted"):
+        raise Unknown("push deleted the ref")
+    if payload.get("created") or not before.strip("0"):
         raise Unknown("push created the ref; it has no before commit")
     if payload.get("forced"):
         # The replaced tip is not an ancestor, and may already be unreachable; nothing proves what it validated.

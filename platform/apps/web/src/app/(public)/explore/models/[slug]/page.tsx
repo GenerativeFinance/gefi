@@ -10,6 +10,13 @@ import { AVAILABILITY_LABEL, INVENTORY, JOBS, findEntry } from "@/lib/site/inven
 import definitions from "@/lib/m8/catalogue-definitions.json" with { type: "json" };
 import leads from "@/lib/site/model-leads.json" with { type: "json" };
 import researchLinks from "@/lib/site/model-research-links.json" with { type: "json" };
+import { FocusHeading } from "@/components/m8/focus-heading";
+import { CREDIT_ORACLE_COPY, CREDIT_ORACLE_SAMPLE_ID, HISTORICAL_STUDY_LABEL, creditOracleKind, creditOracleSampleState, modelPageState, modelResultKind } from "@/lib/site/model-page";
+
+/** Label on a recorded study kept for reading: not a result of this model. */
+function HistoricalStudy() {
+  return <span className="st out">{HISTORICAL_STUDY_LABEL}</span>;
+}
 
 /**
  * Generic page for every catalogue entry that has no hand-built page.
@@ -44,6 +51,10 @@ export default async function ModelEntryPage({ params }: Props) {
   const workingCapital = e.slug === "working-capital-forecaster";
   const strategyConstruction = e.slug === "strategy-construction-engine";
   const commodityFlow = e.sourceSlug === "commodities-flow-nowcast";
+  const pageState = modelPageState(e, lead);
+  const sampleState = creditOracle ? creditOracleSampleState() : null;
+  const sampleDown = sampleState === "down";
+  const availabilityText = sampleDown ? CREDIT_ORACLE_COPY.down.availability : AVAILABILITY_LABEL[e.availability];
 
   return (
     <>
@@ -54,14 +65,16 @@ export default async function ModelEntryPage({ params }: Props) {
             {job && <><Link href={`/explore/models?job=${job.id}`}>{job.label}</Link> <span className="mu">/</span>{" "}</>}
             <span aria-current="page">{e.name}</span>
           </nav>
-          <h1 className="h1" style={{ fontSize: "clamp(36px, 6vw, 52px)", marginTop: 18 }}>{e.name}</h1>
+          {/* On arrival focus is on the h1, except while the sample alert below takes focus. */}
+          <FocusHeading level={1} className="h1" describedBy="kind" autoFocus={!sampleDown} style={{ fontSize: "clamp(36px, 6vw, 52px)", marginTop: 18 }}>{e.name}</FocusHeading>
           {hasWaterfallResearch ? (
             <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>How much does each holder receive when a company is sold?</p>
           ) : strategyConstruction ? (
             <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>Research-stage, deterministic construction of provisional portfolio positions from supplied signals, risk inputs and constraints.</p>
           ) : e.question && <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>{e.question}</p>}
           <div className="row" style={{ gap: 8, marginTop: 18 }}>
-            <span className={`st ${e.availability}`}><SiteIcon name={sample ? "chart" : "doc"} size={14} />{AVAILABILITY_LABEL[e.availability]}</span>
+            <span id="kind" className="st out">{sampleState ? creditOracleKind(e, sampleState) : modelResultKind(e)}</span>
+            <span className={`st ${e.availability}`}><SiteIcon name={sample ? "chart" : "doc"} size={14} />{availabilityText}</span>
             <span className="st out">Not runnable</span>
             {!hasWaterfallResearch && (
               <span className="st out">{sample ? "Sample evaluation only" : commodityFlow ? "Synthetic studies and source metadata" : workingCapital ? "Synthetic evidence only" : strategyConstruction ? "Synthetic conformance only" : "Not evaluated"}</span>
@@ -70,7 +83,9 @@ export default async function ModelEntryPage({ params }: Props) {
           <div className="prov inf" style={{ marginTop: 20, maxWidth: 820 }}>
             <SiteIcon name="info" size={16} />
             <span>
-              {creditOracle ? (
+              {creditOracle && sampleDown ? (
+                <><b>Credit Oracle has one sample evaluation, which can’t be loaded right now.</b> A public Credit Oracle runner is unavailable.</>
+              ) : creditOracle ? (
                 <><b>You can inspect a synthetic credit evaluation.</b> A public Credit Oracle runner is unavailable.</>
               ) : sample ? (
                 <><b>This model has a sample evaluation, not a working model.</b> The sample uses fictional data and shows how results would be reported. You can’t run it on your own numbers.</>
@@ -87,6 +102,62 @@ export default async function ModelEntryPage({ params }: Props) {
               )}
             </span>
           </div>
+          {creditOracle && sampleState === "sample" && (
+            <div className="prov inf" role="note" aria-labelledby="sample-title" style={{ marginTop: 12, maxWidth: 820 }}>
+              <SiteIcon name="chart" size={16} />
+              <span><b id="sample-title">{CREDIT_ORACLE_COPY.sample.title}.</b> {CREDIT_ORACLE_COPY.sample.body}</span>
+            </div>
+          )}
+          {creditOracle && sampleState === "down" && (
+            <section className="prov wa" role="alert" aria-labelledby="sample-down" style={{ marginTop: 12, maxWidth: 820, display: "block" }}>
+              <FocusHeading id="sample-down" className="b">{CREDIT_ORACLE_COPY.down.title}</FocusHeading>
+              <p className="sm" style={{ marginTop: 4 }}>{CREDIT_ORACLE_COPY.down.body}</p>
+              <Link className="btn p sm" href="/explore/models/cash-flow-runway#try" style={{ marginTop: 10 }}>Try the runway model instead</Link>
+            </section>
+          )}
+          {creditOracle && !sampleDown && (
+            <div className="tw" role="region" aria-label="What exists for Credit Oracle" tabIndex={0} style={{ marginTop: 16, maxWidth: 820 }}>
+              <table className="tbl">
+                <caption>What exists for Credit Oracle</caption>
+                <thead><tr><th scope="col">Section</th><th scope="col">Record</th><th scope="col">Result kind</th><th scope="col">Action</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Sample evaluation</th>
+                    <td className="mono" style={{ overflowWrap: "anywhere" }}>{CREDIT_ORACLE_SAMPLE_ID} · MDL-0012 v0.5</td>
+                    <td>{modelResultKind(e)}</td>
+                    <td><Link href="/evaluation#sample-evaluation">Open the sample evaluation</Link></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Method and synthetic study</th>
+                    <td className="mono">{def?.experimentId ?? "—"}</td>
+                    <td>{HISTORICAL_STUDY_LABEL}</td>
+                    <td><span className="mu">Linked under “What you can do now”</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Run</th>
+                    <td>—<span className="xs mu"> no public runner</span></td>
+                    <td>None</td>
+                    <td><span className="mu">Not available</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!creditOracle && (
+            <div className="row" style={{ marginTop: 16 }}>
+              {commodityFlow ? (
+                <Link className="btn p" href="#coverage">Read coverage and evidence</Link>
+              ) : hasWaterfallResearch ? (
+                <Link className="btn p" href="#waterfall-example">See the worked example</Link>
+              ) : strategyConstruction ? (
+                <Link className="btn p" href="/resources/methods/strategy-construction-engine">Read the research dossier</Link>
+              ) : pageState === "nosummary" ? (
+                <Link className="btn p" href="/explore/models">Back to all models</Link>
+              ) : (
+                <Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
@@ -102,7 +173,7 @@ export default async function ModelEntryPage({ params }: Props) {
               ) : (
                 <p className="mu" style={{ marginTop: 8 }}>The summary for this specification hasn’t been written yet.</p>
               )}
-              {!hasWaterfallResearch && <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>}
+              {!hasWaterfallResearch && lead && <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>}
               {e.sourceSlug === "portfolio-optimiser" && (
                 <div className="sm" style={{ marginTop: 14 }}>
                   <Link href="/resources/methods/portfolio-optimiser">
@@ -115,6 +186,7 @@ export default async function ModelEntryPage({ params }: Props) {
                 <div className="prov inf" style={{ marginTop: 16 }}>
                   <SiteIcon name="info" size={16} />
                   <span>
+                    <HistoricalStudy />{" "}
                     <b>The current GF-M54 prototype does not generate reversal predictions.</b> It evaluates
                     caller-supplied signals on synthetic or caller-provided data. Its seven numerical
                     reference tests passed, but the full predictive experiment has not run and no
@@ -167,6 +239,7 @@ export default async function ModelEntryPage({ params }: Props) {
             {creditOracle && (
               <div>
                 <h2 className="h3">Research and validation evidence</h2>
+                <p style={{ marginTop: 8 }}><HistoricalStudy /></p>
                 <p style={{ marginTop: 8 }}>
                   In the synthetic 12-month default study, defaults on later originations exceeded
                   predicted probabilities. The registered outcome was inconclusive. Performance on
@@ -186,15 +259,7 @@ export default async function ModelEntryPage({ params }: Props) {
                   </>
                 ) : (
                   <>
-                    {commodityFlow ? (
-                      <Link className="btn p" href="#coverage">Read coverage and evidence</Link>
-                    ) : hasWaterfallResearch ? (
-                      <Link className="btn p" href="#waterfall-example">See the worked example</Link>
-                    ) : strategyConstruction ? (
-                      <Link className="btn p" href="/resources/methods/strategy-construction-engine">Read the research dossier</Link>
-                    ) : (
-                      <Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>
-                    )}
+                    {pageState === "nosummary" && <Link className="btn" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>}
                     <Link className="btn" href="/contact?topic=model">Tell us you need this</Link>
                   </>
                 )}
@@ -217,10 +282,9 @@ export default async function ModelEntryPage({ params }: Props) {
             <div className="card">
               <h2 className="b" style={{ fontSize: 17 }}>Status</h2>
               <dl className="sm" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 12px", marginTop: 10 }}>
-                <dt className="mu">Availability</dt><dd style={{ margin: 0 }}>{AVAILABILITY_LABEL[e.availability]}</dd>
-                {creditOracle && <>
-                  <dt className="mu">Pricing</dt><dd style={{ margin: 0 }}>No confirmed model price. <Link href="/pricing#usage">Read about model pricing</Link>.</dd>
-                </>}
+                <dt className="mu">Availability</dt><dd style={{ margin: 0 }}>{availabilityText}</dd>
+                <dt className="mu">Pricing</dt>
+                <dd style={{ margin: 0 }}>No confirmed model price.{creditOracle && <> <Link href="/pricing#usage">Read about model pricing</Link>.</>}</dd>
                 <dt className="mu">Output type</dt><dd style={{ margin: 0 }}>{e.output}</dd>
                 <dt className="mu">Family</dt><dd style={{ margin: 0 }}>{e.family}</dd>
                 {def?.wing && <><dt className="mu">Area</dt><dd style={{ margin: 0 }}>{def.wing}</dd></>}
