@@ -41,8 +41,14 @@ const Split = z.discriminatedUnion("kind", [
 
 const Randomness = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("deterministic") }).strict(),
-  /** `generator` names the pseudo-random generator the seeds feed, exactly as the executed input names it. */
-  z.object({ kind: z.literal("seeded"), seeds: z.array(z.number().int().nonnegative()).min(1), generator: Text.optional() }).strict(),
+  /**
+   * `generator` names the pseudo-random generator the seeds feed, exactly as the executed input names it. `streams` lists
+   * every stream of that generator the study draws from, for a generator that has them.
+   */
+  z.object({
+    kind: z.literal("seeded"), seeds: z.array(z.number().int().nonnegative()).min(1), generator: Text.optional(),
+    streams: z.array(z.number().int().nonnegative()).min(1).optional(),
+  }).strict(),
 ]);
 
 /**

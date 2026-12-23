@@ -21,8 +21,8 @@ PROTOCOLS = gfm.PROTOCOLS
 
 
 def randomness_in(value):
-    """The seeds and generators under every `seed`, `seeds` or `rng` key, at any depth."""
-    seeds, generators, pending = set(), set(), [value]
+    """The seeds, generators and streams under every `seed`, `seeds`, `rng` or `stream` key, at any depth."""
+    seeds, generators, streams, pending = set(), set(), set(), [value]
     while pending:
         node = pending.pop()
         if isinstance(node, list):
@@ -33,17 +33,20 @@ def randomness_in(value):
                     seeds.update(str(seed) for seed in (child if isinstance(child, list) else [child]))
                 elif key == 'rng':
                     generators.add(str(child))
+                elif key == 'stream':
+                    streams.add(str(child))
                 else:
                     pending.append(child)
-    return seeds, generators
+    return seeds, generators, streams
 
 
 def check_randomness(experiment, declared, value):
-    """The typed declaration names exactly the seeds and generator in `value`; a deterministic protocol has none."""
+    """The typed declaration names exactly the seeds, generator and streams in `value`; a deterministic protocol has none."""
     seeded = declared['kind'] == 'seeded'
-    expected = ({str(seed) for seed in declared['seeds']}, {declared['generator']}) if seeded else (set(), set())
+    expected = ({str(seed) for seed in declared['seeds']}, {declared['generator']},
+                {str(stream) for stream in declared.get('streams', [])}) if seeded else (set(), set(), set())
     if randomness_in(value) != expected:
-        raise RuntimeError(f'{experiment}: declared randomness differs from the seeds and generator the population uses')
+        raise RuntimeError(f'{experiment}: declared randomness differs from the seeds, generator and streams the population uses')
 
 
 def revise(experiment, version, previous, previous_name, previous_sha, document):

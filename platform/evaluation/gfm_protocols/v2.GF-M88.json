@@ -3,8 +3,8 @@
   "experimentId": "GF-M88",
   "version": "v2",
   "title": "Monte Carlo simulation service: v1 with its seeds and generator typed",
-  "registeredAt": "2026-12-23T14:27:44Z",
-  "registeredBy": "Session 02 (Claude)",
+  "registeredAt": "2026-12-23T23:07:31Z",
+  "registeredBy": "Session 02 (Claude); streams added by Session 04 (Claude) before merge",
   "declaredBeforeExecution": true,
   "researchQuestion": {
     "question": "Do the simulated paths, moments and refusals of the Monte Carlo service agree with the closed forms of the declared lognormal process, at the declared seeds?",
@@ -38,7 +38,7 @@
     "priorAccess": {
       "kind": "previously_viewed",
       "designation": "exploratory",
-      "statement": "v1 ran on this same population before v2 was registered, and its outcome (passed) was known. v2 repeats it to record its randomness; it is not a new test. Unpublished drafts of v2, which named another command, had also run locally with the same outcome."
+      "statement": "v1 ran on this same population before v2 was registered, and its outcome (passed) was known. v2 repeats it to record its randomness; it is not a new test. Unpublished drafts of v2, which named another command, had also run locally with the same outcome. So had the text first proposed in pull request 1957, which was never merged and did not list the streams."
     }
   },
   "split": {
@@ -270,7 +270,11 @@
         7,
         2026
       ],
-      "generator": "pcg32-xsh-rr-64-32-box-muller-v1"
+      "generator": "pcg32-xsh-rr-64-32-box-muller-v1",
+      "streams": [
+        54,
+        55
+      ]
     }
   },
   "limitations": [
@@ -292,6 +296,6 @@
       "version": "v1",
       "sha256": "8cd2d6ef22122f223c9df2f2993c693469615e9034b17417511744adb6c78fc5"
     },
-    "change": "v1 fixed its seeds and generator only inside the perturbation grid. They are now typed: seeds 42, 7 and 2026 with generator pcg32-xsh-rr-64-32-box-muller-v1, as the owner confirmed (#1835). The runner refuses them if they differ from the seeds and rng of the registered grid or of any executed input."
+    "change": "v1 fixed its seeds and generator only inside the perturbation grid. They are now typed: seeds 42, 7 and 2026 with generator pcg32-xsh-rr-64-32-box-muller-v1, as the owner confirmed (#1835). The streams are read from v1 and typed too: 57 of the 58 executions draw from stream 54, and one replays seed 42 on stream 55 (extraStreamReplay in the grid). The runner refuses all of them if they differ from the seeds, rng and streams of the registered grid or of any executed input."
   }
 }

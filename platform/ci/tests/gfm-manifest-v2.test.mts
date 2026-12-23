@@ -129,6 +129,10 @@ test("a revision that changes what v1 executes, or misstates its randomness, is 
     refused("GF-M88", revision("randomness"), seeds([42, 7, 2027]));
     refused("GF-M88", revision("randomness"), seeds([42, 7, 2026, 1]));
     refused("GF-M88", revision("randomness"), d => { d.environment.randomness.generator = "mt19937"; });
+    // The one replay on stream 55 has to be declared, and no stream may be declared that is not used.
+    refused("GF-M88", revision("randomness"), d => { d.environment.randomness.streams = [54]; });
+    refused("GF-M88", revision("randomness"), d => { d.environment.randomness.streams = [54, 55, 56]; });
+    refused("GF-M88", revision("randomness"), d => { delete d.environment.randomness.streams; });
     refused("GF-M88", revision("randomness"), d => { d.environment.randomness = { kind: "deterministic" }; });
     refused("GF-M90", revision("randomness", "GF-M90"), d => { d.environment.randomness = { kind: "seeded", seeds: [1], generator: "x" }; });
     refused("GF-M88", revision("invalid_environment.randomness.generator"), d => { delete d.environment.randomness.generator; });

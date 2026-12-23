@@ -20,26 +20,31 @@ export const REVISED_FIELDS = ["version", "registeredAt", "registeredBy", "rando
 
 export type ProtocolVersion<P> = { protocol: P & { randomness?: TypedRandomness }; bytes: Buffer; file: string };
 
-/** Every value under a `seed`, `seeds` or `rng` key, at any depth: what the population hands to a generator. */
-export function populationRandomness(value: unknown): { seeds: string[]; generators: string[] } {
-  const seeds = new Set<string>(), generators = new Set<string>();
+export type FoundRandomness = { seeds: string[]; generators: string[]; streams: string[] };
+
+/** Every value under a `seed`, `seeds`, `stream` or `rng` key, at any depth: what the population hands to a generator. */
+export function populationRandomness(value: unknown): FoundRandomness {
+  const seeds = new Set<string>(), generators = new Set<string>(), streams = new Set<string>();
   const walk = (node: unknown) => {
     if (Array.isArray(node)) { node.forEach(walk); return; }
     if (node === null || typeof node !== "object") return;
     for (const [key, child] of Object.entries(node)) {
       if (key === "seed" || key === "seeds") for (const seed of [child].flat()) seeds.add(String(seed));
+      else if (key === "stream") streams.add(String(child));
       else if (key === "rng") generators.add(String(child));
       else walk(child);
     }
   };
   walk(value);
-  return { seeds: [...seeds].sort(), generators: [...generators].sort() };
+  return { seeds: [...seeds].sort(), generators: [...generators].sort(), streams: [...streams].sort() };
 }
 
-/** Whether the typed declaration names exactly the seeds and the generator found, or none for a deterministic protocol. */
-export function randomnessAgrees(declared: TypedRandomness, found: { seeds: string[]; generators: string[] }): boolean {
+/** Whether the typed declaration names exactly the seeds, generator and streams found, or none for a deterministic protocol. */
+export function randomnessAgrees(declared: TypedRandomness, found: FoundRandomness): boolean {
+  const distinct = (values: number[]) => [...new Set(values.map(String))].sort();
   const expected = declared.kind === "seeded"
-    ? { seeds: [...new Set(declared.seeds.map(String))].sort(), generators: [declared.generator] } : { seeds: [], generators: [] };
+    ? { seeds: distinct(declared.seeds), generators: [declared.generator], streams: distinct(declared.streams ?? []) }
+    : { seeds: [], generators: [], streams: [] };
   return canonical(expected as never) === canonical(found as never);
 }
 

@@ -39,6 +39,19 @@ class ProtocolRevisionTests(unittest.TestCase):
         self.assertEqual((gfm.load_protocol, gfm.Runner), before)
         self.assertEqual(gfm.run_experiment('GF-M65')['experimentVersion'], 'v1')
 
+    def test_gf_m88_binds_its_seeds_generator_and_the_one_replay_on_stream_55(self):
+        self.assertEqual(versions.load_protocol('GF-M88')[0]['randomness'],
+                         {'kind': 'seeded', 'seeds': [42, 7, 2026], 'generator': PCG32, 'streams': [54, 55]})
+        drawn, original = [], gfm.Runner.__call__
+
+        def record(run, data, *args, **kwargs):
+            drawn.append((data.get('seed'), data.get('stream')))
+            return original(run, data, *args, **kwargs)
+        with patch.object(gfm.Runner, '__call__', record):
+            versions.run_experiment('GF-M88')
+        self.assertEqual({pair: drawn.count(pair) for pair in drawn},
+                         {('42', '54'): 47, ('7', '54'): 5, ('2026', '54'): 5, ('42', '55'): 1})
+
     def test_command_line_selects_a_version(self):
         with tempfile.TemporaryDirectory() as folder:
             for selection, version in (('GF-M65@v1', 'v1'), ('GF-M65@v2', 'v2'), ('GF-M65', 'v2')):
@@ -66,6 +79,9 @@ class ProtocolRevisionTests(unittest.TestCase):
             ('GF-M88', randomness(seeds=[42, 7]), 'declared randomness differs'),
             ('GF-M88', randomness(seeds=[42, 7, 2027]), 'declared randomness differs'),
             ('GF-M88', randomness(generator='mt19937'), 'declared randomness differs'),
+            ('GF-M88', randomness(streams=[54]), 'declared randomness differs'),
+            ('GF-M88', randomness(streams=[54, 55, 56]), 'declared randomness differs'),
+            ('GF-M88', lambda d: d['environment']['randomness'].pop('streams'), 'declared randomness differs'),
             ('GF-M88', lambda d: d['environment'].update(randomness={'kind': 'deterministic'}), 'declared randomness differs'),
             ('GF-M90', lambda d: d['environment'].update(randomness={'kind': 'seeded', 'seeds': [1], 'generator': PCG32}), 'declared randomness differs'),
             ('GF-M88', lambda d: d['criteria'][0].update(threshold=26), 'changes the criteria'),
@@ -77,7 +93,7 @@ class ProtocolRevisionTests(unittest.TestCase):
             with self.edited(experiment, edit), self.assertRaisesRegex(RuntimeError, message):
                 versions.load_protocol(experiment)
 
-    def test_a_seed_or_generator_used_at_execution_but_not_declared_is_refused(self):
+    def test_a_seed_generator_or_stream_used_at_execution_but_not_declared_is_refused(self):
         """The registered grid agrees here; only the inputs handed to the model do not."""
         real = gfm.measure_for('GF-M88')
 
@@ -90,7 +106,7 @@ class ProtocolRevisionTests(unittest.TestCase):
         identity = patch.object(gfm, 'measurement_identity', lambda _: {})
         with identity, with_input({}):
             self.assertEqual(versions.run_experiment('GF-M88')['status'], 'passed')
-        for changes in ({'seed': '99'}, {'rng': 'mt19937'}):
+        for changes in ({'seed': '99'}, {'rng': 'mt19937'}, {'stream': '56'}):
             with identity, with_input(changes), self.assertRaisesRegex(RuntimeError, 'declared randomness differs'):
                 versions.run_experiment('GF-M88')
             with identity, with_input(changes):
