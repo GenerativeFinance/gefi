@@ -171,8 +171,10 @@ def _matching_paren(masked: str, open_paren: int) -> int:
 def build_routes(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE,
                  contract_modules=DEFAULT_CONTRACT_MODULES, graph: dict | None = None) -> dict:
     from .source import GitTree
-    graph = graph or build_graph(repo, commit, include, exclude)
+    from .graph import verify_graph_identity
+    graph = build_graph(repo, commit, include, exclude) if graph is None else graph
     tree = GitTree(repo, commit, tuple(include), tuple(exclude))
+    verify_graph_identity(graph, commit, tree.tree)
     by_file: dict[str, list[dict]] = {}
     for e in graph["edges"]:
         if e["kind"] == "import":

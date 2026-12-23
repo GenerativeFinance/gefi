@@ -227,6 +227,17 @@ class Determinism(Fixture):
 
 
 class RevisionsAndStaleReferences(Fixture):
+    def test_git_replace_refs_do_not_change_a_pinned_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            before, after = make_repo(repo, [{"case.py": "def original():\n    return 1\n"},
+                                             {"case.py": "def replacement():\n    return 2\n"}])
+            baseline = I.build_index(repo, before)
+            git(repo, "replace", before, after)
+            pinned = I.build_index(repo, before)
+            self.assertEqual(pinned, baseline)
+            self.assertEqual(pinned["files"][0]["symbols"][0]["name"], "original")
+
     def setUp(self):
         super().setUp()
         self.c1, self.c2 = make_repo(self.repo, [
