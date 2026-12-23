@@ -79,9 +79,9 @@ The 26 model issues share six criteria:
 | #140 | Before and after comparison with supplied old-facility rates | Covenant definitions |
 | #141 | Route a version (Session 02) | Independent accounting, valuation and tax review |
 | #142 | One-factor growth and margin grid; route a version (Session 02) | Owner-approved successor for the break-even return residue (-9.09e-13) |
-| #143 | Holder ledger; route a version (Session 02) | None recorded beyond the shared blockers |
+| #143 | Route a version (Session 02) | None recorded beyond the shared blockers |
 | #144 | None found | Whole-customer cohort rounding policy |
-| #145 | Refuse a multiple whose basis differs from the metric | None recorded beyond the shared blockers |
+| #145 | None found | None recorded beyond the shared blockers |
 | #151 | Declare the cash, scenario and stress modules | Realized-outcome dataset; GF-M39 admission (Session 02) |
 
 ## Cross-model issues
@@ -96,7 +96,7 @@ The 26 model issues share six criteria:
 
 ## Progress ledger
 
-All pull requests are open. Heads are as of this record.
+Every pull request listed is open. Heads are as of this record. Two branches are pushed without a pull request, because GitHub was rate-limiting new content.
 
 | PR | Issue | Head | Delivers |
 |---|---|---|---|
@@ -114,15 +114,17 @@ All pull requests are open. Heads are as of this record.
 | [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) | #114, #116, #118 | `1ed403158` | Evaluators that count each row once |
 | [#1915](https://github.com/GenerativeFinance/gefi/pull/1915) | #120 | `35f2b4ea9` | `liquidity-stress-1.1.0`: shocks by declared exposure |
 | [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) | #140, #141 | `15a3a97fe` | Declarations for two existing producers |
+| not opened yet: `claude/adoring-johnson-dg5r2t-145-multiple-basis` | #145 | `5c10d2b20` | `vc-valuation-1.1.0`: refuses a multiple on a different basis |
+| not opened yet: `claude/adoring-johnson-dg5r2t-143-holder-ledger` | #143 | `a8ebaa0f5` | `ipo-holder-ledger-1.0.0`: ownership, sales and lock-ups by holder |
 
 [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
 
 ### Verification so far
 
-- A scratch merge of #1869, #1875, #1883, #1888, #1895, #1901 and #1907: 2,362 quant tests pass. Of 2,236 evaluation tests, two failed at first:
-  - The GF-M09 declaration inventory did not list `vendor-risk-1.1.0`. Fixed in #1895.
-  - `test_gfm73_execution_references` fails when it runs after `test_execution_holdout_retained` in one process. It also happens on main's code, and the module passes alone. Not fixed.
-- #1915 and #1918 ran focused tests only.
+- A scratch merge of ten branches (#1869, #1875, #1883, #1888, #1895, #1901, #1907, #1915, #1918 and the #145 branch): 2,373 quant tests and the nine TypeScript declaration checks pass. Of 2,253 evaluation tests, one errors:
+  - `test_gfm73_execution_references`, only when the suite is split into shards. `test_execution_holdout_retained` patches the trainer and then imports `execution_stress` for the first time, which keeps the mock. It passes alone. Importing `execution_stress` at the top of that test would fix it. Not fixed here.
+- The financial lane passes on the first seven of those branches merged: 2,362 Python and 76 TypeScript tests.
+- The #143 branch ran focused tests only.
 - Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixes it.
 
 ### Merge order
