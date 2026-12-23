@@ -101,6 +101,11 @@ POSTGRES_FIXTURES = {
     "test-holdout-studies.sh": {
         "postgres-holdout-studies": "tests/holdout-studies.test.ts",
     },
+    # #1543: the model-use register through the restricted application role, then a server restart and a new process.
+    "test-model-use.sh": {
+        "postgres-model-use": "tests/model-use.test.ts",
+        "postgres-model-use-restart": "tests/model-use-restart.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -149,6 +154,20 @@ POSTGRES_LIVE_CASES = {
         "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
+    ),
+    "postgres-model-use": tuple("model-use register on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "opens a traceable case for delayed labels, distribution shift, a revised feed and a breached loss limit and shows a fallback or nothing",
+        "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
+        "reinstates only after remediation, new evidence and a separate validator",
+        "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "keeps two institutions that use the same build for different purposes apart",
+        "settles races between suspension, reinstatement and release without losing either side",
+        "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
+    )),
+    "postgres-model-use-restart": (
+        "model-use register after a PostgreSQL restart keeps the case, the invalidated release, the runs and the dissent and still "
+        "withholds the claim",
     ),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",

@@ -42,6 +42,10 @@ const tables = {
   experimentPlans: "domain_experiment_plans", experimentResults: "domain_experiment_results",
   registryModelVersions: "domain_model_versions",
   modelActivations: "domain_model_activations", modelActivationRevocations: "domain_model_activation_revocations",
+  // An observation precedes the event that cites it; a case precedes the release outcome that names it.
+  modelUseThresholds: "domain_model_use_thresholds", modelUses: "domain_model_uses",
+  modelUseObservations: "domain_model_use_observations", modelUseEvents: "domain_model_use_events",
+  modelUseReleases: "domain_model_use_releases", modelUseReleaseOutcomes: "domain_model_use_release_outcomes",
   durableJobs: "domain_jobs", durableJobEvents: "domain_job_events",
   jobAttemptBindings: "domain_job_attempt_bindings", jobObservations: "domain_job_observations",
   // Outcomes precede attempts: opening attempt n+1 records the unknown outcome of an expired attempt n first.
@@ -59,7 +63,8 @@ type Key = keyof typeof tables;
 const projectAuthority = new Set<Key>(["domainProjects", "projectGrants", "datasetProviderGrants", "cashPolicies"]);
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
-const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources"]);
+const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources",
+  "modelUseThresholds", "modelUses", "modelUseObservations", "modelUseEvents", "modelUseReleases", "modelUseReleaseOutcomes"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 
 export function postgresRepository(connectionString: string): Repository {
@@ -104,7 +109,7 @@ export function postgresRepository(connectionString: string): Repository {
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
-              if (appendOnly.has(key)) throw new Error(key === "billingObservations" ? "billing_observation_append_only" : key === "releaseExecutions" ? "release_execution_append_only" : key === "projectNames" ? "project_name_append_only" : key === "datasetArtifactHandling" ? "dataset_artifact_handling_append_only" : key === "datasetSnapshotSources" ? "dataset_snapshot_source_append_only" : "transport_dispatch_append_only");
+              if (appendOnly.has(key)) throw new Error(key === "billingObservations" ? "billing_observation_append_only" : key === "releaseExecutions" ? "release_execution_append_only" : key === "projectNames" ? "project_name_append_only" : key === "datasetArtifactHandling" ? "dataset_artifact_handling_append_only" : key === "datasetSnapshotSources" ? "dataset_snapshot_source_append_only" : key.startsWith("modelUse") ? "model_use_append_only" : "transport_dispatch_append_only");
               if (key === "roundOperations" || key === "billingOperations" || key === "durableJobs" || key === "protectedPrivacyScopes") {
                 const previous = JSON.parse(old.get(row.id)!) as { revision: number };
                 const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId} and revision = ${previous.revision} returning id`;
