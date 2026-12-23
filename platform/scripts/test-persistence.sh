@@ -94,6 +94,10 @@ docker exec "$container" createdb -U gefi gefi_billing_scenario_test
 TEST_BILLING_SCENARIO_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_scenario_test" \
 BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
   run_suite postgres-billing-scenarios tests/billing-scenarios.test.ts -t '^customer-visible billing outcomes'
+# #1523 approved cap, funds and slot reserved together, costs of every attempt, one settlement. Invented prices.
+docker exec "$container" createdb -U gefi gefi_spend_cap_test
+TEST_SPEND_CAP_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_spend_cap_test" \
+  run_suite postgres-spend-cap tests/spend-cap.test.ts
 docker exec "$container" createdb -U gefi gefi_identity_test
 TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
   run_suite postgres-identity tests/identity-composition.test.ts
