@@ -12,6 +12,7 @@ The code is `report-schedules.ts` and `error-corrections.ts` in `platform/packag
 - Source permission is read before and after generation. If it is withdrawn between them, no output is kept.
 - A snapshot that changed between attempts, and every correction, needs approval before delivery.
 - Available, failed, suppressed and retrieved are separate. A queue acknowledgment means available. Only opening the copy means retrieved.
+- A withdrawn approval stops further delivery and opening, including for a recipient who has already opened the copy. It is not approved again; an approved correction replaces it.
 - A past period needs an explicit one-period backfill. A correction is a new issue beside the original.
 
 ## Corrections

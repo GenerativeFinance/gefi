@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approveIssue, correctIssue, deliver, emptyLedger, generate, occurrenceFor, openCopy, type GenerationFacts, type ReportSchedule, type ScheduleLedger } from "./report-schedules";
+import { approveIssue, correctIssue, deliver, emptyLedger, generate, occurrenceFor, openCopy, withdrawApproval, type GenerationFacts, type ReportSchedule, type ScheduleLedger } from "./report-schedules";
 
 const hash = (c: string) => c.repeat(64);
 const schedule: ReportSchedule = { id: "cash-monthly", revision: 1, definitionDigest: hash("d"), cadence: "month_end_business_day", timeZone: "America/Toronto", localTime: "09:00",
@@ -113,5 +113,19 @@ describe("delivery", () => {
     expect(fixed.issues[0]!.deliveries).toHaveLength(2);
     expect(deliver(fixed, schedule, key, 2, "2027-02-26T18:00:00Z", both, true).result).toBe("approval_required");
     expect((await make(correctIssue(fixed, key, "Again").ledger, { attemptId: "a3" }, { usageCap: 2 })).result).toBe("usage_cap_reached");
+  });
+
+  it("stops delivery and opening when the approval is withdrawn, until a correction is approved", async () => {
+    const { ledger } = await make(); const key = ledger.issues[0]!.key, later = "2027-02-26T16:00:00Z";
+    // One recipient was offline, so a retry is still outstanding when the decision changes.
+    const partial = deliver(ledger, schedule, key, 1, "2027-02-26T15:00:00Z", both.map((r, i) => ({ ...r, queued: i === 0 })), true).ledger;
+    const first = both[0]!.recipientId, opened = openCopy(partial, key, 1, first, later, true).ledger;
+    expect([withdrawApproval(opened, key, 1, later, " ").result, withdrawApproval(opened, key, 1, later, "Reviewer changed the decision").result]).toEqual(["reason_required", "withdrawn"]);
+    const stopped = withdrawApproval(opened, key, 1, later, "Reviewer changed the decision").ledger;
+    expect([deliver(stopped, schedule, key, 1, later, both, true).result, openCopy(stopped, key, 1, first, later, true).result, approveIssue(stopped, key, 1, hash("e")).result, withdrawApproval(stopped, key, 1, later, "Again").result])
+      .toEqual(["approval_withdrawn", "approval_withdrawn", "approval_withdrawn", "approval_withdrawn"]);
+    expect(stopped.issues[0]!.deliveries.map(d => d.state)).toEqual(["retrieved", "failed"]);
+    const fixed = (await make(correctIssue(stopped, key, "Decision changed").ledger, { attemptId: "a2", outputDigest: hash("f") })).ledger;
+    expect(deliver(approveIssue(fixed, key, 2, hash("f")).ledger, schedule, key, 2, later, both, true).result).toBe("reconciled");
   });
 });
