@@ -81,10 +81,69 @@ class VendorCoverageTests(unittest.TestCase):
         c["ruleSet"]["weights"] = {"financial": "1", "operational": "8", "cyber": "1", "concentration": "0"}
         c["incidents"] += [inc("I9", "V1", "2026-11-02", "2026-11-03", "material")]
         row = by_id(assess_vendors_with_coverage(c))["V1"]
-        # Two material incidents score 1. The composite uses only financial 0.4, but the floor is (0.4 + 8)/10.
-        self.assertEqual((fr(row["compositeScore"]), fr(row["knownIncidentScore"])), (F(2, 5), 1))
+        # Two material incidents score 1. This test used to pin a composite of 2/5, the mean of financial 0.4 alone, while
+        # the floor is (0.4 + 8)/10: a published score below what is already known. That composite is not computable.
+        self.assertIsNone(row["compositeScore"])
+        self.assertEqual(fr(row["knownIncidentScore"]), 1)
         self.assertEqual(fr(row["compositeBounds"]["lower"]), F(84, 100))
         self.assertIn("risk_review", row["actions"])
+
+    def below_the_floor(self):
+        """Equal weights, financial and cyber 0.1, V1 with two known material incidents, no approved spend and no feed."""
+        c = successor(config(), covered=False)
+        for v in c["vendors"]:
+            v["annualSpendMinor"] = "0"
+        c["evidence"] = [{**ev("E1", "V1", "financial", "2026-11-01", "0.1"), "receivedOn": "2026-11-01"},
+                         {**ev("E2", "V1", "cyber", "2026-11-01", "0.1"), "receivedOn": "2026-11-01"}]
+        c["incidents"] = [inc("I1", "V1", "2026-10-01", "2026-10-03", "material"),
+                          inc("I2", "V1", "2026-11-02", "2026-11-03", "material")]
+        c["ruleSet"]["reviewThreshold"] = "0.3"
+        c["priorAssessments"] = []
+        return c
+
+    def test_a_composite_below_the_known_floor_is_not_computable(self):
+        # Mean of the current components (0.1+0.1)/2 = 0.1; floor with incidents (0.1+0.1+1)/4 = 0.3; upper (0.2+2)/4.
+        c = self.below_the_floor()
+        result = assess_vendors_with_coverage(c)
+        row = by_id(result)["V1"]
+        self.assertEqual((row["compositeScore"], row["publishedScore"], row["scoreState"]), (None, None, "initial"))
+        self.assertEqual({k: fr(v) for k, v in row["compositeBounds"].items()}, {"lower": F(3, 10), "upper": F(11, 20)})
+        self.assertEqual((fr(row["knownIncidentScore"]), row["incidentCounts"]), (1, {"material": 2, "minor": 0}))
+        self.assertEqual([v["contribution"] for v in row["components"].values()], [None] * 4)
+        self.assertEqual(fr(row["components"]["financial"]["score"]), F(1, 10))
+        self.assertIn("risk_review", row["actions"])  # the lower bound is at the 0.3 threshold
+        self.assertEqual(result["materialChangeCases"], [])
+        c["priorAssessments"] = [{"vendorId": "V1", "ruleVersion": "r1", "asOf": "2026-11-01", "compositeScore": "0.45"}]
+        result = assess_vendors_with_coverage(c)
+        row, case = by_id(result)["V1"], result["materialChangeCases"][0]
+        self.assertEqual((row["scoreState"], fr(row["publishedScore"])), ("held_pending_case", F(9, 20)))
+        self.assertEqual((case["reasons"], case["proposedScore"], case["delta"]), (["composite_not_computable"], None, None))
+
+    def test_a_composite_at_the_known_floor_is_still_computed(self):
+        # One material incident scores 0.5; financial and cyber 0.5 and no spend weight: mean 0.5, floor (0.5*3)/3 = 0.5.
+        c = self.below_the_floor()
+        c["ruleSet"]["weights"]["concentration"] = "0"
+        c["evidence"][0]["riskScore"] = c["evidence"][1]["riskScore"] = "0.5"
+        del c["incidents"][1]
+        row = by_id(assess_vendors_with_coverage(c))["V1"]
+        self.assertEqual((fr(row["compositeScore"]), fr(row["compositeBounds"]["lower"])), (F(1, 2), F(1, 2)))
+        self.assertEqual(fr(row["components"]["financial"]["contribution"]), F(1, 4))
+
+    def test_no_published_composite_is_below_its_lower_bound(self):
+        rng = random.Random(1895)
+        nulls = 0
+        for _ in range(200):
+            c = self.below_the_floor()
+            c["ruleSet"]["weights"] = {k: str(rng.randrange(1, 5)) for k in c["ruleSet"]["weights"]}
+            for e in c["evidence"]:
+                e["riskScore"] = f"0.{rng.randrange(10)}"
+            c["incidents"] = c["incidents"][:rng.randrange(3)]
+            row = by_id(assess_vendors_with_coverage(c))["V1"]
+            if row["publishedScore"] is None:
+                nulls += 1
+            else:
+                self.assertGreaterEqual(fr(row["publishedScore"]), fr(row["compositeBounds"]["lower"]))
+        self.assertTrue(0 < nulls < 200)
 
     def test_coverage_window_and_recency_boundaries(self):
         # Lookback 90 days at 2026-12-01: occurrences from 2026-09-03 through 2026-12-01.
@@ -115,6 +174,39 @@ class VendorCoverageTests(unittest.TestCase):
         self.assertEqual(by_id(assess_vendors_with_coverage(c))["V1"]["components"]["financial"]["status"], "current")
         c["evidence"][0]["receivedOn"] = "2026-05-31"
         self.refuse(c, "RECEIVED_BEFORE_OBSERVED", "evidence.receivedOn")
+
+    def test_a_row_received_after_as_of_does_not_change_a_past_assessment(self):
+        c = successor(config())
+        before = assess_vendors_with_coverage(c)
+        # Same vendor, component and observedOn as E1, received the day after asOf; the second repeats the late one.
+        c["evidence"] += [{**ev("E8", "V1", "financial", "2026-06-01", "0.9"), "receivedOn": "2026-12-02"},
+                          {**ev("E9", "V1", "financial", "2026-06-01", "0.8"), "receivedOn": "2026-12-03"}]
+        after = assess_vendors_with_coverage(c)
+        self.assertEqual(before["withheld"]["evidenceReceivedAfterAsOf"], 1)  # E3
+        self.assertEqual(after["withheld"]["evidenceReceivedAfterAsOf"], 3)
+        changed = {"configurationSha256", "withheld"}
+        self.assertEqual({k: v for k, v in before.items() if k not in changed},
+                         {k: v for k, v in after.items() if k not in changed})
+        c["evidence"][-2]["receivedOn"] = "2026-12-01"
+        self.refuse(c, "EVIDENCE_DATE_CONFLICT", "evidence.observedOn")
+
+    def test_a_row_received_after_as_of_is_still_validated(self):
+        for change, code in [({"id": "E1"}, "DUPLICATE_EVIDENCE_ID"), ({"vendorId": "V9"}, "UNKNOWN_VENDOR"),
+                             ({"riskScore": "1.1"}, "SCORE_RANGE"), ({"observedOn": "2026-12-03"}, "RECEIVED_BEFORE_OBSERVED")]:
+            c = successor(config())
+            c["evidence"].append({**ev("E8", "V1", "financial", "2026-06-01", "0.9"), "receivedOn": "2026-12-02", **change})
+            with self.subTest(change=change):
+                self.refuse(c, code)
+
+    def test_a_lookback_before_the_first_calendar_day_is_refused(self):
+        c = successor(config())
+        c["evidence"], c["incidents"], c["incidentCoverage"], c["priorAssessments"] = [], [], [], []
+        c["asOf"] = "0001-01-01"
+        self.refuse(c, "DATE_RANGE", "asOf")
+        c["asOf"] = "0001-03-31"  # 90 days before is 0000-12-31
+        self.refuse(c, "DATE_RANGE", "asOf")
+        c["asOf"] = "0001-04-01"  # day 91 of the year; 90 days before is 0001-01-01
+        self.assertEqual(by_id(assess_vendors_with_coverage(c))["V1"]["incidentCoverage"]["requiredFrom"], "0001-01-02")
 
     def test_a_published_score_can_be_the_next_prior(self):
         first = successor(config())
