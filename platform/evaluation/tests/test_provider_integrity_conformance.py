@@ -495,6 +495,7 @@ NOT_RUN_INVENTORY = {
     # The remaining #1237 entry points: no provider-integrity adapter yet.
     **{entry: sorted(FAMILIES) for entry in (
         'GF-M67 ranking walk-forward', 'GF-M04 ECB vintages', 'GF-M05 source vintage', 'GF-M63 calendar rule replay',
+        'GF-M63 point-in-time replay',
         'GF-M54 purged replay', 'GF-M52 nested replay', 'GF-M53 event replay', 'GF-M55 release replay',
         'GF-M51 trend experiment', 'GF-M02 portfolio experiment', 'GF-M61 merger availability')},
     # TypeScript twins, recorded side by side with Python in a later slice (differences link #113 / #161).
