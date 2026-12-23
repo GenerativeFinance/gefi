@@ -165,6 +165,10 @@ the checks in step 5, are kept as a record of how they were set up.
 gh workflow run deploy-cloudflare.yml -f env=staging
 ```
 
+The run then asks Cloudflare which version is live, and fails unless it is the one it just uploaded, from its own commit, with
+that environment's variables, taking all of the traffic (`platform/ci/cloudflare_deployed_version.py`). No request is sent to
+`gefi-auth`, which has no public route, so this does not test a sign-in.
+
 ### 5. Verify (retired Workers, for the record)
 
 ```bash

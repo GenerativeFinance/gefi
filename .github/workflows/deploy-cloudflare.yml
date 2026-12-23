@@ -260,6 +260,15 @@ jobs:
 
       # gefi-auth is the only Worker deployed here. #1256 (hosting) moved the API to one managed region and retired the
       # gefi-compliance and gefi-api deploys, and with them the /health smoke test, which probed gefi-api's hosts.
-      # gefi-auth has no public route to probe, so this step's exit status is the job's only deploy evidence.
       - name: Deploy gefi-auth
-        run: pnpm --filter @gefi/worker-auth exec wrangler deploy --env "$DEPLOY_ENV"
+        env:
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/gefi-auth-deploy.ndjson
+        run: pnpm --filter @gefi/worker-auth exec wrangler deploy --env "$DEPLOY_ENV" --message "commit $GITHUB_SHA"
+
+      # gefi-auth has no public route to probe, so this asks Cloudflare which version is live: it must be the one just
+      # uploaded, from this commit, with this environment's variables, at 100% of the traffic. Read-only, standard library.
+      - name: Verify the live gefi-auth version
+        run: |
+          python3 ../../platform/ci/cloudflare_deployed_version.py --package @gefi/worker-auth \
+            --config workers/auth/wrangler.jsonc --environment "$DEPLOY_ENV" --commit "$GITHUB_SHA" \
+            --record "$RUNNER_TEMP/gefi-auth-deploy.ndjson"

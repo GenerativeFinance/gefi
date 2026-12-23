@@ -106,8 +106,17 @@ class CallableInterfaceTests(unittest.TestCase):
     def test_deploy_ships_gefi_auth_only(self):
         # #1256 hosting: the API runs in one managed region, so no workflow deploys gefi-api or gefi-compliance again.
         steps = run_steps(job_lines("deploy-cloudflare.yml", "deploy"))
-        self.assertEqual([step for step in steps if "wrangler" in step],
-                         ['pnpm --filter @gefi/worker-auth exec wrangler deploy --env "$DEPLOY_ENV"'])
+        self.assertEqual([step for step in steps if "wrangler deploy" in step],
+                         ['pnpm --filter @gefi/worker-auth exec wrangler deploy --env "$DEPLOY_ENV" --message "commit $GITHUB_SHA"'])
+        # Nothing follows the deploy but the check of what it left live, on the record that deploy wrote.
+        lines = [line.strip() for line in job_lines("deploy-cloudflare.yml", "deploy")]
+        self.assertEqual([line for line in lines if line.startswith("- name: ")][-2:],
+                         ["- name: Deploy gefi-auth", "- name: Verify the live gefi-auth version"])
+        self.assertIn("WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/gefi-auth-deploy.ndjson", lines)
+        self.assertIn("cloudflare_deployed_version.py", steps[-1])
+        self.assertIn('--commit "$GITHUB_SHA"', steps[-1])
+        self.assertIn('--record "$RUNNER_TEMP/gefi-auth-deploy.ndjson"', steps[-1])
+        self.assertNotIn("continue-on-error: true", lines)
         for path in sorted(WORKFLOWS.glob("*.y*ml")):
             with self.subTest(workflow=path.name):
                 self.assertNotRegex(path.read_text(), r"@gefi/worker-(api|compliance) exec wrangler deploy(?! --dry-run)")
