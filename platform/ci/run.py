@@ -97,6 +97,17 @@ POSTGRES_FIXTURES = {
     "test-model-scenario-idempotency.sh": {
         "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
     },
+    "test-project-evidence.sh": {
+        "postgres-basel-project-policy": "tests/basel-project-policy.test.ts",
+        "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
+        "postgres-debt-runtime-boundary": "tests/debt-runtime-boundary.test.ts",
+        "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
+        "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
+        "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
+        "postgres-renewable-run-boundary": "tests/renewable-run-boundary.test.ts",
+        "postgres-reserving-interval-evidence": "tests/reserving-interval-evidence.test.ts",
+        "postgres-securitization-run-binding": "tests/securitization-run-binding.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -134,6 +145,36 @@ POSTGRES_LIVE_CASES = {
         "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
+    ),
+    "postgres-basel-project-policy": (
+        "binds the computed model, permitted pack snapshot and currency in a scoped result, then enforces "
+        "revocation",
+    ),
+    "postgres-credit-project-evidence": (
+        "reopens both retained outcomes through authenticated project evidence and receipt routes",
+    ),
+    "postgres-debt-runtime-boundary": (
+        "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
+    ),
+    "postgres-ecl-project-readback": (
+        "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
+    ),
+    "postgres-fund-cash": (
+        "activated valuation runs in PostgreSQL GF-M39 adopts actual producer evidence, executes with receipt, "
+        "and enforces scope",
+    ),
+    "postgres-liquidity-project-execution": (
+        "refuses new liquidity attempts with a current project snapshot through the configured valuation API",
+    ),
+    "postgres-renewable-run-boundary": (
+        "records exact authorized project-route refusals without minting a renewable attempt or receipt",
+    ),
+    "postgres-reserving-interval-evidence": (
+        "Supplemental GF-M92 project evidence serves the exact failed replay with its candidate version under "
+        "live project authorization",
+    ),
+    "postgres-securitization-run-binding": (
+        "retains exact selection/input on the real project refusal path without fabricating a project attempt",
     ),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
@@ -486,6 +527,7 @@ def postgres_checks():
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         env.setdefault("TEST_RECAP_PYTHON", sys.executable)
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
+        env.setdefault("TEST_PROJECT_EVIDENCE_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)

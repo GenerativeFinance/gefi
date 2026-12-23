@@ -1,53 +1,8 @@
 {
-  "tests/basel-project-policy.test.ts": {
-    "variable": "TEST_BASEL_PROJECT_POLICY_URL",
-    "script": null,
-    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_basel_project_policy_test, and needs TEST_BASEL_PROJECT_PYTHON."
-  },
-  "tests/credit-project-evidence.test.ts": {
-    "variable": "TEST_CREDIT_PROJECT_EVIDENCE_URL",
-    "script": null,
-    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_credit_project_evidence_test, and needs TEST_CREDIT_PYTHON."
-  },
-  "tests/debt-runtime-boundary.test.ts": {
-    "variable": "TEST_DEBT_DATABASE_URL",
-    "script": null,
-    "reason": "No fixture script starts its database. The gated case needs TEST_DEBT_PYTHON, and records its observation to TEST_DEBT_OBSERVATION under TEST_DEBT_SOURCE_REVISION when those are set."
-  },
-  "tests/ecl-project-readback.test.ts": {
-    "variable": "TEST_ECL_PROJECT_READBACK_URL",
-    "script": null,
-    "reason": "Added by #935 (merged 14 Dec) without a fixture script. No script starts its database; the gated case insists on 127.0.0.1 and a database named gefi_ecl_project_readback_test. Its ungated CECL configuration check still runs in the default db run."
-  },
-  "tests/fund-cash-runs.test.ts": {
-    "variable": "TEST_FUND_DATABASE_URL",
-    "script": null,
-    "reason": "No fixture script starts its database. The gated case needs TEST_FUND_PYTHON for the fund cash producer, and reads its examples from TEST_FUND_EXAMPLES_DIR when that is set."
-  },
-  "tests/liquidity-project-execution.test.ts": {
-    "variable": "TEST_LIQUIDITY_PROJECT_EXECUTION_URL",
-    "script": null,
-    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_liquidity_project_execution_test, and needs TEST_LIQUIDITY_PYTHON."
-  },
   "tests/monte-carlo-evidence.test.ts": {
     "variable": "TEST_MONTE_CARLO_EVIDENCE_URL",
     "script": null,
     "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_monte_carlo_evidence_test, and reads the financial lane's GF-M88 admission bundle from TEST_MONTE_CARLO_BUNDLE."
-  },
-  "tests/renewable-run-boundary.test.ts": {
-    "variable": "TEST_RENEWABLE_DATABASE_URL",
-    "script": null,
-    "reason": "No fixture script starts its database. The gated case needs TEST_RENEWABLE_PYTHON, and records its observation to TEST_RENEWABLE_OBSERVATION under TEST_RENEWABLE_SOURCE_REVISION when those are set."
-  },
-  "tests/reserving-interval-evidence.test.ts": {
-    "variable": "TEST_RESERVING_EVIDENCE_URL",
-    "script": null,
-    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_reserving_evidence_test, and needs TEST_RESERVING_PYTHON."
-  },
-  "tests/securitization-run-binding.test.ts": {
-    "variable": "TEST_SECURITIZATION_DATABASE_URL",
-    "script": null,
-    "reason": "No fixture script starts its database. The gated case needs TEST_SECURITIZATION_PYTHON, and records its observation to TEST_SECURITIZATION_OBSERVATION under TEST_SECURITIZATION_SOURCE_REVISION when those are set."
   },
   "tests/underwriting-evidence.test.ts": {
     "variable": "TEST_UNDERWRITING_EVIDENCE_URL",
