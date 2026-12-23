@@ -8,6 +8,7 @@ import { digest } from "../../schemas/src/domain/common.js";
 import { buildEvidenceBundle } from "../../schemas/src/domain/evidence-bundle.js";
 import { readEvidenceExport, verifyEvidenceExport } from "../../schemas/src/domain/evidence-export.js";
 import { readEvidencePack } from "../../schemas/src/domain/evidence-pack.js";
+import { readRun } from "../../../scripts/evidence-reproduce.mts";
 import type { Repository } from "../src/index.js";
 
 /**
@@ -59,6 +60,7 @@ function open({ repo, org, project, subject, creator, bundles, url }: Fixture) {
   const grant = (name: string, permissions: string[]) => sql`update domain_project_grants set permissions=${permissions}
     where organization_id=${org} and project_id=${project} and user_id=${idOf(name)}`;
   return { sql, idOf, accountOf, call, query, grant, base, missing, download, refused,
+    request: (url: string, init: RequestInit) => app.request(url, init),
     signIn: async () => { creatorAccount = (await sql`select identity_subject from users where id=${creator}`)[0]!.identity_subject; } };
 }
 
@@ -263,11 +265,15 @@ export async function writeReviews(fixture: Fixture) {
 
 /** One approved result as an archive: the same bytes twice, whole for a reader without this service, and only what may leave. */
 async function checkExport(fixture: Fixture, bundle: { bundleDigest: string }) {
-  const { sql, download, idOf } = open(fixture);
+  const { sql, download, idOf, request } = open(fixture);
   const { subject, org, project } = fixture;
   const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
   try {
-    const first = await download("reader"), again = await download("reviewer");
+    const first = await download("reader");
+    // The second time as `pnpm evidence:reproduce <run-id>` reads it (#1265).
+    const again = { bytes: await readRun({ api: "http://localhost", project, kind: subject.kind, id: subject.id, scope: "numerical_validation", token: "gho_reviewreviewer" }, request) };
+    await expect(readRun({ api: "http://localhost", project, kind: subject.kind, id: subject.id, scope: "research_use", token: "gho_reviewoutsider" }, request))
+      .rejects.toMatchObject({ reason: "run_unavailable", detail: "404:not_found" });
     expect(first.status).toBe(200);
     expect(Buffer.from(first.bytes).equals(Buffer.from(again.bytes))).toBe(true);
     const anchor = first.headers.get("x-contents-sha256")!;

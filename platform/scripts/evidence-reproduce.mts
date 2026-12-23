@@ -316,24 +316,73 @@ async function readFileOrArchive(bytes: Uint8Array): Promise<unknown> {
   return evidenceBundleFile(records, bundle);
 }
 
+const RUN_KINDS = ["cash_run", "valuation_run", "gfm_experiment"];
+export type RunSource = { api: string; project: string; kind: string; scope: string; id: string; token: string };
+
+/** The export route's address. The token leaves only over HTTPS, or to this machine. */
+export function runAddress({ api, project, kind, scope, id }: Omit<RunSource, "token">) {
+  const origin = new URL(api);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
+  if (origin.protocol !== "https:" && !(origin.protocol === "http:" && local)) throw new Error("api_not_https");
+  if (origin.username || origin.password || origin.search || origin.hash || origin.pathname !== "/") throw new Error("api_not_origin");
+  if (!RUN_KINDS.includes(kind)) throw new Error("kind");
+  return `${origin.origin}/v1/projects/${encodeURIComponent(project)}/evidence-exports/${kind}/${encodeURIComponent(id)}?scope=${encodeURIComponent(scope)}`;
+}
+
+/** Reads one approved run through the project API (#1265). The API decides who may read it; nothing is written here. */
+export async function readRun(source: RunSource, request: (url: string, init: RequestInit) => Response | Promise<Response> = fetch): Promise<Uint8Array> {
+  let response: Response, archive: Uint8Array;
+  try {
+    response = await request(runAddress(source), { headers: { Authorization: `Bearer ${source.token}` }, redirect: "error", signal: AbortSignal.timeout(60_000) });
+    archive = new Uint8Array(await response.arrayBuffer());
+  } catch {
+    throw new NotReproducible("run_unavailable", "api_unreachable");
+  }
+  if (!response.ok) {
+    let code: unknown;
+    try { code = JSON.parse(new TextDecoder().decode(archive)).error; } catch { /* The status is enough. */ }
+    throw new NotReproducible("run_unavailable", `${response.status}${typeof code === "string" && /^[a-z_]{1,80}$/.test(code) ? `:${code}` : ""}`);
+  }
+  if (response.headers.get("x-content-sha256") !== await bytesDigest(archive)) throw new NotReproducible("run_unavailable", "archive_digest_mismatch");
+  return archive;
+}
+
+const USAGE = `usage: pnpm evidence:reproduce <bundle-file.json | export.tar> [options]
+       GEFI_API_TOKEN=… pnpm evidence:reproduce <run-id> --api <https origin> --project <id> --kind <${RUN_KINDS.join(" | ")}> --scope <approved use> [options]
+options: [--python <path>] [--allow-environment-difference]`;
+
 async function main(args: string[]) {
-  let path: string, python: string, allowEnvironmentDifference: boolean;
+  let path: string, python: string, allowEnvironmentDifference: boolean, run: RunSource | null = null;
   try {
     const { values, positionals } = parseArgs({ args, allowPositionals: true,
-      options: { python: { type: "string" }, "allow-environment-difference": { type: "boolean", default: false } } });
+      options: { python: { type: "string" }, "allow-environment-difference": { type: "boolean", default: false },
+        api: { type: "string" }, project: { type: "string" }, kind: { type: "string" }, scope: { type: "string" } } });
     if (positionals.length !== 1) throw new Error("arguments");
     // pnpm runs the script in another folder; INIT_CWD is where the caller typed the path.
     path = resolve(process.env.INIT_CWD ?? process.cwd(), positionals[0]!);
     python = values.python ?? process.env.GEFI_PYTHON ?? "python3";
     allowEnvironmentDifference = values["allow-environment-difference"]!;
+    const { api, project, kind, scope } = values, token = process.env.GEFI_API_TOKEN;
+    if (api || project || kind || scope) {
+      if (!api || !project || !kind || !scope || !token) throw new Error("arguments");
+      run = { api, project, kind, scope, id: positionals[0]!, token };
+      runAddress(run);
+    }
   } catch {
-    console.error("usage: pnpm evidence:reproduce <bundle-file.json | export.tar> [--python <path>] [--allow-environment-difference]");
+    console.error(USAGE);
     return 2;
   }
   let file: unknown = null;
   try {
-    if (statSync(path).isFile()) file = await readFileOrArchive(readFileSync(path));
-  } catch { /* An unreadable file is reported as an invalid one. */ }
+    if (run) file = await readFileOrArchive(Buffer.from(await readRun(run)));
+    else if (statSync(path).isFile()) file = await readFileOrArchive(readFileSync(path));
+  } catch (error) {
+    // An unreadable file is reported as an invalid one, below.
+    if (error instanceof NotReproducible) {
+      console.log(JSON.stringify({ version: REPRODUCTION_VERSION, outcome: "not_reproducible", reason: error.reason, detail: error.detail } satisfies Reproduced));
+      return EXIT.not_reproducible;
+    }
+  }
   const result = await reproduce(file, { python, allowEnvironmentDifference });
   console.log(JSON.stringify(result));
   return EXIT[result.outcome];

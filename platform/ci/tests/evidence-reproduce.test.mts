@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import test, { after } from "node:test";
@@ -14,7 +16,7 @@ import { createdAt, manifestBody } from "../../packages/schemas/src/domain/fixtu
 import { buildManifest, type RunManifest } from "../../packages/schemas/src/domain/manifests.ts";
 import { CashFlowArtifactV1 } from "../../packages/schemas/src/financial-cash-v1.ts";
 import { CONTRACT_VERSION } from "../../packages/schemas/src/service-contracts.ts";
-import { evidenceBundleFile, reproduce } from "../../scripts/evidence-reproduce.mts";
+import { evidenceBundleFile, reproduce, runAddress } from "../../scripts/evidence-reproduce.mts";
 import { environmentIdentity, sourceIdentity } from "../financial-identity.mts";
 
 // Synthetic runs made here with the pinned producers, as the API and the financial lane make them, then reproduced.
@@ -282,5 +284,63 @@ test("the command reproduces an export archive and refuses an altered one", asyn
     const altered = Uint8Array.from(archive);
     altered[600]! ^= 1;
     assert.deepEqual(command(altered), [2, "not_reproducible", "bundle_file_invalid"]);
+  }
+});
+
+test("the command reproduces a run by its id, read from the project API (#1265)", async () => {
+  const records = await cashRun();
+  const { bundle } = await evidenceBundleFile(records);
+  const states = { numerical_validation: "approved", scientific_evaluation: "none", research_use: "none", paper_use: "none" };
+  const { archive, sha256 } = await buildEvidencePack({ bundle, records, scope: "numerical_validation", states, registerRow: null, withheld: null });
+  const requests: (string | undefined)[][] = [];
+  let answer: { status: number; body: Uint8Array | string; headers?: Record<string, string> } = { status: 200, body: archive, headers: { "x-content-sha256": sha256 } };
+  const server = createServer((request, response) => {
+    requests.push([request.method, request.url, request.headers.authorization]);
+    response.writeHead(answer.status, answer.headers).end(answer.body);
+  });
+  await new Promise<void>(done => { server.listen(0, "127.0.0.1", done); });
+  const api = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const command = (token: string | undefined, ...args: string[]) => new Promise<{ status: unknown; stdout: string; stderr: string }>(done => {
+    execFile("pnpm", ["-s", "evidence:reproduce", ...args, "--python", executable], { cwd: root, encoding: "utf8", env: { ...process.env, GEFI_API_TOKEN: token } },
+      (error, stdout, stderr) => { done({ status: error ? error.code : 0, stdout, stderr }); });
+  });
+  const flags = ["--project", "project-a", "--kind", "cash_run", "--scope", "numerical_validation"];
+  try {
+    const read = async () => {
+      const { status, stdout, stderr } = await command("gho_secret", "run-1", "--api", api, ...flags);
+      assert.ok(!`${stdout}${stderr}`.includes("gho_secret"), "the token is never printed");
+      const { outcome, reason, detail } = JSON.parse(stdout);
+      return [status, outcome, reason, detail];
+    };
+    assert.deepEqual(await read(), [0, "identical", undefined, undefined]);
+    assert.deepEqual(requests, [["GET", "/v1/projects/project-a/evidence-exports/cash_run/run-1?scope=numerical_validation", "Bearer gho_secret"]]);
+    answer = { status: 403, body: JSON.stringify({ error: "evidence_export_review_missing" }) };
+    assert.deepEqual(await read(), [2, "not_reproducible", "run_unavailable", "403:evidence_export_review_missing"]);
+    answer = { status: 502, body: "<html>Private text</html>" };
+    assert.deepEqual(await read(), [2, "not_reproducible", "run_unavailable", "502"]);
+    answer = { status: 500, body: JSON.stringify({ error: "Private text" }) };
+    assert.deepEqual(await read(), [2, "not_reproducible", "run_unavailable", "500"]);
+    answer = { status: 200, body: archive, headers: { "x-content-sha256": other } };
+    assert.deepEqual(await read(), [2, "not_reproducible", "run_unavailable", "archive_digest_mismatch"]);
+    // A redirect could send the token elsewhere, so it is not followed.
+    answer = { status: 302, body: "", headers: { location: `${api}/elsewhere` } };
+    requests.length = 0;
+    assert.deepEqual(await read(), [2, "not_reproducible", "run_unavailable", "api_unreachable"]);
+    assert.equal(requests.length, 1);
+
+    requests.length = 0;
+    for (const [token, ...args] of [[undefined, "run-1", "--api", api, ...flags], ["gho_secret", "run-1", "--api", "http://api.example.test", ...flags], ["gho_secret", "run-1", "--api", api], ["gho_secret", "run-1", ...flags]] as [string | undefined, ...string[]][]) {
+      const { status, stdout } = await command(token, ...args);
+      assert.deepEqual([status, stdout], [2, ""]);
+    }
+    assert.deepEqual(requests, []);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+  const source = { api: "https://api.example.test", project: "a/b", kind: "valuation_run", scope: "paper_use", id: "../x" };
+  assert.equal(runAddress(source), "https://api.example.test/v1/projects/a%2Fb/evidence-exports/valuation_run/..%2Fx?scope=paper_use");
+  for (const change of [{ api: "ftp://api.example.test" }, { api: "https://user@api.example.test" }, { api: "https://:pass@api.example.test" }, { api: "https://api.example.test/v2" }, { kind: "other" }]) {
+    assert.throws(() => runAddress({ ...source, ...change }));
   }
 });

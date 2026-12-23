@@ -47,6 +47,17 @@ pnpm evidence:reproduce export.tar
 records, runs the model again and compares the output. It needs the interpreter the original run used to answer `identical`. A file missing
 from the checkout is refused by name.
 
+Someone with access to the project can name the run instead of a file:
+
+```sh
+GEFI_API_TOKEN=… pnpm evidence:reproduce <run-id> --api https://api.example --project <project-id> \
+  --kind valuation_run --scope numerical_validation
+```
+
+It reads the export route above, so the same approval and permissions apply and the read is audited as an export. A refusal answers
+`run_unavailable` with the status and code. The token is taken from the environment only, is never printed, and is sent only over
+HTTPS or to this machine.
+
 Someone who reproduces the venture round pack follows [this packet](reproductions/README.md).
 
 ## Limits
