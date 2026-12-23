@@ -162,6 +162,15 @@ POSTGRES_LIVE_CASES = {
     "postgres-fund-cash": (
         "activated valuation runs in PostgreSQL GF-M39 adopts actual producer evidence, executes with receipt, "
         "and enforces scope",
+        # #1231: a stored run stops being served as soon as its reader loses access.
+        "activated valuation runs in PostgreSQL #1231 SR-01: removing the membership denies every stored-run "
+        "read on the next request, and re-adding restores it",
+        "activated valuation runs in PostgreSQL #1231 SR-02: revoking the project grant denies every stored-run "
+        "read without disclosure, and restoring it serves them",
+        "activated valuation runs in PostgreSQL #1231 SR-03: after a tenant switch, the same person sees nothing "
+        "of workspace A's stored run in workspace B",
+        "activated valuation runs in PostgreSQL #1231 SR-04: an identity with no membership in the organization "
+        "is denied every stored-run read",
     ),
     "postgres-liquidity-project-execution": (
         "refuses new liquidity attempts with a current project snapshot through the configured valuation API",
