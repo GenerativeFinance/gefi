@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
 import { filterInventory } from "@/lib/site/inventory";
 import { ExampleChecks } from "@/components/site/example-checks";
+import { PublicEntry } from "@/components/site/public-entry";
 import { findResourceGuide } from "@/lib/site/resource-guides";
 import { EXAMPLE_NAME, money, monthlyRows, pct, plain, runFor, runwayText, RUNS } from "@/lib/site/runway-example";
 
@@ -61,6 +62,8 @@ export default function HomePage() {
 </div>
 </div>
 </section>
+
+<PublicEntry />
 
 <section className="sec alt" aria-labelledby="jobs">
 <div className="wrap">

@@ -1,0 +1,60 @@
+{
+  "schema": "gefi.intel-register-contract.v2",
+  "status": "synthetic_fixture",
+  "status_note": "Test fixture, not the live register. It keeps a single-column ID, a historical-ID column and an evidence-to-resource reference so the importer's crosswalk and orphan paths stay covered; the live register (register_contract.v2.json) has none of the three.",
+  "namespace": "master-register",
+  "id_pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$",
+  "id_component_pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$",
+  "historical_id_separators": [";", "|", "\n"],
+  "max_rows_per_tab": 50000,
+  "max_cell_chars": 50000,
+  "tabs": {
+    "resources": {
+      "sheet_tab": "Resources",
+      "id_fields": ["resource_id"],
+      "historical_ids_field": "historical_ids",
+      "reference": null,
+      "required": ["resource_id", "title"],
+      "columns": [
+        {"field": "resource_id", "header": "Resource ID"},
+        {"field": "historical_ids", "header": "Historical IDs"},
+        {"field": "title", "header": "Title"},
+        {"field": "resource_type", "header": "Type"},
+        {"field": "authors", "header": "Authors"},
+        {"field": "publisher", "header": "Publisher"},
+        {"field": "published_date", "header": "Published"},
+        {"field": "url", "header": "URL"},
+        {"field": "doi", "header": "DOI"},
+        {"field": "revision", "header": "Revision"},
+        {"field": "accessed_date", "header": "Accessed"},
+        {"field": "licence", "header": "Licence"},
+        {"field": "rights_status", "header": "Rights status"},
+        {"field": "workstream", "header": "Workstream"},
+        {"field": "topics", "header": "Topics"},
+        {"field": "summary", "header": "Summary"},
+        {"field": "status", "header": "Status"},
+        {"field": "owner", "header": "Owner"},
+        {"field": "notes", "header": "Notes"}
+      ]
+    },
+    "evidence": {
+      "sheet_tab": "Evidence",
+      "id_fields": ["evidence_id"],
+      "historical_ids_field": "historical_ids",
+      "reference": {"field": "resource_id", "tab": "resources"},
+      "required": ["evidence_id", "resource_id"],
+      "columns": [
+        {"field": "evidence_id", "header": "Evidence ID"},
+        {"field": "historical_ids", "header": "Historical IDs"},
+        {"field": "resource_id", "header": "Resource ID"},
+        {"field": "claim", "header": "Claim"},
+        {"field": "locator", "header": "Locator"},
+        {"field": "excerpt", "header": "Excerpt"},
+        {"field": "stance", "header": "Stance"},
+        {"field": "recorded_by", "header": "Recorded by"},
+        {"field": "recorded_date", "header": "Recorded"},
+        {"field": "notes", "header": "Notes"}
+      ]
+    }
+  }
+}

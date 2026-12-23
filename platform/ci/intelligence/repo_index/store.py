@@ -2,7 +2,7 @@
 
 Layout under a store root, which is local disk only:
 
-    generations/<commit>-<digest12>/   index.json, graph.json, MANIFEST.json (written last)
+    generations/<commit>-<combined digest>/   index.json, graph.json, MANIFEST.json (written last)
     tmp/                                generations being written
     CURRENT                             name of the served generation
     HISTORY                             published names, oldest first (append-only)
@@ -28,13 +28,16 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 
-from .index import canonical_bytes
+from .graph import verify_graph_identity
+from .index import canonical_bytes, seal
 
 STORE_SCHEMA = "gefi.repo-index-store/v1"
 FILES = ("index.json", "graph.json")
 CRASH_POINTS = ("after_files", "after_manifest", "after_rename", "after_current_tmp", "after_current")
+GENERATION_NAME = re.compile(r"[0-9a-f]{40}-(?:[0-9a-f]{12}|[0-9a-f]{64})")
 
 
 class StoreError(Exception):
@@ -73,7 +76,17 @@ class Store:
 
     @staticmethod
     def name_of(generation: dict) -> str:
-        return f"{generation['commit']}-{generation['index']['digest'][:12]}"
+        identity = canonical_bytes([generation["index"]["digest"], generation["graph"]["digest"]])
+        return f"{generation['commit']}-{hashlib.sha256(identity).hexdigest()}"
+
+    @staticmethod
+    def _check_documents(commit: str, index: dict, graph: dict):
+        if index["commit"] != commit or seal(index)["digest"] != index.get("digest"):
+            raise StoreError("generation_corrupt", "index revision or digest differs")
+        try:
+            verify_graph_identity(graph, commit, index["tree"], index)
+        except ValueError as error:
+            raise StoreError("generation_corrupt", "graph provenance differs") from error
 
     def publish(self, generation: dict, crash_at: str | None = None) -> str:
         """Write and atomically switch to `generation`. Publishing a name that already exists re-points to it."""
@@ -85,6 +98,9 @@ class Store:
                 raise SimulatedCrash(point)
 
         name = self.name_of(generation)
+        if not GENERATION_NAME.fullmatch(name):
+            raise StoreError("generation_corrupt", "invalid generation name")
+        self._check_documents(generation["commit"], generation["index"], generation["graph"])
         final = self.path("generations", name)
         if not os.path.isdir(final):
             work = self.path("tmp", f"{name}.{os.getpid()}")
@@ -140,34 +156,45 @@ class Store:
             return None
 
     def verify(self, name: str) -> dict:
+        return self._read_generation(name)[0]
+
+    def _read_generation(self, name: str) -> tuple[dict, dict]:
+        if not isinstance(name, str) or not GENERATION_NAME.fullmatch(name):
+            raise StoreError("generation_corrupt", "invalid generation name")
         folder = self.path("generations", name)
         try:
             with open(os.path.join(folder, "MANIFEST.json"), "rb") as handle:
                 manifest = json.loads(handle.read())
         except (FileNotFoundError, ValueError) as error:
             raise StoreError("generation_corrupt", f"{name}: manifest unreadable ({type(error).__name__})") from error
-        if manifest.get("name") != name or sorted(manifest.get("files", {})) != sorted(FILES):
+        if (not isinstance(manifest, dict) or manifest.get("schema") != STORE_SCHEMA or manifest.get("name") != name
+                or not isinstance(manifest.get("files"), dict) or set(manifest["files"]) != set(FILES)):
             raise StoreError("generation_corrupt", f"{name}: manifest does not describe this generation")
+        documents = {}
         for file, digest in manifest["files"].items():
             try:
                 with open(os.path.join(folder, file), "rb") as handle:
-                    actual = hashlib.sha256(handle.read()).hexdigest()
-            except FileNotFoundError as error:
-                raise StoreError("generation_corrupt", f"{name}: {file} missing") from error
-            if actual != digest:
-                raise StoreError("generation_corrupt", f"{name}: {file} digest mismatch")
-        return manifest
+                    raw = handle.read()
+                if hashlib.sha256(raw).hexdigest() != digest:
+                    raise StoreError("generation_corrupt", f"{name}: {file} digest mismatch")
+                documents[file] = json.loads(raw)
+            except (OSError, ValueError) as error:
+                raise StoreError("generation_corrupt", f"{name}: {file} unreadable") from error
+        try:
+            index, graph = documents["index.json"], documents["graph.json"]
+            generation = {"commit": manifest["commit"], "index": index, "graph": graph}
+            self._check_documents(generation["commit"], index, graph)
+            legacy_name = f"{generation['commit']}-{index['digest'][:12]}"
+            if (name not in (legacy_name, self.name_of(generation))
+                    or (index["digest"], graph["digest"]) != (manifest["indexDigest"], manifest["graphDigest"])):
+                raise StoreError("generation_corrupt", f"{name}: content identity differs")
+        except (KeyError, TypeError, AttributeError) as error:
+            raise StoreError("generation_corrupt", f"{name}: invalid generation documents") from error
+        return manifest, generation
 
     def load(self, name: str) -> dict:
-        manifest = self.verify(name)
-        folder = self.path("generations", name)
-        with open(os.path.join(folder, "index.json"), "rb") as handle:
-            index = json.loads(handle.read())
-        with open(os.path.join(folder, "graph.json"), "rb") as handle:
-            graph = json.loads(handle.read())
-        if index["digest"] != manifest["indexDigest"] or graph["digest"] != manifest["graphDigest"]:
-            raise StoreError("generation_corrupt", f"{name}: content digest differs from manifest")
-        return {"commit": manifest["commit"], "index": index, "graph": graph, "stats": manifest.get("stats"), "name": name}
+        manifest, generation = self._read_generation(name)
+        return {**generation, "stats": manifest.get("stats"), "name": name}
 
     def read_current(self) -> dict:
         name = self.current_name()

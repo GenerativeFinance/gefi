@@ -89,6 +89,10 @@
 :where(.site) .ftr h4,:where(.site) .ftr .fh{font:600 13px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--nmu);margin-bottom:12px}
 :where(.site) .ftr ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px}
 :where(.site) .ftr .fine{border-top:1px solid var(--ns2);margin-top:40px;padding-top:20px;font-size:13px;color:var(--nmu)}
+/* Header items stay on one line; the links collapse into the site menu at 960px and below.
+   Between 961 and 1239px tighter spacing keeps the links and the three actions on one row. */
+@media (min-width:961px){:where(.site) .nav a,:where(.site) .hacts .btn{white-space:nowrap}}
+@media (min-width:961px) and (max-width:1239px){:where(.site) .hdr .wrap{gap:8px}:where(.site) .nav{gap:0}:where(.site) .nav a{padding:10px 6px;font-size:14px}:where(.site) .hacts{gap:4px}:where(.site) .hacts .btn{font-size:14px}:where(.site) .hacts .btn.q{padding:0 6px}:where(.site) .hacts .btn.p{padding:0 10px}}
 @media (max-width:960px){:where(.site) .nav,:where(.site) .hacts .hide-m{display:none}:where(.site) .hacts{margin-left:auto}:where(.site) .hacts .menu-btn{display:inline-flex}:where(.site) .hdr .wrap{gap:12px}
  :where(.site) .hdr[data-open=true] .nav{display:flex;flex-direction:column;align-items:stretch;flex-basis:100%;order:3;padding:8px 0 16px;border-top:1px solid var(--pln)}
  :where(.site) .hdr[data-open=true] .nav .m-only{display:flex;justify-content:center;margin-top:8px}}
@@ -120,6 +124,9 @@
 /* Unconfirmed public facts (#328): a linked status chip plus owner and date. */
 :where(.site) .pending{display:inline}:where(.site) .app a.pending-chip,.site a.pending-chip{text-decoration:none;min-height:24px;font-size:12px;vertical-align:baseline}.site a.pending-chip:hover{text-decoration:underline}
 :where(.site) .open-items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}:where(.site) .open-items li:target{outline:2px solid var(--wa);background:var(--was)}
+/* Public home ways in (G01-S01): label beside value, label above value at narrow widths. */
+:where(.site) .entry-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0}:where(.site) .entry-facts dd{margin:0}
+@media (max-width:360px){:where(.site) .entry-facts{grid-template-columns:minmax(0,1fr);gap:0}:where(.site) .entry-facts dd{margin-bottom:6px}}
 /* G02-S03–S05 public runway result: long local result IDs wrap, outcome tiles, chart labels, confirmation dialog. */
 :where(.site) .idw{overflow-wrap:anywhere}
 :where(.site) .rtiles{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}

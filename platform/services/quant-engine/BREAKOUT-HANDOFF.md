@@ -63,3 +63,36 @@ that confirmation 2 suppresses. Outcome and baseline arithmetic come from a
 standalone Fraction/Decimal script, not the module. Plus 3 methods: every
 cell retained, cost exactly linear, as-of bounds and grid validation.
 Descriptive only; GF-M53 stays `not_run`.
+
+## Negative look-ahead fixtures (S09, 15 Dec 2026)
+
+`tests/breakout-lookahead-negative-fixtures.json` is one 14-bar hand series (lookback 3, confirmation 2, horizon 3,
+zero cost), replayed at seven as-of bars. Its expected values are hand arithmetic:
+- up break at 10.7 confirmed on its second close, outcome 12.9/11 − 1;
+- up break at 12.6 that fails at the first inside close, outcome 11.0/12.9 − 1;
+- down break at 12.0, outcome −(10.5/11 − 1);
+- two suppressed same-direction crossings, one of them on the inclusive resolution bar.
+
+Each case names the timing rule it guards:
+- the trigger bar is excluded from its own level;
+- there is no event before the breaking close;
+- one close beyond the level is not a confirmation;
+- an outcome appears exactly at event + horizon;
+- a failure is invisible one bar before it is observed.
+
+`tests/test_breakout_lookahead_negative.py` adds 3 methods.
+- The unchanged producer meets every case.
+- Every as-of case equals the full run, cut at that bar and reset to what was observable then.
+- Seven leaky variants are built in memory from `gefi_quant/breakout.py`, one substitution each; nothing on disk
+  changes. Every variant fails at least one fixture, and every fixture catches at least one variant.
+
+The variants:
+- a level that includes the trigger bar;
+- detection on the next close;
+- confirmation one bar early;
+- an outcome dated one bar early;
+- an exclusive duplicate window;
+- as-of applied by filtering events instead of truncating bars;
+- a pending event that stops suppressing duplicates.
+
+The producer and its four pinned fixture/archive files are unchanged. GF-M53 stays `not_run`.
