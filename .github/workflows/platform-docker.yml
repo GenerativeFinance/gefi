@@ -41,6 +41,23 @@ jobs:
         run: pnpm --filter @gefi/web test:runtime
       - name: Clean Docker builds and bounded service/configuration/outage smoke
         run: python3 platform/scripts/docker-smoke.py
+      # #1286: an SBOM and a vulnerability scan of each image the smoke just tested, not of a rebuild. A high or critical
+      # finding fails this job. The job is not part of Platform / Required.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.14"
+      - name: SBOM and scan of the tested images
+        run: |
+          python -m pip install --quiet --require-hashes --only-binary=:all: -r platform/ci/requirements.lock
+          python platform/ci/image_evidence.py --smoke platform/infra/docker/reports --out "$RUNNER_TEMP/images"
+      - name: Preserve each image's SBOM, scan and verdict
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: platform-images-${{ github.sha }}
+          path: ${{ runner.temp }}/images/
+          if-no-files-found: ignore # The smoke failed first, so there is no image to describe.
+          retention-days: 30
       - name: Preserve resolved paths, builds, startups, negative probes and service logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
