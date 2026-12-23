@@ -62,6 +62,56 @@ class PaymentTiersDeclaration(unittest.TestCase):
             change(forged)
             self.assertFalse(self.outputs.is_valid(forged))
 
+    def test_the_input_schema_refuses_every_time_the_producer_cannot_represent(self):
+        def times(request, **quote):
+            case = deepcopy(self.example["input"])
+            case["payment"].update(requestTime=request, deadline=None)
+            for hop in case["hops"]:
+                if hop["fxQuote"]:
+                    hop["fxQuote"].update(quote)
+            return case
+
+        late = times("9999-12-31T23:59:59Z")
+        self.assertFalse(self.inputs.is_valid(late))
+        with self.assertRaises(OverflowError):  # the merged producer's limit, which the declaration states
+            recommend_route(late)
+        self.assertFalse(self.inputs.is_valid(times("9999-01-01T00:00:00Z")))
+        self.assertFalse(self.inputs.is_valid(times("0999-12-31T00:00:00Z")))
+        self.assertFalse(self.inputs.is_valid(times("2026-03-02T09:00:00Z", quotedAt="0999-12-31T00:00:00Z")))
+        for request in ("9998-12-31T23:59:59Z", "9989-01-01T00:00:00Z", "1000-01-01T00:00:00Z"):
+            with self.subTest(request=request):
+                case = times(request)
+                self.inputs.validate(case)
+                self.outputs.validate(recommend_route(case))
+        # The longest route a request can take: 6 hops of 43200 minutes are 180 days, 9998-12-31 to 9999-06-29.
+        case = times("9998-12-31T23:59:59Z")
+        case["search"]["maxHops"] = 6
+        hop = {**case["hops"][0], "fxQuote": None, "settlementMinutes": 43200, "toCurrency": case["hops"][0]["fromCurrency"]}
+        case["payment"].update(sourceNode="N0", destinationNode="N6", destinationCurrency=hop["toCurrency"], referenceRate="1")
+        case["hops"] = [{**hop, "hopId": f"L{i}", "fromNode": f"N{i}", "toNode": f"N{i + 1}"} for i in range(6)]
+        self.inputs.validate(case)
+        output = recommend_route(case)
+        self.outputs.validate(output)
+        self.assertEqual(output["rejectedRoutes"][0]["arrivalTime"], "9999-06-29T23:59:59Z")
+
+    def test_a_converted_amount_beyond_64_bits_is_returned_exactly_and_conforms(self):
+        case = deepcopy(self.example["input"])
+        hop = next(h for h in case["hops"] if h["hopId"] == "H1")
+        hop["maxAmountMinor"] = None
+        hop["feeSchedule"]["tiers"] = [{"lowerMinor": "1", "upperMinor": None, "fixedFeeMinor": "0", "percentageFee": "0"}]
+        hop["fxQuote"]["rate"] = "150"  # USD (2 digits) to JPY (0 digits): 1.5 JPY per cent
+        case["hops"], case["payment"]["amountMinor"] = [hop], "9223372036854775807"
+        self.inputs.validate(case)
+        output = recommend_route(case)
+        self.outputs.validate(output)
+        self.assertEqual(output["recommendedRoute"]["landedAmountMinor"], "13835058055282163710")
+        self.assertIn("13835058055282163710", self.declaration["refusals"]["notRefused"])
+        # A fee of the largest fixed amount plus half the payment: 9223372036854775807 + 4611686018427387904.
+        hop["feeSchedule"]["tiers"][0].update(fixedFeeMinor="9223372036854775807", percentageFee="0.5")
+        output = recommend_route(case)
+        self.outputs.validate(output)
+        self.assertEqual(output["rejectedRoutes"][0]["hops"][0]["feeMinor"], "13835058055282163711")
+
     def test_a_missing_schedule_rejects_the_hop_and_no_fee_is_assumed(self):
         legs = [leg for route in self.example["output"]["rejectedRoutes"] for leg in route["hops"] if leg["hopId"] == "H4"]
         self.assertTrue(legs)
