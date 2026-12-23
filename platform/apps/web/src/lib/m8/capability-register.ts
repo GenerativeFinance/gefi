@@ -87,6 +87,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and the admission bundles of the financial CI lane; identity is fixture bearer tokens, not a login.",
   },
   {
+    id: "evidence-review",
+    operation: "Read a result's evidence bundle and reviews, request and record an independent decision for one use, and download and check the approved evidence pack",
+    route: "/reviews/bundle",
+    endpoint: "GET, POST /api/control/v1/projects/:id/evidence-reviews[/:review/decisions] · GET /api/control/v1/projects/:id/evidence-exports/:kind/:run",
+    evidence: "scripts/evidence-review-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and the admission bundles of the financial CI lane; identities are fixture bearer tokens, not a login. Reviewer grants are seeded by the operator until project grants have a route (#1276).",
+  },
+  {
     id: "governance-record",
     operation: "Read a submitted governance review under current authorization, keeping current evidence separate from decision history",
     route: "/reviews/record",

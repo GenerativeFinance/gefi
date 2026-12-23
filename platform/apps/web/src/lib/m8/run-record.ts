@@ -93,15 +93,26 @@ function checkAttempt(link: RecordLink, organizationId: string, run: RunRead, ex
   }
 }
 
+type Access = { ok: true; organizationId: string | null } | { ok: false; state: Extract<RunRecordState, { kind: "no_current_access" | "unavailable" }> };
+/**
+ * The reader's current access to the project. The API does not let a reviewer list projects, though a grant lets them read a
+ * project's records. For them the organization stays unknown and each record's own route decides access.
+ */
+export async function currentAccess(projectId: string, signal?: AbortSignal): Promise<Access> {
+  const projects = await cashCall("/v1/projects", currentProjects, { signal });
+  if (!projects.ok) return projects.status === 403 && projects.error === "permission_denied" ? { ok: true, organizationId: null }
+    : { ok: false, state: { kind: "unavailable", status: projects.status, code: projects.error } };
+  return projects.data.projectIds.includes(projectId) ? { ok: true, organizationId: projects.data.organizationId }
+    : { ok: false, state: { kind: "no_current_access", projectId } };
+}
 /**
  * "Read stored evidence": retrieval only. Every request is a GET of a stored record; no run is requested.
  * A project absent from GET /v1/projects is the no-current-access state (revoked, expired and never granted
  * look alike). A missing run and another project's run are the same 404 `not_found`, so they share one state.
  */
 export async function readRunRecord(link: RecordLink, signal?: AbortSignal): Promise<RunRecordState> {
-  const projects = await cashCall("/v1/projects", currentProjects, { signal });
-  if (!projects.ok) return { kind: "unavailable", status: projects.status, code: projects.error };
-  if (!projects.data.projectIds.includes(link.projectId)) return { kind: "no_current_access", projectId: link.projectId };
+  const access = await currentAccess(link.projectId, signal);
+  if (!access.ok) return access.state;
   const run = await cashCall(path(link, "runs", link.runId), runRead, { signal });
   if (!run.ok) {
     if (run.status === 404) return { kind: "not_found", text: NOT_FOUND_OR_NOT_SHARED };
@@ -111,10 +122,13 @@ export async function readRunRecord(link: RecordLink, signal?: AbortSignal): Pro
   try {
     checkRun(link, run.data);
     const attempts: AttemptRead[] = [];
+    let organizationId = access.organizationId;
     for (const attempt of run.data.attempts) {
       const read = await cashCall(path(link, "attempts", attempt.id), attemptRead, { signal });
       if (!read.ok) return { kind: "unavailable", status: read.status, code: read.error };
-      checkAttempt(link, projects.data.organizationId, run.data, attempt, read.data);
+      // With no organization to compare with, every receipt must at least name the same one.
+      organizationId ??= read.data.receipts[0]?.scope.tenantId ?? null;
+      checkAttempt(link, organizationId ?? "", run.data, attempt, read.data);
       attempts.push(read.data);
     }
     return { kind: "record", link, run: run.data, attempts };
@@ -129,9 +143,8 @@ export async function readArtifact(link: RecordLink, receipt: OutputReceipt, sig
   if (receipt.runId !== link.runId || receipt.scope.projectId !== link.projectId)
     return { ok: false as const, code: "artifact_identity_mismatch" };
 
-  const projects = await cashCall("/v1/projects", currentProjects, { signal });
-  if (!projects.ok || projects.data.organizationId !== receipt.scope.tenantId ||
-      !projects.data.projectIds.includes(link.projectId)) {
+  const access = await currentAccess(link.projectId, signal);
+  if (!access.ok || (access.organizationId ?? receipt.scope.tenantId) !== receipt.scope.tenantId) {
     return { ok: false as const, code: "artifact_access_unavailable" };
   }
 

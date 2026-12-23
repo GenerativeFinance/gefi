@@ -79,8 +79,9 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/use-cases/page.tsx", "/", 328, 683),
   near("(public)/use-cases/[slug]/page.tsx", "/", 328, 683),
   near("(services)/workspace/models/page.tsx", "/workspace", 97, 489, 82),
+  named("(workspace)/reviews/bundle/page.tsx", 98, 1993, 1295),
   // #1260 board (#1844), built by #1292.
-  named("(services)/workspace/runs/page.tsx", 1260, 1974, 1292),
+  named("(services)/workspace/runs/page.tsx", 1260, 1993, 1292),
   named("(workspace)/data/provider-proposals/page.tsx", 100, 947),
   named("(workspace)/data/connector-recovery/page.tsx", 100, 1119), // merged 10 Dec (c97f38c7)
   near("(workspace)/evaluation/allowance-bridge/page.tsx", "/evaluation", 103, 904, 193),

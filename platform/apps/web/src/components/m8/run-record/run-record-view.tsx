@@ -9,11 +9,12 @@ import { printedReviewState, readSubjectReviews, type SubjectReviews } from "@/l
 import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, replayRun, runAgain, runModel, runResponseLabel,
   savedRuns, statusText, type RecordLink, type RunRecordState, type SavedRun } from "@/lib/m8/run-record";
 import { compareBundles, printedItems, runStages, strongestReview } from "@/lib/m8/run-bundle";
+import { ExportPanel } from "../export/export-panel";
 import { EvidenceItems } from "./evidence-items";
 
 type RecordState = Extract<RunRecordState, { kind: "record" }>;
 type Evidence = { ok: true; view: SubjectReviews } | { ok: false; code: string };
-type Page = { kind: "loading" } | Exclude<RunRecordState, { kind: "record" }> | { kind: "record"; record: RecordState; evidence: Evidence; readAt: string };
+type Page = { kind: "loading" } | Closed | { kind: "record"; record: RecordState; evidence: Evidence; readAt: string };
 
 /** A valuation run pins a model; other runs are cash runs, or experiments adopted from an admission bundle. */
 async function readEvidence(record: RecordState): Promise<Evidence> {
@@ -47,8 +48,10 @@ export function Message({ id, title, children }: { id: string; title: string; ch
   );
 }
 
+export type Closed = Exclude<RunRecordState, { kind: "record" }>;
+
 /** The states in which no record content may be shown, shared with the other pages that open one stored result. */
-export function ClosedState({ state, retry }: { state: Exclude<RunRecordState, { kind: "record" }>; retry: () => void }) {
+export function ClosedState({ state, retry }: { state: Closed; retry: () => void }) {
   switch (state.kind) {
     case "invalid_link": return <Message id="G11-S10.invalid" title="This link does not name a project and a run."><Link className="btn" style={tall} href="/workspace/access">Go to your projects</Link></Message>;
     case "no_current_access": return <Message id="G11-S10.noaccess" title="You do not have access to this project now.">
@@ -151,6 +154,8 @@ function RecordBody({ record, evidence, readAt, compareId, reload }: { record: R
       </section>
 
       <History record={record} compareId={compareId} view={view} />
+
+      {view && <ExportPanel projectId={link.projectId} view={view} />}
 
       <footer className="card flat sm mu any">
         <dl className="kvs">
