@@ -4,8 +4,8 @@
  * A mismatch, a missing header or a short read offers nothing. The contents manifest lists each member as included or
  * digest only, with the rights reason.
  *
- * Not anchored: the route also sends `x-contents-sha256`, but the web proxy does not forward it, so the page cannot check
- * the contents list against a digest from outside the archive and must say so.
+ * Anchored: the contents list must hash to the route's `x-contents-sha256`, which the export's audit event also records.
+ * Without that header the pack is offered with `anchored: false`, and the page must say so. A malformed one offers nothing.
  */
 import { z } from "zod";
 import { ContentsEntry, verifyEvidenceExport } from "@gefi/schemas/domain/evidence-export";
@@ -17,7 +17,7 @@ export const MAX_ARCHIVE_BYTES = 64 * 1024 * 1024;
 const sha = z.string().regex(/^[a-f0-9]{64}$/);
 
 export type DownloadCheck =
-  | { kind: "verified"; sha256: string; bytes: Uint8Array }
+  | { kind: "verified"; sha256: string; bytes: Uint8Array; contentsSha256: string | null }
   | { kind: "digest_header_missing" | "digest_mismatch" | "approved_digest_mismatch" | "size_limit" | "unavailable";
     title: string; detail: string; header: string | null; computed: string | null };
 
@@ -72,7 +72,7 @@ export async function checkArchive(response: Response, approvedSha256?: string |
     "The bytes received do not hash to the digest the API sent. Nothing was saved.", header, computed);
   if (approvedSha256 && computed !== approvedSha256) return refuse("approved_digest_mismatch",
     "This is not the approved archive · the file is not offered", "The bytes match their header but not the digest the approval names.", header, computed);
-  return { kind: "verified", sha256: computed, bytes };
+  return { kind: "verified", sha256: computed, bytes, contentsSha256: response.headers.get("x-contents-sha256") };
 }
 
 // ---- POSIX ustar reader (read-only, for listing the contents manifest) ---------------------------------------------
@@ -166,7 +166,8 @@ export async function verifyPack(bytes: Uint8Array, expectedContentsSha256?: str
 export const packFileName = (bundleDigest: string) => `evidence-${sha.parse(bundleDigest).slice(0, 16)}.tar`;
 
 /** The offline check, run from `platform/` in a checkout after `pnpm install`. */
-export const verifierCommand = (bundleDigest: string) => `pnpm evidence:verify ${packFileName(bundleDigest)}`;
+export const verifierCommand = (bundleDigest: string, contentsSha256: string) =>
+  `pnpm evidence:verify ${packFileName(bundleDigest)} --contents-sha256 ${sha.parse(contentsSha256)}`;
 
 export type PackDownload =
   | Exclude<DownloadCheck, { kind: "verified" }>
@@ -181,9 +182,9 @@ export async function downloadPack(projectId: string, subject: ReviewSubject, sc
   try { received = await checkArchive(await request(`/${path}?scope=${scope}`)); }
   catch { return refuse("unavailable", "The archive was not returned · nothing was downloaded", "The connection ended before the whole file arrived."); }
   if (received.kind !== "verified") return received;
-  const pack = await verifyPack(received.bytes);
+  const pack = await verifyPack(received.bytes, received.contentsSha256);
   if (pack.kind === "refused") return pack;
   if (pack.bundleDigest !== bundleDigest) return { kind: "bundle_changed", title: "The evidence record changed · the file is not offered",
     detail: "The archive holds a different bundle from the one shown here. A review or replay may have been added. Reload, then download again." };
-  return { ...pack, bytes: received.bytes, fileName: packFileName(bundleDigest), command: verifierCommand(bundleDigest) };
+  return { ...pack, bytes: received.bytes, fileName: packFileName(bundleDigest), command: verifierCommand(bundleDigest, pack.contentsSha256) };
 }

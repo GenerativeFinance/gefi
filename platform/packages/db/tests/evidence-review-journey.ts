@@ -213,7 +213,7 @@ export async function writeReviews(fixture: Fixture) {
       expect(!answer.ok && printedRefusal(answer.status, answer.error).id, name).toBe(printed);
     }
     await grant("creator", creatorGrant!.permissions);
-    expect(await downloadPack(project, subject, "numerical_validation", reviewed.bundle.bundleDigest, browser("reader"))).toMatchObject({ kind: "verified", anchored: false });
+    expect(await downloadPack(project, subject, "numerical_validation", reviewed.bundle.bundleDigest, browser("reader"))).toMatchObject({ kind: "verified", anchored: true });
     expect(await downloadPack(project, subject, "paper_use", reviewed.bundle.bundleDigest, browser("reader")))
       .toMatchObject({ kind: "unavailable", title: "Not sent for review · nothing was downloaded" });
     for (const lost of READ) {
