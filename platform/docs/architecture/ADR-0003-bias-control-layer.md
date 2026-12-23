@@ -4,7 +4,8 @@
 - Decision issue: #1258, rows 1258-5 and 1258-6 in [`decisions.md`](decisions.md). Decider: owner.
 - Drafted 22 December 2026 against `main` at `e4ecc3ca` (Refs #1258). On that date #1258 had no
   owner answer and no default had applied; the earliest date for one is 29 December 2026.
-- This is the research strategy's ADR-008, renumbered. ADR-0002 is on `main`, also as a proposal.
+- This is the research strategy's ADR-008, renumbered. ADR-0002 is on `main`.
+- On 23 December 2026 the owner answered rows 1258-1 to 1258-4. Rows 5 and 6 are still open.
 - Merging this file records no answer.
 
 ## How this draft becomes a decision
