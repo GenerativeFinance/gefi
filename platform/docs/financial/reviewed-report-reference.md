@@ -18,7 +18,10 @@ The code is `review-decisions.ts` and `reviewed-reports.ts` in `platform/package
 - Every figure carries its source field, formula, run digest and caveats.
 - An unreviewed run, changed assumptions or a second currency keeps the report in draft, with the reasons listed.
 - A section with a missing value shows the reason and no total.
-- `projection.json` and `tables.csv` come from the same frozen projection. `verifyPackage` reopens them with only the manifest digest recorded at issue.
+- `projection.json`, `tables.csv` and `report.html` come from the same frozen projection. `verifyPackage` reopens them with only the manifest digest recorded at issue, and draws the tables and page again to compare.
+- An amount in a currency other than the report's is not printed. The row says which currency the source uses.
+- `report.html` is one page with no script and nothing to load. Each note sits under its own figure, table headers repeat on every printed page, and a missing or withheld row is named. Sections with 2 to 24 amounts also get bars; the table before them is the full text alternative.
+- Printing the page from Chromium gives a tagged PDF. The PDF itself is not in the package: its bytes depend on the browser and the time, so the manifest covers the page it was printed from.
 - Text that a spreadsheet would run as a formula is neutralized.
 
 ## Recipient copies
@@ -31,7 +34,7 @@ The code is `review-decisions.ts` and `reviewed-reports.ts` in `platform/package
 
 ## Not done
 
-- No tagged PDF, workbook, chart or deck, so their metadata, hidden parts and alternate text are unchecked.
+- No workbook or deck. No job makes or stores the PDF, and no person has checked it with a screen reader.
 - No stored definitions, reviews or grants, no route and no UI.
 - Caller-supplied times and identities are trusted here. A service must supply both.
 
