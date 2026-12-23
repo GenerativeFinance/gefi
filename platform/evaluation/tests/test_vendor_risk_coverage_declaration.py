@@ -67,6 +67,18 @@ class VendorRiskCoverageDeclaration(unittest.TestCase):
         self.assertEqual([v["components"]["operational"]["status"] for v in self.example["output"]["vendors"]],
                          ["current", "incomplete", "missing"])
 
+    def test_a_composite_below_the_known_floor_conforms_as_null(self):
+        case = deepcopy(self.example["input"])
+        case["ruleSet"]["weights"] = {"financial": "1", "operational": "8", "cyber": "0", "concentration": "0"}
+        case["incidentCoverage"] = []
+        self.inputs.validate(case)
+        output = assess_vendors_with_coverage(case)
+        self.outputs.validate(output)
+        # V1: financial 0.4 is the only current weighted component; one material incident puts the floor at (0.4+8*0.5)/9.
+        self.assertEqual((output["vendors"][0]["compositeScore"], output["vendors"][0]["compositeBounds"]["lower"]),
+                         (None, {"numerator": "22", "denominator": "45"}))
+        self.assertEqual(output["materialChangeCases"][0]["reasons"], ["composite_not_computable"])
+
     def test_predecessor_outcomes_are_unchanged(self):
         kept, old = self.declaration["evidence"]["predecessor"], read("vendor-risk-1.0.0.json")["evidence"]
         self.assertEqual(kept["incidentReplayStudy"], old["incidentReplayStudy"]["finalAttempt"])
