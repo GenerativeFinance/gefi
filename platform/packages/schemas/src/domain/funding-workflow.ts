@@ -2,6 +2,7 @@
  * recorded about it afterwards. It never submits, pays, contacts anyone or changes a project's cash. */
 import { z } from "zod";
 import { Digest, Id, Timestamp, canonical, digest, immutable } from "./common";
+import { gapProblems } from "./funding-lifecycle";
 
 const Currency = z.string().regex(/^[A-Z]{3}$/);
 const Positive = z.string().regex(/^[1-9][0-9]{0,29}$/);
@@ -137,10 +138,13 @@ const Approval = z.strictObject({ packageDigest: Digest, reviewerId: Id, grantFr
 const NoticeNow = z.strictObject({ id: Id, revision: Id, state: z.enum(["open", "closed", "withdrawn"]), deadline: Timestamp, currency: Currency, ceilingMinor: Positive });
 export type ExportResult = { exported: true; packageDigest: string; bytes: string; dissent: string[] } | { exported: false; reasons: string[] };
 /** Check everything again when the file is made. The result is a file for a person to submit; it records no submission. */
-export async function exportApplication(input: unknown, approvalInput: unknown, noticeInput: unknown, context: { now: string; readableProjectIds: readonly string[] }): Promise<ExportResult> {
+export async function exportApplication(input: unknown, approvalInput: unknown, noticeInput: unknown, context: { now: string; readableProjectIds: readonly string[];
+  /** The stored funding-gap output, and the digests of the runs that are approved now. */
+  fundingGap: unknown; currentRunDigests: readonly string[] }): Promise<ExportResult> {
   const a = Application.parse(input), approval = Approval.parse(approvalInput), notice = NoticeNow.parse(noticeInput);
   const now = Date.parse(Timestamp.parse(context.now)), { preview, packageDigest, problems } = await previewApplication(a), reasons = [...problems];
   if (!context.readableProjectIds.includes(a.projectId)) return { exported: false, reasons: ["not_found"] };
+  reasons.push(...await gapProblems(a, context.fundingGap, context.currentRunDigests));
   if (approval.packageDigest !== packageDigest) reasons.push("approval_for_another_package");
   if (approval.decision !== "approve") reasons.push("not_approved");
   if (approval.reviewerId === a.preparedBy) reasons.push("approval_not_independent");
