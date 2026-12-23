@@ -462,6 +462,8 @@ def discount_factor(rate, per_year, t):
     rate = q(rate)
     if rate < 0:
         raise OracleRefusal("RATE_NEGATIVE")
+    if type(per_year) is not int or per_year < 1:
+        raise OracleRefusal("PERIODS_PER_YEAR", str(per_year))
     return (Q(per_year) / (per_year + rate)) ** t
 
 
@@ -472,6 +474,8 @@ def lifetime_expected_loss(scenarios, ead, rate, per_year, horizon):
     means undiscounted and ``horizon=None`` means the whole life; both, and the periods
     per year, must be stated because none has a default. Returns ``(weighted, per_scenario)``.
     """
+    if horizon is not None and (type(horizon) is not int or horizon < 1):
+        raise OracleRefusal("HORIZON", str(horizon))
     ead = [q(x) for x in ead]
     if any(x < 0 for x in ead):
         raise OracleRefusal("EAD_NEGATIVE")
