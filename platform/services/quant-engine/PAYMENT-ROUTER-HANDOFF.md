@@ -70,3 +70,7 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Fee-tier routes: declaration and replay evaluation (#127)
+
+`payment-router-fee-tiers-1.0.0` now has a declaration. `gefi_quant.payment_tier_eval.evaluate_tier_routes` (`payment-tier-route-eval-1.0.0`) compares its recommendations with a direct-route baseline. The baseline has its own complete single-hop search, so `maxPaths` can no longer hide it, and truncated cases are summarised apart from complete ones. `payment_router.evaluate_routes` keeps its behaviour. Both versions are declared, not dispatched, and neither has a registered study. Recommendation only.
