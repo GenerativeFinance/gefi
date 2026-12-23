@@ -1,0 +1,642 @@
+{
+ "declaration": "model-version-declaration",
+ "modelDefinitionId": "model-vc-method-valuation",
+ "experimentId": "GF-M32",
+ "issue": 145,
+ "producer": {
+  "version": "vc-valuation-1.1.0",
+  "modelVersionId": "vc-valuation-1_1_0",
+  "module": "gefi_quant.vc_multiple_basis",
+  "entry": "gefi_quant.vc_multiple_basis.vc_valuation_with_basis",
+  "path": "services/quant-engine/gefi_quant/vc_multiple_basis.py",
+  "sha256": "d2a055e17414adde220131edc87b59238b71b7939ed7bc5f4737e57e25ddc3ac",
+  "dependencies": [
+   {
+    "path": "services/quant-engine/gefi_quant/__init__.py",
+    "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cash.py",
+    "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/debt.py",
+    "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/discounting.py",
+    "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/vc_valuation.py",
+    "sha256": "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017"
+   }
+  ]
+ },
+ "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+ "dataRequirement": "none",
+ "capability": "deterministic",
+ "units": {
+  "money": "Canonical signed 64-bit minor-unit input and rounded output strings in a single currency. A negative net debt represents net cash.",
+  "multipleAndRate": "PPM. 1000000 means 1x for a multiple or 100% for a rate or share.",
+  "ratios": "Exact rational numerator and positive denominator strings. Ownership fractions are not percentage points."
+ },
+ "horizon": "Exit after valuation. Annual rate targets use whole 365-day years up to 50 years. Up to 50 strictly ordered future rounds, each before exit.",
+ "rounding": "Keep exact rationals, half-even round post-money in minor units, and subtract the exact investment for displayed pre-money.",
+ "missingValues": "All input fields required. Zero exit equity or full future dilution returns tagged undefined with null valuation and ownership. A required current share above one remains an explicit infeasible result.",
+ "refusals": {
+  "typed": "NumericalError codes added to 1.0.0: MULTIPLE_BASIS_MISMATCH when the multiple and metric bases differ, ENTERPRISE_MULTIPLE_REQUIRED for any other value kind."
+ },
+ "permittedUse": [
+  "Deterministic required-return sensitivity over declared exit, valuation and dilution inputs."
+ ],
+ "prohibitedUses": [
+  "Presenting an implied valuation as a fair value, market price or forecast.",
+  "Making or approving an investment on the basis of a result.",
+  "Use on real company or investor records, or in a production or automated workflow, without separate authorization."
+ ],
+ "limitations": [
+  "No forecast, external benchmark or valuation recommendation. No fractional-year annual compounding in this version.",
+  "A strategy sensitivity cell is not an observed market price. Complete-workload proof is unsupported.",
+  "Bases are caller-declared labels. Nothing checks that the metric and the multiple's comparables use the same definition, period or currency.",
+  "The registered GF-M32 study used 1.0.0. No study was run on this version."
+ ],
+ "evidence": {
+  "experimentStatus": "not_run",
+  "tests": [
+   "services/quant-engine/tests/test_vc_multiple_basis.py",
+   "evaluation/tests/test_vc_multiple_basis_declaration.py"
+  ],
+  "predecessor": {
+   "version": "vc-valuation-1.0.0",
+   "protocol": {
+    "path": "evaluation/gfm_protocols/GF-M32.json",
+    "sha256": "de3ae0359922a65c796a4ce5cd3cd0fa763ef53cb0f2543d134dda35ff4e536d"
+   },
+   "referenceStudy": "vc-valuation-2026-12-04"
+  }
+ },
+ "inputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+   "currency",
+   "minorDigits",
+   "valuationDate",
+   "exitDate",
+   "investmentMinor",
+   "exitNetDebtMinor",
+   "equityPolicy",
+   "target",
+   "dilutionRounds",
+   "exitMetric",
+   "exitMultiple"
+  ],
+  "properties": {
+   "currency": {
+    "type": "string",
+    "pattern": "^[A-Z]{3}$"
+   },
+   "minorDigits": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 6
+   },
+   "valuationDate": {
+    "type": "string",
+    "format": "date"
+   },
+   "exitDate": {
+    "type": "string",
+    "format": "date"
+   },
+   "investmentMinor": {
+    "type": "string",
+    "pattern": "^[1-9][0-9]{0,18}$"
+   },
+   "exitNetDebtMinor": {
+    "type": "string",
+    "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+   },
+   "equityPolicy": {
+    "const": "enterprise_less_net_debt_floor_zero"
+   },
+   "target": {
+    "oneOf": [
+     {
+      "type": "object",
+      "required": [
+       "kind",
+       "valuePpm",
+       "dayCount"
+      ],
+      "properties": {
+       "kind": {
+        "const": "moic"
+       },
+       "valuePpm": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000000
+       },
+       "dayCount": {
+        "const": "not_applicable"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "kind",
+       "valuePpm",
+       "dayCount"
+      ],
+      "properties": {
+       "kind": {
+        "const": "annual_rate"
+       },
+       "valuePpm": {
+        "type": "integer",
+        "minimum": -999999,
+        "maximum": 10000000
+       },
+       "dayCount": {
+        "const": "ACT/365F_whole_years"
+       }
+      },
+      "additionalProperties": false
+     }
+    ]
+   },
+   "dilutionRounds": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "date",
+      "dilutionPpm"
+     ],
+     "properties": {
+      "date": {
+       "type": "string",
+       "format": "date"
+      },
+      "dilutionPpm": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000
+      }
+     },
+     "additionalProperties": false
+    },
+    "minItems": 0,
+    "maxItems": 50
+   },
+   "exitMetric": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "amountMinor",
+     "basis"
+    ],
+    "properties": {
+     "amountMinor": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+     },
+     "basis": {
+      "enum": [
+       "revenue",
+       "ebitda"
+      ]
+     }
+    }
+   },
+   "exitMultiple": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "valuePpm",
+     "basis",
+     "valueKind"
+    ],
+    "properties": {
+     "valuePpm": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+     },
+     "basis": {
+      "enum": [
+       "revenue",
+       "ebitda"
+      ]
+     },
+     "valueKind": {
+      "const": "enterprise"
+     }
+    }
+   }
+  },
+  "additionalProperties": false
+ },
+ "outputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+   "rational": {
+    "type": "object",
+    "required": [
+     "numerator",
+     "denominator"
+    ],
+    "properties": {
+     "numerator": {
+      "type": "string",
+      "pattern": "^(?:0|-?[1-9][0-9]*)$"
+     },
+     "denominator": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "oneOf": [
+   {
+    "type": "object",
+    "required": [
+     "model",
+     "modelVersion",
+     "experimentStatus",
+     "assurance",
+     "currency",
+     "minorDigits",
+     "exitEnterpriseValueExactMinor",
+     "exitEquityValueExactMinor",
+     "targetMoic",
+     "retention",
+     "dilutionPath",
+     "computationStatus",
+     "feasibility",
+     "impliedPostMoneyExactMinor",
+     "impliedPreMoneyExactMinor",
+     "impliedPostMoneyMinor",
+     "impliedPreMoneyMinor",
+     "requiredCurrentOwnership",
+     "requiredExitOwnership",
+     "prePlusInvestmentResidualMinor",
+     "targetProceedsResidualExactMinor",
+     "exitMetric",
+     "exitMultiple",
+     "investmentMinor",
+     "targetKind",
+     "investmentTreatment"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M32"
+     },
+     "modelVersion": {
+      "const": "vc-valuation-1.1.0"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+     },
+     "minorDigits": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "exitEnterpriseValueExactMinor": {
+      "$ref": "#/$defs/rational"
+     },
+     "exitEquityValueExactMinor": {
+      "$ref": "#/$defs/rational"
+     },
+     "targetMoic": {
+      "$ref": "#/$defs/rational"
+     },
+     "retention": {
+      "$ref": "#/$defs/rational"
+     },
+     "dilutionPath": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "date",
+        "retention"
+       ],
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "retention": {
+         "$ref": "#/$defs/rational"
+        }
+       },
+       "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 50
+     },
+     "computationStatus": {
+      "const": "computed"
+     },
+     "feasibility": {
+      "enum": [
+       "feasible",
+       "infeasible_ownership_above_one"
+      ]
+     },
+     "impliedPostMoneyExactMinor": {
+      "$ref": "#/$defs/rational"
+     },
+     "impliedPreMoneyExactMinor": {
+      "$ref": "#/$defs/rational"
+     },
+     "impliedPostMoneyMinor": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+     },
+     "impliedPreMoneyMinor": {
+      "type": "string",
+      "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+     },
+     "requiredCurrentOwnership": {
+      "$ref": "#/$defs/rational"
+     },
+     "requiredExitOwnership": {
+      "$ref": "#/$defs/rational"
+     },
+     "prePlusInvestmentResidualMinor": {
+      "const": "0"
+     },
+     "targetProceedsResidualExactMinor": {
+      "type": "object",
+      "required": [
+       "numerator",
+       "denominator"
+      ],
+      "properties": {
+       "numerator": {
+        "const": "0"
+       },
+       "denominator": {
+        "const": "1"
+       }
+      },
+      "additionalProperties": false
+     },
+     "exitMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "amountMinor",
+       "basis"
+      ],
+      "properties": {
+       "amountMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+       },
+       "basis": {
+        "enum": [
+         "revenue",
+         "ebitda"
+        ]
+       }
+      }
+     },
+     "exitMultiple": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "valuePpm",
+       "basis",
+       "valueKind"
+      ],
+      "properties": {
+       "valuePpm": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000000
+       },
+       "basis": {
+        "enum": [
+         "revenue",
+         "ebitda"
+        ]
+       },
+       "valueKind": {
+        "const": "enterprise"
+       }
+      }
+     },
+     "investmentMinor": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+     },
+     "targetKind": {
+      "enum": [
+       "moic",
+       "annual_rate"
+      ]
+     },
+     "investmentTreatment": {
+      "const": "included_in_post_money_excluded_from_pre_money"
+     }
+    },
+    "additionalProperties": false
+   },
+   {
+    "type": "object",
+    "required": [
+     "model",
+     "modelVersion",
+     "experimentStatus",
+     "assurance",
+     "currency",
+     "minorDigits",
+     "exitEnterpriseValueExactMinor",
+     "exitEquityValueExactMinor",
+     "targetMoic",
+     "retention",
+     "dilutionPath",
+     "computationStatus",
+     "reason",
+     "impliedPostMoneyMinor",
+     "impliedPreMoneyMinor",
+     "requiredCurrentOwnership",
+     "exitMetric",
+     "exitMultiple",
+     "investmentMinor",
+     "targetKind",
+     "investmentTreatment"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M32"
+     },
+     "modelVersion": {
+      "const": "vc-valuation-1.1.0"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+     },
+     "minorDigits": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "exitEnterpriseValueExactMinor": {
+      "$ref": "#/$defs/rational"
+     },
+     "exitEquityValueExactMinor": {
+      "$ref": "#/$defs/rational"
+     },
+     "targetMoic": {
+      "$ref": "#/$defs/rational"
+     },
+     "retention": {
+      "$ref": "#/$defs/rational"
+     },
+     "dilutionPath": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "date",
+        "retention"
+       ],
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "retention": {
+         "$ref": "#/$defs/rational"
+        }
+       },
+       "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 50
+     },
+     "computationStatus": {
+      "const": "undefined"
+     },
+     "reason": {
+      "enum": [
+       "no_exit_equity",
+       "full_future_dilution"
+      ]
+     },
+     "impliedPostMoneyMinor": {
+      "const": null
+     },
+     "impliedPreMoneyMinor": {
+      "const": null
+     },
+     "requiredCurrentOwnership": {
+      "const": null
+     },
+     "exitMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "amountMinor",
+       "basis"
+      ],
+      "properties": {
+       "amountMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+       },
+       "basis": {
+        "enum": [
+         "revenue",
+         "ebitda"
+        ]
+       }
+      }
+     },
+     "exitMultiple": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "valuePpm",
+       "basis",
+       "valueKind"
+      ],
+      "properties": {
+       "valuePpm": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000000
+       },
+       "basis": {
+        "enum": [
+         "revenue",
+         "ebitda"
+        ]
+       },
+       "valueKind": {
+        "const": "enterprise"
+       }
+      }
+     },
+     "investmentMinor": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,18}$"
+     },
+     "targetKind": {
+      "enum": [
+       "moic",
+       "annual_rate"
+      ]
+     },
+     "investmentTreatment": {
+      "const": "included_in_post_money_excluded_from_pre_money"
+     }
+    },
+    "additionalProperties": false
+   },
+   {
+    "type": "object",
+    "required": [
+     "errorCode",
+     "field"
+    ],
+    "properties": {
+     "errorCode": {
+      "type": "string",
+      "pattern": "^[A-Z_]{1,64}$"
+     },
+     "field": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false
+   }
+  ]
+ }
+}
