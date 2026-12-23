@@ -45,7 +45,10 @@ export function portfolioFigures(result: PortfolioResult) {
 export function runwayFigures(): Set<string> {
   const out = new Set<string>();
   const rate = (r: number) => { out.add(pct(r)); out.add(percent(r, 1)); };
-  for (const a of ASM_0007_V4) (a.unit.startsWith("%") ? rate(a.value) : out.add(money(a.value)));
+  for (const a of ASM_0007_V4) {
+    if (a.unit.startsWith("%")) rate(a.value);
+    else out.add(money(a.value));
+  }
   for (const run of RUNS) {
     rate(run.growth);
     out.add(money(run.closing.cash));
