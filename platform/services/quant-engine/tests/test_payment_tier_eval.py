@@ -1,5 +1,6 @@
 """GF-M14 payment-tier-route-eval-1.0.0 (#127). Synthetic quotes, fees and observations."""
 import copy
+from fractions import Fraction
 import unittest
 
 from gefi_quant import payment_router
@@ -140,6 +141,37 @@ class TierRouteEvaluationTests(unittest.TestCase):
         result = evaluate(case("O", tiered(config()), observed))
         self.assertEqual(result["cases"][0]["observation"], "observation_route_mismatch_excluded")
         self.assertEqual(result["byDestinationCurrency"]["JPY"]["complete"]["observedCases"], 0)
+
+    def test_settlement_error_is_exact_in_seconds_and_symmetric_in_minutes(self):
+        # The predicted arrival is 12:00:00Z.
+        for arrived, seconds, minutes in [("11:59:59", -1, 0), ("12:00:01", 1, 0), ("11:59:30", -30, 0), ("12:00:30", 30, 0),
+                                          ("11:59:00", -60, -1), ("12:01:00", 60, 1), ("11:58:59", -61, -1), ("12:01:01", 61, 1)]:
+            observed = {"routeId": "H2>H3", "landedAmountMinor": "1498500", "arrivedAt": f"2026-03-02T{arrived}Z"}
+            row = evaluate(case("A", tiered(config()), observed))["cases"][0]
+            with self.subTest(arrived=arrived):
+                self.assertEqual((row["settlementErrorSeconds"], row["settlementErrorMinutes"]), (seconds, minutes))
+        # 30 s late, 60 s late and 45 s early: (1/2 + 1 + 0) / 3 = 1/2 minute.
+        late = [case(f"C{i}", tiered(config()), {"routeId": "H2>H3", "landedAmountMinor": "1498500",
+                                               "arrivedAt": f"2026-03-02T{t}Z"})
+                for i, t in enumerate(("12:00:30", "12:01:00", "11:59:15"))]
+        self.assertEqual(fr(evaluate(*late)["byDestinationCurrency"]["JPY"]["complete"]["meanLatenessMinutes"]), Fraction(1, 2))
+
+    def test_an_arrival_after_the_last_calendar_day_is_refused(self):
+        def refused(router):
+            with self.assertRaises(NumericalError) as caught:
+                evaluate(case("OK", tiered(config())), case("LATE", router))
+            self.assertEqual((caught.exception.code, caught.exception.field),
+                             ("DATE_RANGE", "cases[1].router.payment.requestTime"))
+
+        late = tiered(config())
+        late["payment"].update(requestTime="9999-12-31T23:59:59Z", deadline=None)
+        refused(late)
+        # The two searched routes arrive the same day; only the direct route, which the search never reaches, is too late.
+        graph = late_direct()
+        graph[-1]["settlementMinutes"] = 43200
+        direct = tiered(config(graph=graph, max_paths=2))
+        direct["payment"].update(requestTime="9999-12-31T09:00:00Z", deadline=None)
+        refused(direct)
 
     def test_invalid_inputs_are_typed(self):
         good = case("A", tiered(config()))

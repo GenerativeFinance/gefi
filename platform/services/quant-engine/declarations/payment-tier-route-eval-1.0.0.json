@@ -9,7 +9,7 @@
   "module": "gefi_quant.payment_tier_eval",
   "entry": "gefi_quant.payment_tier_eval.evaluate_tier_routes",
   "path": "services/quant-engine/gefi_quant/payment_tier_eval.py",
-  "sha256": "78e50ef045be5958bf49609833cbb1a0f967548a5187631d29678aeef92eb223",
+  "sha256": "e8a878c2e887510c7af3e999c614d2363f254d1ff30c315c17bf1ee70900218a",
   "dependencies": [
    {
     "path": "services/quant-engine/gefi_quant/__init__.py",
@@ -51,12 +51,16 @@
   "cases": "1 to 200 independent replay cases, each at its own requestTime. No time aggregation."
  },
  "rounding": {
-  "scores": "Amounts are integer minor units. Means and rates are exact ratios; arrival differences are floored to whole minutes."
+  "scores": "Amounts are integer minor units. Means and rates are exact ratios. Predicted arrivals are whole minutes after requestTime, so arrivalAdvanceMinutes is exact. settlementErrorSeconds is exact; settlementErrorMinutes truncates it toward zero, the same way for early and late arrivals; meanLatenessMinutes is computed from the exact seconds."
  },
  "missingValues": {
   "observed": "null means no observation; it is not scored. An observation of a route other than the chosen one is excluded and labelled.",
   "baseline": "null when no single-hop route is feasible. No saving is computed.",
   "summary": "A group with no case is null."
+ },
+ "refusals": {
+  "typed": "The payment-router-fee-tiers-1.0.0 refusals for each case, plus BASELINE_POLICY, CASE_COUNT, DUPLICATE_CASE_ID, ARRIVAL_BEFORE_REQUEST, and DATE_RANGE (cases[i].router.payment.requestTime) when a searched path would arrive after 9999-12-31, where the router itself raises an untyped OverflowError. One refused case refuses the call.",
+  "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no cases; a case whose router asks for proof is refused as ASSURANCE_POLICY."
  },
  "permittedUse": [
   "Research comparison of fee-tier route recommendations with a direct-route baseline on caller-supplied synthetic or otherwise permitted replay cases."
@@ -573,6 +577,7 @@
        "savingsDestinationMinor",
        "arrivalAdvanceMinutes",
        "landedErrorMinor",
+       "settlementErrorSeconds",
        "settlementErrorMinutes",
        "aggregation"
       ],
@@ -595,8 +600,11 @@
        "landedErrorMinor": {
         "const": "predicted landed - observed landed, only for an observation of the chosen route"
        },
+       "settlementErrorSeconds": {
+        "const": "observed arrival - predicted arrival, exact (positive = late)"
+       },
        "settlementErrorMinutes": {
-        "const": "observed arrival - predicted arrival (positive = late)"
+        "const": "settlementErrorSeconds / 60 truncated toward zero, so a difference under a minute is 0 whether early or late; meanLatenessMinutes uses the exact seconds"
        },
        "aggregation": {
         "const": "by destination currency and by complete or truncated search; amounts are never converted or pooled across either"
@@ -623,6 +631,7 @@
         "arrivalAdvanceMinutes",
         "observation",
         "landedErrorMinor",
+        "settlementErrorSeconds",
         "settlementErrorMinutes"
        ],
        "properties": {
@@ -692,6 +701,12 @@
           "null"
          ],
          "pattern": "^-?(0|[1-9][0-9]*)$"
+        },
+        "settlementErrorSeconds": {
+         "type": [
+          "integer",
+          "null"
+         ]
         },
         "settlementErrorMinutes": {
          "type": [

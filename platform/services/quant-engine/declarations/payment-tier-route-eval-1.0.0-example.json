@@ -429,7 +429,8 @@
    "savingsDestinationMinor": "chosen landed - baseline landed, only when both exist (positive = chosen delivers more)",
    "arrivalAdvanceMinutes": "baseline arrival - chosen arrival (positive = chosen earlier)",
    "landedErrorMinor": "predicted landed - observed landed, only for an observation of the chosen route",
-   "settlementErrorMinutes": "observed arrival - predicted arrival (positive = late)",
+   "settlementErrorSeconds": "observed arrival - predicted arrival, exact (positive = late)",
+   "settlementErrorMinutes": "settlementErrorSeconds / 60 truncated toward zero, so a difference under a minute is 0 whether early or late; meanLatenessMinutes uses the exact seconds",
    "aggregation": "by destination currency and by complete or truncated search; amounts are never converted or pooled across either"
   },
   "cases": [
@@ -446,6 +447,7 @@
     "arrivalAdvanceMinutes": -150,
     "observation": "matched",
     "landedErrorMinor": "500",
+    "settlementErrorSeconds": 1800,
     "settlementErrorMinutes": 30
    },
    {
@@ -461,6 +463,7 @@
     "arrivalAdvanceMinutes": -150,
     "observation": "none",
     "landedErrorMinor": null,
+    "settlementErrorSeconds": null,
     "settlementErrorMinutes": null
    }
   ],

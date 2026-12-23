@@ -29,7 +29,9 @@ RULES = {
     "savingsDestinationMinor": "chosen landed - baseline landed, only when both exist (positive = chosen delivers more)",
     "arrivalAdvanceMinutes": "baseline arrival - chosen arrival (positive = chosen earlier)",
     "landedErrorMinor": "predicted landed - observed landed, only for an observation of the chosen route",
-    "settlementErrorMinutes": "observed arrival - predicted arrival (positive = late)",
+    "settlementErrorSeconds": "observed arrival - predicted arrival, exact (positive = late)",
+    "settlementErrorMinutes": "settlementErrorSeconds / 60 truncated toward zero, so a difference under a minute is 0 "
+                              "whether early or late; meanLatenessMinutes uses the exact seconds",
     "aggregation": "by destination currency and by complete or truncated search; amounts are never converted or pooled "
                    "across either",
 }
@@ -46,6 +48,14 @@ def _ranked(cfg, objective):
     paths, complete = base._paths(cfg)
     feasible = [route for route, ok in (tiers._evaluate(cfg, path) for path in paths) if ok]
     return sorted(feasible, key=base._key(objective)), len(paths), complete
+
+
+def _route(cfg, objective, field):
+    """_ranked, with the router's calendar overflow as a typed refusal: an arrival after 9999-12-31 has no date."""
+    try:
+        return _ranked(cfg, objective)
+    except OverflowError as error:
+        raise NumericalError("DATE_RANGE", field) from error
 
 
 def _mean(values):
@@ -65,15 +75,16 @@ def _observe(row, observed, chosen, request, field):
     if chosen is None or observed["routeId"] != chosen["routeId"]:
         row["observation"] = "observation_route_mismatch_excluded"
         return
+    seconds = int((arrived - chosen["_t"]).total_seconds())
     row.update(observation="matched", landedErrorMinor=str(int(chosen["landedAmountMinor"]) - landed),
-               settlementErrorMinutes=int((arrived - chosen["_t"]).total_seconds() // 60))
+               settlementErrorSeconds=seconds, settlementErrorMinutes=int(F(seconds, 60)))
 
 
 def _summary(rows):
     def values(key):
         return [int(r[key]) for r in rows if r[key] is not None]
 
-    savings, errors, lateness = values("savingsDestinationMinor"), values("landedErrorMinor"), values("settlementErrorMinutes")
+    savings, errors, lateness = values("savingsDestinationMinor"), values("landedErrorMinor"), values("settlementErrorSeconds")
     n = len(rows)
     return {
         "cases": n, "recommended": sum(r["routeStatus"] == "recommended" for r in rows),
@@ -87,7 +98,7 @@ def _summary(rows):
         "meanArrivalAdvanceMinutes": _mean(values("arrivalAdvanceMinutes")),
         "observedCases": len(errors), "meanLandedErrorMinor": _mean(errors),
         "meanAbsoluteLandedErrorMinor": _mean([abs(e) for e in errors]),
-        "meanLatenessMinutes": _mean([max(0, m) for m in lateness])}
+        "meanLatenessMinutes": _mean([F(max(0, s), 60) for s in lateness])}
 
 
 def evaluate_tier_routes(c):
@@ -110,9 +121,10 @@ def evaluate_tier_routes(c):
         if not isinstance(case["router"], dict) or case["router"].get("requestedAssurance") != "none":
             _error("ASSURANCE_POLICY", at + ".router.requestedAssurance")
         cfg = tiers._config(deepcopy(case["router"]))
-        feasible, searched, complete = _ranked(cfg, cfg["objective"])
+        when = at + ".router.payment.requestTime"
+        feasible, searched, complete = _route(cfg, cfg["objective"], when)
         # At most 500 hops are admitted, so 10000 one-hop paths is always a complete direct search.
-        direct, _, _ = _ranked({**cfg, "search": {"maxHops": 1, "maxPaths": 10000}}, direct_order)
+        direct, _, _ = _route({**cfg, "search": {"maxHops": 1, "maxPaths": 10000}}, direct_order, when)
         chosen, baseline = feasible[0] if feasible else None, direct[0] if direct else None
         found = {r["routeId"] for r in feasible}
         row = {
@@ -123,7 +135,7 @@ def evaluate_tier_routes(c):
             "baselineRouteId": baseline["routeId"] if baseline else None,
             "directRouteMissedBySearch": any(r["routeId"] not in found for r in direct),
             "savingsDestinationMinor": None, "arrivalAdvanceMinutes": None, "observation": "none",
-            "landedErrorMinor": None, "settlementErrorMinutes": None}
+            "landedErrorMinor": None, "settlementErrorSeconds": None, "settlementErrorMinutes": None}
         if chosen and baseline:
             row["savingsDestinationMinor"] = str(int(chosen["landedAmountMinor"]) - int(baseline["landedAmountMinor"]))
             row["arrivalAdvanceMinutes"] = int((baseline["_t"] - chosen["_t"]).total_seconds() // 60)
