@@ -15,7 +15,8 @@ not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally 
 | `dedup.py` | #1623 | URL canonicalization, same-URL revision pairing, similarity candidates, human decisions, contradictions |
 | `backup.py` | #1624 | Sealed snapshots with a digest manifest, offline verification, isolated restore drill |
 | `migrations/0003_master_register.sql` | #1622 | Register records, append-only versions, immutable historical-ID crosswalk, staging |
-| `register.py`, `register_contract.v1.json` | #1622 | Master Register import: header contract, staging, reconciliation by readback |
+| `migrations/0004_register_evidence_unlinked.sql` | #1622 | Register evidence may be stored without a resource link |
+| `register.py`, `register_contract.v2.json` | #1622 | Master Register import: header contract, staging, reconciliation by readback |
 | `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
 Tests: `platform/ci/tests/test_intelligence_store_schema.py`, `test_intelligence_store_blobs.py` and
@@ -182,14 +183,32 @@ second. That says nothing about a production-sized store.
 ## Master Register import (#1622)
 
 `register.import_register(store, resources=..., evidence=..., batch_id, source_revision, now)` takes the register's
-two tabs as rows of cells, header row first: 19 resource columns and 10 evidence columns. Use `read_csv` for a CSV
-export. The importer only reads. Nothing in this package writes to the register.
+'Resource Register' tab (22 columns) and 'Evidence Log' tab (13 columns) as rows of cells, header row first. Use
+`read_csv` for a CSV export. The importer only reads. Nothing in this package writes to the register.
 
-**The header contract is unconfirmed.** The column counts come from #1622. The header texts in
-`register_contract.v1.json` are placeholders, because the live sheet could not be read from the build environment.
-Before a real import, someone with read access must replace each `header` with the sheet's exact text and set
-`status` to `confirmed`. Until then a real export is refused with `header_mismatch`, which is the intended
-fail-closed behaviour. Every report carries `contract_status`.
+**The header contract is confirmed; the identity rule is inferred.** `register_contract.v2.json` holds the exact row-1
+headers of both tabs, from a read-only audit of all 163 tabs on 22 Dec 2026 (`status: headers_confirmed`). Three
+things in that audit shape the import:
+
+- **Entry IDs are not unique on their own.** `Entry ID` is scoped to the agent and wave that wrote it (`R001` recurs
+  across agents), so a record's ID is `Agent:Wave:Entry ID`, e.g. `C02:1:R001`. That is the form the sheet itself
+  uses in the 'Canonical Reconciliation' tab's `Canonical candidate` column, but the sheet does not declare it as a
+  key. A part that is empty is staged `required_missing`; a part containing `:` is staged `identifier_invalid`,
+  because the joined ID would be ambiguous. The original `Entry ID` and `Source file` stay in `fields_json`.
+  Entry IDs are kept as written, bracketed notes included: `RES-071 [PENDING_REGISTER_LOOKUP]` is a different ID
+  from `RES-071`. A second audit (23 Dec 2026) found 457 of the 463 'Canonical Reconciliation' rows equal their own
+  `Agent:Wave:Original ID`. The other 6 point at another row's ID and are marked "Exact metadata match — review
+  before merge", so they are merge proposals, not merges, and the importer does not treat them as aliases.
+- **Evidence is not linked to resources.** The Evidence Log has no resource column. The audit warns that
+  `Official URL` is not a reliable join, so the importer does not guess: evidence is stored with `resource_id`
+  NULL (migration 0004). Linking needs a verified reconciliation, which is not in this slice.
+- **Neither tab has a historical-ID column**, so a live import writes no crosswalk entries. Historical and duplicate
+  IDs live in other tabs ('Canonical Reconciliation', the Gemini deduplication tabs, 'Connection Test
+  Reconciliation'), with separators that differ by tab. Importing them is a follow-up.
+
+The single-ID, historical-ID and reference paths are still in the importer, driven by the contract's `id_fields`,
+`historical_ids_field` and `reference`. Tests exercise them with
+`platform/ci/tests/fixtures/intelligence_register_synthetic_contract.json`. Every report carries `contract_status`.
 
 | Situation | Result |
 |---|---|
@@ -200,13 +219,14 @@ fail-closed behaviour. Every report carries `contract_status`.
 | Cell starting `=` `+` `-` `@` tab or CR (also after leading spaces) | Row staged `formula_injection`; plain numbers and `-` placeholders admitted |
 | Wrong cell count, missing required field, invalid identifier, over-long cell | Row staged with that reason |
 | Same ID twice in one batch | Identical: collapsed and counted. Different: every occurrence staged `duplicate_in_batch` |
-| Evidence citing an unknown resource, or one from another project | Staged `orphan_evidence` |
-| Evidence citing a historical resource ID | Linked to the current resource; the cited ID is kept in `fields_json` |
+| Same `Agent:Wave:Entry ID` from two source files with different content | Both rows staged `duplicate_in_batch` |
+| Evidence citing an unknown resource, or one from another project (contracts with a reference) | Staged `orphan_evidence` |
+| Evidence citing a historical resource ID (contracts with a reference) | Linked to the current resource; the cited ID is kept in `fields_json` |
 | Historical ID already mapped elsewhere, equal to a current ID, or claimed twice | Row staged `historical_id_conflict` |
 | Interrupted import, or any readback difference before commit | Whole batch rolled back (`reconcile_mismatch` for readback) |
 
 - **Identifiers are stored as written**: no case folding, and the allowed pattern is in the contract.
-- **Crosswalk.** Historical IDs (the `Historical IDs` cell, split on `;`, `|` or a newline) go into
+- **Crosswalk.** When the contract names a historical-ID column, its IDs (split on `;`, `|` or a newline) go into
   `register_crosswalk`, one namespace per tab. An entry can never be updated or deleted, so a historical ID always
   resolves to the same record. `register.resolve(store, tab, id)` accepts a current or a historical ID.
 - **Staged rows are kept verbatim** in `register_staging`, formula text included. Anything that exports them back
@@ -217,4 +237,6 @@ fail-closed behaviour. Every report carries `contract_status`.
 
 ## Not in this slice
 
-Any binding, deployment, CI-lane wiring, or a confirmed register header contract.
+Any binding, deployment or CI-lane wiring. For the register: linking evidence to resources, importing the
+reconciliation and deduplication tabs as crosswalk entries, and mapping the register's five rights columns
+(storage/indexing, RAG, commercial reuse, training, redistribution) into `rights.py`.

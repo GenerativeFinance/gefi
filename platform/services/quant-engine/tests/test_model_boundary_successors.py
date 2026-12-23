@@ -1,4 +1,4 @@
-"""Independent public numerical regressions for the three proposed successor versions."""
+"""Independent public numerical regressions for the three approved successor versions."""
 
 from decimal import Decimal, localcontext
 from fractions import Fraction as F

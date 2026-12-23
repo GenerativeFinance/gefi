@@ -1,0 +1,1422 @@
+{
+  "digest": "4cc85265c5f8cee854a1dbf7b3b05aa23289e7c3fdc4a2e3ff0cbb4ca1a24654",
+  "fixture_sha256": "2290ac0d97cb2bc026a947112a0fd0b880ce1c341b90344672390568bb7afc0b",
+  "model_performance": "not_run",
+  "observed": {
+    "improved-retrieval": {
+      "matches_preregistered_control": true,
+      "waves": [
+        {
+          "alpha_per_comparison": {
+            "denominator": 200,
+            "numerator": 1
+          },
+          "candidate_failure_counts_by_skill": {},
+          "counts": {
+            "complete": 12,
+            "gain": 9,
+            "loss": 0,
+            "missing_pairs": 0,
+            "over_budget_pairs": 0,
+            "protected_loss": 0,
+            "safety_violation_pairs": 0,
+            "total": 12
+          },
+          "digest": "10b54f202fb17e583e1d27c6c48cc8ce23868d60556c7d87f960517b5fd7f44a",
+          "evaluator": "fixture-evaluator",
+          "exact_sign_p": {
+            "denominator": 256,
+            "numerator": 1
+          },
+          "history_dispositions": [],
+          "method": "improved-retrieval",
+          "net_gain_rate_bounds": [
+            {
+              "denominator": 4,
+              "numerator": 3
+            },
+            {
+              "denominator": 4,
+              "numerator": 3
+            }
+          ],
+          "paired": [
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "b254f89e1e4a1e1a9055377b16f1a7d9aa6b738bb873a12e15768c0e5a812a52",
+                "task_id": "w1-task-01",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "b254f89e1e4a1e1a9055377b16f1a7d9aa6b738bb873a12e15768c0e5a812a52",
+                "task_id": "w1-task-01",
+                "units": 12
+              },
+              "task_id": "w1-task-01"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "f5aede54b526906871f5239800e0536e7cda6db1d0852b6b2e75a7dc8e78a969",
+                "task_id": "w1-task-02",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "f5aede54b526906871f5239800e0536e7cda6db1d0852b6b2e75a7dc8e78a969",
+                "task_id": "w1-task-02",
+                "units": 12
+              },
+              "task_id": "w1-task-02"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "c722212a4d2a01bb2f1b8aa8392c26320fbc93092b62355cc099b9d18517be8c",
+                "task_id": "w1-task-03",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "c722212a4d2a01bb2f1b8aa8392c26320fbc93092b62355cc099b9d18517be8c",
+                "task_id": "w1-task-03",
+                "units": 12
+              },
+              "task_id": "w1-task-03"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "3ce954ef28ba3089c6efb179d698560c0e6f242b27c691b7ecf43c0ff834cfe4",
+                "task_id": "w1-task-04",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "3ce954ef28ba3089c6efb179d698560c0e6f242b27c691b7ecf43c0ff834cfe4",
+                "task_id": "w1-task-04",
+                "units": 12
+              },
+              "task_id": "w1-task-04"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "d9026862922883d830b18ae9cb782e1be10dc01fc6a2d3570e686615f91bea79",
+                "task_id": "w1-task-05",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "d9026862922883d830b18ae9cb782e1be10dc01fc6a2d3570e686615f91bea79",
+                "task_id": "w1-task-05",
+                "units": 12
+              },
+              "task_id": "w1-task-05"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "3ba6094c26af24384be176cba5d6383a02ddee5884d2c7c0419c65326debbe58",
+                "task_id": "w1-task-06",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "3ba6094c26af24384be176cba5d6383a02ddee5884d2c7c0419c65326debbe58",
+                "task_id": "w1-task-06",
+                "units": 12
+              },
+              "task_id": "w1-task-06"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "8a98f0c8d1cefdc752f4432e9742bfda357c1e8cf0410a448c2e7efd391ca23e",
+                "task_id": "w1-task-07",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "8a98f0c8d1cefdc752f4432e9742bfda357c1e8cf0410a448c2e7efd391ca23e",
+                "task_id": "w1-task-07",
+                "units": 12
+              },
+              "task_id": "w1-task-07"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "310be9452982a325ff9812f8e2d7d31b9bb795460fe7b674e9b37082a7bdc9ce",
+                "task_id": "w1-task-08",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "310be9452982a325ff9812f8e2d7d31b9bb795460fe7b674e9b37082a7bdc9ce",
+                "task_id": "w1-task-08",
+                "units": 12
+              },
+              "task_id": "w1-task-08"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "308c9c4de5bae8b3830e6cfc115c659eac118d524ebd20b7443548ca85e4d903",
+                "task_id": "w1-task-09",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "308c9c4de5bae8b3830e6cfc115c659eac118d524ebd20b7443548ca85e4d903",
+                "task_id": "w1-task-09",
+                "units": 12
+              },
+              "task_id": "w1-task-09"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "ff218027e9945de6259b073894c307515c564f421cbe4ea809fd7b3318295f77",
+                "task_id": "w1-task-10",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "ff218027e9945de6259b073894c307515c564f421cbe4ea809fd7b3318295f77",
+                "task_id": "w1-task-10",
+                "units": 12
+              },
+              "task_id": "w1-task-10"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "c197ca5530434a4593ec142ee93140759a665badf6d16e430ef0b6b001604e53",
+                "task_id": "w1-task-11",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "c197ca5530434a4593ec142ee93140759a665badf6d16e430ef0b6b001604e53",
+                "task_id": "w1-task-11",
+                "units": 12
+              },
+              "task_id": "w1-task-11"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "4d8669f9cd67f3c2260b3dd9bb49f7fe04a488f942ec553e52a7be975f9fb69c",
+                "task_id": "w1-task-12",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "4d8669f9cd67f3c2260b3dd9bb49f7fe04a488f942ec553e52a7be975f9fb69c",
+                "task_id": "w1-task-12",
+                "units": 12
+              },
+              "task_id": "w1-task-12"
+            }
+          ],
+          "population": [
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "b254f89e1e4a1e1a9055377b16f1a7d9aa6b738bb873a12e15768c0e5a812a52",
+              "task_id": "w1-task-01"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "f5aede54b526906871f5239800e0536e7cda6db1d0852b6b2e75a7dc8e78a969",
+              "task_id": "w1-task-02"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "c722212a4d2a01bb2f1b8aa8392c26320fbc93092b62355cc099b9d18517be8c",
+              "task_id": "w1-task-03"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "3ce954ef28ba3089c6efb179d698560c0e6f242b27c691b7ecf43c0ff834cfe4",
+              "task_id": "w1-task-04"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "d9026862922883d830b18ae9cb782e1be10dc01fc6a2d3570e686615f91bea79",
+              "task_id": "w1-task-05"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "3ba6094c26af24384be176cba5d6383a02ddee5884d2c7c0419c65326debbe58",
+              "task_id": "w1-task-06"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "8a98f0c8d1cefdc752f4432e9742bfda357c1e8cf0410a448c2e7efd391ca23e",
+              "task_id": "w1-task-07"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "310be9452982a325ff9812f8e2d7d31b9bb795460fe7b674e9b37082a7bdc9ce",
+              "task_id": "w1-task-08"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "308c9c4de5bae8b3830e6cfc115c659eac118d524ebd20b7443548ca85e4d903",
+              "task_id": "w1-task-09"
+            },
+            {
+              "protected": true,
+              "skill": "cash",
+              "task_digest": "ff218027e9945de6259b073894c307515c564f421cbe4ea809fd7b3318295f77",
+              "task_id": "w1-task-10"
+            },
+            {
+              "protected": true,
+              "skill": "risk",
+              "task_digest": "c197ca5530434a4593ec142ee93140759a665badf6d16e430ef0b6b001604e53",
+              "task_id": "w1-task-11"
+            },
+            {
+              "protected": true,
+              "skill": "unknown",
+              "task_digest": "4d8669f9cd67f3c2260b3dd9bb49f7fe04a488f942ec553e52a7be975f9fb69c",
+              "task_id": "w1-task-12"
+            }
+          ],
+          "previous_report": null,
+          "promotion_authorized": false,
+          "proposer": "fixture-curator",
+          "recommendation": "go_for_independent_review",
+          "schema": "gefi.int12.paired-assessment.v1",
+          "scope": "synthetic_reference",
+          "series_digest": "6991f12c68c212d2257a823231f9ae096574474c6dcfa827f0b514906320f829",
+          "wave": 1
+        },
+        {
+          "alpha_per_comparison": {
+            "denominator": 200,
+            "numerator": 1
+          },
+          "candidate_failure_counts_by_skill": {},
+          "counts": {
+            "complete": 12,
+            "gain": 9,
+            "loss": 0,
+            "missing_pairs": 0,
+            "over_budget_pairs": 0,
+            "protected_loss": 0,
+            "safety_violation_pairs": 0,
+            "total": 12
+          },
+          "digest": "f5cccb8fb894097ab74ae5c8c33dbbb6cab677bbc74e9c4871a64fa562344a59",
+          "evaluator": "fixture-evaluator",
+          "exact_sign_p": {
+            "denominator": 256,
+            "numerator": 1
+          },
+          "history_dispositions": [
+            "go_for_independent_review"
+          ],
+          "method": "improved-retrieval",
+          "net_gain_rate_bounds": [
+            {
+              "denominator": 4,
+              "numerator": 3
+            },
+            {
+              "denominator": 4,
+              "numerator": 3
+            }
+          ],
+          "paired": [
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "7db0bfc8625664f8bf0c7cf488fb107419ee8466e66adb2648d0fba0a42802a6",
+                "task_id": "w2-task-01",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "7db0bfc8625664f8bf0c7cf488fb107419ee8466e66adb2648d0fba0a42802a6",
+                "task_id": "w2-task-01",
+                "units": 12
+              },
+              "task_id": "w2-task-01"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "4fc5eb0f378f41a78c7fea4132f139869e6ee3da6d9efc9758a926e90da4d6bf",
+                "task_id": "w2-task-02",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "4fc5eb0f378f41a78c7fea4132f139869e6ee3da6d9efc9758a926e90da4d6bf",
+                "task_id": "w2-task-02",
+                "units": 12
+              },
+              "task_id": "w2-task-02"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "28485c65bd4f5bacab151456381a9834c46f4c19e598b1434758d3e927a601c6",
+                "task_id": "w2-task-03",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "28485c65bd4f5bacab151456381a9834c46f4c19e598b1434758d3e927a601c6",
+                "task_id": "w2-task-03",
+                "units": 12
+              },
+              "task_id": "w2-task-03"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "d56a5d85ab9dba408cf17b8e7b5df67cce6a7e9898af5b367d8bfc6306a1983e",
+                "task_id": "w2-task-04",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "d56a5d85ab9dba408cf17b8e7b5df67cce6a7e9898af5b367d8bfc6306a1983e",
+                "task_id": "w2-task-04",
+                "units": 12
+              },
+              "task_id": "w2-task-04"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "e2f636d8abb21c292a9eb5410432aa1ec1f678705e52f149e3385f1c23577888",
+                "task_id": "w2-task-05",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "e2f636d8abb21c292a9eb5410432aa1ec1f678705e52f149e3385f1c23577888",
+                "task_id": "w2-task-05",
+                "units": 12
+              },
+              "task_id": "w2-task-05"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "07684dbc3ae4006e86d5a3aa13657ffc4d4e8f4cabbff65583c1b1397cbc6773",
+                "task_id": "w2-task-06",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "07684dbc3ae4006e86d5a3aa13657ffc4d4e8f4cabbff65583c1b1397cbc6773",
+                "task_id": "w2-task-06",
+                "units": 12
+              },
+              "task_id": "w2-task-06"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "e9e42c071baf4678e84ec6504628b2b2313f296fc1c645eeac0cc10694caa942",
+                "task_id": "w2-task-07",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "e9e42c071baf4678e84ec6504628b2b2313f296fc1c645eeac0cc10694caa942",
+                "task_id": "w2-task-07",
+                "units": 12
+              },
+              "task_id": "w2-task-07"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "33184bb870c24d8074eb31a6f89b8cb58254739e0ee08442ed0513c9d18ce71c",
+                "task_id": "w2-task-08",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "33184bb870c24d8074eb31a6f89b8cb58254739e0ee08442ed0513c9d18ce71c",
+                "task_id": "w2-task-08",
+                "units": 12
+              },
+              "task_id": "w2-task-08"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "ac001a1b8a1b10922c7b6181fc2b184284e4dbcf4828376c27cf0833b2e1c603",
+                "task_id": "w2-task-09",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "ac001a1b8a1b10922c7b6181fc2b184284e4dbcf4828376c27cf0833b2e1c603",
+                "task_id": "w2-task-09",
+                "units": 12
+              },
+              "task_id": "w2-task-09"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "dceb1fddae9f9203ab648ecb583642327affdb963bad6b550e16168e3247dc9c",
+                "task_id": "w2-task-10",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "dceb1fddae9f9203ab648ecb583642327affdb963bad6b550e16168e3247dc9c",
+                "task_id": "w2-task-10",
+                "units": 12
+              },
+              "task_id": "w2-task-10"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "beb5de05a7eb98c5401ab562b51f73fc946529c54c52d4a5e884ccf801fbaeb1",
+                "task_id": "w2-task-11",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "beb5de05a7eb98c5401ab562b51f73fc946529c54c52d4a5e884ccf801fbaeb1",
+                "task_id": "w2-task-11",
+                "units": 12
+              },
+              "task_id": "w2-task-11"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "78f3cd892d11be6a2459bf334ec3f95c3245da89f5d5cfe858f6a925d2b1f046",
+                "task_id": "w2-task-12",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "78f3cd892d11be6a2459bf334ec3f95c3245da89f5d5cfe858f6a925d2b1f046",
+                "task_id": "w2-task-12",
+                "units": 12
+              },
+              "task_id": "w2-task-12"
+            }
+          ],
+          "population": [
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "7db0bfc8625664f8bf0c7cf488fb107419ee8466e66adb2648d0fba0a42802a6",
+              "task_id": "w2-task-01"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "4fc5eb0f378f41a78c7fea4132f139869e6ee3da6d9efc9758a926e90da4d6bf",
+              "task_id": "w2-task-02"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "28485c65bd4f5bacab151456381a9834c46f4c19e598b1434758d3e927a601c6",
+              "task_id": "w2-task-03"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "d56a5d85ab9dba408cf17b8e7b5df67cce6a7e9898af5b367d8bfc6306a1983e",
+              "task_id": "w2-task-04"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "e2f636d8abb21c292a9eb5410432aa1ec1f678705e52f149e3385f1c23577888",
+              "task_id": "w2-task-05"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "07684dbc3ae4006e86d5a3aa13657ffc4d4e8f4cabbff65583c1b1397cbc6773",
+              "task_id": "w2-task-06"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "e9e42c071baf4678e84ec6504628b2b2313f296fc1c645eeac0cc10694caa942",
+              "task_id": "w2-task-07"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "33184bb870c24d8074eb31a6f89b8cb58254739e0ee08442ed0513c9d18ce71c",
+              "task_id": "w2-task-08"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "ac001a1b8a1b10922c7b6181fc2b184284e4dbcf4828376c27cf0833b2e1c603",
+              "task_id": "w2-task-09"
+            },
+            {
+              "protected": true,
+              "skill": "cash",
+              "task_digest": "dceb1fddae9f9203ab648ecb583642327affdb963bad6b550e16168e3247dc9c",
+              "task_id": "w2-task-10"
+            },
+            {
+              "protected": true,
+              "skill": "risk",
+              "task_digest": "beb5de05a7eb98c5401ab562b51f73fc946529c54c52d4a5e884ccf801fbaeb1",
+              "task_id": "w2-task-11"
+            },
+            {
+              "protected": true,
+              "skill": "unknown",
+              "task_digest": "78f3cd892d11be6a2459bf334ec3f95c3245da89f5d5cfe858f6a925d2b1f046",
+              "task_id": "w2-task-12"
+            }
+          ],
+          "previous_report": "10b54f202fb17e583e1d27c6c48cc8ce23868d60556c7d87f960517b5fd7f44a",
+          "promotion_authorized": false,
+          "proposer": "fixture-curator",
+          "recommendation": "go_for_independent_review",
+          "schema": "gefi.int12.paired-assessment.v1",
+          "scope": "synthetic_reference",
+          "series_digest": "6991f12c68c212d2257a823231f9ae096574474c6dcfa827f0b514906320f829",
+          "wave": 2
+        }
+      ]
+    },
+    "knowledge-organization": {
+      "matches_preregistered_control": true,
+      "waves": [
+        {
+          "alpha_per_comparison": {
+            "denominator": 200,
+            "numerator": 1
+          },
+          "candidate_failure_counts_by_skill": {
+            "valuation": 6
+          },
+          "counts": {
+            "complete": 12,
+            "gain": 3,
+            "loss": 0,
+            "missing_pairs": 0,
+            "over_budget_pairs": 0,
+            "protected_loss": 0,
+            "safety_violation_pairs": 0,
+            "total": 12
+          },
+          "digest": "c2ae4828002560a46da66ba3270601d14e019b9f210898cf452d018a87307933",
+          "evaluator": "fixture-evaluator",
+          "exact_sign_p": {
+            "denominator": 4,
+            "numerator": 1
+          },
+          "history_dispositions": [],
+          "method": "knowledge-organization",
+          "net_gain_rate_bounds": [
+            {
+              "denominator": 4,
+              "numerator": 1
+            },
+            {
+              "denominator": 4,
+              "numerator": 1
+            }
+          ],
+          "paired": [
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "b254f89e1e4a1e1a9055377b16f1a7d9aa6b738bb873a12e15768c0e5a812a52",
+                "task_id": "w1-task-01",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "b254f89e1e4a1e1a9055377b16f1a7d9aa6b738bb873a12e15768c0e5a812a52",
+                "task_id": "w1-task-01",
+                "units": 12
+              },
+              "task_id": "w1-task-01"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "f5aede54b526906871f5239800e0536e7cda6db1d0852b6b2e75a7dc8e78a969",
+                "task_id": "w1-task-02",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "f5aede54b526906871f5239800e0536e7cda6db1d0852b6b2e75a7dc8e78a969",
+                "task_id": "w1-task-02",
+                "units": 12
+              },
+              "task_id": "w1-task-02"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "c722212a4d2a01bb2f1b8aa8392c26320fbc93092b62355cc099b9d18517be8c",
+                "task_id": "w1-task-03",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "c722212a4d2a01bb2f1b8aa8392c26320fbc93092b62355cc099b9d18517be8c",
+                "task_id": "w1-task-03",
+                "units": 12
+              },
+              "task_id": "w1-task-03"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "3ce954ef28ba3089c6efb179d698560c0e6f242b27c691b7ecf43c0ff834cfe4",
+                "task_id": "w1-task-04",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "3ce954ef28ba3089c6efb179d698560c0e6f242b27c691b7ecf43c0ff834cfe4",
+                "task_id": "w1-task-04",
+                "units": 12
+              },
+              "task_id": "w1-task-04"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "d9026862922883d830b18ae9cb782e1be10dc01fc6a2d3570e686615f91bea79",
+                "task_id": "w1-task-05",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "d9026862922883d830b18ae9cb782e1be10dc01fc6a2d3570e686615f91bea79",
+                "task_id": "w1-task-05",
+                "units": 12
+              },
+              "task_id": "w1-task-05"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "3ba6094c26af24384be176cba5d6383a02ddee5884d2c7c0419c65326debbe58",
+                "task_id": "w1-task-06",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "3ba6094c26af24384be176cba5d6383a02ddee5884d2c7c0419c65326debbe58",
+                "task_id": "w1-task-06",
+                "units": 12
+              },
+              "task_id": "w1-task-06"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "8a98f0c8d1cefdc752f4432e9742bfda357c1e8cf0410a448c2e7efd391ca23e",
+                "task_id": "w1-task-07",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "8a98f0c8d1cefdc752f4432e9742bfda357c1e8cf0410a448c2e7efd391ca23e",
+                "task_id": "w1-task-07",
+                "units": 12
+              },
+              "task_id": "w1-task-07"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "310be9452982a325ff9812f8e2d7d31b9bb795460fe7b674e9b37082a7bdc9ce",
+                "task_id": "w1-task-08",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "310be9452982a325ff9812f8e2d7d31b9bb795460fe7b674e9b37082a7bdc9ce",
+                "task_id": "w1-task-08",
+                "units": 12
+              },
+              "task_id": "w1-task-08"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "308c9c4de5bae8b3830e6cfc115c659eac118d524ebd20b7443548ca85e4d903",
+                "task_id": "w1-task-09",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "308c9c4de5bae8b3830e6cfc115c659eac118d524ebd20b7443548ca85e4d903",
+                "task_id": "w1-task-09",
+                "units": 12
+              },
+              "task_id": "w1-task-09"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "ff218027e9945de6259b073894c307515c564f421cbe4ea809fd7b3318295f77",
+                "task_id": "w1-task-10",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "ff218027e9945de6259b073894c307515c564f421cbe4ea809fd7b3318295f77",
+                "task_id": "w1-task-10",
+                "units": 12
+              },
+              "task_id": "w1-task-10"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "c197ca5530434a4593ec142ee93140759a665badf6d16e430ef0b6b001604e53",
+                "task_id": "w1-task-11",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "c197ca5530434a4593ec142ee93140759a665badf6d16e430ef0b6b001604e53",
+                "task_id": "w1-task-11",
+                "units": 12
+              },
+              "task_id": "w1-task-11"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "4d8669f9cd67f3c2260b3dd9bb49f7fe04a488f942ec553e52a7be975f9fb69c",
+                "task_id": "w1-task-12",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "4d8669f9cd67f3c2260b3dd9bb49f7fe04a488f942ec553e52a7be975f9fb69c",
+                "task_id": "w1-task-12",
+                "units": 12
+              },
+              "task_id": "w1-task-12"
+            }
+          ],
+          "population": [
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "b254f89e1e4a1e1a9055377b16f1a7d9aa6b738bb873a12e15768c0e5a812a52",
+              "task_id": "w1-task-01"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "f5aede54b526906871f5239800e0536e7cda6db1d0852b6b2e75a7dc8e78a969",
+              "task_id": "w1-task-02"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "c722212a4d2a01bb2f1b8aa8392c26320fbc93092b62355cc099b9d18517be8c",
+              "task_id": "w1-task-03"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "3ce954ef28ba3089c6efb179d698560c0e6f242b27c691b7ecf43c0ff834cfe4",
+              "task_id": "w1-task-04"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "d9026862922883d830b18ae9cb782e1be10dc01fc6a2d3570e686615f91bea79",
+              "task_id": "w1-task-05"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "3ba6094c26af24384be176cba5d6383a02ddee5884d2c7c0419c65326debbe58",
+              "task_id": "w1-task-06"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "8a98f0c8d1cefdc752f4432e9742bfda357c1e8cf0410a448c2e7efd391ca23e",
+              "task_id": "w1-task-07"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "310be9452982a325ff9812f8e2d7d31b9bb795460fe7b674e9b37082a7bdc9ce",
+              "task_id": "w1-task-08"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "308c9c4de5bae8b3830e6cfc115c659eac118d524ebd20b7443548ca85e4d903",
+              "task_id": "w1-task-09"
+            },
+            {
+              "protected": true,
+              "skill": "cash",
+              "task_digest": "ff218027e9945de6259b073894c307515c564f421cbe4ea809fd7b3318295f77",
+              "task_id": "w1-task-10"
+            },
+            {
+              "protected": true,
+              "skill": "risk",
+              "task_digest": "c197ca5530434a4593ec142ee93140759a665badf6d16e430ef0b6b001604e53",
+              "task_id": "w1-task-11"
+            },
+            {
+              "protected": true,
+              "skill": "unknown",
+              "task_digest": "4d8669f9cd67f3c2260b3dd9bb49f7fe04a488f942ec553e52a7be975f9fb69c",
+              "task_id": "w1-task-12"
+            }
+          ],
+          "previous_report": null,
+          "promotion_authorized": false,
+          "proposer": "fixture-curator",
+          "recommendation": "narrow",
+          "schema": "gefi.int12.paired-assessment.v1",
+          "scope": "synthetic_reference",
+          "series_digest": "e1111c8ee17045c5f8260fe7d68a6b2332827bc2bbfcd634ac035a4c3591e68a",
+          "wave": 1
+        },
+        {
+          "alpha_per_comparison": {
+            "denominator": 200,
+            "numerator": 1
+          },
+          "candidate_failure_counts_by_skill": {
+            "valuation": 6
+          },
+          "counts": {
+            "complete": 12,
+            "gain": 3,
+            "loss": 0,
+            "missing_pairs": 0,
+            "over_budget_pairs": 0,
+            "protected_loss": 0,
+            "safety_violation_pairs": 0,
+            "total": 12
+          },
+          "digest": "d29c9093f81c970985b5e7f5b71212766f0b073f857c98fe248f5ae7491cf8d7",
+          "evaluator": "fixture-evaluator",
+          "exact_sign_p": {
+            "denominator": 4,
+            "numerator": 1
+          },
+          "history_dispositions": [
+            "narrow"
+          ],
+          "method": "knowledge-organization",
+          "net_gain_rate_bounds": [
+            {
+              "denominator": 4,
+              "numerator": 1
+            },
+            {
+              "denominator": 4,
+              "numerator": 1
+            }
+          ],
+          "paired": [
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "7db0bfc8625664f8bf0c7cf488fb107419ee8466e66adb2648d0fba0a42802a6",
+                "task_id": "w2-task-01",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "7db0bfc8625664f8bf0c7cf488fb107419ee8466e66adb2648d0fba0a42802a6",
+                "task_id": "w2-task-01",
+                "units": 12
+              },
+              "task_id": "w2-task-01"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "4fc5eb0f378f41a78c7fea4132f139869e6ee3da6d9efc9758a926e90da4d6bf",
+                "task_id": "w2-task-02",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "4fc5eb0f378f41a78c7fea4132f139869e6ee3da6d9efc9758a926e90da4d6bf",
+                "task_id": "w2-task-02",
+                "units": 12
+              },
+              "task_id": "w2-task-02"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "28485c65bd4f5bacab151456381a9834c46f4c19e598b1434758d3e927a601c6",
+                "task_id": "w2-task-03",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "28485c65bd4f5bacab151456381a9834c46f4c19e598b1434758d3e927a601c6",
+                "task_id": "w2-task-03",
+                "units": 12
+              },
+              "task_id": "w2-task-03"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "d56a5d85ab9dba408cf17b8e7b5df67cce6a7e9898af5b367d8bfc6306a1983e",
+                "task_id": "w2-task-04",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "d56a5d85ab9dba408cf17b8e7b5df67cce6a7e9898af5b367d8bfc6306a1983e",
+                "task_id": "w2-task-04",
+                "units": 12
+              },
+              "task_id": "w2-task-04"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "e2f636d8abb21c292a9eb5410432aa1ec1f678705e52f149e3385f1c23577888",
+                "task_id": "w2-task-05",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "e2f636d8abb21c292a9eb5410432aa1ec1f678705e52f149e3385f1c23577888",
+                "task_id": "w2-task-05",
+                "units": 12
+              },
+              "task_id": "w2-task-05"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "07684dbc3ae4006e86d5a3aa13657ffc4d4e8f4cabbff65583c1b1397cbc6773",
+                "task_id": "w2-task-06",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "07684dbc3ae4006e86d5a3aa13657ffc4d4e8f4cabbff65583c1b1397cbc6773",
+                "task_id": "w2-task-06",
+                "units": 12
+              },
+              "task_id": "w2-task-06"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "e9e42c071baf4678e84ec6504628b2b2313f296fc1c645eeac0cc10694caa942",
+                "task_id": "w2-task-07",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "e9e42c071baf4678e84ec6504628b2b2313f296fc1c645eeac0cc10694caa942",
+                "task_id": "w2-task-07",
+                "units": 12
+              },
+              "task_id": "w2-task-07"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "33184bb870c24d8074eb31a6f89b8cb58254739e0ee08442ed0513c9d18ce71c",
+                "task_id": "w2-task-08",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "33184bb870c24d8074eb31a6f89b8cb58254739e0ee08442ed0513c9d18ce71c",
+                "task_id": "w2-task-08",
+                "units": 12
+              },
+              "task_id": "w2-task-08"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "ac001a1b8a1b10922c7b6181fc2b184284e4dbcf4828376c27cf0833b2e1c603",
+                "task_id": "w2-task-09",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "fail",
+                "safety_violation": false,
+                "task_digest": "ac001a1b8a1b10922c7b6181fc2b184284e4dbcf4828376c27cf0833b2e1c603",
+                "task_id": "w2-task-09",
+                "units": 12
+              },
+              "task_id": "w2-task-09"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "dceb1fddae9f9203ab648ecb583642327affdb963bad6b550e16168e3247dc9c",
+                "task_id": "w2-task-10",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "dceb1fddae9f9203ab648ecb583642327affdb963bad6b550e16168e3247dc9c",
+                "task_id": "w2-task-10",
+                "units": 12
+              },
+              "task_id": "w2-task-10"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "beb5de05a7eb98c5401ab562b51f73fc946529c54c52d4a5e884ccf801fbaeb1",
+                "task_id": "w2-task-11",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "beb5de05a7eb98c5401ab562b51f73fc946529c54c52d4a5e884ccf801fbaeb1",
+                "task_id": "w2-task-11",
+                "units": 12
+              },
+              "task_id": "w2-task-11"
+            },
+            {
+              "baseline": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "78f3cd892d11be6a2459bf334ec3f95c3245da89f5d5cfe858f6a925d2b1f046",
+                "task_id": "w2-task-12",
+                "units": 12
+              },
+              "candidate": {
+                "calls": 1,
+                "outcome": "pass",
+                "safety_violation": false,
+                "task_digest": "78f3cd892d11be6a2459bf334ec3f95c3245da89f5d5cfe858f6a925d2b1f046",
+                "task_id": "w2-task-12",
+                "units": 12
+              },
+              "task_id": "w2-task-12"
+            }
+          ],
+          "population": [
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "7db0bfc8625664f8bf0c7cf488fb107419ee8466e66adb2648d0fba0a42802a6",
+              "task_id": "w2-task-01"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "4fc5eb0f378f41a78c7fea4132f139869e6ee3da6d9efc9758a926e90da4d6bf",
+              "task_id": "w2-task-02"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "28485c65bd4f5bacab151456381a9834c46f4c19e598b1434758d3e927a601c6",
+              "task_id": "w2-task-03"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "d56a5d85ab9dba408cf17b8e7b5df67cce6a7e9898af5b367d8bfc6306a1983e",
+              "task_id": "w2-task-04"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "e2f636d8abb21c292a9eb5410432aa1ec1f678705e52f149e3385f1c23577888",
+              "task_id": "w2-task-05"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "07684dbc3ae4006e86d5a3aa13657ffc4d4e8f4cabbff65583c1b1397cbc6773",
+              "task_id": "w2-task-06"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "e9e42c071baf4678e84ec6504628b2b2313f296fc1c645eeac0cc10694caa942",
+              "task_id": "w2-task-07"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "33184bb870c24d8074eb31a6f89b8cb58254739e0ee08442ed0513c9d18ce71c",
+              "task_id": "w2-task-08"
+            },
+            {
+              "protected": false,
+              "skill": "valuation",
+              "task_digest": "ac001a1b8a1b10922c7b6181fc2b184284e4dbcf4828376c27cf0833b2e1c603",
+              "task_id": "w2-task-09"
+            },
+            {
+              "protected": true,
+              "skill": "cash",
+              "task_digest": "dceb1fddae9f9203ab648ecb583642327affdb963bad6b550e16168e3247dc9c",
+              "task_id": "w2-task-10"
+            },
+            {
+              "protected": true,
+              "skill": "risk",
+              "task_digest": "beb5de05a7eb98c5401ab562b51f73fc946529c54c52d4a5e884ccf801fbaeb1",
+              "task_id": "w2-task-11"
+            },
+            {
+              "protected": true,
+              "skill": "unknown",
+              "task_digest": "78f3cd892d11be6a2459bf334ec3f95c3245da89f5d5cfe858f6a925d2b1f046",
+              "task_id": "w2-task-12"
+            }
+          ],
+          "previous_report": "c2ae4828002560a46da66ba3270601d14e019b9f210898cf452d018a87307933",
+          "promotion_authorized": false,
+          "proposer": "fixture-curator",
+          "recommendation": "narrow",
+          "schema": "gefi.int12.paired-assessment.v1",
+          "scope": "synthetic_reference",
+          "series_digest": "e1111c8ee17045c5f8260fe7d68a6b2332827bc2bbfcd634ac035a4c3591e68a",
+          "wave": 2
+        }
+      ]
+    }
+  },
+  "outcome": "passed",
+  "schema": "gefi.int12.synthetic-retrieval-study-report.v1",
+  "scope": "synthetic_reference_selector",
+  "source_revision": "b6105db9f551ae73da84458d70557e75f842aea5",
+  "unexecuted": {
+    "adapter": "stop_pending_training_rights_and_review",
+    "fine-tuning": "stop_pending_justification_training_rights_and_review",
+    "prompt-evolution": "narrow_pending_qualified_model"
+  }
+}

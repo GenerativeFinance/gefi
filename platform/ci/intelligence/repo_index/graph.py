@@ -614,12 +614,14 @@ def build_graph(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE, 
     between builds by text digest (#1634). Neither changes the result."""
     if index is None:
         index = build_index(repo, commit, include, exclude)
-    elif index["commit"] != commit or index["config"]["include"] != sorted(include) \
-            or index["config"]["exclude"] != sorted(exclude):
-        raise ValueError("index is for a different commit or selection")
+    elif (index["commit"] != commit or index["config"]["include"] != sorted(include)
+          or index["config"]["exclude"] != sorted(exclude) or seal(index)["digest"] != index.get("digest")):
+        raise ValueError("index is for a different commit or selection, or its digest differs")
     ws = Workspace(repo, commit, exclude, python_roots)
     records = {r["path"]: r for r in index["files"]}
     readable = [p for p, r in records.items() if r["status"] == "ok"]
+    if index["tree"] != ws.tree.tree or any(ws.tree.blob_at(p) != records[p]["blob"] for p in readable):
+        raise ValueError("index is not bound to the selected Git tree")
     texts = {p: ws.tree.read(p).decode("utf-8").lstrip("\ufeff").replace("\r\n", "\n") for p in readable} \
         if readable else {}
     tables_by_dir: dict[str, dict[str, tuple[str, int]]] = {}
@@ -665,6 +667,14 @@ def build_graph(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE, 
                                         if r["language"] and r["status"] != "ok"], key=lambda x: x["path"]),
                  "manifestProblems": ws.problems, "summary": dict(sorted(counts.items())),
                  "ownership": ownership, "edges": edges})
+
+
+def verify_graph_identity(graph: dict, commit: str, tree: str, index: dict | None = None) -> None:
+    if (graph.get("schema") != GRAPH_SCHEMA or graph.get("commit") != commit or graph.get("tree") != tree
+            or seal(graph)["digest"] != graph.get("digest")):
+        raise ValueError("graph is not bound to the requested commit and tree")
+    if index is not None and graph.get("index") != {"digest": index["digest"], "config": index["config"]["digest"]}:
+        raise ValueError("graph is not bound to the requested index")
 
 
 def exported_symbol(records: dict, path: str, name: str, edges_by_file: dict, seen=None,

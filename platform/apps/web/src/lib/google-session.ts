@@ -1,11 +1,12 @@
 import { createRemoteJWKSet, EncryptJWT, jwtDecrypt, jwtVerify } from "jose";
+import { readWebConfig } from "../../runtime-config.mjs";
+import identityIssuers from "./identity-issuers.json" with { type: "json" };
 
-const GOOGLE_ISSUER = "https://accounts.google.com";
-const GOOGLE_KEYS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 const PRODUCTION_ORIGIN = "https://gefi.io";
 const CALLBACK = "/api/auth/google/callback";
 const FLOW_COOKIE = "__Host-gefi-google-flow";
 const SESSION_COOKIE = "__Host-gefi-session";
+const SESSION_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const FLOW_SECONDS = 600;
 const SESSION_SECONDS = 3600;
 const encoder = new TextEncoder();
@@ -13,13 +14,38 @@ const randomValue = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))
 const sessionHeaders = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 
 type Env = Record<string, string | undefined>;
+type MfaRequirement = { claim: "amr" | "acr"; anyOf: string[] } | null;
+type OidcIssuer = { kind: string; issuer: string; issuerValues?: string[]; jwksUrl?: string; audienceBinding?: string; subjectPattern: string; mfa: MfaRequirement };
+export type IssuerConfig = { environments: Record<string, { issuers: OidcIssuer[] }> };
 
-function googleConfig(request: Request, env: Env) {
+/** The issuer whose client is the Google one, from the configuration the API and the verifier also read (#1272). With no
+ * environment set, only an entry every environment shares counts, as in the API's `acceptedIssuers`. */
+function googleIssuer(env: Env, { environments }: IssuerConfig) {
+  const name = env.GEFI_IDENTITY_ENVIRONMENT;
+  const lists = name ? (Object.hasOwn(environments, name) ? [environments[name].issuers] : []) : Object.values(environments).map(entry => entry.issuers);
+  const entry = lists[0]?.find(candidate => candidate.kind === "oidc" && candidate.audienceBinding === "GOOGLE_OAUTH_CLIENT_ID" &&
+    lists.every(list => list.some(other => JSON.stringify(other) === JSON.stringify(candidate))));
+  return entry?.jwksUrl && entry.issuerValues ? { ...entry, jwksUrl: entry.jwksUrl, issuerValues: entry.issuerValues } : undefined;
+}
+
+const keySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
+function keySet(url: string) {
+  let keys = keySets.get(url);
+  if (!keys) keySets.set(url, keys = createRemoteJWKSet(new URL(url)));
+  return keys;
+}
+
+function googleConfig(request: Request, env: Env, issuers: IssuerConfig = identityIssuers as unknown as IssuerConfig) {
   if (new URL(request.url).origin !== PRODUCTION_ORIGIN) return;
   const clientId = env.GOOGLE_OAUTH_CLIENT_ID;
   const secret = env.GOOGLE_OAUTH_CLIENT_SECRET;
-  if (!clientId?.endsWith(".apps.googleusercontent.com") || !secret) return;
-  return { clientId, secret, callback: new URL(CALLBACK, PRODUCTION_ORIGIN).href };
+  const issuer = googleIssuer(env, issuers);
+  if (!clientId?.endsWith(".apps.googleusercontent.com") || !secret || !issuer) return;
+  // Sessions live in the owner API (#1273), so without one there is no sign-in to offer.
+  let web;
+  try { web = readWebConfig(env); } catch { return; }
+  if (web.mode === "demo" || !web.apiUrl.startsWith("https:")) return;
+  return { clientId, secret, issuer, apiUrl: web.apiUrl, callback: new URL(CALLBACK, PRODUCTION_ORIGIN).href };
 }
 
 function cookieValue(header: string | null, name: string) {
@@ -39,10 +65,10 @@ function redirect(location: string, ...cookies: string[]) {
   return new Response(null, { status: 303, headers });
 }
 
-function signInError(clearSession = false) {
+function signInError(clearSession = false, error: "google" | "mfa" | "access" = "google") {
   const cookies = [cookie(FLOW_COOKIE, "", 0)];
   if (clearSession) cookies.push(cookie(SESSION_COOKIE, "", 0));
-  return redirect("/sign-in?error=google", ...cookies);
+  return redirect(`/sign-in?error=${error}`, ...cookies);
 }
 
 // Domain separation gives the browser session its own encryption key, derived
@@ -69,6 +95,27 @@ async function unseal(token: string, config: NonNullable<ReturnType<typeof googl
   return payload;
 }
 
+type Session = { id: string; token: string; email: string };
+
+function callSessionApi(config: NonNullable<ReturnType<typeof googleConfig>>, path: string, token: string, id?: string, reason?: string) {
+  const headers = new Headers({ authorization: `Bearer ${token}`, "content-type": "application/json" });
+  if (id) headers.set("x-gefi-session", id);
+  return fetch(new URL(path, config.apiUrl), {
+    method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000), headers, body: JSON.stringify({ reason }),
+  });
+}
+
+/** True once the API no longer accepts the session: revoked now, or already refused. */
+async function revokeSession(config: NonNullable<ReturnType<typeof googleConfig>>, session: Session, reason: "signed_out" | "replaced") {
+  try {
+    const response = await callSessionApi(config, "/v1/browser-sessions/current/revocations", session.token, session.id, reason);
+    await response.body?.cancel();
+    return response.ok || response.status === 401;
+  } catch {
+    return false;
+  }
+}
+
 export function googleEnabled(request: Request, env: Env = process.env) {
   return Boolean(googleConfig(request, env));
 }
@@ -89,8 +136,8 @@ export async function startGoogle(request: Request, env: Env = process.env) {
   return redirect(target.href, cookie(FLOW_COOKIE, flow, FLOW_SECONDS));
 }
 
-export async function finishGoogle(request: Request, env: Env = process.env) {
-  const config = googleConfig(request, env);
+export async function finishGoogle(request: Request, env: Env = process.env, issuers?: IssuerConfig) {
+  const config = googleConfig(request, env, issuers);
   if (!config) return new Response("Google sign-in is unavailable.", { status: 503, headers: sessionHeaders });
   const query = new URL(request.url).searchParams;
   const cookies = request.headers.get("cookie");
@@ -98,13 +145,16 @@ export async function finishGoogle(request: Request, env: Env = process.env) {
   if (!flow) return signInError();
 
   let clearSession = false;
-  const reject = () => signInError(clearSession);
+  const reject = (error?: "mfa" | "access") => signInError(clearSession, error);
   try {
     const { state, nonce, verifier } = await unseal(flow, config, "flow");
     if (typeof state !== "string" || typeof nonce !== "string" || typeof verifier !== "string") return reject();
 
     // Only a browser with an authenticated pending flow is trying to replace its current session.
     clearSession = cookieValue(cookies, SESSION_COOKIE) !== undefined;
+    // A copy of the replaced cookie must stop working too, so a sign-in that cannot revoke it does not continue.
+    const previous = await readGoogleSession(request, env);
+    if (previous && !await revokeSession(config, previous, "replaced")) return reject();
     const code = query.get("code");
     if (!code || code.length > 2048 || query.has("error") ||
         query.getAll("code").length !== 1 || query.getAll("state").length !== 1 || state !== query.get("state")) return reject();
@@ -123,17 +173,29 @@ export async function finishGoogle(request: Request, env: Env = process.env) {
     }
     const { id_token: token } = await response.json();
     if (typeof token !== "string" || token.length > 2400) return reject();
-    const { payload } = await jwtVerify(token, GOOGLE_KEYS, {
-      issuer: [GOOGLE_ISSUER, "accounts.google.com"], audience: config.clientId,
+    const { payload } = await jwtVerify(token, keySet(config.issuer.jwksUrl), {
+      issuer: config.issuer.issuerValues, audience: config.clientId,
       algorithms: ["RS256"], requiredClaims: ["sub", "iat", "exp", "nonce"],
     });
     if (payload.nonce !== nonce || payload.azp && payload.azp !== config.clientId ||
-        typeof payload.sub !== "string" || !/^\d{1,255}$/.test(payload.sub) ||
+        typeof payload.sub !== "string" || !new RegExp(config.issuer.subjectPattern).test(payload.sub) ||
         typeof payload.email !== "string" || payload.email.length > 254 || payload.email_verified !== true) return reject();
 
-    const seconds = Math.min(SESSION_SECONDS, payload.exp! - Math.floor(Date.now() / 1000));
-    if (seconds <= 0) return reject();
-    const session = await seal({ token, email: payload.email }, config, "session", seconds);
+    const { mfa } = config.issuer;
+    const assurance = mfa && [payload[mfa.claim]].flat();
+    if (mfa && !assurance!.some(value => typeof value === "string" && mfa.anyOf.includes(value))) return reject("mfa");
+
+    const created = await callSessionApi(config, "/v1/browser-sessions", token);
+    if (created.status !== 201) {
+      await created.body?.cancel();
+      return reject(created.status === 403 ? "access" : undefined);
+    }
+    const { id, expiresAt } = await created.json();
+    if (typeof id !== "string" || !SESSION_ID.test(id)) return reject();
+    const now = Math.floor(Date.now() / 1000);
+    const seconds = Math.min(SESSION_SECONDS, payload.exp! - now, Math.floor(Date.parse(expiresAt) / 1000) - now);
+    if (!(seconds > 0)) return reject();
+    const session = await seal({ id, token, email: payload.email }, config, "session", seconds);
     if (session.length > 3800) return reject();
     return redirect("/workspace/access", cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
   } catch {
@@ -141,13 +203,14 @@ export async function finishGoogle(request: Request, env: Env = process.env) {
   }
 }
 
-export async function readGoogleSession(request: Request, env: Env = process.env) {
+/** The sealed session. It holds the upstream bearer: server code only, never a response. The API decides if it is still open. */
+export async function readGoogleSession(request: Request, env: Env = process.env): Promise<Session | undefined> {
   const config = googleConfig(request, env);
   const session = config && cookieValue(request.headers.get("cookie"), SESSION_COOKIE);
   if (!config || !session) return;
   try {
-    const { token, email } = await unseal(session, config, "session");
-    if (typeof token === "string" && typeof email === "string") return { token, email };
+    const { id, token, email } = await unseal(session, config, "session");
+    if (typeof id === "string" && typeof token === "string" && typeof email === "string") return { id, token, email };
   } catch {
     return;
   }
@@ -158,4 +221,15 @@ export function signOutGoogle(request: Request) {
     return new Response(null, { status: 403, headers: sessionHeaders });
   }
   return redirect("/sign-in", cookie(SESSION_COOKIE, "", 0), cookie(FLOW_COOKIE, "", 0));
+}
+
+/** Sign-out: the same `Origin` check and cookies as `signOutGoogle`, after ending the session in the API. */
+export async function endGoogleSession(request: Request, env: Env = process.env) {
+  const response = signOutGoogle(request);
+  if (response.status === 403) return response;
+  const config = googleConfig(request, env);
+  const session = await readGoogleSession(request, env);
+  // The browser is signed out either way. If the API could not be reached, say so: a copied cookie lasts until it expires.
+  if (config && session && !await revokeSession(config, session, "signed_out")) response.headers.set("Location", "/sign-in?error=sign-out");
+  return response;
 }

@@ -2,11 +2,11 @@
 // A local sample run is made in the shell. Projects opens /workspace/access, which is served by the
 // production web proxy (`next start` after `next build`) against a synthetic owner API: granted
 // (choose a project), signed out (401) or unavailable (503). The walk then returns to the shell by
-// the public nav's "M8 workspace" link or by Back, and Home must still resume that exact run.
+// the service header's "Workspace home" logo link or by Back, and Home must still resume that exact run.
 // Choosing a project, an access failure or the assumption-discard prompt must not lose the run.
 // Identity is a bearer token the check injects per request: no browser login is provisioned.
 // Every upstream call is recorded; none may be a write.
-//   CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium [WEB_TEST_EVIDENCE=dir] node scripts/workspace-resume-browser-check.mjs
+//   CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium [WEB_TEST_EVIDENCE=dir] [WEB_TEST_PORT=port] node scripts/workspace-resume-browser-check.mjs
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -42,10 +42,14 @@ const upstream = createServer((request, response) => {
 });
 upstream.listen(0, "127.0.0.1");
 await once(upstream, "listening");
-const reservation = reservePort().listen(0, "127.0.0.1");
-await once(reservation, "listening");
-const { port } = reservation.address();
-await new Promise((resolve) => reservation.close(resolve));
+// WEB_TEST_PORT pins the web server's port; otherwise a free port is used.
+let port = Number(process.env.WEB_TEST_PORT) || 0;
+if (!port) {
+  const reservation = reservePort().listen(0, "127.0.0.1");
+  await once(reservation, "listening");
+  port = reservation.address().port;
+  await new Promise((resolve) => reservation.close(resolve));
+}
 const base = `http://127.0.0.1:${port}`;
 const require = createRequire(import.meta.url);
 const next = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", String(port)], {
@@ -84,7 +88,7 @@ try {
 
   for (const width of [1440, 1024, 390])
     for (const access of ["granted", "signed-out", "unavailable"])
-      for (const exit of ["M8 workspace link", "Back"]) {
+      for (const exit of ["Workspace home link", "Back"]) {
         const label = `${width}px ${access} → ${exit}`;
         unavailable = access === "unavailable";
         const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -144,8 +148,8 @@ try {
         if (output) await page.screenshot({ path: `${output}/access-${access}-${width}.png`, fullPage: width <= 390 });
 
         // 3. Return to the shell.
-        if (exit === "M8 workspace link") {
-          await press(page.getByRole("link", { name: "M8 workspace" }));
+        if (exit === "Workspace home link") {
+          await press(page.getByRole("link", { name: "Workspace home" }));
         } else {
           for (let i = 0; i < 4 && !page.url().includes("/models/builder"); i++) {
             await page.goBack();

@@ -3,13 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { entryHeaderLink, REQUEST_ACCESS_HREF, TRY_HREF } from "@/lib/site/public-entry";
 import { SiteIcon } from "./icon";
+import { useEntryState } from "./use-entry-state";
 
 /**
- * Public site header. Below 960px the links collapse into an in-flow disclosure
+ * Public site header. At 960px and below the links collapse into an in-flow disclosure
  * (not a modal): aria-expanded/controls on the toggle, Escape closes it and
  * returns focus to the toggle, and closed links are display:none so they are
  * out of the tab order. Navigating closes it.
+ * The organization link reflects only the HTTP status of the access check: "Open your
+ * workspace" for a current session, "Go to organization entry" after a session ended.
+ * On the desktop row it shows a short text (e.g. "Sign in") so the header stays on one line;
+ * its accessible name and the menu entry keep the full label.
  */
 export const SITE_NAV = [
   { href: "/explore/models", label: "Models" },
@@ -17,15 +23,13 @@ export const SITE_NAV = [
   { href: "/privacy", label: "Privacy" },
   { href: "/resources", label: "Resources" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/sign-in", label: "Sign in" },
 ] as const;
-
-const TRY_HREF = "/explore/models/cash-flow-runway#try";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const organization = entryHeaderLink(useEntryState());
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -57,10 +61,12 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link className="btn p m-only" href={TRY_HREF}>Try the runway example</Link>
-          <Link className="btn m-only" href="/contact?topic=access">Request access</Link>
+          <Link className="btn m-only" href={organization.href} data-testid="org-entry-m">{organization.label}</Link>
+          <Link className="btn m-only" href={REQUEST_ACCESS_HREF}>Request access</Link>
         </nav>
         <div className="hacts">
-          <Link className="btn q hide-m" href="/contact?topic=access">Request access</Link>
+          <Link className="btn q hide-m" href={organization.href} aria-label={organization.label} data-testid="org-entry">{organization.short}</Link>
+          <Link className="btn q hide-m" href={REQUEST_ACCESS_HREF}>Request access</Link>
           <Link className="btn p hide-m" href={TRY_HREF}>Try the runway example</Link>
           <button
             ref={toggle}

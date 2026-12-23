@@ -1,19 +1,25 @@
 """Master Register import and historical identity crosswalk (GEFI-INT-04.03, #1622).
 
-Input is the register's two tabs as rows of cells, header row first: the 19-column resources tab and the 10-column
-evidence tab. Rows come from a CSV export or a read-only sheet export; this module never writes to the register.
+Input is the register's two tabs as rows of cells, header row first: the 'Resource Register' tab (22 columns) and the
+'Evidence Log' tab (13 columns). Rows come from a CSV export or a read-only sheet export; this module never writes to
+the register.
 
 One call is one batch, and the batch is all-or-nothing:
 
 * The header row must match the contract exactly, or nothing is imported (`header_mismatch`).
 * The same input bytes imported again return the earlier batch (`already_imported`) and write nothing.
 * A row that cannot be admitted is staged verbatim with a reason. It is never dropped and never half-written.
-* Identifiers are kept as written. Each historical ID becomes an immutable crosswalk entry to the current record,
-  and evidence may still cite a resource by a historical ID.
+* A record's ID is built from the contract's `id_fields`, joined with ":" when there are several. In the live
+  register an Entry ID is only unique within its agent and wave, so a record is Agent:Wave:Entry ID. Every source
+  cell, the original Entry ID included, is kept as written in the record's fields.
+* When the contract names a historical-ID column, each historical ID becomes an immutable crosswalk entry to the
+  current record. When it names a reference, evidence must cite a resource (by current or historical ID) or is
+  staged as orphan evidence. The live register has neither: its evidence is stored unlinked.
 * After writing, and before commit, every admitted record, crosswalk entry and staged row is read back and compared.
   A mismatch rolls the whole batch back (`reconcile_mismatch`).
 
-The header texts in `register_contract.v1.json` are unconfirmed placeholders until checked against the live sheet.
+`register_contract.v2.json` holds the live sheet's exact headers (read-only audit, 22 Dec 2026). The identity rule
+is inferred from the sheet's own canonical IDs, not declared by it.
 """
 from __future__ import annotations
 
@@ -27,7 +33,7 @@ from typing import Any, Iterable, Sequence
 
 from .metadata import ProjectStore, StoreError, Writer, canonical, sha256
 
-CONTRACT_PATH = Path(__file__).with_name("register_contract.v1.json")
+CONTRACT_PATH = Path(__file__).with_name("register_contract.v2.json")
 TABS = ("resources", "evidence")
 # A cell starting with one of these is executed as a formula when opened in a spreadsheet (CSV/formula injection).
 FORMULA_LEADS = ("=", "+", "-", "@", "\t", "\r")
@@ -40,10 +46,17 @@ def load_contract(path: Path = CONTRACT_PATH) -> dict[str, Any]:
     for tab in TABS:
         spec = contract["tabs"][tab]
         fields = [c["field"] for c in spec["columns"]]
-        if len(set(fields)) != len(fields) or not set(spec["required"]) <= set(fields):
+        headers = [c["header"] for c in spec["columns"]]
+        historical, reference = spec["historical_ids_field"], spec["reference"]
+        problems = [
+            len(set(fields)) != len(fields) or len(set(headers)) != len(headers),
+            not spec["id_fields"] or not set(spec["id_fields"]) <= set(spec["required"]) <= set(fields),
+            historical is not None and (historical not in fields or historical in spec["id_fields"]),
+            reference is not None and (tab != "evidence" or reference.get("tab") != "resources"
+                                       or reference.get("field") not in spec["required"]),
+        ]
+        if any(problems):
             raise StoreError("contract_invalid", tab)
-    if [len(contract["tabs"][t]["columns"]) for t in TABS] != [19, 10]:
-        raise StoreError("contract_invalid", "expected 19 resource columns and 10 evidence columns")
     return contract
 
 
@@ -135,6 +148,7 @@ def _parse_tab(contract: dict[str, Any], tab: str, rows: list[list[str]], staged
     fields = [c["field"] for c in spec["columns"]]
     headers = [c["header"] for c in spec["columns"]]
     id_ok = re.compile(contract["id_pattern"])
+    part_ok = re.compile(contract["id_component_pattern"])
     out: list[Record] = []
     for number, row in enumerate(rows[1:], start=2):
         raw = list(row)
@@ -158,11 +172,14 @@ def _parse_tab(contract: dict[str, Any], tab: str, rows: list[list[str]], staged
         if missing:
             staged.append(Staged(tab, number, "required_missing", ", ".join(missing), raw))
             continue
-        record_id = values[spec["id_field"]]
-        historical = [h for h in _split_historical(values["historical_ids"], contract["historical_id_separators"])
-                      if h != record_id]
-        bad = [i for i in [record_id, *historical] if not id_ok.fullmatch(i)]
-        if spec.get("reference") and not id_ok.fullmatch(values[spec["reference"]["field"]]):
+        parts = [values[f] for f in spec["id_fields"]]
+        bad = [p for p in parts if not part_ok.fullmatch(p)] if len(parts) > 1 else []
+        record_id = ":".join(parts)
+        historical_field = spec["historical_ids_field"]
+        historical = [h for h in _split_historical(values[historical_field], contract["historical_id_separators"])
+                      if h != record_id] if historical_field else []
+        bad += [i for i in [record_id, *historical] if not id_ok.fullmatch(i)]
+        if spec["reference"] and not id_ok.fullmatch(values[spec["reference"]["field"]]):
             bad.append(values[spec["reference"]["field"]])
         if bad:
             staged.append(Staged(tab, number, "identifier_invalid", ", ".join(bad), raw))
@@ -223,7 +240,11 @@ def _historical_conflicts(store: ProjectStore, namespace: str, table: str, id_co
 
 
 def _resolve_references(store: ProjectStore, namespace: str, evidence: list[Record], resources: list[Record],
-                        staged: list[Staged], stats: Counter, raw_rows: list[list[str]]) -> list[Record]:
+                        staged: list[Staged], stats: Counter, raw_rows: list[list[str]],
+                        reference: dict[str, str] | None) -> list[Record]:
+    """Link each evidence row to its resource. Without a reference column evidence stays unlinked (resource_id None)."""
+    if reference is None:
+        return evidence
     current = {r[0] for r in store.select("SELECT resource_id FROM register_resources WHERE project_id = ?")}
     current |= {r.record_id for r in resources}
     historical = {h: rid for h, rid in store.select(
@@ -231,7 +252,7 @@ def _resolve_references(store: ProjectStore, namespace: str, evidence: list[Reco
     historical.update({h: r.record_id for r in resources for h in r.historical})
     kept = []
     for e in evidence:
-        cited = e.fields["resource_id"]
+        cited = e.fields[reference["field"]]
         if cited in current:
             e.resource_id = cited
         elif cited in historical:
@@ -347,7 +368,7 @@ def import_register(store: ProjectStore, *, resources: Sequence[Sequence[Any]], 
     evidence_ok = _historical_conflicts(store, namespaces["evidence"], "register_evidence", "evidence_id",
                                         parsed["evidence"], staged, tabs["evidence"])
     evidence_ok = _resolve_references(store, namespaces["resources"], evidence_ok, resources_ok, staged, stats,
-                                      tabs["evidence"])
+                                      tabs["evidence"], contract["tabs"]["evidence"]["reference"])
     staged.sort(key=lambda s: (TABS.index(s.tab), s.row_number))
 
     counts = {tab: Counter() for tab in TABS}

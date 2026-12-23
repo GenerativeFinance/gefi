@@ -10,8 +10,8 @@
 
 export type TemplateArea = "public" | "workspace" | "service";
 
-/** Design module issues: #94 (shared brief), #95–#112 (modules) and #328 (public pages). */
-export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328];
+/** Design module issues: #94 (shared brief), #95–#112 (modules), #328 (public pages) and #1259 (evidence-status board, G11). */
+export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328, 1259];
 
 export interface CoveredTemplate {
   /** Page file relative to platform/apps/web/src/app. */
@@ -104,6 +104,8 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(workspace)/reports/trade-document-evidence/page.tsx", "/reports", 108, 950, 126),
   near("(workspace)/reviews/cash/page.tsx", "/reviews", 98, 428, 88),
   named("(workspace)/reviews/operation/page.tsx", 105, 572),
+  // #1259 board (G11-S01, proposed in PR #1342 as a pending row); built by #1280 PR 1 (PR #1485), which moves the row here.
+  named("(public)/resources/evidence-labels/page.tsx", 1259, 1485, 1280),
 ];
 
 /**
@@ -122,9 +124,14 @@ export const COORDINATOR_17_AT_8FF9AB76: readonly string[] = [
   "(workspace)/reviews/cash/page.tsx", "(workspace)/reviews/operation/page.tsx",
 ];
 
+/** Draft PR that proposes the G07 board templates. */
+const G07_PR = 1591;
+
 /** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/sign-in/page.tsx", "/", 328, 1205),
+  near("(services)/workspace/access/sign-in/page.tsx", "/workspace/access", 95, 1416),
+  named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
   named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),
   near("(workspace)/evaluation/momentum-reference/page.tsx", "/evaluation", 103, 927, 180),
@@ -138,6 +145,17 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   // Proposed on 10 December 2026; each introducing PR references the design issue.
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
+  // G07 marketplace and provider value (platform/docs/design/g01-g10/g07-marketplace.md).
+  named("(workspace)/marketplace/developers/page.tsx", 106, G07_PR), // G07-S04 developers
+  named("(workspace)/marketplace/developers/[slug]/page.tsx", 106, G07_PR), // G07-S05 developer profile
+  named("(workspace)/marketplace/preferences/page.tsx", 106, G07_PR), // G07-S06 suggestion preferences
+  named("(workspace)/marketplace/entitlements/page.tsx", 106, G07_PR), // G07-S09 your entitlements
+  named("(workspace)/marketplace/entitlements/request/page.tsx", 106, G07_PR), // G07-S08 request an entitlement
+  named("(workspace)/marketplace/licences/page.tsx", 106, G07_PR), // G07-S12 licence terms (held)
+  named("(workspace)/marketplace/billing/page.tsx", 106, G07_PR), // G07-S14 billing and payouts (held)
+  named("(workspace)/data/adoption/page.tsx", 100, G07_PR), // G07-S10 adoption and coverage
+  named("(workspace)/data/statements/page.tsx", 100, G07_PR), // G07-S11 usage and revenue statement
+  named("(workspace)/data/feeds/page.tsx", 100, G07_PR), // G07-S13 data feeds (held)
   named("(workspace)/data/provider/page.tsx", 100, 1415), // G03-S01 provider profile
   named("(workspace)/data/connections/page.tsx", 100, 1415), // G01-S12 connections
   named("(workspace)/data/sharing/page.tsx", 100, 1415), // G03-S07 sharing method cards
@@ -176,6 +194,9 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/design-system/checks/page.tsx", 96, 1588), // G10-S14 what was checked
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
+  // #1513 issue design references: one page per Claude Design issue, under the design system (#96).
+  named("(workspace)/issue-designs/page.tsx", 96, 1580, 1513),
+  named("(workspace)/issue-designs/[issue]/page.tsx", 96, 1580, 1513),
   // G08 · Reports and collaboration (platform/docs/design/g01-g10/g08-reports.md), board issue #94.
   named("(workspace)/reports/saved/page.tsx", 108, 1592),
   named("(workspace)/reports/saved/RPT-0021/page.tsx", 108, 1592),
