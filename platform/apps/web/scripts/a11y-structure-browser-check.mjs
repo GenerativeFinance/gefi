@@ -13,14 +13,20 @@
 // Defects in components another open PR is changing are reported as deferred to that PR, not failed.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-a11y-structure";
 mkdirSync(output, { recursive: true });
+const workspace = new URL("../src/app/(workspace)/", import.meta.url);
+const directories = (at) => readdirSync(at, { withFileTypes: true }).filter((d) => d.isDirectory() && !/^[([]/.test(d.name)).map((d) => d.name);
 const routes = [
-  // A route group directory such as "(evidence-missing)" is not an address.
-  ...readdirSync(new URL("../src/app/(workspace)/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("(")).map((d) => `/${d.name}`),
+  // A route group directory such as "(evidence-missing)" is not an address. A directory without a page of its own
+  // (community) is represented by its child pages.
+  ...directories(workspace).flatMap((d) => existsSync(new URL(`${d}/page.tsx`, workspace)) ? [`/${d}`]
+    : directories(new URL(`${d}/`, workspace)).filter((c) => existsSync(new URL(`${d}/${c}/page.tsx`, workspace))).map((c) => `/${d}/${c}`)),
+  // An address that matches no route.
+  "/no-such-page",
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
