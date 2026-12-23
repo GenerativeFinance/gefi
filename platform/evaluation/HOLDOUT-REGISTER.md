@@ -11,9 +11,20 @@
 
 `zero_signal_selection` picks the best of 100 candidates that have no signal, then scores it on untouched data. Over 200 seeds the winner looks about 2.5 standard errors better than zero, and about zero on the untouched data.
 
-## Limits
+## The durable store
+
+Migration `0040_holdout_studies` and `apps/api/src/holdout-studies.ts` keep the same record in PostgreSQL. The tenant and actor come from the verified principal, and permissions from the project's current grants. `scripts/test-holdout-studies.sh` runs it as the restricted application role, crashes the server once, and replays one sequence of calls against this reference.
+
+- The database itself refuses a second reservation, a read without a reservation, an update and a delete.
+- A label row cannot be read until a transaction that recorded the exposure has committed. Recording it, looking and rolling back shows nothing.
+- Overlap covers every project in the tenant. A study in a project the reader cannot see still counts, but is not named.
+- A retired study keeps its history and its reason, and takes no further reservation or read.
+
+No route or job uses the store yet. #1547 may open a final cohort only after the #1250 review permits a comparative study. The application still supplies `actor_id`: the database checks that the reader matches the reservation, not who is connected. Anyone holding the operator role can read labels directly.
+
+## Limits of the reference
 
 - The caller supplies the tenant and actor; nothing authenticates them. Tenant enforcement belongs to #1274 and audit writing to #1275.
-- This does not show that PostgreSQL or D1 behaves the same way.
+- Only the sequence in the PostgreSQL suite is compared with the durable store. D1 is not covered.
 - Overlap uses exact entity names, so an entity under two names is missed.
-- `harness.ProtocolLedger` is unchanged, and no study uses this register yet.
+- `harness.ProtocolLedger` is unchanged, and no study uses either register yet.
