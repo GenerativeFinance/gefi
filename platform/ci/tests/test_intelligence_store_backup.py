@@ -27,10 +27,10 @@ from intelligence.store import register  # noqa: E402
 
 NOW = "2026-12-19T00:00:00Z"
 KEY = b"k" * 32  # test value, not a secret
-EXPECTED_ROWS = {"projects": 2, "batches": 5, "artifacts": 3, "claims": 2, "evidence": 3, "rights_history": 3,
-                 "rights": 2, "aliases": 2, "receipts": 5, "artifact_sources": 2, "dedup_candidates": 1,
-                 "register_resources": 1, "register_evidence": 1, "register_versions": 2, "register_crosswalk": 1,
-                 "register_staging": 1}
+EXPECTED_ROWS = {"projects": 2, "batches": 6, "artifacts": 3, "claims": 2, "evidence": 3, "rights_history": 3,
+                 "rights": 2, "aliases": 2, "receipts": 6, "artifact_sources": 2, "dedup_candidates": 1,
+                 "register_resources": 2, "register_evidence": 1, "register_versions": 2, "register_crosswalk": 1,
+                 "register_staging": 1, "register_merge_proposals": 1}
 
 
 class TestOnlyCipher:
@@ -73,6 +73,13 @@ def _register_rows(store):
         resources=[heads["resources"], row("resources", resource_id="RES-1", title="Report", historical_ids="R-1"),
                    row("resources", resource_id="RES-2", title="=cmd")],
         evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")], contract=contract)
+    # One pending merge proposal, so the drill also restores register_merge_proposals.
+    with store.batch("a4", source="master-register:reconciliation", source_revision="sheet-1", input_sha256="5" * 64,
+                     now=NOW) as w:
+        w.execute("INSERT INTO register_resources VALUES (?, 'RES-3', '{}', ?, 'a4', 'a4')", (w.project_id, "0" * 64))
+        w.execute("INSERT INTO register_merge_proposals (project_id, from_id, to_id, disposition, source_row, batch_id, "
+                  "status) VALUES (?, 'RES-3', 'RES-1', 'Exact metadata match — review before merge', 2, 'a4', "
+                  "'pending')", (w.project_id,))
 
 
 def build_store():

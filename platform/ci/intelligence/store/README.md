@@ -16,6 +16,7 @@ not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally 
 | `backup.py` | #1624 | Sealed snapshots with a digest manifest, offline verification, isolated restore drill |
 | `migrations/0003_master_register.sql` | #1622 | Register records, append-only versions, immutable historical-ID crosswalk, staging |
 | `migrations/0004_register_evidence_unlinked.sql` | #1622 | Register evidence may be stored without a resource link |
+| `migrations/0005_register_merge_proposals.sql` | #1622 | Merge proposals from 'Canonical Reconciliation', each waiting for a person's final decision |
 | `register.py`, `register_contract.v2.json` | #1622 | Master Register import: header contract, staging, reconciliation by readback |
 | `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
@@ -235,8 +236,30 @@ The single-ID, historical-ID and reference paths are still in the importer, driv
 - **Register records are a separate table from `artifacts`.** A register resource is a citation, not stored bytes.
   Linking a resource to a fetched artifact belongs to the collector slices.
 
+### Merge proposals ('Canonical Reconciliation')
+
+`register.import_reconciliation(store, rows=..., batch_id, source_revision, now)` reads the 'Canonical Reconciliation'
+tab (8 columns; headers in the contract's `reconciliation` section). Import the Resource Register first.
+
+- A row whose `Canonical candidate` equals its own `Agent:Wave:Original ID` is counted as a self-match and nothing is
+  written. In the 23 Dec 2026 audit that was 457 of 463 rows.
+- A row whose candidate names another record becomes a **pending proposal** in `register_merge_proposals`:
+  `from_id` (the row's own record), `to_id` (the candidate), the disposition text as written and the sheet row. The
+  audit found 6 such rows, all "Exact metadata match — review before merge". The sheet defines neither disposition
+  value, so the text is kept, not interpreted.
+- **A proposal is not a merge.** Nothing moves an ID, changes a record or writes a crosswalk entry, before or after
+  a decision. Acting on a `same_work` decision is a separate, later step.
+- `register.decide_merge(writer, from_id, to_id, "same_work" | "distinct", decided_by=...)` records a named
+  person's decision inside a batch. A decision is final (`merge_decision_final`). A pending proposal's text, row and
+  target cannot be rewritten, and no proposal can be deleted. `register.pending_merges(store)` lists what is waiting.
+- **Fails closed.** One unusable row (formula, missing cell, ambiguous ID, the same pair with two dispositions)
+  stops the batch with `reconciliation_row_invalid`. A proposal naming a record that is not a register resource of
+  this project stops it with `reconciliation_unresolved`. Either way nothing is written.
+- Re-importing the same bytes returns `already_imported`. A later export never duplicates a proposal or reopens a
+  decided one (`proposals_existing`).
+
 ## Not in this slice
 
-Any binding, deployment or CI-lane wiring. For the register: linking evidence to resources, importing the
-reconciliation and deduplication tabs as crosswalk entries, and mapping the register's five rights columns
+Any binding, deployment or CI-lane wiring. For the register: linking evidence to resources, acting on `same_work`
+merge decisions, importing the Gemini deduplication and 'Connection Test Reconciliation' tabs, and mapping the register's five rights columns
 (storage/indexing, RAG, commercial reuse, training, redistribution) into `rights.py`.

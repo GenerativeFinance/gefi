@@ -406,3 +406,152 @@ def resolve(store: ProjectStore, tab: str, identifier: str, contract: dict[str, 
     row = store.select("SELECT record_id FROM register_crosswalk WHERE project_id = ? AND namespace = ? AND "
                        "historical_id = ?", (f"{contract['namespace']}:{tab}", identifier))
     return row[0][0] if row else None
+
+
+# --- Canonical Reconciliation: merge proposals ------------------------------------------------------------------------
+
+MERGE_DECISIONS = ("same_work", "distinct")
+
+
+@dataclasses.dataclass
+class ReconciliationReport:
+    batch_id: str
+    status: str  # "committed" or "already_imported"
+    input_sha256: str
+    rows: int
+    self_matches: int  # rows whose Canonical candidate is their own Agent:Wave:Original ID
+    proposals_added: int
+    proposals_existing: int  # already recorded by an earlier batch; their status and decision are left untouched
+    blank_rows: int
+    dispositions: dict[str, int]  # per disposition text, over every non-blank row
+
+    def to_dict(self) -> dict[str, Any]:
+        return dataclasses.asdict(self)
+
+
+def _reconciliation_spec(contract: dict[str, Any]) -> dict[str, Any]:
+    spec = contract.get("reconciliation")
+    if not spec:
+        raise StoreError("contract_invalid", "the contract has no reconciliation tab")
+    fields = [c["field"] for c in spec["columns"]]
+    needed = {*spec["id_fields"], spec["candidate_field"], spec["disposition_field"]}
+    if len(set(fields)) != len(fields) or not needed <= set(spec["required"]) <= set(fields):
+        raise StoreError("contract_invalid", "reconciliation")
+    return spec
+
+
+def import_reconciliation(store: ProjectStore, *, rows: Sequence[Sequence[Any]], batch_id: str, source_revision: str,
+                          now: str, contract: dict[str, Any] | None = None) -> ReconciliationReport:
+    """Record the tab's merge proposals as pending decisions. Fails closed: any unusable row stops the whole batch.
+
+    The register's resources must be imported first: every proposal names two existing register resources, or the
+    batch is refused with `reconciliation_unresolved`. Nothing is merged, aliased or moved.
+    """
+    contract = contract or load_contract()
+    spec = _reconciliation_spec(contract)
+    table = [_cells(r) for r in rows]
+    fields = [c["field"] for c in spec["columns"]]
+    headers = [c["header"] for c in spec["columns"]]
+    if not table:
+        raise StoreError("header_mismatch", "reconciliation: no header row")
+    got = [c.strip() for c in table[0]]
+    while got and got[-1] == "":
+        got.pop()
+    if got != headers:
+        raise StoreError("header_mismatch", f"reconciliation: missing={[h for h in headers if h not in got]} "
+                                            f"unexpected={[h for h in got if h not in headers]}")
+    if len(table) - 1 > contract["max_rows_per_tab"]:
+        raise StoreError("row_limit_exceeded", "reconciliation")
+
+    input_sha = sha256(canonical({"contract": sha256(canonical(contract)), "reconciliation": table}))
+    store.ensure_project(now)
+    previous = store.batch_for_input(input_sha)
+    if previous:
+        return ReconciliationReport(previous[0], "already_imported", input_sha, 0, 0, 0, 0, 0, {})
+
+    id_ok, part_ok = re.compile(contract["id_pattern"]), re.compile(contract["id_component_pattern"])
+    problems: list[str] = []
+    proposals: dict[tuple[str, str], tuple[str, int]] = {}
+    dispositions: Counter = Counter()
+    blank = self_matches = 0
+    for number, raw in enumerate(table[1:], start=2):
+        if all(c.strip() == "" for c in raw):
+            blank += 1
+            continue
+        if len(raw) < len(fields) or any(c.strip() for c in raw[len(fields):]):
+            problems.append(f"row {number}: column_count")
+            continue
+        cells = raw[:len(fields)]
+        if any(len(c) > contract["max_cell_chars"] for c in cells):
+            problems.append(f"row {number}: cell_too_long")
+            continue
+        if any(formula_risk(c) for c in cells):
+            problems.append(f"row {number}: formula_injection")
+            continue
+        values = dict(zip(fields, (c.strip() for c in cells)))
+        if any(not values[f] for f in spec["required"]):
+            problems.append(f"row {number}: required_missing")
+            continue
+        parts = [values[f] for f in spec["id_fields"]]
+        own, candidate = ":".join(parts), values[spec["candidate_field"]]
+        if any(not part_ok.fullmatch(p) for p in parts) or not id_ok.fullmatch(own) or not id_ok.fullmatch(candidate):
+            problems.append(f"row {number}: identifier_invalid")
+            continue
+        disposition = values[spec["disposition_field"]]
+        dispositions[disposition] += 1
+        if candidate == own:
+            self_matches += 1
+            continue
+        earlier = proposals.get((own, candidate))
+        if earlier and earlier[0] != disposition:
+            problems.append(f"row {number}: {own} -> {candidate} also at row {earlier[1]} with another disposition")
+            continue
+        proposals.setdefault((own, candidate), (disposition, number))
+    if problems:
+        raise StoreError("reconciliation_row_invalid", "; ".join(problems[:20]))
+
+    known = {r[0] for r in store.select("SELECT resource_id FROM register_resources WHERE project_id = ?")}
+    missing = [f"row {n}: {a if a not in known else b}" for (a, b), (_, n) in proposals.items()
+               if a not in known or b not in known]
+    if missing:
+        raise StoreError("reconciliation_unresolved", "; ".join(missing[:20]))
+
+    added = existing = 0
+    with store.batch(batch_id, source="master-register:reconciliation", source_revision=source_revision,
+                     input_sha256=input_sha, now=now) as writer:
+        for (a, b), (disposition, number) in sorted(proposals.items(), key=lambda item: item[1][1]):
+            if store.select("SELECT 1 FROM register_merge_proposals WHERE project_id = ? AND from_id = ? AND to_id = ?",
+                            (a, b)):
+                existing += 1
+                continue
+            writer.execute("INSERT INTO register_merge_proposals (project_id, from_id, to_id, disposition, source_row, "
+                           "batch_id, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')",
+                           (writer.project_id, a, b, disposition, number, batch_id))
+            writer.written.append(("register_merge_proposal", f"{a} -> {b}"))
+            added += 1
+        stored = {(a, b) for a, b in store.select("SELECT from_id, to_id FROM register_merge_proposals "
+                                                  "WHERE project_id = ?")}
+        if not set(proposals) <= stored:
+            raise StoreError("reconcile_mismatch", "merge proposals")
+    return ReconciliationReport(batch_id, "committed", input_sha, len(table) - 1 - blank, self_matches, added, existing,
+                                blank, dict(sorted(dispositions.items())))
+
+
+def decide_merge(writer: Writer, from_id: str, to_id: str, decision: str, *, decided_by: str) -> None:
+    """Record a person's final decision on one pending proposal. It changes no record, ID or crosswalk entry."""
+    if decision not in MERGE_DECISIONS:
+        raise StoreError("value_invalid", f"decision {decision}")
+    if not decided_by.strip():
+        raise StoreError("value_invalid", "a merge decision needs a person")
+    changed = writer.execute("UPDATE register_merge_proposals SET status = ?, decided_by = ?, decided_at = ? "
+                             "WHERE project_id = ? AND from_id = ? AND to_id = ?",
+                             (decision, decided_by, writer._now, writer.project_id, from_id, to_id))
+    if not changed:
+        raise StoreError("proposal_missing", f"{from_id} -> {to_id}")
+    writer.written.append(("register_merge_decision", f"{from_id} -> {to_id}: {decision}"))
+
+
+def pending_merges(store: ProjectStore) -> list[tuple[str, str, str, int]]:
+    """(from_id, to_id, disposition, source_row) for every proposal still waiting for a decision."""
+    return store.select("SELECT from_id, to_id, disposition, source_row FROM register_merge_proposals "
+                        "WHERE project_id = ? AND status = 'pending' ORDER BY source_row")
