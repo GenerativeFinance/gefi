@@ -107,6 +107,30 @@ class Corpus(unittest.TestCase):
         tampered["tasks"][0]["methods"]["lexical"]["recall"] = 1.0
         self.assertIn("t1/lexical: recall 1.0 != 0.5", RT.recompute(tampered))
 
+    def test_empty_or_repeated_labels_are_invalid_not_scored(self):
+        tasks = {"commit": self.c1, "tasks": [
+            {"id": "none", "split": "dev", "query": "post_entry", "relevant": []},
+            {"id": "twice", "split": "dev", "query": "post_entry", "relevant": [POST_ID, POST_ID]},
+            {"id": "good", "split": "dev", "query": "post_entry", "relevant": [POST_ID]}]}
+        result = RT.evaluate(self.corpus, tasks)
+        self.assertEqual(result["invalidTasks"], [{"id": "none", "reason": "label_empty"}, {"id": "twice", "reason": "label_duplicate"}])
+        self.assertEqual(result["aggregates"]["dev"]["lexical"], {"tasks": 1, "meanRecall": 1.0, "meanPrecision": 1.0})
+
+    def test_context_costs_count_every_line_served(self):
+        tasks = {"commit": self.c1, "tasks": [
+            {"id": "t1", "split": "dev", "query": "post_entry", "relevant": [POST_ID, ROUND_ID]},
+            {"id": "t2", "split": "dev", "query": "post_entry", "relevant": [REPORT_ID]}]}
+        result = RT.evaluate(self.corpus, tasks)
+        costs = RT.context_costs(result)["dev"]
+        # Each task: graph serves post_entry (3 lines) and round_half_even (3); lexical serves only post_entry (3).
+        self.assertEqual(costs["graph"], {"tasks": 2, "tasksWithoutHit": 1, "meanLines": 6.0, "hits": 2, "linesPerHit": 6.0})
+        self.assertEqual(costs["lexical"], {"tasks": 2, "tasksWithoutHit": 1, "meanLines": 3.0, "hits": 1, "linesPerHit": 6.0})
+        only_missed = RT.evaluate(self.corpus, {**tasks, "tasks": tasks["tasks"][1:]})
+        self.assertIsNone(RT.context_costs(only_missed)["dev"]["lexical"]["linesPerHit"])
+        result["tasks"][0]["methods"]["graph"]["hits"] = 1
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            RT.context_costs(result)
+
     def test_metrics_arithmetic(self):
         self.assertEqual(RT.metrics(["a", "b", "c"], ["a", "d"]),
                          {"hits": 1, "retrieved": 3, "relevant": 2, "recall": 0.5, "precision": 0.333333})

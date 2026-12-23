@@ -166,12 +166,14 @@ def metrics(retrieved: list[str], relevant: list[str]) -> dict:
 
 def evaluate(corpus: Corpus, tasks: dict, methods=METHODS, p=PARAMETERS, *, retain_locators=False) -> dict:
     """Run every task through every method at the same budget. A task whose commit differs from the corpus, or
-    whose labels name a unit not in the corpus, is `invalid` with its reason, and it is excluded from the
+    whose labels are empty, repeated or name a unit not in the corpus, is `invalid` with its reason, and it is excluded from the
     aggregates with a count. It is never scored as zero or as a success."""
     rows, invalid = [], []
     for task in tasks["tasks"]:
         if task.get("commit", corpus.commit) != corpus.commit:
             invalid.append({"id": task["id"], "reason": "commit_mismatch"}); continue
+        if not task["relevant"] or len(set(task["relevant"])) != len(task["relevant"]):
+            invalid.append({"id": task["id"], "reason": "label_duplicate" if task["relevant"] else "label_empty"}); continue
         missing = [label for label in task["relevant"] if label not in corpus.units]
         if missing:
             invalid.append({"id": task["id"], "reason": "label_missing", "labels": missing}); continue
@@ -195,6 +197,26 @@ def evaluate(corpus: Corpus, tasks: dict, methods=METHODS, p=PARAMETERS, *, reta
                  "graphDigest": corpus.graph["digest"], "parameters": p, "parametersDigest": parameters_digest(p),
                  "tasksDigest": hashlib.sha256(canonical_bytes(tasks)).hexdigest(), "budgetLines": p["budgetLines"],
                  "units": len(corpus.units), "invalidTasks": invalid, "aggregates": aggregates, "tasks": rows})
+
+
+def context_costs(result: dict) -> dict:
+    """What each method spent to find what it found, derived from a stored result without the repository.
+
+    The unit is source lines, which is what the budget counts. Model tokens were not measured. `linesPerHit`
+    divides every line served by the relevant units found, and is None when a method found none.
+    """
+    if recompute(result):
+        raise ValueError("benchmark result is inconsistent")
+    costs = {}
+    for split in sorted({row["split"] for row in result["tasks"]}):
+        chosen = [row["methods"] for row in result["tasks"] if row["split"] == split]
+        costs[split] = {}
+        for method in chosen[0]:
+            lines, hits = (sum(row[method][key] for row in chosen) for key in ("linesUsed", "hits"))
+            costs[split][method] = {"tasks": len(chosen), "tasksWithoutHit": sum(row[method]["hits"] == 0 for row in chosen),
+                                    "meanLines": round(lines / len(chosen), 6), "hits": hits,
+                                    "linesPerHit": round(lines / hits, 6) if hits else None}
+    return costs
 
 
 def recompute(result: dict) -> list[str]:
