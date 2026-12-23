@@ -56,7 +56,9 @@ SQLite file.
 | `require_clean` | Anyone | Refuses a score that was never bound, or that rests on something withdrawn. Call it before approval, publication or promotion. |
 | `withdraw` | Revoker | Withdraws checkouts, receipts or observations, and returns every score they reach, through any depth. |
 
-`void_scores` then withdraws those scores from both ledgers, which blocks publication and lowers levels. Both
+`void_scores` then voids those scores in the review ledger and revokes them in the level ledger, which blocks
+publication and lowers levels. A voided failure still blocks its candidate: a leak can only help a candidate pass, so only
+a reviewer who did not propose the change can clear it with `withdraw`. Both
 steps are safe to repeat. The ledgers do not call this register themselves, so an evaluator who never binds a
 score leaves a gap that only `require_clean` reveals. To roll back, stop using the register; the ledgers work
 without it.

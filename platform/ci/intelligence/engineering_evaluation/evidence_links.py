@@ -90,7 +90,7 @@ class EvidenceLinks:
 
 
 def void_scores(affected, *, reviews, reviewer, levels, revoker):
-    """Withdraw each affected score from the ledger that holds it.
+    """Void each affected score in the ledger that holds it. A voided failure still blocks its candidate.
 
     Safe to repeat after an interruption. Every affected digest is also revoked in the level ledger,
     which accepts digests it has not seen, so evidence that is recorded there later is refused too.
@@ -98,7 +98,7 @@ def void_scores(affected, *, reviews, reviewer, levels, revoker):
     changes = []
     for identity in affected:
         try:
-            reviews.withdraw(actor=reviewer, receipt=identity)
+            reviews.void(actor=reviewer, receipt=identity)
         except Denied as error:
             if str(error) != "independent_receipt_unavailable":
                 raise

@@ -77,10 +77,12 @@ def file_record(path: str, mode: str, blob: str, data: bytes | None, max_bytes: 
                         "sql": "sql-statement-v1"}[language]
     record["limitations"] = list(S.LIMITATIONS[language])
     try:
+        if language == "python" and "\r" in text:
+            raise ValueError("a lone carriage return ends a line in Python but not in a locator")
         found = S.EXTRACTORS[language](text)
-    except SyntaxError as error:
+    except (SyntaxError, ValueError, RecursionError, MemoryError) as error:  # null bytes and very deep nesting too
         record["status"] = "parse_error"
-        record["error"] = f"line {error.lineno}: {error.msg}"
+        record["error"] = f"line {error.lineno}: {error.msg}" if isinstance(error, SyntaxError) else type(error).__name__
         return record
     record["symbols"] = [{"id": symbol_id(path, s), **{k: s[k] for k in sorted(s) if k != "ordinal"}}
                          for s in found]

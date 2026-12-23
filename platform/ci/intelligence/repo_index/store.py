@@ -239,7 +239,8 @@ class Store:
         else:
             try:
                 self.verify(current)
-                self._append_history(current)
+                if current not in self.history():  # after a rollback CURRENT is an older entry, not a new one
+                    self._append_history(current)
             except StoreError:
                 status = "current_generation_corrupt"
         return {"status": status, "current": current, "removed": removed}

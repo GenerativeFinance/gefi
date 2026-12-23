@@ -312,6 +312,7 @@ relevance labels. Labels from an independent judge are still missing.
 | `missing_path` | a cited path no longer exists |
 | `stale_blob` | a cited file changed |
 | `dependency_changed` | a cited file is unchanged but a file it depends on (resolved edges, transitively) changed |
+| `dependency_unanalysed` | nothing visible changed, but the dependencies reach a file outside the selection, too large or not parsed, so a change behind it cannot be ruled out |
 | `valid` | nothing it cites or depends on changed |
 
 Only `resolved` edges count as dependencies. External and unresolved edges are not followed, so a claim that depends
@@ -330,7 +331,7 @@ lists the publish steps.
 - `read_current` verifies the manifest and raises `generation_corrupt` on a mismatch. It never returns partial data.
 - `rollback(to)` points `CURRENT` at an earlier generation after verifying it. With no argument, it uses the newest
   earlier `HISTORY` entry that verifies. If there is none, it raises `no_earlier_generation`. It deletes nothing.
-- `recover` removes unfinished writes in `tmp/` and appends a valid `CURRENT` that is missing from `HISTORY`. It
+- `recover` removes unfinished writes in `tmp/` and appends a valid `CURRENT` that `HISTORY` does not contain. It
   reports a corrupt `CURRENT` but does not roll back on its own, because rollback is an explicit decision.
 - `prune(keep)` deletes the generations that are not among the last `keep` in history. It never deletes the current
   one.

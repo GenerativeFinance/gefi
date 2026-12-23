@@ -28,8 +28,8 @@ class LevelLedger:
         with self._transaction() as conn:
             conn.execute("CREATE TABLE IF NOT EXISTS authority (one INTEGER PRIMARY KEY CHECK(one=1), roles TEXT NOT NULL)")
             conn.execute("""CREATE TABLE IF NOT EXISTS assessments (
-                seq INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, subject TEXT NOT NULL,
-                evidence TEXT UNIQUE, body BLOB NOT NULL)""")
+                seq INTEGER PRIMARY KEY, id TEXT NOT NULL, subject TEXT NOT NULL,
+                evidence TEXT, body BLOB NOT NULL)""")
             conn.execute("CREATE TABLE IF NOT EXISTS revocations (id TEXT PRIMARY KEY)")
             conn.execute("""CREATE TABLE IF NOT EXISTS events (
                 seq INTEGER PRIMARY KEY, subject TEXT NOT NULL, action TEXT NOT NULL, level INTEGER,
@@ -104,7 +104,11 @@ class LevelLedger:
         return result
 
     def record(self, *, evaluator, subject, plan, observation):
-        """Score with the ledger's own level and revocations. Can hold or lower the level, never raise it."""
+        """Score with the ledger's own level and revocations. Can hold or lower the level, never raise it.
+
+        An evidence set supports a level once. A repeated failure, or repeated missing evidence, is a new event:
+        it is recorded again and lowers the level again.
+        """
         if evaluator not in self._evaluators:
             raise Denied("independent_evaluator_required")
         with self._transaction() as conn:
@@ -112,11 +116,12 @@ class LevelLedger:
             body = levels.assess(plan=plan, subject=subject, evaluator=evaluator,
                                  independent_evaluators=self._evaluators, previous_level=held,
                                  observation=observation, revoked_evidence=self._revoked(conn))
-            try:
-                conn.execute("INSERT INTO assessments (id, subject, evidence, body) VALUES (?, ?, ?, ?)",
-                             (body["assessment_digest"], subject, body.get("evidence_digest"), dumps(body)))
-            except sqlite3.IntegrityError:
-                raise Denied("level_evidence_already_recorded") from None
+            evidence = body.get("evidence_digest")
+            if body["state"] == "criteria_met_for_review" and conn.execute(
+                    "SELECT 1 FROM assessments WHERE evidence=?", (evidence,)).fetchone():
+                raise Denied("level_evidence_already_recorded")
+            conn.execute("INSERT INTO assessments (id, subject, evidence, body) VALUES (?, ?, ?, ?)",
+                         (body["assessment_digest"], subject, evidence, dumps(body)))
             if held is not None and body["effective_level_ceiling"] != held:
                 self._event(conn, subject, "demote", evaluator, body["effective_level_ceiling"],
                             body["assessment_digest"], body["reason"] or body["state"])
@@ -136,6 +141,10 @@ class LevelLedger:
                                   (subject,)).fetchone()[0]
             if newest != assessment:
                 raise Denied("level_assessment_superseded")
+            first = conn.execute("SELECT subject FROM assessments WHERE evidence=? ORDER BY seq LIMIT 1",
+                                 (body.get("evidence_digest"),)).fetchone()
+            if first is not None and first[0] != subject:
+                raise Denied("level_evidence_already_recorded")
             if not self._clean(body, self._revoked(conn)):
                 raise Denied("qualification_evidence_revoked")
             if body["state"] != "criteria_met_for_review" or level > body["highest_meeting_criteria"]:
