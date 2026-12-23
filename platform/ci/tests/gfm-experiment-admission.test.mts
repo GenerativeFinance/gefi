@@ -118,6 +118,38 @@ test("fails when a required protocol is omitted or an unregistered one appears",
   assert.throws(() => loadProtocols(swapped), /gfm_protocol_invalid:GF-M22$/);
 });
 
+test("a later protocol version replaces v1 only when it pins it and changes nothing the experiment runs or is judged by (#1835)", () => {
+  const current = loadProtocols(folder).find(p => p.protocol.experimentId === "GF-M88")!;
+  const v1 = JSON.parse(readFileSync(join(folder, "GF-M88.json"), "utf8"));
+  assert.equal(current.file, "GF-M88-v2.json");
+  assert.deepEqual([current.protocol.population, current.protocol.criteria, current.protocol.computeBounds], [v1.population, v1.criteria, v1.computeBounds]);
+  const edited = (edit: (value: any) => void, name = "GF-M88-v2") => () => loadProtocols(protocolCopy(d => {
+    const value = JSON.parse(readFileSync(join(folder, "GF-M88-v2.json"), "utf8"));
+    edit(value);
+    writeFileSync(join(d, `${name}.json`), JSON.stringify(value));
+  }));
+  const cases: [string, () => void, RegExp][] = [
+    ["unknown field", edited(v => { v.population = v1.population; }), /version_invalid:GF-M88-v2:population$/],
+    ["no declaration", edited(v => { delete v.environment.randomness; }), /version_invalid:GF-M88-v2:environment\.randomness$/],
+    ["other experiment", edited(v => { v.experimentId = "GF-M65"; }), /version_invalid:GF-M88-v2:identity$/],
+    ["other version", edited(v => { v.version = "v3"; }), /version_invalid:GF-M88-v2:identity$/],
+    ["no base", edited(v => { delete v.extends; }), /version_invalid:GF-M88-v2:extends$/],
+    ["other base", edited(v => { v.extends.sha256 = "0".repeat(64); }), /version_invalid:GF-M88-v2:extends$/],
+    ["looser threshold", edited(v => { v.criteria[1].threshold = 5; }), /version_invalid:GF-M88-v2:criteria$/],
+    ["dropped metric", edited(v => { v.metrics.pop(); }), /version_invalid:GF-M88-v2:metrics$/],
+    ["unregistered experiment", edited(() => {}, "GF-M93-v2"), /gfm_protocol_unregistered:GF-M93-v2$/],
+  ];
+  for (const [name, load, error] of cases) assert.throws(load, error, name);
+  // Editing v1 breaks the pin, and the highest version is the current one whatever the file order.
+  assert.throws(() => loadProtocols(protocolCopy(d => writeFileSync(join(d, "GF-M88.json"), JSON.stringify(v1)))), /version_invalid:GF-M88-v2:extends$/);
+  const tenth = loadProtocols(protocolCopy(d => {
+    const value = JSON.parse(readFileSync(join(folder, "GF-M88-v2.json"), "utf8"));
+    writeFileSync(join(d, "GF-M88-v10.json"), JSON.stringify({ ...value, version: "v10" }));
+  }));
+  assert.equal(tenth.length, 47);
+  assert.equal(tenth.find(p => p.protocol.experimentId === "GF-M88")!.protocol.version, "v10");
+});
+
 test("requires a reason for every metric a protocol registers as unavailable", () => {
   const dir = protocolCopy(d => {
     const raw = JSON.parse(readFileSync(join(folder, "GF-M88.json"), "utf8"));

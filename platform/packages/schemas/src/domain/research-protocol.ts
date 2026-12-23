@@ -58,6 +58,9 @@ export const ResearchProtocol = z.object({
   /** The form study discovery (`ci/registered-studies.mts`) accepts, such as GF-M42 or GF-M42-XY. */
   experimentId: z.string().regex(/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/),
   version: Id,
+  /** The earlier registered version this one is based on, by the digest of its file. It keeps that version's executable
+   * fields (for a GF-M experiment its population, grid and descriptive metrics), which this schema does not hold. */
+  extends: z.object({ version: Id, sha256: Digest }).strict().optional(),
   title: Text,
   registeredAt: Timestamp,
   registeredBy: Text,
@@ -85,6 +88,7 @@ export const ResearchProtocol = z.object({
 }).strict().superRefine((p, ctx) => {
   // Cross-field rules. JSON Schema cannot state these, so the exported schema omits them; CI validates with this one.
   const reject = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
+  if (p.extends?.version === p.version) reject(["extends", "version"], "a version cannot extend itself");
   if (duplicates(p.data.sources.map(s => s.name))) reject(["data", "sources"], "duplicate source name");
   if (duplicates(p.metrics.map(m => m.id))) reject(["metrics"], "duplicate metric id");
   if (duplicates(p.baselines.map(b => b.id))) reject(["baselines"], "duplicate baseline id");

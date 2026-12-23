@@ -174,7 +174,9 @@ export function modelEvidenceFor(slug: string, source: RegisterFile | null = MOD
 
   const items: EvidenceItem[] = [];
   if (row.experiment) {
-    const file = `platform/evaluation/gfm_protocols/${row.experimentId}.json`;
+    // v1 keeps the plain name; a later version sits beside it (`GF-M65-v2.json`).
+    const version = row.experiment.protocolVersion === "v1" ? "" : `-${row.experiment.protocolVersion}`;
+    const file = `platform/evaluation/gfm_protocols/${row.experimentId}${version}.json`;
     items.push({
       kind: "experiment", kindLabel: "Registered experiment", id: `${row.experimentId} · protocol ${row.experiment.protocolVersion}`,
       chip: experimentChip(), meaning: state.meaning,

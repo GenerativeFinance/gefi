@@ -1,8 +1,10 @@
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { evaluate, type EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
+import { protocolViolation, type ResearchProtocol } from "../packages/schemas/src/domain/research-protocol.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 
 /** Registered GF-M catalogue experiments, admitted through the shared #73
@@ -40,6 +42,8 @@ const expectedInventory = JSON.parse(readFileSync(
 )).experiments as Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number }>;
 
 type Protocol = {
+  /** Set only by a registered later version (loadProtocols); a v1 protocol has no typed declaration. */
+  randomness?: ResearchProtocol["environment"]["randomness"]; registeredAt: string; registeredBy: string; issue: number;
   experimentId: string; version: string; modelDefinitionId: string; declaredBeforeExecution: boolean; engine: string;
   population: { study: string; inputSha256: string; caseIds: string[];
     /** Further frozen studies the measure executes. One with `module` runs a second producer, which is bound too. */
@@ -77,8 +81,41 @@ export async function measurementIdentity(declared: Identity | undefined, evalua
 /** The producer version admitted for a frozen reference study (ci/financial-owner-reference-plans.json). */
 export type ReferencePlan = { id: string; modelDefinitionId: string; producer: string; unitBinding: { algorithmVersion: string } };
 
+/** `GF-M65-v2` -> GF-M65, 2. A later version of a protocol sits beside its v1 file, which is never edited. */
+const LATER_VERSION = /^(GF-M\d+)-v([2-9]|[1-9]\d+)$/;
+
+/**
+ * The v1 protocol as the later version `bytes` registers it (#1835). The later version is a closed research protocol
+ * (#1268) that pins the v1 file by digest. It may state how the experiment uses randomness, and nothing the experiment
+ * executes or is judged by may differ: the population, grid, bounds and descriptive metrics are read from the v1 file,
+ * and its criteria and metrics must equal that file's.
+ */
+function laterVersion(id: string, name: string, base: Protocol, baseSha256: string, bytes: Buffer): Protocol {
+  const invalid = (reason: string) => new Error(`gfm_protocol_version_invalid:${name}:${reason}`);
+  const value = JSON.parse(bytes.toString("utf8")) as unknown;
+  const field = protocolViolation(value);
+  if (field !== null) throw invalid(field);
+  const later = value as ResearchProtocol;
+  if (later.experimentId !== id || `${id}-${later.version}` !== name) throw invalid("identity");
+  if (later.extends?.version !== base.version || later.extends.sha256 !== baseSha256) throw invalid("extends");
+  const criteria = later.criteria.map(({ basis: _basis, rationale: _rationale, ...criterion }) => criterion);
+  if (canonical(criteria) !== canonical(base.criteria)) throw invalid("criteria");
+  const units = (rows: [string, string][]) => canonical(Object.fromEntries(rows));
+  if (units(later.metrics.map(m => [m.id, m.unit])) !== units([...base.criteria.map(c => [c.metricId, c.unit] as [string, string]),
+    ...base.descriptiveMetrics.map(d => [d.metricId, d.unit] as [string, string])])) throw invalid("metrics");
+  return { ...base, version: later.version, registeredAt: later.registeredAt.slice(0, 10), registeredBy: later.registeredBy,
+    randomness: later.environment.randomness };
+}
+
+/** Each registered experiment at its latest version. `bytes` and `file` are that version's own file. */
 export function loadProtocols(folder: string) {
-  const names = readdirSync(folder).filter(name => name.endsWith(".json")).map(name => name.slice(0, -5)).sort();
+  const files = readdirSync(folder).filter(name => name.endsWith(".json")).map(name => name.slice(0, -5)).sort();
+  const later = new Map<string, { name: string; version: number }>();
+  for (const name of files) {
+    const [, id, version] = LATER_VERSION.exec(name) ?? [];
+    if (id && REGISTERED_EXPERIMENTS.includes(id) && Number(version) > (later.get(id)?.version ?? 1)) later.set(id, { name, version: Number(version) });
+  }
+  const names = files.filter(name => !later.has(LATER_VERSION.exec(name)?.[1] ?? ""));
   const missing = REGISTERED_EXPERIMENTS.filter(id => !names.includes(id));
   if (missing.length) throw new Error(`gfm_protocol_missing:${missing.join(",")}`);
   const unregistered = names.filter(id => !REGISTERED_EXPERIMENTS.includes(id));
@@ -91,7 +128,11 @@ export function loadProtocols(folder: string) {
         || protocol.descriptiveMetrics.some(d => d.availability !== undefined && !UNAVAILABLE.test(d.availability))) {
       throw new Error(`gfm_protocol_invalid:${id}`);
     }
-    return { protocol, bytes };
+    const next = later.get(id);
+    if (!next) return { protocol, bytes, file: `${id}.json` };
+    const nextBytes = readFileSync(join(folder, `${next.name}.json`));
+    const baseSha256 = createHash("sha256").update(bytes).digest("hex");
+    return { protocol: laterVersion(id, next.name, protocol, baseSha256, nextBytes), bytes: nextBytes, file: `${next.name}.json` };
   });
 }
 
@@ -267,6 +308,10 @@ export async function checkDeclarations(protocol: Protocol, version: string, eng
   try { files = readdirSync(folder).filter(f => f.endsWith(".json")).sort(); } catch { return; }
   const protocolPath = `evaluation/gfm_protocols/${protocol.experimentId}.json`;
   const sha = async (relative: string) => bytesDigest(readFileSync(join(platformRoot, relative)));
+  // A declaration pins the v1 file. A later version (loadProtocols) runs that file's fields unchanged, so it is held to
+  // the same pin; only its own registration and randomness declaration differ.
+  const executable = ({ version, registeredAt, registeredBy, randomness, ...rest }: Protocol) =>
+    canonical((protocol.randomness ? rest : { version, registeredAt, registeredBy, ...(randomness && { randomness }), ...rest }) as never);
   for (const file of files) {
     const declared = JSON.parse(readFileSync(join(folder, file), "utf8")) as Declaration;
     const producer = declared.producer;
@@ -292,7 +337,7 @@ export async function checkDeclarations(protocol: Protocol, version: string, eng
       if (pinned !== undefined) {
         let bytes: Buffer;
         try { bytes = readFileSync(join(platformRoot, path)); } catch { return fail("protocol"); }
-        if (await bytesDigest(bytes) !== pinned || canonical(JSON.parse(bytes.toString("utf8"))) !== canonical(protocol)) fail("protocol");
+        if (await bytesDigest(bytes) !== pinned || executable(JSON.parse(bytes.toString("utf8"))) !== executable(protocol)) fail("protocol");
       }
       if (!versions.includes(version)) fail("version");
     }

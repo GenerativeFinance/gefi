@@ -173,6 +173,25 @@ class GfmExperimentTests(unittest.TestCase):
         # The package __init__ runs implicitly; relative, nested-relative and `from pkg import submodule` imports are followed.
         self.assertEqual(found, ['pkg/__init__.py', 'pkg/deep.py', 'pkg/helper.py', 'pkg/sub.py', 'top.py'])
 
+    def test_a_later_protocol_version_must_pin_v1_and_keep_its_criteria(self):
+        protocol, digest = gfm.load_protocol('GF-M88')
+        self.assertEqual(protocol['version'], 'v2')
+        self.assertEqual(protocol['randomness'], {'kind': 'seeded', 'seeds': [42, 7, 2026]})
+        first, second = (gfm.PROTOCOLS / f'{name}.json' for name in ('GF-M88', 'GF-M88-v2'))
+        self.assertEqual(digest, gfm.sha256(second.read_bytes()))
+        self.assertEqual(protocol['population'], json.loads(first.read_text())['population'])
+        self.assertNotIn('GF-M88-v2', EXPERIMENTS)
+        edits = {'base': lambda v: v['extends'].update(sha256='0' * 64), 'criteria': lambda v: v['criteria'][0].update(threshold=1),
+                 'version': lambda v: v.update(version='v3'), 'experiment': lambda v: v.update(experimentId='GF-M65')}
+        for name, edit in edits.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
+                value = json.loads(second.read_text())
+                edit(value)
+                (Path(folder) / first.name).write_bytes(first.read_bytes())
+                (Path(folder) / second.name).write_text(json.dumps(value))
+                with self.assertRaisesRegex(RuntimeError, 'GF-M88-v2: does not extend'):
+                    gfm.load_protocol('GF-M88', Path(folder))
+
 
 if __name__ == '__main__':
     unittest.main()

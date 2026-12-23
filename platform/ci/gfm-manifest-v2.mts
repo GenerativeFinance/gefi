@@ -10,13 +10,16 @@ import { digest } from "../packages/schemas/src/domain/common.ts";
  *
  * Fields the protocol does not declare in a typed form are not guessed:
  * - `cutoff`: every protocol states `informationCutoff` as prose, not a timestamp, so it is null.
- * - `randomness`: no protocol has a typed seed field. `deterministic` is recorded only for a protocol that states it is
+ * - `randomness`: a later protocol version (#1835) declares it in a typed field, which is used as written. A v1 protocol
+ *   has no such field. There, `deterministic` is recorded only for a protocol that states it is
  *   deterministic and mentions no seed, randomness, simulation or stochastic element once its case ids are removed;
  *   otherwise the experiment is invalid with `manifest_randomness_undeclared`, and its protocol needs a typed value.
  * - input origin: `synthetic` only where `dataRights` begins "public synthetic hand-constructed"; any other wording is
  *   invalid with `manifest_input_origin_undeclared`.
  */
+type Declared = { kind: "deterministic" } | { kind: "seeded"; seeds: number[] };
 export type GfmProtocol = {
+  randomness?: Declared;
   experimentId: string; version: string; dataRights: string; dataSplit: unknown;
   population: { study: string; inputSha256: string; caseIds: string[]; additionalStudies?: { study: string; inputSha256: string }[] };
 };
@@ -32,7 +35,8 @@ function prose(protocol: GfmProtocol): string {
   return ids.reduce((text, id) => text.split(id).join(""), JSON.stringify(protocol));
 }
 
-export function declaredRandomness(protocol: GfmProtocol): { kind: "deterministic" } | null {
+export function declaredRandomness(protocol: GfmProtocol): Declared | null {
+  if (protocol.randomness) return protocol.randomness;
   const text = prose(protocol);
   return DETERMINISTIC.test(text) && !RANDOM.test(text) ? { kind: "deterministic" } : null;
 }

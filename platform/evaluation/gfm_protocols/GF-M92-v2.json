@@ -1,0 +1,291 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M92",
+  "version": "v2",
+  "extends": {
+    "version": "v1",
+    "sha256": "3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce"
+  },
+  "title": "Loss reserving: v1 with its randomness declared",
+  "registeredAt": "2026-12-23T14:03:05Z",
+  "registeredBy": "Session 04 (Claude); randomness confirmed by the model's owner on 2026-12-23 (#1835)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do the v1 checks still hold when the experiment runs under a protocol that states its use of randomness?",
+    "rationale": "Manifest v2 needs a typed randomness declaration, and v1 has none (#1835)."
+  },
+  "hypothesis": {
+    "statement": "Every v1 criterion passes, because nothing the experiment executes has changed.",
+    "null": "At least one v1 criterion fails."
+  },
+  "use": {
+    "intended": "Repeating the v1 conformance checks with a typed randomness declaration.",
+    "prohibited": [
+      "Evidence of predictive accuracy or investment utility",
+      "A new or independent observation: v1 results are already known"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "reserving-gap-2026-12-03",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases and a synthetic formula-generated mature triangle; no customer, market, personal or historical claims data, so backtest errors are not evidence of accuracy on real portfolios",
+        "snapshotSha256": "e6c226c50718e8b006e3599b7afc026056356b95b81ebf61d1f577142c215c58"
+      },
+      {
+        "name": "reserving-2026-12-03",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases and a synthetic formula-generated mature triangle; no customer, market, personal or historical claims data, so backtest errors are not evidence of accuracy on real portfolios",
+        "snapshotSha256": "cc114dda93c8b816a7e49f41892af72fd1c3fb7b72d4c95aa51b347c1964dad3"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is a synthetic case fixed before v1 was registered."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "The inputs and the v1 results were known when this version was registered."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reserving-gap study, the declared tail and representation grid, and a time-separated backtest on the synthetic mature triangle declared below: for each truncation valuation date Y-12-31 only cells whose development end date is on or before that date are supplied to the engine, and the later cells (to 72 months) are held out as the runoff outcome; development factors are estimated inside each run from its own truncated triangle only, and tail factors, a priori ultimates and the synthetic square are fixed in this protocol before any execution",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "Nothing is fitted, tuned or selected",
+      "The population and grid are those of the pinned v1 file"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen reserving-gap reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: an exact count or bound over the registered population"
+    },
+    {
+      "id": "additional-study-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the additional frozen study reserving-2026-12-03 matches (count registered when that study was frozen)",
+      "uncertaintyMethod": "none: an exact count or bound over the registered population"
+    },
+    {
+      "id": "conversion-mismatch-count",
+      "unit": "cells",
+      "description": "cells, over every cohort of every engine output that has cohorts (reference, grid and backtest), whose cumulativeMinor or incrementalMinor differs from the independent conversion of the input row (differences or running sums; a cell is missing iff it or a needed earlier cell is missing, so missing is never zero)",
+      "uncertaintyMethod": "none: an exact count or bound over the registered population"
+    },
+    {
+      "id": "representation-invariance-mismatch-count",
+      "unit": "cases",
+      "description": "representationSwap cases whose per-cohort status, ultimateMinor, outstandingMinor and ibnrMinor or per-factor selectedFactor differ from the unswapped execution",
+      "uncertaintyMethod": "none: an exact count or bound over the registered population"
+    },
+    {
+      "id": "reserve-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "description": "max over every computed cohort of every run of |ultimate - recomputed ultimate| (selected factors recomputed as volume-weighted ratios over paired years with overrides substituted; chain-ladder half-even(latest x CDF x tail), BF half-even(latest + prior x (1 - 1/CDF))), |outstanding - (ultimate - input paid)|, |ibnr - (ultimate - input reported)|, |case - (reported - paid)|, |outstanding - case - ibnr|, and for complete outputs |each total - sum of cohort values|; bridge residual fields are not read",
+      "uncertaintyMethod": "none: an exact count or bound over the registered population"
+    },
+    {
+      "id": "recovery-documentation-violation-count",
+      "unit": "cells",
+      "description": "negative incremental cells in any computed output without a documented recovery of exactly that amount at that accident year and month in the input, plus 1 if the undocumentedRecovery variant returns a result instead of a rejection (documented recoveries are permitted)",
+      "uncertaintyMethod": "none: an exact count or bound over the registered population"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "uncertaintyMethod": "none: an exact count or bound over the registered population"
+    },
+    {
+      "id": "runoff-error-paid-chain-ladder",
+      "unit": "ratio",
+      "description": "backtest, paid basis, chain_ladder: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "runoff-error-paid-bf",
+      "unit": "ratio",
+      "description": "backtest, paid basis, bornhuetter_ferguson: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "runoff-error-incurred-chain-ladder",
+      "unit": "ratio",
+      "description": "backtest, incurred basis, chain_ladder: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "runoff-error-incurred-bf",
+      "unit": "ratio",
+      "description": "backtest, incurred basis, bornhuetter_ferguson: sum |projected ultimate - actual ultimate| / sum actual ultimate over evaluated pairs (n = pairs)",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "maturity-bias-max-abs-paid-chain-ladder",
+      "unit": "ratio",
+      "description": "backtest, paid basis, chain_ladder: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "maturity-bias-max-abs-paid-bf",
+      "unit": "ratio",
+      "description": "backtest, paid basis, bornhuetter_ferguson: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "maturity-bias-max-abs-incurred-chain-ladder",
+      "unit": "ratio",
+      "description": "backtest, incurred basis, chain_ladder: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "maturity-bias-max-abs-incurred-bf",
+      "unit": "ratio",
+      "description": "backtest, incurred basis, bornhuetter_ferguson: for each latest supplied age 12..60, signed bias sum(projected - actual) / sum actual over evaluated pairs at that age; report the maximum absolute value (per-age values in the detail)",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "interval-coverage",
+      "unit": "ratio",
+      "description": "share of held-out actual ultimates inside the reported reserve interval",
+      "uncertaintyMethod": "not applicable: unavailable: the engine returns point estimates only (intervalCoverage not_run); no stochastic reserve interval exists to evaluate"
+    },
+    {
+      "id": "tail-factor-sensitivity-chain-ladder",
+      "unit": "USD minor units",
+      "description": "chain_ladder totals.ultimateMinor at tail 1.05 minus tail 1",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "tail-factor-sensitivity-bf",
+      "unit": "USD minor units",
+      "description": "paid_bf totals.ultimateMinor at tail 1.05 minus tail 1",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "method-difference-reference",
+      "unit": "USD minor units",
+      "description": "totals.ultimateMinor of paid_bf minus chain_ladder (identical inputs apart from method)",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    },
+    {
+      "id": "method-difference-backtest-max-abs",
+      "unit": "ratio",
+      "description": "max over evaluated backtest pairs on the paid basis of |BF ultimate - chain-ladder ultimate| / actual ultimate",
+      "uncertaintyMethod": "none: the value is computed without sampling"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "v1-baseline",
+      "kind": "independent hand derivation, constructed ground truth and independent recomputation",
+      "source": "reference text and checks of reserving-gap-2026-12-03-inputs.json and reserving-2026-12-03-inputs.json; held-out cells of the synthetic square declared here; conversions, factors and reserves recomputed outside the engine with exact rationals and half-even posting"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen reserving-gap reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "Kept from v1: the registered check count."
+    },
+    {
+      "id": "additional-study-check-agreement",
+      "metricId": "additional-study-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 22,
+      "description": "Every hand-derived check of the additional frozen study reserving-2026-12-03 matches (count registered when that study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "Kept from v1: the registered check count."
+    },
+    {
+      "id": "conversion-mismatch-count",
+      "metricId": "conversion-mismatch-count",
+      "unit": "cells",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "cells, over every cohort of every engine output that has cohorts (reference, grid and backtest), whose cumulativeMinor or incrementalMinor differs from the independent conversion of the input row (differences or running sums; a cell is missing iff it or a needed earlier cell is missing, so missing is never zero)",
+      "basis": "exact_invariant",
+      "rationale": "Kept from v1: an invariant that allows no violation."
+    },
+    {
+      "id": "representation-invariance-mismatch-count",
+      "metricId": "representation-invariance-mismatch-count",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "representationSwap cases whose per-cohort status, ultimateMinor, outstandingMinor and ibnrMinor or per-factor selectedFactor differ from the unswapped execution",
+      "basis": "exact_invariant",
+      "rationale": "Kept from v1: an invariant that allows no violation."
+    },
+    {
+      "id": "reserve-reconciliation-residual-max",
+      "metricId": "reserve-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed cohort of every run of |ultimate - recomputed ultimate| (selected factors recomputed as volume-weighted ratios over paired years with overrides substituted; chain-ladder half-even(latest x CDF x tail), BF half-even(latest + prior x (1 - 1/CDF))), |outstanding - (ultimate - input paid)|, |ibnr - (ultimate - input reported)|, |case - (reported - paid)|, |outstanding - case - ibnr|, and for complete outputs |each total - sum of cohort values|; bridge residual fields are not read",
+      "basis": "exact_invariant",
+      "rationale": "Kept from v1: an invariant that allows no violation."
+    },
+    {
+      "id": "recovery-documentation-violation-count",
+      "metricId": "recovery-documentation-violation-count",
+      "unit": "cells",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "negative incremental cells in any computed output without a documented recovery of exactly that amount at that accident year and month in the input, plus 1 if the undocumentedRecovery variant returns a result instead of a rejection (documented recoveries are permitted)",
+      "basis": "exact_invariant",
+      "rationale": "Kept from v1: an invariant that allows no violation."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged",
+      "basis": "exact_invariant",
+      "rationale": "Kept from v1: an invariant that allows no violation."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration, the v1 one. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_experiments.py OUTPUT_DIR GF-M92",
+    "dependencies": {
+      "kind": "stdlib_only"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Chain-ladder and Bornhuetter-Ferguson reserves are computed from supplied triangles. \"Stochastic\" in v1 names an interval that the engine does not produce.",
+    "The population, perturbation grid, compute bounds and descriptive metrics are read from the pinned v1 file, not repeated here.",
+    "Synthetic inputs only; no market, customer or personal data."
+  ],
+  "deploymentConditions": [
+    "None: this experiment approves no deployment or financial use"
+  ],
+  "reviewRequirement": "Independent review before the result is used as qualification evidence.",
+  "stoppingRule": {
+    "rule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  }
+}

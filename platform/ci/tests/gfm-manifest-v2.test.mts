@@ -62,7 +62,24 @@ test("every registered protocol is classified, and the summary names each invali
   const summary = summarizeManifestV2(checks);
   assert.equal(summary.checked, protocols.length);
   assert.equal(summary.valid + Object.keys(summary.invalid).length, protocols.length);
-  // Five protocols mention simulation, seeds, pseudo-random paths or a stochastic model, so their randomness needs a typed value.
-  assert.deepEqual(summary.invalid, Object.fromEntries(["GF-M65", "GF-M66", "GF-M88", "GF-M90", "GF-M92"]
-    .map(id => [id, "manifest_randomness_undeclared"])));
+  assert.deepEqual(summary.invalid, {});
+});
+
+test("the five protocols whose v1 text mentions seeds or simulation declare their randomness in v2 (#1835)", async () => {
+  const v1 = (id: string) => readFileSync(new URL(`../../evaluation/gfm_protocols/${id}.json`, import.meta.url));
+  for (const id of ["GF-M65", "GF-M66", "GF-M88", "GF-M90", "GF-M92"]) {
+    const { protocol } = entry(id);
+    assert.equal(protocol.version, "v2");
+    assert.deepEqual(protocol.randomness, id === "GF-M88" ? { kind: "seeded", seeds: [42, 7, 2026] } : { kind: "deterministic" }, id);
+    // The v1 text alone is still refused: nothing is inferred from it.
+    assert.deepEqual(await check(JSON.parse(v1(id).toString("utf8")), v1(id)), { experimentId: id, error: "manifest_randomness_undeclared" });
+  }
+  // The declared seeds are exactly the ones the grid and the frozen reference cases run.
+  const study = JSON.parse(readFileSync(new URL("../../services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-inputs.json", import.meta.url), "utf8"));
+  const used = new Set<number>(study.cases.map((c: { input: { seed: string } }) => Number(c.input.seed)));
+  JSON.stringify((entry("GF-M88").protocol.population as unknown as { perturbationGrid: unknown }).perturbationGrid, (key, value) => {
+    if (key === "seed" || key === "seeds") for (const seed of [value].flat()) used.add(Number(seed));
+    return value;
+  });
+  assert.deepEqual([...used].sort((a, b) => a - b), [7, 42, 2026]);
 });

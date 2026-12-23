@@ -39,6 +39,14 @@ describe("research protocol schema (#1268)", () => {
     expect(edited(p => { p.data.priorAccess = { kind: "registered_before_access", designation: "confirmatory" }; })).toBe("data.priorAccess.accessLog");
   });
 
+  it("names the earlier version it extends by digest, and never itself (#1835)", () => {
+    const sha256 = "a".repeat(64);
+    expect(edited(p => { p.extends = { version: "v0", sha256 }; })).toBeNull();
+    expect(edited(p => { p.extends = { version: p.version, sha256 }; })).toBe("extends.version");
+    expect(edited(p => { p.extends = { version: "v0", sha256: "a" }; })).toBe("extends.sha256");
+    expect(edited(p => { p.extends = { version: "v0", sha256, population: {} }; })).toBe("extends.population");
+  });
+
   it("ties criteria to registered metrics and refuses duplicate ids", () => {
     expect(edited(p => { p.criteria[0].metricId = "absent"; })).toBe("criteria.0.metricId");
     expect(edited(p => { p.criteria[0].unit = "ratio"; })).toBe("criteria.0.unit");

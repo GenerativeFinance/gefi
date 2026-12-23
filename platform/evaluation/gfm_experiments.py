@@ -18,6 +18,7 @@ import importlib.util
 import json
 import math
 import platform as host
+import re
 import sys
 from fractions import Fraction as F
 from pathlib import Path
@@ -52,9 +53,29 @@ def rational(value):
     return F(int(value['numerator']), int(value['denominator']))
 
 
-def load_protocol(experiment):
-    path = PROTOCOLS / f'{experiment}.json'
-    return json.loads(path.read_text()), sha256(path.read_bytes())
+def later_version(experiment, folder=None):
+    """The highest registered later version of a protocol (``GF-M65-v2.json``), or None."""
+    found = [(int(m[1]), path) for path in (folder or PROTOCOLS).glob(f'{experiment}-v*.json')
+             if (m := re.fullmatch(re.escape(experiment) + r'-v([2-9]|[1-9][0-9]+)', path.stem))]
+    return max(found)[1] if found else None
+
+
+def load_protocol(experiment, folder=None):
+    """The protocol an experiment runs under, and the digest of the file that registers it.
+
+    A later version states how the experiment uses randomness and pins the v1 file, whose population, grid and metrics
+    still run unchanged. Admission (ci/gfm-experiment-admission.mts) validates the later file in full.
+    """
+    path = (folder or PROTOCOLS) / f'{experiment}.json'
+    protocol, later = json.loads(path.read_text()), later_version(experiment, folder)
+    if later is None:
+        return protocol, sha256(path.read_bytes())
+    value = json.loads(later.read_text())
+    criteria = [{k: v for k, v in c.items() if k not in ('basis', 'rationale')} for c in value['criteria']]
+    if (value['experimentId'] != experiment or f"{experiment}-{value['version']}" != later.stem or criteria != protocol['criteria']
+            or value['extends'] != {'version': protocol['version'], 'sha256': sha256(path.read_bytes())}):
+        raise RuntimeError(f'{later.stem}: does not extend the registered {experiment} protocol')
+    return {**protocol, 'version': value['version'], 'randomness': value['environment']['randomness']}, sha256(later.read_bytes())
 
 
 def load_study(protocol, population=None):
@@ -415,7 +436,7 @@ MEASURES.update(SESSION03_MEASURES)
 
 
 def experiments():
-    return sorted(path.stem for path in PROTOCOLS.glob('GF-M*.json'))
+    return sorted(path.stem for path in PROTOCOLS.glob('GF-M*.json') if re.fullmatch(r'GF-M\d+', path.stem))
 
 
 def measure_for(experiment):
