@@ -23,6 +23,7 @@ const PAGES: Record<string, string> = {
   "/workspace/access": "Authorized workspace",
   "/workspace/access/sign-in": "Sign in through your organization",
   "/workspace/models": "Authorized models",
+  "/workspace/runs": "Run record",
 };
 
 /** Provenance of the service pages: records come from the owner API, never from the demo fixtures. */
@@ -34,7 +35,7 @@ const SERVICE_AXES: Axis[] = [
 ];
 
 /** Service pages without an access reader of their own. */
-const SELF_CHECKED = new Set(["/workspace", "/workspace/access/sign-in"]);
+const SELF_CHECKED = new Set(["/workspace", "/workspace/access/sign-in", "/workspace/runs"]);
 
 export function ServiceFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -79,7 +80,7 @@ function ServiceShell({ pathname, label, children }: { pathname: string; label: 
     };
   }, []);
 
-  // A new page starts unchecked until its own access reader reports. /workspace and the sign-in hand-off have no
+  // A new page starts unchecked until its own access reader reports. /workspace, the sign-in hand-off and the run record have no
   // reader, so the header asks the access check once (only the status and the user ID are used).
   useEffect(() => {
     setView({ outcome: "checking" });

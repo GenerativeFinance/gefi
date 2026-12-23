@@ -129,6 +129,10 @@ export async function writeReviews(fixture: Fixture) {
       expect(await call("reader", query), lost).toEqual(missing);
     }
     await grant("reader", READ);
+    // Only a caller who may request a review learns who could decide it: never themselves, the run's creator, a service or someone without the grant.
+    expect(first.body).toMatchObject({ eligibleReviewers: null, viewer: { userId: idOf("reader"), role: "analyst" } });
+    expect((await call("requester", query)).body.eligibleReviewers).toEqual(["reviewer", "second", "unassigned"].map(name =>
+      ({ userId: idOf(name), displayName: name, role: "reviewer" })));
 
     await refused("reader", 403, "evidence_export_review_missing");
 

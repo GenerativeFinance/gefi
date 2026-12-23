@@ -78,6 +78,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Provision browser sign-in (#61); until then a bearer credential is injected by the check, not by a login.",
   },
   {
+    id: "run-record",
+    operation: "Open one stored run with its twelve evidence items, verify its stored output, ask for a new run or an exact replay, and compare two runs",
+    route: "/workspace/runs",
+    endpoint: "GET /api/control/v1/projects/:id/{runs,attempts,receipts,evidence-reviews} · POST /api/control/v1/projects/:id/model-registry/:version/runs[/:run/replays]",
+    evidence: "scripts/run-record-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and the admission bundles of the financial CI lane; identity is fixture bearer tokens, not a login.",
+  },
+  {
     id: "governance-record",
     operation: "Read a submitted governance review under current authorization, keeping current evidence separate from decision history",
     route: "/reviews/record",

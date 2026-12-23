@@ -29,6 +29,7 @@ const reviewOf = (subjectDigest, changes = {}) => ({ reviewId: id(1), projectId:
 async function viewOf(changes = {}) {
   const bundle = await bundleOf();
   return { subject, subjectDigest: bundle.subjectDigest, bundle, reviews: [reviewOf(bundle.subjectDigest)], unscopedReviews: [], limitations: ["One use only."],
+    viewer: { userId: id(3), role: "reviewer", permissions: ["results:review"] }, eligibleReviewers: null,
     states: { numerical_validation: "approved", scientific_evaluation: "none", research_use: "none", paper_use: "none" }, ...changes };
 }
 const answering = (body, status = 200) => async () => Response.json(body, { status });

@@ -89,6 +89,10 @@ const SubjectReviews = z.object({
   subject: Subject, subjectDigest: Digest, bundle: z.unknown(), states: z.record(ReviewScope, State), reviews: z.array(Review),
   /** Cash reviews from before scopes existed. They approve nothing here. */
   unscopedReviews: z.array(z.object({ reviewId: z.uuid(), scope: z.null() })), limitations: z.array(z.string()),
+  /** The reader, as the API resolved them now. */
+  viewer: z.object({ userId: z.uuid(), role: z.string(), permissions: z.array(z.string()) }),
+  /** Who a request could name now; null when the reader may not request a review. */
+  eligibleReviewers: z.array(z.object({ userId: z.uuid(), displayName: z.string(), role: z.string() })).nullable(),
 });
 export type SubjectReviews = Omit<z.infer<typeof SubjectReviews>, "bundle"> & { bundle: Awaited<ReturnType<typeof verifyEvidenceBundle>> };
 
@@ -118,6 +122,17 @@ export function readSubjectReviews(projectId: string, subject: ReviewSubject, re
       || view.reviews.some((review) => review.projectId !== projectId || !sameSubject(review.subject, subject))) throw new Error("response_mismatch");
     return { ...view, bundle };
   });
+}
+
+/** Sends one review request. The caller keeps the key and sends it again only to retry the same request. */
+export function requestReview(projectId: string, subject: ReviewSubject, scope: ReviewScope, reviewerIds: string[], reason: string, key: string,
+  request: Send = send): Promise<Answer<BundleReview>> {
+  const body = JSON.stringify({ subject, scope, reviewerIds, reason: reason.trim() });
+  return call(request, reviewsPath(projectId), (answer) => {
+    const stored = Review.parse(answer);
+    if (stored.projectId !== projectId || stored.scope !== scope || !sameSubject(stored.subject, subject)) throw new Error("response_mismatch");
+    return stored;
+  }, { method: "POST", headers: { "content-type": "application/json", "idempotency-key": key }, body });
 }
 
 /** Records one decision and returns the review as the API now holds it. */

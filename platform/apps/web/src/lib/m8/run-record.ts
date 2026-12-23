@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { statusMapping } from "@gefi/schemas";
 import { canonical, Digest, Id, Revision, Status } from "@gefi/schemas/domain/common";
-import { Attempt, ManifestBodyV2, OutputReceipt } from "@gefi/schemas/domain/manifests";
+import { Attempt, OutputReceipt } from "@gefi/schemas/domain/manifests";
 import { cashCall, projectsResponse, sha256Hex } from "./authorized-cash.ts";
 
 // Run record adapter (#1292). Reads one run through the same-origin /api/control proxy with GET requests only,
 // checks that every record belongs to the run and project in the URL, and describes the twelve definition-of-done
-// items (#1262). It renders nothing. Until #1262 PR 2 merges, items the run read does not return are "Not recorded
-// for this run" with the record that will supply them; nothing is inferred.
+// items (#1262). It renders nothing. The items themselves come from the evidence bundle (`run-bundle.ts`); this module
+// reads the run, its attempts and stored output, lists saved runs, and asks for a new run or an exact replay.
 
 export const NOT_RECORDED = "Not recorded for this run";
 export const NOT_FOUND_OR_NOT_SHARED = "Not found or not shared with you";
@@ -36,15 +36,15 @@ export const RUN_RECORD_ITEMS = [
   { key: "reviewer_decision", label: "Reviewer decision" },
   { key: "reproduction_command", label: "Reproduction command" },
 ] as const;
-export type RunRecordItemKey = (typeof RUN_RECORD_ITEMS)[number]["key"];
-export type RunRecordItem = { key: RunRecordItemKey; label: string } &
-  ({ recorded: true; value: string } | { recorded: false; text: typeof NOT_RECORDED; reason: string });
-
 const runRead = z.object({
   runId: Id, manifestId: Digest, modelDefinitionId: Id, modelVersionId: Id, sourceRevision: Revision,
   sourceDigest: Digest, environmentDigest: Digest, requestedAssurance: z.enum(["none", "simulation", "genuine_proof"]),
   pin: z.object({ status: z.string() }).passthrough(),
   attempts: z.array(Attempt).min(1),
+  /** The inputs a valuation run stored; null when it stored none or the reader may not see its model. */
+  input: z.record(z.string(), z.json()).nullable().default(null),
+  /** Where each input came from; null for a version 1 manifest, which did not record it. */
+  inputs: z.array(z.object({ name: z.string(), origin: z.enum(["source_snapshot", "generated", "caller_supplied", "synthetic"]) })).nullable().default(null),
 });
 const currentProjects = projectsResponse.extend({ organizationId: Id });
 const attemptRead = z.object({
@@ -182,39 +182,47 @@ const ORIGIN_TEXT = {
   source_snapshot: "Source snapshot", generated: "Generated", caller_supplied: "Entered by the caller", synthetic: "Synthetic",
 } as const;
 
-/** Input origin from a version-2 manifest body (#1266); any other body reads "Not recorded for this run". */
-export function inputOrigin(manifestBody: unknown) {
-  const parsed = ManifestBodyV2.safeParse(manifestBody);
-  if (!parsed.success) return { recorded: false as const, text: NOT_RECORDED, reason: "Input origin is recorded only in version-2 manifests (#1266)." };
-  if (parsed.data.inputs.length === 0) return { recorded: false as const, text: NOT_RECORDED, reason: "The manifest names no inputs." };
-  return { recorded: true as const, value: parsed.data.inputs.map((input) => `${input.name}: ${ORIGIN_TEXT[input.origin]}`).join("; ") };
+/** Where the inputs came from (#1266), from the run read. */
+export function inputOrigin(run: Pick<RunRead, "inputs">) {
+  if (run.inputs === null) return `${NOT_RECORDED}. Input origin is recorded only in version-2 manifests.`;
+  if (run.inputs.length === 0) return `${NOT_RECORDED}. The manifest names no inputs.`;
+  return run.inputs.map((input) => `${input.name.replaceAll("_", " ")}: ${ORIGIN_TEXT[input.origin]}`).join("; ");
 }
 
-const absent = (key: RunRecordItemKey, reason: string): RunRecordItem => ({
-  key, label: RUN_RECORD_ITEMS.find((item) => item.key === key)!.label, recorded: false, text: NOT_RECORDED, reason,
-});
-const present = (key: RunRecordItemKey, value: string): RunRecordItem => ({
-  key, label: RUN_RECORD_ITEMS.find((item) => item.key === key)!.label, recorded: true, value,
-});
+// ---- Saved runs, a new run, and an exact replay ----------------------------------------------------------------------
 
-/**
- * The twelve items for one run, from the run read alone. Items 1 and 5 are fields of the run read; every other item
- * names the record that will supply it. #1262 PR 2's builder replaces this function without changing its output type.
- */
-export function runRecordItems(run: RunRead): RunRecordItem[] {
-  const bundle = "The evidence bundle (#1262) that records this item has not merged.";
-  return [
-    present("model_version", `${run.modelDefinitionId} · ${run.modelVersionId} · source ${run.sourceRevision}`),
-    absent("dataset_rights", bundle),
-    absent("cutoff_split", bundle),
-    absent("configuration", bundle),
-    present("runtime_dependencies", `source ${run.sourceDigest} · environment ${run.environmentDigest}`),
-    absent("seed_runtime_profile", bundle),
-    absent("schema_validation", bundle),
-    absent("redacted_logs", "No run kind records redacted logs yet."),
-    absent("baseline", bundle),
-    absent("limitations", bundle),
-    absent("reviewer_decision", "Review decisions for this run kind are not recorded yet (#1264)."),
-    absent("reproduction_command", "No reproduction command is recorded for this run kind yet (#1265)."),
-  ];
+const pinned = z.object({ status: z.literal("pinned"), modelId: z.uuid(), modelVersion: z.number().int().positive(), scenarioId: z.uuid().nullable() });
+/** The model a valuation run was made on; null for any other run, or when the reader may not see the model. */
+export const runModel = (run: RunRead) => pinned.safeParse(run.pin).data ?? null;
+
+const history = z.object({ runs: z.array(z.object({ runId: Id, createdAt: z.string(), status: Status.nullable(), scenarioId: z.uuid().nullable(),
+  revision: z.object({ status: z.string() }) })), next: Id.nullable() });
+export type SavedRun = z.infer<typeof history>["runs"][number];
+
+const runsPath = (projectId: string, versionId: string) =>
+  `/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(versionId)}/runs`;
+
+/** Runs of one model version on one project model, newest first. */
+export function savedRuns(projectId: string, versionId: string, modelId: string, signal?: AbortSignal) {
+  return cashCall(`${runsPath(projectId, versionId)}?${new URLSearchParams({ modelId, limit: "20" })}`, history, { signal });
+}
+
+const newRun = z.object({ runId: Id, replayed: z.boolean(), result: z.object({ wire: z.object({ runId: Id, status: Status, reason: z.string().optional() }) }) });
+
+/** Asks the owner to run the same stored inputs again as a new run. The caller keeps the key and sends it again only to retry. */
+export function runAgain(link: RecordLink, run: RunRead, key: string, signal?: AbortSignal) {
+  const model = runModel(run);
+  if (!model || !run.input) throw new Error("run_input_not_stored");
+  return cashCall(runsPath(link.projectId, run.modelVersionId), newRun, { method: "POST", signal,
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: canonical({ modelId: model.modelId, modelVersion: model.modelVersion, input: run.input, proofRequired: false,
+      ...(model.scenarioId ? { scenarioId: model.scenarioId } : {}) }) });
+}
+
+const replay = z.object({ replay: z.object({ status: Status, reason: z.string(), outputMatch: z.boolean().nullable() }) });
+
+/** Runs the pinned engine again on this run's own inputs (#1265). The outcome belongs to the new attempt, never to the run. */
+export function replayRun(link: RecordLink, run: RunRead, key: string, signal?: AbortSignal) {
+  return cashCall(`${runsPath(link.projectId, run.modelVersionId)}/${encodeURIComponent(link.runId)}/replays`, replay, { method: "POST", signal,
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: canonical({ mode: "exact_replay" }) });
 }

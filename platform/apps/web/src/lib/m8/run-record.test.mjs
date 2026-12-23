@@ -5,11 +5,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   attemptTree, inputOrigin, NOT_FOUND_OR_NOT_SHARED, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord,
-  REPLAYED_LABEL, RUN_AGAIN_LABEL, RUN_RECORD_ITEMS, runRecordItems, runResponseLabel, statusText,
+  REPLAYED_LABEL, replayRun, RUN_AGAIN_LABEL, runAgain, runResponseLabel, statusText,
 } from "./run-record.ts";
 
 const v2 = JSON.parse(readFileSync(new URL("../../../../../domain/examples/run-manifest.v2.json", import.meta.url), "utf8"));
-const v1 = JSON.parse(readFileSync(new URL("../../../../../domain/examples/run-manifest.v1.json", import.meta.url), "utf8"));
 const M = "a".repeat(64);
 const link = { projectId: "PRJ-014", runId: "run-gfm32" };
 const at = (id, createdAt, parentAttemptId = null, runId = link.runId) => ({ id, runId, manifestId: M, parentAttemptId, createdAt });
@@ -119,29 +118,28 @@ test("artifact bytes are returned only when the header and bytes match the recei
   }
 });
 
-test("all twelve items render, each a field value or Not recorded for this run with its reason", () => {
-  const items = runRecordItems(run());
-  assert.equal(items.length, 12);
-  assert.deepEqual(items.map((item) => item.key), RUN_RECORD_ITEMS.map((item) => item.key));
-  for (const item of items) {
-    if (item.recorded) assert.ok(item.value.length > 0, item.key);
-    else {
-      assert.equal(item.text, NOT_RECORDED);
-      assert.ok(item.reason.length > 0, item.key);
-    }
-  }
-  assert.match(items[0].value, /model-vc-method-valuation · vc-valuation-1_0_0/);
-  assert.equal(items.find((item) => item.key === "reviewer_decision").recorded, false);
-  assert.equal(items.find((item) => item.key === "reproduction_command").recorded, false);
+test("input origin reads Not recorded for a version-1 manifest, and otherwise shows each input's origin", () => {
+  assert.equal(inputOrigin({ inputs: null }), `${NOT_RECORDED}. Input origin is recorded only in version-2 manifests.`);
+  assert.equal(inputOrigin({ inputs: v2.manifest.body.inputs }), "population: Source snapshot; assumptions: Entered by the caller; fixture-noise: Synthetic; derived-curve: Generated");
 });
 
-test("input origin reads Not recorded until a version-2 manifest records it, then shows its value", () => {
-  assert.deepEqual(inputOrigin(v2.manifest.body), { recorded: true, value: "population: Source snapshot; assumptions: Entered by the caller; fixture-noise: Synthetic; derived-curve: Generated" });
-  const v1Origin = inputOrigin(v1.manifest.body);
-  assert.equal(v1Origin.recorded, false);
-  assert.equal(v1Origin.text, NOT_RECORDED);
-  assert.match(v1Origin.reason, /#1266/);
-  assert.equal(inputOrigin({ ...v2.manifest.body, inputs: [{ ...v2.manifest.body.inputs[1], origin: "invented" }] }).recorded, false);
+test("a new run repeats the stored model, inputs and scenario under the caller's key, and needs stored inputs", async () => {
+  const modelId = "11111111-1111-4111-8111-111111111111", scenarioId = "22222222-2222-4222-8222-222222222222";
+  const pinned = { ...run(), input: { a: "1" }, pin: { status: "pinned", modelId, modelVersion: 3, scenarioId } };
+  const sent = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { sent.push({ url, init }); return Response.json({ error: "dataset_use_denied" }, { status: 403 }); };
+  try {
+    assert.equal((await runAgain(link, pinned, "key-1")).error, "dataset_use_denied");
+    assert.equal((await replayRun(link, pinned, "key-2")).status, 403);
+  } finally { globalThis.fetch = original; }
+  assert.equal(sent[0].url, `/api/control${base}/model-registry/vc-valuation-1_0_0/runs`);
+  assert.equal(sent[0].init.headers["Idempotency-Key"], "key-1");
+  assert.deepEqual(JSON.parse(sent[0].init.body), { input: { a: "1" }, modelId, modelVersion: 3, proofRequired: false, scenarioId });
+  assert.equal(sent[1].url, `/api/control${base}/model-registry/vc-valuation-1_0_0/runs/run-gfm32/replays`);
+  assert.deepEqual(JSON.parse(sent[1].init.body), { mode: "exact_replay" });
+  assert.throws(() => runAgain(link, { ...pinned, input: null }, "key-3"), /run_input_not_stored/);
+  assert.throws(() => runAgain(link, { ...pinned, pin: { status: "withheld" } }, "key-4"), /run_input_not_stored/);
 });
 
 test("every status shows printed text; an unknown value is Not recorded", () => {
