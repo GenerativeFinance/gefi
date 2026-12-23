@@ -247,6 +247,8 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/community/groups/page.tsx", 111, 1587, 25),
   // #1260 board export; #1292 builds the page and moves this row to ADDED_TEMPLATES.
   named("(services)/workspace/runs/page.tsx", 1260, 1844, 1292),
+  // #1261 board export; #1294 builds the page and moves this row to ADDED_TEMPLATES.
+  named("(workspace)/venture-round-pack/page.tsx", 1261, 1855, 1294),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */
