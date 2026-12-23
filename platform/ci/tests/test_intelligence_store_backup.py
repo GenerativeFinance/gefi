@@ -69,10 +69,10 @@ def _register_rows(store):
         return [values.get(c["field"], "") for c in contract["tabs"][tab]["columns"]]
 
     register.import_register(
-        store, batch_id="a3", source_revision="sheet-1", now=NOW,
+        store, batch_id="a3", source_revision="sheet-1", now=NOW, contract=contract,
         resources=[heads["resources"], row("resources", resource_id="RES-1", title="Report", historical_ids="R-1"),
                    row("resources", resource_id="RES-2", title="=cmd")],
-        evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")], contract=contract)
+        evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")])
 
 
 def build_store():

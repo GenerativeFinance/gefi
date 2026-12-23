@@ -118,8 +118,10 @@ decider. Every decision is appended to `rights_history`, which cannot be edited,
 
 - Identical bytes are already one artifact, through content addressing.
 - The same canonical URL at a different revision gives two artifacts. Each has an `artifact_sources` row, and a
-  `same_url_new_revision` candidate pairs them. Canonicalization changes only the case of scheme and host, default
-  ports, fragments, tracking parameters, query order and trailing slashes. Path case is kept.
+  `same_url_new_revision` candidate pairs them. Canonicalization folds scheme and host case, removes explicit
+  default ports and treats an empty path as `/`. The remaining path, query order, encoding and fragment stay
+  exact because they may refer to distinct revisions or citations. This can leave equivalent locators for
+  semantic or human review. Existing stored identities are kept as recorded.
 - Word 3-shingle Jaccard similarity at or above the threshold (default 0.8) gives a `similar_content` candidate.
 - A candidate resolves only by a named person's decision: `same_work`, `distinct` or `newer_revision`. The decision
   is final, and both artifacts remain.
@@ -210,6 +212,9 @@ The single-ID, historical-ID and reference paths are still in the importer, driv
 `historical_ids_field` and `reference`. Tests exercise them with
 `platform/ci/tests/fixtures/intelligence_register_synthetic_contract.json`. Every report carries `contract_status`.
 
+A contract whose `status` is neither `headers_confirmed` nor `synthetic_fixture` is refused with
+`contract_unconfirmed` before anything is written, even when the submitted headers match it.
+
 | Situation | Result |
 |---|---|
 | Header row differs (renamed, reordered, missing, extra column) | `header_mismatch`; nothing written |
@@ -231,6 +236,9 @@ The single-ID, historical-ID and reference paths are still in the importer, driv
   resolves to the same record. `register.resolve(store, tab, id)` accepts a current or a historical ID.
 - **Staged rows are kept verbatim** in `register_staging`, formula text included. Anything that exports them back
   to a spreadsheet must escape them again.
+- **Reconciliation.** The importer resolves stored IDs under the batch's write transaction. It compares the
+  stored fields and their digest, the retained version, the evidence or crosswalk target, and every staged row.
+  A licence or rights status copied from a row describes that historical source. It grants no use rights.
 - **Limits:** 50,000 rows per tab and 50,000 characters per cell (the contract's values).
 - **Register records are a separate table from `artifacts`.** A register resource is a citation, not stored bytes.
   Linking a resource to a fetched artifact belongs to the collector slices.
