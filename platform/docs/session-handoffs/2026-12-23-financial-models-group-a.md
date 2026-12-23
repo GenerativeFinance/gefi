@@ -1,6 +1,6 @@
 # Financial models, Group A: acceptance matrix and progress ledger
 
-- **Date:** 23 December 2026. **Base:** `main` `36c368edf`.
+- **Date:** 23 December 2026. **Base:** `main` `779139b6f`.
 - **Scope:** the 31 open issues assigned to this workstream: 26 model issues in #113 to #151, and #1244, #1245, #1559, #1563 and #1564.
 - **Result: no issue can be closed yet.** Nothing here is merged, and every issue still has an unmet criterion.
 - This is a record for resuming work. The live issue and its comments take precedence.
@@ -105,22 +105,22 @@ Every pull request listed is open. Heads are as of this record.
 | [#1384](https://github.com/GenerativeFinance/gefi/pull/1384) | #123, #125 | `aab45ed59` | Point-in-time, unknown-entity and duplicate-image tests |
 | [#1211](https://github.com/GenerativeFinance/gefi/pull/1211) | #129 | `baa352a39` | `tax-residency-1.1.0`: presence outside the declared jurisdictions |
 | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859) | #113, #115, #117, #118, #120, #122 | `9d3f0a79e` | Six diagnostics written by another session |
-| [#1869](https://github.com/GenerativeFinance/gefi/pull/1869) | #138 | `26f029f27` | `spin-off-1.2.0`: separation-date cash shortfall |
-| [#1875](https://github.com/GenerativeFinance/gefi/pull/1875) | #139 | `1a846a3fc` | `carve-out-1.2.0`: intercompany settlement carried through cash |
-| [#1883](https://github.com/GenerativeFinance/gefi/pull/1883) | #124 | `676dadabc` | `tm-explainer-claim-review-1.1.0`: named counterparties |
-| [#1888](https://github.com/GenerativeFinance/gefi/pull/1888) | #121 | `39867f290` | `mortgage-hazard-1.1.0`: dated rate and house-price path |
-| [#1895](https://github.com/GenerativeFinance/gefi/pull/1895) | #122 | `817ac4faa` | `vendor-risk-1.1.0`: a missing incident feed is a gap |
-| [#1901](https://github.com/GenerativeFinance/gefi/pull/1901) | #127 | `213c760d8` | Fee-tier route evaluator, and a declaration for the fee-tier router |
-| [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) | #114, #116, #118 | `1ed403158` | Evaluators that count each row once |
-| [#1915](https://github.com/GenerativeFinance/gefi/pull/1915) | #120 | `35f2b4ea9` | `liquidity-stress-1.1.0`: shocks by declared exposure |
-| [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) | #140, #141 | `15a3a97fe` | Declarations for two existing producers |
-| [#1935](https://github.com/GenerativeFinance/gefi/pull/1935) | #145 | `5c10d2b20` | `vc-valuation-1.1.0`: refuses a multiple on a different basis |
-| [#1936](https://github.com/GenerativeFinance/gefi/pull/1936) | #143 | `a8ebaa0f5` | `ipo-holder-ledger-1.0.0`: ownership, sales and lock-ups by holder |
-| [#1940](https://github.com/GenerativeFinance/gefi/pull/1940) | #142 | `ecc11daa0` | `growth-equity-sensitivity-1.0.0`: growth, margin or exit date changed one at a time |
-| [#1941](https://github.com/GenerativeFinance/gefi/pull/1941) | #115 | `68b2e1f1f` | `black-litterman-returns-1.0.0`: expected returns from an equilibrium prior and investor views |
-| [#1944](https://github.com/GenerativeFinance/gefi/pull/1944) | #151 | `66bbfb47f` | Declarations for the fund cash plan, scenario and stress producers |
-| [#1949](https://github.com/GenerativeFinance/gefi/pull/1949) | #140 | `2d7dfbc06` | `recapitalization-before-after-1.0.0`: keeping the old debt against refinancing it |
-| [#1951](https://github.com/GenerativeFinance/gefi/pull/1951) | #126 | `02958b689` | `trade-doc-recon-1.0.0`: declaration for the unchanged reconciliation producer |
+| [#1869](https://github.com/GenerativeFinance/gefi/pull/1869) | #138 | `a5bfa19c6` | `spin-off-1.2.0`: separation-date cash shortfall |
+| [#1875](https://github.com/GenerativeFinance/gefi/pull/1875) | #139 | `1b1e93825` | `carve-out-1.2.0`: intercompany settlement carried through cash |
+| [#1883](https://github.com/GenerativeFinance/gefi/pull/1883) | #124 | `db106c93b` | `tm-explainer-claim-review-1.1.0`: named counterparties |
+| [#1888](https://github.com/GenerativeFinance/gefi/pull/1888) | #121 | `cd40958ce` | `mortgage-hazard-1.1.0`: dated rate and house-price path |
+| [#1895](https://github.com/GenerativeFinance/gefi/pull/1895) | #122 | `db49c4cd2` | `vendor-risk-1.1.0`: a missing incident feed is a gap |
+| [#1901](https://github.com/GenerativeFinance/gefi/pull/1901) | #127 | `86221b237` | Fee-tier route evaluator, and a declaration for the fee-tier router |
+| [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) | #114, #116, #118 | `ca97e7cfb` | Evaluators that count each row once |
+| [#1915](https://github.com/GenerativeFinance/gefi/pull/1915) | #120 | `77ecae374` | `liquidity-stress-1.1.0`: shocks by declared exposure |
+| [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) | #140, #141 | `b4bd3f72f` | Declarations for two existing producers |
+| [#1935](https://github.com/GenerativeFinance/gefi/pull/1935) | #145 | `c6b5dcff4` | `vc-valuation-1.1.0`: refuses a multiple on a different basis |
+| [#1936](https://github.com/GenerativeFinance/gefi/pull/1936) | #143 | `8bca127f7` | `ipo-holder-ledger-1.0.0`: ownership, sales and lock-ups by holder |
+| [#1940](https://github.com/GenerativeFinance/gefi/pull/1940) | #142 | `d4d870454` | `growth-equity-sensitivity-1.0.0`: growth, margin or exit date changed one at a time |
+| [#1941](https://github.com/GenerativeFinance/gefi/pull/1941) | #115 | `58e984a42` | `black-litterman-returns-1.0.0`: expected returns from an equilibrium prior and investor views |
+| [#1944](https://github.com/GenerativeFinance/gefi/pull/1944) | #151 | `4d2898e64` | Declarations for the fund cash plan, scenario and stress producers |
+| [#1949](https://github.com/GenerativeFinance/gefi/pull/1949) | #140 | `7f1f02421` | `recapitalization-before-after-1.0.0`: keeping the old debt against refinancing it |
+| [#1951](https://github.com/GenerativeFinance/gefi/pull/1951) | #126 | `140c6e3d1` | `trade-doc-recon-1.0.0`: declaration for the unchanged reconciliation producer |
 
 [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
 
@@ -131,7 +131,7 @@ Every pull request listed is open. Heads are as of this record.
 - The financial lane passes on the first seven of those branches merged: 2,362 Python and 76 TypeScript tests.
 - #1936 added to that scratch merge: all 2,378 quant tests pass, and 2,257 evaluation tests ran with only the error above.
 - #1940, #1941, #1944, #1949 and #1951 added to that merge, with the evaluation suite split into three parts: all 2,397 quant and 2,291 evaluation tests and the nine TypeScript declaration checks pass. The error above did not occur with that split.
-- Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixes it.
+- Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixed it and is on `main` as `779139b6f`. That commit is now merged into every PR this session opened, where the mapping tests pass locally. The test totals above predate that merge, which changed two lines of one web file. #1384, #1477, #1211, #1759 and #1859 do not have it yet.
 
 ### Merge order
 
