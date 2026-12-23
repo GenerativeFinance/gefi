@@ -22,6 +22,7 @@ def build_curriculum(reports, lessons, *, admitted_reports, reproduced_receipts,
         raise Refused("revocation_or_holdout_registry_unavailable")
     reported = set()
     seen_tasks = set()
+    populations = {}
     gaps = defaultdict(set)
     for report in reports:
         identity = token(report.get("digest"), SHA256)
@@ -35,8 +36,15 @@ def build_curriculum(reports, lessons, *, admitted_reports, reproduced_receipts,
             raise Refused("safety_observation_requires_independent_review")
         cases = {row["task_id"]: row for row in report["population"]}
         case_hashes = {row["task_digest"] for row in cases.values()}
-        if len(cases) != len(case_hashes) or not case_hashes or case_hashes & seen_tasks:
+        if len(cases) != len(case_hashes) or not case_hashes:
             raise Refused("curriculum_gap_population_not_fresh")
+        population = digest([[row["task_id"], row["task_digest"], row["skill"]]
+                             for row in sorted(report["population"], key=lambda row: row["task_id"])])
+        # Two methods may be compared on one identical population. It still counts as one
+        # failure population. A partial overlap, or the same method twice, is not fresh evidence.
+        if case_hashes & seen_tasks and (population not in populations or report["method"] in populations[population]):
+            raise Refused("curriculum_gap_population_not_fresh")
+        populations.setdefault(population, set()).add(report["method"])
         seen_tasks.update(case_hashes)
         reported.add(identity)
         paired_ids = set()
@@ -51,7 +59,7 @@ def build_curriculum(reports, lessons, *, admitted_reports, reproduced_receipts,
                         or candidate["task_digest"] != cases[task_id]["task_digest"]):
                     raise Refused("curriculum_gap_population_mismatch")
                 if candidate["outcome"] == "fail":
-                    gaps[cases[task_id]["skill"]].add(identity)
+                    gaps[cases[task_id]["skill"]].add(population)
         if paired_ids != set(cases):
             raise Refused("curriculum_gap_population_mismatch")
     practice_by_skill = defaultdict(set)
