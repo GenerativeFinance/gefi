@@ -15,7 +15,7 @@ Two parts, both pure and offline:
      step's identity really holds the Cloudflare permission that action needs.
 
 2. `decide(state, limits)` is the reference run-or-halt gate every intelligence Worker must implement. It returns
-   `halt` unless the kill switch is exactly released, usage evidence is present, well formed, from the same UTC day
+   `halt` unless the policy it was given is well formed, the kill switch is exactly released, usage evidence is present, well formed, from the same UTC day
    and fresher than the staleness limit, every capped counter is below its cap, and an approved budget ceiling has
    headroom. Anything missing, malformed, stale or unknown halts. `shutdown-fixtures.v1.json` holds the expected
    decisions, written independently of this code, for a later Worker implementation to reuse.
@@ -77,7 +77,9 @@ ACTIONS = {
 }
 FIRST_ACTIONS = {"revoke_access_sessions", "detach_route"}  # close human access before anything else
 TIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+REFERENCE_RE = re.compile(r"https://github\.com/GenerativeFinance/gefi/(issues|pull)/[0-9]+(#[A-Za-z0-9_-]+)?")
+MAX_STALENESS_MINUTES = 1440
 
 TOP_KEYS = {"schema", "budget", "usage_caps", "caps_status", "retention", "retention_status", "kill_switch",
             "shutdown_runbook"}
@@ -99,7 +101,15 @@ def _int(value):
 
 
 def validate_limits(spec, isolation, idents):
+    """Findings for a limits spec against the (separately validated) isolation and identities specs."""
     out = []
+    try:
+        return _validate_limits(spec, isolation, idents, out)
+    except TypeError:  # a list or object where a name belongs, such as a metric or an action
+        return out + [f("malformed", "$", "a value has the wrong JSON type")]
+
+
+def _validate_limits(spec, isolation, idents, out):
     if not infra._keys(spec, TOP_KEYS, "$", out):
         return out
     if spec.get("schema") != LIMITS_SCHEMA:
@@ -116,6 +126,15 @@ def validate_limits(spec, isolation, idents):
     _switch(spec.get("kill_switch"), iso, workers, out)
     _runbook(spec, idents, out)
     return out
+
+
+def _date(value):
+    if not isinstance(value, str) or not DATE_RE.fullmatch(value):
+        return None
+    try:
+        return dt.date.fromisoformat(value)
+    except ValueError:
+        return None
 
 
 def _budget(budget, out):
@@ -147,10 +166,10 @@ def _budget(budget, out):
         if infra._keys(approval, APPROVAL_KEYS, f"{path}.approval", out):
             if not isinstance(approval.get("role"), str) or not identities.ROLE_NAME_RE.match(approval.get("role") or ""):
                 out.append(f("budget_approval", f"{path}.approval.role", "expected an intelligence-* approver role"))
-            if not isinstance(approval.get("date"), str) or not DATE_RE.match(approval.get("date") or ""):
+            if _date(approval.get("date")) is None:
                 out.append(f("budget_approval", f"{path}.approval.date", "expected YYYY-MM-DD"))
             ref = approval.get("reference")
-            if not isinstance(ref, str) or not re.match(r"^https://github\.com/GenerativeFinance/gefi/(issues|pull)/\d+", ref):
+            if not isinstance(ref, str) or not REFERENCE_RE.fullmatch(ref):
                 out.append(f("budget_approval", f"{path}.approval.reference", "link the issue or PR comment that records it"))
     warn, halt = budget.get("warn_at_percent"), budget.get("halt_at_percent")
     if not _int(warn) or not _int(halt) or not 1 <= warn < halt <= 100:
@@ -223,6 +242,16 @@ def _retention(spec, stores, out):
             out.append(f("retention_missing", "$.retention", f"{store!r} has no retention row"))
 
 
+def _switch_values(switch, path, out):
+    if switch.get("default") != "engaged":
+        out.append(f("kill_switch_default", f"{path}.default", "the switch is engaged until a reviewed change releases it"))
+    if switch.get("release_value") != "released":
+        out.append(f("kill_switch", f"{path}.release_value", "expected 'released'"))
+    stale = switch.get("max_usage_staleness_minutes")
+    if not _int(stale) or not 1 <= stale <= MAX_STALENESS_MINUTES:
+        out.append(f("kill_switch", f"{path}.max_usage_staleness_minutes", f"whole minutes, 1 to {MAX_STALENESS_MINUTES}"))
+
+
 def _switch(switch, iso, workers, out):
     path = "$.kill_switch"
     if not infra._keys(switch, SWITCH_KEYS, path, out):
@@ -236,13 +265,7 @@ def _switch(switch, iso, workers, out):
                                                                      if isinstance(b, dict)])]
         if clashes:
             out.append(f("kill_switch", f"{path}.variable", f"{name!r} is already a binding or secret of {clashes}"))
-    if switch.get("default") != "engaged":
-        out.append(f("kill_switch_default", f"{path}.default", "the switch is engaged until a reviewed change releases it"))
-    if switch.get("release_value") != "released":
-        out.append(f("kill_switch", f"{path}.release_value", "expected 'released'"))
-    stale = switch.get("max_usage_staleness_minutes")
-    if not _int(stale) or not 1 <= stale <= 1440:
-        out.append(f("kill_switch", f"{path}.max_usage_staleness_minutes", "whole minutes, 1 to 1440"))
+    _switch_values(switch, path, out)
     applies = switch.get("applies_to")
     if not isinstance(applies, list) or set(applies) != {w for w in workers if isinstance(w, str)} or len(set(applies)) != len(applies):
         out.append(f("kill_switch_coverage", f"{path}.applies_to", f"must list every intelligence Worker once: {sorted(workers, key=str)}"))
@@ -303,15 +326,55 @@ def _time(value):
         return None
 
 
+def policy_findings(limits):
+    """Findings for the parts of a limits policy that `decide` relies on.
+
+    `validate_limits` checks the whole contract against the isolation and identities contracts before release. A Worker
+    only holds the policy it was given, so the gate checks again that this policy can stop it.
+    """
+    out = []
+    if not isinstance(limits, dict) or limits.get("schema") != LIMITS_SCHEMA:
+        return [f("schema_mismatch", "$.schema", f"expected {LIMITS_SCHEMA!r}")]
+    try:
+        infra._keys(limits, TOP_KEYS, "$", out, required={"budget", "usage_caps", "kill_switch"})
+        _budget(limits.get("budget"), out)
+        switch = limits.get("kill_switch")
+        if infra._keys(switch, SWITCH_KEYS, "$.kill_switch", out):
+            _switch_values(switch, "$.kill_switch", out)
+        caps = infra._list(limits, "usage_caps", "$", out)
+        if not caps:
+            out.append(f("cap_missing", "$.usage_caps", "a policy without caps cannot stop anything"))
+        seen = set()
+        for i, cap in enumerate(caps):
+            path = f"$.usage_caps[{i}]"
+            if not infra._keys(cap, CAP_KEYS, path, out):
+                continue
+            metric, limit = cap.get("metric"), cap.get("limit")
+            if not isinstance(metric, str) or not metric:
+                out.append(f("cap_metric", f"{path}.metric", "expected a metric name"))
+            elif metric in seen:
+                out.append(f("duplicate", f"{path}.metric", f"{metric!r} repeats"))
+            else:
+                seen.add(metric)
+                expected = "current" if metric.rpartition(".")[2] in CURRENT_METRICS else "utc_day"
+                if cap.get("period") != expected:
+                    out.append(f("cap_period", f"{path}.period", f"{metric!r} is measured per {expected!r}"))
+            if not _int(limit) or not 1 <= limit <= MAX_LIMIT:
+                out.append(f("cap_limit", f"{path}.limit", "a positive whole number in native units"))
+    except TypeError:
+        out.append(f("malformed", "$", "a value has the wrong JSON type"))
+    return out
+
+
 def decide(state, limits):
     """{"decision": "run" | "halt", "reasons": [...], "warnings": [...]}; halts on anything not shown to be safe."""
     reasons, warnings = set(), set()
-    if not isinstance(limits, dict) or limits.get("schema") != LIMITS_SCHEMA:
+    if policy_findings(limits):
         return {"decision": "halt", "reasons": ["limits_malformed"], "warnings": []}
-    switch = limits.get("kill_switch") if isinstance(limits.get("kill_switch"), dict) else {}
+    switch, budget = limits["kill_switch"], limits["budget"]
     if not isinstance(state, dict) or set(state) - STATE_KEYS or state.get("schema") != STATE_SCHEMA:
         return {"decision": "halt", "reasons": ["state_malformed"], "warnings": []}
-    if state.get("kill_switch", switch.get("default", "engaged")) != switch.get("release_value", object()):
+    if state.get("kill_switch", switch["default"]) != switch["release_value"]:
         reasons.add("kill_switch_engaged")
     now = _time(state.get("evaluated_at"))
     if now is None:
@@ -323,45 +386,38 @@ def decide(state, limits):
         reasons.add("usage_malformed")
     else:
         observed = _time(usage.get("observed_at"))
-        stale = switch.get("max_usage_staleness_minutes")
         if observed is None:
             reasons.add("usage_malformed")
         elif now is not None:
             if observed > now:
                 reasons.add("usage_from_future")
-            elif observed.date() != now.date() or not _int(stale) or (now - observed) > dt.timedelta(minutes=stale):
+            elif (observed.date() != now.date()
+                  or now - observed > dt.timedelta(minutes=switch["max_usage_staleness_minutes"])):
                 reasons.add("usage_stale")
         counters = usage.get("counters")
         if not isinstance(counters, dict):
             reasons.add("usage_malformed")
             counters = {}
-        caps = [c for c in limits.get("usage_caps") or [] if isinstance(c, dict)]
-        capped = {c.get("metric") for c in caps}
-        for name in sorted(set(counters) - capped):
+        caps = {cap["metric"]: cap["limit"] for cap in limits["usage_caps"]}
+        for name in sorted(set(counters) - set(caps)):
             reasons.add(f"usage_unknown_metric:{name}")
-        for cap in caps:
-            metric, limit = cap.get("metric"), cap.get("limit")
+        for metric, limit in caps.items():
             value = counters.get(metric)
             if metric not in counters:
                 reasons.add(f"usage_missing:{metric}")
-            elif not _int(value) or value < 0 or not _int(limit):
+            elif not _int(value) or value < 0:
                 reasons.add(f"usage_malformed:{metric}")
             elif value >= limit:
                 reasons.add(f"cap_reached:{metric}")
-        budget = limits.get("budget") if isinstance(limits.get("budget"), dict) else {}
-        ceiling = budget.get("monthly_ceiling_minor")
-        if budget.get("status") != "approved" or not _int(ceiling) or ceiling <= 0:
+        if budget["status"] != "approved":
             reasons.add("budget_unapproved")
         else:
-            spend = usage.get("spend_minor")
-            warn, halt = budget.get("warn_at_percent"), budget.get("halt_at_percent")
+            ceiling, spend = budget["monthly_ceiling_minor"], usage.get("spend_minor")
             if not _int(spend) or spend < 0:
                 reasons.add("spend_missing")
-            elif not _int(warn) or not _int(halt):
-                reasons.add("limits_malformed")
-            elif spend * 100 >= ceiling * halt:
+            elif spend * 100 >= ceiling * budget["halt_at_percent"]:
                 reasons.add("budget_reached")
-            elif spend * 100 >= ceiling * warn:
+            elif spend * 100 >= ceiling * budget["warn_at_percent"]:
                 warnings.add("budget_warning")
     return {"decision": "halt" if reasons else "run", "reasons": sorted(reasons), "warnings": sorted(warnings)}
 
