@@ -100,11 +100,11 @@ Every pull request listed is open. Heads are as of this record.
 
 | PR | Issue | Head | Delivers |
 |---|---|---|---|
-| [#1759](https://github.com/GenerativeFinance/gefi/pull/1759) | #114, #1244 | `8db68c33d` | Observed-release checks at every nowcast entry point. Merged with main here; authored by Session 15 |
-| [#1477](https://github.com/GenerativeFinance/gefi/pull/1477) | #119 | `03f937341` | Typed refusal for log-odds overflow |
-| [#1384](https://github.com/GenerativeFinance/gefi/pull/1384) | #123, #125 | `aab45ed59` | Point-in-time, unknown-entity and duplicate-image tests |
-| [#1211](https://github.com/GenerativeFinance/gefi/pull/1211) | #129 | `baa352a39` | `tax-residency-1.1.0`: presence outside the declared jurisdictions |
-| [#1859](https://github.com/GenerativeFinance/gefi/pull/1859) | #113, #115, #117, #118, #120, #122 | `9d3f0a79e` | Six diagnostics written by another session |
+| [#1759](https://github.com/GenerativeFinance/gefi/pull/1759) | #114, #1244 | `370abfecd` | Observed-release checks at every nowcast entry point. Merged with main here; authored by Session 15 |
+| [#1477](https://github.com/GenerativeFinance/gefi/pull/1477) | #119 | `d0a91089c` | Typed refusal for log-odds overflow |
+| [#1384](https://github.com/GenerativeFinance/gefi/pull/1384) | #123, #125 | `b3e3ebd6a` | Point-in-time, unknown-entity and duplicate-image tests |
+| [#1211](https://github.com/GenerativeFinance/gefi/pull/1211) | #129 | `eeadce59a` | `tax-residency-1.1.0`: presence outside the declared jurisdictions |
+| [#1859](https://github.com/GenerativeFinance/gefi/pull/1859) | #113, #115, #117, #118, #120, #122 | `aec67b5c4` | Six diagnostics written by another session |
 | [#1869](https://github.com/GenerativeFinance/gefi/pull/1869) | #138 | `a5bfa19c6` | `spin-off-1.2.0`: separation-date cash shortfall |
 | [#1875](https://github.com/GenerativeFinance/gefi/pull/1875) | #139 | `1b1e93825` | `carve-out-1.2.0`: intercompany settlement carried through cash |
 | [#1883](https://github.com/GenerativeFinance/gefi/pull/1883) | #124 | `db106c93b` | `tm-explainer-claim-review-1.1.0`: named counterparties |
@@ -131,7 +131,7 @@ Every pull request listed is open. Heads are as of this record.
 - The financial lane passes on the first seven of those branches merged: 2,362 Python and 76 TypeScript tests.
 - #1936 added to that scratch merge: all 2,378 quant tests pass, and 2,257 evaluation tests ran with only the error above.
 - #1940, #1941, #1944, #1949 and #1951 added to that merge, with the evaluation suite split into three parts: all 2,397 quant and 2,291 evaluation tests and the nine TypeScript declaration checks pass. The error above did not occur with that split.
-- Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixed it and is on `main` as `779139b6f`. That commit is now merged into every PR this session opened, where the mapping tests pass locally. The test totals above predate that merge, which changed two lines of one web file. #1384, #1477, #1211, #1759 and #1859 do not have it yet.
+- Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixed it and is on `main` as `779139b6f`. That commit is now merged into every PR this session opened, where the mapping tests pass locally. The test totals above predate that merge, which changed two lines of one web file. At the owner's request it was also merged into #1384, #1477, #1211, #1759 and #1859. The #1859 branch was far behind `main`; its merged tree passes all 2,321 quant and 2,208 evaluation tests.
 
 ### Merge order
 
