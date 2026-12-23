@@ -14,7 +14,10 @@ try {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/models");
     const table = page.getByRole("table", { name: /Repository definitions/ });
-    assert.deepEqual(await table.getByRole("link").evaluateAll(links => links.map(link => [
+    // Definition links sit in the row headers; each row also has its own "Open results for …" link (G02-S07).
+    assert.deepEqual(await table.getByRole("link", { name: /^Open results for / }).evaluateAll(links => links.map(link => link.getAttribute("href"))),
+      library.models.map(model => `/models/${model.slug}/results`));
+    assert.deepEqual(await table.getByRole("rowheader").getByRole("link").evaluateAll(links => links.map(link => [
       link.textContent, link.getAttribute("href"), link.nextElementSibling.textContent, link.closest("tr").cells[1].textContent,
     ])), library.models.map(model => [model.name, "/models/" + model.slug, "GF-M" + model.num, model.category]));
     const query = page.getByRole("searchbox", {name:"Search specifications"});

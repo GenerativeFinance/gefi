@@ -6,9 +6,8 @@
  *
  * Status: the contents manifest and the archive verifier are #1267 PR 1 (#1358, merged): `ContentsEntry` and
  * `verifyEvidenceExport` from `@gefi/schemas/domain/evidence-export`, so the page checks a pack with the same code the
- * offline verifier runs. Still provisional: the archive route (#1267 PR 2) and a runnable verifier invocation (the
- * documented `tsx scripts/verify-evidence-export.mts` does not run after `pnpm install`; see the S07 handoff), so the
- * page prints no command until one is documented.
+ * offline verifier runs. The command is documented in docs/financial/evidence-export-verification.md.
+ * The authorized archive route remains #1267 PR 2.
  */
 import { z } from "zod";
 import { ContentsEntry, verifyEvidenceExport } from "@gefi/schemas/domain/evidence-export";

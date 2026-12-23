@@ -99,7 +99,7 @@ try {
     assert.equal(await page.getByLabel("Reason and remaining conditions").inputValue(), rationale);
     steps.push("typed rationale, followed A-03 citation to the builder, returned: text intact");
     await page.getByRole("button", { name: "Keep decision draft in this session" }).click();
-    await page.getByRole("status").filter({ hasText: `Decision draft attached to ${first}` }).waitFor();
+    await page.getByRole("status").filter({ hasText: `Draft saved in this session for ${first}. Not submitted. No one was notified.` }).waitFor();
 
     // 8. Export twice: default (draft excluded) and opt-in (keyboard Space).
     await page.getByRole("navigation", { name: "Financial journey" }).getByRole("link", { name: "Reports" }).click();
@@ -108,6 +108,8 @@ try {
       await page.getByRole("button", { name: "Preview JSON export" }).click();
       const dialog = page.getByRole("dialog", { name: "Export selected snapshot" });
       assert.equal(await dialog.getByTestId("export-run").textContent(), first);
+      // G02-S14: the scope is an explicit choice; nothing is preselected.
+      await dialog.getByRole("radio", { name: `This run compared with ${second}` }).check();
       assert.match(await dialog.getByTestId("export-comparison").textContent(), new RegExp(`${first} minus ${second} closing cash = USD \\${swapped[0]}`));
       const option = dialog.getByRole("checkbox", { name: `Include my unsubmitted review draft for ${first}` });
       assert.equal(await option.isChecked(), false, "opt-in starts off");

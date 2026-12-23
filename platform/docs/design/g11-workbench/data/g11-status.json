@@ -1,0 +1,420 @@
+{
+ "identity": "Fictional fixture: Northwind Analytics / PRJ-014 Atlas Runway Plan; GF-M32 and GF-M64 are repository records on synthetic inputs",
+ "meta": {
+  "g": "G11",
+  "title": "Evidence status: legend, result origin, outcome chip and model status chip",
+  "issues": [
+   "#1259",
+   "#1289",
+   "#1280",
+   "#328",
+   "#96",
+   "#94"
+  ],
+  "source": "Written from repository records at 7ea8ec55 (14 Dec 2026); not exported from a design canvas; not rendered",
+  "decisions": {
+   "#1255 part 1": "awaiting answer (due 2026-12-24)",
+   "#1255 part 3": "awaiting answer (due 2026-12-29)"
+  }
+ },
+ "screens": {
+  "G11-S01": {
+   "id": "G11-S01",
+   "h1": "What these labels mean",
+   "states": [
+    "G11-S01.empty",
+    "G11-S01.success",
+    "G11-S01.unavailable"
+   ]
+  },
+  "G11-S02": {
+   "id": "G11-S02",
+   "h1": "Where this result came from (result-origin label)",
+   "states": []
+  },
+  "G11-S03": {
+   "id": "G11-S03",
+   "h1": "Outcome chip with a reason line",
+   "states": [
+    "G11-S03.blocked",
+    "G11-S03.denied",
+    "G11-S03.expired",
+    "G11-S03.failed",
+    "G11-S03.inconclusive",
+    "G11-S03.not_run",
+    "G11-S03.passed",
+    "G11-S03.unavailable",
+    "G11-S03.unknown"
+   ]
+  },
+  "G11-S04": {
+   "id": "G11-S04",
+   "h1": "Model status chip (card and detail header)",
+   "states": [
+    "G11-S04.disagree",
+    "G11-S04.notloaded",
+    "G11-S04.older",
+    "G11-S04.runnable"
+   ]
+  },
+  "G11-S05": {
+   "id": "G11-S05",
+   "h1": "GeFi reference check versus reported by the author",
+   "states": []
+  },
+  "G11-S06": {
+   "id": "G11-S06",
+   "h1": "Figure captions",
+   "states": []
+  },
+  "G11-S07": {
+   "id": "G11-S07",
+   "h1": "Separate chips",
+   "states": []
+  },
+  "G11-S08": {
+   "id": "G11-S08",
+   "h1": "Zero, unknown, unavailable, not yet measured",
+   "states": [
+    "G11-S08.notmeasured",
+    "G11-S08.unavailable",
+    "G11-S08.unknown",
+    "G11-S08.zero"
+   ]
+  },
+  "G11-S09": {
+   "id": "G11-S09",
+   "h1": "Mapping table",
+   "states": []
+  }
+ },
+ "mapping": [
+  {
+   "vocabulary": "outcome",
+   "value": "not_run",
+   "axis": "evidence",
+   "outcome": "not_run",
+   "label": "Not run",
+   "meaning": "No attempt of this check is recorded."
+  },
+  {
+   "vocabulary": "outcome",
+   "value": "blocked",
+   "axis": "evidence",
+   "outcome": "blocked",
+   "label": "Blocked",
+   "meaning": "An attempt could not proceed; the record names why."
+  },
+  {
+   "vocabulary": "outcome",
+   "value": "failed",
+   "axis": "evidence",
+   "outcome": "failed",
+   "label": "Failed",
+   "meaning": "An attempt ran and did not meet its criterion."
+  },
+  {
+   "vocabulary": "outcome",
+   "value": "passed",
+   "axis": "evidence",
+   "outcome": "passed",
+   "label": "Passed in a recorded evidence check",
+   "meaning": "A stored evidence record for this axis meets its criterion."
+  },
+  {
+   "vocabulary": "outcome",
+   "value": "inconclusive",
+   "axis": "evidence",
+   "outcome": "inconclusive",
+   "label": "Inconclusive",
+   "meaning": "An attempt ran and its criterion could not be decided."
+  },
+  {
+   "vocabulary": "capability_state",
+   "value": "supported",
+   "axis": "capability",
+   "outcome": "passed",
+   "label": "Supported by this run's recorded artifact",
+   "meaning": "A recorded artifact for this run backs the mechanism, and the page can check what it covers."
+  },
+  {
+   "vocabulary": "capability_state",
+   "value": "unsupported",
+   "axis": "capability",
+   "outcome": "not_run",
+   "label": "Unsupported",
+   "meaning": "No path exists for this run; nothing is called."
+  },
+  {
+   "vocabulary": "capability_state",
+   "value": "planned",
+   "axis": "capability",
+   "outcome": "not_run",
+   "label": "Planned",
+   "meaning": "Tracked in a named issue; no result exists for this run."
+  },
+  {
+   "vocabulary": "capability_state",
+   "value": "not_integrated",
+   "axis": "capability",
+   "outcome": "not_run",
+   "label": "Not integrated",
+   "meaning": "The mechanism exists elsewhere but is not part of this run."
+  },
+  {
+   "vocabulary": "capability_state",
+   "value": "unknown",
+   "axis": "capability",
+   "outcome": "inconclusive",
+   "label": "Not recorded",
+   "meaning": "The record does not say, so nothing is assumed."
+  },
+  {
+   "vocabulary": "public_availability",
+   "value": "run",
+   "axis": "availability",
+   "outcome": "not_run",
+   "label": "Runs in this browser",
+   "meaning": "A local calculation can be run on the page; availability is not evidence."
+  },
+  {
+   "vocabulary": "public_availability",
+   "value": "sample",
+   "axis": "availability",
+   "outcome": "not_run",
+   "label": "Sample result shown",
+   "meaning": "A recorded fixture is shown; nothing runs."
+  },
+  {
+   "vocabulary": "public_availability",
+   "value": "spec",
+   "axis": "availability",
+   "outcome": "not_run",
+   "label": "Research specification",
+   "meaning": "A written specification only; nothing runs."
+  },
+  {
+   "vocabulary": "public_availability",
+   "value": "down",
+   "axis": "availability",
+   "outcome": "blocked",
+   "label": "Temporarily unavailable",
+   "meaning": "A page that normally runs cannot be used now; the reason is shown."
+  },
+  {
+   "vocabulary": "catalogue_availability",
+   "value": "planned",
+   "axis": "lifecycle",
+   "outcome": "not_run",
+   "label": "Research specification",
+   "meaning": "The catalogue lists the model as planned; no executable version is accepted."
+  },
+  {
+   "vocabulary": "catalogue_availability",
+   "value": "implemented",
+   "axis": "lifecycle",
+   "outcome": "not_run",
+   "label": "Implemented, needs project activation",
+   "meaning": "Code exists for the model; a project may use it only after an activation is recorded."
+  },
+  {
+   "vocabulary": "activation_status",
+   "value": "active",
+   "axis": "activation",
+   "outcome": "passed",
+   "label": "Activation check passed in this project",
+   "meaning": "The project's activation was re-evaluated against its recorded evidence and still holds."
+  },
+  {
+   "vocabulary": "activation_status",
+   "value": "revoked",
+   "axis": "activation",
+   "outcome": "blocked",
+   "label": "Activation revoked",
+   "meaning": "The project's activation was revoked; the model cannot run there."
+  },
+  {
+   "vocabulary": "activation_status",
+   "value": "blocked",
+   "axis": "activation",
+   "outcome": "blocked",
+   "label": "Activation blocked",
+   "meaning": "Re-evaluation failed or the evidence changed; the model cannot run there."
+  },
+  {
+   "vocabulary": "ci_evidence_state",
+   "value": "experiment_not_run",
+   "axis": "evidence",
+   "outcome": "not_run",
+   "label": "Experiment not run",
+   "meaning": "An experiment result is admitted, and its current attempt records not_run."
+  },
+  {
+   "vocabulary": "ci_evidence_state",
+   "value": "experiment_blocked",
+   "axis": "evidence",
+   "outcome": "blocked",
+   "label": "Experiment blocked",
+   "meaning": "The current admitted experiment attempt was blocked; the record names why."
+  },
+  {
+   "vocabulary": "ci_evidence_state",
+   "value": "experiment_failed",
+   "axis": "evidence",
+   "outcome": "failed",
+   "label": "Experiment failed",
+   "meaning": "The current admitted experiment attempt did not meet its registered criterion."
+  },
+  {
+   "vocabulary": "ci_evidence_state",
+   "value": "experiment_passed",
+   "axis": "evidence",
+   "outcome": "passed",
+   "label": "Synthetic experiment passed",
+   "meaning": "The current admitted attempt met its registered criterion on a public synthetic population."
+  },
+  {
+   "vocabulary": "ci_evidence_state",
+   "value": "experiment_inconclusive",
+   "axis": "evidence",
+   "outcome": "inconclusive",
+   "label": "Experiment inconclusive",
+   "meaning": "The current admitted experiment attempt could not decide its criterion."
+  },
+  {
+   "vocabulary": "ci_evidence_state",
+   "value": "reference_studies_only",
+   "axis": "evidence",
+   "outcome": "not_run",
+   "label": "Reference studies only",
+   "meaning": "Reference studies are admitted; no experiment result is. Each study shows its own outcome."
+  },
+  {
+   "vocabulary": "ci_evidence_state",
+   "value": "no_admitted_evidence",
+   "axis": "evidence",
+   "outcome": "not_run",
+   "label": "No admitted evidence",
+   "meaning": "Nothing is admitted for the model; a module or protocol alone does not change this."
+  },
+  {
+   "vocabulary": "gate_status",
+   "value": "implemented",
+   "axis": "gate",
+   "outcome": "not_run",
+   "label": "Check implemented",
+   "meaning": "gates.json records that a check exists for this scope; its result is the CI run's, not this file's."
+  },
+  {
+   "vocabulary": "gate_status",
+   "value": "blocked",
+   "axis": "gate",
+   "outcome": "blocked",
+   "label": "Release gate blocked",
+   "meaning": "gates.json records what release still requires."
+  }
+ ],
+ "modelLabels": [
+  {
+   "label": "Evidence not loaded",
+   "outcome": null
+  },
+  {
+   "label": "Research specification",
+   "outcome": "not_run"
+  },
+  {
+   "label": "No admitted evidence",
+   "outcome": "not_run"
+  },
+  {
+   "label": "Reference studies only",
+   "outcome": "not_run"
+  },
+  {
+   "label": "Experiment not run",
+   "outcome": "not_run"
+  },
+  {
+   "label": "Experiment blocked",
+   "outcome": "blocked"
+  },
+  {
+   "label": "Experiment inconclusive",
+   "outcome": "inconclusive"
+  },
+  {
+   "label": "Experiment failed",
+   "outcome": "failed"
+  },
+  {
+   "label": "Synthetic experiment passed",
+   "outcome": "passed"
+  },
+  {
+   "label": "Runnable in this project",
+   "outcome": null
+  }
+ ],
+ "ladderDecision": {
+  "issue": 1255,
+  "part": 1,
+  "state": "awaiting answer",
+  "due": "2026-12-24",
+  "reference": null
+ },
+ "examples": {
+  "GF-M32": {
+   "slug": "vc-method-valuation",
+   "chip": "Synthetic experiment passed",
+   "origin": "Synthetic fixture",
+   "records": [
+    {
+     "kind": "experiment",
+     "id": "GF-M32",
+     "version": "v1",
+     "study": "vc-valuation-2026-12-04",
+     "outcome": "passed",
+     "source": "apps/web/src/lib/m8/vc-valuation-evidence.json"
+    }
+   ]
+  },
+  "GF-M64": {
+   "slug": "options-vol-arb-engine",
+   "chip": "Experiment failed",
+   "origin": "Synthetic fixture",
+   "direction": "The experiment failed; a reference study passed",
+   "records": [
+    {
+     "kind": "experiment",
+     "id": "GF-M64",
+     "outcome": "failed",
+     "source": "docs/financial/experiment-coverage.md",
+     "revision": "86c8b37e",
+     "attempt": "Not recorded"
+    },
+    {
+     "kind": "reference study",
+     "id": "gfm64-dated-paper-hedge",
+     "experimentId": "GF-M64-HEDGE",
+     "version": "v1",
+     "attempt": "1",
+     "outcome": "passed",
+     "source": "evaluation/results/gfm64-dated-paper-hedge/final-attempt-1.json",
+     "revision": "afd8b774"
+    },
+    {
+     "kind": "study, open PR #790",
+     "id": "surface-calibration",
+     "experimentId": "GF-M64",
+     "version": "v1",
+     "attempt": "1",
+     "outcome": "passed",
+     "source": "apps/web/src/lib/m8/gfm64-research.json",
+     "revision": "e6fa6a6b",
+     "shown": "only after PR #790 merges"
+    }
+   ]
+  }
+ }
+}

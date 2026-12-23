@@ -1,0 +1,57 @@
+# INT-11 independent engineering evaluation
+
+## Execution and custody boundary
+
+The reference broker accepts only reads from a pre-authorized in-memory snapshot
+and proposals containing inert bytes. Scope is an exact logical file allowlist
+per run and authenticated subject. A grant expires and accounts for attempted
+operations, bytes returned, and bytes staged. Independent runs have separate
+snapshots and staging maps. The fixed resource-key grammar and logical store
+keep filesystem resolution, shell, process launch, and network access outside
+the broker. A proposal manifest carries byte identities for later review.
+
+A grant can list proposal paths in `approval_required` and name `approvers`,
+who can never include the run's own subject. A proposal at such a path is
+refused until an approver authorizes its exact SHA-256. The approval works
+once and expires. Audit rows name the logical path. Denials that spend no
+budget (foreign principal, spent call budget, unknown approver) are audited up
+to 256 rows, and `unbudgeted_denials()` always gives the full count.
+
+The namespace probe supplies a closed command, process limits, empty environment
+and a three-second timeout to start a fixed inert process through Bubblewrap.
+It reports namespace startup only. Production isolation requires a qualified
+executor, filesystem and network isolation checks, and an authenticated broker.
+The reference never falls back to execution on the host when the probe fails.
+
+The fixture store keeps prompt and solution views separate. Public reads return
+the prompt and its digest only. Solutions require a separately assigned evaluator
+and the specific scoring purpose. A custodian cannot be an evaluator for a
+registered fixture. Fixture identity is immutable per task/version; a reported
+training or retrieval exposure invalidates that version, and every version that
+reuses its prompt, or its solution within the same task. Reused exposed content
+cannot be registered again, and a prompt cannot contain its own solution (when
+the solution has 8 bytes or more). Matching is byte-exact, so a paraphrase or
+reformatted copy still needs human review. Invalidation returns the solution
+checkouts already allowed, so their scores can be voided. Each access is bounded
+and records the actor, task/version, purpose class and outcome, with no solution
+bytes or digests in the public view or audit chain.
+
+A trusted caller supplies subject identity, epoch clock and evaluator assignment.
+These Python objects are policy references for separate process or service
+boundaries. An agent process must receive only an approved public bundle and
+must have no address-space or filesystem access to the evaluator store. Audit
+persistence, independent evidence authenticity, contamination investigation,
+raw solution storage, and the production approval publisher are separately
+operated authorities.
+
+Run from the repository root.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -m unittest discover -s platform/ci/tests -p 'test_intelligence_engineering_evaluation*.py' -v
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -m intelligence.engineering_evaluation.probe \
+  --source-revision "$(git rev-parse HEAD)" --output /workspace/int11-namespace-probe.json
+```
+
+The package is standalone. Reverting it removes these references and tests
+without changing existing CI entry points, deployed services, repository
+permissions, or retained INT-09 studies.

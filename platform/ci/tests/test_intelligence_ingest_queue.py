@@ -249,6 +249,33 @@ class OperatorReplay(Base):
         self.queue.enqueue(message_id, "gefi", payload("t1"), NOW)
         self.queue.process_one(lambda p, d: (_ for _ in ()).throw(iq.Poison("bad_upstream")), NOW)
 
+    def test_in_flight_outcomes_cannot_change_the_replayed_generation(self):
+        def poison(project, data):
+            raise iq.Poison("invalid_evidence")
+
+        def retry(project, data):
+            raise iq.Retryable("temporary_failure")
+
+        competing = iq.Queue(self.path)
+        self.addCleanup(competing.close)
+        for name, finish in (("done", handler), ("retry", retry), ("poison", poison)):
+            with self.subTest(name=name):
+                self.queue.enqueue(name, "gefi", payload(name), NOW)
+
+                def in_flight(project, data):
+                    self.assertEqual(competing.process_one(poison, NOW)["outcome"], "dead")
+                    competing.replay_dead_letter(name, "ops.alice", "Reviewed replay fixture", NOW)
+                    return finish(project, data)
+
+                before = len(self.records())
+                self.assertEqual(self.queue.process_one(in_flight, NOW),
+                                 {"message_id": name, "outcome": "lost_race"})
+                self.assertEqual(len(self.records()), before)
+                self.assertEqual(self.queue.snapshot()["messages"]["pending"], 1)
+                self.assertEqual(self.queue.dead_letters(), [])
+                self.assertEqual(self.queue.process_one(handler, NOW)["outcome"], "done")
+                self.assertEqual(len(self.records()), before + 1)
+
     def test_replay_is_audited_and_reprocesses_once(self):
         self.kill()
         result = self.queue.replay_dead_letter("delivery-1", "ops.alice", "upstream schema fixed in #1609", NOW + 60)

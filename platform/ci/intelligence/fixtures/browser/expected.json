@@ -1,0 +1,30 @@
+{
+  "comment": "Hand-written expected results for the #1611 browser adapter fixtures (cases/, built by make-fixtures.py in run-journeys.mjs's summary shape). Reasons are compared exactly as a sorted list; a reason ending in * is compared as a prefix. `recorded` is the 14 Dec run in platform/ci/browser/README.md: the runner's own flag says failed, and this adapter agrees. In `excluded-only-gap`, the runner's flag says passed, and this adapter says evidence_missing.",
+  "attribution": {"repository": "GenerativeFinance/gefi", "sha": "7ea8ec5500000000000000000000000000000000", "run_id": "49000000003", "run_attempt": 1, "job": "browser", "job_id": null},
+  "cases": [
+    {"case": "recorded", "state": "failed",
+     "reasons": ["evidence_missing|journey_excluded:runway-workspace", "failed|journey_failed:cash-export-scope", "failed|journey_failed:workspace-access"],
+     "items": [
+       {"name": "runway-workspace", "outcome": "excluded", "assertions": 0, "forced": false},
+       {"name": "workspace-access", "outcome": "failed", "assertions": 42, "forced": false},
+       {"name": "cash-export-scope", "outcome": "failed", "assertions": 13, "forced": false},
+       {"name": "comparison-outcome", "outcome": "passed", "assertions": 30, "forced": false},
+       {"name": "a11y-structure", "outcome": "passed", "assertions": 2, "forced": false}
+     ]},
+    {"case": "all-passed", "state": "passed", "reasons": [], "binding": {"revision": "7ea8ec5500000000000000000000000000000000", "mode": "synthetic"}},
+    {"case": "excluded-only-gap", "state": "evidence_missing", "reasons": ["evidence_missing|journey_excluded:runway-workspace"]},
+    {"case": "leak", "state": "failed", "reasons": ["failed|private_value_detected:workspace-access/trace.json"]},
+    {"case": "forced-control", "state": "failed", "reasons": ["failed|deliberate_failure_control:comparison-outcome"]},
+    {"case": "forced-not-failed", "state": "rejected", "reasons": ["rejected|control_not_failed:comparison-outcome"]},
+    {"case": "revision-local", "state": "rejected", "reasons": ["rejected|revision_unbound"]},
+    {"case": "stale", "state": "rejected", "reasons": ["rejected|revision_mismatch"]},
+    {"case": "passed-without-assertions", "state": "rejected", "reasons": ["rejected|journey_inconsistent:a11y-structure"]},
+    {"case": "unknown-journey", "state": "rejected", "reasons": ["rejected|journey_unknown:admin-casework"]},
+    {"case": "flag-contradicts", "state": "rejected",
+     "reasons": ["evidence_missing|journey_excluded:runway-workspace", "failed|journey_failed:workspace-access", "rejected|summary_inconsistent"]},
+    {"case": "journey-absent", "state": "evidence_missing", "reasons": ["evidence_missing|journey_absent:runway-workspace"]},
+    {"case": "api-down", "state": "passed", "reasons": [], "binding": {"revision": "7ea8ec5500000000000000000000000000000000", "mode": "api-down"}},
+    {"case": "missing", "state": "evidence_missing", "reasons": ["evidence_missing|summary_missing"], "items": []},
+    {"case": "malformed", "state": "rejected", "reasons": ["rejected|summary_malformed:malformed:invalid_json*"], "items": []}
+  ]
+}

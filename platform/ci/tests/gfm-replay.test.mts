@@ -83,32 +83,35 @@ const INVALID: [string, Uint8Array, string][] = [
   ["metric duplicated", raw(',{"id":"simulation-runtime","value":0.04},{"id":"simulation-runtime","value":0.04}'), "metric_duplicated"],
 ];
 
-test("an invalid declared wall-clock value is recorded with its experiment, metric, side and reason", async () => {
-  assert.equal(GFM_REPLAY_WALL_CLOCK_ENFORCED, false, "refusal needs the owner's approval after the hosted pilot (#1228)");
+test("an invalid declared wall-clock value is refused by default, with its experiment, metric, side and reason", async () => {
+  assert.equal(GFM_REPLAY_WALL_CLOCK_ENFORCED, true, "the owner approved the refusal on 22 Dec 2026 (#1228)");
+  const recordOnly = { enforceWallClockValues: false };
   const valid = report(0, 0.05);
   for (const [label, invalid, reason] of INVALID) {
     const finding = (side: string) => ({ experimentId: "GF-M88", metricId: "simulation-runtime", side, reason });
     if (reason.startsWith("metric_")) {
       // An absent or duplicated entry changes the report's shape, so one side alone is already refused by the
-      // existing comparison. Both sides alike pass it, and only the findings report them.
-      await assert.rejects(replay("GF-M88", valid, invalid), /gfm_replay_not_reproduced:GF-M88:outside_declared_wall_clock_metrics$/, label);
-      const both = (await replay("GF-M88", invalid, invalid)).replays[0];
+      // existing comparison. Both sides alike pass it, and only the wall-clock check catches them.
+      await assert.rejects(replay("GF-M88", valid, invalid, recordOnly), /gfm_replay_not_reproduced:GF-M88:outside_declared_wall_clock_metrics$/, label);
+      const both = (await replay("GF-M88", invalid, invalid, recordOnly)).replays[0];
       assert.equal(both.classification, "reproduced_except_wall_clock", label);
       assert.deepEqual(both.wallClockFindings, [finding("stored"), finding("rerun")], label);
     } else {
       // Rerun side: the stored report is valid. Masking makes both sides compare equal, so the rerun is still
-      // classified reproduced_except_wall_clock today; the finding is what reports it.
-      const rerun = (await replay("GF-M88", valid, invalid)).replays[0];
+      // classified reproduced_except_wall_clock when only recording; the finding is what reports it.
+      const rerun = (await replay("GF-M88", valid, invalid, recordOnly)).replays[0];
       assert.equal(rerun.classification, "reproduced_except_wall_clock", label);
       assert.deepEqual(rerun.wallClockFindings, [finding("rerun")], label);
       // Stored side: the admitted report itself carries the invalid value; the rerun is valid.
-      const stored = (await replay("GF-M88", invalid, valid)).replays[0];
+      const stored = (await replay("GF-M88", invalid, valid, recordOnly)).replays[0];
       assert.deepEqual(stored.wallClockFindings, [finding("stored")], label);
     }
-    // Once approved, each is refused with a reason distinct from outside_declared_wall_clock_metrics.
-    await assert.rejects(replay("GF-M88", valid, invalid, { enforceWallClockValues: true }),
+    // By default each is refused, also when both sides are alike, with a reason distinct from outside_declared_wall_clock_metrics.
+    await assert.rejects(replay("GF-M88", valid, invalid),
       new RegExp(`gfm_replay_not_reproduced:GF-M88:invalid_wall_clock_value:simulation-runtime:rerun:${reason}$`), label);
-    await assert.rejects(replay("GF-M88", invalid, valid, { enforceWallClockValues: true }),
+    await assert.rejects(replay("GF-M88", invalid, valid),
+      new RegExp(`gfm_replay_not_reproduced:GF-M88:invalid_wall_clock_value:simulation-runtime:stored:${reason}$`), label);
+    await assert.rejects(replay("GF-M88", invalid, invalid),
       new RegExp(`gfm_replay_not_reproduced:GF-M88:invalid_wall_clock_value:simulation-runtime:stored:${reason}$`), label);
   }
 });

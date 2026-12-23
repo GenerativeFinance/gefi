@@ -68,6 +68,24 @@ class ImageSbomTests(unittest.TestCase):
         with self.assertRaisesRegex(image_sbom.SbomError, "component_kind_unknown"):
             image_sbom.convert(inventory, binding)
 
+    def test_inventory_and_binding_must_name_the_same_rootfs_and_image(self):
+        cases = (
+            ("rootfs_unbound", lambda inv, binding: binding.update(rootfsSha256="a" * 64)),
+            ("rootfs_unbound", lambda inv, binding: binding.update(rootfsBytes=1)),
+            ("rootfs_unbound", lambda inv, binding: inv.pop("candidate")),
+            ("config_digest_invalid", lambda inv, binding: binding.update(configDigest="sha256:unknown")),
+            ("image_component_unbound", lambda inv, binding: binding.update(image="other")),
+            ("image_component_unbound", lambda inv, binding: binding.update(dockerfile="Dockerfile.other")),
+            ("image_component_unbound", lambda inv, binding: inv["components"][0]["source"].update(artifactDigest="e" * 64)),
+            ("image_component_unbound", lambda inv, binding: inv["components"][0]["source"].update(revision="e" * 40)),
+        )
+        for index, (reason, change) in enumerate(cases):
+            with self.subTest(case=index):
+                inventory, binding = load("api")
+                change(inventory, binding)
+                with self.assertRaisesRegex(image_sbom.SbomError, f"^{reason}$"):
+                    image_sbom.convert(inventory, binding)
+
     def test_a_tampered_vendored_schema_refuses_validation(self):
         with tempfile.TemporaryDirectory() as directory:
             copied = Path(directory)/"cyclonedx"
