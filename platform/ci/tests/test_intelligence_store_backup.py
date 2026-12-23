@@ -70,7 +70,8 @@ def _register_rows(store):
 
     register.import_register(
         store, batch_id="a3", source_revision="sheet-1", now=NOW, contract=contract,
-        resources=[heads["resources"], row("resources", resource_id="RES-1", title="Report", historical_ids="R-1"),
+        resources=[heads["resources"], row("resources", resource_id="RES-1", title="Report", historical_ids="R-1",
+                                        licence="Unverified", rights_status="unknown", status="inconclusive"),
                    row("resources", resource_id="RES-2", title="=cmd")],
         evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")])
 
@@ -148,6 +149,11 @@ class Drill(Base):
         self.assertEqual([d for _, d, _, _ in rights.history(alpha, "art-v1", "storage")], ["unknown", "granted"])
         self.assertEqual(rights.admission(alpha, "art-v1", "index").reasons, ("right_denied:index",))
         self.assertEqual(alpha.resolve_alias("register", "R-0002"), ("artifact", "art-v2"))
+        self.assertEqual(register.resolve(alpha, "resources", "R-1"), "RES-1")
+        (body,), = alpha.select("SELECT fields_json FROM register_resources WHERE project_id = ?")
+        register_fields = json.loads(body)
+        self.assertEqual((register_fields["licence"], register_fields["rights_status"], register_fields["status"]),
+                         ("Unverified", "unknown", "inconclusive"))
         with self.assertRaises(sqlite3.IntegrityError):
             self.target.execute("UPDATE aliases SET entity_id = 'x'")
         with self.assertRaises(sqlite3.IntegrityError):
@@ -242,14 +248,38 @@ class Corruption(Base):
         with self.assertRaises(bk.BackupError) as caught:
             self.restore(target=self.conn)
         self.assertEqual(caught.exception.code, "target_not_empty")
-        key = self.snap.manifest["blobs"][0]["key"]
+        key = self.snap.manifest["blobs"][-1]["key"]
         occupied = bs.MemoryBucket()
         occupied.objects[key] = self.bucket.objects[key]
         with self.assertRaises(bk.BackupError) as caught:
             self.restore(bucket=occupied)
         self.assertEqual(caught.exception.code, "target_not_empty")
-        for table in bk.TABLES:
-            self.assertEqual(self.target.execute(f"SELECT count(*) FROM {table}").fetchone()[0], 0, table)
+        self.assertEqual(occupied.objects, {key: self.bucket.objects[key]})
+        self.assertFalse(any(action == "put" for action, _ in occupied.log))
+        self.assertEqual(self.target.execute("SELECT name FROM sqlite_master").fetchall(), [])
+
+    def test_a_failed_blob_readback_rolls_back_schema_and_rows_before_retry(self):
+        last_key = self.snap.manifest["blobs"][-1]["key"]
+        self.target_bucket.corrupt_on_read.add(last_key)
+        with self.assertRaises(bk.BackupError) as caught:
+            self.restore()
+        self.assertEqual(caught.exception.code, "restore_blob_readback_mismatch")
+        self.assertEqual(self.target.execute("SELECT name FROM sqlite_master").fetchall(), [])
+        self.assertIn(last_key, self.target_bucket.objects)
+        fresh_bucket = bs.MemoryBucket()
+        self.assertEqual(self.restore(bucket=fresh_bucket)["tables"], EXPECTED_ROWS)
+        self.assertEqual(fresh_bucket.objects, self.bucket.objects)
+
+    def test_approved_metadata_cannot_fall_back_to_quarantined_bytes(self):
+        key = next(key for key in self.bucket.objects if "/approved/" in key)
+        self.conn.execute("UPDATE artifacts SET storage_state = 'approved' WHERE artifact_id = 'art-v1'")
+        approved = self.bucket.objects.pop(key)
+        with self.assertRaises(bk.BackupError) as caught:
+            bk.snapshot(self.conn, self.bucket, self.cipher, created_at=NOW)
+        self.assertEqual(caught.exception.code, "source_blob_missing")
+        self.bucket.objects[key] = approved
+        snapshot = bk.snapshot(self.conn, self.bucket, self.cipher, created_at=NOW)
+        self.assertEqual(self.restore(snap=snapshot, identity=snapshot.manifest_sha256)["blobs"], 4)
 
     def test_a_snapshot_refuses_a_store_with_missing_or_corrupt_blobs(self):
         key = sorted(self.bucket.objects)[0]
