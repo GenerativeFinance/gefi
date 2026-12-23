@@ -89,7 +89,9 @@ test("no response carries the upstream bearer", async (t) => {
   assert.equal(signOut.headers.get("location"), "/sign-in");
 
   // The copied cookie still decrypts, but every reader now treats the browser as signed out.
-  assert.equal((await inspect("access, revoked", await (await route("workspace/access")).GET(new Request(`${origin}/api/workspace/access`, { headers: { cookie } })))).status, 401);
+  const refused = await inspect("access, revoked", await (await route("workspace/access")).GET(new Request(`${origin}/api/workspace/access`, { headers: { cookie } })));
+  assert.equal(refused.status, 401);
+  assert.deepEqual(await refused.json(), { error: "session_revoked" });
   const revoked = await page("page, revoked", cookie);
   assert.doesNotMatch(revoked, /Signed in as/);
   assert.match(revoked, /Continue with Google/);

@@ -7,7 +7,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, Suspense, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Nav } from "@/components/nav";
-import { accessOutcome, serviceHeader, type ServiceSessionView } from "@/lib/m8/workspace-access-state";
+import { accessOutcome, refusalCode, serviceHeader, type ServiceSessionView } from "@/lib/m8/workspace-access-state";
 import { Shell, type Axis } from "./shell";
 
 type Publish = (view: ServiceSessionView) => void;
@@ -88,7 +88,9 @@ function ServiceShell({ pathname, label, children }: { pathname: string; label: 
     (async () => {
       try {
         const response = await fetch("/api/workspace/access", { cache: "no-store", signal: request.signal });
-        const outcome = accessOutcome(response.status, { online: navigator.onLine, hadSession: false });
+        const code = response.ok ? null : await refusalCode(response);
+        if (request.signal.aborted) return;
+        const outcome = accessOutcome(response.status, { online: navigator.onLine, hadSession: false }, code);
         if (outcome !== "current") return setView({ outcome });
         const body = (await response.json().catch(() => null)) as { userId?: unknown } | null;
         if (request.signal.aborted) return;

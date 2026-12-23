@@ -23,7 +23,7 @@ export default function OnboardingPage() {
 <h1>Workspace setup</h1>
 <p>Every way access can be missing, what it means and what to do next.</p>
 <OfflineReferenceNotice />
-<StatePanel title="Each access problem has its own message and next step" action={{href:"/workspace/access",label:"Organization entry"}}>Thirteen situations, each with its own message and next step. &ldquo;No organization&rdquo; appears once organization sign-in is available. &ldquo;Invitation expired&rdquo; and &ldquo;Missing profile&rdquo; are shown as &ldquo;No membership&rdquo; until the access service reports them.</StatePanel>
+<StatePanel title="Each access problem has its own message and next step" action={{href:"/workspace/access",label:"Organization entry"}}>Sixteen situations, each with its own message and next step. &ldquo;No organization&rdquo; appears once organization sign-in is available. &ldquo;Invitation expired&rdquo; and &ldquo;Missing profile&rdquo; are shown as &ldquo;No membership&rdquo; until the access service reports them.</StatePanel>
 <div className="col" style={{gap: "12px"}}>
 <h2 id="h-acs">Access states and their recoveries</h2>
 <div className="tw acs-table" role="region" tabIndex={0} aria-label="Access states and their recoveries"><table className="tbl">

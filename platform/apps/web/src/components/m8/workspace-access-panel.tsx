@@ -8,7 +8,7 @@ import {
   workspaceAccess,
   type WorkspaceAccess,
 } from "@/lib/m8/workspace-access";
-import { accessMessage, accessOutcome, formatCheckedAt } from "@/lib/m8/workspace-access-state";
+import { accessMessage, accessOutcome, formatCheckedAt, refusalCode, type AccessReason } from "@/lib/m8/workspace-access-state";
 import { signInHref } from "@/lib/m8/organization-sign-in";
 import { firstSentence } from "@/lib/m8/access-states";
 
@@ -25,7 +25,7 @@ type Ready = {
   checkedAt: Date;
 };
 type AccessState =
-  | { kind: "loading" | "signed_out" | "expired" | "denied" | "unavailable" }
+  | { kind: "loading" | "signed_out" | "expired" | "denied" | "unavailable" | AccessReason }
   /** Offline keeps the last successful answer of this page, shown with its time and without next-step links. */
   | { kind: "offline"; snapshot: Ready | null }
   | Ready;
@@ -86,8 +86,9 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
           signal: request.signal,
         });
         if (!response.ok) {
+          const code = await refusalCode(response);
           if (request.signal.aborted) return;
-          const outcome = accessOutcome(response.status, { online: navigator.onLine, hadSession: hadSession.current });
+          const outcome = accessOutcome(response.status, { online: navigator.onLine, hadSession: hadSession.current }, code);
           lastReady.current = null;
           if (outcome === "offline") return goOffline();
           setState({ kind: outcome === "current" ? "unavailable" : outcome });
@@ -261,14 +262,14 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
         {message}
       </p>
       {/* G01-S06: an unavailable or offline answer is also an alert; focus stays on "Check access again". */}
-      {!checking && (state.kind === "unavailable" || state.kind === "offline") && (
+      {!checking && (state.kind === "unavailable" || state.kind === "identity_unavailable" || state.kind === "offline") && (
         <p role="alert" className="sr-only">{firstSentence(message)}</p>
       )}
       {entry && (
         <section className="flex flex-col gap-3" aria-labelledby={`${entryId}-title`}>
           <h3 id={`${entryId}-title`} className="font-semibold">Ways in</h3>
           <ul className="grid gap-3 sm:grid-cols-2">
-            {(entry === "signed_out" || entry === "expired") && (
+            {(entry === "signed_out" || entry === "expired" || entry === "session_revoked" || entry === "mfa_required") && (
               <li className="flex flex-col gap-2 rounded-md border border-slate-700 p-3">
                 <p id={`${entryId}-sign-in`} className="text-sm">Your organization signs you in; GeFi keeps no passwords. This link opens the organization sign-in page and brings you back to this address.</p>
                 <Link className={`${linkClass} w-full justify-center sm:w-auto sm:self-start`} href={signInHref(returnPath)} aria-describedby={`${entryId}-sign-in`}>
