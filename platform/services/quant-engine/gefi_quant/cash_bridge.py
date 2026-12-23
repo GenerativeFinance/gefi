@@ -111,14 +111,14 @@ def bridge(request):
     compared = reconcile(routes)
     first = []
     for left, right in (("ledger", "plan"), ("ledger", "runway"), ("plan", "runway")):
-        # Money in and out are compared too: equal closes can hide a receipt and a payment missing together.
+        # Money in and out decide it, since closes differ only when these do and equal closes can hide a receipt and a payment missing together.
         for a, b in zip(routes[left], routes[right]):
             if (a["in"], a["out"]) != (b["in"], b["out"]):
                 first.append({"left": left, "right": right, "date": a["date"], "moneyInDeltaMinor": str(a["in"] - b["in"]), "moneyOutDeltaMinor": str(a["out"] - b["out"]),
                               "closeDeltaMinor": str(int(a["closeMinor"]) - int(b["closeMinor"]))})
                 break
     table = lambda wanted: [{"date": cut, **{f"{name}Minor": next(row["closeMinor"] for row in rows if row["date"] == cut) for name, rows in routes.items()}} for cut in wanted]
-    return {**common, "status": "reconciled" if compared["reconciled"] and not first else "breaks", "weekly": table(weeks), "monthly": table(months), "comparisons": compared["comparisons"],
+    return {**common, "status": "breaks" if first else "reconciled", "weekly": table(weeks), "monthly": table(months), "comparisons": compared["comparisons"],
             "breaks": compared["breaks"], "firstDifferences": first, "need": need["need"], "orderKnown": need["orderKnown"],
             "receivables": {"openMinor": str(sum(int(s["outstandingMinor"]) for s in states)), "writtenOffMinor": str(sum(int(s["writtenOffMinor"]) for s in states)),
                             "unresolvedMinor": str(sum(int(s["unresolvedMinor"]) for s in states)), "notCollectedMinor": {name: collections["amountByStatusMinor"][name] for name in NOT_CASH}},

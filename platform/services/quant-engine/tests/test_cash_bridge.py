@@ -120,6 +120,23 @@ class CashBridge(unittest.TestCase):
         request["ledger"]["events"] += [{"id": f"swap-{kind}", "date": "2027-04-05", "kind": kind, "amountMinor": "39000000", "order": None} for kind in ("receipt", "payment")]
         self.assertEqual(bridge(request)["need"], {"minimumMinor": "0", "maximumMinor": "1000000", "minimumDate": None, "maximumDate": "2027-04-05"})
 
+    def test_a_collection_has_no_assumed_place_among_the_payments_of_its_day(self):
+        request = company()
+        # 380,000 is spendable on 15 March, when 100,000 is collected and 400,000 is paid; 400,000 returns the next day.
+        request["ledger"]["events"] += [{"id": "out", "date": "2027-03-15", "kind": "payment", "amountMinor": "40000000", "order": 5},
+                                        {"id": "back", "date": "2027-03-16", "kind": "receipt", "amountMinor": "40000000", "order": None}]
+        result = bridge(request)
+        self.assertEqual((result["need"]["minimumMinor"], result["need"]["maximumMinor"], result["orderKnown"]), ("0", "3000000", False))
+
+    def test_each_route_records_the_digest_of_its_own_input(self):
+        digests = [row["inputSha256"] for row in bridge(company())["models"]]
+        self.assertEqual(len(set(digests)), 3)
+        for index, change in enumerate((lambda r: r["ledger"]["events"][0].update(id="equity-2"), lambda r: r["runway"]["cash"].update(thresholdMinor="1"), lambda r: r["plan"].update(thresholdMinor="1"))):
+            request = company()
+            change(request)
+            changed = [row["inputSha256"] for row in bridge(request)["models"]]
+            self.assertEqual([n for n in range(3) if changed[n] != digests[n]], [index])
+
     def test_refusals(self):
         def edited(change):
             request = company()
