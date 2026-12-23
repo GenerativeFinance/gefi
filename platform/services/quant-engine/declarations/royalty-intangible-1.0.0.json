@@ -1,0 +1,897 @@
+{
+ "declaration": "model-version-declaration",
+ "modelDefinitionId": "model-purchase-price-allocation",
+ "experimentId": "GF-M28",
+ "issue": 141,
+ "producer": {
+  "version": "royalty-intangible-1.0.0",
+  "modelVersionId": "royalty-intangible-1_0_0",
+  "module": "gefi_quant.royalty_intangible",
+  "entry": "gefi_quant.royalty_intangible.royalty_intangible",
+  "path": "services/quant-engine/gefi_quant/royalty_intangible.py",
+  "sha256": "2f57de5cdbb05af11156b00c7aa43e08ddfba7a8999d7634ec29c25d98c93e58",
+  "dependencies": [
+   {
+    "path": "services/quant-engine/gefi_quant/__init__.py",
+    "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cash.py",
+    "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/reference_common.py",
+    "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+   }
+  ]
+ },
+ "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+ "dataRequirement": "none",
+ "capability": "deterministic",
+ "units": {
+  "money": "Nonnegative integer minor units of one currency, as canonical strings. The book adjustment is signed. No FX is performed.",
+  "rates": "Integer parts per million: royalty and cash tax 0 to 1,000,000; annual discount rate 0 to 10,000,000.",
+  "exact": "Yearly amounts and present values are exact reduced ratios of minor units."
+ },
+ "horizon": "1 to 50 whole years after the valuation date, the same number in every case. Each year's amount is discounted from the end of that year.",
+ "rounding": "One half-even rounding of each case's exact present-value total to minor units. Yearly amounts are never rounded.",
+ "missingValues": "A null book value leaves the book adjustment null; it is not treated as zero. All three cases are required.",
+ "refusals": {
+  "typed": "NumericalError codes: INPUT_FIELDS, INVALID_ID, INVALID_DATE, NEGATIVE_DOMAIN, VALUATION_CASES_REQUIRED, VALUATION_HORIZON_LIMIT, VALUATION_HORIZONS_DIFFER and the shared amount and integer range codes.",
+  "assurance": "proof_required returns a blocked result."
+ },
+ "permittedUse": [
+  "Research sensitivity of one identifiable intangible's relief-from-royalty value to supplied assumptions."
+ ],
+ "prohibitedUses": [
+  "Reporting the value as an audited, appraised or specialist-approved fair value.",
+  "Posting an allocation, journal or tax basis from it without independent accounting, valuation and tax review.",
+  "Use on real transaction records, or in a production or automated workflow, without separate authorization."
+ ],
+ "limitations": [
+  "The supplied revenue, comparable royalty, cash tax and discount rates are assumptions.",
+  "No terminal value, market comparable selection, tax amortization benefit, or specialist approval is inferred.",
+  "An acquisition-date value and tax basis still require independent review before allocation or journal preparation.",
+  "The registered GF-M28 study used the purchase-allocation producer. No study was run on this version."
+ ],
+ "evidence": {
+  "experimentStatus": "not_run",
+  "tests": [
+   "services/quant-engine/tests/test_royalty_intangible.py",
+   "evaluation/tests/test_royalty_intangible_declaration.py"
+  ]
+ },
+ "inputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "assetId",
+   "currency",
+   "minorDigits",
+   "valuationDate",
+   "bookValueMinor",
+   "cases",
+   "requestedAssurance"
+  ],
+  "properties": {
+   "assetId": {
+    "type": "string",
+    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+   },
+   "currency": {
+    "type": "string",
+    "pattern": "^[A-Z]{3}$"
+   },
+   "minorDigits": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 6
+   },
+   "valuationDate": {
+    "type": "string",
+    "format": "date",
+    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+   },
+   "bookValueMinor": {
+    "oneOf": [
+     {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "cases": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "base",
+     "upside",
+     "downside"
+    ],
+    "properties": {
+     "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "royaltyRatePpm",
+       "cashTaxRatePpm",
+       "annualDiscountRatePpm",
+       "annualEligibleRevenueMinor"
+      ],
+      "properties": {
+       "royaltyRatePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+       },
+       "cashTaxRatePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+       },
+       "annualDiscountRatePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000000
+       },
+       "annualEligibleRevenueMinor": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        }
+       }
+      }
+     },
+     "upside": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "royaltyRatePpm",
+       "cashTaxRatePpm",
+       "annualDiscountRatePpm",
+       "annualEligibleRevenueMinor"
+      ],
+      "properties": {
+       "royaltyRatePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+       },
+       "cashTaxRatePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+       },
+       "annualDiscountRatePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000000
+       },
+       "annualEligibleRevenueMinor": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        }
+       }
+      }
+     },
+     "downside": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "royaltyRatePpm",
+       "cashTaxRatePpm",
+       "annualDiscountRatePpm",
+       "annualEligibleRevenueMinor"
+      ],
+      "properties": {
+       "royaltyRatePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+       },
+       "cashTaxRatePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+       },
+       "annualDiscountRatePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000000
+       },
+       "annualEligibleRevenueMinor": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+        }
+       }
+      }
+     }
+    }
+   },
+   "requestedAssurance": {
+    "enum": [
+     "none",
+     "proof_required"
+    ]
+   }
+  }
+ },
+ "outputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "assetId",
+     "currency",
+     "minorDigits",
+     "moneyUnit",
+     "valuationDate",
+     "projectionYears",
+     "computationStatus",
+     "bookValueMinor",
+     "accountingApproval",
+     "cases",
+     "indicativeRangeMinor",
+     "permittedUse",
+     "limitations"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M28"
+     },
+     "modelVersion": {
+      "const": "royalty-intangible-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "assetId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+     },
+     "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+     },
+     "minorDigits": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+     },
+     "moneyUnit": {
+      "const": "integer_minor_units"
+     },
+     "valuationDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+     },
+     "projectionYears": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     },
+     "computationStatus": {
+      "const": "computed_provisional"
+     },
+     "bookValueMinor": {
+      "oneOf": [
+       {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "accountingApproval": {
+      "const": "review_required"
+     },
+     "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "base",
+       "upside",
+       "downside"
+      ],
+      "properties": {
+       "base": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "assumptions",
+         "annual",
+         "presentValueMinorExact",
+         "indicativeFairValueMinor",
+         "indicativeBookAdjustmentMinor"
+        ],
+        "properties": {
+         "assumptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "royaltyRatePpm",
+           "cashTaxRatePpm",
+           "annualDiscountRatePpm",
+           "annualEligibleRevenueMinor"
+          ],
+          "properties": {
+           "royaltyRatePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+           },
+           "cashTaxRatePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+           },
+           "annualDiscountRatePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+           },
+           "annualEligibleRevenueMinor": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            }
+           }
+          }
+         },
+         "annual": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "year",
+            "eligibleRevenueMinor",
+            "grossRoyaltyMinorExact",
+            "afterTaxSavingsMinorExact",
+            "presentValueMinorExact"
+           ],
+           "properties": {
+            "year": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 50
+            },
+            "eligibleRevenueMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "grossRoyaltyMinorExact": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "afterTaxSavingsMinorExact": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "presentValueMinorExact": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            }
+           }
+          }
+         },
+         "presentValueMinorExact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "numerator",
+           "denominator"
+          ],
+          "properties": {
+           "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+           },
+           "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+           }
+          }
+         },
+         "indicativeFairValueMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+         },
+         "indicativeBookAdjustmentMinor": {
+          "oneOf": [
+           {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        }
+       },
+       "upside": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "assumptions",
+         "annual",
+         "presentValueMinorExact",
+         "indicativeFairValueMinor",
+         "indicativeBookAdjustmentMinor"
+        ],
+        "properties": {
+         "assumptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "royaltyRatePpm",
+           "cashTaxRatePpm",
+           "annualDiscountRatePpm",
+           "annualEligibleRevenueMinor"
+          ],
+          "properties": {
+           "royaltyRatePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+           },
+           "cashTaxRatePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+           },
+           "annualDiscountRatePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+           },
+           "annualEligibleRevenueMinor": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            }
+           }
+          }
+         },
+         "annual": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "year",
+            "eligibleRevenueMinor",
+            "grossRoyaltyMinorExact",
+            "afterTaxSavingsMinorExact",
+            "presentValueMinorExact"
+           ],
+           "properties": {
+            "year": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 50
+            },
+            "eligibleRevenueMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "grossRoyaltyMinorExact": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "afterTaxSavingsMinorExact": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "presentValueMinorExact": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            }
+           }
+          }
+         },
+         "presentValueMinorExact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "numerator",
+           "denominator"
+          ],
+          "properties": {
+           "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+           },
+           "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+           }
+          }
+         },
+         "indicativeFairValueMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+         },
+         "indicativeBookAdjustmentMinor": {
+          "oneOf": [
+           {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        }
+       },
+       "downside": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "assumptions",
+         "annual",
+         "presentValueMinorExact",
+         "indicativeFairValueMinor",
+         "indicativeBookAdjustmentMinor"
+        ],
+        "properties": {
+         "assumptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "royaltyRatePpm",
+           "cashTaxRatePpm",
+           "annualDiscountRatePpm",
+           "annualEligibleRevenueMinor"
+          ],
+          "properties": {
+           "royaltyRatePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+           },
+           "cashTaxRatePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+           },
+           "annualDiscountRatePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+           },
+           "annualEligibleRevenueMinor": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            }
+           }
+          }
+         },
+         "annual": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "year",
+            "eligibleRevenueMinor",
+            "grossRoyaltyMinorExact",
+            "afterTaxSavingsMinorExact",
+            "presentValueMinorExact"
+           ],
+           "properties": {
+            "year": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 50
+            },
+            "eligibleRevenueMinor": {
+             "type": "string",
+             "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "grossRoyaltyMinorExact": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "afterTaxSavingsMinorExact": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            },
+            "presentValueMinorExact": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "properties": {
+              "numerator": {
+               "type": "string",
+               "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+               "type": "string",
+               "pattern": "^[1-9][0-9]*$"
+              }
+             }
+            }
+           }
+          }
+         },
+         "presentValueMinorExact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "numerator",
+           "denominator"
+          ],
+          "properties": {
+           "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+           },
+           "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+           }
+          }
+         },
+         "indicativeFairValueMinor": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+         },
+         "indicativeBookAdjustmentMinor": {
+          "oneOf": [
+           {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     "indicativeRangeMinor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "low",
+       "high"
+      ],
+      "properties": {
+       "low": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+       },
+       "high": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+       }
+      }
+     },
+     "permittedUse": {
+      "const": "caller_supplied_valuation_sensitivity"
+     },
+     "limitations": {
+      "const": [
+       "The supplied revenue, comparable royalty, cash tax and discount rates are assumptions.",
+       "No terminal value, market comparable selection, tax amortization benefit, or specialist approval is inferred.",
+       "An acquisition-date value and tax basis still require independent review before allocation or journal preparation."
+      ]
+     }
+    }
+   },
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "code"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M28"
+     },
+     "modelVersion": {
+      "const": "royalty-intangible-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "blocked"
+     },
+     "code": {
+      "const": "UNSUPPORTED_CAPABILITY"
+     }
+    }
+   }
+  ]
+ }
+}
