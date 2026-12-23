@@ -33,7 +33,7 @@ const definition: ReportDefinition = { id: "cash", institutionId: "inst-1", enti
 /** The movements of the predeclared upload, scaled only to simulate a source error. */
 function ledger(runDigest: string, scale = 1n): Figure[] {
   const cents = (text: string) => BigInt(text.replace(/[,.]/g, "")) * scale;
-  const total = (type: string) => upload.rows.filter((r: string[]) => r[1] === type).map((r: string[]) => cents(r[6]!)).reduce((a: bigint, b: bigint) => a + b, 0n);
+  const rows: string[][] = upload.rows, total = (type: string) => rows.filter(r => r[1] === type).map(r => cents(r[6]!)).reduce((a, b) => a + b, 0n);
   const opening = BigInt(upload.control.currencies.USD.opening_cash), receipts = total("receipt"), rent = -total("disbursement");
   const figure = (id: string, minor: bigint, contributors: number, components: string[] = []): Figure => ({ id, label: `RESTRICTED-${id}`, runDigest, assumptionsDigest: hash("b"), sourceField: `f-${id}`, formula: "sum", currency: "USD", minor: minor.toString(), omission: null, contributors, components, caveats: [] });
   return [figure("opening", opening, 1), figure("receipts", receipts, 1), figure("rent", rent, 1), { ...figure("closing", opening + receipts + rent, 12, ["opening", "receipts", "rent"]), label: "Closing cash" }];
@@ -60,6 +60,10 @@ it("carries one fictional case from source rights to a corrected report", async 
   const copy = await prepareCopy(report, wrong, policy, day("04"));
   if (copy.status !== "prepared") throw new Error(copy.reason);
   expect(copy.package.files.map(f => new TextDecoder().decode(f.bytes)).join()).not.toContain("RESTRICTED");
+  // Even when a policy names a movement, too few contributors keep it out.
+  const wider = await prepareCopy(report, wrong, { ...policy, allowedFigureIds: ["closing", "rent"] }, day("04"));
+  if (wider.status === "prepared") expect(wider.package.files.map(f => new TextDecoder().decode(f.bytes)).join()).not.toContain("RESTRICTED");
+  expect(wider.status).toBe("prepared");
   const copyReview = await review(copy.copyDigest, day("04")), bank = grantCopy(copy, copyReview, "grant-1", day("05")), request = { recipientId: "bank-1", purpose: "credit-review", now: day("05") };
   const read = readCopy(copy, bank, request, { copyReview, sourceReviews: [wrongReview], sourcePermitted: reporting("bank-1") === "permitted" });
   expect(read.log.outcome).toBe("served");
