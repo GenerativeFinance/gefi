@@ -2,7 +2,12 @@
 
 macro-nowcast-evaluation-1.0.0 rows do not name their target, so growth and inflation errors are averaged together,
 and a repeated row is counted twice. Every score here is a 1.0.0 score over the rows of one target.
+
+targetPeriod is a quarter (2024Q1) or a month (2024-03). Any other spelling is refused, because two names for one
+period would hide a repeated forecast or two different actuals.
 """
+import re
+
 from .cash import NumericalError
 from .forecast_common import evaluation_meta, number, rows, utc
 from .macro_nowcast import evaluate_nowcasts as score_rows
@@ -21,6 +26,8 @@ def evaluate_nowcasts(request):
                     "actualPublishedAt forecastOrigin", at)
         for name in ("targetId", "targetPeriod", "unit", "geography", "horizon"):
             identity(row[name], f"{at}.{name}")
+        if not re.fullmatch(r"[0-9]{4}(?:Q[1-4]|-(?:0[1-9]|1[0-2]))", row["targetPeriod"]):
+            raise NumericalError("INVALID_PERIOD", f"{at}.targetPeriod")
         plain.append({k: v for k, v in row.items() if k not in ("targetId", "targetPeriod", "unit")})
     score_rows({"registration": request["registration"], "rows": plain})  # every 1.0.0 refusal, at its own row index
     for i, (row, scored) in enumerate(zip(request["rows"], plain, strict=True)):
