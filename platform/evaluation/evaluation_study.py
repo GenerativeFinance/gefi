@@ -165,8 +165,6 @@ def generated_paths(request, delivered):
         by_seed[seed] = {"paths": len(rows), "violations": sum(row["violations"] for row in rows), "tailCoverage": share(values, threshold) if values else None,
                          "distance": max(abs(share(values, x) - share(reference, x)) for x in {*values, *reference}) if values else None}
     rows = by_seed.values()
-    if any(row["paths"] == 0 for row in rows):
-        population = set()
     violations = sum(row["violations"] for row in rows)
     outside = [seed for seed, row in by_seed.items() if row["paths"] and (abs(row["tailCoverage"] - level) > tolerance or row["distance"] > delivered["distanceLimit"])]
     covered = [row["tailCoverage"] for row in rows if row["paths"]]
