@@ -58,7 +58,7 @@ export type Issue = {
   key: string; period: string; number: number; corrects: number | null; reason: string | null;
   attempts: { id: string; at: string; outcome: "generated" | "failed" | "suppressed" }[];
   outputDigest: string | null; snapshotDigest: string | null; notes: ("late" | "empty_period" | "snapshot_changed" | "backfill")[];
-  approvedDigest: string | null; deliveries: Delivery[]; usageEntries: number;
+  approvedDigest: string | null; withdrawn: { at: string; reason: string } | null; deliveries: Delivery[]; usageEntries: number;
 };
 export type ScheduleLedger = { issues: Issue[] };
 export const emptyLedger: ScheduleLedger = { issues: [] };
@@ -75,7 +75,7 @@ const update = (ledger: ScheduleLedger, issue: Issue): ScheduleLedger => {
 };
 const latest = (ledger: ScheduleLedger, key: string) => ledger.issues.filter(i => i.key === key).at(-1);
 const newIssue = (occurrence: Occurrence, number: number, corrects: number | null, reason: string | null): Issue =>
-  ({ key: occurrence.key, period: occurrence.period, number, corrects, reason, attempts: [], outputDigest: null, snapshotDigest: null, notes: [], approvedDigest: null, deliveries: [], usageEntries: 0 });
+  ({ key: occurrence.key, period: occurrence.period, number, corrects, reason, attempts: [], outputDigest: null, snapshotDigest: null, notes: [], approvedDigest: null, withdrawn: null, deliveries: [], usageEntries: 0 });
 
 /** Record one generation attempt. A second trigger, or a retry after a lost acknowledgment, returns the issued copy. */
 export async function generate(ledger: ScheduleLedger, scheduleInput: unknown, period: string, factInput: unknown, backfill = false): Promise<StepResult> {
@@ -113,7 +113,17 @@ const find = (ledger: ScheduleLedger, key: string, number: number) => { const is
 export function approveIssue(ledger: ScheduleLedger, key: string, number: number, outputDigest: string): StepResult {
   const issue = find(ledger, key, number);
   if (issue.outputDigest === null || issue.outputDigest !== outputDigest) return { ledger, result: "output_mismatch" };
+  if (issue.withdrawn) return { ledger, result: "approval_withdrawn" };
   return { ledger: update(ledger, { ...issue, approvedDigest: outputDigest }), result: "approved" };
+}
+
+/** A changed decision stops further delivery and opening. The issue is not approved again; a corrected one replaces it. */
+export function withdrawApproval(ledger: ScheduleLedger, key: string, number: number, at: string, reason: string): StepResult {
+  const issue = find(ledger, key, number);
+  if (!reason.trim()) return { ledger, result: "reason_required" };
+  if (issue.outputDigest === null) return { ledger, result: "not_generated" };
+  if (issue.withdrawn) return { ledger, result: "approval_withdrawn" };
+  return { ledger: update(ledger, { ...issue, withdrawn: { at: Timestamp.parse(at), reason } }), result: "withdrawn" };
 }
 
 /** Make the issue available in the private inbox. A changed snapshot always needs approval. Each recipient's result
@@ -125,6 +135,7 @@ export function deliver(ledger: ScheduleLedger, scheduleInput: unknown, key: str
   Timestamp.parse(now);
   if (issue.outputDigest === null) return { ledger, result: "not_generated" };
   if (latest(ledger, key)!.number !== number) return { ledger, result: "superseded" };
+  if (issue.withdrawn) return { ledger, result: "approval_withdrawn" };
   if ((schedule.approvalRequired || issue.notes.includes("snapshot_changed") || issue.corrects !== null) && issue.approvedDigest !== issue.outputDigest) return { ledger, result: "approval_required" };
   const deliveries = schedule.recipientIds.map((recipientId): Delivery => {
     const previous = issue.deliveries.find(d => d.recipientId === recipientId);
@@ -137,13 +148,14 @@ export function deliver(ledger: ScheduleLedger, scheduleInput: unknown, key: str
   return { ledger: update(ledger, { ...issue, deliveries }), result: "reconciled" };
 }
 
-/** Only opening the copy, with permission still in force, counts as retrieval. */
+/** Only opening the copy, with permission and approval still in force, counts as retrieval. */
 export function openCopy(ledger: ScheduleLedger, key: string, number: number, recipientId: string, now: string, permitted: boolean): StepResult {
   const issue = find(ledger, key, number);
   const delivery = issue.deliveries.find(d => d.recipientId === recipientId);
   if (!delivery || (delivery.state !== "available" && delivery.state !== "retrieved")) return { ledger, result: "not_available" };
   if (!permitted) return { ledger, result: "permission_withdrawn" };
   if (latest(ledger, key)!.number !== number) return { ledger, result: "superseded" };
+  if (issue.withdrawn) return { ledger, result: "approval_withdrawn" };
   if (delivery.state === "retrieved") return { ledger, result: "opened" };
   return { ledger: update(ledger, { ...issue, deliveries: issue.deliveries.map(d => d === delivery ? { ...d, state: "retrieved", at: Timestamp.parse(now) } : d) }), result: "opened" };
 }
