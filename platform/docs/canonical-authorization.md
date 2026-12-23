@@ -258,7 +258,7 @@ current server-side membership, not the demo identity.
 Today's complete route allowlist is in `authorization.ts`. Known reads require
 membership. Model/tool mutations require owner/admin/analyst/developer. Federation
 administration requires owner/admin/developer. User credentials cannot submit
-participant updates. Organization provisioning and identity/role administration
+participant updates. Organization provisioning and membership/role administration
 are not public API routes. Unknown routes/methods default to denial; future feature
 modules must register a reviewed policy instead of acquiring blanket access.
 
@@ -266,6 +266,27 @@ For isolated tests/demos, memory must be explicitly injected or `{mode:"demo"}`
 passed. Demo mode is rejected in a production process. Persistence process tests
 use a localhost-only, `NODE_ENV=test` guarded fixture bootstrap instead of weakening
 the ordinary runtime's missing-adapter guard.
+
+### Project administration (#1276)
+
+Owners and admins create and archive projects and manage grants through the API. Every change writes one audit event in
+the same transaction. Only owners and admins see those events in `GET /v1/audit`.
+
+| Route | Effect | Refusals |
+| --- | --- | --- |
+| `POST /v1/projects` with `Idempotency-Key`, `{name}` | 201 with the project, its first name and a grant of every permission to the creator. The same caller, key and name return the same project with 200. | 400 `invalid_idempotency_key`, `validation_failed`; 409 `idempotency_conflict` |
+| `POST /v1/projects/:projectId/archive` | Closes the project to every reader. Its records and audit events stay. No route reopens it. | 404 `not_found` |
+| `GET /v1/projects/:projectId/grants` | Every grant on the project, including revoked ones | 404 `not_found` |
+| `PUT /v1/projects/:projectId/grants/:userId`, `{permissions, expiresAt?}` | 201 for a new or reopened grant, 200 for a changed or unchanged one. The request replaces the whole grant. | 400 `validation_failed`, `grant_expiry_in_past`; 403 `grant_exceeds_actor`; 404 `not_found`; 409 `grantee_not_member` |
+| `POST /v1/projects/:projectId/grants/:userId/revocations` | Revokes the grant now | 404 `not_found` |
+
+- Any other role gets 403 `permission_denied`. An owner or admin without a current grant on the project gets 404, as for
+  a project that does not exist.
+- `grant_exceeds_actor` covers permissions the caller's own grant lacks, and an expiry later than the caller's own.
+- If the last owner or admin with a grant loses it, no route can restore access. An operator has to add a grant.
+- These routes run in `Repository.administer`, which may write projects and grants. The ordinary transaction still
+  refuses them, and neither may write memberships or users.
+- Members, roles and invitations are not implemented yet (#1276, second part).
 
 ### Runtime modes
 
