@@ -391,6 +391,11 @@ def check_fixtures(fixtures):
 
 def evidence(spec_path=DEFAULT_SPEC, root=infra.REPO, source_sha=None, isolation_path=infra.DEFAULT_SPEC,
              identities_path=identities.DEFAULT_SPEC, fixtures_path=FIXTURES):
+    return checked_snapshot(spec_path, root, source_sha, isolation_path, identities_path, fixtures_path)[0]
+
+
+def checked_snapshot(spec_path, root, source_sha, isolation_path, identities_path, fixtures_path, *, tools=()):
+    """Return evidence with its inspected declarations and inventory for the dry-run planner."""
     iso_subject, iso_findings, inv = infra.load_isolation(root, isolation_path)
     findings = [f("isolation_invalid", "isolation", f"{len(iso_findings)} isolation finding(s)")] + iso_findings if iso_findings else []
     id_rel, id_data, id_spec, own = infra.subject(identities_path, root)
@@ -408,9 +413,10 @@ def evidence(spec_path=DEFAULT_SPEC, root=infra.REPO, source_sha=None, isolation
     if fixtures is not None:
         findings += check_fixtures(fixtures)
     subjects = [iso_subject, (id_rel, id_data, id_spec), (rel, data, spec), (fx_rel, fx_data, fixtures)]
-    return infra.build_evidence("limits", root, subjects, findings, source_sha,
-                                tools=[Path(identities.__file__), Path(__file__)],
-                                extra={"production_inventory": inv.summary()})
+    report = infra.build_evidence("limits", root, subjects, findings, source_sha,
+                                  tools=[Path(identities.__file__), Path(__file__), *tools],
+                                  extra={"production_inventory": inv.summary()})
+    return report, (iso_subject[2], id_spec, spec), inv
 
 
 def main(argv=None):
