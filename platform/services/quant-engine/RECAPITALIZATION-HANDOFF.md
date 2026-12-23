@@ -7,3 +7,7 @@ Sources = existing cash + equity injection + opening new principal. Mandatory us
 Hand reference: cash20 + new200 = sources220; old100+interest5+penalty5 + fees5 =115; dividend100 leaves5. A year at10% pays20 interest on200; operating50 leaves35. A full sweep repays35 and leaves principal165/cash0. New borrowing80 leaves a mandatory funding gap15 and no dividend. A20% rate shock leaves15 cash; a50 revolver draw raises principal to250. Duplicate payoff IDs fail. A1000 dividend request pays105. Net debt195 / supplied EBITDA50 =3.9, headroom0.1 under an explicitly supplied4.0 limit; nonpositive EBITDA yields undefined ratios. No lender interpretation or ratings are inferred. Combined suite:98 methods, exact monetary/residual tolerance0.
 
 Remaining: partial refinancing, equity/conversion ownership changes, before/after agreement-specific coverage definitions, ratings and broader scenario experiments. Contracts #81, envelope #73, CI tiers #67 and API/UI remain integration gates. GF-M27 not_run; evidence is partial fixture evidence. Complete-workload proof unsupported.
+
+## Rate-sweep declaration (#140)
+
+`declarations/recapitalization-rate-sweep-1.0.0.json` pins the unchanged `recapitalization_scenarios` producer and its import closure. The nested input and outcome schemas are those of `recapitalization-1.1.0`. It records `not_run`: the registered GF-M27 study used 1.0.0.
