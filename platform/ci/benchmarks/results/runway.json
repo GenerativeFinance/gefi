@@ -1,0 +1,51 @@
+{
+  "version": "gefi.benchmark-result.v1",
+  "suite": "runway",
+  "experimentId": "BENCH-GF-M38",
+  "protocolSha256": "025fe72fbf9c06515d718b34c9fd6006a3b449da705b273a805d9fc7ea950437",
+  "modelVersionId": "runway-1_0_0",
+  "declarationSha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+  "inputSha256": "3ce94e9affeb566d0ac18d16d1e54cf92ece1c17b0840dfb059f93c4a1f73746",
+  "referenceSha256": "72a3ced05e176eb5fa583456b8e01f37e930435f6d2a85046304501f1d917443",
+  "sourceRevision": null,
+  "runtime": null,
+  "comparisons": [
+    {
+      "baselineId": "hand-derivation",
+      "baselineKind": "independent hand derivation",
+      "outcome": "not_run",
+      "reason": "registered_not_run",
+      "tolerance": [
+        {
+          "id": "no-difference",
+          "metricId": "reference-check-differences",
+          "unit": "checks",
+          "operator": "eq",
+          "threshold": 0,
+          "description": "every compared value equals its reference",
+          "basis": "exact_invariant",
+          "rationale": "The model uses exact integer and rational arithmetic with a stated rounding rule, so no difference is permitted."
+        },
+        {
+          "id": "all-checks-compared",
+          "metricId": "reference-checks-compared",
+          "unit": "checks",
+          "operator": "eq",
+          "threshold": 31,
+          "description": "31 of the 34 registered checks are compared",
+          "basis": "exact_invariant",
+          "rationale": "A run that compares fewer values must not pass. The producer reports a refused case as an error code without its field, so three registered field checks cannot be compared."
+        }
+      ],
+      "observed": null
+    },
+    {
+      "baselineId": "atlas-exact-balances",
+      "baselineKind": "independent recomputation of another method",
+      "outcome": "not_run",
+      "reason": "registered_not_run",
+      "tolerance": [],
+      "observed": null
+    }
+  ]
+}

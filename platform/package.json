@@ -13,6 +13,7 @@
     "db:migrate": "pnpm --filter @gefi/db migrate",
     "evidence:verify": "node --import ./apps/web/scripts/ts-extension-hook.mjs scripts/verify-evidence-export.mts",
     "evidence:reproduce": "node --import ./apps/api/node_modules/tsx/dist/loader.mjs scripts/evidence-reproduce.mts",
+    "evidence:benchmark": "node --import ./apps/api/node_modules/tsx/dist/loader.mjs scripts/evidence-benchmark.mts",
     "audit:prod": "node scripts/audit-dependencies.mjs",
     "test:security": "node --test scripts/audit-dependencies.test.mjs && pnpm --filter @gefi/web test:security",
     "audit:all": "node scripts/audit-dependencies.mjs security/reports/all --all"
