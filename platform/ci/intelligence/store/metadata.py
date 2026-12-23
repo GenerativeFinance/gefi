@@ -35,7 +35,7 @@ def _constraint(error: sqlite3.Error) -> StoreError:
     text = str(error)
     for code in ("alias_target_missing", "alias_immutable", "receipt_append_only", "artifact_identity_immutable",
                  "rights_history_preserved", "dedup_decision_final", "crosswalk_target_missing",
-                 "crosswalk_immutable", "register_history_preserved"):
+                 "crosswalk_immutable", "register_history_preserved", "merge_decision_final"):
         if code in text:
             return StoreError(code, text)
     if "FOREIGN KEY" in text:
@@ -143,7 +143,7 @@ class ProjectStore:
     def count(self, table: str) -> int:
         if table not in {"batches", "artifacts", "claims", "evidence", "rights", "aliases", "receipts",
                          "register_resources", "register_evidence", "register_versions", "register_crosswalk",
-                         "register_staging"}:
+                         "register_staging", "register_merge_proposals"}:
             raise StoreError("table_unknown", table)
         return self._conn.execute(f"SELECT count(*) FROM {table} WHERE project_id = ?", (self.project_id,)).fetchone()[0]
 
