@@ -15,6 +15,8 @@ import { createRunManifestRepository } from "../../../apps/api/src/run-manifests
 import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
 import { canonical, digest } from "../../schemas/src/domain/common.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { buildEvidenceBundle, verifyEvidenceBundle, type EvidenceRecords } from "../../schemas/src/domain/evidence-bundle.js";
+import type { ReplayReceipt } from "../../schemas/src/domain/replay.js";
 import { buildManifest, buildManifestV2, MANIFEST_V2, verifyManifest } from "../../schemas/src/domain/manifests.js";
 import { admitNewRunManifest } from "../../../apps/api/src/run-input-origin.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
@@ -1681,5 +1683,33 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     // The journey model is discoverable only at its current version, where only Downside has an approved policy.
     expect(contexts.contexts.filter((row: Context) => row.modelId === journey.model)
       .map((row: Context) => [row.scenarioName, row.modelVersion])).toEqual([["Downside", 2]]);
+  });
+
+  it("builds an evidence bundle from every stored cash run, live and after restore (#1262)", async () => {
+    const stored = await first.transaction(org, async state => state.cashRuns.map(row => {
+      const find = <T extends { id: string }>(rows: T[], id: string | null) => rows.find(candidate => candidate.id === id);
+      const receipt = find(state.runOutputs, row.receiptId)?.receipt as { artifact: { id: string } } | undefined;
+      const result = find(state.experimentResults, row.resultId)!;
+      const records: EvidenceRecords = {
+        kind: "cash_run", createdBy: row.createdBy, manifest: find(state.runManifests, row.manifestId)!.manifest,
+        plan: find(state.experimentPlans, result.planId)!.plan, attempt: find(state.runAttempts, row.attemptId)!.attempt, result: result.result,
+        receipt: receipt ?? null, ...(receipt && { artifact: Buffer.from(find(state.artifacts, receipt.artifact.id)!.content) }), protocol: null,
+        reproduction: receipt ? { replayClass: "exact_replay", command: `POST ${base}/${row.id}/replays` } : null,
+        reviews: [], hasUnscopedReview: state.cashReviews.some(review => review.runId === row.id),
+        replays: state.cashReplays.filter(replay => replay.originalRunId === row.id && replay.completedAt).map(replay => replay.result as ReplayReceipt),
+      };
+      return structuredClone(records);
+    }));
+    const bundles = await Promise.all(stored.map(buildEvidenceBundle));
+    for (const bundle of bundles) expect(await verifyEvidenceBundle(JSON.parse(JSON.stringify(bundle)))).toEqual(bundle);
+    // The suite leaves runs of each outcome, both manifest versions, a replayed run and one with a pre-scope review.
+    expect(new Set(bundles.map(bundle => bundle.subject.status))).toEqual(new Set(["passed", "blocked", "failed"]));
+    expect(new Set(bundles.map(bundle => "bound" in bundle.items.randomness))).toEqual(new Set([true, false]));
+    expect(bundles.some(bundle => JSON.stringify(bundle.items.review) === '{"absent":{"reason":"review_scope_not_recorded"}}')).toBe(true);
+    expect(bundles.every(bundle => !bundle.complete)).toBe(true);
+    const replayed = bundles.findIndex(bundle => bundle.replays.length > 0);
+    const before = await buildEvidenceBundle({ ...stored[replayed]!, replays: [] });
+    expect(bundles[replayed]!.subjectDigest).toBe(before.subjectDigest);
+    expect(bundles[replayed]!.bundleDigest).not.toBe(before.bundleDigest);
   });
 });
