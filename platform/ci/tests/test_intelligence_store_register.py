@@ -492,6 +492,22 @@ class LiveContract(unittest.TestCase):
         self.assertEqual(rg.resolve(store, "resources", "C02:1:R005"), "C02:1:R005")
 
 
+    def test_entry_ids_in_the_shapes_the_live_register_uses_are_admitted_as_written(self):
+        # Shapes copied from the 'Canonical Reconciliation' audit (23 Dec 2026): bracketed notes, long namespaced IDs,
+        # bare numbers. Each must survive exactly, so the Canonical candidate column can be matched later.
+        written = ["RES-071 [PENDING_REGISTER_LOOKUP]", "GEFI-PPLX-LOCAL-INTEL-R052", "001",
+                   "GEFI-GEMINI01-LOCAL-INTEL-20261218-A01-RES-001 [PENDING_REGISTER_LOOKUP]"]
+        _, store = fresh()
+        report = live_run(store, resources=[live_row("resources", agent="Gemini", wave="3", entry_id=entry)
+                                            for entry in written], evidence=[])
+        self.assertEqual(report.staged, {})
+        self.assertEqual(sorted(r[0] for r in store.select("SELECT resource_id FROM register_resources "
+                                                           "WHERE project_id = ?")),
+                         sorted(f"Gemini:3:{entry}" for entry in written))
+        self.assertEqual(rg.resolve(store, "resources", "Gemini:3:RES-071 [PENDING_REGISTER_LOOKUP]"),
+                         "Gemini:3:RES-071 [PENDING_REGISTER_LOOKUP]")
+        self.assertIsNone(rg.resolve(store, "resources", "Gemini:3:RES-071"))  # the note is part of the ID as written
+
 class EvidenceLinkMigration(unittest.TestCase):
     def test_a_database_at_0003_with_linked_evidence_upgrades_and_keeps_every_row(self):
         conn = mg.connect()

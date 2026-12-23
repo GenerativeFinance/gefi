@@ -1,10 +1,10 @@
 {
   "schema": "gefi.intel-register-contract.v2",
   "status": "headers_confirmed",
-  "status_note": "Headers are the exact row-1 values of the live Master Register's 'Resource Register' and 'Evidence Log' tabs, from a read-only audit of all 163 tabs on 22 Dec 2026. The record identity is inferred, not declared by the sheet: Entry ID is scoped to its agent and wave, so a record is Agent:Wave:Entry ID, the same form as the 'Canonical candidate' column of the 'Canonical Reconciliation' tab (e.g. C02:1:R001). The Evidence Log has no resource column, so evidence is imported unlinked. Neither tab has a historical-ID column.",
+  "status_note": "Headers are the exact row-1 values of the live Master Register's 'Resource Register' and 'Evidence Log' tabs, from a read-only audit of all 163 tabs on 22 Dec 2026. The record identity is inferred, not declared by the sheet: Entry ID is scoped to its agent and wave, so a record is Agent:Wave:Entry ID, the same form as the 'Canonical candidate' column of the 'Canonical Reconciliation' tab (e.g. C02:1:R001): 457 of its 463 rows equal their own Agent:Wave:Original ID, and sampled rows all exist in the Resource Register (read-only audit, 23 Dec 2026). Entry IDs are kept as written, bracketed notes such as 'RES-071 [PENDING_REGISTER_LOOKUP]' included. The Evidence Log has no resource column, so evidence is imported unlinked. Neither tab has a historical-ID column.",
   "namespace": "master-register",
-  "id_pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,127}$",
-  "id_component_pattern": "^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,63}$",
+  "id_pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/\\[\\]-]{0,127}$",
+  "id_component_pattern": "^[A-Za-z0-9][A-Za-z0-9 ._/\\[\\]-]{0,99}$",
   "historical_id_separators": [";", "|", "\n"],
   "max_rows_per_tab": 50000,
   "max_cell_chars": 50000,

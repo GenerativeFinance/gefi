@@ -195,6 +195,10 @@ things in that audit shape the import:
   uses in the 'Canonical Reconciliation' tab's `Canonical candidate` column, but the sheet does not declare it as a
   key. A part that is empty is staged `required_missing`; a part containing `:` is staged `identifier_invalid`,
   because the joined ID would be ambiguous. The original `Entry ID` and `Source file` stay in `fields_json`.
+  Entry IDs are kept as written, bracketed notes included: `RES-071 [PENDING_REGISTER_LOOKUP]` is a different ID
+  from `RES-071`. A second audit (23 Dec 2026) found 457 of the 463 'Canonical Reconciliation' rows equal their own
+  `Agent:Wave:Original ID`. The other 6 point at another row's ID and are marked "Exact metadata match — review
+  before merge", so they are merge proposals, not merges, and the importer does not treat them as aliases.
 - **Evidence is not linked to resources.** The Evidence Log has no resource column. The audit warns that
   `Official URL` is not a reliable join, so the importer does not guess: evidence is stored with `resource_id`
   NULL (migration 0004). Linking needs a verified reconciliation, which is not in this slice.
