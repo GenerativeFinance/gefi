@@ -85,6 +85,15 @@ class PaperPortfolio(unittest.TestCase):
         self.assertEqual((report['drawdown']['lossPpm'], report['expectedShortfall']['lossPpm']), (0, -11_936))
         self.assertEqual((report['stress'][0]['changeMinor'], report['mandate']['state']), ('-16800', 'breach'))
 
+    def test_an_older_rate_makes_a_converted_holding_stale_for_risk(self):
+        config = base()
+        config['ledger']['events'].pop()
+        config['ledger']['maxRateAgeDays'] = 1
+        config['valuations'][2]['rates'] = config['valuations'][1]['rates']
+        result = read_portfolio(config)
+        self.assertIsNotNone(result['ledger']['navMinor'])
+        self.assertEqual(result['risk']['report']['notCurrentlyPriced'], [{'id': 'DEF', 'state': 'stale', 'markDate': '2026-02-03'}])
+
     def test_a_date_uses_only_what_was_known_then(self):
         config = base()
         config['ledger']['events'][0]['availableOn'] = '2026-02-04'
