@@ -37,13 +37,16 @@ def _side(schedule, facilities, closing):
     for p in schedule['periods']:
         def total(key): return sum(int(f[key]) for f in p['facilities'])
         operating = int(p['operatingCashFlowMinor'])
-        carrying = total('interestDueMinor') + total('feesDueMinor')
+        # Refinanced arrears are settled at closing, outside every period, so neither side's coverage counts them.
+        carrying = total('accruedInterestMinor') + total('accruedFeesMinor')
+        arrears = total('interestDueMinor') + total('feesDueMinor') - carrying
         service = carrying + total('mandatoryPrincipalDueMinor')
         interest += total('accruedInterestMinor')
         charges += total('accruedFeesMinor')
         rows.append({'startDate': p['startDate'], 'endExclusive': p['endExclusive'],
                      'operatingCashFlowMinor': str(operating), 'accruedInterestMinor': str(total('accruedInterestMinor')),
                      'accruedFeesMinor': str(total('accruedFeesMinor')), 'scheduledDebtServiceMinor': str(service),
+                     'openingArrearsDueMinor': str(arrears),
                      'interestAndFeeCoverage': _over(operating, carrying), 'debtServiceCoverage': _over(operating, service),
                      'closingPrincipalMinor': str(total('closingPrincipalMinor')), 'closingCashMinor': p['closingCashMinor'],
                      'fundingShortfallMinor': p['fundingShortfallMinor']})
@@ -90,7 +93,7 @@ def recapitalization_before_after(c):
     prepayment = sum(int(f['prepaymentFeeMinor']) for f in recap['oldFacilities'])
     result = {**meta, 'currency': recap['currency'], 'minorDigits': recap['minorDigits'], 'closingDate': recap['closingDate'],
               'recapitalization': outcome, 'before': before, 'after': after,
-              'coverageDefinition': 'operating_cash_flow_over_amounts_due_not_a_covenant_definition'}
+              'coverageDefinition': 'operating_cash_flow_over_amounts_due_excluding_opening_arrears_not_a_covenant_definition'}
     unfunded = [name for name, side in (('before', before), ('after', after)) if side is None or side['fundingStatus'] != 'covered']
     if unfunded:
         return {**result, 'computationStatus': 'comparison_unavailable_unfunded', 'unfundedSides': unfunded, 'comparison': None}
@@ -104,6 +107,8 @@ def recapitalization_before_after(c):
         'basis': 'after_minus_before_over_the_supplied_periods_only',
         'interestChangeMinor': str(interest), 'recurringFeeChangeMinor': str(charges), 'oneTimeCostsMinor': str(fees + prepayment),
         'financingCostChangeMinor': str(interest + charges + fees + prepayment),
+        # Paid by both sides: in the first period if kept, at closing if refinanced.
+        'openingArrearsPaidMinor': str(sum(int(f['accruedInterestMinor']) for f in recap['oldFacilities'])),
         'lowestDebtServiceCoverageChange': ratio(low[1] - low[0]) if None not in low else None,
         # Cash paid to owners raises net debt one for one; it is a transfer, not a financing gain.
         'netDebtBridge': {'transactionFeesMinor': str(fees), 'prepaymentFeesMinor': str(prepayment), 'distributionMinor': str(paid),

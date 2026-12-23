@@ -33,8 +33,13 @@ class BeforeAfterTests(unittest.TestCase):
         # Before: due 5 + 8 = 13, cash 20 + 50 - 13 = 57, net debt 43. After: retained 5, due 20, cash 35, net debt 165.
         self.assertEqual((b['endingPrincipalMinor'], b['endingCashMinor'], b['endingNetDebtMinor']), ('100', '57', '43'))
         self.assertEqual((a['endingPrincipalMinor'], a['endingCashMinor'], a['endingNetDebtMinor']), ('200', '35', '165'))
-        self.assertEqual((exact(b['lowestDebtServiceCoverage']), exact(a['lowestDebtServiceCoverage'])), (F(50, 13), F(5, 2)))
-        self.assertEqual(exact(c['lowestDebtServiceCoverageChange']), F(5, 2) - F(50, 13))
+        # Coverage counts each side's own 8 and 20. This test once expected 50/13 before: the 5 of old arrears was in the
+        # kept side's service, while the refinanced side pays the same 5 at closing, outside every period.
+        self.assertEqual((exact(b['lowestDebtServiceCoverage']), exact(a['lowestDebtServiceCoverage'])), (F(25, 4), F(5, 2)))
+        self.assertEqual(exact(c['lowestDebtServiceCoverageChange']), F(-15, 4))
+        self.assertEqual([(s['periods'][0]['scheduledDebtServiceMinor'], s['periods'][0]['openingArrearsDueMinor']) for s in (b, a)],
+                         [('8', '5'), ('20', '0')])
+        self.assertEqual(c['openingArrearsPaidMinor'], '5')
         # Interest 20 - 8 = 12; one-time costs 5 + 5 = 10. The 100 paid to owners is not a financing cost.
         self.assertEqual((c['interestChangeMinor'], c['oneTimeCostsMinor'], c['financingCostChangeMinor']), ('12', '10', '22'))
         self.assertEqual(c['netDebtBridge'], {'transactionFeesMinor': '5', 'prepaymentFeesMinor': '5', 'distributionMinor': '100',
@@ -42,6 +47,30 @@ class BeforeAfterTests(unittest.TestCase):
             'endingNetDebtChangeMinor': '122', 'residualMinor': '0'})
         self.assertEqual((exact(b['openingMaturities']['weightedAverageTermDays']), exact(a['openingMaturities']['weightedAverageTermDays'])),
                          (730, 1461))
+
+    def test_identical_terms_change_no_coverage(self):
+        # 100,000 at 8% on both sides, 5,000 accrued, no fees. 13,000 of cash covers 8,000 of interest and fees 13/8 times.
+        c = config(); recap, kept = c['recapitalization'], c['keptDebt']; new = recap['proposedDebt']
+        recap.update(openingCashMinor='6000', requestedDistributionMinor='0', transactionFeesMinor='0')
+        recap['oldFacilities'][0].update(principalMinor='100000', accruedInterestMinor='5000', prepaymentFeeMinor='0')
+        kept['openingCashMinor'] = '6000'; kept['facilities'][0]['openingUnpaidInterestMinor'] = '5000'
+        new['facilities'][0]['ratePath'] = deepcopy(kept['facilities'][0]['ratePath'])
+        for debt in (kept, new):
+            debt['facilities'][0].update(openingPrincipalMinor='100000', commitmentMinor='100000', maturityDate='2028-01-01')
+            debt['periods'][0]['operatingCashFlowMinor'] = '13000'
+        r = recapitalization_before_after(c); b, a, d = r['before'], r['after'], r['comparison']
+        for side in (b, a):
+            [row] = side['periods']
+            self.assertEqual((exact(row['interestAndFeeCoverage']), exact(row['debtServiceCoverage'])), (F(13, 8), F(13, 8)))
+        # Both sides pay the 5,000 and end alike: 6,000 + 13,000 - 5,000 - 8,000 = 6,000.
+        self.assertEqual((exact(d['lowestDebtServiceCoverageChange']), d['openingArrearsPaidMinor']), (0, '5000'))
+        self.assertEqual((b['endingCashMinor'], a['endingCashMinor'], d['financingCostChangeMinor']), ('6000', '6000', '0'))
+
+    def test_only_arrears_due_leaves_coverage_undefined(self):
+        c = config(); c['keptDebt']['facilities'][0]['ratePath'][0]['referenceRatePpm'] = 0
+        r = recapitalization_before_after(c); [row] = r['before']['periods']
+        self.assertEqual((row['scheduledDebtServiceMinor'], row['openingArrearsDueMinor'], row['debtServiceCoverage']), ('0', '5', None))
+        self.assertEqual((r['before']['endingCashMinor'], r['comparison']['lowestDebtServiceCoverageChange']), ('65', None))
 
     def test_refinancing_concentration(self):
         c = config(); debt = c['recapitalization']['proposedDebt']; second = deepcopy(debt['facilities'][0])
@@ -87,6 +116,8 @@ class BeforeAfterTests(unittest.TestCase):
             self.assertEqual(r['recapitalization'], recapitalization_funding_priority(recap))
             if r['comparison']:
                 compared += 1
+                self.assertEqual([p['openingArrearsDueMinor'] for p in r['before']['periods']], [accrued, '0'])
+                self.assertEqual(r['comparison']['openingArrearsPaidMinor'], accrued)
                 self.assertEqual(r['comparison']['netDebtBridge']['residualMinor'], '0')
         self.assertGreater(compared, 100)
 

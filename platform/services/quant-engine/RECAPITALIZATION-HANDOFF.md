@@ -15,7 +15,7 @@ Remaining: partial refinancing, equity/conversion ownership changes, before/afte
 - The change in ending net debt is split into fees, penalties, distribution, new equity and the change in interest and recurring fees. The residual is exactly 0. A distribution appears there and never in financing cost.
 - Old facility identifiers, principal and accrued interest must match the payoff. Rates and maturities are caller inputs.
 - If either side cannot meet its payments there is no comparison, and the side is named.
-- Coverage is operating cash flow over amounts due, not a covenant definition.
+- Coverage is operating cash flow over amounts due, not a covenant definition. It excludes interest and fees already owed at opening, because a refinancing pays them at closing. The first period reports them as `openingArrearsDueMinor` and the comparison as `openingArrearsPaidMinor`.
 - Costs beyond the supplied periods are not compared, so a longer maturity can look cheaper than it is.
 
 No study was run on this version. Partial refinancing remains unsupported.
