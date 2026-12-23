@@ -163,8 +163,9 @@ export function valuationRunHistory(repository: Repository, principal: Principal
       }
     }
 
+    // A replay (#1265) is a child attempt of the same run: the history lists the run's own attempt, never a replay.
     const candidates = state.runAttempts.filter(row => row.organizationId === scope.tenantId &&
-      row.projectId === scope.projectId && manifests.has(row.manifestId))
+      row.projectId === scope.projectId && row.parentAttemptId === null && manifests.has(row.manifestId))
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() ||
         a.runId.localeCompare(b.runId) || a.id.localeCompare(b.id));
     const runs = new Map<string, (typeof candidates)[number]>();
@@ -241,7 +242,7 @@ export async function executeValuation(repository: Repository, principal: Princi
     return { ...modelBinding, datasets };
   }
   async function previous(state: MemoryStore, datasets: Awaited<ReturnType<typeof admittedContext>>["datasets"]) {
-    const prior = state.runAttempts.find(row => row.runId === runId && row.projectId === scope.projectId);
+    const prior = state.runAttempts.find(row => row.runId === runId && row.projectId === scope.projectId && row.parentAttemptId === null);
     if (!prior) return;
     const manifest = await verifyManifest(state.runManifests.find(row => row.id === prior.manifestId)?.manifest);
     if (manifest.body.parameters.requestDigest !== requestDigest) throw new Error("idempotency_conflict");

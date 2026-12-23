@@ -783,6 +783,34 @@ export const domainCashReplays = pgTable("domain_cash_replays", {
   foreignKey({ name: "domain_cash_replay_output", columns: [table.organizationId, table.outputReceiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
 ]);
 
+/** #1265: replays of a valuation run. Its trigger, runner checks and row-level security are in 0038. */
+export const domainValuationReplays = pgTable("domain_valuation_replays", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  originalRunId: text("original_run_id").notNull(),
+  originalAttemptId: text("original_attempt_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  attemptId: text("attempt_id").notNull(),
+  outputReceiptId: text("output_receipt_id"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestDigest: text("request_digest").notNull(),
+  binding: jsonb("binding").notNull(),
+  result: jsonb("result").notNull(),
+  runnerSourceRevision: text("runner_source_revision"),
+  runnerSourceDigest: text("runner_source_digest"),
+  runnerEngineSha256: text("runner_engine_sha256"),
+  runnerEnvironmentDigest: text("runner_environment_digest"),
+  createdBy: uuid("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+}, table => [
+  unique("domain_valuation_replay_idempotency").on(table.organizationId, table.createdBy, table.idempotencyKey),
+  foreignKey({ name: "domain_valuation_replay_original", columns: [table.organizationId, table.originalAttemptId], foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id] }),
+  foreignKey({ name: "domain_valuation_replay_attempt", columns: [table.organizationId, table.attemptId], foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id] }),
+  foreignKey({ name: "domain_valuation_replay_output", columns: [table.organizationId, table.outputReceiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
+]);
+
 const datasetScope = () => ({
   id: text("id").notNull(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),

@@ -134,6 +134,7 @@ export type MemoryStore = {
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   cashReplays: CashReplayRow[];
+  valuationReplays: ValuationReplayRow[];
   domainProjects: DomainProjectRow[];
   projectNames: ProjectNameRow[];
   projectGrants: ProjectGrantRow[];
@@ -212,6 +213,7 @@ export function createMemoryStore(): MemoryStore {
   modelActivations: [],
   modelActivationRevocations: [],
   cashReplays: [],
+  valuationReplays: [],
   domainProjects: [],
   projectNames: [],
   projectGrants: [],
@@ -368,6 +370,14 @@ export type DatasetSnapshotSourceRow = DatasetScopeRow & {
 export type CashReplayRow = {
   id: string; organizationId: string; projectId: string; originalRunId: string; attemptId: string;
   outputReceiptId: string | null; idempotencyKey: string; binding: unknown; result: unknown;
+  createdBy: string; createdAt: Date; completedAt: Date | null;
+};
+
+/** #1265: one replay of a stored valuation run. The runner columns are set together, once something was executed. */
+export type ValuationReplayRow = {
+  id: string; organizationId: string; projectId: string; originalRunId: string; originalAttemptId: string; manifestId: string;
+  attemptId: string; outputReceiptId: string | null; idempotencyKey: string; requestDigest: string; binding: unknown; result: unknown;
+  runnerSourceRevision: string | null; runnerSourceDigest: string | null; runnerEngineSha256: string | null; runnerEnvironmentDigest: string | null;
   createdBy: string; createdAt: Date; completedAt: Date | null;
 };
 

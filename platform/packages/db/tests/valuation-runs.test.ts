@@ -336,6 +336,29 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect((await foreign.request(retained.artifact.uri, { headers })).status).toBe(404);
         expect((await foreign.request(`${datasetPath}/${dataset.id}`, { headers })).status).toBe(404);
 
+        // #1265: the manifest of this run holds only its input's digest, so a replay needs the same bytes supplied again.
+        const replay = async (key: string, body: unknown, target = app) => {
+          const response = await target.request(`${base}/runs/${retained.runId}/replays`,
+            { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(body) });
+          return { status: response.status, body: await response.json() };
+        };
+        await sql`update domain_project_grants set permissions = permissions || ARRAY['replay:read','replay:run']
+          where organization_id=${org} and project_id=${project} and user_id=${user}`;
+        const notStored = { status: 503, body: { output: null, runner: null, replay: { status: "blocked", reason: "input_not_stored", outputDigest: null } } };
+        expect(await replay("snapshot-replay-no-input", { mode: "exact_replay" })).toMatchObject({ ...notStored,
+          body: { ...notStored.body, replay: { ...notStored.body.replay, inputMatch: null } } });
+        expect(await replay("snapshot-replay-other-input", { mode: "exact_replay", input: { ...input, openingCashMinor: "1" } })).toMatchObject({ ...notStored,
+          body: { ...notStored.body, replay: { ...notStored.body.replay, inputMatch: false } } });
+        expect(await replay("snapshot-replay", { mode: "exact_replay", input })).toMatchObject({ status: 200, body: {
+          attempt: { parentAttemptId: retained.attempt.id, manifestId: retained.manifest.manifestId },
+          replay: { status: "passed", inputMatch: true, outputMatch: true, outputDigest: retained.receipt.artifact.sha256 } } });
+        expect(JSON.stringify(await sql`select binding, result from domain_valuation_replays`)).not.toContain("openingCashMinor");
+        await sql`update domain_project_grants set permissions = array_remove(permissions, 'datasets:read')
+          where organization_id=${org} and project_id=${project} and user_id=${user}`;
+        expect((await replay("snapshot-replay-no-dataset-grant", { mode: "exact_replay", input })).status).toBe(404);
+        await sql`update domain_project_grants set permissions = permissions || ARRAY['datasets:read']
+          where organization_id=${org} and project_id=${project} and user_id=${user}`;
+
         // Interrupt receipt insertion after the worker succeeds. All run writes must roll back.
         await sql`create function fixture_interrupt_valuation_receipt() returns trigger language plpgsql as $$
           begin raise exception 'fixture interrupted receipt insertion'; end $$`;
@@ -371,7 +394,10 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect(await raced.json()).toEqual({ error: "dataset_use_denied" });
         expect((await run("snapshot-run", committed, second)).status).toBe(403);
         expect((await second.request(retained.artifact.uri, { headers })).status).toBe(403);
+        expect(await replay("snapshot-replay-revoked", { mode: "exact_replay", input })).toEqual({ status: 403, body: { error: "dataset_use_denied" } });
         expect(await scopedCounts()).toEqual(beforeRevocation);
+        await sql`update domain_project_grants set permissions = array_remove(array_remove(permissions, 'replay:read'), 'replay:run')
+          where organization_id=${org} and project_id=${project} and user_id=${user}`;
 
         // Re-enrollment and correction create new provenance rather than rewriting the old receipt.
         const policyDigest = await datasets.policy({ ...policy, version: 3 });
@@ -715,7 +741,12 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     const rows = await sql`select o.receipt, m.manifest->'body'->'datasets'->0->>'snapshotId' as snapshot
       from domain_run_outputs o join domain_run_manifests m
       on m.id=o.manifest_id and m.organization_id=o.organization_id
+      join domain_run_attempts a on a.id=o.attempt_id and a.organization_id=o.organization_id and a.parent_attempt_id is null
       where m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'modelVersionId'`;
+    // The one exact replay (#1265) has its own receipt, for a child attempt and the original's artifact.
+    expect(await sql`select r.result->>'status' as status, o.receipt->'artifact' = source.receipt->'artifact' as same
+      from domain_valuation_replays r join domain_run_outputs o on o.id=r.output_receipt_id
+      join domain_run_outputs source on source.attempt_id=r.original_attempt_id`).toEqual([{ status: "passed", same: true }]);
     // Eight liquidation and real-options receipts, four VC receipts, the spin-off output and funding
     // diagnostic, and the carve-out output with its two diagnostics.
     expect(rows).toHaveLength(17);
