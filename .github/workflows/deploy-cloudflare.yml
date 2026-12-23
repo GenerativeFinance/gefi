@@ -86,7 +86,7 @@ jobs:
           pnpm --filter @gefi/worker-api run build
           pnpm --filter @gefi/worker-compliance run build
 
-      # #93 row 6: build each deployed Worker once per environment and bind the exact bytes and the config
+      # #93 row 6: build each Worker once per environment and bind the exact bytes and the config
       # wrangler reads into a release manifest (platform/ci/cloudflare_release.py). The deploy job is unchanged.
       - name: Setup Python (release manifest helper)
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -225,8 +225,8 @@ jobs:
     # Deploy is gated on workflow_dispatch only — push events run the
     # `verify` job for fast CI signal but never trigger a real deploy.
     # This avoids first-run failures when `cloudflare-staging` /
-    # `cloudflare-prod` Environment secrets and `REPLACE_WITH_*` binding
-    # IDs in wrangler.jsonc haven't been filled in yet. Trigger manually:
+    # `cloudflare-prod` Environment secrets haven't been filled in yet.
+    # Trigger manually:
     #   gh workflow run deploy-cloudflare.yml -f env=staging
     if: github.event_name == 'workflow_dispatch'
     # Production deploys require the `cloudflare-prod` Environment to be
@@ -258,33 +258,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # gefi-auth is the only Worker deployed here. #1256 (hosting) moved the API to one managed region and retired the
+      # gefi-compliance and gefi-api deploys, and with them the /health smoke test, which probed gefi-api's hosts.
+      # gefi-auth has no public route to probe, so this step's exit status is the job's only deploy evidence.
       - name: Deploy gefi-auth
         run: pnpm --filter @gefi/worker-auth exec wrangler deploy --env "$DEPLOY_ENV"
-
-      # Order matters: gefi-api's Service binding depends on
-      # gefi-compliance existing in the target environment.
-      - name: Deploy gefi-compliance
-        run: pnpm --filter @gefi/worker-compliance exec wrangler deploy --env "$DEPLOY_ENV"
-
-      - name: Deploy gefi-api regional siblings (prod only)
-        if: env.DEPLOY_ENV == 'prod'
-        run: |
-          pnpm --filter @gefi/worker-api exec wrangler deploy --env eu
-          pnpm --filter @gefi/worker-api exec wrangler deploy --env us
-
-      - name: Deploy gefi-api (edge)
-        run: pnpm --filter @gefi/worker-api exec wrangler deploy --env "$DEPLOY_ENV"
-
-      # platform/ci/cloudflare_health.py (stdlib only, so the runner's python3 runs it) replaces a `curl | tee` loop
-      # that, without pipefail, stopped retrying after the first failed curl and then grepped for the text "ok":true.
-      # Same host per environment and the same budget; healthy means HTTP 2xx and a JSON object whose `ok` is true.
-      - name: Smoke test /health
-        run: |
-          if [ "$DEPLOY_ENV" = "prod" ]; then
-            HOST="api.gefi.io"
-          else
-            HOST="staging-api.gefi.io"
-          fi
-          # Allow up to 30 s for the deploy to propagate to the edge: 6 attempts, 5 s apart.
-          python3 ../../platform/ci/cloudflare_health.py --url "https://$HOST/health" --attempts 6 --delay 5 \
-            --body /tmp/health.json

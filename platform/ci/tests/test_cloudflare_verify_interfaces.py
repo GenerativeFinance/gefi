@@ -7,15 +7,15 @@
   deploy-cloudflare.yml's own verify job, and adds no step that job lacks.
 - Unaffected paths start neither interface and apply neither lane.
 - cloudflare_health.py retries 503 until success, gives up after the attempts, and rejects malformed JSON and a
-  false or absent `ok`, all against a local server. The deploy job's smoke step calls it: the step's own script is
-  replayed against the same server, next to the shell loop it replaced, kept here to show why (without `pipefail`,
-  `curl | tee` ended the retries on the first failed curl).
+  false or absent `ok`, all against a local server. It is replayed with the budget the retired gefi-api smoke step
+  used, next to the shell loop that step replaced, kept here to show why (without `pipefail`, `curl | tee` ended the
+  retries on the first failed curl).
+- The deploy job deploys gefi-auth and nothing else (#1256).
 """
 import ast
 import contextlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-import os
 from pathlib import Path
 import re
 import socket
@@ -102,6 +102,15 @@ class CallableInterfaceTests(unittest.TestCase):
         self.assertIn("name: cloudflare-${{ github.event.inputs.env || 'staging' }}", deploy)
         self.assertNotIn("cloudflare-verify.yml", (WORKFLOWS / "deploy-cloudflare.yml").read_text(),
                          "the deploy workflow is not rewired here (#1054/#1070 own it)")
+
+    def test_deploy_ships_gefi_auth_only(self):
+        # #1256 hosting: the API runs in one managed region, so no workflow deploys gefi-api or gefi-compliance again.
+        steps = run_steps(job_lines("deploy-cloudflare.yml", "deploy"))
+        self.assertEqual([step for step in steps if "wrangler" in step],
+                         ['pnpm --filter @gefi/worker-auth exec wrangler deploy --env "$DEPLOY_ENV"'])
+        for path in sorted(WORKFLOWS.glob("*.y*ml")):
+            with self.subTest(workflow=path.name):
+                self.assertNotRegex(path.read_text(), r"@gefi/worker-(api|compliance) exec wrangler deploy(?! --dry-run)")
 
 
 class UnaffectedPathTests(unittest.TestCase):
@@ -237,7 +246,7 @@ class HealthCheckTests(LocalServer, unittest.TestCase):
         self.assertEqual((len(handler.hits), healthy.hits), (2, []), "the redirect target was never asked")
 
     def test_checker_needs_only_the_standard_library(self):
-        # The deploy job has no setup-python step: the runner's python3 runs the file as it is.
+        # A deploy job needs no setup-python step for it: the runner's python3 runs the file as it is.
         tree = ast.parse(Path(health.__file__).read_text())
         imported = {name.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for name in node.names}
         imported |= {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
@@ -261,14 +270,6 @@ class HealthCheckTests(LocalServer, unittest.TestCase):
         self.assertEqual(raised.exception.code, 2)
 
 
-def smoke_step():
-    """deploy-cloudflare.yml's `Smoke test /health` run block, as main has it."""
-    lines = job_lines("deploy-cloudflare.yml", "deploy")
-    start = next(i for i, line in enumerate(lines) if line.strip() == "- name: Smoke test /health")
-    run = next(i for i in range(start, len(lines)) if lines[i].strip() == "run: |")
-    return "\n".join(line.strip() for line in main_protection._block(lines, run) if line.strip())
-
-
 # The six bodies the 13 December CI research replayed, and whether a deploy that answers them is healthy.
 SMOKE_FIXTURES = {"valid": ([(200, '{"ok":true}')], True, 1),
                   "valid with whitespace": ([(200, '{"ok": true}')], True, 1),
@@ -278,52 +279,22 @@ SMOKE_FIXTURES = {"valid": ([(200, '{"ok":true}')], True, 1),
                   "nested true under a false result": ([(200, '{"ok":false,"other":{"ok":true}}')], False, 6)}
 
 
-# setup-python exports LD_LIBRARY_PATH so its interpreter finds its own shared library (a9078330 restored it for a child
-# started with a restricted environment). The replays below start `python3` with little else, so they keep that one.
-INTERPRETER = {key: os.environ[key] for key in ("LD_LIBRARY_PATH",) if key in os.environ}
+class SmokeBudgetTests(LocalServer, unittest.TestCase):
+    """The checker's own command line, with the retired smoke step's budget: six attempts, and a failure exits 1."""
 
-
-class SmokeStepTests(LocalServer, unittest.TestCase):
-    """The deploy job's smoke step is the checker: same host per environment, same budget, and the step fails with it."""
-
-    def run_step(self, script, env, prelude=""):
-        workdir = ROOT / "infrastructure" / "cloudflare"  # the job's working directory; the step reaches the checker from it
-        return subprocess.run(["bash", "--noprofile", "--norc", "-e", "-c", prelude + script], cwd=workdir, capture_output=True, text=True,
-                              timeout=120, env={"PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", **INTERPRETER, **env})
-
-    def test_step_is_one_call_to_the_checker_with_the_loops_hosts_and_budget(self):
-        step = smoke_step()
-        for word in ("curl", "grep", "tee", "pipefail", "|", "sleep", "continue-on-error"):
-            self.assertNotIn(word, step)
-        self.assertEqual(step.count("python3 "), 1)
-        self.assertIn('python3 ../../platform/ci/cloudflare_health.py --url "https://$HOST/health" --attempts 6 --delay 5', step)
-        self.assertEqual((ROOT / "infrastructure" / "cloudflare" / "../../platform/ci/cloudflare_health.py").resolve(),
-                         Path(health.__file__).resolve())
-        # What the step asks for per environment, read from the arguments it would pass.
-        echo = 'python3() { printf "%s\n" "$@"; }\n'
-        for environment, host in (("prod", "api.gefi.io"), ("staging", "staging-api.gefi.io")):
-            done = self.run_step(step, {"DEPLOY_ENV": environment}, prelude=echo)
-            self.assertEqual(done.stdout.split(), ["../../platform/ci/cloudflare_health.py", "--url", f"https://{host}/health",
-                                                   "--attempts", "6", "--delay", "5", "--body", "/tmp/health.json"], done.stderr)
-        # It still follows the edge deploy, and nothing on the step lets a failed check pass or changes its shell.
-        lines = [line.strip() for line in job_lines("deploy-cloudflare.yml", "deploy")]
-        self.assertLess(lines.index("- name: Deploy gefi-api (edge)"), lines.index("- name: Smoke test /health"))
-        self.assertEqual(lines[lines.index("- name: Smoke test /health") + 1], "run: |")
-
-    def test_step_decides_the_six_fixtures_and_retries_through_one_503(self):
+    def test_checker_decides_the_six_fixtures_and_retries_through_one_503(self):
         for case, (script, healthy, requests) in SMOKE_FIXTURES.items():
             with self.subTest(case):
                 url, handler = self.serve(script)
                 body = Path(self.enterContext(tempfile.TemporaryDirectory())) / "health.json"
-                step = smoke_step().replace('"https://$HOST/health"', f'"{url}"').replace("--delay 5", "--delay 0")
-                step = step.replace("/tmp/health.json", str(body))
-                done = self.run_step(step, {"DEPLOY_ENV": "staging"})
-                self.assertEqual((done.returncode == 0, len(handler.hits)), (healthy, requests), done.stdout + done.stderr)
+                done = subprocess.run([sys.executable, health.__file__, "--url", url, "--attempts", "6", "--delay", "0",
+                                       "--body", str(body)], capture_output=True, text=True, timeout=120)
+                self.assertEqual((done.returncode, len(handler.hits)), (0 if healthy else 1, requests), done.stdout + done.stderr)
                 self.assertEqual(json.loads(done.stdout)["healthy"], healthy)
                 self.assertEqual(body.read_text(), script[-1][1])
 
 
-# The loop the step ran until it called the checker, kept so the reason stays reproducible.
+# The loop the smoke step ran until it called the checker, kept so the reason stays reproducible.
 REPLACED_SMOKE_LOOP = """\
 if [ "$DEPLOY_ENV" = "prod" ]; then
 HOST="api.gefi.io"

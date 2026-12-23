@@ -18,7 +18,7 @@ run_id=${4:?run id}
 helper="$(cd "$(dirname "$0")/../../.." && pwd)/platform/ci/cloudflare_release.py"
 export WRANGLER_SEND_METRICS=false
 
-# component:worker-directory:wrangler-env, in the deploy job's order (cloudflare_release.COMPONENTS).
+# component:worker-directory:wrangler-env, in release order (cloudflare_release.COMPONENTS).
 components() {
   case "$1" in
     staging) echo "auth:auth:staging compliance:compliance:staging api:api:staging" ;;

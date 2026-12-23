@@ -154,32 +154,18 @@ hostnames.
 
 ### 4. Deploy
 
-Order matters — the public edge has Service bindings to the regional
-siblings and to `gefi-compliance`, so those must exist first. The CI
-workflow does it for you (`workflow_dispatch` only); to run it manually:
+Only `gefi-auth` is deployed. The hosting decision in #1256 (web on Pages; API, workers and
+PostgreSQL in one managed region) retired the `gefi-api` and `gefi-compliance` deploys, so do not
+deploy them from here. The bootstrap, secret and DNS steps above that name those two Workers, and
+the checks in step 5, are kept as a record of how they were set up.
+
+`gefi-auth` is deployed by the GitHub Action (`workflow_dispatch` only):
 
 ```bash
-# From infrastructure/cloudflare:
-
-# 1. Compliance (no dependencies).
-pnpm --filter @gefi/worker-compliance exec wrangler deploy --env prod
-
-# 2. Regional gefi-api siblings (only depend on gefi-compliance).
-pnpm --filter @gefi/worker-api exec wrangler deploy --env eu
-pnpm --filter @gefi/worker-api exec wrangler deploy --env us
-
-# 3. Public edge gefi-api (depends on regional siblings + compliance).
-pnpm --filter @gefi/worker-api exec wrangler deploy --env prod
-
+gh workflow run deploy-cloudflare.yml -f env=staging
 ```
 
-Or trigger the GitHub Action — same order, fully scripted:
-
-```bash
-gh workflow run deploy-cloudflare.yml -f env=prod
-```
-
-### 5. Verify
+### 5. Verify (retired Workers, for the record)
 
 ```bash
 # Public edge — should always be 200.
@@ -253,21 +239,19 @@ fill in `INTERNAL_SIGNING_KEY`. `wrangler dev` reads it automatically.
 
 ## CI
 
-`.github/workflows/deploy-cloudflare.yml` has two jobs:
+`.github/workflows/deploy-cloudflare.yml` has three jobs:
 
 - **`verify`** runs on every push that touches `infrastructure/cloudflare/**`.
   Typechecks + runs vitest + does a `wrangler deploy --dry-run` for each
-  Worker. No Cloudflare credentials needed.
+  Worker, including the retired ones while their sources are here. No Cloudflare credentials needed.
+- **`candidate`** records whether the commit may be released, and stops a dispatched run that may not.
 - **`deploy`** runs on `workflow_dispatch` *only* — i.e. you trigger it
   manually with `gh workflow run deploy-cloudflare.yml -f env=staging`.
-  Deploys `gefi-auth`, `gefi-compliance`, the production regional API
-  Workers when applicable, and the API edge, gated on the
+  Deploys `gefi-auth` only (#1256), gated on the
   `cloudflare-{staging,prod}` Environment in repo settings.
 
 The deploy job is intentionally manual so a fresh clone can land in `main`
-without crashing CI on missing secrets / un-filled `REPLACE_WITH_*`
-binding IDs. Once you've completed the bootstrap above, dispatch the
-workflow.
+without crashing CI on missing secrets.
 
 Required repo Secrets:
 
