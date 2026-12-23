@@ -2,6 +2,7 @@
 
 import ast
 from fractions import Fraction
+import inspect
 from pathlib import Path
 import random
 import sys
@@ -49,7 +50,7 @@ class DebtPropertyTests(unittest.TestCase):
                     rates=[Fraction(rng.randint(0, 3000), 10**4) for _ in range(n)], scheduled_principal=scheduled,
                     fees=[rng.randint(0, 1000) for _ in range(n)], grace_periods=grace, arrears_rate=Fraction(rng.randint(0, 500), 10**4),
                     default_after=rng.choice([None, 1, 2, 3]), sweep=Fraction(rng.randint(0, 10), 10), reserve=rng.randint(0, 10**5),
-                    rounding=rng.choice(["half_even", "half_up", "floor"]))
+                    balloon_final=True, rounding=rng.choice(["half_even", "half_up", "floor"]))
 
     def test_cash_principal_and_buckets_are_conserved_and_default_stops_the_schedule(self):
         rng = random.Random(1641)
@@ -74,9 +75,25 @@ class DebtPropertyTests(unittest.TestCase):
                 self.assertEqual(len(out["periods"]), len(args["cfads"]))
         self.assertLessEqual({"repaid", "arrears", "defaulted"}, statuses)  # every terminal state is exercised
 
+    def test_every_contract_term_must_be_stated(self):
+        terms = {"principal": 1000, "cash": 0, "cfads": [2000], "rates": [Fraction(1, 200)], "scheduled_principal": [0], "fees": [0],
+                 "balloon_final": True, "grace_periods": 0, "arrears_rate": Fraction(0), "default_after": None,
+                 "sweep": Fraction(0), "reserve": 0, "rounding": "half_even"}
+        self.assertEqual(debt.schedule(**terms)["periods"][0]["closingPrincipal"], 0)
+        self.assertEqual(set(inspect.signature(debt.schedule).parameters), set(terms))
+        for name in terms:
+            with self.subTest(name), self.assertRaisesRegex(TypeError, f"'{name}'"):
+                debt.schedule(**{key: value for key, value in terms.items() if key != name})
+        for name, value, code in (("rounding", "", "ROUNDING_MODE"), ("rounding", None, "ROUNDING_MODE"), ("rounding", "HALF_EVEN", "ROUNDING_MODE"),
+                                  ("balloon_final", None, "NOT_BOOLEAN"), ("balloon_final", 1, "NOT_BOOLEAN"), ("fees", None, "SCHEDULE_LENGTH")):
+            with self.subTest(name, value=value), self.assertRaises(OracleError) as caught:
+                debt.schedule(**{**terms, name: value})
+            self.assertEqual(caught.exception.code, code)
+
     def test_grace_periods_never_trigger_default(self):
         out = debt.schedule(principal=1000, cash=0, cfads=[0, 0, 0], rates=[Fraction(1, 10)] * 3, scheduled_principal=[0, 0, 0],
-                            grace_periods=2, default_after=1)
+                            fees=[0, 0, 0], balloon_final=True, grace_periods=2, arrears_rate=Fraction(0), default_after=1,
+                            sweep=Fraction(0), reserve=0, rounding="half_even")
         self.assertEqual(out["defaultPeriod"], 2)
         self.assertEqual(out["periods"][1]["closingPrincipal"], 1210)  # 1000 -> 1100 -> 1210 capitalised
 
