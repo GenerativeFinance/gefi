@@ -21,9 +21,9 @@ modules, GF-M42 and GF-M48 are unchanged.
 - **Covenant tests** add the draw's interest and principal repayment to the debt service of the period in which they are
   paid. A breach on or before settlement blocks the draw. A later breach is reported.
 - **A draw left outstanding is not silent.** `draw_outstanding_past_maturity` is listed when the facility matures before
-  the repayment, or before the horizon ends with no repayment. `interest_unpaid_at_horizon_end` is listed when interest
-  accrues after the last payment. `accruedUnpaidInterestMinor` gives that amount up to `endExclusive`; it is not in the
-  balances or in `financingCostsMinor`.
+  the repayment, or before the horizon ends with no repayment.
+  `accruedUnpaidInterestMinor` gives the interest accrued up to `endExclusive` that no payment covers. It is not in the
+  balances or in `financingCostsMinor`, and it is not due while the facility runs.
 - **Authorized cash, conditional borrowing and indications stay apart.** A saved opportunity, an introduction and a
   conditional indication each contribute zero settled cash and change no other figure.
 

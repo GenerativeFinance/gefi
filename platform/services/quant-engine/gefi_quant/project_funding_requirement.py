@@ -240,12 +240,10 @@ def project_funding_requirement(config: dict) -> dict:
     unresolved += [{"code": code, "evidenceId": facility["termsEvidenceId"]} for code in facility["drawBlockers"]]
     if int(facility["requestedDrawShortfallMinor"]):
         unresolved.append({"code": "draw_limit", "evidenceId": facility["termsEvidenceId"]})
-    # The schedule shows no payment for either of these, so its balances alone would look complete.
+    # The schedule shows no payment for this, so its balances alone would look complete.
     if principal and day(facility["maturityDate"], "maturityDate") < (draw.repayment[0] if draw.repayment else end):
         unresolved.append({"code": "draw_outstanding_past_maturity", "evidenceId": facility["termsEvidenceId"]})
     owed = draw.unpaid_interest(principal, end)
-    if owed:
-        unresolved.append({"code": "interest_unpaid_at_horizon_end", "evidenceId": facility["termsEvidenceId"]})
     for row in covenants:
         if row["status"] == "breach":
             before = day(row["testDate"], "testDate") <= draw.settles

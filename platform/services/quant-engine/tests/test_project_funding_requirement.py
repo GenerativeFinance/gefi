@@ -119,8 +119,7 @@ class ProjectFundingRequirementTests(unittest.TestCase):
         with_interest = project_funding_requirement(config(events, proposedDraw=proposed, covenantTests=[test]))
         self.assertEqual(with_interest["leastDraw"]["principalMinor"], "6060607")  # ceil(6,000,000 / 0.99)
         self.assertEqual(with_interest["covenantTests"][0]["drawInterestMinor"], "60607")
-        # The loan stays out after its one interest payment, so what accrues from there is also unresolved.
-        self.assertEqual(codes(with_interest), ["interest_unpaid_at_horizon_end", "covenant_breach_after_draw"])
+        self.assertEqual(codes(with_interest), ["covenant_breach_after_draw"])
         # Interest paid on the test date belongs to that test, and only to that one.
         pair = [{**test, "id": "same-day", "testDate": "2026-04-01"}, test]
         rows = project_funding_requirement(config(events, proposedDraw=proposed, covenantTests=pair))["covenantTests"]
@@ -174,7 +173,7 @@ class ProjectFundingRequirementTests(unittest.TestCase):
             with self.subTest(rate=rate, payments=len(payments)):
                 result = project_funding_requirement(config(events, proposedDraw=draw(annualRatePpm=rate, interestPayments=payments)))
                 self.assertEqual(result["hypotheticalFundedSchedule"]["accruedUnpaidInterestMinor"], owed)
-                self.assertEqual(codes(result), ["interest_unpaid_at_horizon_end"] if rate else [])
+                self.assertEqual(codes(result), [])  # like the principal, it is not due before maturity
         # Interest settled with the repayment leaves nothing owed.
         final = {"date": "2026-07-01", "order": 1}
         cleared = draw(annualRatePpm=120_000, interestPayments=[final], repayment={**final, "order": 2})
