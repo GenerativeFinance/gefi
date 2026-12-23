@@ -14,3 +14,15 @@ Session02 contract requirements: root currency/minorDigits; every ledger flow an
 
 
 Final full-suite regression: 193 collected methods, zero failures/skips, tested source `7d25a382ae5ffb15cc6faaee328f13f11320f5cb`; actual command/runtime/log digest in tests/reference_studies/liquidity-2026-12-03-regression.json. The shared reference harness rejects optimized Python before assertions can be disabled. All existing numerical files relative to #311 remain byte-unchanged.
+
+## liquidity-stress-1.1.0: shocks by declared exposure (#120)
+
+`gefi_quant.liquidity_shock_scope.scoped_liquidity_stress`. 1.0.0 applies one set of coefficients to every flow, so it cannot express an idiosyncratic, a market-wide and a combined shock on the same positions.
+
+- Every flow and collateral asset states its `exposure`: `none`, `idiosyncratic`, `market_wide` or `both`. Nothing is assumed.
+- `shocks` holds two owned, dated shocks with 1.0.0's coefficient domains. `scope` picks the ladder returned; `scopeComparison` gives the outcome of all four scopes.
+- `combinationRule` is the caller's choice where both shocks hit one item. `compound` multiplies multipliers and retained collateral value and adds delays. `worst_of` takes the more adverse of each. Neither is approved by a model owner.
+- Restricted releases must be `none`: 1.0.0 never stresses them.
+- Amounts are stressed and rounded once, then settled by the unchanged 1.0.0 ladder. On 150 seeded ladders, exposing everything to one shock reproduces 1.0.0 exactly.
+
+1.0.0, its reference study and the retained GF-M07 studies are unchanged. LCR and NSFR stay unavailable without an approved rule pack.
