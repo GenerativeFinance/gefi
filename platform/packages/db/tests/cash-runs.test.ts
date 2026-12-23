@@ -524,7 +524,8 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect((await sql`select kind from audit_events where subject_id=${row.id} and kind like 'financial.cash.review.%'`).length).toBe(6);
   }, 30_000);
 
-  it("keeps an audit chain that verifies and names an edited or missing review decision (#1275)", async () => {
+  // Each phase needs its own name: CI counts a name that passes in both as a failure.
+  for (const phase of ["live", "after restore"]) it.runIf(restored === (phase === "after restore"))(`keeps an audit chain that verifies and names an edited or missing review decision, ${phase} (#1275)`, async () => {
     const url = process.env.TEST_CASH_DATABASE_URL!;
     const chain = async () => (await verifyAuditChains(url)).organizations.find(row => row.organizationId === org)!;
     const clean = await chain();
