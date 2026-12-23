@@ -1,0 +1,20 @@
+test_balanced (sample_case.Ledger.test_balanced) ... ok
+test_fails (sample_case.Ledger.test_fails) ... FAIL
+test_known_gap (sample_case.Ledger.test_known_gap) ... expected failure
+test_prints_before_result (sample_case.Ledger.test_prints_before_result) ... noise from inside a test
+ok
+test_skipped (sample_case.Ledger.test_skipped) ... skipped 'not on this runner'
+
+======================================================================
+FAIL: test_fails (sample_case.Ledger.test_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/ROOT/sample_case.py", line 14, in test_fails
+    self.assertEqual(1, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^
+AssertionError: 1 != 2
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+FAILED (failures=1, skipped=1, expected failures=1)

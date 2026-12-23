@@ -179,5 +179,186 @@ class PartnerResultsSchemaTests(unittest.TestCase):
         self.assertEqual(self.schema["$defs"]["outcome"]["enum"], shared)
 
 
+# Each forbidden field, one at a time. Values are fictional and shaped like the real thing.
+FORBIDDEN_FIELDS = (
+    ("name", "Example Capital"), ("partner_name", "Example Capital"), ("company_name", "Example Labs"),
+    ("legal_name", "Example Capital LLC"), ("person", "Jane Doe"), ("contact", "Jane Doe"),
+    ("email", "analyst@example.com"), ("domain", "example.com"), ("website", "https://example.com"),
+    ("url", "https://example.com/deck"), ("linkedin", "https://www.linkedin.com/company/example"),
+    ("phone", "+1 555 0100"), ("address", "1 Example Street"), ("city", "Exampleton"), ("country", "XX"),
+    ("revenue", "2400000.00"), ("arr", "1200000.00"), ("mrr", "100000.00"), ("ebitda", "-300000.00"),
+    ("cash", "5400000.00"), ("burn", "220000.00"), ("runway_months", 18), ("valuation", "20000000.00"),
+    ("pre_money", "16000000.00"), ("post_money", "20000000.00"), ("round_size", "4000000.00"),
+    ("cost", 4200), ("cost_amount", "4200.00"), ("partner_cost", 4200), ("partner_cost_amount", "4200.00"),
+    ("price", "5000.00"), ("fee", "5000.00"),
+    ("notes", "Spoke with Jane at Example Capital"), ("comments", "Jane prefers email"),
+    ("free_text", "Example Capital, Series A"), ("description", "Example Capital pilot"),
+    ("transcript", "..."), ("attachment", "deck.pdf"),
+)
+
+
+def objects_in(record):
+    """Every JSON object in a record, as (path, the dict inside a deep copy of record) pairs."""
+    root = copy.deepcopy(record)
+    out = []
+
+    def walk(node, path):
+        if isinstance(node, dict):
+            out.append((path or "<record>", node))
+            for key, value in node.items():
+                walk(value, f"{path}/{key}")
+    walk(root, "")
+    return root, [p for p, _ in out]
+
+
+def with_field(record, path, field, value):
+    root = copy.deepcopy(record)
+    node = root
+    for key in [k for k in path.split("/") if k and k != "<record>"]:
+        node = node[key]
+    if field in node:  # an allowed field of the same name (measures/cost); this test only adds fields
+        return None
+    node[field] = value
+    return root
+
+
+class ForbiddenFieldTests(unittest.TestCase):
+    """Refs #1251: each forbidden field is rejected on its own, at every object of every kind."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = json.loads(SCHEMA_PATH.read_text())
+        cls.validator = jsonschema.Draft202012Validator(cls.schema, format_checker=jsonschema.FormatChecker())
+
+    def assertRejected(self, record):
+        self.assertFalse(self.validator.is_valid(record))
+
+    def test_each_forbidden_field_is_rejected_at_every_object(self):
+        for base in (PARTNER, TEST, PROPOSAL):
+            self.assertTrue(self.validator.is_valid(base))
+            _, paths = objects_in(base)
+            for path in paths:
+                for field, value in FORBIDDEN_FIELDS:
+                    record = with_field(base, path, field, value)
+                    if record is None:
+                        continue
+                    with self.subTest(kind=base["kind"], at=path, field=field):
+                        self.assertRejected(record)
+
+    def test_every_object_in_the_schema_is_closed(self):
+        # if/then/else/not subschemas only constrain an object already declared (and closed) above them.
+        open_objects = []
+
+        def walk(node, path):
+            if path.rsplit("/", 1)[-1] in ("if", "then", "else", "not"):
+                return
+            if isinstance(node, dict):
+                if node.get("type") == "object" or "properties" in node:
+                    if node.get("additionalProperties") is not False:
+                        open_objects.append(path)
+                for key, value in node.items():
+                    walk(value, f"{path}/{key}")
+            elif isinstance(node, list):
+                for i, value in enumerate(node):
+                    walk(value, f"{path}/{i}")
+        walk(self.schema["$defs"], "#/$defs")
+        self.assertEqual(open_objects, [])
+
+    def test_cost_is_only_a_band_or_not_disclosed(self):
+        for band in (0, 4200, 4200.5, "4200", "4200.00", "USD 4200", "band_5", "under_1k", None):
+            with self.subTest(band=band):
+                measures = copy.deepcopy(TEST["measures"])
+                measures["cost"]["partner_cost_band"] = band
+                self.assertRejected(dict(TEST, measures=measures))
+        measures = copy.deepcopy(TEST["measures"])
+        del measures["cost"]["partner_cost_band"]
+        self.assertRejected(dict(TEST, measures=measures))
+        for status in ("not_run", "blocked"):
+            with self.subTest(session_tool_cost=status):
+                measures = copy.deepcopy(TEST["measures"])
+                measures["cost"]["session_tool_cost"] = {"status": status, "reason": "Not recorded."}
+                self.assertTrue(self.validator.is_valid(dict(TEST, measures=measures)))
+                measures["cost"]["session_tool_cost"]["amount"] = "0.00"
+                self.assertRejected(dict(TEST, measures=measures))
+
+    def test_identity_shaped_pseudonymous_ids_are_rejected(self):
+        shapes = ("analyst@example.com", "P-001@example.com", "example.com", "P-001.example.com",
+                  "https://example.com", "Example Capital", "P-0001", "P-01", "p-001", "P-001 ", "P-ABC", "")
+        for field, base, good in (("partner_id", PARTNER, "P-"), ("partner_id", TEST, "P-"),
+                                  ("partner_id", PROPOSAL, "P-"), ("test_id", TEST, "T-"),
+                                  ("proposal_id", PROPOSAL, "PP-")):
+            for shape in shapes + (good + "001.example.com", good + "001@example.com"):
+                with self.subTest(kind=base["kind"], field=field, value=shape):
+                    self.assertRejected(dict(base, **{field: shape}))
+
+    def test_free_text_cannot_carry_contact_details_or_amounts(self):
+        texts = ("Ask analyst@example.com for the deck.", "See https://example.com/deck.",
+                 "Details at www.example.org.", "Their site example.com has it.", "Call +1 555 0100.",
+                 "They spend $4,200 a month today.", "Budget is USD 5000.", "Costs \u20ac3000 now.")
+        for text in texts:
+            with self.subTest(field="reason", text=text):
+                self.assertRejected(dict(PROPOSAL, reason=text))
+                self.assertRejected(dict(PARTNER, status="inconclusive", reason=text))
+            with self.subTest(field="stated_reason", text=text):
+                measures = copy.deepcopy(TEST["measures"])
+                measures["renewal_intent"]["stated_reason"] = text
+                self.assertRejected(dict(TEST, measures=measures))
+        for text in ("Session not held by 29 December 2026.", "Blocked on #1287 recording go.",
+                     "Commit 0000000 cannot run GF-M38; see platform/docs/commercial/workflow-test-protocol.md.",
+                     "Partner reviewed on 2027-03-02 in 15 minutes."):
+            with self.subTest(allowed=text):
+                self.assertTrue(self.validator.is_valid(dict(PROPOSAL, reason=text)))
+
+
+class PilotDocumentTests(unittest.TestCase):
+    """Refs #1251: the protocol's fixtures exist, and the template keeps placeholders and grants no authority."""
+
+    PROTOCOL = ROOT / "docs/commercial/workflow-test-protocol.md"
+    TEMPLATE = ROOT / "docs/commercial/pilot-template.md"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.validator = jsonschema.Draft202012Validator(json.loads(SCHEMA_PATH.read_text()))
+
+    def test_protocol_fixtures_exist_on_this_commit(self):
+        protocol = self.PROTOCOL.read_text()
+        fixtures = ROOT / "apps/web/src/lib/m8/fixtures.ts"
+        evidence = ROOT / "apps/web/src/lib/m8/vc-valuation-evidence.json"
+        series_a = ROOT / "docs/design/g11-workbench/data/northwind-vc.inputs.json"
+        for path in (fixtures, evidence, series_a):
+            self.assertIn(str(path.relative_to(ROOT.parent)), protocol)
+        source = fixtures.read_text()
+        for needle in ('name: "Northwind Analytics (demo)"', 'name: "Atlas Runway Plan"', 'id: "A-01"', 'id: "A-06"'):
+            self.assertIn(needle, source)
+        cases = json.loads(evidence.read_text())
+        self.assertIn("synthetic", cases["dataRights"])
+        self.assertEqual(cases["cases"]["reference-two-round-dilution"]["status"], "computed")
+        inputs = json.loads(series_a.read_text())
+        self.assertEqual((inputs["company"], inputs["case"], inputs["label"]),
+                         ("Northwind Analytics", "Northwind Series A", "Fictional fixture"))
+        self.assertTrue((series_a.parent / "northwind-vc.json").is_file())
+        self.assertTrue(self.validator.is_valid(dict(TEST, fixture="northwind_vc_series_a")))
+        self.assertIn('No real company figures, files or documents are used before #1287 records "go"', protocol)
+        for measure in ("Task time", "Result quality", "Review time", "Cost", "Renewal intent"):
+            row = next((line for line in protocol.splitlines() if line.startswith(f"| {measure}")), "")
+            self.assertEqual(row.count("|"), 5, measure)  # how it is taken, unit, and its not_run rule
+
+    def test_template_keeps_pricing_and_legal_placeholders_and_counsel_block(self):
+        template = self.TEMPLATE.read_text()
+        for placeholder in ("CONTRACTING_ENTITY", "PARTNER_LEGAL_NAME", "GOVERNING_LAW_AND_JURISDICTION", "LEGAL_TERMS",
+                            "FIXED_FEE", "CURRENCY", "TEMPLATE_REVISION", "REVIEW_DATE", "COUNSEL_ROLE"):
+            self.assertIn("{{" + placeholder + "}}", template)
+        self.assertRegex(template, r"\| Template revision \(commit of this file\) \|[^\n]*\| Review date \|")
+        self.assertIsNone(re.search(r"[$\u20ac\u00a3]\s?[0-9]|\b(USD|EUR|GBP)\s?[0-9]", template), "a price is written")
+
+    def test_template_has_no_signature_acceptance_or_authority_language(self):
+        template = self.TEMPLATE.read_text().lower()
+        for phrase in ("signature:", "signed:", "signed by", "sign here", "hereby", "accepted by", "by signing",
+                       "we agree", "agrees to", "is authorised to send", "is authorized to send", "on behalf of gefi:"):
+            self.assertNotIn(phrase, template)
+        self.assertIn("nothing in this file is an offer", template)
+        self.assertIn("authorises anyone (including an automated session) to send", template)
+
+
 if __name__ == "__main__":
     unittest.main()

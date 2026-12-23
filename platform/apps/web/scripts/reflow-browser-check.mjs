@@ -17,11 +17,13 @@ mkdirSync(output, { recursive: true });
 
 const ROUTES = [
   "/home", "/onboarding", "/programme", "/design-system", "/integration-review", "/admin",
-  "/data", "/data/rights", "/models", "/models/builder", "/scenarios", "/scenarios/observed",
+  "/data", "/data/provider", "/data/connections", "/data/connector-recovery", "/data/rights", "/data/sharing", "/data/sharing/methods", "/data/sharing/aggregate-preview", "/data/sharing/grant", "/data/sharing/review", "/data/sharing/submission", "/data/sharing/grants", "/data/usage", "/data/market-data", "/data?dataset=DS-0131%401", "/data/provider-proposals", "/models", "/models/builder", "/scenarios", "/scenarios/observed",
   "/evaluation", "/evaluation/evidence", "/evaluation/owner-reference", "/evaluation/runway-reference",
   "/reviews", "/reviews/cash", "/reviews/record", "/governance", "/reports", "/reports/cash-receipt",
   "/evidence", "/evidence/experiment", "/evidence/proof-profile", "/federations",
   "/deployments", "/deployments/jobs", "/marketplace", "/portfolio", "/collaboration", "/funding", "/learn",
+  // Service pages in the workspace shell (G01-S13).
+  "/workspace", "/workspace/access", "/workspace/access/sign-in", "/workspace/models",
 ];
 const VIEWPORTS = [
   { width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 720, height: 900, note: "200% of 1440" },

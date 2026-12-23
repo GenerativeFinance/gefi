@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "EXAMPLE-LEDGER-01",
+  "version": "v1",
+  "title": "Fictional template: monthly totals of an invented ledger",
+  "registeredAt": "2026-12-22T00:00:00Z",
+  "registeredBy": "Fictional author",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does the invented totals function add twelve invented monthly entries without losing a minor unit?",
+    "rationale": "A lost minor unit would make every later figure in the fictional report wrong."
+  },
+  "hypothesis": {
+    "statement": "Every computed total equals the hand-added total, and the forecast error stays below the baseline's.",
+    "null": "At least one computed total differs from the hand-added total, or the forecast error is not below the baseline's."
+  },
+  "use": {
+    "intended": "Showing authors how to fill in each field of a research protocol.",
+    "prohibited": [
+      "Any financial decision",
+      "Evidence that a GeFi model works"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "invented-ledger",
+        "origin": "synthetic",
+        "rights": "invented for this template; no customer, market or personal data",
+        "snapshotSha256": null
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every entry is invented, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "The author wrote the invented entries."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "all twelve invented entries",
+    "rationale": "Nothing is fitted or tuned, so there is no training or validation data.",
+    "leakageControls": [
+      "Reference totals are added by hand before the function runs"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "total-residual-max",
+      "unit": "USD minor units",
+      "description": "largest absolute difference between a computed and a hand-added total",
+      "uncertaintyMethod": "none: exact integer arithmetic"
+    },
+    {
+      "id": "naive-error-ratio",
+      "unit": "ratio",
+      "description": "mean absolute forecast error divided by the baseline's",
+      "uncertaintyMethod": "95% interval from a seeded bootstrap over months"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "hand-addition",
+      "kind": "independent hand derivation",
+      "source": "totals added on paper before the first run"
+    },
+    {
+      "id": "flat-forecast",
+      "kind": "naive forecast",
+      "source": "the first month's entry held flat"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "totals-exact",
+      "metricId": "total-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "every total matches the hand addition",
+      "basis": "exact_invariant",
+      "rationale": "Integer addition has no permitted error."
+    },
+    {
+      "id": "beats-flat-forecast",
+      "metricId": "naive-error-ratio",
+      "unit": "ratio",
+      "operator": "lt",
+      "threshold": 1,
+      "description": "the whole interval is below the baseline's error",
+      "basis": "preregistered_threshold",
+      "rationale": "At a ratio of 1 the method adds nothing over holding the first month flat."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python -I -S -B fictional_totals.py",
+    "dependencies": {
+      "kind": "stdlib_only"
+    },
+    "randomness": {
+      "kind": "seeded",
+      "seeds": [
+        20261222
+      ]
+    }
+  },
+  "limitations": [
+    "Fictional: no such function or study exists in this repository"
+  ],
+  "deploymentConditions": [
+    "None: a template is never deployed"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the reference totals.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run, or when an input entry is missing.",
+    "onEarlyStop": "inconclusive"
+  }
+}

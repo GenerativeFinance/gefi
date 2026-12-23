@@ -7,7 +7,7 @@ export default async function WorkspacePage({ searchParams }: {
   searchParams: Promise<{ calculation?: string | string[] }>;
 }) {
   const { calculation } = await searchParams;
-  return <section className="max-w-3xl space-y-6">
+  return <section className="flex max-w-3xl min-w-0 flex-col gap-6">
     <h1 className="text-3xl font-semibold">Model workspace</h1>
     <p><Link className="text-cyan-300 underline" href="/workspace/access">Open authorized workspace</Link></p>
     <p>Open the demo builder to edit assumptions and compare local cash-flow snapshots.</p>

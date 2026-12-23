@@ -148,7 +148,23 @@ test("names a registered study no attempt was read for, and whether it retains n
     assert.deepEqual([study.attempts.length, study.outcome, study.resultsFolder], [0, null, null], listed.protocolFile);
   }
   const { studies, withAttempts, noAttempt, noResults, resultsUnread } = result.totals;
-  assert.deepEqual([studies, withAttempts, noAttempt, noResults, resultsUnread], [7, 2, 6, 1, 4]);
+  assert.deepEqual([studies, withAttempts, noAttempt, noResults, resultsUnread], [7, 2, 5, 1, 4]);
+  assert.equal(studies, withAttempts + noResults + resultsUnread);
+});
+
+test("lists version-prefixed attempts without a registered study without reading their outcomes", () => {
+  const result = discover({ "gfm42-xy-v1.json": PROTOCOL }, {
+    "credit-decision-review/v1-attempt-1.json": { status: "passed" },
+    "credit-decision-review/v1-attempt-2.json": { status: "failed" },
+    "credit-decision-review/development-check-1.json": {},
+    "gfm42-xy/v1-attempt-1.json": { status: "passed" },
+    "gfm42-xy-v1/v1-attempt-2.json": { status: "failed" },
+  });
+  assert.deepEqual(result.unmatchedVersionedAttempts, [
+    "credit-decision-review/v1-attempt-1.json", "credit-decision-review/v1-attempt-2.json",
+  ]);
+  assert.deepEqual(result.studies[0].attempts, []);
+  assert.equal(result.studies[0].outcome, null);
 });
 
 test("names the file and field at fault when a protocol has no identity or an attempt has no protocol", () => {

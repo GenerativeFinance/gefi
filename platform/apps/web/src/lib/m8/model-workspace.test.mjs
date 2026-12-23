@@ -126,9 +126,9 @@ test("empty, zero, invalid and fractional percentages", () => {
     assert.equal(invalid.ok, false, text);
     assert.match(invalid.errors["A-03"], /such as 3 or 2\.5/, text);
   }
-  for (const [text, fraction] of [["2.5", 0.025], ["0.5", 0.005], ["14.3", 0.143], ["-0.25", -0.0025], ["6.25", 0.0625], ["100", 1], ["3%", 0.03]]) {
+  for (const [text, fraction] of [["2.5", 0.025], ["0.5", 0.005], ["14.3", 0.143], ["-0.25", -0.0025], ["6.25", 0.0625], ["100", 1], ["3%", 0.03], ["3 %", 0.03]]) {
     assert.equal(parsePercent(text), fraction, text);
-    assert.equal(percentText(fraction), text.replace("%", ""), text);
+    assert.equal(percentText(fraction), text.replace("%", "").trim(), text);
   }
   assert.equal(parseInputs({ ...raw(), "A-04": "100.5" }).errors["A-04"], "Use a percentage from 0 to 100 (72 = 72% of revenue).");
   assert.equal(parseInputs({ ...raw(), "A-03": "-100" }).errors["A-03"], "Use monthly growth above -100% and at most 100% (6 = 6% per month).");
@@ -181,4 +181,36 @@ test("swapping base and comparison runs reverses the signed closing difference",
   assert.equal(reportBundle(downside).comparison, null);
   assert.equal(journeyQuery("RUN-2292", "RUN-2291"), "model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291");
   assert.equal(journeyQuery("RUN-2291"), "model=MDL-0007&source=demo&run=RUN-2291");
+});
+
+test("G02-S09 result sentence reads runway and the first month below zero from the run", async () => {
+  const { resultSentence } = await import("./model-workspace.ts");
+  const local = calculateSessionRun({ ...raw(), "A-03": "3" }, 1);
+  assert.ok(local.ok);
+  assert.equal(resultSentence(local.run), "Cash lasts 20 full months. It first goes below zero in Sep 2028 (−179,205 USD).");
+  const [baseline, downside] = initialRuns();
+  assert.equal(resultSentence(baseline), "Cash stays above zero through Dec 2028.");
+  assert.equal(resultSentence(downside), "Cash lasts 19 full months. It first goes below zero in Aug 2028 (−258,662 USD).");
+});
+
+test("changed inputs list only assumptions that differ from the baseline run", async () => {
+  const { changedInputs } = await import("./model-workspace.ts");
+  const local = calculateSessionRun({ ...raw(), "A-03": "3" }, 1);
+  assert.ok(local.ok);
+  const [baseline] = initialRuns();
+  assert.deepEqual(changedInputs(local.run, baseline), [
+    { id: "A-03", name: "Revenue growth", baseline: "6% per month", value: "3% per month" },
+  ]);
+  assert.deepEqual(changedInputs(baseline, baseline), []);
+});
+
+test("the rounded-figure difference is computed, not typed, and can differ from the unrounded one by 1", async () => {
+  const { roundedFigureDifference } = await import("./model-workspace.ts");
+  const [baseline, downside] = initialRuns();
+  assert.equal(Math.round(comparisonSummary(downside, baseline).closingDifference), -2_643_025);
+  assert.equal(roundedFigureDifference(downside, baseline), -2_643_026);
+  const local = calculateSessionRun({ ...raw(), "A-03": "3" }, 1);
+  assert.ok(local.ok);
+  assert.equal(Math.round(comparisonSummary(local.run, downside).closingDifference), 518_997);
+  assert.equal(roundedFigureDifference(local.run, downside), 518_998);
 });

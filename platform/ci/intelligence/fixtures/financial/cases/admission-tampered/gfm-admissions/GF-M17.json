@@ -1,0 +1,549 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M71",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-regulatory-change-summariser",
+    "modelVersionId": "regulatory-change-1_0_0",
+    "module": "gefi_quant.regulatory_change",
+    "path": "services/quant-engine/gefi_quant/regulatory_change.py",
+    "version": "regulatory-change-1.0.0",
+    "entry": "gefi_quant.regulatory_change.regulatory_change",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-regulatory_change",
+      "sha256": "866c6f7774a75b414ffd5736701f057d809bec73c712bf66f0008ca489d67c07",
+      "mediaType": "text/x-python",
+      "bytes": 11685
+    }
+  },
+  "source": {
+    "revision": "8f29482d611ada50c0e7631a5637e79117ba4f94",
+    "digest": "70d291e915c27aa52e2a535431b5770d301ac27027ed5194ea6e6117c0133933"
+  },
+  "environment": {
+    "digest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.13.18",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "e477382c892caafd2212a68b2cbb96eb9e3cd2b9864253103e8791a3206eafca",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-regulatory-change-summariser",
+      "modelVersionId": "regulatory-change-1_0_0",
+      "sourceRevision": "8f29482d611ada50c0e7631a5637e79117ba4f94",
+      "sourceDigest": "70d291e915c27aa52e2a535431b5770d301ac27027ed5194ea6e6117c0133933",
+      "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+      "engine": {
+        "id": "gefi_quant-regulatory_change",
+        "sha256": "866c6f7774a75b414ffd5736701f057d809bec73c712bf66f0008ca489d67c07",
+        "mediaType": "text/x-python",
+        "bytes": 11685
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M17",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M17",
+        "experimentVersion": "v1",
+        "protocolSha256": "4a6a02c8bb685a36d7bfda26cd47cd3a8fcf073d9826869e4684916cde51a8b0",
+        "populationInputSha256": "6db864917b2c3a6942c21c5729f8fc0aa6df7de46b6226f34e2c597fca24238f",
+        "population": [
+          "reference-consultation-to-final",
+          "withdrawn-no-policy-update",
+          "duplicate-events-suppressed",
+          "still-consultation-monitor",
+          "retroactive-effective-date",
+          "status-regression-rejected",
+          "snapshot-after-asof-rejected",
+          "proof-required-blocked"
+        ],
+        "referencePlanId": "regulatory-change-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.regulatory_change",
+          "path": "services/quant-engine/gefi_quant/regulatory_change.py",
+          "version": "regulatory-change-1.0.0",
+          "entry": "gefi_quant.regulatory_change.regulatory_change",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_grounding.py",
+          "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M17",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "e477382c892caafd2212a68b2cbb96eb9e3cd2b9864253103e8791a3206eafca",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 23,
+        "description": "Every hand-derived check of the frozen regulatory-change reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cited-passage-mismatch-count",
+        "metricId": "cited-passage-mismatch-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), passage events whose cited text is not exact: afterText must be byte-identical to the supplied current passage text and beforeText to the supplied predecessor passage text of passageId; before/after must equal SHA-256 of that UTF-8 text computed with hashlib (null where the passage is absent); a passage_renumbered event must name a removed predecessor passage previousPassageId whose text equals the current text of passageId"
+      },
+      {
+        "id": "event-derivation-mismatch-count",
+        "metricId": "event-derivation-mismatch-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), size of the symmetric difference between the event keys derived independently from the inputs and the returned plus suppressed event keys, plus returned events whose (kind, subject, before, after) differ from the derived event with the same key. Derived events: passages removed, added or with changed text (identical text under a new id is one renumbering, pairing added ids in sorted order with the first removed predecessor passage of identical text), status change, and publication/adoption/effective date changes; with no predecessor every current passage is added and no status or date event is derived; each derived event key is SHA-256 of \"gefi/domain/v1/regulatory-change-event\" + NUL + canonical JSON (sorted keys, no spaces, UTF-8) of [sourceId, kind, subject, before, after]. Also counts date events whose critical flag is not true exactly for effective_date_changed"
+      },
+      {
+        "id": "duplicate-suppression-violation-count",
+        "metricId": "duplicate-suppression-violation-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points): returned events whose eventKey is in emittedEventKeys; derived event keys in emittedEventKeys not listed in suppressedDuplicateEventKeys; repeated eventKey values among returned events; and, for the re-capture grid point, every returned event or review task (a re-capture of identical content must emit none)"
+      },
+      {
+        "id": "date-rule-violation-count",
+        "metricId": "date-rule-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution (reference cases and grid points), executions that return computationStatus computed although the inputs violate an ordering rule (publication after retrieval, adoption before publication, adoption date on a consultation, predecessor retrieved after current, current retrieved after asOfDate, withdrawn or superseded predecessor moving to consultation) or request proof_required; plus computed executions whose dateFindings differ from the recomputed set (effective_before_adoption, withdrawn_with_effective_date, adopted_without_effective_date) or whose daysUntilEffective differs from effectiveDate - asOfDate in days (null without an effective date)"
+      },
+      {
+        "id": "review-task-violation-count",
+        "metricId": "review-task-violation-count",
+        "unit": "tasks",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points): review tasks created while the current status is withdrawn or for a non-passage event; mapped tasks whose applicability is not unconfirmed_human_review_required, whose kind is not monitor_consultation for a consultation and policy_review otherwise, or whose policyId/obligationId/assignee are not a supplied catalogue entry for that passage; unmapped tasks not assigned to obligation_catalogue_owner with applicability unassessed; plus fresh passage events of a non-withdrawn document without one task per catalogue entry (or one mapping task when unmapped)"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "074c5eef60971888abaf987cb222211e1e75d59255039be50e045eac0393cbb6",
+  "attempt": {
+    "id": "GF-M17-attempt-1",
+    "runId": "GF-M17",
+    "manifestId": "e477382c892caafd2212a68b2cbb96eb9e3cd2b9864253103e8791a3206eafca",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-14T17:50:47.830Z"
+  },
+  "receipt": {
+    "id": "GF-M17-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M17",
+    "attemptId": "GF-M17-attempt-1",
+    "manifestId": "e477382c892caafd2212a68b2cbb96eb9e3cd2b9864253103e8791a3206eafca",
+    "modelVersionId": "regulatory-change-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M17",
+      "sha256": "29bce7f7c789005ac3ffac83e5933a2c1a4455f7b6e2595c1d312d3188120c9d",
+      "mediaType": "application/json",
+      "bytes": 8738
+    },
+    "createdAt": "2026-12-14T17:50:56.231Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M17-result-1",
+    "experimentId": "GF-M17",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M17",
+      "status": "passed",
+      "sourceRevision": "8f29482d611ada50c0e7631a5637e79117ba4f94"
+    },
+    "attemptId": "GF-M17-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "e477382c892caafd2212a68b2cbb96eb9e3cd2b9864253103e8791a3206eafca",
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "ac47c4eaef092d1fa8c2f9b4cbd14af5c613e958745fdebfd3d743236f29eda4",
+    "criteriaDigest": "074c5eef60971888abaf987cb222211e1e75d59255039be50e045eac0393cbb6",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 23,
+        "unit": "checks",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "cited-passage-mismatch-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 18,
+        "interval": null
+      },
+      {
+        "id": "event-derivation-mismatch-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 41,
+        "interval": null
+      },
+      {
+        "id": "duplicate-suppression-violation-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "date-rule-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "review-task-violation-count",
+        "value": 0,
+        "unit": "tasks",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "fresh-event-count",
+        "value": 23,
+        "unit": "events",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "suppressed-duplicate-count",
+        "value": 8,
+        "unit": "events",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "critical-effective-date-event-count",
+        "value": 3,
+        "unit": "events",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "review-task-count",
+        "value": 7,
+        "unit": "tasks",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "days-until-effective-reference",
+        "value": 92,
+        "unit": "days",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "rejected-execution-count",
+        "value": 8,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 15,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M17-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-14T17:50:47.830Z",
+    "completedAt": "2026-12-14T17:50:56.231Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M17",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M17-attempt-1",
+    "status": "passed",
+    "sourceRevision": "8f29482d611ada50c0e7631a5637e79117ba4f94",
+    "manifestId": "e477382c892caafd2212a68b2cbb96eb9e3cd2b9864253103e8791a3206eafca",
+    "parentAttemptId": null,
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "ac47c4eaef092d1fa8c2f9b4cbd14af5c613e958745fdebfd3d743236f29eda4",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 23,
+        "description": "Every hand-derived check of the frozen regulatory-change reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cited-passage-mismatch-count",
+        "metricId": "cited-passage-mismatch-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), passage events whose cited text is not exact: afterText must be byte-identical to the supplied current passage text and beforeText to the supplied predecessor passage text of passageId; before/after must equal SHA-256 of that UTF-8 text computed with hashlib (null where the passage is absent); a passage_renumbered event must name a removed predecessor passage previousPassageId whose text equals the current text of passageId"
+      },
+      {
+        "id": "event-derivation-mismatch-count",
+        "metricId": "event-derivation-mismatch-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points), size of the symmetric difference between the event keys derived independently from the inputs and the returned plus suppressed event keys, plus returned events whose (kind, subject, before, after) differ from the derived event with the same key. Derived events: passages removed, added or with changed text (identical text under a new id is one renumbering, pairing added ids in sorted order with the first removed predecessor passage of identical text), status change, and publication/adoption/effective date changes; with no predecessor every current passage is added and no status or date event is derived; each derived event key is SHA-256 of \"gefi/domain/v1/regulatory-change-event\" + NUL + canonical JSON (sorted keys, no spaces, UTF-8) of [sourceId, kind, subject, before, after]. Also counts date events whose critical flag is not true exactly for effective_date_changed"
+      },
+      {
+        "id": "duplicate-suppression-violation-count",
+        "metricId": "duplicate-suppression-violation-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points): returned events whose eventKey is in emittedEventKeys; derived event keys in emittedEventKeys not listed in suppressedDuplicateEventKeys; repeated eventKey values among returned events; and, for the re-capture grid point, every returned event or review task (a re-capture of identical content must emit none)"
+      },
+      {
+        "id": "date-rule-violation-count",
+        "metricId": "date-rule-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every execution (reference cases and grid points), executions that return computationStatus computed although the inputs violate an ordering rule (publication after retrieval, adoption before publication, adoption date on a consultation, predecessor retrieved after current, current retrieved after asOfDate, withdrawn or superseded predecessor moving to consultation) or request proof_required; plus computed executions whose dateFindings differ from the recomputed set (effective_before_adoption, withdrawn_with_effective_date, adopted_without_effective_date) or whose daysUntilEffective differs from effectiveDate - asOfDate in days (null without an effective date)"
+      },
+      {
+        "id": "review-task-violation-count",
+        "metricId": "review-task-violation-count",
+        "unit": "tasks",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Over every computed execution (reference cases and grid points): review tasks created while the current status is withdrawn or for a non-passage event; mapped tasks whose applicability is not unconfirmed_human_review_required, whose kind is not monitor_consultation for a consultation and policy_review otherwise, or whose policyId/obligationId/assignee are not a supplied catalogue entry for that passage; unmapped tasks not assigned to obligation_catalogue_owner with applicability unassessed; plus fresh passage events of a non-withdrawn document without one task per catalogue entry (or one mapping task when unmapped)"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 23,
+        "unit": "checks",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "cited-passage-mismatch-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 18,
+        "interval": null
+      },
+      {
+        "id": "event-derivation-mismatch-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 41,
+        "interval": null
+      },
+      {
+        "id": "duplicate-suppression-violation-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "date-rule-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "review-task-violation-count",
+        "value": 0,
+        "unit": "tasks",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "fresh-event-count",
+        "value": 23,
+        "unit": "events",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "suppressed-duplicate-count",
+        "value": 8,
+        "unit": "events",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "critical-effective-date-event-count",
+        "value": 3,
+        "unit": "events",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "review-task-count",
+        "value": 7,
+        "unit": "tasks",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "days-until-effective-reference",
+        "value": 92,
+        "unit": "days",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "rejected-execution-count",
+        "value": 8,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 15,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "29bce7f7c789005ac3ffac83e5933a2c1a4455f7b6e2595c1d312d3188120c9d"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M17.json",
+    "sha256": "29bce7f7c789005ac3ffac83e5933a2c1a4455f7b6e2595c1d312d3188120c9d",
+    "bytes": 8738,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M17\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 130,\n  \"modelDefinitionId\": \"model-regulatory-change-summariser\",\n  \"protocolSha256\": \"4a6a02c8bb685a36d7bfda26cd47cd3a8fcf073d9826869e4684916cde51a8b0\",\n  \"population\": {\n    \"study\": \"regulatory-change-2026-12-04\",\n    \"inputSha256\": \"6db864917b2c3a6942c21c5729f8fc0aa6df7de46b6226f34e2c597fca24238f\",\n    \"referenceCases\": 8,\n    \"modelExecutions\": 15\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of regulatory-change-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 23,\n      \"description\": \"Every hand-derived check of the frozen regulatory-change reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"cited-passage-mismatch-count\",\n      \"metricId\": \"cited-passage-mismatch-count\",\n      \"unit\": \"events\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points), passage events whose cited text is not exact: afterText must be byte-identical to the supplied current passage text and beforeText to the supplied predecessor passage text of passageId; before/after must equal SHA-256 of that UTF-8 text computed with hashlib (null where the passage is absent); a passage_renumbered event must name a removed predecessor passage previousPassageId whose text equals the current text of passageId\"\n    },\n    {\n      \"id\": \"event-derivation-mismatch-count\",\n      \"metricId\": \"event-derivation-mismatch-count\",\n      \"unit\": \"events\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points), size of the symmetric difference between the event keys derived independently from the inputs and the returned plus suppressed event keys, plus returned events whose (kind, subject, before, after) differ from the derived event with the same key. Derived events: passages removed, added or with changed text (identical text under a new id is one renumbering, pairing added ids in sorted order with the first removed predecessor passage of identical text), status change, and publication/adoption/effective date changes; with no predecessor every current passage is added and no status or date event is derived; each derived event key is SHA-256 of \\\"gefi/domain/v1/regulatory-change-event\\\" + NUL + canonical JSON (sorted keys, no spaces, UTF-8) of [sourceId, kind, subject, before, after]. Also counts date events whose critical flag is not true exactly for effective_date_changed\"\n    },\n    {\n      \"id\": \"duplicate-suppression-violation-count\",\n      \"metricId\": \"duplicate-suppression-violation-count\",\n      \"unit\": \"events\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points): returned events whose eventKey is in emittedEventKeys; derived event keys in emittedEventKeys not listed in suppressedDuplicateEventKeys; repeated eventKey values among returned events; and, for the re-capture grid point, every returned event or review task (a re-capture of identical content must emit none)\"\n    },\n    {\n      \"id\": \"date-rule-violation-count\",\n      \"metricId\": \"date-rule-violation-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every execution (reference cases and grid points), executions that return computationStatus computed although the inputs violate an ordering rule (publication after retrieval, adoption before publication, adoption date on a consultation, predecessor retrieved after current, current retrieved after asOfDate, withdrawn or superseded predecessor moving to consultation) or request proof_required; plus computed executions whose dateFindings differ from the recomputed set (effective_before_adoption, withdrawn_with_effective_date, adopted_without_effective_date) or whose daysUntilEffective differs from effectiveDate - asOfDate in days (null without an effective date)\"\n    },\n    {\n      \"id\": \"review-task-violation-count\",\n      \"metricId\": \"review-task-violation-count\",\n      \"unit\": \"tasks\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Over every computed execution (reference cases and grid points): review tasks created while the current status is withdrawn or for a non-passage event; mapped tasks whose applicability is not unconfirmed_human_review_required, whose kind is not monitor_consultation for a consultation and policy_review otherwise, or whose policyId/obligationId/assignee are not a supplied catalogue entry for that passage; unmapped tasks not assigned to obligation_catalogue_owner with applicability unassessed; plus fresh passage events of a non-withdrawn document without one task per catalogue entry (or one mapping task when unmapped)\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"cited-passage-mismatch-count\": \"passed\",\n    \"event-derivation-mismatch-count\": \"passed\",\n    \"duplicate-suppression-violation-count\": \"passed\",\n    \"date-rule-violation-count\": \"passed\",\n    \"review-task-violation-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_grounding.py\",\n    \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 23.0,\n      \"unit\": \"checks\",\n      \"denominator\": 23,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cited-passage-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"events\",\n      \"denominator\": 18,\n      \"interval\": null\n    },\n    {\n      \"id\": \"event-derivation-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"events\",\n      \"denominator\": 41,\n      \"interval\": null\n    },\n    {\n      \"id\": \"duplicate-suppression-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"events\",\n      \"denominator\": 36,\n      \"interval\": null\n    },\n    {\n      \"id\": \"date-rule-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 22,\n      \"interval\": null\n    },\n    {\n      \"id\": \"review-task-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"tasks\",\n      \"denominator\": 22,\n      \"interval\": null\n    },\n    {\n      \"id\": \"fresh-event-count\",\n      \"value\": 23.0,\n      \"unit\": \"events\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"suppressed-duplicate-count\",\n      \"value\": 8.0,\n      \"unit\": \"events\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"critical-effective-date-event-count\",\n      \"value\": 3.0,\n      \"unit\": \"events\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"review-task-count\",\n      \"value\": 7.0,\n      \"unit\": \"tasks\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"days-until-effective-reference\",\n      \"value\": 92.0,\n      \"unit\": \"days\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"rejected-execution-count\",\n      \"value\": 8.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 15,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.13.18\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

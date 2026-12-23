@@ -4,10 +4,10 @@ import {
   describeOrigin,
   exampleHref,
   JOURNEY_VIEWS,
-  METHOD_ARTICLE,
   METRIC_HELP,
   originStatus,
   returnHref,
+  runwayMethodHref,
   WORKED_EXAMPLE,
   type LearningOrigin,
 } from "@/lib/m8/learning-context";
@@ -17,22 +17,30 @@ import type { RunSnapshot } from "@/lib/m8/model-workspace";
 export function OriginHelp({ origin, runs }: { origin: LearningOrigin; runs: readonly RunSnapshot[] }) {
   const metric = origin.metric ? METRIC_HELP[origin.metric] : undefined;
   const status = originStatus(origin, runs.map((run) => run.id));
+  const run = runs.find(({ id }) => id === origin.run);
+  const method = run && runwayMethodHref(run, origin.metric);
   return (
     <section className="card col any" aria-labelledby="origin-help" data-testid="origin-help">
       <h2 className="b" id="origin-help">
         Help for {metric ? metric.label : "this result"} · opened from {describeOrigin(origin)}
       </h2>
-      {metric && (
-        <p className="sm">
-          {metric.answer} <span className="xs mu">Graph node: {metric.node}.</span>
+      {method ? (
+        <>
+          {metric && (
+            <p className="sm">
+              {metric.answer} <span className="xs mu">Graph node: {metric.node}.</span>
+            </p>
+          )}
+          <p className="sm mu">
+            Input convention for MDL-0007 v1.3: {WORKED_EXAMPLE.inputConvention}
+          </p>
+          <Link className="sm" href={method}>Read the full runway method</Link>
+        </>
+      ) : run ? (
+        <p className="call wa sm" data-testid="method-version-gap">
+          No published method for {run.modelId} v{run.modelVersion} is linked to this run.
         </p>
-      )}
-      <p className="sm mu">
-        Input convention for MDL-0007 v1.3: {WORKED_EXAMPLE.inputConvention}
-      </p>
-      <Link className="sm" href={`${METHOD_ARTICLE}${metric ? `#${metric.anchor}` : ""}`}>
-        Read the full runway method
-      </Link>
+      ) : null}
       {status === "run_lost" && (
         <section
           className="st err"
@@ -118,8 +126,8 @@ export function RunwayChoice({
           </p>
           {mismatch && (
             <p className="call wa sm" data-testid="version-mismatch">
-              This guide is written for {guideVersion.modelId} v{guideVersion.modelVersion}; your
-              run uses {own.modelId} v{own.modelVersion}. Steps may not match.
+              This guide covers {guideVersion.modelId} v{guideVersion.modelVersion}. The method for
+              your run, {own.modelId} v{own.modelVersion}, is unavailable here.
             </p>
           )}
         </>

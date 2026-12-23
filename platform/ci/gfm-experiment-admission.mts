@@ -33,6 +33,12 @@ export const GFM_REPORT_DETAIL_ENFORCED = false;
 /** A protocol may register a descriptive metric as unavailable for its population; the reason is mandatory. */
 const UNAVAILABLE = /^unavailable: \S/;
 
+// Expected counts per registered experiment, versioned beside the protocols and derived from each protocol's registered
+// grid and frozen study (#1229), never from a report. `basis` says whether the text alone fixed the count.
+const expectedInventory = JSON.parse(readFileSync(
+  new URL("../evaluation/gfm-expected-inventory.v1.json", import.meta.url), "utf8",
+)).experiments as Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number }>;
+
 type Protocol = {
   experimentId: string; version: string; modelDefinitionId: string; declaredBeforeExecution: boolean; engine: string;
   population: { study: string; inputSha256: string; caseIds: string[];
@@ -169,6 +175,31 @@ export function reportDetailInconsistencies(report: Report, protocol: Protocol, 
     }
   }
   return found;
+}
+
+/** The report's counts against the expected inventory, which the producer does not write. Only this comparison sees an
+ * undercount that lowers modelExecutions and its denominator together. Informational like reportDetailInconsistencies. */
+export function inventoryInconsistencies(report: Report, protocolSha256: string) {
+  if (!Object.hasOwn(expectedInventory, report.experimentId)) return ["expected_inventory_missing"];
+  const inventory = expectedInventory[report.experimentId];
+  // A changed protocol needs its counts derived again, so stale counts are not compared.
+  if (inventory.protocolSha256 !== protocolSha256) return ["expected_inventory_protocol"];
+  const found: string[] = [];
+  const denominator = (id: string) => report.metrics.find(metric => metric.id === id)?.denominator;
+  if (denominator("reference-check-agreement") !== inventory.referenceChecks) found.push("expected_reference_inventory");
+  if (report.population.modelExecutions !== inventory.modelExecutions
+      || denominator("reexecution-mismatch-count") !== inventory.modelExecutions) found.push("expected_execution_inventory");
+  return found;
+}
+
+/** The financial job's step summary of summary.json gfmReportDetail, so a reviewer need not open the artifact. */
+export function reportDetailSummary({ enforced, checked, inconsistent }:
+  { enforced: boolean; checked: number; inconsistent: Record<string, string[]> }) {
+  const rows = Object.entries(inconsistent);
+  return ["### GF-M report detail", "",
+    `${checked} reports checked, ${rows.length} inconsistent. ${enforced ? "An inconsistency fails this job." : "Informational: an inconsistency does not fail this job."}`,
+    ...(rows.length ? ["", "| Experiment | Inconsistencies |", "| --- | --- |",
+      ...rows.map(([id, codes]) => `| ${id} | ${codes.map(code => `\`${code}\``).join(", ")} |`)] : []), ""].join("\n");
 }
 
 /** The admitted result keeps each unavailable metric's reason beside its null value. */
@@ -324,7 +355,8 @@ export async function admitGfmExperiments(opts: {
     const report = JSON.parse(bytes.toString("utf8")) as Report;
     const status = validateReport(report, protocol, protocolSha256, plan, opts.pythonVersion);
     // Reported beside the decision (summary.json gfmReportDetail); refused only once GFM_REPORT_DETAIL_ENFORCED is set.
-    const detailInconsistencies = reportDetailInconsistencies(report, protocol, plan, status);
+    const detailInconsistencies = [...reportDetailInconsistencies(report, protocol, plan, status),
+      ...inventoryInconsistencies(report, protocolSha256)];
     if (GFM_REPORT_DETAIL_ENFORCED && detailInconsistencies.length) {
       throw new Error(`gfm_report_detail:${protocol.experimentId}:${detailInconsistencies.join(",")}`);
     }

@@ -1,0 +1,74 @@
+{
+  "id": "gfm39-fund-lifecycle-conformance",
+  "experimentId": "GF-M39",
+  "version": "fund-lifecycle-v1",
+  "issue": 151,
+  "modelDefinitionId": "model-fund-cash-flow-modeler",
+  "registeredAt": "2026-12-07T19:57:44.183447Z",
+  "registeredBy": "Codex Session S03",
+  "dataRights": "Authored public synthetic fund/LP plans; no institutional or personal data. No raw dataset is consumed by the inline-assumption execution profile.",
+  "split": "No training, tuning or statistical holdout. Authored deterministic reference/negative fixtures and explicitly assumed seeded scenarios. Development unit tests preceded registration; this does not claim a blinded study.",
+  "informationCutoff": "Caller-specified plan boundaries, posting dates and baseline terminal marks. No external observation or future realized cash outcome is used.",
+  "baseline": "Independent whole-minor/Fraction fee, cash, commitment and NAV equations; analytical ACT/365F return references; existing accepted allocation and scenario studies retain distinct versions.",
+  "producer": "fund-cash-model-1.0.0",
+  "ceilings": {
+    "wallSeconds": 30,
+    "cpuSeconds": 30,
+    "memoryBytes": 536870912,
+    "artifactBytes": 3500000,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "population": {
+    "authoredReferenceCases": 24,
+    "ordinaryNegativeAndBoundaryMethods": 8,
+    "generation": "Four seeded one-period-delay paths in the declared unit fixture, including beyond-term exits; no calibrated probabilities."
+  },
+  "criteria": [
+    {
+      "id": "financial-reference-mismatches",
+      "metricId": "financial-reference-mismatches",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Independent dated cash, fees, commitments and NAV relationships agree exactly at minor-unit and rational precision."
+    },
+    {
+      "id": "return-reference-mismatches",
+      "metricId": "return-reference-mismatches",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Analytical one-sign-change IRR reference and two known multiple-sign roots are handled with declared rate1e-12 and NPV1e-8minor tolerances; no arbitrary root selected."
+    },
+    {
+      "id": "invariant-violations",
+      "metricId": "invariant-violations",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Cash, called/paid/unpaid/unfunded, LP distributions and recycling preserve accepted identities, including explicit negative cash/reserve shortfalls."
+    },
+    {
+      "id": "reexecution-mismatches",
+      "metricId": "reexecution-mismatches",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Same original string seed, input and environment reproduce retained observations; input remains unchanged and normalized computation never replaces submitted identity."
+    },
+    {
+      "id": "missing-state-violations",
+      "metricId": "missing-state-violations",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Zero paid-in, negative NAV, missing exits, unbound scenario marks and infeasible shifted investment sequence never acquire fabricated returns or availability."
+    }
+  ],
+  "unavailableMetrics": {
+    "forecast-error": "No permitted realized fund/LP observations matched to this version.",
+    "predictive-accuracy": "Synthetic timing scenarios under caller assumptions, not predictive validation."
+  },
+  "statusRule": "Failed if any declared criterion mismatches; inconclusive if a required denominator is empty; otherwise passed. Every actual run retained with exact source/input/formula/protocol/environment identities. No result replaces the passed original22case conformance study."
+}

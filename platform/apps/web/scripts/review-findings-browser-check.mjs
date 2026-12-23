@@ -39,11 +39,14 @@ try {
     assert.match(await page.locator("#finding-F-A-03").innerText(), /2% per month from “Downside fixture override”, not 6% per month/);
     assert.doesNotMatch(await page.getByTestId("review-findings").innerText(), /0\.06|0\.72|0\.01/);
 
-    // Blocked: conditional approval without naming F-1; focus lands on the reason, and the alert links to F-1.
+    // Blocked: conditional approval without naming F-1; focus lands on the error summary, and the alert links to F-1.
     await page.getByLabel("Draft outcome").selectOption("approved_with_conditions");
     await page.getByLabel("Reason and remaining conditions").fill("Acceptable for board planning.");
     await page.getByRole("button", { name: "Keep decision draft in this session" }).click();
     await page.getByRole("alert").filter({ hasText: "Conditional approval blocked: F-1 is critical and open" }).waitFor();
+    // G02-S12.reason: focus lands on the error summary; its link moves focus to the reason field.
+    await page.waitForFunction(() => document.activeElement?.dataset.testid === "decision-error-summary");
+    await page.getByTestId("decision-error-summary").getByRole("link").click();
     assert.equal(await page.evaluate(() => document.activeElement?.id), "decision-reason");
     assert.equal(await page.getByLabel("Reason and remaining conditions").getAttribute("aria-invalid"), "true");
     await page.getByTestId("blocked-findings").getByRole("link", { name: "Read F-1" }).click();
@@ -62,7 +65,7 @@ try {
     // Valid: name the condition for F-1 and keep the draft. Nothing is recorded as an approval.
     await page.getByLabel("Reason and remaining conditions").fill("Acceptable for board planning once F-1 is funded before Aug 2028.");
     await page.getByRole("button", { name: "Keep decision draft in this session" }).click();
-    await page.getByRole("status").filter({ hasText: "Decision draft attached to RUN-2292 in this session. No approval was recorded." }).waitFor();
+    await page.getByRole("status").filter({ hasText: "Draft saved in this session for RUN-2292. Not submitted. No one was notified." }).waitFor();
     assert.match(await page.getByTestId("review-summary-decision").innerText(), /Draft kept in this session: approved with conditions · not recorded/);
 
     // A different run needs its own review; the RUN-2292 draft stays with RUN-2292.
