@@ -50,7 +50,8 @@ Other refusals: 409 `evidence_review_stale`, `evidence_review_rejected`, `eviden
 
 - An answer about another project or result, or a bundle whose digests do not recompute, is refused.
 - After a lost or failed answer the page must say the decision may have been recorded. Sending the same decision again is safe.
-- The web proxy does not forward `X-Contents-SHA256`, so a download is checked against its own contents list only.
+- The web proxy forwards `X-Contents-SHA256` for an evidence export only, and only a well-formed digest. A download is checked
+  against it when it arrives; without it, the check covers the pack's own contents list only and says so.
 
 ## Limits
 
