@@ -86,6 +86,10 @@ describe.skipIf(!url)("funding records on PostgreSQL", () => {
     await admin.begin(async sql => { await sql`set local session_replication_role = replica`; await sql`update domain_cash_review_decisions set decision = 'reject' where review_id = (select id from domain_cash_reviews where artifact_sha256 = ${gap.sources.dated.artifactSha256})`; });
     expect(await reasons("lapsed")).toEqual([`gap_source_not_current:${gap.sources.dated.runId}`]);
     await admin.begin(async sql => { await sql`set local session_replication_role = replica`; await sql`update domain_cash_review_decisions set decision = 'approve'`; });
+    // The cash approval counts only while the person who gave it can still review.
+    await admin`update domain_project_grants set revoked_at = now() where user_id = ${personId(ORG, "cash")}`;
+    expect(await reasons("lapsed")).toEqual([`gap_source_not_current:${gap.sources.dated.runId}`, `gap_source_not_current:${gap.sources.monthly.runId}`]);
+    await admin`update domain_project_grants set revoked_at = null where user_id = ${personId(ORG, "cash")}`;
     await admin`update domain_project_grants set revoked_at = now() where user_id = ${personId(ORG, "reviewer")}`;
     expect(await reasons("lapsed")).toEqual(["reviewer_grant_inactive"]);
     await admin`update domain_project_grants set revoked_at = null where user_id = ${personId(ORG, "reviewer")}`;
