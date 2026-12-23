@@ -64,3 +64,15 @@ From `platform/packages/schemas`:
 ```sh
 pnpm exec vitest run src/domain/funding-workflow.test.ts src/domain/funding-lifecycle.test.ts
 ```
+
+## Stored applications
+
+`apps/api/src/funding-records.ts` keeps each application as one append-only history in `domain_funding_records` (migration 0043). It stores the package and its funding-gap calculation, the notice check, the review, the export, the manual submission records and the award obligations. No route calls it, so no user can reach it yet.
+
+- **Rules:** the service applies the reference functions above. The database repeats the ones a direct writer could skip: the order of the history, an independent reviewer, and an approved package before an export.
+- **People:** the server sets the actor and the time. Reading needs `runs:read` and `evidence:read`; writing adds `evidence:write`; reviewing needs `results:review` instead. No new permission was added.
+- **Source evidence:** an export needs both cash results behind the gap calculation to have an approved review at that moment. A later rejection, or a reviewer who loses access, stops the next export.
+- **Shortlist:** lists the project's applications and their stages, for people who can read that project. It does not rank them.
+- **Deletion:** the only permitted change to a row is `gefi_operator` clearing `record`. The digests, people, times and audit events stay. After that the application cannot be read, exported or continued. Nothing here decides when deletion is due.
+
+`scripts/test-funding-records.sh` runs the tests as the restricted application role, restarts PostgreSQL and reads the records back. The cash approvals in that test are inserted rows, not the result of real cash runs.
