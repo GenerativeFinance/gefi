@@ -3,16 +3,17 @@ import type { MemoryStore, Repository } from "@gefi/db";
 import { CONTRACT_VERSION } from "@gefi/schemas";
 import { authorize, bytesDigest, canonical, Digest, digest, Id, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
-import { Attempt, OutputReceipt, RunManifest, buildManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
+import { Attempt, OutputReceipt, RunManifest, MANIFEST_V2, buildManifestV2, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { ModelVersion, type ModelDefinition } from "@gefi/schemas/domain/models";
 import { z } from "zod";
 import { snapshotAssumptions } from "./cash-explanations.js";
 import type { Principal } from "./authorization.js";
-import { bindFinancialSnapshotInput } from "./dataset-rights.js";
+import { bindFinancialSnapshotInput, snapshotAsOf } from "./dataset-rights.js";
 import { createDomainAccess, scopedDomainId } from "./domain-access.js";
 import { versionActivations } from "./model-activations.js";
 import { resolveProjectGrants } from "./project-admission.js";
 import { fundCashObservations } from "./fund-cash-contract.js";
+import { admitNewRunManifest, requireDataBinding } from "./run-input-origin.js";
 import { supportsValuationVersion, valuationArtifactBytes, type ValuationProducers } from "./valuation-producer.js";
 
 export const valuationExecution = "catalogue_valuation_v1";
@@ -209,7 +210,8 @@ export async function executeValuation(repository: Repository, principal: Princi
   const request = ValuationRequest.parse(body);
   const requestDigest = await digest("valuation-request-v1", { versionId, request });
   const valuationDate = request.datasetSnapshotId ? z.iso.date().parse(request.input.valuationDate) : null;
-  const inputSha256 = request.datasetSnapshotId ? await bytesDigest(Buffer.from(canonical(request.input))) : null;
+  const requestInputSha256 = await bytesDigest(Buffer.from(canonical(request.input)));
+  const inputSha256 = request.datasetSnapshotId ? requestInputSha256 : null;
   const runId = await digest("valuation-idempotency-v1", { scope, subject: principal.userId, key });
   const tx = createDomainAccess(repository, principal, resolveProjectGrants);
   async function context(state: MemoryStore) {
@@ -239,7 +241,7 @@ export async function executeValuation(repository: Repository, principal: Princi
       authorize(access, scope, "datasets:read");
       datasets.push(bindFinancialSnapshotInput(state, scope, request.datasetSnapshotId, inputSha256, valuationDate, new Date()));
     }
-    return { ...modelBinding, datasets };
+    return { ...modelBinding, datasets, inputAsOf: datasets[0] ? snapshotAsOf(state, scope, datasets[0].snapshotId) : null };
   }
   async function previous(state: MemoryStore, datasets: Awaited<ReturnType<typeof admittedContext>>["datasets"]) {
     const prior = state.runAttempts.find(row => row.runId === runId && row.projectId === scope.projectId && row.parentAttemptId === null);
@@ -258,12 +260,25 @@ export async function executeValuation(repository: Repository, principal: Princi
   const admitted = await tx(async (state, access) => {
     check(access);
     const binding = await admittedContext(state, access);
-    return { binding, existing: await previous(state, binding.datasets) };
+    const existing = await previous(state, binding.datasets);
+    // A run stored earlier is returned as it is. A new one for a version that needs a dataset must bind it.
+    if (!existing) requireDataBinding(producers!.get(versionId)!.dataRequirement, binding.datasets.length);
+    return { binding, existing };
   }, scope.projectId);
   if (admitted.existing) return { ...admitted.existing, replayed: true };
   const producer = producers!.get(versionId)!;
   const { binding } = admitted;
-  const manifest = await buildManifest({
+  // Manifest v2 (#1266): the request is one input, taken from the bound snapshot or typed in by the caller. A recorded
+  // scenario assumption is caller-supplied too: a project member entered it, and no dataset holds it.
+  const [dataset = null] = binding.datasets;
+  const inputs = [
+    { name: "valuation_input", origin: dataset ? "source_snapshot" : "caller_supplied", sha256: requestInputSha256, asOf: binding.inputAsOf, dataset },
+    ...(binding.scenario ? [{ name: "scenario_assumption", origin: "caller_supplied", sha256: await digest("valuation-scenario-assumption-v1", binding.scenario),
+      asOf: null, dataset: null }] : []),
+  ];
+  const manifest = await buildManifestV2({
+    manifestVersion: MANIFEST_V2, protocol: null, cutoff: null, split: null, randomness: { kind: "deterministic" },
+    dependencies: producer.dependencies, runtimeProfile: producer.runtimeProfile, inputs,
     schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: producer.definitionId, modelVersionId: versionId,
     sourceRevision: producer.sourceRevision, sourceDigest: producer.sourceDigest, environmentDigest: producer.environmentDigest,
     engine: producer.engine, datasets: binding.datasets, transforms: [], numericalSemanticsId: versionId,
@@ -275,7 +290,7 @@ export async function executeValuation(repository: Repository, principal: Princi
     policies: [binding.availability.activationDigest],
     ceilings: { cpuSeconds: 10, memoryBytes: 134_217_728, wallSeconds: 10, artifactBytes: valuationArtifactBytes, gpuCount: 0, spendingMicros: "0" },
     requestedAssurance: request.proofRequired ? "genuine_proof" : "none",
-  });
+  }, { datedInputs: dataset ? ["valuation_input"] : [] });
   const attempt = Attempt.parse({ id: randomUUID(), runId, manifestId: manifest.manifestId,
     parentAttemptId: null, createdAt: new Date().toISOString() });
   let status: "blocked" | "failed" | "inconclusive" | "passed" = "blocked";
@@ -354,9 +369,7 @@ export async function executeValuation(repository: Repository, principal: Princi
     const common = { organizationId: scope.tenantId, projectId: scope.projectId, manifestId: manifest.manifestId };
     const attemptId = scopedDomainId(scope.projectId, attempt.id);
     const planId = scopedDomainId(scope.projectId, `${plan.id}:${plan.version}`);
-    if (!state.runManifests.some(row => row.id === manifest.manifestId)) {
-      state.runManifests.push({ id: manifest.manifestId, organizationId: scope.tenantId, projectId: scope.projectId, manifest, createdAt });
-    }
+    await admitNewRunManifest(state, manifest, { organizationId: scope.tenantId, projectId: scope.projectId, createdAt });
     state.runAttempts.push({ ...common, id: attemptId, runId, parentAttemptId: null, attempt, createdAt });
     state.experimentPlans.push({ ...common, id: planId, plan, createdAt });
     state.experimentResults.push({ ...common, id: scopedDomainId(scope.projectId, result.id), planId, attemptId, runId, result, createdAt });

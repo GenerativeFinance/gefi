@@ -50,4 +50,4 @@ records, runs the model again and compares the output. It needs the interpreter 
 
 - An export says who approved what for which use. It is not a signature or a proof, and it grants no publication right.
 - The records name people by their GeFi user id, without names or addresses.
-- A valuation run records no origin for its inputs yet (#1266), so its summary says "Input origin not recorded".
+- A run stored before manifest v2 (#1266), and an admitted experiment, record no input origin. Their summary says "Input origin not recorded".

@@ -42,6 +42,26 @@ For GF-M32, `passed` reports a computed result with a feasible required ownershi
 
 Reopen a retained run at `GET /v1/projects/:projectId/runs/:runId`. It returns the catalogue version, manifest identity, and attempt identifiers. Each attempt and its output receipt can be read through the scoped `/attempts/:attemptId` and `/receipts/:receiptId` routes. Fetch `artifact.uri` under current project grants. Verify the bytes against `receipt.artifact.sha256` and `X-Content-SHA256`. Share that receipt URI only through the authenticated API. A revoked activation prevents new execution. Historical output remains available to readers who still hold the current project grants.
 
+## Input origins
+
+A new run is stored with a manifest v2 that names each input, where it came from and, for a dataset, its as-of time.
+
+| Input | `origin` | Recorded with it |
+| --- | --- | --- |
+| `valuation_input`, no `datasetSnapshotId` | `caller_supplied` | the digest of the submitted input |
+| `valuation_input` with `datasetSnapshotId` | `source_snapshot` | the same digest, the snapshot binding and the snapshot's `asOf` |
+| `scenario_assumption`, when a scenario is bound | `caller_supplied` | the digest of the recorded assumption: a project member entered it |
+
+The manifest also lists the interpreter and the model modules it loaded. An origin says where a number came from, not that
+it is right.
+
+A model version whose accountability record declares `dataRequirement: snapshot` is refused with
+`409 dataset_binding_required` when no snapshot is bound, and nothing is stored. No shipped version declares `snapshot`:
+runway, startup, VC method and fund cash declare `none`, and the others declare nothing yet.
+
+Runs stored before this change keep their v1 manifest, which records no origin. They are still returned and replayed, and
+are never rewritten. The response examples linked above are from such runs.
+
 ## Replay a stored run
 
 `POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays` with an `Idempotency-Key` runs the pinned
