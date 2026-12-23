@@ -1,8 +1,9 @@
-/** Offline reference for #1552 and #1553: one frozen projection of reviewed figures, its CSV and JSON manifest, and
- * separate copies for each recipient. Nothing here is stored, sent or served, and no tagged PDF is produced. */
+/** Offline reference for #1552 and #1553: one frozen projection of reviewed figures, its readable page, CSV and JSON manifest,
+ * and separate copies for each recipient. Nothing here is stored, sent or served. */
 import { z } from "zod";
 import { Digest, Id, Timestamp, bytesDigest, canonical, digest, immutable } from "./common";
 import { downstreamUse, type ReviewRecord } from "./review-decisions";
+import { decimal, reportDocument } from "./reviewed-report-document";
 
 const Currency = z.string().regex(/^[A-Z]{3}$/);
 const Text = z.string().min(1).max(500).regex(/^[^\u0000-\u001f\u007f]+$/);
@@ -64,19 +65,14 @@ export function buildProjection(input: unknown, figureInput: unknown, reviews: r
     }
     const complete = chosen.every(f => f.minor !== null && f.currency === definition.currency);
     return { id: section.id, title: section.title, withheld: 0,
-      rows: chosen.map(f => ({ figureId: f.id, label: f.label, minor: f.minor, omission: f.omission, sourceField: f.sourceField, formula: f.formula, runDigest: f.runDigest, caveats: f.caveats })),
+      // A row has no currency of its own, so an amount in another currency would read as the report's.
+      rows: chosen.map(f => ({ figureId: f.id, label: f.label, ...(f.currency === definition.currency ? { minor: f.minor, omission: f.omission } : { minor: null, omission: `The source is in ${f.currency}` }), sourceField: f.sourceField, formula: f.formula, runDigest: f.runDigest, caveats: f.caveats })),
       total: section.showTotal && complete ? sum(chosen.map(f => f.minor!)) : null,
       totalStatus: !section.showTotal ? "not_shown" : complete ? "complete" : "incomplete" };
   });
   return immutable({ definition, label: blocked.size ? "DRAFT" : "REVIEWED", sections, blocked: [...blocked].sort() }) as Projection;
 }
 
-function decimal(minor: string, digits: number): string {
-  if (digits === 0) return minor;
-  const negative = minor.startsWith("-");
-  const padded = (negative ? minor.slice(1) : minor).padStart(digits + 1, "0");
-  return `${negative ? "-" : ""}${padded.slice(0, -digits)}.${padded.slice(-digits)}`;
-}
 /** Text that a spreadsheet would run as a formula is prefixed, then quoted. Amounts are validated numbers and stay as they are. */
 const textCell = (value: string) => `"${(/^[\s]*[=+\-@]/.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
 const header = ["section", "row", "label", "amount", "currency", "status", "source_field", "run_digest", "caveats"].join(",");
@@ -100,9 +96,9 @@ const encode = (text: string) => new TextEncoder().encode(text);
 const Manifest = z.strictObject({ format: z.literal("gefi-reviewed-report-v1"), label: z.enum(["DRAFT", "REVIEWED"]), audience: Id, templateRevision: Id,
   recipientId: Id.nullable(), projectionDigest: Digest, files: z.array(z.strictObject({ path: z.string(), sha256: Digest })) });
 
-/** Both files come from the same projection. File names never contain a label or a recipient's name. */
+/** All files come from the same projection. File names never contain a label or a recipient's name. */
 export async function renderPackage(projection: Projection, recipientId: string | null = null): Promise<ReportPackage> {
-  const content: ReportFile[] = [{ path: "projection.json", bytes: encode(canonical(projection)) }, { path: "tables.csv", bytes: encode(csv(projection)) }];
+  const content: ReportFile[] = [{ path: "projection.json", bytes: encode(canonical(projection)) }, { path: "tables.csv", bytes: encode(csv(projection)) }, { path: "report.html", bytes: encode(reportDocument(projection)) }];
   const manifest = Manifest.parse({ format: "gefi-reviewed-report-v1", label: projection.label, audience: projection.definition.audience,
     templateRevision: projection.definition.templateRevision, recipientId, projectionDigest: await digest("report-projection", projection),
     files: await Promise.all(content.map(async f => ({ path: f.path, sha256: await bytesDigest(f.bytes) }))) });
@@ -130,6 +126,7 @@ export async function verifyPackage(files: readonly ReportFile[], expected: { ma
   const projection = JSON.parse(new TextDecoder().decode(byPath.get("projection.json"))) as Projection;
   if (await digest("report-projection", projection) !== manifest.projectionDigest) problems.push("projection_mismatch");
   if (csv(projection) !== new TextDecoder().decode(byPath.get("tables.csv"))) problems.push("tables_disagree");
+  if (reportDocument(projection) !== new TextDecoder().decode(byPath.get("report.html"))) problems.push("document_disagrees");
   return problems;
 }
 

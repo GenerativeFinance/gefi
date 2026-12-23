@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { bytesDigest, canonical } from "./common";
 import { openReview, recordReview, type ReviewRecord } from "./review-decisions";
 import { buildProjection, correctionRecipients, grantCopy, prepareCopy, readCopy, renderPackage, verifyPackage,
   type CopyResult, type DisclosurePolicy, type Figure, type ReportDefinition } from "./reviewed-reports";
@@ -48,7 +49,8 @@ describe("frozen projection", () => {
     expect(p.sections[1]).toMatchObject({ total: null, totalStatus: "incomplete", rows: [{ figureId: "payroll" }, { omission: "Statement not received" }] });
     const mixed = project({}, [...weeks, quarter, payroll, { ...vendor, currency: "CAD" }]);
     expect(mixed).toMatchObject({ label: "DRAFT", blocked: ["currency_mismatch:vendor"] });
-    expect(mixed.sections[1]).toMatchObject({ total: null, totalStatus: "incomplete" });
+    // CAD 9,876.54 must not appear as a USD amount.
+    expect(mixed.sections[1]).toMatchObject({ total: null, totalStatus: "incomplete", rows: [{}, { minor: null, omission: "The source is in CAD" }] });
   });
 
   it("refuses inconsistent inputs", () => {
@@ -69,6 +71,44 @@ describe("package", () => {
     expect(table).toContain('"\' @SUM(A1)",0.05,USD');
     expect(table).toContain('"cash",total,"Net cash",-13000.78,USD,"complete"');
     expect(table).toContain('"detail",total,"Payments",-43219.82,USD,"complete"');
+  });
+
+  const page = async (p: ReturnType<typeof project>) => text((await renderPackage(p)).files.find(f => f.path === "report.html")!.bytes);
+  const count = (html: string, part: string) => html.split(part).length - 1;
+
+  it("writes a page whose tables, notes and bars match the projection", async () => {
+    const long = Array.from({ length: 120 }, (_, i) => fig(`item-${i}`, String((i - 60) * 1000 + 1), i === 7 ? { caveats: ["Estimated on 2027-01-30"] } : {}));
+    const html = await page(project({ sections: [{ id: "long", title: "Items", figureIds: long.map(f => f.id), showTotal: true }] }, long));
+    expect([count(html, '<th scope="row">'), count(html, "<rect "), count(html, "<thead>")]).toEqual([121, 0, 1]);
+    // The note is the row right after its own figure.
+    expect(html).toContain(`Label item-7</th><td class="n">\u2212529.99</td><td>field-item-7<br>ledger sum</td><td class="run">${hash("a")}</td></tr><tr class="note"><td colspan="4">Estimated on 2027-01-30</td></tr><tr><th scope="row">Label item-8<`);
+    expect(html).toContain('Total</th><td class="n">\u2212598.80</td>');
+    const charted = async (n: number) => page(project({ sections: [{ id: "few", title: "Items", figureIds: long.slice(0, n).map(f => f.id), showTotal: false }] }, long));
+    const bars = await charted(24);
+    // The largest amount, -599.99, has the full 300 units; item-23, -369.99, has 184.9.
+    expect([count(bars, "<rect "), bars.includes('width="300" height="16" fill="#fff"'), bars.includes('width="184.9" height="16" fill="#fff"'), count(await charted(25), "<rect ")]).toEqual([24, true, true, 0]);
+  });
+
+  it("says what is missing and never runs or loads anything", async () => {
+    const html = await page(project({}, [...weeks, quarter, { ...payroll, label: '<img src=x onerror="alert(1)">' }, { ...vendor, minor: null, omission: "Statement not received" }]));
+    expect(html).toContain("Not reported: Statement not received");
+    expect(html).toContain("No total: an amount is missing");
+    expect(html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+    expect(/<script|<img|<link|https?:/.test(html)).toBe(false);
+    const draft = await page(project({}, figures, []));
+    expect(draft).toContain("Draft. Do not distribute.");
+    expect(draft).toContain("<li>run_not_reviewed:payroll</li>");
+  });
+
+  it("notices a page that shows another report, even when its own digest is listed", async () => {
+    const original = await renderPackage(project()), other = await renderPackage(project({}, figures.map(f => f.id === "vendor" ? { ...f, minor: "-1" } : f)));
+    const files = original.files.map(f => f.path === "report.html" ? other.files.find(x => x.path === "report.html")! : f);
+    expect(await verifyPackage(files, { manifestDigest: original.manifestDigest, audience: "board" })).toEqual(["file_changed:report.html"]);
+    // Someone who rebuilds the manifest around the swapped page still fails, because the page is drawn again from the projection.
+    const manifest = JSON.parse(text(original.files.find(f => f.path === "manifest.json")!.bytes));
+    manifest.files.find((f: { path: string }) => f.path === "report.html").sha256 = await bytesDigest(files.find(f => f.path === "report.html")!.bytes);
+    const bytes = new TextEncoder().encode(canonical(manifest));
+    expect(await verifyPackage(files.map(f => f.path === "manifest.json" ? { path: f.path, bytes } : f), { manifestDigest: await bytesDigest(bytes), audience: "board" })).toEqual(["document_disagrees"]);
   });
 
   it("reopens intact and names each kind of change", async () => {
@@ -143,7 +183,7 @@ describe("recipient copies", () => {
     const current = { copyReview, sourceReviews: [run], sourcePermitted: true };
     const ask = { recipientId: "bank-1", purpose: "credit-review", now };
     const served = readCopy(copy, grant, ask, current);
-    expect(served.files).toHaveLength(3);
+    expect(served.files).toHaveLength(4);
     const outcomes = [
       readCopy(copy, grant, { ...ask, recipientId: "bank-2" }, current), readCopy(copy, grant, { ...ask, purpose: "marketing" }, current),
       readCopy(copy, grant, { ...ask, now: "2027-03-01T00:00:00Z" }, current), readCopy(copy, { ...grant, revokedAt: now }, ask, current),
