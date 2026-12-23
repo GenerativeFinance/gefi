@@ -2,7 +2,7 @@
 
 An update builds the generation for a new commit from the previous generation.
 
-- **Index.** A file record depends only on (path, blob, extractor version, size limit), so records of unchanged blobs
+- **Index.** A file record depends only on (path, mode, blob, extractor version, size limit), so unchanged entries
   are reused without reading the blob. Only added and changed blobs are read and parsed. A rename is a deletion plus an
   addition, so the renamed file is re-read and its symbol ids change with its path.
 - **Graph.** Edge resolution depends on the whole tree: an added file can resolve an import or shadow a Python root,
@@ -15,17 +15,18 @@ changed interfaces and additions.
 **Claims.** Claims are statements derived from a generation and backed by locators. After an update a claim is:
 
 - `stale_blob` or `missing_path` if its own evidence changed or is gone;
-- `dependency_changed` if a file it depends on changed, through the previous generation's resolved import, re-export,
-  call, mod, use and foreign-key edges;
+- `dependency_changed` if either generation's dependency closure has a changed file or a changed resolution;
+- `analysis_changed` if the index selection or graph resolver configuration changed;
+- `evidence_missing` or `invalid_evidence_origin` when the original generation cannot establish the justification;
 - otherwise `valid`.
 
 A claim is never silently carried forward.
 """
 from __future__ import annotations
 
-from .graph import RESOLVER_VERSION, build_graph
-from .index import DEFAULT_EXCLUDE, build_index, verify_locator
-from .source import _git
+from .graph import RESOLVER_VERSION, build_graph, verify_graph_identity
+from .index import DEFAULT_EXCLUDE, build_index, record_cache_key, seal, verify_at_tree
+from .source import FULL_COMMIT, GitTree, SourceError, _git
 from . import symbols as S
 
 CLAIM_EDGE_KINDS = ("import", "reexport", "call", "mod", "use", "foreign-key", "dynamic-import", "require")
@@ -48,7 +49,24 @@ def changes(repo: str, old: str, new: str) -> dict[str, list[str]]:
 def record_cache(index: dict) -> dict:
     max_bytes = index["config"]["maxBlobBytes"]
     extractor = index["config"]["extractor"]
-    return {(r["path"], r["blob"], extractor, max_bytes): r for r in index["files"] if r["blob"]}
+    return {record_cache_key(r["path"], r["mode"], r["blob"], extractor, max_bytes): r
+            for r in index["files"] if r["blob"]}
+
+
+def _usable_previous(repo: str, previous: dict) -> bool:
+    try:
+        index = previous["index"]
+        commit = previous["commit"]
+        if (not isinstance(commit, str) or not FULL_COMMIT.fullmatch(commit)
+                or index["commit"] != commit or seal(index)["digest"] != index["digest"]):
+            return False
+        tree = _git(repo, "rev-parse", "--verify", f"{commit}^{{tree}}").decode().strip()
+        if index["tree"] != tree:
+            return False
+        verify_graph_identity(previous["graph"], commit, tree, index)
+    except (AttributeError, KeyError, TypeError, ValueError, SourceError):
+        return False
+    return True
 
 
 def build_generation(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCLUDE, previous: dict | None = None,
@@ -56,7 +74,9 @@ def build_generation(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCL
     """The index and graph of `commit`. With `previous` (a generation of an earlier commit with the same
     configuration) unchanged blobs are not re-read. The returned `stats` say what was reused."""
     reason = None
-    if previous is not None:
+    if previous is not None and not _usable_previous(repo, previous):
+        reason = "previous_generation_unverified"
+    elif previous is not None:
         config = previous["index"]["config"]
         if config["include"] != sorted(include) or config["exclude"] != sorted(exclude):
             reason = "selection_changed"
@@ -67,27 +87,41 @@ def build_generation(repo: str, commit: str, include=("",), exclude=DEFAULT_EXCL
     cache = record_cache(previous["index"]) if previous is not None and reason is None else {}
     before = dict(cache)
     index = build_index(repo, commit, include, exclude, cache=cache)
-    reused = sum(1 for r in index["files"] if r["blob"] and before.get((r["path"], r["blob"], S.EXTRACTOR_VERSION,
-                                                                       index["config"]["maxBlobBytes"])) is r)
+    def was_reused(record):
+        return before.get(record_cache_key(record["path"], record["mode"], record["blob"], S.EXTRACTOR_VERSION,
+                                           index["config"]["maxBlobBytes"])) is record
+
+    reused = sum(1 for r in index["files"] if r["blob"] and was_reused(r))
     parsed = sum(1 for r in index["files"] if r["language"] and r["blob"] and r["status"] != "skipped:too_large"
-                 and before.get((r["path"], r["blob"], S.EXTRACTOR_VERSION, index["config"]["maxBlobBytes"])) is not r)
+                 and not was_reused(r))
     graph = build_graph(repo, commit, include, exclude, index=index, memo=memo)
+    source_commit = previous["index"]["commit"] if previous is not None and reason != "previous_generation_unverified" else None
     stats = {"mode": "incremental" if previous is not None and reason is None else "full",
              "fullRebuildReason": reason if previous is not None else "no_previous_generation",
-             "from": previous["index"]["commit"] if previous is not None else None,
+             "from": source_commit,
              "filesReused": reused, "filesParsed": parsed}
     if previous is not None and reason is None:
         stats["changes"] = changes(repo, previous["index"]["commit"], commit)
     return {"commit": commit, "index": index, "graph": graph, "stats": stats}
 
 
-def dependency_closure(graph: dict, paths: set[str]) -> set[str]:
+def _dependency_maps(graph: dict) -> tuple[dict[str, set[str]], dict[str, set[tuple]]]:
     out: dict[str, set[str]] = {}
+    facts: dict[str, set[tuple]] = {}
     for e in graph["edges"]:
-        if e["kind"] in CLAIM_EDGE_KINDS and e["status"] == "resolved":
-            out.setdefault(e["from"], set()).add(e["to"])
+        if e["kind"] not in CLAIM_EDGE_KINDS:
+            continue
+        source = e["from"]
+        facts.setdefault(source, set()).add(tuple(e.get(k) for k in
+            ("kind", "specifier", "status", "to", "toSymbol", "via", "reason")))
+        if e["status"] == "resolved":
+            out.setdefault(source, set()).add(e["to"])
             if e.get("toSymbol"):
-                out[e["from"]].add(e["toSymbol"].split("#", 1)[0])
+                out[source].add(e["toSymbol"].split("#", 1)[0])
+    return out, facts
+
+
+def _closure(out: dict[str, set[str]], paths: set[str]) -> set[str]:
     seen, stack = set(paths), list(paths)
     while stack:
         for nxt in out.get(stack.pop(), ()):
@@ -97,32 +131,56 @@ def dependency_closure(graph: dict, paths: set[str]) -> set[str]:
     return seen
 
 
+def dependency_closure(graph: dict, paths: set[str]) -> set[str]:
+    return _closure(_dependency_maps(graph)[0], paths)
+
+
 def invalidate_claims(repo: str, claims: list[dict], previous: dict, current: dict) -> list[dict]:
     """Each claim is {"id", "evidence": [locator, ...]} made at `previous`. Returns one verdict per claim."""
-    old_blobs = {r["path"]: r["blob"] for r in previous["index"]["files"]}
-    new_blobs = {r["path"]: r["blob"] for r in current["index"]["files"]}
-    whole_old = _whole_tree_blobs(repo, previous["commit"])
-    whole_new = _whole_tree_blobs(repo, current["commit"])
+    old_tree, new_tree = (GitTree(repo, generation["commit"]) for generation in (previous, current))
+    for generation, tree in ((previous, old_tree), (current, new_tree)):
+        index = generation["index"]
+        if (index["commit"], index["tree"], index["digest"]) != (tree.commit, tree.tree, seal(index)["digest"]):
+            raise ValueError("generation index is not bound to its Git tree")
+        verify_graph_identity(generation["graph"], tree.commit, tree.tree, index)
+    whole_old = _whole_tree_entries(repo, previous["commit"])
+    whole_new = _whole_tree_entries(repo, current["commit"])
+    old_dependencies, old_facts = _dependency_maps(previous["graph"])
+    new_dependencies, new_facts = _dependency_maps(current["graph"])
+    analysis_changed = previous["index"]["config"] != current["index"]["config"] or any(
+        previous["graph"].get(field) != current["graph"].get(field) for field in ("resolver", "pythonRoots"))
     verdicts = []
     for claim in claims:
-        evidence = [verify_locator(repo, loc, current["commit"]) for loc in claim["evidence"]]
+        locators = claim.get("evidence")
+        if not locators:
+            verdicts.append({"id": claim["id"], "status": "evidence_missing", "paths": []})
+            continue
+        if any(not isinstance(loc, dict) or loc.get("commit") != old_tree.commit
+               or verify_at_tree(old_tree, loc)["status"] != "ok" for loc in locators):
+            verdicts.append({"id": claim["id"], "status": "invalid_evidence_origin", "paths": []})
+            continue
+        evidence = [verify_at_tree(new_tree, loc) for loc in locators]
         bad = [e for e in evidence if e["status"] != "ok"]
         if bad:
-            order = ("missing_path", "stale_blob", "out_of_range", "span_mismatch")
+            order = ("missing_path", "stale_blob", "out_of_range", "span_mismatch", "invalid_locator")
             status = min((e["status"] for e in bad), key=order.index)
             verdicts.append({"id": claim["id"], "status": status, "paths": sorted({e["path"] for e in bad})})
             continue
-        closure = dependency_closure(previous["graph"], {loc["path"] for loc in claim["evidence"]})
-        changed = sorted(p for p in closure
-                         if (old_blobs.get(p) or whole_old.get(p)) != (new_blobs.get(p) or whole_new.get(p)))
+        roots = {loc["path"] for loc in locators}
+        if analysis_changed:
+            verdicts.append({"id": claim["id"], "status": "analysis_changed", "paths": sorted(roots)})
+            continue
+        closure = _closure(old_dependencies, roots) | _closure(new_dependencies, roots)
+        changed = sorted(p for p in closure if whole_old.get(p) != whole_new.get(p)
+                         or old_facts.get(p) != new_facts.get(p))
         verdicts.append({"id": claim["id"], "status": "dependency_changed" if changed else "valid", "paths": changed})
     return verdicts
 
 
-def _whole_tree_blobs(repo: str, commit: str) -> dict[str, str]:
+def _whole_tree_entries(repo: str, commit: str) -> dict[str, str]:
     out = {}
     for record in _git(repo, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\x00"):
         if record:
             meta, path = record.split(b"\t", 1)
-            out[path.decode("utf-8", "surrogateescape")] = meta.decode().split(" ")[2]
+            out[path.decode("utf-8", "surrogateescape")] = meta.decode()
     return out

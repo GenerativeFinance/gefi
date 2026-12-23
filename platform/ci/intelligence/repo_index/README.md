@@ -2,7 +2,7 @@
 
 Commit-pinned repository intelligence that runs locally with the Python standard library and the `git` command.
 It does not use Cloudflare, D1, R2, a network service or the working tree. Every result names the full commit id and
-the git blob id it came from.
+the git blob id it came from. Git replacement refs do not redirect pinned object reads.
 
 | Issue | Module | What it adds |
 |---|---|---|
@@ -73,6 +73,7 @@ returns one of these statuses:
 - `stale_blob`: the file changed, so the locator is not moved to the new text;
 - `out_of_range`;
 - `span_mismatch`: the blob matches but the recorded span does not, so the locator itself is wrong.
+- `invalid_locator`: a required field is malformed or the pinned blob is not UTF-8 source text.
 
 ## Extractors and their limits
 
@@ -212,8 +213,10 @@ Every method gets the **same line budget** (default 120). Units are added in ran
 is skipped, by the same rule for every method. A unit larger than the budget is never served by any method; today that
 is a limit of symbol-level units.
 
-**Context assembly.** `assemble_context` verifies each locator at the target commit before serving its text. A
-`stale_blob` or `missing_path` result is rejected and listed. It is never served.
+**Context assembly.** `assemble_context` verifies each locator at the target commit before serving its text.
+It rejects changed, deleted and invalid spans. A result ranked at an older commit is rejected even when the
+file still matches, because its dependencies or ranking may have changed. Retrieve again at the target commit
+to serve current context. A supplied graph must belong to the exact commit, tree and index used to rank.
 
 **Benchmark.** Tasks pin a commit and hand-chosen relevant unit ids, split into `dev` and `heldout`.
 

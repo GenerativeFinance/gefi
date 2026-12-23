@@ -30,6 +30,15 @@ TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_auth
 docker exec "$container" createdb -U gefi gefi_route_auth_test
 TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_route_auth_test" \
   run_suite postgres-route-authorization tests/route-authorization.test.ts
+# #1273 browser sessions: every revocation path, then the same suite's read-back from a pg_restore copy.
+docker exec "$container" createdb -U gefi gefi_browser_session_test
+TEST_BROWSER_SESSION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_browser_session_test" \
+  run_suite postgres-browser-sessions tests/browser-sessions.test.ts
+docker exec "$container" pg_dump -U gefi -d gefi_browser_session_test -Fc > "$artifacts/browser-sessions.dump"
+docker exec "$container" createdb -U gefi gefi_browser_session_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_browser_session_restored_test --exit-on-error < "$artifacts/browser-sessions.dump"
+RESTORE_BROWSER_SESSION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_browser_session_restored_test" \
+  run_suite postgres-browser-sessions-restore tests/browser-sessions.test.ts
 # #83/#112 subject-scoped audit feed: member, viewer and unavailable cases filter before the 100-event limit.
 docker exec "$container" createdb -U gefi gefi_audit_scope_test
 TEST_AUDIT_SCOPE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_scope_test" \

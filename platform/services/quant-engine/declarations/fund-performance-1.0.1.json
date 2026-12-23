@@ -1,0 +1,818 @@
+{
+ "declaration": "model-version-declaration",
+ "modelDefinitionId": "model-fund-performance-engine",
+ "experimentId": "GF-M40",
+ "issue": 152,
+ "producer": {
+  "version": "fund-performance-1.0.1",
+  "modelVersionId": "fund-performance-1_0_1",
+  "module": "gefi_quant.fund_performance_101",
+  "entry": "gefi_quant.fund_performance_101.fund_performance",
+  "path": "services/quant-engine/gefi_quant/fund_performance_101.py",
+  "sha256": "a0a77e55ccd81ca59c83fd6a8dda88875510af5a026ece67af813444a348a2da",
+  "dependencies": [
+   {
+    "path": "services/quant-engine/gefi_quant/__init__.py",
+    "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cap_table.py",
+    "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cash.py",
+    "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/dated_returns.py",
+    "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/debt.py",
+    "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/discounting.py",
+    "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/fund_performance.py",
+    "sha256": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23"
+   }
+  ]
+ },
+ "evidence": {
+  "experimentStatus": "not_run",
+  "declarationExample": {
+   "path": "services/quant-engine/declarations/fund-performance-1.0.1-example.json"
+  },
+  "producerTests": {
+   "path": "services/quant-engine/tests/test_model_boundary_successors.py",
+   "scope": "Reprices three exported rates with independent 90-digit arithmetic and compares every other field with 1.0.0. Not an empirical study."
+  },
+  "approval": "Model rules approved by the repository owner on 22 December 2026 (#1247)."
+ },
+ "capability": "deterministic",
+ "units": {
+  "money": "Canonical signed 64-bit minor-unit strings in one declared currency with 0 to 6 minor digits. No currency conversion.",
+  "multiples": "Exact dimensionless ratios as numerator and denominator strings.",
+  "annualRate": "Decimal string, annual ratio (0.1 means 10 percent), ACT/365F. This string is authoritative.",
+  "npvResidualMinor": "Decimal string in minor units, evaluated at exactly annualRate.",
+  "ageDays": "Calendar days from markDate to asOfDate."
+ },
+ "horizon": "All supplied flows up to and including asOfDate. The residual value is carried from markDate to asOfDate with its age stated.",
+ "rounding": "Money and multiples are exact. The exported rate is the end of the final search bracket with the smaller net present value at 90-digit precision; it is not rounded to a float.",
+ "missingValues": "Every input field is required. Zero paid-in gives undefined multiples. A rate that is not unique, or whose exported value misses the residual tolerance, is null with a reason; it is never zero.",
+ "numericalRegression": {
+  "rateAbsoluteTolerance": "1e-12",
+  "npvAbsoluteToleranceMinor": "1e-8",
+  "comparison": "Rate, bracket and residual are strings and are compared exactly. The 1e-12 float tolerance of the fund-performance-1.0.0 conformance profile does not apply to this version."
+ },
+ "historicalEvidence": {
+  "version": "fund-performance-1.0.0",
+  "relation": "Same validation, dated cash ledger and search. 1.0.0 exports the rate as a float, which can miss its own stated tolerances. Models that depend on 1.0.0 or its solver are not moved by this declaration."
+ },
+ "owner": "Founder",
+ "permittedUse": [
+  "Exact gross and net fund multiples and a bounded annual rate of return from explicitly supplied, dated fund records."
+ ],
+ "prohibitedUses": [
+  "Reporting fund performance to investors, regulators or the public without qualified human review.",
+  "Presenting a gross series as net of fees, expenses or carry, or a stale mark as current.",
+  "Treating a null or inconclusive rate as zero, or comparing against a benchmark: none is supplied.",
+  "Use on real fund, investor or personal data, or in a production or automated workflow, without separate authorization."
+ ],
+ "dataRequirement": "none",
+ "limitations": [
+  "Rates are computed only for cash flows with exactly one sign change. Others return unavailable.",
+  "Gross and net records are supplied by the caller. Fees, expenses and carry are not derived or checked.",
+  "No benchmark, currency conversion or mark validation. No API route runs this version.",
+  "GF-M40 has no registered experiment, and complete-workload proof is unsupported."
+ ],
+ "inputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The producer also refuses duplicate flow ids within a series, a flow currency other than the top-level currency, flow or mark dates after asOfDate, and money outside signed 64-bit range.",
+  "type": "object",
+  "properties": {
+   "currency": {
+    "type": "string",
+    "pattern": "^[A-Z]{3}$"
+   },
+   "minorDigits": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 6
+   },
+   "asOfDate": {
+    "type": "string",
+    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+   },
+   "maxMarkAgeDays": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 3660
+   },
+   "stalePolicy": {
+    "enum": [
+     "block",
+     "allow_with_warning"
+    ]
+   },
+   "markPolicy": {
+    "const": "carry_mark_to_asof_with_age"
+   },
+   "gross": {
+    "type": "object",
+    "properties": {
+     "basis": {
+      "const": "portfolio_before_fund_fees_expenses_carry"
+     },
+     "residualValueMinor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+     },
+     "markDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+     },
+     "flows": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "date": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "contributionMinor": {
+         "type": "string",
+         "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "distributionMinor": {
+         "type": "string",
+         "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "currency": {
+         "type": "string",
+         "pattern": "^[A-Z]{3}$"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "contributionMinor",
+        "distributionMinor",
+        "currency"
+       ],
+       "additionalProperties": false
+      },
+      "maxItems": 1000
+     }
+    },
+    "required": [
+     "basis",
+     "residualValueMinor",
+     "markDate",
+     "flows"
+    ],
+    "additionalProperties": false
+   },
+   "net": {
+    "type": "object",
+    "properties": {
+     "basis": {
+      "const": "investor_after_all_fees_expenses_carry"
+     },
+     "residualValueMinor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+     },
+     "markDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+     },
+     "flows": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "date": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "contributionMinor": {
+         "type": "string",
+         "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "distributionMinor": {
+         "type": "string",
+         "pattern": "^(0|[1-9][0-9]{0,18})$"
+        },
+        "currency": {
+         "type": "string",
+         "pattern": "^[A-Z]{3}$"
+        }
+       },
+       "required": [
+        "id",
+        "date",
+        "contributionMinor",
+        "distributionMinor",
+        "currency"
+       ],
+       "additionalProperties": false
+      },
+      "maxItems": 1000
+     }
+    },
+    "required": [
+     "basis",
+     "residualValueMinor",
+     "markDate",
+     "flows"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "required": [
+   "currency",
+   "minorDigits",
+   "asOfDate",
+   "maxMarkAgeDays",
+   "stalePolicy",
+   "markPolicy",
+   "gross",
+   "net"
+  ],
+  "additionalProperties": false
+ },
+ "outputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+   "multiple": {
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "status": {
+        "const": "finite"
+       },
+       "numerator": {
+        "type": "string",
+        "pattern": "^(0|-?[1-9][0-9]*)$"
+       },
+       "denominator": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$"
+       }
+      },
+      "required": [
+       "status",
+       "numerator",
+       "denominator"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "status": {
+        "const": "undefined"
+       },
+       "reason": {
+        "const": "zero_paid_in"
+       },
+       "numerator": {
+        "type": "null"
+       },
+       "denominator": {
+        "type": "null"
+       }
+      },
+      "required": [
+       "status",
+       "reason",
+       "numerator",
+       "denominator"
+      ],
+      "additionalProperties": false
+     }
+    ]
+   },
+   "irr": {
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "status": {
+        "const": "unique"
+       },
+       "annualRate": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+        "maxLength": 128,
+        "$comment": "Authoritative rate as a decimal ratio. Keep the string for calculation; convert to a number only for display."
+       },
+       "dayCount": {
+        "const": "ACT/365F"
+       },
+       "lowerAnnualRate": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+        "maxLength": 128
+       },
+       "upperAnnualRate": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+        "maxLength": 128
+       },
+       "npvResidualMinor": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?(E[+-]?[0-9]+)?$",
+        "maxLength": 128,
+        "$comment": "Net present value at exactly annualRate, in minor units."
+       },
+       "iterations": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 256
+       },
+       "rateAbsoluteTolerance": {
+        "const": "1e-12"
+       },
+       "npvAbsoluteToleranceMinor": {
+        "const": "1e-8"
+       },
+       "logOnePlusRateBounds": {
+        "const": [
+         "-32",
+         "32"
+        ]
+       }
+      },
+      "required": [
+       "status",
+       "annualRate",
+       "dayCount",
+       "lowerAnnualRate",
+       "upperAnnualRate",
+       "npvResidualMinor",
+       "iterations",
+       "rateAbsoluteTolerance",
+       "npvAbsoluteToleranceMinor",
+       "logOnePlusRateBounds"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "status": {
+        "const": "undefined"
+       },
+       "reason": {
+        "enum": [
+         "identically_zero_cashflows",
+         "no_opposite_sign_cashflows"
+        ]
+       },
+       "annualRate": {
+        "type": "null"
+       }
+      },
+      "required": [
+       "status",
+       "reason",
+       "annualRate"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "status": {
+        "const": "unavailable"
+       },
+       "reason": {
+        "const": "nonconventional_cashflows_require_all_root_method"
+       },
+       "annualRate": {
+        "type": "null"
+       },
+       "signChanges": {
+        "type": "integer",
+        "minimum": 2
+       }
+      },
+      "required": [
+       "status",
+       "reason",
+       "annualRate",
+       "signChanges"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "status": {
+        "const": "inconclusive"
+       },
+       "reason": {
+        "enum": [
+         "root_outside_declared_log_rate_bounds",
+         "iteration_or_residual_limit",
+         "decimal_export_residual_outside_tolerance"
+        ]
+       },
+       "annualRate": {
+        "type": "null"
+       }
+      },
+      "required": [
+       "status",
+       "reason",
+       "annualRate"
+      ],
+      "additionalProperties": false
+     }
+    ]
+   }
+  },
+  "type": "object",
+  "properties": {
+   "model": {
+    "const": "GF-M40"
+   },
+   "modelVersion": {
+    "const": "fund-performance-1.0.1"
+   },
+   "experimentStatus": {
+    "const": "not_run"
+   },
+   "assurance": {
+    "const": "unsupported_complete_workload"
+   },
+   "currency": {
+    "type": "string",
+    "pattern": "^[A-Z]{3}$"
+   },
+   "minorDigits": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 6
+   },
+   "asOfDate": {
+    "type": "string",
+    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+   },
+   "gross": {
+    "type": "object",
+    "properties": {
+     "basis": {
+      "const": "portfolio_before_fund_fees_expenses_carry"
+     },
+     "paidInMinor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+     },
+     "distributedMinor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+     },
+     "residualValueMinor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+     },
+     "dpi": {
+      "$ref": "#/$defs/multiple"
+     },
+     "rvpi": {
+      "$ref": "#/$defs/multiple"
+     },
+     "tvpi": {
+      "$ref": "#/$defs/multiple"
+     },
+     "moic": {
+      "$ref": "#/$defs/multiple"
+     },
+     "multipleConvention": {
+      "const": "(cash_distributed_plus_residual)/all_paid_in"
+     },
+     "tvpiIdentityResidual": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "numerator": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$"
+         },
+         "denominator": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+         }
+        },
+        "required": [
+         "numerator",
+         "denominator"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "irr": {
+      "$ref": "#/$defs/irr"
+     },
+     "markFreshness": {
+      "type": "object",
+      "properties": {
+       "markDate": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+       },
+       "ageDays": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "status": {
+        "enum": [
+         "fresh",
+         "stale"
+        ]
+       }
+      },
+      "required": [
+       "markDate",
+       "ageDays",
+       "status"
+      ],
+      "additionalProperties": false
+     },
+     "cashDates": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "netAmountMinor": {
+         "type": "string",
+         "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+        }
+       },
+       "required": [
+        "date",
+        "netAmountMinor"
+       ],
+       "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 1001
+     },
+     "sourceFlowIds": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "maxItems": 1000
+     }
+    },
+    "required": [
+     "basis",
+     "paidInMinor",
+     "distributedMinor",
+     "residualValueMinor",
+     "dpi",
+     "rvpi",
+     "tvpi",
+     "moic",
+     "multipleConvention",
+     "tvpiIdentityResidual",
+     "irr",
+     "markFreshness",
+     "cashDates",
+     "sourceFlowIds"
+    ],
+    "additionalProperties": false
+   },
+   "net": {
+    "type": "object",
+    "properties": {
+     "basis": {
+      "const": "investor_after_all_fees_expenses_carry"
+     },
+     "paidInMinor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+     },
+     "distributedMinor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+     },
+     "residualValueMinor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+     },
+     "dpi": {
+      "$ref": "#/$defs/multiple"
+     },
+     "rvpi": {
+      "$ref": "#/$defs/multiple"
+     },
+     "tvpi": {
+      "$ref": "#/$defs/multiple"
+     },
+     "moic": {
+      "$ref": "#/$defs/multiple"
+     },
+     "multipleConvention": {
+      "const": "(cash_distributed_plus_residual)/all_paid_in"
+     },
+     "tvpiIdentityResidual": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "numerator": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$"
+         },
+         "denominator": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+         }
+        },
+        "required": [
+         "numerator",
+         "denominator"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "irr": {
+      "$ref": "#/$defs/irr"
+     },
+     "markFreshness": {
+      "type": "object",
+      "properties": {
+       "markDate": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+       },
+       "ageDays": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "status": {
+        "enum": [
+         "fresh",
+         "stale"
+        ]
+       }
+      },
+      "required": [
+       "markDate",
+       "ageDays",
+       "status"
+      ],
+      "additionalProperties": false
+     },
+     "cashDates": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "netAmountMinor": {
+         "type": "string",
+         "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+        }
+       },
+       "required": [
+        "date",
+        "netAmountMinor"
+       ],
+       "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 1001
+     },
+     "sourceFlowIds": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "maxItems": 1000
+     }
+    },
+    "required": [
+     "basis",
+     "paidInMinor",
+     "distributedMinor",
+     "residualValueMinor",
+     "dpi",
+     "rvpi",
+     "tvpi",
+     "moic",
+     "multipleConvention",
+     "tvpiIdentityResidual",
+     "irr",
+     "markFreshness",
+     "cashDates",
+     "sourceFlowIds"
+    ],
+    "additionalProperties": false
+   },
+   "periodAlignment": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "enum": [
+       "same_dates",
+       "different_gross_net_dates"
+      ]
+     },
+     "grossOnly": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "maxItems": 1001
+     },
+     "netOnly": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "maxItems": 1001
+     }
+    },
+    "required": [
+     "status",
+     "grossOnly",
+     "netOnly"
+    ],
+    "additionalProperties": false
+   },
+   "benchmark": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "const": "unavailable"
+     },
+     "coverage": {
+      "type": "null"
+     },
+     "reason": {
+      "const": "no_authorized_benchmark_series"
+     }
+    },
+    "required": [
+     "status",
+     "coverage",
+     "reason"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "required": [
+   "model",
+   "modelVersion",
+   "experimentStatus",
+   "assurance",
+   "currency",
+   "minorDigits",
+   "asOfDate",
+   "gross",
+   "net",
+   "periodAlignment",
+   "benchmark"
+  ],
+  "additionalProperties": false
+ }
+}

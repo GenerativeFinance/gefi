@@ -1,12 +1,12 @@
 // #1231 sign-in states for the web session (S04-T06). Synthetic identities, a fake Google token endpoint and a fake
-// control API; no network and no live sign-in. These tests do not change behaviour. Where the current stateless
-// design cannot meet a #1231 criterion, the case is a `todo` test that names the owning issue (#1273 server-side
-// sessions, #61 identity). It runs and reports the gap without passing as success.
+// control API; no network and no live sign-in. #1273 closed the two gaps this file used to carry as `todo` tests.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { finishGoogle, readGoogleSession, signOutGoogle, startGoogle } from "../src/lib/google-session.ts";
+import { endGoogleSession, finishGoogle, readGoogleSession, signOutGoogle, startGoogle } from "../src/lib/google-session.ts";
 import { forwardControlRequest } from "../src/lib/control-proxy.ts";
+import { sessionApi } from "./fixtures/session-api.mjs";
 
 const origin = "https://gefi.io";
 const callbackPath = "/api/auth/google/callback";
@@ -22,15 +22,15 @@ const ERROR = "/sign-in?error=google";
 const key = await generateKeyPair("RS256", { extractable: true });
 const jwk = { ...(await exportJWK(key.publicKey)), kid: "s04-fixture-key", alg: "RS256", use: "sig" };
 
-function idToken({ sub, email, nonce, seconds = 3600 }) {
-  return new SignJWT({ iss: "https://accounts.google.com", aud: env.GOOGLE_OAUTH_CLIENT_ID, nonce, email, email_verified: true })
+function idToken({ sub, email, nonce, seconds = 3600, ...claims }) {
+  return new SignJWT({ iss: "https://accounts.google.com", aud: env.GOOGLE_OAUTH_CLIENT_ID, nonce, email, email_verified: true, ...claims })
     .setProtectedHeader({ alg: "RS256", kid: jwk.kid }).setSubject(sub).setIssuedAt().setExpirationTime(`${seconds}s`)
     .sign(key.privateKey);
 }
 
 /** Fake Google and control API. `singleUseCodes` mimics an identity provider that refuses a reused code. */
 function fakeServices(t, { singleUseCodes = true, api = () => Response.json({ ok: true }) } = {}) {
-  const state = { tokenCalls: 0, used: new Set(), identity: null, apiCalls: [] };
+  const state = { tokenCalls: 0, used: new Set(), identity: null, apiCalls: [], owner: sessionApi() };
   t.mock.method(globalThis, "fetch", async (url, options) => {
     const href = String(url);
     if (href === "https://www.googleapis.com/oauth2/v3/certs") return Response.json({ keys: [jwk] });
@@ -42,7 +42,7 @@ function fakeServices(t, { singleUseCodes = true, api = () => Response.json({ ok
       return Response.json({ id_token: await idToken(state.identity) });
     }
     state.apiCalls.push({ href, authorization: options.headers.get("authorization") });
-    return api(href, options);
+    return state.owner.handle(href, options) ?? api(href, options);
   });
   return state;
 }
@@ -74,13 +74,19 @@ function assertRejected(response) {
   assert.equal(set["__Host-gefi-session"], undefined, "no session cookie issued");
 }
 
-async function signIn(t, services, identity) {
+async function signIn(t, services, identity, extraCookie) {
   services.identity = { ...identity, nonce: undefined };
   const flow = await begin();
   services.identity.nonce = flow.nonce;
-  const response = await finishGoogle(callback({ ...flow, code: `code-${identity.sub}-${flow.state.slice(0, 8)}` }), env);
+  const response = await finishGoogle(callback({ ...flow, extraCookie, code: `code-${identity.sub}-${flow.state.slice(0, 8)}` }), env);
   assert.equal(response.headers.get("location"), "/workspace/access");
   return { flow, response, session: pair(cookies(response)["__Host-gefi-session"]) };
+}
+
+/** Status and body of one request through the control proxy with this cookie. */
+async function me(session, webEnv = env) {
+  const response = await forwardControlRequest(new Request(origin + "/api/control/v1/auth/me", { headers: { Cookie: session } }), ["v1", "auth", "me"], webEnv);
+  return [response.status, await response.json()];
 }
 
 const alice = { sub: "100000000000000000001", email: "alice@synthetic.test" };
@@ -158,7 +164,7 @@ test("#1231 replayed callback with a captured flow cookie fails when the provide
   assertRejected(await finishGoogle(callback({ ...flow, code: "single-code" }), env));
 });
 
-test("#1231 replay is refused by GeFi itself, not only by the provider (gap: #1273 server-side flow and session records)", { todo: "stateless flow cookie; single use needs #1273" }, async (t) => {
+test("#1231 replay is refused by GeFi itself, not only by the provider (#1273)", async (t) => {
   const services = fakeServices(t, { singleUseCodes: false });
   services.identity = { ...alice };
   const flow = await begin();
@@ -179,19 +185,30 @@ test("#1231 account switch in the same browser: the new session replaces the old
   assert.equal(await readGoogleSession(both, env), undefined);
 });
 
-test("#1231 account switch: the previous account's session is invalid after the switch (gap: #1273 server-side sessions)", { todo: "stateless cookie stays valid until expiry; #1273" }, async (t) => {
+test("#1231 account switch: the previous account's session is invalid after the switch (#1273)", async (t) => {
   const services = fakeServices(t);
   const a = await signIn(t, services, alice);
-  await signIn(t, services, bob);
-  assert.equal(await readGoogleSession(new Request(origin + "/", { headers: { Cookie: a.session } }), env), undefined);
+  const b = await signIn(t, services, bob, a.session);
+  assert.deepEqual(await me(a.session), [401, { error: "session_revoked" }]);
+  assert.equal((await me(b.session))[0], 200);
+  assert.deepEqual([...services.owner.sessions.values()].map(session => session.revoked), ["replaced", null]);
 });
 
-test("#1231 rejected callback while signed in clears the existing session (gap: #61, #1273)", { todo: "signInError clears only the flow cookie" }, async (t) => {
+test("#1231 rejected callback for a pending sign-in clears the previous browser session (#61)", async (t) => {
   const services = fakeServices(t);
   const a = await signIn(t, services, alice);
   const flow = await begin();
   const response = await finishGoogle(callback({ ...flow, state: "wrong", extraCookie: a.session }), env);
   assert.match(cookies(response)["__Host-gefi-session"] ?? "", /Max-Age=0/);
+});
+
+test("#1231 callback with no pending sign-in leaves the browser session alone (#61)", async (t) => {
+  const services = fakeServices(t);
+  const existing = await signIn(t, services, alice);
+  const response = await finishGoogle(callback({
+    state: "unexpected", code: "unexpected", extraCookie: existing.session,
+  }), env);
+  assertRejected(response);
 });
 
 test("#1231 revoked membership on the next request (#61): the proxy rechecks every request and passes the denial through", async (t) => {
@@ -207,7 +224,7 @@ test("#1231 revoked membership on the next request (#61): the proxy rechecks eve
   assert.equal(denied.status, 403);
   assert.equal((await denied.json()).error, "membership_revoked");
   assert.equal(JSON.stringify(await (await read()).json()).includes("synthetic-org"), false);
-  assert.equal(services.apiCalls.length, 3, "no cached success is reused");
+  assert.equal(services.apiCalls.filter(call => call.href.endsWith("/v1/auth/me")).length, 3, "no cached success is reused");
   assert.ok(services.apiCalls.every(call => call.authorization?.startsWith("Bearer ")));
 });
 
@@ -222,4 +239,100 @@ test("#1231 sign-out clears both cookies, and the cleared session forwards no cr
   assert.equal(await readGoogleSession(after, env), undefined);
   await forwardControlRequest(after, ["v1", "auth", "me"], env);
   assert.equal(services.apiCalls.at(-1).authorization, null);
+});
+
+test("#1273 sign-out ends the session in the API: a copy of the cookie is refused", async (t) => {
+  const services = fakeServices(t);
+  const { session } = await signIn(t, services, alice);
+  assert.equal((await me(session))[0], 200);
+  const signOut = (headers) => endGoogleSession(new Request(origin + "/logout", { method: "POST", headers }), env);
+  assert.equal((await signOut({ Cookie: session, Origin: "https://other.example" })).status, 403);
+  assert.equal((await me(session))[0], 200, "a cross-origin sign-out ends nothing");
+  const response = await signOut({ Cookie: session, Origin: origin });
+  assert.equal(response.headers.get("location"), "/sign-in");
+  assert.match(cookies(response)["__Host-gefi-session"], /Max-Age=0/);
+  assert.deepEqual(await me(session), [401, { error: "session_revoked" }]);
+  assert.deepEqual([...services.owner.sessions.values()].map(entry => entry.revoked), ["signed_out"]);
+  assert.equal((await signOut({ Cookie: session, Origin: origin })).headers.get("location"), "/sign-in", "already ended is signed out");
+});
+
+test("#1273 sign-out during an API outage clears the browser and says the server session was not ended", async (t) => {
+  const services = fakeServices(t);
+  const { session } = await signIn(t, services, alice);
+  services.owner.handle = () => Response.json({ error: "identity_verifier_unavailable" }, { status: 503 });
+  const response = await endGoogleSession(new Request(origin + "/logout", { method: "POST", headers: { Cookie: session, Origin: origin } }), env);
+  assert.equal(response.headers.get("location"), "/sign-in?error=sign-out");
+  assert.match(cookies(response)["__Host-gefi-session"], /Max-Age=0/);
+});
+
+test("#1273 a sign-in that cannot revoke the replaced session, or cannot open one, issues no session", async (t) => {
+  const services = fakeServices(t);
+  const a = await signIn(t, services, alice);
+  const { handle } = services.owner;
+  for (const [refuse, status, location] of [["revocations", 503, ERROR], ["browser-sessions", 503, ERROR], ["browser-sessions", 403, "/sign-in?error=access"]]) {
+    services.owner.handle = (url, options) => url.endsWith(refuse) ? Response.json({ error: "refused" }, { status }) : handle(url, options);
+    const flow = await begin();
+    services.identity = { ...bob, nonce: flow.nonce };
+    const response = await finishGoogle(callback({ ...flow, code: `refused-${flow.state}`, extraCookie: refuse === "revocations" ? a.session : undefined }), env);
+    assert.equal(response.headers.get("location"), location);
+    assert.doesNotMatch(cookies(response)["__Host-gefi-session"] ?? "Max-Age=0", /Max-Age=[1-9]/);
+  }
+});
+
+test("#1273 the session lasts no longer than the token or the API's record", async (t) => {
+  const services = fakeServices(t);
+  const { handle } = services.owner;
+  for (const [token, record] of [[120, 3600], [3600, 120]]) {
+    services.owner.handle = (url, options) => url.endsWith("/v1/browser-sessions")
+      ? Response.json({ id: crypto.randomUUID(), expiresAt: new Date(Date.now() + record * 1000).toISOString() }, { status: 201 }) : handle(url, options);
+    const { response } = await signIn(t, services, { ...alice, seconds: token });
+    const age = Number(/Max-Age=(\d+)/.exec(cookies(response)["__Host-gefi-session"])[1]);
+    assert.ok(age > 0 && age <= 120, `${token} ${record}: ${age}`);
+  }
+});
+
+test("#1273 the proxy attaches the bearer and session id in production and staging, and neither in demo", async (t) => {
+  const services = fakeServices(t);
+  const { session } = await signIn(t, services, alice);
+  const sent = [];
+  services.owner.handle = (url, options) => { sent.push([options.headers.has("authorization"), options.headers.has("x-gefi-session")]); };
+  for (const GEFI_MODE of ["production", "staging", "demo"]) await me(session, { ...env, GEFI_MODE });
+  assert.deepEqual(sent, [[true, true], [true, true], [false, false]]);
+});
+
+test("#1273 a client cannot supply its own session id header", async (t) => {
+  const services = fakeServices(t);
+  let forwarded;
+  services.owner.handle = (url, options) => { forwarded = options.headers.get("x-gefi-session"); };
+  await forwardControlRequest(new Request(origin + "/api/control/v1/auth/me", { headers: { "x-gefi-session": "chosen", authorization: "Bearer a.b.c" } }), ["v1", "auth", "me"], env);
+  assert.equal(forwarded, null);
+});
+
+test("#1273 required MFA: a token without the configured value gets error=mfa and no cookie", async (t) => {
+  const services = fakeServices(t);
+  const configured = JSON.parse(readFileSync(new URL("../src/lib/identity-issuers.json", import.meta.url), "utf8"));
+  const requiring = (mfa) => {
+    const copy = structuredClone(configured);
+    for (const { issuers } of Object.values(copy.environments)) for (const entry of issuers) if (entry.kind === "oidc") entry.mfa = mfa;
+    return copy;
+  };
+  const amr = requiring({ claim: "amr", anyOf: ["mfa"] }), acr = requiring({ claim: "acr", anyOf: ["urn:test:2"] });
+  for (const [issuers, claims, location] of [
+    [amr, {}, "/sign-in?error=mfa"], [amr, { amr: ["pwd"] }, "/sign-in?error=mfa"], [amr, { amr: ["pwd", "mfa"] }, "/workspace/access"],
+    [acr, { acr: "urn:test:1" }, "/sign-in?error=mfa"], [acr, { acr: "urn:test:2" }, "/workspace/access"],
+  ]) {
+    const flow = await begin(), opened = services.owner.sessions.size;
+    services.identity = { ...alice, ...claims, nonce: flow.nonce };
+    const response = await finishGoogle(callback({ ...flow, code: `mfa-${flow.state}` }), env, issuers);
+    assert.equal(response.headers.get("location"), location, JSON.stringify(claims));
+    assert.equal("__Host-gefi-session" in cookies(response), location === "/workspace/access");
+    assert.equal(services.owner.sessions.size - opened, location === "/workspace/access" ? 1 : 0);
+  }
+});
+
+test("#1273 sign-in is unavailable without an owner API, in demo mode, or with an unknown identity environment", async () => {
+  for (const change of [{ GEFI_MODE: undefined }, { GEFI_MODE: "demo" }, { API_INTERNAL_URL: undefined }, { API_INTERNAL_URL: "http://control.example" }, { GEFI_IDENTITY_ENVIRONMENT: "typo" }]) {
+    assert.equal((await startGoogle(new Request(origin + "/api/auth/google/start"), { ...env, ...change })).status, 503, JSON.stringify(change));
+  }
+  assert.equal((await startGoogle(new Request(origin + "/api/auth/google/start"), { ...env, GEFI_IDENTITY_ENVIRONMENT: "prod" })).status, 303);
 });

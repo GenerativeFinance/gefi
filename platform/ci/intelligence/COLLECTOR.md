@@ -1,6 +1,6 @@
 # Trusted collector: redirect and digest controls (#1614)
 
-Contract `gefi.ci-intel.collected-artifact.v1`. Code: `platform/ci/intelligence/collector.py`, which is stdlib only. Parent: #1595.
+Contract `gefi.ci-intel.collected-artifact.v2`. Code: `platform/ci/intelligence/collector.py`, which is stdlib only. Parent: #1595.
 
 ## What it is, and what it is not
 
@@ -15,7 +15,7 @@ It is a library. This change adds:
 A future trusted caller (the infrastructure owners' decision, #1593/#1605–#1608) supplies three things:
 - `transport(url, headers) -> Response`, which must **not** follow redirects itself;
 - an optional read-only token;
-- `Expected(head_sha, run_id, artifact_name)`, taken from its own trusted event, never from the artifact.
+- `Expected(sha, run_id, artifact_name)`, taken from its own trusted event, never from the artifact. `sha` and `run_id` follow the #1609 attribution (`intelligence/manifest.py`): `sha` is 40 lower-case hex characters and `run_id` is a decimal string, as `GITHUB_RUN_ID` is.
 
 ## Threat model and assumptions
 
@@ -38,19 +38,38 @@ Assumptions, not tested here:
 
 Download hosts are exact, lower-case DNS names. Wildcards, regular expressions, ports, IP literals, single-label names and `api.github.com` itself are refused with `ValueError`. This matches the collector Worker's `egress_hosts` in the infrastructure isolation spec (`gefi.intel-infra.isolation.v1`, #1605), which lists only `api.github.com` today. A deployment must name the same hosts in both places, and each addition is a reviewed change there.
 
-GitHub redirects artifact downloads to a storage host whose account number varies, for example `productionresultssa31.blob.core.windows.net` (observed in this session). A host is not implied by a similar one: allowing `productionresultssa7…` does not allow `productionresultssa31…`. The exact set must come from observed redirects.
+GitHub redirects artifact downloads to a storage host whose account number varies from one download to the next: four requests from this repository went to `productionresultssa3`, `sa5`, `sa6` and `sa31` (all `.blob.core.windows.net`). A host is not implied by a similar one.
+
+### Published host snapshot
+
+GitHub publishes the exact set in `api.github.com/meta`, under `domains.actions_inbound.full_domains` (and again in `domains.actions`). `github-download-hosts.v1.json` is a reviewed snapshot of the storage entries in that list, retrieved on 2026-12-22. It holds 140 exact names, `productionresultssa<N>.blob.core.windows.net` for N in 0–19, 30–49 and 100–199, and every observed redirect is among them. No wildcard is needed, so the snapshot satisfies the isolation spec's rule against wildcards.
+
+`load_download_hosts()` validates the snapshot:
+- exact schema keys;
+- every entry an exact storage host;
+- sorted and unique;
+- `observed_redirects` a subset of `hosts`;
+- strict JSON.
+
+A deployment passes the result as `Policy.download_hosts`. The default policy still refuses every redirect, and the snapshot is never fetched at run time.
+
+When GitHub changes the list, refresh the snapshot by a reviewed edit with a new `retrieved` date. Make the same change to the collector Worker's `egress_hosts` in `infrastructure/cloudflare/intelligence/isolation.v1.json`, which belongs to the isolation spec's owner (#1605). A download that redirects to a host missing from the snapshot is refused with `url_host_refused`. That is the signal that the snapshot needs a refresh.
 
 ## Output document
 
 The document has these fields:
 
 ```
-{contract, status: collected|duplicate|refused|quarantined, reason, detail, repository, head_sha, run_id,
+{contract, status: collected|duplicate|refused|quarantined, reason, detail, repository, sha, run_id,
  artifact_name, artifact_id, artifact_digest, hosts[], bytes, observed_sha256,
  entries[{name, kind: json|jsonl, bytes, sha256, records}]}
 ```
 
 `reason` is `null` only for `collected` and `duplicate`. The full set of reasons is `collector.REASONS`.
+
+### Changes from v1
+
+v2 renames `head_sha` to `sha` and makes `run_id` a decimal string, matching #1609. The controls and refusal reasons are unchanged. GitHub's metadata still gives `workflow_run.id` as an integer, and the collector compares its decimal form with the expected `run_id`; a string or boolean `id` is `run_mismatch`. No v1 document was ever produced outside tests.
 
 ## Configuration
 
@@ -66,7 +85,7 @@ Run from `platform/ci`:
 python3 -m unittest tests.test_intelligence_collector
 ```
 
-There are 49 tests, covering positive, negative, boundary and regression cases. Fixture archives are built in code with fixed timestamps. The fake transport records every request's headers, so credential isolation is checked directly.
+There are 57 tests, covering positive, negative, boundary and regression cases. Fixture archives are built in code with fixed timestamps. The fake transport records every request's headers, so credential isolation is checked directly.
 
 The file is `platform/ci/tests/test_intelligence_collector.py`, so the existing hosted `python-ci-tests` check discovers it, as it does #1609's `test_intelligence_manifest.py`. No workflow, check name or aggregate is changed.
 

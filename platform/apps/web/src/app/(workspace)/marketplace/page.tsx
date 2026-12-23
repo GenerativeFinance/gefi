@@ -2,13 +2,30 @@ import { MarketplaceJourney } from "@/components/m8/marketplace-journey";
 export const metadata = {"title": "Marketplace \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import { MarketplaceEntry } from "@/components/m8/marketplace-entry";
+import { SuggestedForYou } from "@/components/m8/suggested-for-you";
+import { demoState, firstParam, g07Definitions, g07Screen } from "@/lib/m8/g07-board";
 
-// Design source: M8 canvas · D11-Marketplace
-export default function MarketplacePage() {
+/** G07-S02 states the page produces itself; the rest need a service and are labelled demo states. */
+const DETAIL_LIVE = ["none", "expired", "draft", "trial", "norun", "notconnected", "withdrawn"];
+
+// Design source: M8 canvas · D11-Marketplace; G07-S01, S02 and S07 (platform/docs/design/g01-g10/g07-marketplace.md)
+export default async function MarketplacePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const state = firstParam(params.state);
+  if (firstParam(params.view) === "for-you") {
+    return (
+      <Shell active="market" crumbs={["Northwind Analytics", "Marketplace", "Suggested for you"]} role="Analyst">
+        <SuggestedForYou key={state} screen={g07Screen("foryou")} defs={g07Definitions("foryou")} requested={state} />
+      </Shell>
+    );
+  }
+  const detailDemo = demoState(g07Screen("detail"), firstParam(params.detail), DETAIL_LIVE);
   return (
     <Shell active="market" crumbs={["Northwind Analytics", "Marketplace"]} role="Analyst">
-<div className="ph"><div><h1>Demo model discovery</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
-<MarketplaceJourney/>
+<div className="ph"><div><h1>Demo model discovery</h1><p>One catalogue for everyone: investors, analysts and developers find a model by the question it answers. Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
+<MarketplaceEntry key={state} screen={g07Screen("market")} requested={state} />
+<MarketplaceJourney key={`${state}-${firstParam(params.detail)}`} catalogueState={state === "unavailable" || state === "offline" ? state : ""} detailDemo={detailDemo}/>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><h2>Marketplace</h2><p>Find templates and models by what they do and what has been shown about them. Popularity and ratings are not validation.</p></div>
 <div className="acts"><a className="btn" href="#pub">Publish a listing</a><span className="btn"  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Set preferences (optional)</span></div>

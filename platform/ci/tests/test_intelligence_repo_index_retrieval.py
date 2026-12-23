@@ -116,12 +116,23 @@ class Corpus(unittest.TestCase):
         results = (self.corpus.retrieve("graph", "post_entry") +
                    self.corpus.retrieve("lexical", "summarise balances per account")[:1])
         context = RT.assemble_context(self.repo, results, self.c2)
-        self.assertEqual([s["citation"] for s in context["served"]], [f"ledger/post.py:3-5@{self.c2}"])
-        self.assertIn("def post_entry", context["served"][0]["text"])
+        self.assertEqual(context["served"], [])
         self.assertEqual(sorted((r["id"], r["status"]) for r in context["rejected"]),
-                         [(REPORT_ID, "missing_path"), (ROUND_ID, "stale_blob")])
+                         [(POST_ID, "stale_revision"), (REPORT_ID, "missing_path"), (ROUND_ID, "stale_blob")])
         same = RT.assemble_context(self.repo, results, self.c1)
         self.assertEqual(same["rejected"], [])
+        self.assertIn(f"ledger/post.py:3-5@{self.c1}", [row["citation"] for row in same["served"]])
+
+    def test_digestless_and_mislabeled_context_is_rejected(self):
+        [row] = self.corpus.retrieve("symbol", "post_entry", budget_lines=3)
+        loc = {key: value for key, value in row["locator"].items() if key != "digest"}
+        context = RT.assemble_context(self.repo, [{**row, "locator": loc}, {**row, "id": REPORT_ID}], self.c1)
+        self.assertEqual(context["served"], [])
+        self.assertEqual([entry["status"] for entry in context["rejected"]], ["invalid_locator", "invalid_locator"])
+
+    def test_corpus_refuses_a_graph_from_another_commit(self):
+        with self.assertRaisesRegex(ValueError, "graph is not bound"):
+            RT.Corpus(self.repo, self.c2, graph=self.corpus.graph)
 
 
 class RetainedBenchmark(unittest.TestCase):
