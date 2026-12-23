@@ -12,6 +12,11 @@ when roles are reassigned. A reviewer can record an admission or retire the exac
 requires a separately admitted revision of the same claim. A signer can read release receipts and has no
 admission authority. The local transition history is append-only.
 
+A review goes stale when the policy, the evidence rights or the reviewer's role changes. A stale record cannot be
+admitted or released. Any current reviewer other than its producer can renew the review, which returns the record to
+`reviewed`; it must then be admitted again. A review that still holds cannot be repeated, and superseded or revoked
+records cannot be renewed. A successor needs a current review and cannot be put in place by its own producer.
+
 The evidence resolver is the handoff from the provenance and rights store (#1620–#1624). Its observations
 must come from reviewed evidence and a current rights view. A caller must provide consistent policy and
 rights snapshots for one transaction. The ledger consumes no asserted rights or approval from a candidate.
