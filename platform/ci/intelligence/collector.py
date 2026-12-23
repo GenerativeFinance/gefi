@@ -407,11 +407,14 @@ def inspect_archive(data: bytes, policy: Policy) -> list[dict]:
 
 
 def collect(metadata: Mapping, policy: Policy, expected: Expected, transport: Transport, ledger: Ledger,
-            token: str | None = None) -> dict:
+            token: str | None = None, deliver: Callable[[bytes], None] | None = None) -> dict:
     """Run every control and return one `collected-artifact.v2` document. Never raises `Refused`.
 
     `status` is `collected`, `duplicate`, `refused` or `quarantined` (a digest mismatch). Only `collected` carries
     entries, and only `collected` is recorded in the ledger.
+
+    `deliver(data)` receives the exact bytes that passed every control, so no caller has to download them again. It
+    runs before the ledger is updated. If it raises, the exception propagates and the artifact can be collected again.
     """
     document = {"contract": CONTRACT, "status": "refused", "reason": None, "detail": None,
                 "repository": policy.repository, "sha": expected.sha, "run_id": expected.run_id,
@@ -429,6 +432,8 @@ def collect(metadata: Mapping, policy: Policy, expected: Expected, transport: Tr
             document.update(status="quarantined", reason="digest_mismatch")
             return document
         document["entries"] = inspect_archive(data, policy)
+        if deliver is not None:
+            deliver(data)
         ledger.record(artifact_id, document["artifact_digest"])
         document["status"] = "collected"
         return document
