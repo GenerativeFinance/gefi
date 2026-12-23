@@ -256,14 +256,15 @@
      "operatingCashFlowMinor": "50",
      "accruedInterestMinor": "8",
      "accruedFeesMinor": "0",
-     "scheduledDebtServiceMinor": "13",
+     "scheduledDebtServiceMinor": "8",
+     "openingArrearsDueMinor": "5",
      "interestAndFeeCoverage": {
-      "numerator": "50",
-      "denominator": "13"
+      "numerator": "25",
+      "denominator": "4"
      },
      "debtServiceCoverage": {
-      "numerator": "50",
-      "denominator": "13"
+      "numerator": "25",
+      "denominator": "4"
      },
      "closingPrincipalMinor": "100",
      "closingCashMinor": "57",
@@ -273,8 +274,8 @@
    "accruedInterestMinor": "8",
    "accruedFeesMinor": "0",
    "lowestDebtServiceCoverage": {
-    "numerator": "50",
-    "denominator": "13"
+    "numerator": "25",
+    "denominator": "4"
    },
    "openingMaturities": {
     "ladder": [
@@ -307,6 +308,7 @@
      "accruedInterestMinor": "20",
      "accruedFeesMinor": "0",
      "scheduledDebtServiceMinor": "20",
+     "openingArrearsDueMinor": "0",
      "interestAndFeeCoverage": {
       "numerator": "5",
       "denominator": "2"
@@ -346,7 +348,7 @@
    "endingCashMinor": "35",
    "endingNetDebtMinor": "165"
   },
-  "coverageDefinition": "operating_cash_flow_over_amounts_due_not_a_covenant_definition",
+  "coverageDefinition": "operating_cash_flow_over_amounts_due_excluding_opening_arrears_not_a_covenant_definition",
   "computationStatus": "computed",
   "unfundedSides": [],
   "comparison": {
@@ -355,9 +357,10 @@
    "recurringFeeChangeMinor": "0",
    "oneTimeCostsMinor": "10",
    "financingCostChangeMinor": "22",
+   "openingArrearsPaidMinor": "5",
    "lowestDebtServiceCoverageChange": {
-    "numerator": "-35",
-    "denominator": "26"
+    "numerator": "-15",
+    "denominator": "4"
    },
    "netDebtBridge": {
     "transactionFeesMinor": "5",
