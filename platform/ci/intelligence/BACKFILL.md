@@ -32,9 +32,10 @@ The rejection reasons are:
 | Concern | Rule |
 |---|---|
 | Order | Items run by `(created_at, run_id, run_attempt, artifact_id)`, whatever order the input arrives in. `run_id` is compared as a number, so run 9 comes before run 10, and `cursor` stores it as a number. `cursor` records the largest key that is done. An item that arrives later, behind the cursor, is still processed. |
-| Idempotency | The key is `run_id/run_attempt/artifact_id`. A key already done with the same digest is a `duplicate`. A changed digest conflicts with the first digest in any retained state, including failed and dead-lettered items. The replacement never reaches the processor. |
+| Idempotency | The key is `run_id/run_attempt/artifact_id`. A key already done with the same digest is a `duplicate`. A changed digest or commit conflicts with the first one in any retained state, including failed and dead-lettered items. The replacement never reaches the processor. |
 | Outcomes | Only a processor `status` of `collected` or `duplicate` marks an item `done`. Failed items retain their attempt count and a stable code. The checkpoint accepts reason codes from the collector vocabulary and omits arbitrary diagnostics and exception text. |
-| Retries | A failed item is retried on a later run. After `max_attempts` (default 3) it moves to `dead_letter` and is not retried automatically. |
+| Retries | A failed item is retried on a later run, also when it is listed twice in one run. After `max_attempts` (default 3) it moves to `dead_letter` and is not retried automatically. The attempt is saved before the processor runs, so an item that kills the process is dead-lettered as `process_lost`. |
+| Completeness | `complete` is true only when at least one valid descriptor was listed and nothing is failed, dead-lettered, rejected, in conflict or remaining. |
 | Crash safety | The checkpoint is saved after every item: written to a temporary file in the same directory, fsynced, then moved into place with `os.replace`. If the write fails, the previous file stays intact and no temporary file is left behind. |
 | Integrity | `checkpoint_sha256` covers the rest of the body. An edited file is refused (`checkpoint_tampered`), and so is a resealed file with the wrong shape (`checkpoint_shape_invalid`). `checkpoint_not_json` and `checkpoint_contract_mismatch` are also refused before anything is processed. |
 | Completeness | `summary.complete` is true only with no failed, dead-letter, conflict, rejected or remaining items. |
@@ -45,7 +46,7 @@ The checkpoint is a JSON object with these keys:
 
 ```
 {contract, binding{repository, ingester_revision, process_contract}, max_attempts, cursor, runs,
- done{key: {artifact_digest, sha, created_at, status}}, failed{key: {artifact_digest, attempts, reason}},
+ done{key: {artifact_digest, sha, created_at, status}}, failed{key: {artifact_digest, sha, attempts, reason}},
  dead_letter{...}, conflicts{key: {kept, seen}}, rejected{sha256:<descriptor digest>: reason}, checkpoint_sha256}
 ```
 

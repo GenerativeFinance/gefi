@@ -486,7 +486,7 @@ def compare(document, expected_ids=None):
     result["failed"] = sorted(set(result["failed"]) | {i for i in result["unexpected"] if observed[i] == "failed"})
     if result["failed"]:
         verdict = "failed"
-    elif result["missing"] or not observed:
+    elif result["missing"] or not observed or not expected:  # an empty expected list shows nothing
         verdict = "evidence_missing"
     elif result["skipped"] or result["todo"]:
         verdict = "incomplete"
