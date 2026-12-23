@@ -148,7 +148,7 @@ if (!database) {
         attempt: state.runAttempts.find(row => row.id === result.attemptId)!.attempt };
     });
 
-    for (const member of PACK) it(`${member.experiment} runs through the project API and reproduces identically from its stored bundle`, async () => {
+    async function runAndReproduce(member: Member) {
       const { experiment, versionId } = member;
       await activate(member);
       const input = frozenInput(member), request = { modelId: model, modelVersion: 1, input, proofRequired: false };
@@ -173,11 +173,18 @@ if (!database) {
         reproduction: { replayClass: "exact_replay", command: `pnpm evidence:reproduce ${experiment}.json` }, reviews: [], replays: [] });
       writeFileSync(path, JSON.stringify(file));
       const reproduced = await reproduce(path, python);
-      console.info(`venture round pack ${JSON.stringify({ experiment, declarationSha256, admission, replay, outputSha256, bundleDigest: file.bundle.bundleDigest,
-        artifactSha256: created.receipt.artifact.sha256, reproduced: reproduced.result.outcome, reproducedArtifactSha256: reproduced.result.observedOutput })}`);
+      // The script prints these records, so the lane's log keeps them.
+      writeFileSync(join(bundles, `${experiment}.record.json`), JSON.stringify({ experiment, declarationSha256, admission, replay, outputSha256,
+        bundleDigest: file.bundle.bundleDigest, artifactSha256: created.receipt.artifact.sha256,
+        reproduced: reproduced.result.outcome, reproducedArtifactSha256: reproduced.result.observedOutput }) + "\n");
       expect(outputSha256, `${experiment} output digest`).toBe(frozen[experiment].outputSha256);
       expect(reproduced).toMatchObject({ exitCode: 0, result: { outcome: "identical", bundleDigest: file.bundle.bundleDigest,
         expectedOutput: created.receipt.artifact.sha256, observedOutput: hash(artifact) } });
-    }, 120_000);
+    }
+    // Literal titles: ci/run.py's POSTGRES_LIVE_CASES names them, and the registry checks that they exist here.
+    const [startup, venture, runway] = PACK;
+    it("GF-M31 runs through the project API and reproduces identically from its stored bundle", () => runAndReproduce(startup), 120_000);
+    it("GF-M32 runs through the project API and reproduces identically from its stored bundle", () => runAndReproduce(venture), 120_000);
+    it("GF-M38 runs through the project API and reproduces identically from its stored bundle", () => runAndReproduce(runway), 120_000);
   });
 }

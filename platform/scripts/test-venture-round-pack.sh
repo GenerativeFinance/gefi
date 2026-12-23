@@ -33,3 +33,4 @@ export TEST_VENTURE_ROUND_PACK_DATABASE_URL=postgresql:///postgres
 mkdir "$fixture/bundles"
 export TEST_VENTURE_ROUND_PACK_BUNDLES="$fixture/bundles"
 run_suite postgres-venture-round-pack tests/venture-round-pack.test.ts
+cat "$fixture"/bundles/*.record.json
