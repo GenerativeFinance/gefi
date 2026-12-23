@@ -1,4 +1,5 @@
-"""Later data must not change an earlier step of the GF-M60 financing path or the GF-M65 quoting engines. Refs #172, #177.
+"""Later data must not change an earlier step of the GF-M56 carry path, the GF-M60 financing path or the
+GF-M65 quoting engines. Refs #168, #172, #177.
 
 The other GF-M51 to GF-M68 engines that follow a path have such a test of their own or a row in
 `evaluation/tests/test_leakage_conformance.py`. Each case here also shows that the changed data does reach later steps.
@@ -9,13 +10,18 @@ from pathlib import Path
 import unittest
 from unittest import mock
 
+from gefi_quant import carry_trade, carry_trade_110
 from gefi_quant import market_making_stochastic as stochastic
 from gefi_quant.fixed_income_arb import fixed_income_arb
 from gefi_quant.market_making import market_making
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "declarations/fixed-income-arb-1.0.0-example.json"
+DECLARATIONS = Path(__file__).resolve().parents[1] / "declarations"
 # One path across both bonds' coupon dates, with a rate, a yield and a haircut that move at every mark.
 DATES = ("2026-04-01", "2026-05-15", "2026-06-30", "2026-08-17", "2026-11-16")
+
+
+def example(version):
+    return json.loads((DECLARATIONS / f"{version}-example.json").read_text())
 
 
 def event(seq, price, side=None):
@@ -24,8 +30,22 @@ def event(seq, price, side=None):
 
 
 class FutureDataTests(unittest.TestCase):
+    def test_carry_marks_in_both_versions(self):
+        config = example("carry-trade-1.0.0")["input"]
+        config["marks"] = [{"date": f"2026-0{1 + i // 2}-{10 + 10 * (i % 2)}", "spot": str(100 + i), "baseRate": f"0.0{4 + i % 3}", "quoteRate": f"0.0{1 + i % 2}"} for i in range(6)]
+        for module in (carry_trade, carry_trade_110):
+            before = module.carry_trade(config)
+            for cut in range(1, 6):
+                marks = config["marks"][:cut] + [mark | {"spot": "60", "baseRate": "0", "quoteRate": "0.2"} for mark in config["marks"][cut:]]
+                after = module.carry_trade(config | {"marks": marks})
+                with self.subTest(version=before["modelVersion"], cut=cut):
+                    self.assertEqual(before["realised"]["daily"][:cut], after["realised"]["daily"][:cut])
+                    self.assertNotEqual(before["realised"]["daily"][cut], after["realised"]["daily"][cut])
+                    # What was expected at entry, and the hedge locked in then, cannot depend on any mark.
+                    self.assertEqual([before[k] for k in ("cip", "expected", "hedged", "scenarios")], [after[k] for k in ("cip", "expected", "hedged", "scenarios")])
+
     def test_fixed_income_marks_and_cash_flows(self):
-        config = json.loads(EXAMPLE.read_text())["input"]
+        config = example("fixed-income-arb-1.0.0")["input"]
         config["paths"] = [{"id": "p", "marks": [
             {"date": day, "longYield": f"0.04{5 + i}", "shortYield": f"0.04{4 + i}", "repoRate": f"0.04{i}", "reverseRepoRate": f"0.03{i}",
              "longHaircut": f"0.0{2 + i}", "shortHaircut": f"0.0{2 + i}"} for i, day in enumerate(DATES)]}]
