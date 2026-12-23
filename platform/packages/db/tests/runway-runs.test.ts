@@ -17,6 +17,7 @@ import { verifyManifest, OutputReceipt, Attempt } from "../../schemas/src/domain
 import { canonical, digest } from "../../schemas/src/domain/common.js";
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { postgresRepository } from "../src/repository.js";
+import { readReviews, writeReviews } from "./evidence-review-journey.js";
 import { assumptionModelId, buildAssumptionVersions, fixture, selectionTime, selectRunwayAssumptions } from "./fixtures/runway-assumption-versions.js";
 import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
@@ -531,9 +532,22 @@ if (!database) {
     }
   };
 
+  // #1264: the same run, replayed above, reviewed as a bundle.
+  const reviewFixture = async () => {
+    const receipt = OutputReceipt.parse(JSON.parse(readFileSync(process.env.TEST_RUNWAY_EVIDENCE!, "utf8")).receipt);
+    const repo = postgresRepository(database);
+    try {
+      await (reader ? readReviews : writeReviews)({ url: database, repo, org, project: projectId, subject: { kind: "valuation_run", id: receipt.runId }, creator: user });
+    } finally {
+      await repo.close();
+    }
+  };
+
   // Both phase receipts must collect the same tests, with each body run once.
   it.skipIf(reader)("runs the pinned producer with current activation and persists a new scoped runway receipt", runFixture, 60_000);
   it.skipIf(!reader)("reads the exact runway receipt in a fresh API process and enforces current grants", runFixture, 60_000);
   it.skipIf(reader)("replays the stored runway run exactly on its recorded runner and refuses every other pass (#1265)", replayFixture, 60_000);
   it.skipIf(!reader)("reads the stored replay after a restore and replays the run again to the same bytes (#1265)", replayFixture, 60_000);
+  it.skipIf(reader)("reviews the evidence of the stored runway run (#1264)", reviewFixture, 60_000);
+  it.skipIf(!reader)("reads the runway run's reviews after a restore (#1264)", reviewFixture, 60_000);
 }

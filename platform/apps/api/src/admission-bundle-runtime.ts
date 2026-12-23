@@ -5,6 +5,8 @@ import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 
 /** Producer modules a bundle may name: the quant engine's Python sources in the served checkout. */
 const PRODUCER_ROOT = "services/quant-engine";
+/** Registered GF-M experiment protocols in the same checkout. */
+const PROTOCOL_ROOT = "evaluation/gfm_protocols";
 
 /**
  * Admission bundle adoption for the checkout at `GEFI_SOURCE_ROOT` (the platform directory this API runs from).
@@ -22,6 +24,10 @@ export async function admissionBundleOptionsFromEnvironment(env: NodeJS.ProcessE
       const target = resolve(root, path);
       if (!target.startsWith(producers) || !target.endsWith(".py")) return;
       return readFile(target).then(bytes => new Uint8Array(bytes), () => undefined);
+    },
+    async readProtocol(experimentId) {
+      if (!/^GF-M\d{2}$/.test(experimentId)) return;
+      return readFile(resolve(root, PROTOCOL_ROOT, `${experimentId}.json`)).then(bytes => new Uint8Array(bytes), () => undefined);
     },
   };
 }
