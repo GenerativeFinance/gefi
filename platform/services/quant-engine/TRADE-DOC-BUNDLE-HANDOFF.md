@@ -99,3 +99,11 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declarations (#126)
+
+`declarations/trade-doc-bundle-1.0.0.json` declares `check_bundle`, and `declarations/trade-doc-bundle-confidence-1.0.0.json` declares `check_bundle_with_extraction_confidence`. The producer is unchanged. The output schemas tie `bundleStatus` to the issue count, the findings and the review queue, so a bundle with open items cannot be reported as clean.
+
+Known defect: a list or object in place of a field name, or of a document id inside a party check, raises an untyped `TypeError`. The declared input schemas reject those inputs. A fix needs a new version, because `trade-document-review-1.0.0` pins this file.
+
+`evaluate_page_integrity` and `measure_latency` are not declared. No study is registered for these versions.
