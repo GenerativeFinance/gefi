@@ -352,7 +352,7 @@ export function createApp(
   registerJobObservationRoutes(app, repository);
   // Before the project evidence routes: their GET pattern would also match a review id.
   registerEvidenceReviewRoutes(app, repository, bundles?.readProtocol);
-  registerProjectEvidenceRoutes(app, repository);
+  registerProjectEvidenceRoutes(app, repository, { readProtocol: bundles?.readProtocol, readRegisterRow: bundles?.readRegisterRow });
   registerProjectNameRoutes(app);
   registerToolRoutes(app, demo, tenantId);
 

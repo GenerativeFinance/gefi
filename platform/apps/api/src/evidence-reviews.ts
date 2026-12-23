@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { EvidenceReviewDecisionRow, EvidenceReviewRow, MemoryStore, Repository } from "@gefi/db";
 import { GFM_SCOPE } from "@gefi/schemas/domain/admission-bundle";
 import { Id, authorize, bytesDigest, digest, type Admission, type Scope } from "@gefi/schemas/domain/common";
-import { ReviewScope, SubjectKind, buildEvidenceBundle, type EvidenceBundle, type EvidenceRecords } from "@gefi/schemas/domain/evidence-bundle";
+import { ReviewRecord, ReviewScope, SubjectKind, buildEvidenceBundle, type EvidenceBundle, type EvidenceRecords } from "@gefi/schemas/domain/evidence-bundle";
 import type { ReplayReceipt } from "@gefi/schemas/domain/replay";
 import { z } from "zod";
 import { AccessError, isPersonSubject } from "./authorization.js";
@@ -29,7 +29,9 @@ const ReviewRequest = z.object({
 /** The reviewer names the digest they read, so a decision cannot land on evidence that changed meanwhile. */
 const ReviewDecision = z.object({ decision: z.enum(["approve", "reject"]), reason, subjectDigest: z.string().regex(/^[a-f0-9]{64}$/) }).strict();
 
-const READ = ["models:read", "runs:read", "evidence:read"] as const;
+/** What a reader of a result's evidence needs in its project. */
+export const EVIDENCE_READ = ["models:read", "runs:read", "evidence:read"] as const;
+const READ = EVIDENCE_READ;
 const REVIEW = "results:review";
 const REVIEW_ROLES = ["owner", "admin", "analyst", "developer", "regulator", "reviewer"];
 const refuse = (code: string): never => { throw new AccessError(403, code); };
@@ -60,8 +62,9 @@ async function evidenceOf(state: MemoryStore, scope: Scope, subject: ReviewSubje
   if (output && content === undefined) throw new Error("evidence_output_unavailable");
   const replays = cash ? inProject(state.cashReplays, row => row.originalRunId === cash.id && row.completedAt !== null)
     : root ? inProject(state.valuationReplays, row => row.originalRunId === subject.id && row.completedAt !== null) : [];
-  const replayRoute = cash ? `/v1/financial/cash-runs/${cash.id}/replays`
-    : root ? `/v1/projects/${scope.projectId}/model-registry/${manifest.body.modelVersionId}/runs/${subject.id}/replays` : null;
+  const replay = cash ? `POST /v1/financial/cash-runs/${cash.id}/replays`
+    : root ? `POST /v1/projects/${scope.projectId}/model-registry/${manifest.body.modelVersionId}/runs/${subject.id}/replays`
+    : "pnpm evidence:reproduce"; // An experiment is replayed from its export; no route runs one.
 
   // Neither a valuation run nor an adopted experiment has a creator column; the immutable audit event names the person.
   const recordedBy = (subjectType: string, id: string, event: RegExp) => state.auditEvents.find(row =>
@@ -72,7 +75,7 @@ async function evidenceOf(state: MemoryStore, scope: Scope, subject: ReviewSubje
     createdBy: cash ? cash.createdBy : root ? recordedBy("valuation_run", subject.id, /^financial\.valuation\./)
       : recordedBy("experiment_result", resultRow.id, /^evidence\.admission_bundle\.adopted$/),
     protocol: kind === "gfm_experiment" ? await protocolOf(state, scope, subject, parameters, readProtocol) : null,
-    reproduction: replayRoute && receipt ? { replayClass: "exact_replay" as const, command: `POST ${replayRoute}` } : null,
+    reproduction: receipt ? { replayClass: "exact_replay" as const, command: replay } : null,
     replays: replays.map(row => row.result as ReplayReceipt),
     hasUnscopedReview: !!cash && state.cashReviews.some(row => row.organizationId === scope.tenantId && row.runId === cash.id),
     ...(content === undefined ? {} : { artifact: new Uint8Array(Buffer.from(content)) }),
@@ -104,7 +107,7 @@ function reviewAuthority(state: MemoryStore, scope: Scope, userId: string, datas
 export const REVIEW_STATES = ["none", "pending", "approved", "rejected", "stale"] as const;
 export type ReviewState = (typeof REVIEW_STATES)[number];
 
-type Reviewed = Evidence & { bundle: EvidenceBundle; reviews: EvidenceReviewRow[]; decisions: (EvidenceReviewDecisionRow & { counted: boolean })[] };
+type Reviewed = Evidence & { bundle: EvidenceBundle; /** The counted decisions, as the bundle binds them. */ reviewRecords: ReviewRecord[]; reviews: EvidenceReviewRow[]; decisions: (EvidenceReviewDecisionRow & { counted: boolean })[] };
 
 /**
  * The bundle with its current decisions. An approval counts only while its reviewer may still review. A rejection always
@@ -120,12 +123,13 @@ async function reviewedEvidence(state: MemoryStore, scope: Scope, subject: Revie
     const authority = reviewAuthority(state, scope, row.actorId, evidence.datasets);
     return { ...row, counted: row.decision === "reject" || authority.authorized && authority.person };
   });
-  const bundle = await buildEvidenceBundle({ ...evidence.records, createdBy: evidence.records.createdBy ?? "", reviews: decisions.filter(row => row.counted).map(row => {
+  const reviewRecords = decisions.filter(row => row.counted).map(row => {
     const review = reviews.find(candidate => candidate.id === row.reviewId)!;
-    return { id: row.id, scope: review.scope, decision: row.decision, reason: row.reason, reviewerId: row.actorId, requestedBy: review.requestedBy,
-      subjectDigest: review.subjectDigest, decidedAt: row.createdAt.toISOString() };
-  }) });
-  return { ...evidence, bundle, reviews, decisions };
+    return ReviewRecord.parse({ id: row.id, scope: review.scope, decision: row.decision, reason: row.reason, reviewerId: row.actorId, requestedBy: review.requestedBy,
+      subjectDigest: review.subjectDigest, decidedAt: row.createdAt.toISOString() });
+  });
+  const bundle = await buildEvidenceBundle({ ...evidence.records, createdBy: evidence.records.createdBy ?? "", reviews: reviewRecords });
+  return { ...evidence, bundle, reviewRecords, reviews, decisions };
 }
 
 function stateOfReview({ bundle, decisions }: Reviewed, review: EvidenceReviewRow): ReviewState {
@@ -173,10 +177,16 @@ function subjectView(state: MemoryStore, reviewed: Reviewed) {
   };
 }
 
-/** For callers that act on an approval, such as an export (#1267): the current state, or a throw when the evidence cannot be read. */
+/**
+ * For callers that act on an approval, such as an export (#1267): the current states with the records behind them, or a
+ * throw when the evidence cannot be read. The caller checks who may read them.
+ */
 export async function evidenceReviewStates(state: MemoryStore, scope: Scope, subject: ReviewSubject, readProtocol?: ReadProtocol) {
   const reviewed = await reviewedEvidence(state, scope, subject, readProtocol);
-  return { bundle: reviewed.bundle, states: statesOf(reviewed) };
+  const { bundle, reviewRecords, records, datasets, reviews } = reviewed;
+  const approvedBy = Object.fromEntries(reviews.filter(review => stateOfReview(reviewed, review) === "approved").map(review => [review.scope, review.id])) as Partial<Record<ReviewScope, string>>;
+  return { bundle, datasets, states: statesOf(reviewed), approvedBy,
+    records: { ...records, createdBy: records.createdBy ?? "", reviews: reviewRecords.filter(row => row.subjectDigest === bundle.subjectDigest) } satisfies EvidenceRecords };
 }
 
 export function createEvidenceReviews(repository: Repository, principal: VerifiedDomainPrincipal, scope: Scope, readProtocol?: ReadProtocol) {

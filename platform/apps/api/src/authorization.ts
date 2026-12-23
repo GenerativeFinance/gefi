@@ -78,6 +78,8 @@ export function isCashReviewRoute(method: string, path: string) {
 
 /** #1264: review of one evidence bundle. Project grants and the reviewer rules decide the rest. */
 export function isEvidenceReviewRoute(method: string, path: string) {
+  // An export (#1267) hands out what an approved review covers, under the same role rule as reading the review.
+  if (method === "GET" && /^\/v1\/projects\/[^/]+\/evidence-exports\/[^/]+\/[^/]+$/.test(path)) return true;
   const reviews = /^\/v1\/projects\/[^/]+\/evidence-reviews/;
   return method === "GET" && new RegExp(reviews.source + "(?:\\/[^/]+)?$").test(path) ||
     method === "POST" && new RegExp(reviews.source + "(?:\\/[^/]+\\/decisions)?$").test(path);

@@ -1,5 +1,5 @@
 // Reproduces the result an evidence bundle describes (#1265).
-// From platform/: pnpm evidence:reproduce <bundle-file.json> [--python <path>] [--allow-environment-difference]
+// From platform/: pnpm evidence:reproduce <bundle-file.json | export.tar> [--python <path>] [--allow-environment-difference]
 // Prints one JSON result; `pnpm -s` keeps pnpm's own lines out of it.
 // Exit codes: 0 identical, 1 different, 2 not reproducible, inconclusive or invalid use.
 import { execFileSync } from "node:child_process";
@@ -15,6 +15,7 @@ import { loadProtocols, producerIdentity } from "../ci/gfm-experiment-admission.
 import { WALL_CLOCK_METRICS, replayGfmExperiments } from "../ci/gfm-replay.mts";
 import { bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { EVIDENCE_ITEMS, EvidenceBundle, Reproduction, buildEvidenceBundle, type EvidenceRecords } from "../packages/schemas/src/domain/evidence-bundle.ts";
+import { readEvidencePack } from "../packages/schemas/src/domain/evidence-pack.ts";
 import { Attempt, ManifestRepository, OutputReceipt, RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CashFlowArtifactV1, CashInputV1 } from "../packages/schemas/src/financial-cash-v1.ts";
 
@@ -61,8 +62,8 @@ const fromBase64 = (value: unknown) => {
 };
 
 /** Builds the bundle and the file content `pnpm evidence:reproduce` reads. */
-export async function evidenceBundleFile(records: EvidenceRecords) {
-  const bundle = await buildEvidenceBundle(records);
+export async function evidenceBundleFile(records: EvidenceRecords, given?: EvidenceBundle) {
+  const bundle = given ?? await buildEvidenceBundle(records);
   return { version: BUNDLE_FILE_VERSION, bundle, records: { ...records, artifact: base64(records.artifact), protocol: base64(records.protocol) } };
 }
 
@@ -305,6 +306,13 @@ function interpreter(python: string) {
 
 export const EXIT = { identical: 0, different: 1, not_reproducible: 2, inconclusive: 2 } as const;
 
+/** A bundle file is a JSON object. Anything else is read as an export archive (#1267), which carries the same records. */
+async function readFileOrArchive(bytes: Uint8Array): Promise<unknown> {
+  if (bytes[0] === 0x7b) return JSON.parse(new TextDecoder().decode(bytes));
+  const { bundle, records } = await readEvidencePack(new Uint8Array(bytes));
+  return evidenceBundleFile(records, bundle);
+}
+
 async function main(args: string[]) {
   let path: string, python: string, allowEnvironmentDifference: boolean;
   try {
@@ -316,12 +324,12 @@ async function main(args: string[]) {
     python = values.python ?? process.env.GEFI_PYTHON ?? "python3";
     allowEnvironmentDifference = values["allow-environment-difference"]!;
   } catch {
-    console.error("usage: pnpm evidence:reproduce <bundle-file.json> [--python <path>] [--allow-environment-difference]");
+    console.error("usage: pnpm evidence:reproduce <bundle-file.json | export.tar> [--python <path>] [--allow-environment-difference]");
     return 2;
   }
   let file: unknown = null;
   try {
-    if (statSync(path).isFile()) file = JSON.parse(readFileSync(path, "utf8"));
+    if (statSync(path).isFile()) file = await readFileOrArchive(readFileSync(path));
   } catch { /* An unreadable file is reported as an invalid one. */ }
   const result = await reproduce(file, { python, allowEnvironmentDifference });
   console.log(JSON.stringify(result));
