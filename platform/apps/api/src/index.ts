@@ -3,6 +3,7 @@ import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
 import { registerProjectNameRoutes } from "./project-names.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
+import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import { registerCashRoutes } from "./cash-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
@@ -127,6 +128,7 @@ export function createApp(
         subject = await verifiedSubject(c.req.raw, security);
       }
       await repository.transaction(tenantId, async (store) => {
+        if (subject && tenantId) checkBrowserSession(store, c.req, subject, tenantId);
         const principal = subject && tenantId ? currentPrincipal(store, subject, tenantId) : null;
         if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
         c.set("principal", principal);
@@ -178,6 +180,8 @@ export function createApp(
       roles: ["analyst", "developer"],
     });
   });
+
+  registerBrowserSessionRoutes(app);
 
   // --- Organizations / models ---
   app.post("/v1/organizations", async (c) => {
@@ -353,6 +357,7 @@ export function createApp(
   app.post("/v1/federation/rounds", async (c) => {
     const store = c.get("store");
     const raw=await c.req.json().catch(()=>null);
+    if (demo && (!raw || typeof raw !== "object" || Array.isArray(raw))) return c.json({error:"invalid_round_configuration"},400);
     const parsedRound=demo?null:RoundCreateSchema.safeParse(raw);
     if(!demo && !parsedRound?.success) return c.json({error:"invalid_round_configuration"},400);
     const body = (parsedRound?.success?parsedRound.data:raw) as {

@@ -1,10 +1,14 @@
 // #1230 step 1: one real interaction on a built preview, in a browser, with no credentials.
 //
 // The Pages HTTP smoke (platform/infra/pages/smoke.mjs) checks that files are served; it never runs them. This opens
-// /home, waits for the workspace `main` landmark, types in "Find a workspace page" and waits for the "No matching
-// pages" status, which only a hydrated page renders. It fails on any uncaught page error and on any same-origin
-// /_next/static script that does not load, so a script that throws while loading, or a missing chunk, fails here even
-// when the HTTP smoke passes. `/ready` answering 503 (the demo contract) is not read and cannot fail it.
+// /home and checks content only the /home page renders (its "Home" heading and the typed workspace overview), then
+// drives the shared workspace search: no status before typing, the "No matching pages" status after typing (only a
+// hydrated page renders it), and the status gone again after clearing. The search lives in the shared shell, so it
+// can work while the /home body is broken; the page-error check is what catches a /home chunk that throws.
+//
+// Error window: page errors and failed same-origin /_next/static scripts are collected from navigation until the
+// final check, which runs after network idle (or a recorded 10 s timeout) plus a fixed 1 s settle period. Anything
+// after that window is out of scope. `/ready` answering 503 (the demo contract) is not read and cannot fail it.
 //
 // It does this in three bounded passes (PASSES): a desktop viewport, a phone viewport (touch, 390 px wide, no
 // horizontal scroll allowed), and keyboard only (the first Tab stop is the skip link, the search box is reached by Tab
@@ -48,7 +52,8 @@ async function runPass(browser, origin, pass, result, check, evidence) {
 
     const response = await page.goto(`${origin}/home`, { waitUntil: "load", timeout: STEP_TIMEOUT_MS });
     check(response?.status() === 200, `/home answered ${response?.status()}`);
-    await page.getByRole("main").waitFor({ timeout: STEP_TIMEOUT_MS });
+    const main = page.getByRole("main");
+    await main.waitFor({ timeout: STEP_TIMEOUT_MS });
     // While the page streams in, the loading fallback and the content can both carry id="workspace-main" for a moment
     // (observed on the built app, 15 Dec). Wait, bounded, for exactly one landmark that is not the loading state.
     const settled = await page.waitForFunction(() => {
@@ -56,11 +61,14 @@ async function runPass(browser, origin, pass, result, check, evidence) {
       return found.length === 1 && !found[0].textContent.includes("Loading this page");
     }, null, { timeout: STEP_TIMEOUT_MS }).then(() => true, () => false);
     check(settled, `the workspace-main landmark is missing or never settled (${await page.locator("#workspace-main").count()} found)`);
+    check(await main.getByRole("heading", { level: 1, name: "Home", exact: true }).count() === 1, "the /home heading is missing");
+    check(await main.getByRole("region", { name: "Typed workspace overview" }).count() === 1, "the /home workspace overview is missing");
     const width = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     check(width[0] <= width[1], `the page scrolls sideways: content ${width[0]} px in a ${width[1]} px viewport`);
     const search = page.getByRole("searchbox", { name: "Find a workspace page" });
     await search.waitFor({ timeout: STEP_TIMEOUT_MS });
     const noMatch = page.getByRole("status").filter({ hasText: "No matching pages" });
+    check(await noMatch.count() === 0, "a 'No matching pages' status was already shown before typing");
 
     if (pass.input === "keyboard") {
       const focused = () => page.evaluate(() => {
@@ -81,20 +89,24 @@ async function runPass(browser, origin, pass, result, check, evidence) {
       await page.keyboard.type(SYNTHETIC_QUERY);
       await noMatch.waitFor({ timeout: STEP_TIMEOUT_MS });
       check(await search.inputValue() === SYNTHETIC_QUERY, "typed text did not reach the search box");
+      check(await noMatch.count() === 1, "typing did not render the 'No matching pages' status");
       await page.keyboard.press("ControlOrMeta+A");
       await page.keyboard.press("Backspace");
-      check(await search.inputValue() === "", "the search box did not clear from the keyboard");
+      await noMatch.waitFor({ state: "detached", timeout: STEP_TIMEOUT_MS });
+      check(await search.inputValue() === "" && await noMatch.count() === 0, "clearing the search did not remove its status");
       check(await search.evaluate((element) => element === document.activeElement), "focus left the search box while typing");
     } else {
       if (pass.context.hasTouch) await search.tap({ timeout: STEP_TIMEOUT_MS });
       await search.fill(SYNTHETIC_QUERY);
-      await noMatch.waitFor({ timeout: STEP_TIMEOUT_MS });
-      check(true, "unreachable");
+      await noMatch.waitFor({ state: "visible", timeout: STEP_TIMEOUT_MS });
+      check(await noMatch.count() === 1, "typing did not render the 'No matching pages' status");
       await search.fill("");
-      check(await search.inputValue() === "", "the search box did not clear");
+      await noMatch.waitFor({ state: "detached", timeout: STEP_TIMEOUT_MS });
+      check(await search.inputValue() === "" && await noMatch.count() === 0, "clearing the search did not remove its status");
     }
-    // Let late chunks settle before judging errors and failed scripts.
-    await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+    // Let late chunks settle before judging errors and failed scripts; record (do not hide) a network that never idles.
+    result.networkIdle = await page.waitForLoadState("networkidle", { timeout: 10_000 }).then(() => true, () => false);
+    await page.waitForTimeout(1_000);
     check(!result.pageErrors.some((line) => line.startsWith(`${pass.name}: `)), `uncaught page errors: ${JSON.stringify(result.pageErrors)}`);
     check(!result.failedScripts.some((item) => item.pass === pass.name), `scripts that did not load: ${JSON.stringify(result.failedScripts)}`);
     if (evidence) await page.screenshot({ path: `${evidence}/home-search-${pass.name}.png` });

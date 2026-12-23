@@ -12,6 +12,8 @@ import { ConvertibleTermsSummary } from "./convertible-terms-summary";
 import { RecordedMetric } from "./recorded-metric";
 import styles from "./experiment-receipt.module.css";
 import { irrbbReceiptView } from "../../lib/m8/irrbb-receipt";
+import { hftPerformanceView } from "../../lib/m8/hft-performance-receipt";
+import { HftPerformanceSummary } from "./hft-performance-summary";
 
 function pretty(value: string) {
   return value.replaceAll("_", " ");
@@ -35,7 +37,8 @@ export function ReceiptSummary({
   terms?: ConvertibleTermsView | null;
 }) {
   const { result, manifest, plan, receipts } = receipt;
-  const metrics = result.metrics;
+  const hft = hftPerformanceView(receipt);
+  const metrics = hft?.status === "unavailable" ? [] : result.metrics;
   const alm = irrbbReceiptView(receipt);
   return (
     <section className="card col" aria-label={label}>
@@ -96,6 +99,7 @@ export function ReceiptSummary({
             : "No suite reported"}
         </dd>
       </dl>
+      <HftPerformanceSummary receipt={receipt} />
       {terms && <ConvertibleTermsSummary terms={terms} />}
       {metrics.length ? (
         <div
@@ -129,7 +133,7 @@ export function ReceiptSummary({
           </table>
         </div>
       ) : (
-        <p>No execution measurements are recorded.</p>
+        <p>{hft?.status === "unavailable" ? "Qualified HFT performance is unavailable. Recorded raw metrics remain inspectable in the source bundle." : "No execution measurements are recorded."}</p>
       )}
       <details>
         <summary>Acceptance criteria, source and limitations</summary>
@@ -289,15 +293,21 @@ type Ready = {
   baseline: ConvertibleReceipt;
   comparison?: ConvertibleReceipt;
   example: boolean;
-  fixtureLabel?: string;
+  sourceLabel?: string;
 };
 
-export function ExperimentReceiptReader({ example, termExamples = [] }: { example: unknown; termExamples?: { id: string; bundle: unknown }[] }) {
+export function ExperimentReceiptReader({ example, fixtures = [], termExamples = [] }: {
+  example: unknown;
+  fixtures?: {id:string;label:string;bundle:unknown;baseline?:unknown}[];
+  termExamples?: { id: string; bundle: unknown }[];
+}) {
   const [termIndex, setTermIndex] = useState(0);
   const [ready, setReady] = useState<Ready | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
+  const resultHeading = useRef<HTMLDivElement>(null);
+  const [fixtureId, setFixtureId] = useState("baseline");
 
   function clear() {
     generation.current++;
@@ -306,17 +316,37 @@ export function ExperimentReceiptReader({ example, termExamples = [] }: { exampl
     setError("");
   }
 
-  async function inspect(files?: [File, File | null], selectedTerm?: number) {
+  async function inspect(
+    files?: [File, File | null],
+    selection?: number | {label:string;bundle:unknown;baseline?:unknown},
+  ) {
     clear();
     const current = generation.current;
     setBusy(true);
     try {
       const baseline = await (files
         ? read(files[0])
-        : readConvertibleReceipt(selectedTerm === undefined ? example : termExamples[selectedTerm]?.bundle));
-      const comparison = files?.[1] ? await read(files[1]) : undefined;
-      if (generation.current === current)
-        setReady({ baseline, comparison, example: !files, fixtureLabel: selectedTerm === undefined ? undefined : "Retained synthetic terms check: " + termExamples[selectedTerm]?.id.replaceAll("-", " ") });
+        : readConvertibleReceipt(
+            typeof selection === "object"
+              ? (selection.baseline ?? selection.bundle)
+              : typeof selection === "number"
+                ? termExamples[selection]?.bundle
+                : example,
+          ));
+      const comparison = files?.[1]
+        ? await read(files[1])
+        : typeof selection === "object" && selection.baseline
+          ? await readConvertibleReceipt(selection.bundle)
+          : undefined;
+      if (generation.current === current) {
+        const sourceLabel = typeof selection === "object"
+          ? selection.label
+          : typeof selection === "number"
+            ? "Retained synthetic terms check: " + termExamples[selection]?.id.replaceAll("-", " ")
+            : undefined;
+        setReady({ baseline, comparison, example: !files, sourceLabel });
+        requestAnimationFrame(() => resultHeading.current?.focus());
+      }
     } catch (failure) {
       if (generation.current === current)
         setError(
@@ -392,6 +422,14 @@ export function ExperimentReceiptReader({ example, termExamples = [] }: { exampl
           <p>Retained synthetic metadata checks only. These examples do not run a convertible valuation or verify current contractual permissions.</p>
         </div>}
       </form>
+      {fixtures.length > 0 && <section className="card col" aria-label="Retained HFT reader controls">
+        <h2>Inspect retained HFT diagnostics</h2>
+        <p>Public synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.</p>
+        <label className="col">HFT receipt control<select className="btn" value={fixtureId} onChange={e=>{clear();setFixtureId(e.target.value);}}>
+          {fixtures.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}
+        </select></label>
+        <button className="btn" type="button" onClick={()=>{const f=fixtures.find(f=>f.id===fixtureId);if(f)void inspect(undefined,f);}}>Inspect HFT control</button>
+      </section>}
       {busy && <p role="status">Checking manifest and evidence identities…</p>}
       {error && (
         <p className="call wa" role="alert">
@@ -400,13 +438,13 @@ export function ExperimentReceiptReader({ example, termExamples = [] }: { exampl
       )}
       {ready && (
         <>
-          <p role="status">
-            {ready.example
-              ? ready.fixtureLabel ?? "Shared synthetic example"
-              : "Local file inspection"}{" "}
+          <div tabIndex={-1} ref={resultHeading} role="status">
+            {ready.sourceLabel ?? (ready.example
+              ? "Shared synthetic example"
+              : "Local file inspection")}{" "}
             · Artifact receipt metadata matched. Current authorization and
             artifact bytes require their source service.
-          </p>
+          </div>
           <ReceiptSummary receipt={ready.baseline.receipt} terms={ready.baseline.terms} label="Baseline receipt" headingId="baseline-receipt" />
           {ready.comparison && (
             <>

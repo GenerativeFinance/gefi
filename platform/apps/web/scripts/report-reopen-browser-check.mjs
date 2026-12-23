@@ -16,6 +16,10 @@ async function download(page, name) {
   await page.getByRole("button", { name: "Preview JSON export" }).click();
   const dialog = page.getByRole("dialog", { name: "Export selected snapshot" });
   await dialog.waitFor();
+  // G02-S14: choose the scope explicitly; a comparison file only when the address carries a comparable run.
+  const comparison = dialog.getByRole("radio", { name: /^This run compared with / });
+  if (name.startsWith("comparison") && (await comparison.count())) await comparison.check();
+  else await dialog.getByRole("radio", { name: "This run only" }).check();
   const [file] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Download selected demo report (JSON)" }).click()]);
   const path = `${output}/${name}`;
   await file.saveAs(path);
@@ -55,13 +59,45 @@ try {
     assert.equal(await result.locator('[data-field="closing"]').innerText(), "USD −927,715");
     assert.equal(await result.locator('[data-field="runway"]').innerText(), "20 months");
     assert.match(await result.innerText(), /3% per month \(stored 0\.03\)/);
-    await page.waitForFunction(() => document.activeElement?.dataset.testid === "reopen-result");
+    // G02-S15: focus lands on the outcome heading, which stays a real heading inside the status region.
+    await page.waitForFunction(() => document.activeElement?.dataset.testid === "reopen-outcome-h");
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), "H3");
+    assert.equal(await result.getByRole("status").getByRole("heading", { level: 3 }).count(), 1);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 0, `overflow ${overflow}px at ${width}`);
     const inner = await reopen.evaluate((s) => s.scrollWidth - s.clientWidth);
     assert.ok(inner <= 0, `reader overflow ${inner}px at ${width}`);
     await reopen.screenshot({ path: `${output}/reproduced-${width}.png` });
     results.push({ width, runId, closing: "USD −927,715", runway: "20 months", reproduced: true, overflow });
+
+    if (width === 1440) {
+      // G02-S14.prepared: the prepared message offers the next action.
+      assert.match(await page.getByTestId("export-prepared").innerText(), /Nothing was sent\. Reopen and verify$/);
+
+      // G02-S13 Print beside the local report prints that report, even after a builder preview exists.
+      const rb = page.getByTestId("report-builder");
+      await rb.getByRole("radio", { name: /^Workspace/ }).check();
+      await rb.getByLabel("Purpose (required)").fill("Brief the committee on runway");
+      await rb.getByRole("button", { name: "Generate preview" }).click();
+      await rb.getByTestId("rb-preview").waitFor();
+      await page.evaluate(() => { window.print = () => {}; });
+      const localReport = page.getByTestId("local-report");
+      await localReport.getByRole("button", { name: "Print", exact: true }).click();
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains("print-local-report")), true);
+      await page.emulateMedia({ media: "print" });
+      assert.ok(await localReport.isVisible(), "the local report is printed");
+      assert.match(await localReport.innerText(), new RegExp(`Local evidence report · ${runId}`));
+      assert.equal(await rb.getByTestId("rb-preview").isVisible(), false, "the builder preview is not printed");
+      assert.equal(await reopen.isVisible(), false, "the reopen section is not printed");
+      assert.equal(await page.getByRole("navigation", { name: "Workspace navigation" }).isVisible(), false);
+      await page.pdf({ path: `${output}/local-report-print.pdf` });
+      await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains("print-local-report")), false);
+      // Without the class the builder's own print rule applies again.
+      assert.equal(await localReport.isVisible(), false);
+      await page.emulateMedia({ media: "screen" });
+      results.push({ step: "print local report", printed: `Local evidence report · ${runId}` });
+    }
 
     if (width === 390) {
       // Failure 1: a foreign file is refused, focus stays on the chooser, nothing is shown as a result.
@@ -95,6 +131,14 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-testid="reopen-result"]')?.dataset.reproduced === "true");
       assert.equal(await chooser.getAttribute("aria-invalid"), null);
       results.push({ step: "recovered", reproduced: true });
+
+      // G02-S15.reproduced: recalculating opens the selected result for a run from the file's inputs, focus on h1.
+      await result.getByRole("button", { name: "Recalculate from these inputs" }).click();
+      await page.waitForURL(new RegExp(`/models/builder\\?.*run=${runId}`));
+      await page.waitForFunction(() => document.activeElement?.tagName === "H1");
+      assert.equal((await page.getByTestId("selected-closing").first().textContent()).trim(), "−927,715");
+      assert.equal(await page.getByText("Draft differs from this run").count(), 0);
+      results.push({ step: "recalculate", run: runId, focus: "h1" });
     }
     await page.close();
   }

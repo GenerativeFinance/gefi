@@ -17,9 +17,12 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from intelligence import ingest_auth as ia  # noqa: E402
+from intelligence import ingest_queue as iq  # noqa: E402
+from intelligence import redaction, strict_jsonl  # noqa: E402
 
 NOW = 1_797_688_800  # 2026-12-19T13:20:00Z
 SHA = "6958fd36cf509f1c4be50891d5cc5eedddbe4ccf"
@@ -80,6 +83,52 @@ class Accepts(Base):
         self.assertEqual(result, {"project": "gefi", "repository": "GenerativeFinance/gefi", "revision": SHA,
                                   "run_id": 4242, "payload_digest": ia.payload_digest(PAYLOAD),
                                   "key_id": KEY_A.key_id, "nonce": envelope["nonce"]})
+
+    def test_oversized_payload_is_refused_before_hashing_and_nonce_use(self):
+        verifier = ia.Verifier(AUDIENCE, ia.keyring(KEY_A), self.store, max_payload_bytes=len(PAYLOAD))
+        envelope = raw(ia.sign(fields(), KEY_A))
+        with mock.patch.object(ia, "payload_digest", side_effect=AssertionError("unexpected hash")):
+            with self.assertRaises(ia.IngestRefused) as caught:
+                verifier.verify(envelope, PAYLOAD + b" ", NOW)
+            self.assertEqual(caught.exception.reason, "payload_too_large")
+        self.assertEqual(verifier.verify(envelope, PAYLOAD, NOW)["payload_digest"], ia.payload_digest(PAYLOAD))
+
+    def test_malformed_clock_is_refused_before_nonce_use(self):
+        envelope = raw(ia.sign(fields(), KEY_A))
+        for value in (True, 0, float("nan"), str(NOW)):
+            with self.subTest(value=value):
+                self.refused(envelope, "clock_invalid", now=value)
+        self.assertEqual(self.verifier.verify(envelope, PAYLOAD, NOW)["revision"], SHA)
+
+    def test_local_redaction_auth_and_queue_compose_for_a_synthetic_record(self):
+        schema = "gefi.ci-intel.synthetic-result.v1"
+        registry = {schema: {key: strict_jsonl.Field("string") for key in ("schema", "test", "private_note")}}
+        policy = {"schema": redaction.Rule("attribution", "schema"), "test": redaction.Rule("public"),
+                  "private_note": redaction.Rule("secret")}
+        source = {"schema": schema, "test": "ledger-reconciliation", "private_note": "synthetic private canary"}
+        (parsed,) = strict_jsonl.parse_jsonl(raw(source) + b"\n", registry)["records"]
+        cleaned = redaction.redact_record(parsed, policy, "persist")["record"]
+        self.assertEqual(cleaned, dict(source, private_note="[REDACTED:field]"))
+
+        payload = raw(cleaned)
+        envelope = raw(ia.sign(fields(payload_digest=ia.payload_digest(payload)), KEY_A))
+        self.refused(envelope, "payload_modified", payload=raw(source))
+        verified = self.verifier.verify(envelope, payload, NOW, expected_revision=SHA)
+        self.refused(envelope, "replay", payload=payload)
+
+        queue = iq.Queue(str(self.dir / "composition.sqlite"))
+        self.addCleanup(queue.close)
+        message_id = f"run-{verified['run_id']}"
+        self.assertEqual(queue.enqueue(message_id, verified["project"], payload, NOW), "enqueued")
+        self.assertEqual(queue.enqueue(message_id, verified["project"], payload, NOW), "duplicate")
+        result = queue.process_one(lambda project, data: [iq.Record("ledger-reconciliation", json.loads(data))], NOW)
+        self.assertEqual((result["outcome"], queue.snapshot()["records"]), ("done", 1))
+        with sqlite3.connect(queue.path) as db:
+            (queued,), = db.execute("SELECT payload FROM messages").fetchall()
+            (record,), = db.execute("SELECT body FROM records").fetchall()
+        self.assertEqual(queued, payload)
+        self.assertEqual(json.loads(record), cleaned)
+        self.assertNotIn(source["private_note"], record)
 
     def test_signature_is_hmac_sha256_over_the_documented_canonical_lines(self):
         envelope = ia.sign(fields(), KEY_A)

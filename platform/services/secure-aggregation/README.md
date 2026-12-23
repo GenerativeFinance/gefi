@@ -28,7 +28,8 @@ The legacy `/v1/secagg/aggregate` payload is bounded before any acceptance:
 64 KiB body, 1–64 entries, 1–4096 bytes per entry, exact hex decoding, matching
 byte dimensions, positive bounded minimum cohort, bounded round identifier and
 64 lowercase hex model identifier. Malformed JSON, unknown fields, empty, odd,
-invalid, oversized or mismatched encodings return 422. Invalid entries are never
+invalid, oversized or mismatched encodings return 422. Requests exceeding the
+body limit return 413 with `payload_too_large`. Invalid entries are never
 discarded and counted. Even structurally valid bytes return 503,
 `authorized_numerical_aggregation_unavailable`: bytes alone supply neither an
 approved numerical encoding nor participant authorization and proof. Every
