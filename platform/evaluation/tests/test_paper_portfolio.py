@@ -165,13 +165,14 @@ class PaperPortfolio(unittest.TestCase):
 
 
 class Rebalance(unittest.TestCase):
-    def ledger(self):
+    def ledger(self, change=lambda config: None):
         config = base()
         config['ledger'].update(events=[], assets=[dict(assetId=k, currency='USD', openingShareBasisId=k) for k in ('sale', 'purchase')],
                                 openingHoldings=[dict(assetId='sale', shares='5')], openingCash=[dict(currency='USD', amountMinor='100')])
         config.update(groups={'sale': 'a', 'purchase': 'b'}, issuers={'sale': 'a', 'purchase': 'b'}, stress=[dict(id='s', modelVersion='1', changePpm={'sale': 0})])
         for row in config['valuations']:
             row.update(rates=[], marks=[dict(assetId='sale', unitPriceMinor='98', shareBasisId='sale', observedOn=row['date'], availableOn=row['date'])])
+        change(config)
         return read_portfolio(config)['ledger']
 
     def test_a_matching_proposal_replays_with_its_partial_fill_and_no_orders(self):
@@ -188,6 +189,25 @@ class Rebalance(unittest.TestCase):
         self.assertEqual((result['status'], result['reason'], result['liveOrderCount']), ('blocked', 'PROPOSAL_DOES_NOT_MATCH_LEDGER', 0))
         self.assertEqual([row['reason'] for row in result['differences']], ['AVAILABLE_CASH_DIFFERS', 'OPENING_SHARES_DIFFER', 'ASSET_NOT_IN_LEDGER_CURRENCY'])
         self.assertNotIn('positions', result)
+
+    def test_a_book_without_a_usable_price_or_rate_is_not_rebalanced(self):
+        def euro(config):
+            config['ledger']['openingCash'].append(dict(currency='EUR', amountMinor='1'))
+        def unpriced(config):
+            config['valuations'][-1]['marks'] = []
+        def stale(config):
+            config['valuations'][-1]['marks'][0].update(observedOn='2026-02-03', availableOn='2026-02-03')
+        # Shares and spendable dollars still match the proposal exactly; only the valuation is missing.
+        for change, item, reason in ((unpriced, 'sale', 'MISSING_MARK'), (stale, 'sale', 'STALE_MARK'), (euro, 'EUR', 'MISSING_RATE')):
+            with self.subTest(reason=reason):
+                proposal = proposal_config()
+                result = check_rebalance(self.ledger(change), proposal, review(proposal))
+                self.assertEqual((result['status'], result['reason'], result['differences'], result['liveOrderCount']), ('blocked', 'LEDGER_NOT_VALUED', [{'item': item, 'reason': reason}], 0))
+                self.assertNotIn('positions', result)
+
+    def test_the_result_names_the_ledger_date(self):
+        proposal = proposal_config()
+        self.assertEqual(check_rebalance(self.ledger(), proposal, review(proposal))['ledgerAsOf'], '2026-02-04')
 
     def test_an_unreviewed_proposal_stays_blocked(self):
         proposal = proposal_config()

@@ -193,12 +193,20 @@ def read_portfolio(config):
 
 
 def check_rebalance(ledger_result, proposal, review):
-    """The paper rebalance, accepted only if it starts from this ledger's holdings and spendable cash."""
+    """The paper rebalance, accepted only if this ledger could be valued and the proposal starts from its holdings and spendable cash."""
     result = replay_funded_paper(proposal, review)
     if result['status'] != 'funded_paper_readback':
         return result
-    cash = {row['currency']: row for row in ledger_result.get('cash', [])}
-    held = {row['assetId']: row for row in ledger_result.get('holdings', [])}
+
+    def blocked(reason, differences):
+        return {key: result[key] for key in ('scope', 'proposalId', 'proposalSha256', 'currency', 'minorDigits', 'liveOrderCount', 'routing')} | {
+            'status': 'blocked', 'reason': reason, 'differences': differences, 'ledgerAsOf': ledger_result['asOf']}
+
+    # Without every price and rate, the exposure being changed and its limits are unknown.
+    if ledger_result['status'] != 'valued_paper':
+        return blocked('LEDGER_NOT_VALUED', ledger_result['reasons'])
+    cash = {row['currency']: row for row in ledger_result['cash']}
+    held = {row['assetId']: row for row in ledger_result['holdings']}
     row, found = cash.get(proposal['currency']), []
     if row is None or row['minorDigits'] != proposal['minorDigits'] or row['availableMinor'] != proposal['openingSettledCashMinor']:
         found.append({'item': proposal['currency'], 'reason': 'AVAILABLE_CASH_DIFFERS'})
@@ -209,6 +217,5 @@ def check_rebalance(ledger_result, proposal, review):
         elif _exact(line['shares']) != order['bookReplay']['position']['openingShares']:
             found.append({'item': order['assetId'], 'reason': 'OPENING_SHARES_DIFFER'})
     if found:
-        return {key: result[key] for key in ('scope', 'proposalId', 'proposalSha256', 'currency', 'minorDigits', 'liveOrderCount', 'routing')} | {
-            'status': 'blocked', 'reason': 'PROPOSAL_DOES_NOT_MATCH_LEDGER', 'differences': found}
-    return result
+        return blocked('PROPOSAL_DOES_NOT_MATCH_LEDGER', found)
+    return result | {'ledgerAsOf': ledger_result['asOf']}
