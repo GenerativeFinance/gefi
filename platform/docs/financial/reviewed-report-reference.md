@@ -1,0 +1,44 @@
+# Reviewed report reference
+
+Offline reference for [#1551](https://github.com/GenerativeFinance/gefi/issues/1551), [#1552](https://github.com/GenerativeFinance/gefi/issues/1552) and [#1553](https://github.com/GenerativeFinance/gefi/issues/1553). It follows one result from several people's decisions, to a frozen report, to a copy made for one recipient. Nothing in the product calls it, and every record in its tests is fictional.
+
+The code is `review-decisions.ts` and `reviewed-reports.ts` in `platform/packages/schemas/src/domain/`.
+
+## Decisions
+
+- A review binds the run, assumptions, evidence, attachments and scope by digest. Any change to them is a new review.
+- The preparer, a conflicted reviewer, an expired or revoked grant, and a decision on another revision are refused. The refusal is kept in the history.
+- Dissent stays with the result. The policy says whether it blocks use or travels with it.
+- A condition is met only by the approved amount, on time. A different amount or a late event needs reassessment.
+- Revoking a reviewer stops new decisions. Their past decision stays.
+- Reassignment is possible only before a decision, and copies no signature.
+
+## Reports
+
+- Every figure carries its source field, formula, run digest and caveats.
+- An unreviewed run, changed assumptions or a second currency keeps the report in draft, with the reasons listed.
+- A section with a missing value shows the reason and no total.
+- `projection.json` and `tables.csv` come from the same frozen projection. `verifyPackage` reopens them with only the manifest digest recorded at issue.
+- Text that a spreadsheet would run as a formula is neutralized.
+
+## Recipient copies
+
+- A copy is a new projection. A withheld row leaves only a count, and its section total is withheld too.
+- Values with too few contributors are withheld even when the policy lists them.
+- A copy is refused when the shown sums give a withheld value away. The check covers declared components only. It does not cover what a recipient already knows, or what several copies reveal together.
+- A second person approves the exact copy. Each read checks the recipient, purpose, expiry, revocation, source permission and both approvals again.
+- Copies already downloaded are outside our control. `correctionRecipients` lists who needs a notice.
+
+## Not done
+
+- No tagged PDF, workbook, chart or deck, so their metadata, hidden parts and alternate text are unchecked.
+- No stored definitions, reviews or grants, no route and no UI.
+- Caller-supplied times and identities are trusted here. A service must supply both.
+
+## Reproduce
+
+From `platform/packages/schemas`:
+
+```sh
+pnpm exec vitest run src/domain/review-decisions.test.ts src/domain/reviewed-reports.test.ts
+```
