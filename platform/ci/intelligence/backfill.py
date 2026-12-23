@@ -54,12 +54,12 @@ from pathlib import Path
 from typing import Callable, Iterable, Mapping
 
 CONTRACT = "gefi.ci-intel.backfill-checkpoint.v2"
-RUN_ID = re.compile(r"^[1-9][0-9]{0,19}$")
-SHA = re.compile(r"^[0-9a-f]{40}$")
-DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
-REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-CONTRACT_NAME = re.compile(r"^[a-z0-9.-]+\.v\d+$")
-TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+RUN_ID = re.compile(r"^[1-9][0-9]{0,19}\Z")
+SHA = re.compile(r"^[0-9a-f]{40}\Z")
+DIGEST = re.compile(r"^sha256:[0-9a-f]{64}\Z")
+REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
+CONTRACT_NAME = re.compile(r"^[a-z0-9.-]+\.v[0-9]+\Z")
+TIMESTAMP = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z")
 DONE_STATUSES = frozenset({"collected", "duplicate"})
 
 CHECKPOINT_REASONS = frozenset({"checkpoint_not_json", "checkpoint_contract_mismatch", "checkpoint_tampered",
