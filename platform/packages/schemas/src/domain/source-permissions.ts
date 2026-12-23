@@ -9,6 +9,8 @@ export const sourceOperations = ["ingest", "cache", "store", "compute", "histori
 export type SourceOperation = (typeof sourceOperations)[number];
 /** Operations whose result leaves the organization. */
 const outbound: readonly SourceOperation[] = ["external_reporting", "redistribution"];
+/** The only bases that can carry a grant. Any other basis refuses every operation, whatever its grants say. */
+const permittingBases = ["signed_agreement", "synthetic_fixture"] as const;
 /** Transformations that can turn a restricted record into a disclosable statistic. Masking and renaming cannot. */
 export const disclosingTransformations = ["period_total", "group_mean", "group_count"] as const;
 const cosmetic = ["identity", "mask", "rename"] as const;
@@ -30,8 +32,9 @@ export const ProviderTerms = z.strictObject({
   revision: z.number().int().positive(), recordedAt: Timestamp,
   effectiveFrom: Timestamp, effectiveUntil: Timestamp,
   seller: PrivateRef, rightsOwner: PrivateRef.nullable(), signedTerms: PrivateRef.nullable(),
-  /** A public URL or a file already in the repository says where bytes came from, not that they are licensed. */
-  basis: z.enum(["signed_agreement", "synthetic_fixture", "public_url", "committed_file"]),
+  /** A public URL or a file already in the repository says where bytes came from, not that they are licensed. A code
+   * licence covers the code beside the bytes, not the data, weights or generated content. */
+  basis: z.enum(["signed_agreement", "synthetic_fixture", "public_url", "committed_file", "code_licence"]),
   territories: z.array(Id).min(1), requiredNotices: z.array(z.string().min(1)),
   gaps: z.array(Gap),
   /** Left out means unknown, and unknown is refused. */
@@ -93,7 +96,7 @@ function current(terms: readonly ProviderTerms[], request: PermissionRequest, so
 function assess(record: ProviderTerms, request: PermissionRequest, paths: readonly Path[]): string[] {
   const reasons: string[] = [];
   const at = Date.parse(request.evaluatedAt);
-  if (record.basis === "public_url" || record.basis === "committed_file") reasons.push("basis_is_not_a_licence");
+  if (!(permittingBases as readonly string[]).includes(record.basis)) reasons.push("basis_is_not_a_licence");
   if (at < Date.parse(record.effectiveFrom)) reasons.push("terms_not_yet_effective");
   if (at >= Date.parse(record.effectiveUntil)) reasons.push("terms_expired");
   if (!record.territories.includes(request.territory)) reasons.push("territory_not_covered");

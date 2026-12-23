@@ -40,8 +40,19 @@ describe("separate source rights", () => {
     expect(result).toMatchObject({ outcome: "denied", reasons: [`permission_unknown:${operation}`] });
   });
 
-  it.each(["public_url", "committed_file"] as const)("does not read %s as a licence", basis => {
+  it.each(["public_url", "committed_file", "code_licence"] as const)("does not read %s as a licence", basis => {
     expect(decidePermission(request(), [terms({ basis })]).reasons).toEqual(["basis_is_not_a_licence"]);
+  });
+
+  it("refuses training on public bytes or beside licensed code, even when the record claims the grant", () => {
+    const claimed = { ...terms().grants, ai_training: grant };
+    const train = (basis: ProviderTerms["basis"]) => decidePermission(request({ operation: "ai_training" }), [terms({ basis, grants: claimed })]);
+    expect((["public_url", "committed_file", "code_licence"] as const).map(basis => train(basis).outcome)).toEqual(["denied", "denied", "denied"]);
+    expect(train("synthetic_fixture").outcome).toBe("permitted");
+    // One unlicensed source in the lineage is enough to stop a mixed training set.
+    const mixed = decidePermission(request({ operation: "ai_training", outputs: ["both"], fields: [...fields, { name: "weights", sourceId: "feed-b", sourceVersion: "v1" }, { name: "both", from: ["payment", "weights"], transformation: "identity" }] }),
+      [terms({ grants: claimed }), terms({ sourceId: "feed-b", basis: "code_licence", grants: claimed })]);
+    expect(mixed.sources.map(s => [s.sourceId, s.reasons])).toEqual([["feed-a", []], ["feed-b", ["basis_is_not_a_licence"]]]);
   });
 
   it("blocks unresolved ownership and keeps a maintenance gap visible without blocking", () => {
