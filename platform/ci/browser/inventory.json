@@ -840,6 +840,19 @@
       "last_true_pass": null
     },
     {
+      "script": "issue-designs-browser-check.mjs",
+      "package_script": [
+        "test:issue-designs-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-10",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "job-history-browser-check.mjs",
       "package_script": [],
       "needs": [],
@@ -951,6 +964,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-05",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "marketplace-board-browser-check.mjs",
+      "package_script": [
+        "test:marketplace-board-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null

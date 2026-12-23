@@ -38,7 +38,8 @@ def git_blob_id(data: bytes) -> str:
 
 def _git(repo: str, *args: str, data: bytes | None = None) -> bytes:
     try:
-        done = subprocess.run(["git", "-C", repo, *args], input=data, capture_output=True, check=False)
+        done = subprocess.run(["git", "--no-replace-objects", "-C", repo, *args], input=data,
+                              capture_output=True, check=False)
     except OSError as error:  # git missing
         raise SourceError("git_unavailable", str(error)) from error
     if done.returncode != 0:
