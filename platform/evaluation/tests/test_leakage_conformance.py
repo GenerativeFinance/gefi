@@ -742,6 +742,18 @@ class GFM63(Adapter):
         return {'reference': base, 'mutated': out}
 
 
+class GFM63PointInTime(GFM63):
+    # The same decision with the quotes chosen by availability first. The registered v1 replay above is pinned by its
+    # retained receipt and keeps its two recorded cells.
+    name = 'GF-M63 point-in-time replay'
+    module = 'gfm63_point_in_time_replay'
+    target = 'gfm63_point_in_time_replay.entry_signature'
+
+    def run(self, row):
+        import gfm63_point_in_time_replay as replay
+        return replay.entry_signature(row)
+
+
 # GF-M54 ----------------------------------------------------------------------------------------------
 # Purged replay over the retained bar-indexed panel "oscillation". Decision at bar 83 (the registered shifted
 # probe): feature_projection (lookback 4) then the supplied slowdown rule. Clocks are bar indices
@@ -1325,6 +1337,10 @@ TABLE = {
         # A quote stamped as available the day before its own trading date is accepted.
         'pre_reference': (U, ROI, '#175'),
         'corporate_action': NA, 'prefix': PREFIX, 'survivorship': NA, 'overlap': NA},
+    'GF-M63 point-in-time replay': {
+        'control': CONTROL, 'lookahead_1s': IGN, 'lookahead_local': r('UTC_availability_timestamp_required'),
+        'revision': IGN, 'pre_reference': r('quote_available_before_its_trading_date'),
+        'corporate_action': NA, 'prefix': PREFIX, 'survivorship': NA, 'overlap': NA},
     'GF-M54 purged replay': {
         'control': CONTROL, 'lookahead_1s': r('source_not_available'), 'lookahead_local': NA, 'revision': NA,
         'pre_reference': r('invalid_source_clock'), 'corporate_action': NA, 'prefix': PREFIX, 'survivorship': NA,
@@ -1355,7 +1371,7 @@ TABLE = {
 }
 
 # Each adapter's ``issue`` is its model's open issue (GF-M01: #1244); a mismatched cell must link exactly it.
-ADAPTERS = (GFM01Direct, GFM01Calendar, GFM01Factor, GFM68, GFM67, GFM04, GFM05, GFM63, GFM54, GFM52, GFM53, GFM55,
+ADAPTERS = (GFM01Direct, GFM01Calendar, GFM01Factor, GFM68, GFM67, GFM04, GFM05, GFM63, GFM63PointInTime, GFM54, GFM52, GFM53, GFM55,
             GFM51, GFM02, GFM61)
 
 
@@ -1433,7 +1449,7 @@ class LeakageConformanceTableTests(unittest.TestCase):
                     with self.subTest(entry=entry, case=case):
                         self.assertEqual(probe, 'used', f'{entry} / {FAMILY[case]} ({case}): the leaking row made '
                                                         'available in time must change the output')
-        self.assertEqual(probed, 34)  # 9 GF-M01, 4 M68, 3 each M67 M04 M05 M55 M61, 2 each M63 M53, 1 each M51 M02
+        self.assertEqual(probed, 36)  # 9 GF-M01, 4 M68, 3 each M67 M04 M05 M55 M61, 2 each M63 (both entries) M53, 1 each M51 M02
 
 
 class FxQuoteSnapshotCutoffTests(unittest.TestCase):
