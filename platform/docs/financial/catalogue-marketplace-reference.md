@@ -17,6 +17,25 @@ The code is `catalogue-crosswalk.ts` and `model-marketplace.ts` in `platform/pac
 - A join without a matching slug needs a reviewer. So does a second alias for one model.
 - A public card is built only from its own record, and says why it cannot run.
 
+### Freeze
+
+The owner closed the catalogue at GF-M92 for 90 days on 23 December 2026 (#1255, row 1255-1e). `checkFreeze` lists any model added to or missing from the 92. From 23 March 2027 the owner may decide again; the date alone opens nothing.
+
+### Proposals
+
+The owner will supply the 308 proposals as a file. It has not been received, so these steps are tested with four fictional proposals.
+
+1. `importProposals` checks the file digest and the count, keeps every original id, and refuses an id that already calls itself GF-M.
+2. `identityCandidates` lists the models and the other proposals each record might be. Only an exact slug suggests an alias. Shared words need a person, and finding no match does not show that a proposal is new.
+3. A reviewer records an alias, extension, distinct proposal or unresolved collision. `checkCrosswalk` tests those rows.
+4. `proposalDrift` names what a later file adds, changes or leaves out.
+
+The expected file is JSON in the format `gefi-research-proposals-v1`. A spreadsheet would need converting first.
+
+### Evidence entries
+
+`crosswalkEntry` builds one entry per model from the committed [evidence register](model-evidence-register.json) and names what is missing. A test checks all 92. The register has no field for the intended decision, dataset dependencies, limitations or guide, and names no monitoring owner, so each entry lists those as missing.
+
 The issue, declaration and evidence state of each GF-M entry stay in the [dated crosswalk](evidence/catalogue-crosswalk-2026-12-20.csv).
 
 ## Comparison
@@ -37,9 +56,9 @@ The minimum block count and threshold are inputs. The owner has not set them.
 
 ## Not done
 
-- The 308 proposals need the research owner's source export, with its use rights.
+- The 308 proposals need the owner's file, with its use rights, and a named reviewer for each disposition.
 - Signatures, rebuilds and benchmarks are recorded results here. Nothing is built or run.
-- The catalogue freeze (#1255) is still open, so `catalogueHold` stays on for any real use.
+- `catalogueHold` stays on for any real use while the freeze lasts.
 
 ## Reproduce
 
