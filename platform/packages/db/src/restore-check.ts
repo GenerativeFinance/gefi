@@ -177,7 +177,8 @@ export async function runRestoreCheck(options: RestoreCheckOptions): Promise<Res
       for (const name of missing) fail(`table_missing:${name}`);
       const shared = previous.reconciliation.tables.filter(name => full.tables.includes(name));
       const added = addedColumns(Object.fromEntries(shared.map(name => [name, previous.columns![name] ?? []])), columns);
-      const filledAudit = (await backfilledColumns(url, Object.fromEntries(Object.entries(added).filter(([name]) => name === "audit_events"))));
+      const filledAudit = (await backfilledColumns(url, Object.fromEntries(Object.entries(added).filter(([name]) => name === "audit_events")),
+        { audit_events: previous.reconciliation.auditEventIds }));
       const comparable = Object.keys(added).length ? await reconcileDatabase(url, shared, added) : full;
       const continuity = auditContinuity(previous.reconciliation, comparable);
       const difference = continuity.continuous ? null : firstAuditDifference(previous.reconciliation, comparable);

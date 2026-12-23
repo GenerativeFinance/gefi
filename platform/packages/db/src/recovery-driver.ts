@@ -85,14 +85,19 @@ export function addedColumns(before: Record<string, readonly string[]>, after: R
     .filter(([, columns]) => columns.length > 0));
 }
 
-/** Added columns that hold a value on any row: a migration that backfills (or defaults) pre-existing rows. */
-export async function backfilledColumns(url: string, added: Readonly<Record<string, readonly string[]>>) {
+/**
+ * Added columns that hold a value on any row: a migration that backfills (or defaults) pre-existing rows.
+ * `earlierIds` limits a table to the rows an earlier reconciliation saw; rows written since may use the new columns.
+ */
+export async function backfilledColumns(url: string, added: Readonly<Record<string, readonly string[]>>,
+  earlierIds: Readonly<Record<string, readonly string[]>> = {}) {
   const sql = postgres(url, { max: 1, onnotice: () => undefined });
   try {
     const filled: { table: string; column: string; rows: number }[] = [];
     for (const [table, columns] of Object.entries(added)) for (const column of columns) {
       const quote = (name: string) => `"${name.replace(/"/g, '""')}"`;
-      const [{ count }] = await sql.unsafe(`select count(*)::int as count from public.${quote(table)} where ${quote(column)} is not null`);
+      const [{ count }] = await sql.unsafe(`select count(*)::int as count from public.${quote(table)} where ${quote(column)} is not null
+        and ($1::text[] is null or id::text = any($1::text[]))`, [earlierIds[table] ? [...earlierIds[table]] : null]);
       if (count > 0) filled.push({ table, column, rows: count });
     }
     return filled;
