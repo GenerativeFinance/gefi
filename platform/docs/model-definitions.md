@@ -12,10 +12,27 @@
 
 **Replay.** `replayDefinition` recomputes a sealed package, then runs a candidate on the same inputs. A material change or a dependency that is not exactly the packaged one blocks the old approval and gives a new side-by-side comparison. Outputs whose unit changed are shown but never called equal.
 
+## Saved runs
+
+`createApprovedRuns` in `apps/api/src/approved-runs.ts` runs a pinned calculation and saves the result (migration 0043).
+
+- The caller sends a request key, a definition version, the input and the changes. Any other field is refused, so a caller cannot send its own approved request. The server builds that from the stored definition.
+- The approval is checked in the transaction that records the attempt, and the calculation starts straight after it commits. Retries go through the same check.
+- The database checks again as the attempt is inserted, under a lock shared with new reviews. A withdrawal that is already being written finishes first and blocks the run.
+- The attempt records the review that allowed it, chosen by the database, with the digests of the Python modules and the interpreter.
+- A result must name the same definition, model version and input, or the attempt is saved as failed.
+- One request key gives one calculation. A repeat returns the saved attempt. The same key with another request is refused.
+- An attempt with no outcome after 60 seconds is shown as abandoned. It stays in the history and a retry is a new attempt.
+- Attempts and outcomes cannot be changed or deleted.
+
+Run the tests with `bash scripts/test-approved-runs.sh`.
+
 ## Limits
 
-- A request already handed out is not recalled when the approval is withdrawn. A saved run must ask again before it starts, and no saved run exists yet.
-- The request is not signed. Code that can call the Python function directly could make one up, so a route must build it on the server.
+- `approvedInput` hands out a request without recording anything, and a request already handed out is not recalled. Saved runs do not use it: they build their own.
+- Withdrawing an approval does not stop a calculation that has already started. Its result is saved and shown as `approvalNow: "withdrawn"`.
+- The request is not signed. Code that can call the Python function directly could make one up. No HTTP route starts a saved run yet.
+- Only the venture sensitivity calculation can be run and saved this way.
 - The definition's own formulas are not checked against the pinned model's input.
 - Six operations over single values: no time series, tables or solver. The three-statement reference is separate Python code.
 - The existing `/models/builder` screen and `domain_model_versions` are unchanged.

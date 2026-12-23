@@ -110,6 +110,10 @@ POSTGRES_FIXTURES = {
     "test-model-definitions.sh": {
         "postgres-model-definitions": "tests/model-definitions.test.ts",
     },
+    # #1542: saved runs on an approved definition, with the approval checked again as each one starts.
+    "test-approved-runs.sh": {
+        "postgres-approved-runs": "tests/approved-runs.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {

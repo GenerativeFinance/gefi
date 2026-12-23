@@ -22,27 +22,53 @@ type Row = { version: number; parentVersion: number | null; derivedFrom: number 
   changeReason: string; editorId: string; createdAt: Date };
 type ReviewRow = { version: number; decision: "approved" | "rejected" | "withdrawn"; reason: string; reviewerId: string; createdAt: Date };
 
+const versionsOf = async ({ sql, organizationId, projectId }: ProjectWork, id: string) => [...await sql<Row[]>`select version, parent_version, derived_from, body, body_sha256,
+  material_sha256, change_reason, editor_id, created_at from domain_model_definition_versions
+  where organization_id = ${organizationId} and project_id = ${projectId} and definition_id = ${id} order by version`];
+const reviewsOf = async ({ sql, organizationId, projectId }: ProjectWork, id: string) => [...await sql<ReviewRow[]>`select version, decision, reason, reviewer_id, created_at
+  from domain_model_definition_reviews where organization_id = ${organizationId} and project_id = ${projectId} and definition_id = ${id} order by seq`];
+
+/** The stored text, checked against its digests before anyone relies on it. */
+async function open(row: Row) {
+  const body = ModelDefinitionBody.parse(JSON.parse(row.body));
+  if (await bodyDigest(body) !== row.bodySha256 || await materialDigest(body) !== row.materialSha256) return refuse("definition_altered");
+  return body;
+}
+/** The latest decision on this content, whichever version number it was made on. */
+function approval(row: Row, rows: Row[], reviews: ReviewRow[]) {
+  const last = reviews.filter(review => rows.find(other => other.version === review.version)!.materialSha256 === row.materialSha256).at(-1);
+  return last ? { status: last.decision, onVersion: last.version, reviewerId: last.reviewerId, reason: last.reason } : { status: "draft" as const };
+}
+const at = (rows: Row[], version: number) => rows.find(row => row.version === version) ?? refuse("not_found");
+
+/**
+ * The request a pinned calculation may run on, inside the caller's transaction: the version must be approved now, and must
+ * name this exact input as a dependency. A changed input is a changed dependency, so it needs a new version and approval first.
+ */
+export async function approvedRequest(context: ProjectWork, definitionId: string, version: number, raw: unknown) {
+  const request = Calculation.safeParse(raw);
+  if (!request.success) return refuse("request_invalid");
+  const { dependencyId, modelVersion, input } = request.data, inputSha256 = await calculationInputDigest(input);
+  const rows = await versionsOf(context, definitionId), row = at(rows, version), body = await open(row);
+  const decided = approval(row, rows, await reviewsOf(context, definitionId));
+  if (decided.status !== "approved") return refuse("definition_not_approved", { status: decided.status });
+  const pinned = body.dependencies.find(dependency => dependency.id === dependencyId);
+  if (!pinned) return refuse("input_not_pinned");
+  if (pinned.version !== modelVersion) return refuse("model_version_not_approved", { approved: pinned.version });
+  if (pinned.sha256 !== inputSha256) return refuse("input_not_approved");
+  return { schemaVersion: "gefi.approved-calculation-input.v1" as const, projectId: context.projectId, definitionId, version, materialSha256: row.materialSha256,
+    approvedOnVersion: decided.onVersion, reviewerId: decided.reviewerId, dependencyId, modelVersion, inputSha256, input };
+}
+export type ApprovedRequest = Awaited<ReturnType<typeof approvedRequest>>;
+
+/** Whether the content of one version is approved at this moment. */
+export async function approvalNow(context: ProjectWork, definitionId: string, version: number) {
+  const rows = await versionsOf(context, definitionId);
+  return approval(at(rows, version), rows, await reviewsOf(context, definitionId)).status;
+}
+
 export function createModelDefinitions(client: TenantClient, principal: VerifiedDomainPrincipal) {
   const transaction = projectTransactions(client, principal, refuse);
-  const versionsOf = async ({ sql, organizationId, projectId }: ProjectWork, id: string) => [...await sql<Row[]>`select version, parent_version, derived_from, body, body_sha256,
-    material_sha256, change_reason, editor_id, created_at from domain_model_definition_versions
-    where organization_id = ${organizationId} and project_id = ${projectId} and definition_id = ${id} order by version`];
-  const reviewsOf = async ({ sql, organizationId, projectId }: ProjectWork, id: string) => [...await sql<ReviewRow[]>`select version, decision, reason, reviewer_id, created_at
-    from domain_model_definition_reviews where organization_id = ${organizationId} and project_id = ${projectId} and definition_id = ${id} order by seq`];
-
-  /** The stored text, checked against its digests before anyone relies on it. */
-  async function open(row: Row) {
-    const body = ModelDefinitionBody.parse(JSON.parse(row.body));
-    if (await bodyDigest(body) !== row.bodySha256 || await materialDigest(body) !== row.materialSha256) return refuse("definition_altered");
-    return body;
-  }
-  /** The latest decision on this content, whichever version number it was made on. */
-  function approval(row: Row, rows: Row[], reviews: ReviewRow[]) {
-    const last = reviews.filter(review => rows.find(other => other.version === review.version)!.materialSha256 === row.materialSha256).at(-1);
-    return last ? { status: last.decision, onVersion: last.version, reviewerId: last.reviewerId, reason: last.reason } : { status: "draft" as const };
-  }
-  const at = (rows: Row[], version: number) => rows.find(row => row.version === version) ?? refuse("not_found");
-
   return {
     /** `headVersion` is the newest version the editor had seen; `derivedFrom` is the one they started editing. */
     async save(projectId: string, definitionId: string, raw: unknown) {
@@ -95,25 +121,9 @@ export function createModelDefinitions(client: TenantClient, principal: Verified
       });
     },
 
-    /**
-     * The request a pinned calculation may run on: the version must be approved now, and must name this exact input as a
-     * dependency. A changed input is a changed dependency, so it needs a new version and a new approval first.
-     */
-    async approvedInput(projectId: string, definitionId: string, version: number, raw: unknown) {
-      const request = Calculation.safeParse(raw);
-      if (!request.success) return refuse("request_invalid");
-      const { dependencyId, modelVersion, input } = request.data, inputSha256 = await calculationInputDigest(input);
-      return transaction(projectId, "models:read", async context => {
-        const rows = await versionsOf(context, definitionId), row = at(rows, version), body = await open(row);
-        const decided = approval(row, rows, await reviewsOf(context, definitionId));
-        if (decided.status !== "approved") return refuse("definition_not_approved", { status: decided.status });
-        const pinned = body.dependencies.find(dependency => dependency.id === dependencyId);
-        if (!pinned) return refuse("input_not_pinned");
-        if (pinned.version !== modelVersion) return refuse("model_version_not_approved", { approved: pinned.version });
-        if (pinned.sha256 !== inputSha256) return refuse("input_not_approved");
-        return { schemaVersion: "gefi.approved-calculation-input.v1" as const, projectId, definitionId, version, materialSha256: row.materialSha256,
-          approvedOnVersion: decided.onVersion, reviewerId: decided.reviewerId, dependencyId, modelVersion, inputSha256, input };
-      });
+    /** The approved request on its own. Nothing is recorded and nothing runs; a saved run (`approved-runs.ts`) checks again as it starts. */
+    approvedInput(projectId: string, definitionId: string, version: number, raw: unknown) {
+      return transaction(projectId, "models:read", context => approvedRequest(context, definitionId, version, raw));
     },
 
     history(projectId: string, definitionId: string) {
