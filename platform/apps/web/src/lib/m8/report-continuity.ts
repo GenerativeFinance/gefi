@@ -31,7 +31,8 @@ export function summarizeRun(run: RunSnapshot): RunSummary {
     assumptionVersion: run.assumptionVersion,
     closingCash: last ? last.cash : Number.NaN,
     runway: runwayMonths([...run.periods]),
-    href: `/reports?model=${run.modelId}&source=demo&run=${encodeURIComponent(run.id)}`,
+    // G02-S13: the pinned report compares the run with the demo baseline it is reported against.
+    href: `/reports?model=${run.modelId}&source=demo&run=${encodeURIComponent(run.id)}&compare=RUN-2291`,
   };
 }
 

@@ -131,9 +131,30 @@ try {
     await keep();
     await region.getByRole("status").filter({ hasText: "no duplicate was created" }).waitFor();
 
+    // 8b. G03-S05: tiles count from the live schema; the comparison table is a named region, its recorded
+    // classification is text only and reads "None recorded" for a local draft.
+    const tileValue = (label) => region.locator(".kpi").filter({ has: page.locator(".kl", { hasText: new RegExp(`^${label}$`) }) }).locator(".ks").innerText();
+    assert.deepEqual([await tileValue("Fields"), await tileValue("Marked sensitive \\(local\\)"), await tileValue("Not marked")], ["3", "2", "1"]);
+    assert.equal(await tileValue("Approved classification"), "Not available · no approved state exists");
+    const comparison = region.getByRole("region", { name: "Local marking and recorded classification" });
+    await comparison.waitFor();
+    assert.equal(await comparison.getByRole("row").count(), 4, "header and one row per field");
+    assert.equal(await comparison.locator("td[data-label='Recorded classification']").filter({ hasText: "None recorded · a local draft has no service record" }).count(), 3);
+    assert.equal(await comparison.locator("td[data-label='Recorded classification'] :is(input, select, button, a)").count(), 0, "recorded classification is text only");
+    await comparison.getByRole("cell", { name: "Sensitive · Contact detail" }).waitFor();
+    await region.getByLabel("Classification read (demo fixture)").focus();
+    await page.keyboard.press("Tab");
+    assert.ok(await focused(comparison), "the comparison region follows the preview select in Tab order");
+    await region.getByLabel("Classification read (demo fixture)").selectOption("pending_review");
+    await region.getByRole("status").filter({ hasText: "Classification proposed · pending review" }).waitFor();
+    await region.getByText("Demo fixture · no classification service").waitFor();
+    await region.getByLabel("Classification read (demo fixture)").selectOption("none_recorded");
+
     // 9. Renaming a marked field sets its marking aside and says so; restoring the name restores it.
     await typeSchema("amount:number:USD,borrower_id:string:id,email_address:string:text");
     await fieldset.getByRole("status").filter({ hasText: "Sensitive marking not applied for email: the field is not in the typed schema" }).waitFor();
+    assert.deepEqual([await tileValue("Fields"), await tileValue("Marked sensitive \\(local\\)"), await tileValue("Not marked")], ["3", "1", "2"]);
+    assert.equal(await tileValue("Marking set aside"), "email · not in the typed schema");
     assert.equal(await box("email_address").isChecked(), false);
     assert.equal(await box("borrower_id").isChecked(), true);
     await typeSchema("amount:number:USD,borrower_id:string:id,email:string:text");

@@ -1,0 +1,89 @@
+{
+  "schema": "gefi.repo-context-tasks/v2",
+  "commit": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+  "include": [
+    "platform/apps/api/src/",
+    "platform/ci/intelligence/repo_index/",
+    "platform/ci/intelligence/store/",
+    "platform/packages/db/src/",
+    "platform/packages/schemas/src/"
+  ],
+  "budgetLines": 120,
+  "tasks": [
+    {
+      "id": "l1-verify-index",
+      "split": "dev",
+      "query": "Where does verify_index reconstruct a repository index and compare the digest?",
+      "relevant": ["platform/ci/intelligence/repo_index/index.py#verify_index@function"]
+    },
+    {
+      "id": "l1-endpoint-map",
+      "split": "dev",
+      "query": "Locate build_routes, including the code that groups repeated method and path pairs.",
+      "relevant": ["platform/ci/intelligence/repo_index/routes.py#build_routes@function"]
+    },
+    {
+      "id": "l2-migration-order",
+      "split": "dev",
+      "query": "Before altering migration ordering, locate the validator of the journal and the SQLite or PostgreSQL discovery replay.",
+      "relevant": [
+        "platform/packages/db/src/migration-guard.ts#journalIssues@function",
+        "platform/ci/intelligence/repo_index/migrations.py#build_migrations@function"
+      ]
+    },
+    {
+      "id": "l2-store-transaction",
+      "split": "dev",
+      "query": "Find the storage boundary that commits an ingest batch and its receipt together.",
+      "relevant": ["platform/ci/intelligence/store/metadata.py#ProjectStore.batch@method"]
+    },
+    {
+      "id": "l1-context-source",
+      "split": "heldout",
+      "query": "Where is a retrieved snippet checked against its citation before being shown?",
+      "relevant": ["platform/ci/intelligence/repo_index/retrieval.py#assemble_context@function"]
+    },
+    {
+      "id": "l1-historical-identifier",
+      "split": "heldout",
+      "query": "Which storage function translates a historical identifier into its entity?",
+      "relevant": ["platform/ci/intelligence/store/metadata.py#ProjectStore.resolve_alias@method"]
+    },
+    {
+      "id": "l1-object-read",
+      "split": "heldout",
+      "query": "Find the routine that reads several immutable Git objects in one request and checks each checksum.",
+      "relevant": ["platform/ci/intelligence/repo_index/source.py#GitTree.read_many@method"]
+    },
+    {
+      "id": "l1-dependency-map",
+      "split": "heldout",
+      "query": "Which routine collects callees, imports, and owning teams into one relationship map?",
+      "relevant": ["platform/ci/intelligence/repo_index/graph.py#build_graph@function"]
+    },
+    {
+      "id": "l2-affected-claims",
+      "split": "heldout",
+      "query": "Before accepting an assertion from an older checkout, find where modified prerequisites invalidate its provenance.",
+      "relevant": ["platform/ci/intelligence/repo_index/incremental.py#invalidate_claims@function"]
+    },
+    {
+      "id": "l2-index-publication",
+      "split": "heldout",
+      "query": "Trace where a repository snapshot switches over only after its stored artifacts are complete.",
+      "relevant": ["platform/ci/intelligence/repo_index/store.py#Store.publish@method"]
+    },
+    {
+      "id": "l2-referential-schema",
+      "split": "heldout",
+      "query": "Locate the schema replay routine that records a referenced database table and its columns.",
+      "relevant": ["platform/ci/intelligence/repo_index/migrations.py#Replay.foreign_key@method"]
+    },
+    {
+      "id": "l2-request-authorization",
+      "split": "heldout",
+      "query": "Before changing project request access, locate the rule that evaluates a principal against an API method and path.",
+      "relevant": ["platform/apps/api/src/authorization.ts#authorizeRoute@function"]
+    }
+  ]
+}

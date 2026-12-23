@@ -3,10 +3,10 @@ import {reportPolicy} from './report';
 import {assembleGroundedDraft,groundSource} from './grounding';
 import {sourceBundle,payload,period} from './test-support';
 import type {DraftContext} from './service';
-async function fixture(){
+async function fixture(markSnapshotId = 'marks-v1'){
  const admission={subjectId:'user',tenantId:'tenant-a',projectIds:['project-a'],permissions:['runs:read','evidence:read','reports:lp:investor-a:read']},sources=[];
- for(const role of ['performance','cash_flows','marks','commentary']){const p=payload();if(role==='performance'){p.facts[0].qualifiers=['performance_metric','gross','unrealised'];p.facts.push({...p.facts[0],id:'net',value:'11',qualifiers:['performance_metric','net','realised']},{...p.facts[0],id:'residual',metric:'reconciliation_residual',value:'0',qualifiers:[]});}sources.push(await groundSource(admission,await sourceBundle('tenant-a','project-a',role,p,{evidenceRole:role,investorScope:'investor-a',markSnapshotId:'marks-v1',commentaryVersion:'v1',reviewed:true}),'project-a',period));}
- const c:DraftContext={modelId:'00000000-0000-4000-8000-000000000001',projectId:'project-a',period,units:['USD','breach'],sourceIds:sources.map(s=>s.sourceId),configuration:{kind:'lp',investorScope:'investor-a',performanceRunId:'run-performance',markSnapshotId:'marks-v1',commentaryVersion:'v1'}};
+ for(const role of ['performance','cash_flows','marks','commentary']){const p=payload();if(role==='performance'){p.facts[0].qualifiers=['performance_metric','gross','unrealised'];p.facts.push({...p.facts[0],id:'net',value:'11',qualifiers:['performance_metric','net','realised']},{...p.facts[0],id:'residual',metric:'reconciliation_residual',value:'0',qualifiers:[]});}sources.push(await groundSource(admission,await sourceBundle('tenant-a','project-a',role,p,{evidenceRole:role,investorScope:'investor-a',markSnapshotId:role==='marks'?markSnapshotId:'marks-v1',commentaryVersion:'v1',reviewed:true}),'project-a',period));}
+ const c:DraftContext={modelId:'00000000-0000-4000-8000-000000000001',projectId:'project-a',period,units:['USD','breach'],sourceIds:sources.map(s=>s.sourceId),configuration:{kind:'lp',investorScope:'investor-a',performanceRunId:'run-performance',markSnapshotId,commentaryVersion:'v1'}};
  const plan={citations:[{sourceId:'performance',factId:'cash',unit:'USD',currency:'USD'}],quotes:[]};return {admission,c,sources,plan};
 }
 it('keeps gross/net and realised/unrealised figures separately labeled with performance lineage',async()=>{const f=await fixture();const r=reportPolicy.validate(f.c,f.sources,f.plan);expect(r.figures).toMatchObject([{feeBasis:'gross',realisation:'unrealised',value:'12'},{feeBasis:'net',realisation:'realised',value:'11'}]);expect(r.approvalBlockedReasons).toEqual([]);expect(r.distribution).toBe('not_performed');});
@@ -25,4 +25,27 @@ it('labels report figures as historical or forecast and keeps forward-looking co
  expect(classes.historical.map(key)).not.toContain('commentary:cash');
  expect(classes.historical.map(key)).toEqual(expect.arrayContaining(['performance:cash','performance:net','marks:cash','cash_flows:cash']));
  expect(classes.diligence).toEqual([]);
+});
+
+it('rejects corrected marks paired with performance calculated from a different snapshot', async () => {
+  const f = await fixture('marks-v2');
+  expect(() => reportPolicy.validate(f.c, f.sources, f.plan)).toThrow('performance_mark_snapshot_mismatch');
+});
+
+it('keeps a report with conflicting engine residuals as a draft in either source order', async () => {
+  const f = await fixture();
+  const { facts } = f.sources[0].payload;
+  facts.push({ ...facts.find(f => f.id === 'residual')!, id: 'other-residual', value: '0.01' });
+  for (let check = 0; check < 2; check++) {
+    const report = reportPolicy.validate(f.c, f.sources, f.plan);
+    expect(report.approvalBlockedReasons).toContain('performance_reconciliation_unavailable_or_failed');
+    facts.reverse();
+  }
+});
+
+it('blocks approval if there is no common currency for performance amounts', async () => {
+  const f = await fixture();
+  f.sources[0].payload.facts.find(fact => fact.id === 'net')!.currency = 'EUR';
+  expect(reportPolicy.validate(f.c, f.sources, f.plan).approvalBlockedReasons)
+    .toContain('performance_currency_mismatch');
 });

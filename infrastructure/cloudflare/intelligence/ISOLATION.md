@@ -13,7 +13,7 @@ The intelligence system is its own Cloudflare footprint:
 
 | Worker | Binds | Egress | Route |
 |---|---|---|---|
-| `gefi-intel-collector` | R2 `gefi-intel-artifacts`; Queue `gefi-intel-ingest` (producer) | `api.github.com` | none |
+| `gefi-intel-collector` | R2 `gefi-intel-artifacts`; Queue `gefi-intel-ingest` (producer) | `api.github.com` and GitHub's 140 artifact storage hosts (see rule 7) | none |
 | `gefi-intel-indexer` | Queue `gefi-intel-ingest` (sole consumer); D1 `gefi-intel-metadata`; R2 `gefi-intel-artifacts` | none | none |
 | `gefi-intel-reader` | D1 `gefi-intel-metadata`; R2 `gefi-intel-artifacts` | none | `intel.<intelligence zone>/api/*`, behind Access (#1606) |
 
@@ -40,6 +40,12 @@ The validator enforces these rules. Each rule has a finding code, and the test f
    - Hosts must be exact lowercase DNS names.
    - Refused: wildcards, IP literals, schemes, local names, and any production host or anything under a
      production zone.
+   - The collector's list is `api.github.com` plus the exact artifact storage hosts GitHub publishes at
+     `api.github.com/meta` (`domains.actions_inbound.full_domains`, read 2026-12-22):
+     `productionresultssa<N>.blob.core.windows.net` for N in 0–19, 30–49 and 100–199. Artifact downloads
+     redirect there, to a different host per request, so a smaller list would break downloads. The owner approved
+     this on #1605. When GitHub changes the published set, update this list and
+     `platform/ci/intelligence/github-download-hosts.v1.json` together.
 8. **No public bypass.** `workers_dev` must be the literal `false` on every Worker, so the Access policy on the
    zone route is the only way in.
 9. **Secrets by name only.** Names match `INTEL_*`, and there is no field for a value. Production secret names
@@ -61,7 +67,7 @@ The validator enforces these rules. Each rule has a finding code, and the test f
 |---|---|---|
 | Cross-tenant or cross-system leak: intelligence reads product data | No binding type reaches another Worker or store; production names and IDs refused; separate account reference | #1606 (token scope), operator account setup |
 | Credential theft: an intelligence token reaches production | Separate account; secrets named `INTEL_*` only; no service binding | #1606 (token permissions, TTL) |
-| Supply chain or prompt injection via collected artifacts makes the system call out | Egress allowlist: only the collector may call out, only to `api.github.com` | #1614 (redirect and digest controls) and the collector code |
+| Supply chain or prompt injection via collected artifacts makes the system call out | Egress allowlist: only the collector may call out, only to `api.github.com` and GitHub's published artifact storage hosts, with no wildcard | #1614 (redirect and digest controls) and the collector code |
 | Public exposure bypassing Access | `workers_dev` false; one route, on the intelligence zone only | #1606 (Access policy) |
 | Accidental deploy by the product pipeline | Folder outside the pnpm workspace and every workflow; no `wrangler.*` here; pinned by tests | #1607 (dry-run planner, no apply path) |
 | Audit tampering: a silent pass | Fail closed on malformed input or missing inventory; `passed` only at an exact commit | n/a |

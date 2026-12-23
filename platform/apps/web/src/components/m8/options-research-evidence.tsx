@@ -1,11 +1,28 @@
-import { Fragment } from "react";
-import Link from "next/link";
+"use client";
+import { Fragment, type MouseEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { optionsStudies, selectOptionsStudy } from "@/lib/m8/gfm64-research";
 
-type Request = string | string[] | undefined;
+// The study choice changes only the URL's query, in the browser, with the History API (which Next.js keeps in step with
+// useSearchParams). A router navigation would re-request and re-render the whole evidence page, and on its large streamed
+// payload such same-route transitions can stall without committing. Without JavaScript each link loads the page as before.
 
-export function OptionsResearchEvidence({ study, attempt, runId }: { study: Request; attempt: Request; runId?: string }) {
-  const selected = selectOptionsStudy(study, attempt);
+const request = (search: URLSearchParams, name: string) => {
+  const values = search.getAll(name);
+  return values.length === 0 ? undefined : values.length === 1 ? values[0] : values;
+};
+
+function choose(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  window.history.pushState(null, "", event.currentTarget.href);
+  document.getElementById("options-research")?.focus();
+}
+
+export function OptionsResearchEvidence() {
+  const search = useSearchParams();
+  const selected = selectOptionsStudy(request(search, "optionsStudy"), request(search, "optionsAttempt"));
+  const run = search.get("run");
   return (
     <section className="card col" aria-labelledby="options-research" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
       <h3 id="options-research" tabIndex={-1}>GF-M64 options research</h3>
@@ -13,9 +30,9 @@ export function OptionsResearchEvidence({ study, attempt, runId }: { study: Requ
       <nav aria-label="Options research studies" className="row" style={{ flexWrap: "wrap" }}>
         {optionsStudies.map(({ id, title }) => {
           const query = new URLSearchParams({ optionsStudy: id });
-          if (runId) query.set("run", runId);
-          return <Link key={id} className="btn" href={`/evaluation/evidence?${query}#options-research`} prefetch={false}
-            aria-current={selected.status === "recorded" && selected.id === id ? "page" : undefined}>{title}</Link>;
+          if (run) query.set("run", run);
+          return <a key={id} className="btn" href={`/evaluation/evidence?${query}#options-research`} onClick={choose}
+            aria-current={selected.status === "recorded" && selected.id === id ? "page" : undefined}>{title}</a>;
         })}
       </nav>
       {selected.status === "unsupported" && (
@@ -25,7 +42,7 @@ export function OptionsResearchEvidence({ study, attempt, runId }: { study: Requ
         <p role="status"><b>Research result unavailable.</b> The requested study and attempt have no matching recorded artifact here.</p>
       )}
       {selected.status === "recorded" && (
-        <section aria-label={selected.record.title + " result"} className="col" style={{ minWidth: 0 }}>
+        <section key={selected.id} aria-label={selected.record.title + " result"} className="col" style={{ minWidth: 0 }}>
           <h4>{selected.record.title} · recorded result</h4>
           <p className="sm">
             <b>{selected.record.experimentId} · {selected.record.version} · final attempt {selected.record.attempt}</b>

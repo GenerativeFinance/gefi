@@ -122,9 +122,14 @@ export const COORDINATOR_17_AT_8FF9AB76: readonly string[] = [
   "(workspace)/reviews/cash/page.tsx", "(workspace)/reviews/operation/page.tsx",
 ];
 
+/** Draft PR that proposes the G07 board templates. */
+const G07_PR = 1591;
+
 /** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/sign-in/page.tsx", "/", 328, 1205),
+  near("(services)/workspace/access/sign-in/page.tsx", "/workspace/access", 95, 1416),
+  named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
   named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),
   near("(workspace)/evaluation/momentum-reference/page.tsx", "/evaluation", 103, 927, 180),
@@ -138,6 +143,28 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   // Proposed on 10 December 2026; each introducing PR references the design issue.
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
+  // G07 marketplace and provider value (platform/docs/design/g01-g10/g07-marketplace.md).
+  named("(workspace)/marketplace/developers/page.tsx", 106, G07_PR), // G07-S04 developers
+  named("(workspace)/marketplace/developers/[slug]/page.tsx", 106, G07_PR), // G07-S05 developer profile
+  named("(workspace)/marketplace/preferences/page.tsx", 106, G07_PR), // G07-S06 suggestion preferences
+  named("(workspace)/marketplace/entitlements/page.tsx", 106, G07_PR), // G07-S09 your entitlements
+  named("(workspace)/marketplace/entitlements/request/page.tsx", 106, G07_PR), // G07-S08 request an entitlement
+  named("(workspace)/marketplace/licences/page.tsx", 106, G07_PR), // G07-S12 licence terms (held)
+  named("(workspace)/marketplace/billing/page.tsx", 106, G07_PR), // G07-S14 billing and payouts (held)
+  named("(workspace)/data/adoption/page.tsx", 100, G07_PR), // G07-S10 adoption and coverage
+  named("(workspace)/data/statements/page.tsx", 100, G07_PR), // G07-S11 usage and revenue statement
+  named("(workspace)/data/feeds/page.tsx", 100, G07_PR), // G07-S13 data feeds (held)
+  named("(workspace)/data/provider/page.tsx", 100, 1415), // G03-S01 provider profile
+  named("(workspace)/data/connections/page.tsx", 100, 1415), // G01-S12 connections
+  named("(workspace)/data/sharing/page.tsx", 100, 1415), // G03-S07 sharing method cards
+  named("(workspace)/data/sharing/methods/page.tsx", 101, 1415), // G03-S08 what each method needs
+  named("(workspace)/data/sharing/aggregate-preview/page.tsx", 100, 1415), // G03-S09 aggregate preview
+  named("(workspace)/data/sharing/grant/page.tsx", 100, 1415, 85), // G03-S10 draft grant
+  named("(workspace)/data/sharing/review/page.tsx", 100, 1415, 85), // G03-S11 save and review
+  named("(workspace)/data/sharing/submission/page.tsx", 100, 1415, 85), // G03-S12 submission answers
+  named("(workspace)/data/sharing/grants/page.tsx", 100, 1415, 85), // G03-S15 grants, refusals and revocation
+  named("(workspace)/data/usage/page.tsx", 100, 1415, 85), // G03-S16 downstream usage
+  named("(workspace)/data/market-data/page.tsx", 100, 1415, 85), // G03-S17 licensed market data (held)
   named("(workspace)/governance/audits/page.tsx", 104, 1586), // G06-S02 audit queue
   named("(workspace)/governance/audits/new/page.tsx", 104, 1586), // G06-S03 start or assign an audit
   named("(workspace)/governance/audits/AUD-0061/page.tsx", 98, 1586), // G06-S04 model audit
@@ -165,6 +192,21 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/design-system/checks/page.tsx", 96, 1588), // G10-S14 what was checked
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
+  // #1513 issue design references: one page per Claude Design issue, under the design system (#96).
+  named("(workspace)/issue-designs/page.tsx", 96, 1580, 1513),
+  named("(workspace)/issue-designs/[issue]/page.tsx", 96, 1580, 1513),
+  // G08 · Reports and collaboration (platform/docs/design/g01-g10/g08-reports.md), board issue #94.
+  named("(workspace)/reports/saved/page.tsx", 108, 1592),
+  named("(workspace)/reports/saved/RPT-0021/page.tsx", 108, 1592),
+  named("(workspace)/reports/templates/page.tsx", 108, 1592),
+  named("(workspace)/reports/saved/RPT-0021/audience/page.tsx", 108, 1592),
+  named("(workspace)/reports/saved/RPT-0021/schedule/page.tsx", 108, 1592),
+  named("(workspace)/reports/saved/RPT-0021/deliveries/page.tsx", 108, 1592),
+  named("(workspace)/reports/saved/RPT-0021/deliveries/[deliveryId]/revoke/page.tsx", 108, 1592),
+  named("(workspace)/collaboration/invitations/page.tsx", 109, 1592),
+  named("(workspace)/collaboration/tasks/page.tsx", 109, 1592),
+  named("(workspace)/collaboration/discussions/RUN-2292/page.tsx", 109, 1592),
+  named("(workspace)/collaboration/return/page.tsx", 109, 1592),
   // G04 investor paper portfolio board (#107), proposed on 19 December 2026.
   named("(workspace)/portfolio/watchlist/page.tsx", 107, 1615),
   named("(workspace)/portfolio/transactions/page.tsx", 107, 1615),

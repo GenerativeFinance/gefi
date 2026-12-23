@@ -10,7 +10,7 @@ import { EvidenceRepository } from "../../packages/schemas/src/domain/evidence.t
 import { ManifestRepository } from "../../packages/schemas/src/domain/manifests.ts";
 import type { ExperimentPlan } from "../../packages/schemas/src/domain/evidence.ts";
 import { GFM_REPORT_DETAIL_ENFORCED, GFM_ROLE, REGISTERED_EXPERIMENTS, admitGfmExperiments, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, loadProtocols,
-  measurementIdentity, producerIdentity, producerVersionId, reportDetailInconsistencies, unavailableLimitations, validateReport,
+  inventoryInconsistencies, measurementIdentity, producerIdentity, producerVersionId, reportDetailInconsistencies, reportDetailSummary, unavailableLimitations, validateReport,
   type ReferencePlan } from "../gfm-experiment-admission.mts";
 
 const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname;
@@ -424,15 +424,55 @@ test("every single-field edit of a real experiment report is reported but still 
     flags("counts", r => { metric(r, "reference-check-agreement").denominator += 1; }, "count_evidence:reference-check-agreement");
     flags("counts", r => { metric(r, "reexecution-mismatch-count").denominator = null; }, "count_evidence:reexecution-mismatch-count");
     // Controls: a reordered metric list is the same report. Lowering the executions and their denominator together is
-    // self-consistent, so neither check can see it without an independently recorded expected-case inventory.
+    // self-consistent, so only the independently recorded expected inventory sees it (#1229).
     assert.deepEqual(edited(r => { r.metrics.reverse(); }), [], id);
-    if (report.population.modelExecutions > protocol.population.caseIds.length) {
-      assert.deepEqual(edited(r => { r.population.modelExecutions -= 1; metric(r, "reexecution-mismatch-count").denominator -= 1; }), [], id);
-    }
+    assert.deepEqual(inventoryInconsistencies(report, sha), [], id);
+    const undercount = structuredClone(report);
+    undercount.population.modelExecutions -= 1;
+    metric(undercount, "reexecution-mismatch-count").denominator -= 1;
+    assert.deepEqual(reportDetailInconsistencies(undercount, protocol, plan, status), [], id);
+    assert.deepEqual(inventoryInconsistencies(undercount, sha), ["expected_execution_inventory"], id);
   }
   assert.deepEqual(tried, expected);
   t.diagnostic(`report detail: ${REGISTERED_EXPERIMENTS.length} real reports; not passed: ${unpassed.join(", ") || "none"}; `
     + `inconsistent: ${JSON.stringify(inconsistent)}; edits reported: ${JSON.stringify(tried)}`);
+});
+
+// #1229: the inventory is data beside the protocols. Everything here is recomputed from the registered files without
+// running the producer, so an entry cannot be copied from a report whose reference count or protocol differs.
+test("the expected inventory covers every registered experiment at its current protocol and frozen study", () => {
+  const { experiments } = JSON.parse(readFileSync(new URL("../../evaluation/gfm-expected-inventory.v1.json", import.meta.url), "utf8")) as
+    { experiments: Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number; basis: string; derivation: string }> };
+  assert.deepEqual(Object.keys(experiments), REGISTERED_EXPERIMENTS);
+  for (const [id, entry] of Object.entries(experiments)) {
+    const { protocol, sha } = fixture(id);
+    assert.equal(entry.protocolSha256, sha, id);
+    const bytes = readFileSync(new URL(`../../services/quant-engine/tests/reference_studies/${protocol.population.study}-inputs.json`, import.meta.url));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), protocol.population.inputSha256, id);
+    const cases = JSON.parse(bytes.toString("utf8")).cases as { checks: unknown[] }[];
+    assert.equal(entry.referenceChecks, cases.reduce((n, c) => n + c.checks.length, 0), id);
+    assert.ok(Number.isSafeInteger(entry.modelExecutions) && entry.modelExecutions > cases.length, id);
+    assert.ok(["registered_text", "registered_text_and_measurement_code"].includes(entry.basis), id);
+    assert.ok(entry.derivation.length > 0, id);
+  }
+});
+
+test("a report outside the expected inventory is named, and the step summary lists each inconsistency", () => {
+  const { report, sha } = fixture("GF-M19");
+  assert.deepEqual(inventoryInconsistencies({ ...report, experimentId: "GF-M00" } as never, sha), ["expected_inventory_missing"]);
+  assert.deepEqual(inventoryInconsistencies(report as never, "0".repeat(64)), ["expected_inventory_protocol"]);
+  const lowered = structuredClone(report);
+  lowered.population.modelExecutions = 28;
+  for (const m of lowered.metrics) if (m.id === "reexecution-mismatch-count") m.denominator = 28;
+  assert.deepEqual(inventoryInconsistencies(lowered as never, sha), []);
+  for (const m of lowered.metrics) if (m.id === "reference-check-agreement") m.denominator = m.denominator! - 1;
+  assert.deepEqual(inventoryInconsistencies(lowered as never, sha), ["expected_reference_inventory"]);
+  const clean = reportDetailSummary({ enforced: false, checked: 47, inconsistent: {} });
+  assert.match(clean, /47 reports checked, 0 inconsistent\. Informational/);
+  assert.ok(!clean.includes("|"));
+  const dirty = reportDetailSummary({ enforced: true, checked: 47, inconsistent: { "GF-M38": ["computation", "population_study"] } });
+  assert.match(dirty, /1 inconsistent\. An inconsistency fails this job\./);
+  assert.match(dirty, /\| GF-M38 \| `computation`, `population_study` \|/);
 });
 
 // #1229: the check above is only useful while admission still calls it. This drives admitGfmExperiments itself, the way
@@ -490,16 +530,32 @@ test("admitGfmExperiments carries a real report's detail inconsistency beside th
   assert.deepEqual(edited.inconsistent, { "GF-M38": ["computation"] });
   assert.deepEqual(edited.statuses, base.statuses);
 
-  // A second, different edit reaches the projection the same way: a reversed criterion outcome on GF-M64.
+  // A second, different edit reaches the projection the same way: a reversed GF-M64 criterion and a self-consistent undercount.
   const { protocol } = fixture("GF-M64");
   const criterion = protocol.criteria[0].id;
   const outcome = project(await admit(reports => {
     const path = join(reports, "GF-M64.json");
     const report = JSON.parse(readFileSync(path, "utf8"));
     report.criterionOutcomes[criterion] = reverse(report.criterionOutcomes[criterion]);
+    assert.equal(report.population.modelExecutions, 52);
+    report.population.modelExecutions -= 1;
+    report.metrics.find((metric: { id: string }) => metric.id === "reexecution-mismatch-count").denominator -= 1;
     writeFileSync(path, JSON.stringify(report));
   }));
-  assert.deepEqual(outcome.inconsistent, { "GF-M64": [`criterion_outcome:${criterion}`] });
+  assert.deepEqual(outcome.inconsistent, { "GF-M64": [`criterion_outcome:${criterion}`, "expected_execution_inventory"] });
   assert.deepEqual(outcome.statuses, base.statuses);
+
+  // Every experiment's self-consistent undercount by one execution is reported by admission, and decides nothing.
+  const undercounted = project(await admit(reports => {
+    for (const id of REGISTERED_EXPERIMENTS) {
+      const path = join(reports, `${id}.json`);
+      const report = JSON.parse(readFileSync(path, "utf8"));
+      report.population.modelExecutions -= 1;
+      report.metrics.find((metric: { id: string }) => metric.id === "reexecution-mismatch-count").denominator -= 1;
+      writeFileSync(path, JSON.stringify(report));
+    }
+  }));
+  assert.deepEqual(undercounted.inconsistent, Object.fromEntries(REGISTERED_EXPERIMENTS.map(id => [id, ["expected_execution_inventory"]])));
+  assert.deepEqual(undercounted.statuses, base.statuses);
   t.diagnostic(`admitGfmExperiments: ${Object.keys(base.statuses).length} admitted; edits reported ${JSON.stringify({ ...edited.inconsistent, ...outcome.inconsistent })}`);
 });

@@ -78,11 +78,17 @@ class Fingerprint(unittest.TestCase):
         self.assertEqual((receipt["lane"], receipt["check"], receipt["kind"], receipt["line"]),
                          ("python", "python-ci-tests", "test_failed", 41))
 
+    def test_identity_tag_is_frozen_across_the_v2_receipt(self):
+        # The golden test above hashes the v1 tag by hand; this pins why: v2 renamed receipt fields, not the identity.
+        self.assertEqual(f.FINGERPRINT_IDENTITY, "gefi.ci-intel.failure-fingerprint.v1")
+        self.assertNotEqual(f.FINGERPRINT_IDENTITY, f.FINGERPRINT_CONTRACT)
+
     def test_receipt_binds_revision_source_producer_and_report_digest(self):
         data = report()
         (receipt,) = f.fingerprints(data)
-        self.assertEqual(receipt["contract"], "gefi.ci-intel.failure-fingerprint.v1")
-        self.assertEqual((receipt["revision"], receipt["source_sha256"]), (HEAD, SRC))
+        self.assertEqual(receipt["contract"], "gefi.ci-intel.failure-fingerprint.v2")
+        self.assertEqual((receipt["sha"], receipt["source_sha256"]), (HEAD, SRC))
+        self.assertNotIn("revision", receipt)
         self.assertEqual(receipt["report_sha256"], hashlib.sha256(data).hexdigest())
         self.assertEqual(receipt["producer"], {"run_id": "49574037953", "run_attempt": "1", "job": "python", "job_id": None})
 
@@ -176,7 +182,9 @@ class Coverage(unittest.TestCase):
         reports = [report(checks=[passed("python-ci-tests"), passed("python-evaluation-tests")]),
                    report(lane="rust", checks=[passed("rust-tests")])]
         result = f.coverage(EXPECTED, reports, HEAD)
-        self.assertEqual(result["contract"], "gefi.ci-intel.coverage.v1")
+        self.assertEqual(result["contract"], "gefi.ci-intel.coverage.v2")
+        self.assertEqual(result["sha"], HEAD)
+        self.assertNotIn("head_sha", result)
         self.assertEqual((result["complete"], result["states"], result["expected"]), (True, {"passed": 3}, 3))
         self.assertEqual((result["line_coverage"], result["branch_coverage"]), ("not_measured", "not_measured"))
         self.assertTrue(all(e["report_sha256"] for e in result["entries"]))
@@ -202,7 +210,7 @@ class Coverage(unittest.TestCase):
         self.assertFalse(result["complete"])
         self.assertEqual(result["states"], {"passed": 1, "stale": 2})
         stale = [e for e in result["entries"] if e["state"] == "stale"]
-        self.assertEqual(stale[0]["observed_revisions"], [OLD])
+        self.assertEqual(stale[0]["observed_shas"], [OLD])
 
     def test_failed_and_empty_checks(self):
         empty = passed("python-evaluation-tests", collected=0)
@@ -237,8 +245,9 @@ class Coverage(unittest.TestCase):
 
     def test_bad_arguments(self):
         for head in ("abc", None, HEAD.upper()):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(ValueError) as caught:
                 f.coverage(EXPECTED, [], head)
+            self.assertEqual(str(caught.exception), "sha_invalid")
         for expected in ({}, {"python": []}, {"../x": ["a"]}):
             with self.assertRaises(ValueError):
                 f.coverage(expected, [], HEAD)
