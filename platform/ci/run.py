@@ -101,6 +101,10 @@ POSTGRES_FIXTURES = {
     "test-holdout-studies.sh": {
         "postgres-holdout-studies": "tests/holdout-studies.test.ts",
     },
+    # #1542: saved model definitions, through the restricted role and across a server crash.
+    "test-model-definitions.sh": {
+        "postgres-model-definitions": "tests/model-definitions.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -122,6 +126,13 @@ POSTGRES_EXTRA_PHASES = {
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
 POSTGRES_LIVE_CASES = {
+    "postgres-model-definitions": tuple(f"saved model definitions on PostgreSQL {title}" for title in (
+        "two editors saving from one version get one new version and a conflict that says what changed",
+        "an approval covers its content, ends with a material change and returns with the approved content",
+        "an unsound definition, a missing permission, another project and another tenant are refused",
+        "the database itself refuses rewrites, gaps, forks and an author's own approval",
+        "versions, approvals and conflicts survive a crashed server",
+    )),
     "postgres-holdout-studies": tuple(f"durable holdout register on PostgreSQL {title}" for title in (
         "two racing jobs get one reservation, and the winner's second delivery and a crashed server change nothing",
         "a mismatched retry, a missing permission, another project and another tenant get no labels and no hint",

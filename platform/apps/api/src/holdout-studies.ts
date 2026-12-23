@@ -2,12 +2,11 @@
 // tenant and actor taken from the verified principal and the project's current grants instead of from the caller.
 // The database refuses a second reservation, a read without one, and a label row whose exposure has not committed.
 // No route serves this yet: the start condition of #1547 and the review policy of #1258 belong to the owner.
-import { createMemoryStore, type MemoryStore, type TenantClient, type TenantSql } from "@gefi/db";
+import type { TenantClient } from "@gefi/db";
 import { bytesDigest, canonical, digest, Digest, Id } from "@gefi/schemas/domain/common";
 import { z } from "zod";
-import { AccessError, currentPrincipal } from "./authorization.js";
 import type { VerifiedDomainPrincipal } from "./domain-access.js";
-import { resolveProjectGrants } from "./project-admission.js";
+import { projectTransactions, type ProjectWork as Work } from "./project-transactions.js";
 
 const Text = z.string().min(1).max(128).refine(value => value.trim() === value, "surrounding space");
 const unique = (values: string[]) => new Set(values).size === values.length;
@@ -33,34 +32,12 @@ const refuse = (code: string): never => { throw new HoldoutError(code); };
 type StudyRow = { projectId: string; id: string; protocol: string; protocolSha256: string; labelsSha256: string; parentId: string | null; registeredBy: string };
 type EventRow = { seq: string; projectId: string; studyId: string; event: string; actorId: string; attemptId: string | null; requestId: string | null;
   purpose: string | null; reproduces: string | null; status: string | null; reason: string | null; createdAt: Date };
-type Work = { sql: TenantSql; organizationId: string; projectId: string; actorId: string; visibleProjects: ReadonlySet<string> };
 
 /** Permissions already granted per project; this register adds none. */
 const NEEDS = { register: "evidence:write", run: "runs:write", review: "results:review", read: "evidence:read" } as const;
 
 export function createHoldoutStudies(client: TenantClient, { organizationId, subject }: VerifiedDomainPrincipal) {
-  async function transaction<T>(projectId: string, permission: string, work: (context: Work) => Promise<T>): Promise<T> {
-    if (!Id.safeParse(projectId).success) refuse("not_found");
-    // Every writer of a tenant is serialized by the client's lock, so overlap is judged on settled history.
-    return client.transaction(organizationId, async sql => {
-      const state = createMemoryStore();
-      const rows = async (query: Promise<unknown>) => [...(await query as unknown[])] as never;
-      state.users = await rows(sql`select u.* from users u join memberships m on m.user_id = u.id where m.organization_id = ${organizationId}`);
-      state.memberships = await rows(sql`select * from memberships where organization_id = ${organizationId}`);
-      state.domainProjects = await rows(sql`select * from domain_projects where organization_id = ${organizationId}`);
-      state.projectGrants = await rows(sql`select * from domain_project_grants where organization_id = ${organizationId}`);
-      const actor = principalOf(state);
-      const grants = resolveProjectGrants(state, actor, projectId);
-      if (!grants.projectIds.includes(projectId) || !grants.permissions.includes(permission)) refuse("not_found");
-      const visible = state.domainProjects.map(project => project.id)
-        .filter(id => { const other = resolveProjectGrants(state, actor, id); return other.projectIds.includes(id) && other.permissions.includes(NEEDS.read); });
-      return work({ sql, organizationId, projectId, actorId: actor.userId, visibleProjects: new Set(visible) });
-    });
-  }
-  function principalOf(state: MemoryStore) {
-    try { return currentPrincipal(state, subject, organizationId); }
-    catch (error) { if (error instanceof AccessError) throw new HoldoutError("not_found"); throw error; }
-  }
+  const transaction = projectTransactions(client, { organizationId, subject }, refuse);
 
   // An absent study, another project's and another tenant's give the same answer.
   async function studyOf({ sql, organizationId, projectId }: Work, id: string): Promise<StudyRow> {
