@@ -76,6 +76,14 @@ function overBudget(measurements: Measurements, ceilings: Limits) {
     || BigInt(measurements.costMicros ?? "0") > BigInt(ceilings.spendingMicros);
 }
 
+/** The worker still owns this attempt. Every command and every publication checks it inside its own transaction. */
+export function requireLease(row: DurableJobRow, principal: Pick<Principal, "subject">, fence: number, time: number) {
+  const job = row.body as JobSnapshot;
+  if (terminal(job.stage) || row.workerSubject !== principal.subject || job.fence !== fence || !job.leaseUntil || time >= Date.parse(job.leaseUntil)) {
+    throw new Error("stale_worker_lease");
+  }
+}
+
 /** Internal owner coordinator. Every lease, event and capacity change shares a
  * PostgreSQL tenant transaction. A separate supervisor supplies process control. */
 export function createDurableJobs(repository: Repository, verifiedPrincipal: VerifiedDomainPrincipal, services: JobServices) {
@@ -117,12 +125,6 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
       attemptId: reservedAttemptId, createdAt,
     });
     return result(state, row, job);
-  }
-
-  function lease(row: DurableJobRow, job: JobSnapshot, principal: Principal, fence: number, time: number) {
-    if (terminal(job.stage) || row.workerSubject !== principal.subject || job.fence !== fence || !job.leaseUntil || time >= Date.parse(job.leaseUntil)) {
-      throw new Error("stale_worker_lease");
-    }
   }
 
   function requireReceipt(state: MemoryStore, row: DurableJobRow, job: JobSnapshot, receiptId?: string) {
@@ -313,7 +315,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
       return transaction(async (state, access, principal) => {
         const { row, job } = target(state, access, scope, id, "jobs:work");
         const time = now();
-        lease(row, job, principal, fence, time);
+        requireLease(row, principal, fence, time);
         if (job.stage === "cancel_requested") throw new Error("cancellation_requested");
         if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
         const limit = Date.parse(job.startedAt!) + job.spec.ceilings.wallSeconds * 1000;
@@ -326,7 +328,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
     activeReceipt(scope: Scope, id: string, fence: number, receiptId: string) {
       return transaction(async (state, access, principal) => {
         const { row, job } = target(state, access, scope, id, "jobs:work");
-        lease(row, job, principal, fence, now());
+        requireLease(row, principal, fence, now());
         if (job.stage === "cancel_requested") throw new Error("cancellation_requested");
         if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
         requireReceipt(state, row, job, receiptId);
@@ -337,7 +339,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
       return transaction(async (state, access, principal) => {
         const { row, job } = target(state, access, scope, id, "jobs:work");
         const time = now();
-        lease(row, job, principal, fence, time);
+        requireLease(row, principal, fence, time);
         if (!nextStages[job.stage]?.includes(stage)) throw new Error("invalid_job_transition");
         if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
         if (stage === "completed") {
@@ -356,7 +358,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
       return transaction(async (state, access, principal) => {
         const { row, job } = target(state, access, scope, id, "jobs:work");
         const time = now();
-        lease(row, job, principal, fence, time);
+        requireLease(row, principal, fence, time);
         if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
         job.measurements = cumulative(job.measurements, observed);
         if (overBudget(job.measurements, job.spec.ceilings)) {
@@ -380,7 +382,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
       return transaction(async (state, access, principal) => {
         const { row, job } = target(state, access, scope, id, "jobs:work");
         const time = now();
-        lease(row, job, principal, fence, time);
+        requireLease(row, principal, fence, time);
         if (job.stage !== "cancel_requested") throw new Error("cancellation_not_requested");
         confirmStopped(state, row, job);
         job.stage = "canceled";
