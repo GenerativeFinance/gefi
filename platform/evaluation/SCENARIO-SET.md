@@ -10,12 +10,15 @@
 
 ## Smallest breaching decline
 
-`breach_boundary.py` finds the smallest revenue decline, to one part per million, that takes cash below the reserve or a covenant's minimum.
+`breach_boundary.py` finds the smallest revenue decline, to one part per million, that takes cash below the reserve or breaks a covenant.
 
 - **Both sides are checked.** Each boundary comes with the largest safe decline, one part per million lower, and the first limit breached, with its month and shortfall.
 - **Every horizon is listed**, from one month to all of them. Adding months can only lower the boundary. A covenant counts only in the months it is tested.
 - **One number only when there is one.** With several late shares the boundary differs for each, so the result is `not_unique` and lists every combination with the lowest and highest found. If the reference already breaches, or nothing breaches in the declared range, no number is given.
-- The decline is the same in every month and has no probability. Covenants here are minimum cash amounts; ratio covenants are not covered.
+- The decline is the same in every month and has no probability.
+- **Covenants** are a minimum cash balance, a minimum debt service coverage or a maximum leverage. Both ratios use cash collected over the last few months less every obligation not named as debt. A ratio exactly at its limit is met, and no cash flow at all breaks a leverage limit.
+
+Ratio covenants use cash, not reported earnings, and a real agreement may define its terms differently. A test needs all its months inside the plan. The debt balance for leverage is declared and does not move with the decline.
 
 ## Limits
 
