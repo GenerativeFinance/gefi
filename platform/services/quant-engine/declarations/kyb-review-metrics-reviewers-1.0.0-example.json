@@ -1,0 +1,272 @@
+{
+  "input": {
+    "informationCutoff": "2026-02-15",
+    "categories": [
+      "match",
+      "no_match"
+    ],
+    "reviews": [
+      {
+        "itemId": "i1",
+        "reviewerId": "A",
+        "label": "match",
+        "reviewedDate": "2026-02-01"
+      },
+      {
+        "itemId": "i2",
+        "reviewerId": "A",
+        "label": "match",
+        "reviewedDate": "2026-02-01"
+      },
+      {
+        "itemId": "i3",
+        "reviewerId": "A",
+        "label": "no_match",
+        "reviewedDate": "2026-02-01"
+      },
+      {
+        "itemId": "i4",
+        "reviewerId": "A",
+        "label": "no_match",
+        "reviewedDate": "2026-02-01"
+      },
+      {
+        "itemId": "i1",
+        "reviewerId": "B",
+        "label": "match",
+        "reviewedDate": "2026-02-01"
+      },
+      {
+        "itemId": "i2",
+        "reviewerId": "B",
+        "label": "no_match",
+        "reviewedDate": "2026-02-01"
+      },
+      {
+        "itemId": "i3",
+        "reviewerId": "B",
+        "label": "no_match",
+        "reviewedDate": "2026-02-01"
+      },
+      {
+        "itemId": "i4",
+        "reviewerId": "B",
+        "label": "no_match",
+        "reviewedDate": "2026-02-01"
+      },
+      {
+        "itemId": "i1",
+        "reviewerId": "C",
+        "label": "no_match",
+        "reviewedDate": "2026-02-01"
+      },
+      {
+        "itemId": "i2",
+        "reviewerId": "C",
+        "label": "match",
+        "reviewedDate": "2026-02-20"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M15",
+    "modelVersion": "kyb-review-metrics-1.0.0",
+    "configurationSha256": "7d9512c429ed84ed840b634328814ca789f9034fdeefdb04243dfb2e5b5af111",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "share": "fraction of the owned entity in [0,1] (exact ratio)",
+      "effectiveOwnership": "fraction of the subject (exact ratio)",
+      "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+      "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+      "dates": "ISO calendar dates",
+      "ageDays": "calendar days before informationCutoff",
+      "votingShare": "fraction of the controlled entity's votes in (0,1] (exact ratio)",
+      "boardSeats": "integer seats appointed out of integer total seats",
+      "pathMetrics": "fraction of paths or hops (exact ratio); null when the denominator is 0",
+      "agreement": "fraction of shared items (exact ratio)",
+      "kappa": "Cohen's kappa (exact ratio, may be negative)"
+    },
+    "rules": {
+      "graphReuse": "records, matching, ownership edges and the subject are analysed by kyb-graph-1.0.0 unchanged; control links are mapped to its resolved entities",
+      "pointInTime": "control links, expert paths and reviews dated after informationCutoff are withheld and counted; a link or expert path touching a withheld record is withheld",
+      "linkKinds": "voting_rights (votingShare in (0,1]), board_appointment (seatsAppointed <= seatsTotal), control_agreement (agreementId); fields of other kinds must be null",
+      "linkConsolidation": "per (controller entity, controlled entity, kind): equal values -> one basis keeping every evidence id; different values -> conflicting_evidence; a link that becomes a self-link after entity resolution is listed and ignored",
+      "totals": "consistent voting shares into one entity summing above 1 -> unsupported_total for every voting basis into it; consistent board links into one entity with different seatsTotal -> conflicting_evidence; appointed seats summing above the declared total -> unsupported_total",
+      "basisTest": "voting_rights met when votingShare <comparison> votingThreshold; board_appointment met when seatsAppointed/seatsTotal <comparison> boardThreshold; control_agreement met when declared",
+      "linkStatus": "controls if any basis is met; otherwise undetermined if any basis is conflicting_evidence or unsupported_total; otherwise not_controlling",
+      "controlPaths": "simple paths of controls links from an entity to the subject (control is transitive along a chain and is never multiplied); paths never revisit an entity, so traversal terminates",
+      "ultimateController": "controller of the subject with no incoming controls link",
+      "controlCoverage": "undetermined_links_present when an undetermined link points at the subject or at an entity with a declared control link path to the subject; otherwise determined",
+      "controlVsOwnership": "per entity: ownership_and_control, control_without_economic_ownership, control_with_undetermined_ownership or ownership_without_control; control never enters ownership percentages and ownership never implies control",
+      "pathCompleteness": "expert paths (record ids owner..subject) are mapped to resolved entities; a path that repeats an entity after mapping is excluded (collapsed_by_resolution). completeness = distinct expert paths returned by the model / distinct expert paths; precision = matched / model paths; only computed owners return paths, so cycles and conflicts reduce completeness",
+      "pathBaseline": "direct holdings only: one-hop paths [owner, subject] for every consistent consolidated shareholding edge into the subject",
+      "reviewerAgreement": "per reviewer pair over items both reviewed: agreement = equal labels / shared items; chance agreement pe = sum over categories of pA(k) * pB(k) from each reviewer's labels on the shared items; kappa = (po - pe) / (1 - pe), null when pe = 1",
+      "disagreementCases": "items with at least two reviews and more than one distinct label"
+    },
+    "limitations": "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Control bases and thresholds are caller-declared synthetic policy, not any jurisdiction's definition of control. Expert paths and reviews are caller-supplied labels; agreement statistics describe those labels only.",
+    "informationCutoff": "2026-02-15",
+    "categories": [
+      "match",
+      "no_match"
+    ],
+    "reviewerIds": [
+      "A",
+      "B",
+      "C"
+    ],
+    "withheldReviews": [
+      {
+        "itemId": "i2",
+        "reviewerId": "C"
+      }
+    ],
+    "withheldReviewCount": 1,
+    "itemCount": 4,
+    "multiplyReviewedItemCount": 4,
+    "pairs": [
+      {
+        "reviewerA": "A",
+        "reviewerB": "B",
+        "sharedItemCount": 4,
+        "agreementCount": 3,
+        "observedAgreement": {
+          "numerator": "3",
+          "denominator": "4"
+        },
+        "chanceAgreement": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "kappa": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "kappaUndefinedReason": null,
+        "confusion": [
+          {
+            "labelA": "match",
+            "labelB": "match",
+            "count": 1
+          },
+          {
+            "labelA": "match",
+            "labelB": "no_match",
+            "count": 1
+          },
+          {
+            "labelA": "no_match",
+            "labelB": "no_match",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "reviewerA": "A",
+        "reviewerB": "C",
+        "sharedItemCount": 1,
+        "agreementCount": 0,
+        "observedAgreement": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "chanceAgreement": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "kappa": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "kappaUndefinedReason": null,
+        "confusion": [
+          {
+            "labelA": "match",
+            "labelB": "no_match",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "reviewerA": "B",
+        "reviewerB": "C",
+        "sharedItemCount": 1,
+        "agreementCount": 0,
+        "observedAgreement": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "chanceAgreement": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "kappa": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "kappaUndefinedReason": null,
+        "confusion": [
+          {
+            "labelA": "match",
+            "labelB": "no_match",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "pooledPairwiseAgreement": {
+      "numerator": "1",
+      "denominator": "2"
+    },
+    "disagreementCases": [
+      {
+        "itemId": "i1",
+        "labels": [
+          {
+            "reviewerId": "A",
+            "label": "match"
+          },
+          {
+            "reviewerId": "B",
+            "label": "match"
+          },
+          {
+            "reviewerId": "C",
+            "label": "no_match"
+          }
+        ],
+        "distinctLabels": [
+          "match",
+          "no_match"
+        ]
+      },
+      {
+        "itemId": "i2",
+        "labels": [
+          {
+            "reviewerId": "A",
+            "label": "match"
+          },
+          {
+            "reviewerId": "B",
+            "label": "no_match"
+          }
+        ],
+        "distinctLabels": [
+          "match",
+          "no_match"
+        ]
+      }
+    ],
+    "disagreementRate": {
+      "numerator": "1",
+      "denominator": "2"
+    },
+    "baseline": "chance agreement pe per pair (Cohen); kappa reports agreement beyond it",
+    "thresholds": "none declared; no pass/fail is inferred",
+    "notClaimed": "describes caller-supplied synthetic reviews only; not a measure of reviewer competence or model accuracy"
+  }
+}
