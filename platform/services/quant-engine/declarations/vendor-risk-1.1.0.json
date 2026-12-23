@@ -1,0 +1,1947 @@
+{
+ "declaration": "model-version-declaration",
+ "modelDefinitionId": "model-vendor-risk-aiops",
+ "experimentId": "GF-M09",
+ "issue": 122,
+ "producer": {
+  "version": "vendor-risk-1.1.0",
+  "modelVersionId": "vendor-risk-1_1_0",
+  "module": "gefi_quant.vendor_risk_coverage",
+  "entry": "gefi_quant.vendor_risk_coverage.assess_vendors_with_coverage",
+  "path": "services/quant-engine/gefi_quant/vendor_risk_coverage.py",
+  "sha256": "e6290d1229ce08060adb2760e39507cf641b72db5421d5143a7c7322ab807361",
+  "dependencies": [
+   {
+    "path": "services/quant-engine/gefi_quant/__init__.py",
+    "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cash.py",
+    "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/reference_common.py",
+    "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/vendor_risk.py",
+    "sha256": "a5129619eb0de15ab01e0bd5ef99acff9aed728abc2dd80c45ff37692ce7257b"
+   }
+  ]
+ },
+ "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+ "dataRequirement": "none",
+ "capability": "deterministic",
+ "operationScope": "rule_based_point_in_time_vendor_scoring_and_review_queue",
+ "units": {
+  "componentScore": "risk in [0,1], 1 = highest risk (exact ratio)",
+  "compositeScore": "weighted mean of current components in [0,1] (exact ratio)",
+  "spend": "minor currency units (integer string)",
+  "share": "vendor spend / approved total spend (exact ratio)",
+  "ageDays": "calendar days from evidence observedOn to asOf",
+  "rates": "exact ratios in [0,1]",
+  "delayDays": "calendar days (integer; means are exact ratios)",
+  "inputScores": "riskScore, weights, incidentPoints, reviewThreshold and materialChangeDelta are decimal strings in [0,1] (weights >= 0, not all 0; delta in (0,1])",
+  "dates": "ISO calendar dates without time or zone; asOf, observedOn, occurredOn and reportedOn are compared as days"
+ },
+ "horizon": {
+  "asOf": "One as-of date per call. Evidence received after asOf and incidents reported after asOf are withheld and counted, never used.",
+  "lookback": "Operational component counts incidents with occurredOn in (asOf - incidentLookbackDays, asOf] and reportedOn <= asOf; incidentLookbackDays in [1, 3660].",
+  "freshness": "Financial and cyber evidence is current iff (asOf - observedOn) <= evidenceMaxAgeDays[component] (0..3660 days). The incident feed is current iff it covers the lookback window start and (asOf - coveredThrough) <= evidenceMaxAgeDays.operational.",
+  "limits": "1..2000 vendors; at most 20000 evidence records and 20000 incidents; at most 2000 prior assessments, each dated before asOf; at most one incident-coverage row per vendor."
+ },
+ "rounding": {
+  "scores": "Exact rational {numerator, denominator} strings throughout; no floating point and no display rounding.",
+  "money": "Annual spend is integer minor units validated against currency/minorDigits; shares and HHI are exact ratios."
+ },
+ "missingValues": {
+  "evidence": "No admitted evidence for a component -> status missing; admitted but older than its max age -> expired. Missing and expired scores are never imputed: the composite is the weighted mean over current components only, the bounds set them to 0 and 1, and evidence_refresh:<component> is queued.",
+  "composite": "Null when no component is current. With a prior assessment this opens a case (composite_not_computable) and the published score stays at the prior.",
+  "incidents": "With a current feed, no admitted incident scores operational 0. Without one the operational score is missing, expired or incomplete and is never imputed; known incidents still raise the lower bound and knownIncidentScore.",
+  "concentration": "Missing when approved spend totals 0.",
+  "notApproved": "Pending and rejected vendors are not scored and do not enter the spend denominator; they are listed and still appear in merge candidates.",
+  "prior": "A prior score is a decimal string or the exact ratio an earlier assessment published."
+ },
+ "refusals": {
+  "typed": "Invalid input raises a typed NumericalError (code, field). Added here: RECEIVED_BEFORE_OBSERVED, DUPLICATE_COVERAGE, COVERAGE_ORDER, COVERAGE_AFTER_ASOF, INVALID_RATIO.",
+  "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no scores."
+ },
+ "permittedUse": [
+  "Research and private triage of permitted, caller-supplied vendor records: point-in-time rule-based risk scores, evidence-refresh and identity-review queues for a human reviewer."
+ ],
+ "prohibitedUses": [
+  "Approving, rejecting or terminating a vendor without a human reviewer's decision.",
+  "Presenting a score as an assurance, certification or probability of failure.",
+  "Use on real vendor records, or in a production or automated workflow, without separate authorization."
+ ],
+ "limitations": [
+  "Rule-based only: weights, thresholds and evidence ages are caller-declared; nothing is fitted and no threshold is chosen from outcomes.",
+  "Scores are relative rule outputs in [0,1], not probabilities of failure, incidents or loss, and not an assurance, certification or approval decision.",
+  "Feed coverage and receipt dates are caller-declared; nothing checks that a feed is complete.",
+  "Evidence riskScores, incident feeds and vendor identities are caller-supplied; their accuracy and source rights are not verified.",
+  "Merge candidates are never merged and spend is never combined in scoring; identity resolution is a manual review.",
+  "The GF-M09 replay study of 1.0.0 is inconclusive and its reviewer-case fixture failed (35/36). This version was not studied; replay_incidents keeps the 1.0.0 evidence dates.",
+  "No configured API route or worker runs this producer; authorized source ingestion and durable case adoption remain service-owner requirements."
+ ],
+ "evidence": {
+  "productAvailability": "planned",
+  "experimentStatus": "not_run",
+  "tests": [
+   "services/quant-engine/tests/test_vendor_risk_coverage.py",
+   "evaluation/tests/test_vendor_risk_coverage_declaration.py"
+  ],
+  "predecessor": {
+   "version": "vendor-risk-1.0.0",
+   "incidentReplayStudy": {
+    "path": "evaluation/results/gfm09-vendor-incident-replay/final-attempt-1.json",
+    "sha256": "a119a084e5f63d697537654e20057cfdc73564e739b41a05a75edd19864c0356",
+    "recordedStatus": "inconclusive"
+   },
+   "reviewerCaseFixture": {
+    "path": "evaluation/results/gfm09-reviewer-case/attempt-1.json",
+    "sha256": "810528f0034ad81ef417326c4a43271a87ac2f960dae263d2bf8e5cb7250bb69",
+    "recordedStatus": "failed"
+   }
+  }
+ },
+ "inputSchema": {
+  "type": "object",
+  "properties": {
+   "asOf": {
+    "type": "string",
+    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+   },
+   "currency": {
+    "type": "string",
+    "pattern": "^[A-Z]{3}$"
+   },
+   "minorDigits": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 8
+   },
+   "ruleSet": {
+    "type": "object",
+    "properties": {
+     "version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+     },
+     "weights": {
+      "type": "object",
+      "properties": {
+       "financial": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+       },
+       "operational": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+       },
+       "cyber": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+       },
+       "concentration": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+       }
+      },
+      "required": [
+       "financial",
+       "operational",
+       "cyber",
+       "concentration"
+      ],
+      "additionalProperties": false
+     },
+     "evidenceMaxAgeDays": {
+      "type": "object",
+      "properties": {
+       "financial": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3660
+       },
+       "cyber": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3660
+       },
+       "operational": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3660
+       }
+      },
+      "required": [
+       "financial",
+       "cyber",
+       "operational"
+      ],
+      "additionalProperties": false
+     },
+     "incidentLookbackDays": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3660
+     },
+     "incidentPoints": {
+      "type": "object",
+      "properties": {
+       "material": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+       },
+       "minor": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+       }
+      },
+      "required": [
+       "material",
+       "minor"
+      ],
+      "additionalProperties": false
+     },
+     "reviewThreshold": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+     },
+     "materialChangeDelta": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+     }
+    },
+    "required": [
+     "version",
+     "weights",
+     "evidenceMaxAgeDays",
+     "incidentLookbackDays",
+     "incidentPoints",
+     "reviewThreshold",
+     "materialChangeDelta"
+    ],
+    "additionalProperties": false
+   },
+   "vendors": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "legalName": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      "taxId": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "pattern": "^[A-Za-z0-9 ./-]{1,40}$"
+      },
+      "country": {
+       "type": "string",
+       "pattern": "^[A-Z]{2}$"
+      },
+      "category": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "approvalStatus": {
+       "enum": [
+        "approved",
+        "pending",
+        "rejected"
+       ]
+      },
+      "annualSpendMinor": {
+       "type": "string",
+       "pattern": "^-?(0|[1-9][0-9]*)$"
+      }
+     },
+     "required": [
+      "id",
+      "legalName",
+      "taxId",
+      "country",
+      "category",
+      "approvalStatus",
+      "annualSpendMinor"
+     ],
+     "additionalProperties": false
+    },
+    "minItems": 1,
+    "maxItems": 2000
+   },
+   "evidence": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "vendorId": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "component": {
+       "enum": [
+        "financial",
+        "cyber"
+       ]
+      },
+      "observedOn": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "riskScore": {
+       "type": "string",
+       "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+      },
+      "source": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "receivedOn": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      }
+     },
+     "required": [
+      "id",
+      "vendorId",
+      "component",
+      "observedOn",
+      "riskScore",
+      "source",
+      "receivedOn"
+     ],
+     "additionalProperties": false
+    },
+    "maxItems": 20000
+   },
+   "incidents": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "vendorId": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "occurredOn": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "reportedOn": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "severity": {
+       "enum": [
+        "material",
+        "minor"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "vendorId",
+      "occurredOn",
+      "reportedOn",
+      "severity"
+     ],
+     "additionalProperties": false
+    },
+    "maxItems": 20000
+   },
+   "requestedAssurance": {
+    "enum": [
+     "none",
+     "proof_required"
+    ]
+   },
+   "priorAssessments": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "vendorId": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "ruleVersion": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "asOf": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "compositeScore": {
+       "oneOf": [
+        {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "numerator",
+          "denominator"
+         ],
+         "properties": {
+          "numerator": {
+           "type": "string",
+           "pattern": "^(0|[1-9][0-9]{0,199})$"
+          },
+          "denominator": {
+           "type": "string",
+           "pattern": "^[1-9][0-9]{0,199}$"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "required": [
+      "vendorId",
+      "ruleVersion",
+      "asOf",
+      "compositeScore"
+     ],
+     "additionalProperties": false
+    },
+    "maxItems": 2000
+   },
+   "incidentCoverage": {
+    "type": "array",
+    "maxItems": 2000,
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "vendorId",
+      "source",
+      "coveredFrom",
+      "coveredThrough"
+     ],
+     "properties": {
+      "vendorId": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "source": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "coveredFrom": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "coveredThrough": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      }
+     }
+    }
+   }
+  },
+  "required": [
+   "asOf",
+   "currency",
+   "minorDigits",
+   "ruleSet",
+   "vendors",
+   "evidence",
+   "incidents",
+   "requestedAssurance",
+   "priorAssessments",
+   "incidentCoverage"
+  ],
+  "additionalProperties": false
+ },
+ "outputSchema": {
+  "oneOf": [
+   {
+    "type": "object",
+    "properties": {
+     "model": {
+      "const": "GF-M09"
+     },
+     "modelVersion": {
+      "const": "vendor-risk-1.1.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "computed_provisional"
+     },
+     "units": {
+      "type": "object",
+      "properties": {
+       "componentScore": {
+        "const": "risk in [0,1], 1 = highest risk (exact ratio)"
+       },
+       "compositeScore": {
+        "const": "weighted mean of current components in [0,1] (exact ratio)"
+       },
+       "spend": {
+        "const": "minor currency units (integer string)"
+       },
+       "share": {
+        "const": "vendor spend / approved total spend (exact ratio)"
+       },
+       "ageDays": {
+        "const": "calendar days from evidence observedOn to asOf"
+       },
+       "rates": {
+        "const": "exact ratios in [0,1]"
+       },
+       "delayDays": {
+        "const": "calendar days (integer; means are exact ratios)"
+       }
+      },
+      "required": [
+       "componentScore",
+       "compositeScore",
+       "spend",
+       "share",
+       "ageDays",
+       "rates",
+       "delayDays"
+      ],
+      "additionalProperties": false
+     },
+     "rules": {
+      "type": "object",
+      "properties": {
+       "approvedOnly": {
+        "const": "only approvalStatus = approved vendors are scored and enter the spend denominator"
+       },
+       "pointInTime": {
+        "const": "evidence with receivedOn > asOf and incidents with reportedOn > asOf are withheld and counted"
+       },
+       "evidenceSelection": {
+        "const": "latest observedOn per (vendor, component) among evidence with receivedOn <= asOf; same-date duplicates rejected"
+       },
+       "freshness": {
+        "const": "current iff (asOf - observedOn).days <= evidenceMaxAgeDays[component]; otherwise expired; none admitted -> missing. Expired/missing scores are never used and never imputed"
+       },
+       "financial": {
+        "const": "riskScore of current financial evidence"
+       },
+       "cyber": {
+        "const": "riskScore of current cyber evidence"
+       },
+       "operational": {
+        "const": "min(1, material*incidentPoints.material + minor*incidentPoints.minor) over incidents with occurredOn in (asOf - incidentLookbackDays, asOf] and reportedOn <= asOf, used only when incidentCoverage is current"
+       },
+       "concentration": {
+        "const": "vendor annual spend / sum of approved annual spend; missing when that sum is 0"
+       },
+       "composite": {
+        "const": "sum(w_i*s_i over current components) / sum(w_i over current); null if none current"
+       },
+       "decomposition": {
+        "const": "contribution_i = w_i*s_i / sum(w_current); contributions sum exactly to composite"
+       },
+       "compositeBounds": {
+        "const": "lower: non-current components at 0, except operational at the score of the incidents already known; upper: at 1; both over all weights"
+       },
+       "actions": {
+        "const": "risk_review iff composite >= reviewThreshold or the lower bound >= reviewThreshold; evidence_refresh per non-current component; identity_review iff in a merge-candidate group; monitor iff no other action"
+       },
+       "materialChange": {
+        "const": "with a prior assessment: case opened iff composite is null, |proposed - prior| >= materialChangeDelta, or ruleVersion differs; the published score stays at prior"
+       },
+       "identityMerge": {
+        "const": "group vendors by normalized taxId, or by normalized legal name + country; never auto-merged; spend is never combined in scoring"
+       },
+       "incidentCoverage": {
+        "const": "current iff coveredFrom <= asOf - incidentLookbackDays + 1 day and (asOf - coveredThrough).days <= evidenceMaxAgeDays.operational; expired if only recency fails; incomplete if the window start is not covered; missing if no feed is declared"
+       }
+      },
+      "required": [
+       "approvedOnly",
+       "pointInTime",
+       "evidenceSelection",
+       "freshness",
+       "financial",
+       "cyber",
+       "operational",
+       "concentration",
+       "composite",
+       "decomposition",
+       "compositeBounds",
+       "actions",
+       "materialChange",
+       "identityMerge",
+       "incidentCoverage"
+      ],
+      "additionalProperties": false
+     },
+     "assuranceStatements": {
+      "const": "none_generated: expired or missing evidence is reported as such and never as assurance"
+     },
+     "asOf": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+     },
+     "ruleVersion": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "minorDigits": {
+      "type": "integer"
+     },
+     "approvedSpendMinor": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)$"
+     },
+     "spendConcentrationHhi": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "numerator": {
+          "type": "string"
+         },
+         "denominator": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "numerator",
+         "denominator"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "vendors": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "vendorId": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "category": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "annualSpendMinor": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)$"
+        },
+        "components": {
+         "type": "object",
+         "properties": {
+          "financial": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "missing"
+             ]
+            },
+            "score": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "weight": {
+             "type": "object",
+             "properties": {
+              "numerator": {
+               "type": "string"
+              },
+              "denominator": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "additionalProperties": false
+            },
+            "contribution": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "score",
+            "weight",
+            "contribution"
+           ],
+           "additionalProperties": false
+          },
+          "operational": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "incomplete",
+              "missing"
+             ]
+            },
+            "score": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "weight": {
+             "type": "object",
+             "properties": {
+              "numerator": {
+               "type": "string"
+              },
+              "denominator": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "additionalProperties": false
+            },
+            "contribution": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "score",
+            "weight",
+            "contribution"
+           ],
+           "additionalProperties": false
+          },
+          "cyber": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "missing"
+             ]
+            },
+            "score": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "weight": {
+             "type": "object",
+             "properties": {
+              "numerator": {
+               "type": "string"
+              },
+              "denominator": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "additionalProperties": false
+            },
+            "contribution": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "score",
+            "weight",
+            "contribution"
+           ],
+           "additionalProperties": false
+          },
+          "concentration": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "missing"
+             ]
+            },
+            "score": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "weight": {
+             "type": "object",
+             "properties": {
+              "numerator": {
+               "type": "string"
+              },
+              "denominator": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "numerator",
+              "denominator"
+             ],
+             "additionalProperties": false
+            },
+            "contribution": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "score",
+            "weight",
+            "contribution"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "required": [
+          "financial",
+          "operational",
+          "cyber",
+          "concentration"
+         ],
+         "additionalProperties": false
+        },
+        "evidenceFreshness": {
+         "type": "object",
+         "properties": {
+          "financial": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "missing"
+             ]
+            },
+            "evidenceId": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "observedOn": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "ageDays": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "maxAgeDays": {
+             "type": "integer"
+            },
+            "source": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "lastObservedRiskScore": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "evidenceId",
+            "observedOn",
+            "ageDays",
+            "maxAgeDays",
+            "source",
+            "lastObservedRiskScore"
+           ],
+           "additionalProperties": false
+          },
+          "cyber": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "missing"
+             ]
+            },
+            "evidenceId": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "observedOn": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "ageDays": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "maxAgeDays": {
+             "type": "integer"
+            },
+            "source": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "lastObservedRiskScore": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "evidenceId",
+            "observedOn",
+            "ageDays",
+            "maxAgeDays",
+            "source",
+            "lastObservedRiskScore"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "required": [
+          "financial",
+          "cyber"
+         ],
+         "additionalProperties": false
+        },
+        "incidentCounts": {
+         "type": "object",
+         "properties": {
+          "material": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "minor": {
+           "type": "integer",
+           "minimum": 0
+          }
+         },
+         "required": [
+          "material",
+          "minor"
+         ],
+         "additionalProperties": false
+        },
+        "spendShare": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "numerator": {
+             "type": "string"
+            },
+            "denominator": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "numerator",
+            "denominator"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "compositeScore": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "numerator": {
+             "type": "string"
+            },
+            "denominator": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "numerator",
+            "denominator"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "weightCoverage": {
+         "type": "object",
+         "properties": {
+          "numerator": {
+           "type": "string"
+          },
+          "denominator": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "numerator",
+          "denominator"
+         ],
+         "additionalProperties": false
+        },
+        "nonCurrentComponents": {
+         "type": "array",
+         "items": {
+          "enum": [
+           "financial",
+           "operational",
+           "cyber",
+           "concentration"
+          ]
+         }
+        },
+        "compositeBounds": {
+         "type": "object",
+         "properties": {
+          "lower": {
+           "type": "object",
+           "properties": {
+            "numerator": {
+             "type": "string"
+            },
+            "denominator": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "numerator",
+            "denominator"
+           ],
+           "additionalProperties": false
+          },
+          "upper": {
+           "type": "object",
+           "properties": {
+            "numerator": {
+             "type": "string"
+            },
+            "denominator": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "numerator",
+            "denominator"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "required": [
+          "lower",
+          "upper"
+         ],
+         "additionalProperties": false
+        },
+        "actions": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^(risk_review|evidence_refresh:(financial|operational|cyber|concentration)|identity_review|monitor)$"
+         },
+         "minItems": 1
+        },
+        "priorScore": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "numerator": {
+             "type": "string"
+            },
+            "denominator": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "numerator",
+            "denominator"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "publishedScore": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "numerator": {
+             "type": "string"
+            },
+            "denominator": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "numerator",
+            "denominator"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "scoreState": {
+         "enum": [
+          "initial",
+          "updated",
+          "held_pending_case"
+         ]
+        },
+        "caseOpened": {
+         "type": "boolean"
+        },
+        "incidentCoverage": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "status",
+          "source",
+          "coveredFrom",
+          "coveredThrough",
+          "ageDays",
+          "requiredFrom",
+          "maxAgeDays"
+         ],
+         "properties": {
+          "status": {
+           "enum": [
+            "current",
+            "expired",
+            "incomplete",
+            "missing"
+           ]
+          },
+          "source": {
+           "oneOf": [
+            {
+             "type": "string",
+             "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "coveredFrom": {
+           "oneOf": [
+            {
+             "type": "string",
+             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "coveredThrough": {
+           "oneOf": [
+            {
+             "type": "string",
+             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "ageDays": {
+           "oneOf": [
+            {
+             "type": "integer",
+             "minimum": 0
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "requiredFrom": {
+           "type": "string",
+           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "maxAgeDays": {
+           "type": "integer",
+           "minimum": 0
+          }
+         }
+        },
+        "knownIncidentScore": {
+         "type": "object",
+         "properties": {
+          "numerator": {
+           "type": "string"
+          },
+          "denominator": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "numerator",
+          "denominator"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "vendorId",
+        "category",
+        "annualSpendMinor",
+        "components",
+        "evidenceFreshness",
+        "incidentCounts",
+        "spendShare",
+        "compositeScore",
+        "weightCoverage",
+        "nonCurrentComponents",
+        "compositeBounds",
+        "actions",
+        "priorScore",
+        "publishedScore",
+        "scoreState",
+        "caseOpened",
+        "incidentCoverage",
+        "knownIncidentScore"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "materialChangeCases": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "caseId": {
+         "type": "string",
+         "pattern": "^VR-[0-9a-f]{16}$"
+        },
+        "vendorId": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "openedOn": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+         "const": "open"
+        },
+        "reasons": {
+         "type": "array",
+         "items": {
+          "enum": [
+           "composite_not_computable",
+           "score_delta_at_or_above_threshold",
+           "rule_version_changed"
+          ]
+         },
+         "minItems": 1
+        },
+        "priorAsOf": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "priorRuleVersion": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "ruleVersion": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "priorScore": {
+         "type": "object",
+         "properties": {
+          "numerator": {
+           "type": "string"
+          },
+          "denominator": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "numerator",
+          "denominator"
+         ],
+         "additionalProperties": false
+        },
+        "proposedScore": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "numerator": {
+             "type": "string"
+            },
+            "denominator": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "numerator",
+            "denominator"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "delta": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "numerator": {
+             "type": "string"
+            },
+            "denominator": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "numerator",
+            "denominator"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "componentSnapshot": {
+         "type": "object",
+         "properties": {
+          "financial": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "missing"
+             ]
+            },
+            "score": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "score"
+           ],
+           "additionalProperties": false
+          },
+          "operational": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "incomplete",
+              "missing"
+             ]
+            },
+            "score": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "score"
+           ],
+           "additionalProperties": false
+          },
+          "cyber": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "missing"
+             ]
+            },
+            "score": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "score"
+           ],
+           "additionalProperties": false
+          },
+          "concentration": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "enum": [
+              "current",
+              "expired",
+              "missing"
+             ]
+            },
+            "score": {
+             "oneOf": [
+              {
+               "type": "object",
+               "properties": {
+                "numerator": {
+                 "type": "string"
+                },
+                "denominator": {
+                 "type": "string"
+                }
+               },
+               "required": [
+                "numerator",
+                "denominator"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "status",
+            "score"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "required": [
+          "financial",
+          "operational",
+          "cyber",
+          "concentration"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "caseId",
+        "vendorId",
+        "openedOn",
+        "status",
+        "reasons",
+        "priorAsOf",
+        "priorRuleVersion",
+        "ruleVersion",
+        "priorScore",
+        "proposedScore",
+        "delta",
+        "componentSnapshot"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "mergeCandidates": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "vendorIds": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+         },
+         "minItems": 2
+        },
+        "matchedOn": {
+         "enum": [
+          "taxId",
+          "nameCountry"
+         ]
+        },
+        "normalizedKey": {
+         "type": "string"
+        },
+        "conflict": {
+         "enum": [
+          null,
+          "conflicting_tax_ids",
+          "conflicting_countries"
+         ]
+        },
+        "approvalStatuses": {
+         "type": "object",
+         "additionalProperties": {
+          "enum": [
+           "approved",
+           "not_approved"
+          ]
+         }
+        },
+        "approvedSpendShareIfMerged": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "numerator": {
+             "type": "string"
+            },
+            "denominator": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "numerator",
+            "denominator"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "action": {
+         "const": "manual_review_no_auto_merge"
+        }
+       },
+       "required": [
+        "vendorIds",
+        "matchedOn",
+        "normalizedKey",
+        "conflict",
+        "approvalStatuses",
+        "approvedSpendShareIfMerged",
+        "action"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "excludedNotApprovedVendors": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      }
+     },
+     "withheld": {
+      "type": "object",
+      "properties": {
+       "evidenceReceivedAfterAsOf": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "incidentsReportedAfterAsOf": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "required": [
+       "evidenceReceivedAfterAsOf",
+       "incidentsReportedAfterAsOf"
+      ],
+      "additionalProperties": false
+     },
+     "reviewQueue": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      }
+     }
+    },
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "units",
+     "rules",
+     "assuranceStatements",
+     "asOf",
+     "ruleVersion",
+     "currency",
+     "minorDigits",
+     "approvedSpendMinor",
+     "spendConcentrationHhi",
+     "vendors",
+     "materialChangeCases",
+     "mergeCandidates",
+     "excludedNotApprovedVendors",
+     "withheld",
+     "reviewQueue"
+    ],
+    "additionalProperties": false
+   },
+   {
+    "type": "object",
+    "properties": {
+     "model": {
+      "const": "GF-M09"
+     },
+     "modelVersion": {
+      "const": "vendor-risk-1.1.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "blocked"
+     },
+     "code": {
+      "const": "UNSUPPORTED_CAPABILITY"
+     }
+    },
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "code"
+    ],
+    "additionalProperties": false
+   }
+  ]
+ }
+}
