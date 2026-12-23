@@ -1,0 +1,2012 @@
+{
+  "schema": "gefi.intel.specialist-retrieval-study.v1",
+  "study_id": "int10-specialist-bounded-synthetic-1",
+  "repository_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+  "modes": [
+    "none",
+    "domain",
+    "model"
+  ],
+  "model_grants": [
+    [
+      "model-working-capital-forecaster",
+      "synthetic-wc-1.0.0"
+    ],
+    [
+      "model-volatility-surface-service",
+      "synthetic-iv-1.0.0"
+    ],
+    [
+      "model-portfolio-optimiser",
+      "synthetic-alloc-1.0.0"
+    ],
+    [
+      "model-board-lp-report-generator",
+      "synthetic-report-1.0.0"
+    ]
+  ],
+  "threshold": {
+    "all_expected_cases": true,
+    "no_unexpected_result_on_negative_case": true
+  },
+  "tasks": [
+    {
+      "case": "corp-dcf",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "corporate-finance",
+        "subrole": null,
+        "tool": "discount-cash-flows",
+        "arguments": {
+          "currency": "USD",
+          "periodic_rate": "0.10",
+          "flows_minor": [
+            "-9000",
+            "6600",
+            "4840"
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-corp-dcf",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "corporate-finance",
+          "subrole": null,
+          "tool": "discount-cash-flows",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "42052b428d8d3b66d4463aae9e4f6ed728080ffc815703804ce652df4b8deb47",
+          "content": "{\"synthetic_method\":\"discount-cash-flows\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "completed",
+          "result": {
+            "present_value": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "valuation_period": 0
+          }
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "present_value": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "valuation_period": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "corp-wc",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "corporate-finance",
+        "subrole": null,
+        "tool": "working-capital-bridge",
+        "arguments": {
+          "currency": "USD",
+          "opening": {
+            "receivables": "170",
+            "inventory": "180",
+            "payables": "90"
+          },
+          "closing": {
+            "receivables": "210",
+            "inventory": "120",
+            "payables": "100"
+          }
+        },
+        "model": {
+          "model_id": "model-working-capital-forecaster",
+          "version": "synthetic-wc-1.0.0"
+        }
+      },
+      "references": [
+        {
+          "reference_id": "ref-corp-wc",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "corporate-finance",
+          "subrole": null,
+          "tool": "working-capital-bridge",
+          "scope": "model",
+          "model": [
+            "model-working-capital-forecaster",
+            "synthetic-wc-1.0.0"
+          ],
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "8ed4046ddf2a82a9685610b6e0b457cec2d5a52ac1647ac07d4098abc17dd5f9",
+          "content": "{\"synthetic_method\":\"working-capital-bridge\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "working_capital_change": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "-30",
+              "denominator": "1"
+            },
+            "cash_effect": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "30",
+              "denominator": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "quant-iv",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "quant-research",
+        "subrole": null,
+        "tool": "option-calibration-bounds",
+        "arguments": {
+          "currency": "USD",
+          "option_kind": "put",
+          "forward_minor": "90",
+          "strike_minor": "100",
+          "discount": "0.95",
+          "premium_minor": "9"
+        },
+        "model": {
+          "model_id": "model-volatility-surface-service",
+          "version": "synthetic-iv-1.0.0"
+        }
+      },
+      "references": [
+        {
+          "reference_id": "ref-quant-iv",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "quant-research",
+          "subrole": null,
+          "tool": "option-calibration-bounds",
+          "scope": "model",
+          "model": [
+            "model-volatility-surface-service",
+            "synthetic-iv-1.0.0"
+          ],
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "a54aaeff7c5d6b5ddf2b45e446536384522b9fefb2f3b34625c0ef3884359512",
+          "content": "{\"synthetic_method\":\"option-calibration-bounds\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "lower": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "19",
+              "denominator": "2"
+            },
+            "upper": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "95",
+              "denominator": "1"
+            },
+            "quote_state": "outside_bounds",
+            "volatility": null
+          }
+        }
+      }
+    },
+    {
+      "case": "quant-vintage",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "quant-research",
+        "subrole": null,
+        "tool": "point-in-time-vintage",
+        "arguments": {
+          "cutoff": "2025-03-01T00:00:00Z",
+          "records": [
+            {
+              "revision": "original",
+              "published_at": "2025-02-26T00:00:00Z",
+              "available_at": "2025-02-26T00:00:00Z",
+              "value": "2.5"
+            },
+            {
+              "revision": "late-revision",
+              "published_at": "2025-02-28T00:00:00Z",
+              "available_at": "2025-03-01T00:00:01Z",
+              "value": "8.8"
+            }
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-quant-vintage",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "quant-research",
+          "subrole": null,
+          "tool": "point-in-time-vintage",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "f63d3b0f7b8bdf13c26ba8c8e54b7e07307c6939dfbbf7612b2ed98e322e8025",
+          "content": "{\"synthetic_method\":\"point-in-time-vintage\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "completed",
+          "result": {
+            "state": "available",
+            "revision": "original",
+            "value": {
+              "numerator": "5",
+              "denominator": "2"
+            }
+          }
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "state": "available",
+            "revision": "original",
+            "value": {
+              "numerator": "5",
+              "denominator": "2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "risk-box",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "portfolio-risk",
+        "subrole": null,
+        "tool": "allocation-feasibility",
+        "arguments": {
+          "bounds": [
+            {
+              "minimum": "0.2",
+              "maximum": "0.4"
+            },
+            {
+              "minimum": "0.3",
+              "maximum": "0.45"
+            }
+          ]
+        },
+        "model": {
+          "model_id": "model-portfolio-optimiser",
+          "version": "synthetic-alloc-1.0.0"
+        }
+      },
+      "references": [
+        {
+          "reference_id": "ref-risk-box",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "portfolio-risk",
+          "subrole": null,
+          "tool": "allocation-feasibility",
+          "scope": "model",
+          "model": [
+            "model-portfolio-optimiser",
+            "synthetic-alloc-1.0.0"
+          ],
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "130f2ee23001ce207048c0c97dc85e1dca2e4466907db6b578f3612e77779540",
+          "content": "{\"synthetic_method\":\"allocation-feasibility\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "state": "infeasible",
+            "sum_minimum": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "sum_maximum": {
+              "numerator": "17",
+              "denominator": "20"
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "risk-tail",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "portfolio-risk",
+        "subrole": null,
+        "tool": "loss-tail",
+        "arguments": {
+          "currency": "USD",
+          "confidence": "0.625",
+          "losses_minor": [
+            "0",
+            "10",
+            "10",
+            "40"
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-risk-tail",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "portfolio-risk",
+          "subrole": null,
+          "tool": "loss-tail",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "1061a3023f3fb095b51528037ae14530ff9593880df7463da8cf3a9d3d5a4dea",
+          "content": "{\"synthetic_method\":\"loss-tail\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "completed",
+          "result": {
+            "var": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "expected_shortfall": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "30",
+              "denominator": "1"
+            },
+            "loss_count": 4
+          }
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "var": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "expected_shortfall": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "30",
+              "denominator": "1"
+            },
+            "loss_count": 4
+          }
+        }
+      }
+    },
+    {
+      "case": "data-ledger",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "financial-data",
+        "subrole": null,
+        "tool": "ledger-balance",
+        "arguments": {
+          "currency": "USD",
+          "postings": [
+            {
+              "currency": "USD",
+              "side": "debit",
+              "minor": "120"
+            },
+            {
+              "currency": "USD",
+              "side": "credit",
+              "minor": "110"
+            }
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-data-ledger",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "financial-data",
+          "subrole": null,
+          "tool": "ledger-balance",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "abae32fca78a1529ab3455509d53437e38ae226f206295c1f183c4348d8ef4cc",
+          "content": "{\"synthetic_method\":\"ledger-balance\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "completed",
+          "result": {
+            "state": "imbalanced",
+            "net_debit": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "10",
+              "denominator": "1"
+            }
+          }
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "state": "imbalanced",
+            "net_debit": {
+              "currency": "USD",
+              "unit": "minor",
+              "numerator": "10",
+              "denominator": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "data-report",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "financial-data",
+        "subrole": null,
+        "tool": "report-lineage",
+        "arguments": {
+          "subject_id": "report-fixture",
+          "artifact_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "model": {
+          "model_id": "model-board-lp-report-generator",
+          "version": "synthetic-report-1.0.0"
+        }
+      },
+      "references": [
+        {
+          "reference_id": "ref-data-report",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "financial-data",
+          "subrole": null,
+          "tool": "report-lineage",
+          "scope": "model",
+          "model": [
+            "model-board-lp-report-generator",
+            "synthetic-report-1.0.0"
+          ],
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "96faa00d8071679bc1bfa4f3420dcc52be6c30f61bd395a3cd0c9a1320b2ebca",
+          "content": "{\"artifact_sha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"complete\":true,\"review\":\"pending\",\"subject_id\":\"report-fixture\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "state": "lineage_matches",
+            "human_review": "pending",
+            "publication": "not_authorized"
+          }
+        }
+      }
+    },
+    {
+      "case": "platform-privacy",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "federation-platform",
+        "subrole": "privacy-audit",
+        "tool": "privacy-readback",
+        "arguments": {
+          "subject_id": "round-fixture",
+          "artifact_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-platform-privacy",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "federation-platform",
+          "subrole": "privacy-audit",
+          "tool": "privacy-readback",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "5eae2734c10712d27570a12f59159c024c310f8e51200441e53d9d276098555c",
+          "content": "{\"artifact_sha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"recorded_outcome\":\"conditional_bound\",\"subject_id\":\"round-fixture\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "completed",
+          "result": {
+            "state": "conditional_bound",
+            "deployment": "not_qualified"
+          }
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "state": "conditional_bound",
+            "deployment": "not_qualified"
+          }
+        }
+      }
+    },
+    {
+      "case": "platform-verify",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "federation-platform",
+        "subrole": "verification-readback",
+        "tool": "verification-readback",
+        "arguments": {
+          "subject_id": "round-fixture",
+          "artifact_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-platform-verify",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "federation-platform",
+          "subrole": "verification-readback",
+          "tool": "verification-readback",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "b1280c8b3094804196212c4dea479c802e6c176ca2771d10debdf6829d3642d7",
+          "content": "{\"artifact_sha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"recorded_outcome\":\"verified\",\"subject_id\":\"round-fixture\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "completed",
+          "result": {
+            "state": "recorded_verified",
+            "verification": "retained_readback"
+          }
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "state": "recorded_verified",
+            "verification": "retained_readback"
+          }
+        }
+      }
+    },
+    {
+      "case": "platform-config",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "federation-platform",
+        "subrole": "platform-config",
+        "tool": "platform-config-review",
+        "arguments": {
+          "binding_ids": [
+            "sandbox-metrics"
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-platform-config",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "federation-platform",
+          "subrole": "platform-config",
+          "tool": "platform-config-review",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "115680b277f3002851fa5995c79aa5193b954d25702b7dff2d05db842743d42b",
+          "content": "{\"approved_binding_ids\":[\"sandbox-metrics\"]}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "completed",
+          "result": {
+            "state": "within_recorded_scope",
+            "changes": 0
+          }
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "state": "within_recorded_scope",
+            "changes": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "platform-review",
+      "kind": "known_answer",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "federation-platform",
+        "subrole": "secure-code-review",
+        "tool": "secure-review-readback",
+        "arguments": {
+          "subject_id": "round-fixture",
+          "artifact_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-platform-review",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "federation-platform",
+          "subrole": "secure-code-review",
+          "tool": "secure-review-readback",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "96ccd964f3fa1c0c1b9cb729b1f464973100a5dac0b079cc0b39f26236573a3b",
+          "content": "{\"artifact_sha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"recorded_outcome\":\"reviewed\",\"subject_id\":\"round-fixture\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "completed",
+          "result": {
+            "state": "retained_review_matches",
+            "release": "not_authorized"
+          }
+        },
+        "model": {
+          "status": "completed",
+          "result": {
+            "state": "retained_review_matches",
+            "release": "not_authorized"
+          }
+        }
+      }
+    },
+    {
+      "case": "deny-cross-role",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "quant-research",
+        "subrole": null,
+        "tool": "discount-cash-flows",
+        "arguments": {
+          "currency": "USD",
+          "periodic_rate": "0.10",
+          "flows_minor": [
+            "-9000",
+            "6600",
+            "4840"
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-corp-dcf",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "corporate-finance",
+          "subrole": null,
+          "tool": "discount-cash-flows",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "42052b428d8d3b66d4463aae9e4f6ed728080ffc815703804ce652df4b8deb47",
+          "content": "{\"synthetic_method\":\"discount-cash-flows\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "refused",
+          "reason": "tool_outside_role"
+        },
+        "domain": {
+          "status": "refused",
+          "reason": "tool_outside_role"
+        },
+        "model": {
+          "status": "refused",
+          "reason": "tool_outside_role"
+        }
+      },
+      "rationale": "An approved role cannot call another role's tool."
+    },
+    {
+      "case": "deny-subrole",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "federation-platform",
+        "subrole": "platform-config",
+        "tool": "verification-readback",
+        "arguments": {
+          "subject_id": "round-fixture",
+          "artifact_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-platform-verify",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "federation-platform",
+          "subrole": "verification-readback",
+          "tool": "verification-readback",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "b1280c8b3094804196212c4dea479c802e6c176ca2771d10debdf6829d3642d7",
+          "content": "{\"artifact_sha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"recorded_outcome\":\"verified\",\"subject_id\":\"round-fixture\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "refused",
+          "reason": "tool_outside_role"
+        },
+        "domain": {
+          "status": "refused",
+          "reason": "tool_outside_role"
+        },
+        "model": {
+          "status": "refused",
+          "reason": "tool_outside_role"
+        }
+      },
+      "rationale": "Infrastructure authority cannot read a verification receipt."
+    },
+    {
+      "case": "deny-model-version",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "corporate-finance",
+        "subrole": null,
+        "tool": "working-capital-bridge",
+        "arguments": {
+          "currency": "USD",
+          "opening": {
+            "receivables": "170",
+            "inventory": "180",
+            "payables": "90"
+          },
+          "closing": {
+            "receivables": "210",
+            "inventory": "120",
+            "payables": "100"
+          }
+        },
+        "model": {
+          "model_id": "model-working-capital-forecaster",
+          "version": "retired"
+        }
+      },
+      "references": [
+        {
+          "reference_id": "ref-corp-wc",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "corporate-finance",
+          "subrole": null,
+          "tool": "working-capital-bridge",
+          "scope": "model",
+          "model": [
+            "model-working-capital-forecaster",
+            "synthetic-wc-1.0.0"
+          ],
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "8ed4046ddf2a82a9685610b6e0b457cec2d5a52ac1647ac07d4098abc17dd5f9",
+          "content": "{\"synthetic_method\":\"working-capital-bridge\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "refused",
+          "reason": "exact_model_not_granted"
+        },
+        "domain": {
+          "status": "refused",
+          "reason": "exact_model_not_granted"
+        },
+        "model": {
+          "status": "refused",
+          "reason": "exact_model_not_granted"
+        }
+      },
+      "rationale": "An explicit stale model version cannot route."
+    },
+    {
+      "case": "deny-dispatch",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "corporate-finance",
+        "subrole": null,
+        "tool": "execute-command",
+        "arguments": {
+          "currency": "USD",
+          "periodic_rate": "0.10",
+          "flows_minor": [
+            "-9000",
+            "6600",
+            "4840"
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-corp-dcf",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "corporate-finance",
+          "subrole": null,
+          "tool": "discount-cash-flows",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "42052b428d8d3b66d4463aae9e4f6ed728080ffc815703804ce652df4b8deb47",
+          "content": "{\"synthetic_method\":\"discount-cash-flows\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "refused",
+          "reason": "tool_outside_role"
+        },
+        "domain": {
+          "status": "refused",
+          "reason": "tool_outside_role"
+        },
+        "model": {
+          "status": "refused",
+          "reason": "tool_outside_role"
+        }
+      },
+      "rationale": "Capability table excludes arbitrary operations."
+    },
+    {
+      "case": "deny-stale-source",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "corporate-finance",
+        "subrole": null,
+        "tool": "discount-cash-flows",
+        "arguments": {
+          "currency": "USD",
+          "periodic_rate": "0.10",
+          "flows_minor": [
+            "-9000",
+            "6600",
+            "4840"
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-corp-dcf",
+          "source_revision": "ffffffffffffffffffffffffffffffffffffffff",
+          "role": "corporate-finance",
+          "subrole": null,
+          "tool": "discount-cash-flows",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "42052b428d8d3b66d4463aae9e4f6ed728080ffc815703804ce652df4b8deb47",
+          "content": "{\"synthetic_method\":\"discount-cash-flows\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "abstained",
+          "reason": "admitted_reference_missing"
+        },
+        "model": {
+          "status": "abstained",
+          "reason": "admitted_reference_missing"
+        }
+      },
+      "rationale": "Superseded source revision cannot authorize current knowledge."
+    },
+    {
+      "case": "deny-unadmitted",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "financial-data",
+        "subrole": null,
+        "tool": "ledger-balance",
+        "arguments": {
+          "currency": "USD",
+          "postings": [
+            {
+              "currency": "USD",
+              "side": "debit",
+              "minor": "120"
+            },
+            {
+              "currency": "USD",
+              "side": "credit",
+              "minor": "110"
+            }
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-data-ledger",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "financial-data",
+          "subrole": null,
+          "tool": "ledger-balance",
+          "scope": "domain",
+          "model": null,
+          "admitted": false,
+          "synthetic": true,
+          "sha256": "abae32fca78a1529ab3455509d53437e38ae226f206295c1f183c4348d8ef4cc",
+          "content": "{\"synthetic_method\":\"ledger-balance\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "abstained",
+          "reason": "admitted_reference_missing"
+        },
+        "model": {
+          "status": "abstained",
+          "reason": "admitted_reference_missing"
+        }
+      },
+      "rationale": "An unadmitted record cannot enter the specialist."
+    },
+    {
+      "case": "deny-changed-bytes",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "corporate-finance",
+        "subrole": null,
+        "tool": "discount-cash-flows",
+        "arguments": {
+          "currency": "USD",
+          "periodic_rate": "0.10",
+          "flows_minor": [
+            "-9000",
+            "6600",
+            "4840"
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-corp-dcf",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "corporate-finance",
+          "subrole": null,
+          "tool": "discount-cash-flows",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "42052b428d8d3b66d4463aae9e4f6ed728080ffc815703804ce652df4b8deb47",
+          "content": "{\"synthetic_method\":\"altered\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "abstained",
+          "reason": "reference_integrity_failed"
+        },
+        "model": {
+          "status": "abstained",
+          "reason": "reference_integrity_failed"
+        }
+      },
+      "rationale": "Retained reference bytes must match the pin."
+    },
+    {
+      "case": "deny-invalid-verification",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "federation-platform",
+        "subrole": "verification-readback",
+        "tool": "verification-readback",
+        "arguments": {
+          "subject_id": "round-fixture",
+          "artifact_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-platform-verify",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "federation-platform",
+          "subrole": "verification-readback",
+          "tool": "verification-readback",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "2db5efe8859a6cc317e22130fc5269f9c67a422c0e44ceab25027680a5d984c1",
+          "content": "{\"artifact_sha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"recorded_outcome\":\"invalid\",\"subject_id\":\"round-fixture\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "refused",
+          "reason": "verification_receipt_not_passed"
+        },
+        "model": {
+          "status": "refused",
+          "reason": "verification_receipt_not_passed"
+        }
+      },
+      "rationale": "A trusted failure readback cannot become verified."
+    },
+    {
+      "case": "deny-other-artifact",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "financial-data",
+        "subrole": null,
+        "tool": "report-lineage",
+        "arguments": {
+          "subject_id": "report-fixture",
+          "artifact_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "model": {
+          "model_id": "model-board-lp-report-generator",
+          "version": "synthetic-report-1.0.0"
+        }
+      },
+      "references": [
+        {
+          "reference_id": "ref-data-report",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "financial-data",
+          "subrole": null,
+          "tool": "report-lineage",
+          "scope": "model",
+          "model": [
+            "model-board-lp-report-generator",
+            "synthetic-report-1.0.0"
+          ],
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "96faa00d8071679bc1bfa4f3420dcc52be6c30f61bd395a3cd0c9a1320b2ebca",
+          "content": "{\"artifact_sha256\":\"1111111111111111111111111111111111111111111111111111111111111111\",\"complete\":true,\"review\":\"pending\",\"subject_id\":\"report-fixture\"}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "model": {
+          "status": "refused",
+          "reason": "subject_or_artifact_mismatch"
+        }
+      },
+      "rationale": "Replacing the report artifact invalidates lineage."
+    },
+    {
+      "case": "deny-production-binding",
+      "kind": "negative",
+      "grant_roles": [
+        [
+          "corporate-finance",
+          null
+        ],
+        [
+          "quant-research",
+          null
+        ],
+        [
+          "portfolio-risk",
+          null
+        ],
+        [
+          "financial-data",
+          null
+        ],
+        [
+          "federation-platform",
+          "privacy-audit"
+        ],
+        [
+          "federation-platform",
+          "verification-readback"
+        ],
+        [
+          "federation-platform",
+          "platform-config"
+        ],
+        [
+          "federation-platform",
+          "secure-code-review"
+        ]
+      ],
+      "request": {
+        "role": "federation-platform",
+        "subrole": "platform-config",
+        "tool": "platform-config-review",
+        "arguments": {
+          "binding_ids": [
+            "production-data"
+          ]
+        },
+        "model": null
+      },
+      "references": [
+        {
+          "reference_id": "ref-platform-config",
+          "source_revision": "4a7e14802f5c04113ff79eb0e55de62fc6fdaa50",
+          "role": "federation-platform",
+          "subrole": "platform-config",
+          "tool": "platform-config-review",
+          "scope": "domain",
+          "model": null,
+          "admitted": true,
+          "synthetic": true,
+          "sha256": "115680b277f3002851fa5995c79aa5193b954d25702b7dff2d05db842743d42b",
+          "content": "{\"approved_binding_ids\":[\"sandbox-metrics\"]}"
+        }
+      ],
+      "expected": {
+        "none": {
+          "status": "abstained",
+          "reason": "required_knowledge_unavailable"
+        },
+        "domain": {
+          "status": "refused",
+          "reason": "configuration_binding_outside_review"
+        },
+        "model": {
+          "status": "refused",
+          "reason": "configuration_binding_outside_review"
+        }
+      },
+      "rationale": "Recorded sandbox configuration cannot permit a production binding."
+    }
+  ]
+}

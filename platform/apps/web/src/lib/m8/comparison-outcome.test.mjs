@@ -31,5 +31,5 @@ test("swapping the runs keeps the same facts with the roles exchanged", () => {
 test("comparing a run with itself is stated, not shown as a zero difference", () => {
   const outcome = comparisonOutcome(baseline, baseline);
   assert.equal(outcome.sameRun, true);
-  assert.match(outcome.shortfall, /same run, so there is nothing to compare/);
+  assert.match(outcome.shortfall, /^Base and comparison are both RUN-2291\. A comparison needs two different runs, so no difference is calculated and no zero is shown as a result\.$/);
 });

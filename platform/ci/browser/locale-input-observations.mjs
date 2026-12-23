@@ -59,6 +59,12 @@ try {
       const calculatedAs = reading ? Number(/calculated as (-?[\d.e+-]+)/.exec(reading)?.[1]) : null;
       const row = { locale, id, field, typed, intended, reading, calculatedAs, accepted: created, refused: invalid === "true",
         error: invalid === "true" ? error : null, url: after.replace(base, ""), nonGetRequests: [...requests] };
+      // Percentage fields show a "Read as … calculated as x" line; an accepted percentage without a parseable one is a
+      // failure, not a skipped check. USD fields have no reading line, so the bound below cannot judge them: their
+      // outcome is recorded (accepted/refused) and the README says so.
+      if (created && id === "A-03") {
+        assert.ok(calculatedAs !== null && Number.isFinite(calculatedAs), `${locale} ${id} ${JSON.stringify(typed)} was accepted without a parseable reading: ${JSON.stringify(reading)}`);
+      }
       // The one absolute rule: a decimal is never read 10x (or more) too large.
       if (intended && calculatedAs !== null && Number.isFinite(calculatedAs)) {
         assert.ok(Math.abs(calculatedAs) < Math.abs(intended) * 10, `${locale} ${id} ${JSON.stringify(typed)} read as ${calculatedAs}`);

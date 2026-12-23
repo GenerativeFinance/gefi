@@ -23,6 +23,11 @@ import { DemoLicence } from "./demo-licence";
 import { startLicence } from "@/lib/m8/demo-licence";
 import { marketplaceComparisonHref } from "@/lib/m8/marketplace-comparison";
 import { LISTING, newListingUseRestriction, type Publication } from "@/lib/m8/listing-publication";
+import { g07Href, type BoardState } from "@/lib/m8/g07-board";
+import { BoardStateBanner } from "./g07-board";
+
+/** Query parameters other pages use on /marketplace; the filter mirror keeps them. */
+const KEPT_PARAMS = ["state", "detail", "view"] as const;
 
 /**
  * Marketplace discovery for a finance team choosing a model for one question (#106).
@@ -32,7 +37,13 @@ import { LISTING, newListingUseRestriction, type Publication } from "@/lib/m8/li
  * detail destination restores the original filters. Licence, price and entitlement are
  * separate facts; none is a grant, a charge or a checkout.
  */
-export function MarketplaceDiscovery({ publication }: { publication: Publication }) {
+export function MarketplaceDiscovery({ publication, catalogueState = "", detailDemo = null }: {
+  publication: Publication;
+  /** G07-S01 demo state that needs a catalogue service ("unavailable", "offline"). */
+  catalogueState?: string;
+  /** G07-S02 demo state that needs an entitlement or licence service. */
+  detailDemo?: BoardState | null;
+}) {
   const { moduleDrafts, keepModuleDraft, marketplaceLicences: licences, keepMarketplaceLicence } = useWorkspace();
   const [search, setSearch] = useState("");
   const [modelClass, setClass] = useState("");
@@ -56,7 +67,11 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
   }, []);
   useEffect(() => {
     if (!restored) return;
-    const next = marketSearch({ q: search, class: modelClass, ...facets, model: modelId });
+    const params = new URLSearchParams(marketSearch({ q: search, class: modelClass, ...facets, model: modelId }));
+    const current = new URLSearchParams(window.location.search);
+    for (const key of KEPT_PARAMS) { const value = current.get(key); if (value) params.set(key, value); }
+    const text = params.toString();
+    const next = text ? `?${text}` : "";
     if (next !== window.location.search) {
       window.history.replaceState(window.history.state, "", `${window.location.pathname}${next}${window.location.hash}`);
     }
@@ -68,7 +83,9 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
   const listing = marketListing(model.id);
   const newUseRestriction = newListingUseRestriction(publication, model.id, model.version);
   const filters = { q: search, class: modelClass, ...facets };
-  const results = filterMarket(filters);
+  const catalogueDown = catalogueState === "unavailable";
+  const results = catalogueDown ? [] : filterMarket(filters);
+  const factsDown = detailDemo?.key === "unavailable" || detailDemo?.key === "offline";
   const active = activeFilterCount(filters);
   const placement = selectionPlacement(results, model.id);
   // After an explicit return, focus the restored heading once it has rendered as a result.
@@ -178,11 +195,11 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
             </button>
           )}
         </fieldset>
-        <p role="status" className="sm">
-          {results.length} of {MODELS.length} demo descriptors
-          {active > 0 && ` · ${active} ${active === 1 ? "filter" : "filters"} applied`}; no subscription or performance claims.
+        <p role="status" className="sm" data-testid="catalogue-count">
+          {catalogueDown ? "Unavailable · the catalogue could not be loaded; nothing is counted" : <>{results.length} of {MODELS.length} demo descriptors
+          {active > 0 && ` · ${active} ${active === 1 ? "filter" : "filters"} applied`}; no subscription or performance claims.</>}
         </p>
-        {!results.length ? (
+        {catalogueDown ? null : !results.length ? (
           <>
             <StatePanel title="No matching descriptors">
               Clear the search or loosen a filter. No data was fetched from a marketplace.
@@ -228,6 +245,7 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
       ) : (
         <section className="card col" aria-label="Selected descriptor">
           <h2 id="marketplace-selection" className="b" ref={detailHeading} tabIndex={-1}>{model.name} v{model.version}</h2>
+          {detailDemo && <BoardStateBanner id="detail-state" state={detailDemo} demo here={`/marketplace?model=${model.id}`} live={[]} level={3} />}
           <p className="sm">{listing.question}</p>
           <dl className="kvs sm">
             <dt>Expected output</dt><dd>{listing.output}</dd>
@@ -251,12 +269,31 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
               Compare versions
             </Link>
           )}
-          <DemoLicence
-            name={`${model.name} v${model.version}`}
-            licence={licence}
-            newUseRestriction={newUseRestriction}
-            onChange={keepMarketplaceLicence}
-          />
+          {factsDown ? (
+            <section className="col" aria-label={`Licence facts for ${model.name} v${model.version}`} data-testid="licence-facts-unavailable">
+              <h3 className="b sm">Licence facts</h3>
+              <div className="g3">
+                <div className="card col"><h4 className="sec">1 · Entitlement</h4><p className="sm b">Unavailable</p><p className="xs mu">The entitlement record could not be read. This is not “No” and not “Expired”.</p></div>
+                <div className="card col"><h4 className="sec">2 · Execution</h4><p className="sm b">Unavailable</p><p className="xs mu">Nothing is unlocked or locked until the record can be read.</p></div>
+                <div className="card col"><h4 className="sec">3 · Capital</h4><p className="sm b">USD 0 allocated</p><p className="xs mu">A licence never moves or reserves money.</p></div>
+              </div>
+            </section>
+          ) : (
+            <DemoLicence
+              name={`${model.name} v${model.version}`}
+              licence={licence}
+              newUseRestriction={newUseRestriction}
+              onChange={keepMarketplaceLicence}
+            />
+          )}
+          <nav aria-label={`More about ${model.name} v${model.version}`} className="row" style={{ flexWrap: "wrap" }}>
+            <Link className="btn" href={`/marketplace/entitlements/request?model=${model.id}&version=${model.version}`}>Request an entitlement</Link>
+            {model.owner === "Kenji Mori"
+              ? <Link className="btn" href="/marketplace/developers/kenji-mori">Open profile · {model.owner}</Link>
+              : <Link className="btn" href={g07Href("developers")}>Find the developer · {model.owner}</Link>}
+            <Link className="btn" href={g07Href("entitlements")}>Your entitlements</Link>
+            <Link className="btn" href={g07Href("licensing")}>Why there is no price</Link>
+          </nav>
           <p className="xs mu">
             Proposed use for a draft: internal research only. Rights and commercial terms are unreviewed; a draft grants no
             entitlement, capital allocation or execution rights.

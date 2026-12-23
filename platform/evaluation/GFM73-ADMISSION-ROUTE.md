@@ -19,8 +19,8 @@ Once a route is chosen, the implementation goes to these owners:
 
 - S08: shared admission and criteria.
 - S09: registry, declarations and catalogue register.
-- S06: the GF-M admission-bundle move in open PR #1321 (#1262 PR 1), which
-  any registration edit has to follow or go through.
+- S06: the GF-M admission-bundle move in PR #1321 (#1262 PR 1, merged on
+  15 December 2026 as `85ca8c6a`), which any registration edit follows.
 - S02: `ci/run.py`, if a new tier is needed.
 - S07: dataset snapshots and rights (#1257).
 
@@ -69,8 +69,9 @@ Prerequisites at `7ea8ec55`:
    (`ci/gfm-experiment-admission.mts`): not started, shared file.**
    `loadProtocols` requires the protocol folder to equal that list exactly. So
    the protocol and the registration have to land together. This is an S08/S09
-   edit, sequenced after or through S06's open #1321, which moves this
-   admission bundle into `@gefi/schemas`. This session must not edit it.
+   edit, sequenced after S06's #1321, which moved this admission bundle into
+   `@gefi/schemas` (merged on 15 December 2026, `85ca8c6a`; the registration list
+   is still in `ci/gfm-experiment-admission.mts` L27 on `49803a89`). This session must not edit it.
 4. **A declared measurement and runner entry for GF-M73: not started.** It
    follows the GF-M61 to GF-M66 pattern and is owned by S08.
 

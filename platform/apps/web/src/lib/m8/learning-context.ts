@@ -25,9 +25,9 @@ export const METRIC_HELP = {
   },
   runway: {
     label: "Runway · full non-negative months",
-    node: "O-02 = last t with D-05(t) ≥ 0",
+    node: "O-02 = number of full months before the first D-05(t) < 0",
     answer:
-      "Runway counts the full months, from Jan 2027, in which end-of-month cash stays at or above zero. 24+ means no shortfall inside the 24-month horizon, not unlimited funding.",
+      "Runway counts the full months before the first negative month-end cash balance. Zero itself does not end runway. A later recovery leaves the first shortfall date and runway count unchanged. 24+ means no shortfall inside the 24-month horizon.",
     anchor: "m2",
   },
   reconciliation: {
@@ -51,6 +51,19 @@ export const WORKED_EXAMPLE = {
 } as const;
 
 export const METHOD_ARTICLE = "/resources/methods/runway-calculation";
+
+export const RUNWAY_METHOD_SECTION = "mdl-0007-v1-3";
+export const RUNWAY_METHOD_HREF = `${METHOD_ARTICLE}#${RUNWAY_METHOD_SECTION}`;
+
+/** A catalogue model or another revision needs its own reviewed method. */
+export function runwayMethodHref(
+  identity: Readonly<{ modelId: string; modelVersion: string }>,
+  metric?: Metric,
+): string | undefined {
+  if (identity.modelId !== WORKED_EXAMPLE.modelId || identity.modelVersion !== WORKED_EXAMPLE.modelVersion)
+    return undefined;
+  return metric ? `${RUNWAY_METHOD_HREF}-${METRIC_HELP[metric].anchor}` : RUNWAY_METHOD_HREF;
+}
 
 export type LearningOrigin = Readonly<{
   run: string;

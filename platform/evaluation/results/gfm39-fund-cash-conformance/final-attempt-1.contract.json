@@ -1,0 +1,120 @@
+{
+  "registeredStatus": "passed",
+  "criteria": [
+    {
+      "id": "hand-reference",
+      "metricId": "hand-reference-mismatches",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Check every registered independent expectation in every frozen case."
+    },
+    {
+      "id": "archive-replay",
+      "metricId": "archive-replay-mismatches",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Compare every full output, including declared errors and proof refusals, to the pinned archived observation. A computed output must carry its registered version."
+    },
+    {
+      "id": "stress-reconciliation",
+      "metricId": "stress-reconciliation-violations",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Each baseline and feasible stress must expose the nine named zero-residual checks for calls, distributions, contributions, fulfilment, cash, unpaid balances, commitments, recall capacity and recycling. Expose missing checks as failures."
+    },
+    {
+      "id": "stress-gap-scope",
+      "metricId": "stress-gap-scope-violations",
+      "unit": "evaluated cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Recompute the maximum funding gap and the identities that attain it from baseline and computed stresses. Keep infeasible stresses out of the maximum and list them separately."
+    },
+    {
+      "id": "call-date-population",
+      "metricId": "call-date-population-violations",
+      "unit": "call bundles",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Recount call-date outcomes and exact frequencies from all scenario rows, count feasibility per outcome and verify nearest-rank dates, with beyond-term last."
+    },
+    {
+      "id": "gap-population",
+      "metricId": "gap-population-violations",
+      "unit": "evaluated cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Recount the first funding-gap outcomes from feasible rows only and verify reported feasible and infeasible counts. Cash dispersion uses the feasible denominator. No feasible scenario yields tagged unavailable results."
+    },
+    {
+      "id": "repeatability",
+      "metricId": "repeatability-mismatches",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Re-execute all frozen cases and compare canonical outputs with the first execution. Inputs must remain unchanged."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "hand-reference-mismatches",
+      "value": 0.0,
+      "unit": "checks",
+      "denominator": 129,
+      "interval": null
+    },
+    {
+      "id": "archive-replay-mismatches",
+      "value": 0.0,
+      "unit": "cases",
+      "denominator": 22,
+      "interval": null
+    },
+    {
+      "id": "stress-reconciliation-violations",
+      "value": 0.0,
+      "unit": "checks",
+      "denominator": 99,
+      "interval": null
+    },
+    {
+      "id": "stress-gap-scope-violations",
+      "value": 0.0,
+      "unit": "evaluated cases",
+      "denominator": 6,
+      "interval": null
+    },
+    {
+      "id": "call-date-population-violations",
+      "value": 0.0,
+      "unit": "call bundles",
+      "denominator": 8,
+      "interval": null
+    },
+    {
+      "id": "gap-population-violations",
+      "value": 0.0,
+      "unit": "evaluated cases",
+      "denominator": 7,
+      "interval": null
+    },
+    {
+      "id": "repeatability-mismatches",
+      "value": 0.0,
+      "unit": "cases",
+      "denominator": 22,
+      "interval": null
+    }
+  ],
+  "limitations": [
+    "Projection of the retained GF-M39 final attempt 1 into the shared criterion and metric form (#73); the attempt file is unchanged and remains the record.",
+    "The 22 frozen cases are synthetic owner references (core, scenarios, stress and dispersion); passing measures arithmetic conformance only, not forecast accuracy or investment utility.",
+    "forecast-error stays unavailable: No permitted realized fund or LP cash-flow observations matched to these synthetic plans.",
+    "Not admitted: no dataset snapshot, research split or durable admission receipt is bound here."
+  ],
+  "sourceProtocolSha256": "4e9ac8317fef55e36b2db8db3203b17805448dc6b4bc78946ba9567db6ee7989",
+  "sourceReportSha256": "d66928597599e4cfb0553e0f49509c2e489643ff5478463c0937dabf720b7742"
+}

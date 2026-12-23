@@ -206,33 +206,40 @@ class Queue:
         `outcome` is `done`, `retry_scheduled`, `dead` or `lost_race` (another worker committed it first).
         """
         row = self._db().execute(
-            "SELECT message_id, project, payload, attempts FROM messages WHERE state = 'pending'"
-            " AND next_attempt_at <= ? ORDER BY next_attempt_at, enqueued_at, message_id LIMIT 1", (now,)).fetchone()
+            "SELECT m.message_id, m.project, m.payload, m.attempts, COALESCE(d.replays, 0)"
+            " FROM messages AS m LEFT JOIN dead_letters AS d ON m.message_id = d.message_id"
+            " WHERE m.state = 'pending' AND m.next_attempt_at <= ?"
+            " ORDER BY m.next_attempt_at, m.enqueued_at, m.message_id LIMIT 1", (now,)).fetchone()
         if row is None:
             return None
-        message_id, project, payload, attempts = row
+        message_id, project, payload, attempts, replays = row
+        version = (attempts, replays)
         attempt = attempts + 1
         try:
             produced = handler(project, bytes(payload))
         except Poison as poison:
-            return self._dead(message_id, project, attempts, attempt, "poison", now, poison.code)
+            return self._dead(message_id, project, version, attempt, "poison", now, poison.code)
         except Retryable as retry:
-            return self._retry(message_id, project, attempts, attempt, retry.code, now)
+            return self._retry(message_id, project, version, attempt, retry.code, now)
         except Exception as error:  # noqa: BLE001 - an unexpected handler error is transient until proven otherwise
             code = "handler_error_" + re.sub(r"[^a-z0-9_]", "", type(error).__name__.lower())[:40]
-            return self._retry(message_id, project, attempts, attempt, code, now)
+            return self._retry(message_id, project, version, attempt, code, now)
         bodies = _validated(produced)
         if bodies is None:
-            return self._dead(message_id, project, attempts, attempt, "handler_output_invalid", now)
-        return self._commit(message_id, project, attempts, bodies, now)
+            return self._dead(message_id, project, version, attempt, "handler_output_invalid", now)
+        return self._commit(message_id, project, version, bodies, now)
 
-    def _still_ours(self, db, message_id: str, attempts: int) -> bool:
-        current = db.execute("SELECT state, attempts FROM messages WHERE message_id = ?", (message_id,)).fetchone()
-        return current == ("pending", attempts)
+    def _still_ours(self, db, message_id: str, version: tuple[int, int]) -> bool:
+        current = db.execute(
+            "SELECT m.state, m.attempts, COALESCE(d.replays, 0)"
+            " FROM messages AS m LEFT JOIN dead_letters AS d ON m.message_id = d.message_id"
+            " WHERE m.message_id = ?", (message_id,)).fetchone()
+        return current == ("pending", *version)
 
-    def _commit(self, message_id, project, attempts, bodies, now) -> dict:
+    def _commit(self, message_id, project, version, bodies, now) -> dict:
+        attempt = version[0] + 1
         with self._transaction() as db:
-            if not self._still_ours(db, message_id, attempts):
+            if not self._still_ours(db, message_id, version):
                 db.rollback_quietly()
                 return {"message_id": message_id, "outcome": "lost_race"}
             for key, body in bodies:
@@ -244,7 +251,7 @@ class Queue:
                                " VALUES (?, ?, ?, ?, ?, ?)", (project, key, body, digest, message_id, now))
                 elif existing[0] != digest:
                     db.rollback_quietly()
-                    return self._dead(message_id, project, attempts, attempts + 1, "record_conflict", now, key)
+                    return self._dead(message_id, project, version, attempt, "record_conflict", now, key)
             self._crash_hook("after_records")
             db.execute("INSERT INTO checkpoints (project, committed, last_message_id, updated_at) VALUES (?, 1, ?, ?)"
                        " ON CONFLICT (project) DO UPDATE SET committed = committed + 1,"
@@ -252,15 +259,15 @@ class Queue:
                        (project, message_id, now))
             self._crash_hook("after_checkpoint")
             db.execute("UPDATE messages SET state = 'done', attempts = ?, last_error = NULL, updated_at = ?"
-                       " WHERE message_id = ?", (attempts + 1, now, message_id))
+                       " WHERE message_id = ?", (attempt, now, message_id))
             self._audit(db, now, "system", "processed", message_id, str(len(bodies)))
         return {"message_id": message_id, "outcome": "done", "records": len(bodies)}
 
-    def _retry(self, message_id, project, attempts, attempt, code, now) -> dict:
+    def _retry(self, message_id, project, version, attempt, code, now) -> dict:
         if attempt >= self.config.max_attempts:
-            return self._dead(message_id, project, attempts, attempt, "retries_exhausted", now, code)
+            return self._dead(message_id, project, version, attempt, "retries_exhausted", now, code)
         with self._transaction() as db:
-            if not self._still_ours(db, message_id, attempts):
+            if not self._still_ours(db, message_id, version):
                 db.rollback_quietly()
                 return {"message_id": message_id, "outcome": "lost_race"}
             due = now + self.config.backoff(attempt)
@@ -269,10 +276,10 @@ class Queue:
             self._audit(db, now, "system", "retry_scheduled", message_id, f"{code} attempt={attempt} due={due}")
         return {"message_id": message_id, "outcome": "retry_scheduled", "attempt": attempt, "next_attempt_at": due}
 
-    def _dead(self, message_id, project, attempts, attempt, reason, now, code: str | None = None) -> dict:
+    def _dead(self, message_id, project, version, attempt, reason, now, code: str | None = None) -> dict:
         assert reason in DEAD_REASONS
         with self._transaction() as db:
-            if not self._still_ours(db, message_id, attempts):
+            if not self._still_ours(db, message_id, version):
                 db.rollback_quietly()
                 return {"message_id": message_id, "outcome": "lost_race"}
             db.execute("UPDATE messages SET state = 'dead', attempts = ?, last_error = ?, updated_at = ?"
