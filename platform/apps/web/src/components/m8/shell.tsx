@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { NAV, breadcrumbHref, searchDestinations } from "@/lib/m8/navigation";
+import { DESTINATIONS, NAV, SEARCH_PAGES, breadcrumbHref, pagesFound, searchDestinations } from "@/lib/m8/navigation";
+import { useBrowserOffline } from "@/components/site/use-browser-offline";
 import { Icon } from "./icon";
 import { FinancialNavLink } from "./financial-nav-link";
 
@@ -25,8 +26,22 @@ export const DEFAULT_AXES: Axis[] = [
 // Back and Forward restore the earlier scroll position, so fragment landing (in Shell) skips history navigations.
 let lastHistoryNavigation = 0;
 if (typeof window !== "undefined") window.addEventListener("popstate", () => { lastHistoryNavigation = Date.now(); });
+// G01-S11/S14: a page chosen in the navigation (sidebar or drawer) gets focus on its main content once its shell mounts.
+// A time, not a flag, so a navigation that never completed cannot move focus on a later, unrelated page.
+let focusMainAfter = 0;
+const DRAWER_QUERY = "(max-width:1100px)";
+const FOCUSABLE = "a[href], button:not(:disabled), summary";
 
 export type MobileAction = { label: string; primary: boolean; href: string | null };
+
+/** Service pages (G01-S13): identity and project come from the page's own access check, never from the demo. */
+export type ShellSession = {
+  identity: string;
+  project: string;
+  projectHref: string;
+  action: { label: string; href: string } | null;
+  announce: string;
+};
 
 export function Shell({
   active,
@@ -36,6 +51,7 @@ export function Shell({
   axes = DEFAULT_AXES,
   serviceScope = false,
   mobileActions,
+  session,
   children,
 }: {
   active: string;
@@ -46,11 +62,51 @@ export function Shell({
   /** Service pages resolve identity, persistence and assurance from their owner API. */
   serviceScope?: boolean;
   mobileActions?: MobileAction[];
+  /** Opt-in service header; without it the demo header is unchanged. */
+  session?: ShellSession;
   children: ReactNode;
 }) {
   const contextProject=project??(crumbs.includes("Atlas Runway Plan")?"Atlas Runway Plan":crumbs.includes("SME Credit Pilot")?"SME Credit Pilot":"All demo projects");
   const projectId=contextProject==="Atlas Runway Plan"?"PRJ-014":contextProject==="SME Credit Pilot"?"PRJ-011":contextProject==="Synthetic Ledger Study"?"PRJ-016":"";
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const drawer = navigationOpen && narrow;
+  const currentPage = DESTINATIONS.find(item => item.key === active);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  // Widening past the breakpoint turns the drawer back into the sidebar; focus stays where it is.
+  useEffect(() => {
+    const media = window.matchMedia(DRAWER_QUERY);
+    const update = () => { setNarrow(media.matches); if (!media.matches) setNavigationOpen(false); };
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  useEffect(() => { if (drawer) closeButton.current?.focus(); }, [drawer]);
+  useEffect(() => {
+    const chosen = focusMainAfter;
+    // Consumed by the first shell that mounts, so a later Back or Forward within the window does not move focus.
+    focusMainAfter = 0;
+    if (!chosen || Date.now() - chosen > 10000) return;
+    // A streamed page may move its content into place after mounting, which drops focus to <body>; for a short
+    // while put it back on main, until the user or the page moves focus somewhere else.
+    const main = () => document.getElementById("workspace-main");
+    const until = Date.now() + 3000;
+    let frame = 0, done = false;
+    const keep = () => {
+      const focused = document.activeElement;
+      if (!focused || focused === document.body) main()?.focus({ preventScroll: true });
+      else if (focused !== main()) { done = true; return; }
+      if (Date.now() < until) frame = requestAnimationFrame(keep);
+      else done = true;
+    };
+    keep();
+    return () => {
+      cancelAnimationFrame(frame);
+      // Unmounted before it finished (for example the development double mount): the next mount takes it over.
+      if (!done) focusMainAfter = chosen;
+    };
+  }, []);
   // A link from another page to a #fragment here: Next.js scrolls before a page behind loading.tsx has rendered its
   // target, so the page opened at the top with focus on <body>. Once this page's shell mounts, bring a target that is
   // not already in view to the top and give it focus. A target already shown (a direct load) is left alone.
@@ -71,7 +127,22 @@ export function Shell({
     return () => cancelAnimationFrame(frame);
   }, []);
   const [query, setQuery] = useState("");
+  const [listAll, setListAll] = useState(false);
+  // The idle panel opens on typing or ArrowDown, not on focus, and Escape closes it without moving focus (G01-S10).
+  const [searchOpen, setSearchOpen] = useState(false);
+  const offline = useBrowserOffline();
   const menuButton = useRef<HTMLButtonElement>(null);
+  // The toggle is inert while the drawer is open, so focus returns to it once the drawer has closed (G01-S14).
+  const returnToMenu = useRef(false);
+  const closeNavigation = () => {
+    if (drawer) returnToMenu.current = true; else menuButton.current?.focus();
+    setNavigationOpen(false);
+  };
+  useEffect(() => {
+    if (drawer || !returnToMenu.current) return;
+    returnToMenu.current = false;
+    menuButton.current?.focus();
+  }, [drawer]);
   const search = useRef<HTMLInputElement>(null);
   const id = useId();
   const results = searchDestinations(query);
@@ -81,6 +152,15 @@ export function Shell({
       className={`nv${it.key === active ? " on" : ""}`}
       href={it.href}
       aria-current={it.key === active ? "page" : undefined}
+      onClick={(event) => {
+        // A link opened in another tab or window changes nothing here.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        // Another page (G01-S11 from the sidebar, G01-S14 from the drawer): its shell focuses main after mounting.
+        // The same page in the drawer: close and focus main here.
+        const target = new URL(event.currentTarget.href, window.location.href);
+        if (target.pathname !== window.location.pathname) focusMainAfter = Date.now();
+        else if (drawer) { setNavigationOpen(false); requestAnimationFrame(() => document.getElementById("workspace-main")?.focus()); }
+      }}
     >
       <Icon name={it.icon} />
       {it.label}
@@ -88,35 +168,61 @@ export function Shell({
   ));
   return (
     <div className="app">
-      <a className="skip-link" href="#workspace-main">Skip to workspace content</a>
-      <header className="top">
-        <Link className="logo" href="/home" aria-label="Demo workspace home">
+      <a className="skip-link" href="#workspace-main" inert={drawer}>Skip to workspace content</a>
+      <header className="top" inert={drawer}>
+        <Link className="logo" href="/home" aria-label={session ? "Workspace home" : "Demo workspace home"}>
           <i><Icon name="net" size={16} /></i>GeFi
         </Link>
+        {session ? (
+          <Link className="ctx" href={session.projectHref} aria-label={`Project access: ${session.project}`}>
+            <Icon name="folder" size={13} />
+            <span className="any">{session.project}</span>
+          </Link>
+        ) : (
         <Link className="ctx" href={projectId?`/models?project=${projectId}`:"/models"} aria-label={`Browse demo project context: Northwind Analytics, ${contextProject}`}>
           <Icon name="folder" size={13} />
           <span>Northwind Analytics (demo) / {contextProject}</span>
         </Link>
+        )}
         <div className="workspace-search" onKeyDown={event => {
-          if (event.key === "Escape" && query) {
-            event.preventDefault();
-            setQuery("");
-            search.current?.focus();
-          }
+          if (event.key !== "Escape") return;
+          if (query || listAll) { setQuery(""); setListAll(false); }
+          else if (searchOpen) setSearchOpen(false);
+          else return;
+          event.preventDefault();
+          search.current?.focus();
         }} onBlur={event => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setQuery("");
+          if (!event.currentTarget.contains(event.relatedTarget)) { setQuery(""); setListAll(false); setSearchOpen(false); }
         }}>
           <div className="srch">
             <Icon name="search" size={13} />
-            <input ref={search} id={`${id}-search`} type="search" placeholder="Find a workspace page" aria-label="Find a workspace page" aria-describedby={`${id}-search-help`} value={query} onChange={event => setQuery(event.target.value)} />
-            {query && <button type="button" className="ib" aria-label="Clear page search" onClick={() => { setQuery(""); search.current?.focus(); }}><Icon name="x" size={12} /></button>}
+            <input ref={search} id={`${id}-search`} type="search" placeholder="Find a workspace page" aria-label="Find a workspace page" aria-describedby={`${id}-search-help`} value={query} onKeyDown={event => { if (event.key === "ArrowDown" && !searchOpen) { event.preventDefault(); setSearchOpen(true); } }} onChange={event => { setQuery(event.target.value); setListAll(false); setSearchOpen(true); }} />
+            {query && <button type="button" className="ib" aria-label="Clear page search" onClick={() => { setQuery(""); setListAll(false); search.current?.focus(); }}><Icon name="x" size={12} /></button>}
           </div>
-          {query && <section className="search-results" aria-label="Page search results">
+          {/* Mouse down in the panel keeps focus in the field, so a click is not lost to the blur rule where buttons do not take focus. */}
+          {(query || listAll || searchOpen) ? <section className="search-results" aria-label="Page search results" onMouseDown={event => event.preventDefault()}>
             <p id={`${id}-search-help`} className="xs mu">Local page search · demo workspace</p>
-            <p className="sm" role="status">{results.length ? `${results.length} pages found` : "No matching pages. Try models, data or reviews."}</p>
-            <ul>{results.map(item => <li key={item.key}><FinancialNavLink href={item.href} onClick={() => setQuery("")}>{item.label}</FinancialNavLink></li>)}</ul>
-          </section>}
-          {!query && <span id={`${id}-search-help`} className="sr-only">Search navigation pages, not private model or run records.</span>}
+            {offline && <p className="xs">Page search works offline. Opening a page that is not yet loaded needs a connection.</p>}
+            <p className="sm" role="status">{query ? (results.length ? pagesFound(results.length) : "No matching pages. Try models, data or reviews.") : listAll ? `${SEARCH_PAGES.length} workspace pages` : "Type to find a page"}</p>
+            {query ? (
+              <ul>{results.map(item => <li key={item.key}><FinancialNavLink href={item.href} onClick={() => setQuery("")}>{item.label}{item.matchedBy && ` (matches: ${item.matchedBy})`}</FinancialNavLink> <span className="xs mu mono">{item.href}</span></li>)}</ul>
+            ) : listAll ? (
+              <>
+                <p className="xs mu">Every page you can reach from the workspace, with its section and address. Pages marked &ldquo;Search&rdquo; are not in the sidebar.</p>
+                {NAV.map(group => (
+                  <div key={group.group}>
+                    <p className="xs mu2 search-section" id={`${id}-all-${group.group.replaceAll(" ", "-")}`}>{group.group}</p>
+                    <ul aria-labelledby={`${id}-all-${group.group.replaceAll(" ", "-")}`}>{SEARCH_PAGES.filter(item => item.section === group.group).map(item => <li key={item.key}><FinancialNavLink href={item.href} onClick={() => { setQuery(""); setListAll(false); }}>{item.label}</FinancialNavLink> <span className="xs mu mono">{item.href}</span>{item.shownIn === "search" && <span className="xs mu"> · Search</span>}</li>)}</ul>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <>
+                <p className="xs mu">Search finds workspace pages, not private model or run records.</p>
+                <button type="button" className="btn" onClick={() => { setListAll(true); search.current?.focus(); }}>List all pages</button>
+              </>
+            )}
+          </section> : <span id={`${id}-search-help`} className="sr-only">Search navigation pages, not private model or run records.</span>}
         </div>
         <span className="sp" />
         <span
@@ -127,9 +233,17 @@ export function Shell({
           Demo perspective: <b style={{ color: "#F1F3FC", fontWeight: 500 }}>{role}</b>
         </span>
         <Link className="ib" href="/home#h-attn" aria-label="Open demo attention items"><Icon name="bell" size={15} /></Link>
-        <span className="av" role="img" aria-label="Demo persona: Ana Ribeiro">AR</span>
+        {session ? (
+          <>
+            <span className="ctxid">{session.identity}</span>
+            {session.action && <Link className="btn ctxact" href={session.action.href}>{session.action.label}</Link>}
+            <p className="sr-only" role="status">{session.announce}</p>
+          </>
+        ) : (
+          <span className="av" role="img" aria-label="Demo persona: Ana Ribeiro">AR</span>
+        )}
       </header>
-      <div className="scope-wide">
+      <div className="scope-wide" inert={drawer}>
       <div className="axes" role="group" aria-label="Session scope">
         {axes.map((a) => (
           <span className="ax" key={a.label}>
@@ -144,7 +258,7 @@ export function Shell({
       </div>
       <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. <span id="prototype-unavailable-note">Dimmed module controls are prototype-only and not connected.</span></>} <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
       </div>
-      <div className="scope-mobile">
+      <div className="scope-mobile" inert={drawer}>
         <details>
           <summary>{axes.find(axis => axis.label === "Data")?.value ?? "Scope"} · {axes.find(axis => axis.label === "Environment")?.value ?? "Environment unspecified"} · scope details</summary>
           <div className="axes" role="group" aria-label="Session scope">
@@ -159,19 +273,34 @@ export function Shell({
               {serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved"}
             </span>
           </div>
+          <p className="xs demo-perspective"><Icon name="eye" size={12} /> Demo perspective: <b>{role}</b> — a fixed label for this page. It changes which parts of the page are emphasised. It is not a role, it cannot be changed here, and it grants nothing.</p>
           <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. Dimmed module controls are prototype-only and not connected.</>} <Link href="/integration-review">Integration status</Link></p>
         </details>
         <p className="prototype-boundary xs mu"><Link href="/">Leave the demo for the public site</Link></p>
       </div>
       <div className="lay">
-        <button ref={menuButton} className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
-        <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation" onKeyDown={event => {
+        <button ref={menuButton} className="btn navigation-toggle" type="button" inert={drawer} aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
+        {/* G01-S14: below the existing breakpoint the open navigation is a modal drawer; wider, it is the sidebar. */}
+        <div ref={drawerRef} className={`nav-drawer${drawer ? " open" : ""}`} role={drawer ? "dialog" : undefined} aria-modal={drawer || undefined} aria-label={drawer ? "Workspace navigation" : undefined} onKeyDown={event => {
           if (event.key === "Escape" && navigationOpen && menuButton.current?.offsetParent) {
             event.preventDefault();
-            setNavigationOpen(false);
-            menuButton.current.focus();
+            closeNavigation();
+          } else if (event.key === "Tab" && drawer) {
+            const items = [...(drawerRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])]
+              .filter(el => el.getClientRects().length > 0 && !(el.tagName !== "SUMMARY" && el.closest("details:not([open])")));
+            const first = items[0], last = items.at(-1);
+            if (!first || !last) return;
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
           }
         }}>
+          {drawer && (
+            <div className="nav-drawer-head">
+              <button ref={closeButton} type="button" className="btn" onClick={closeNavigation}><Icon name="x" size={12} /> Close navigation</button>
+              <p className="xs mu">{DESTINATIONS.length} pages in {NAV.length} groups.{currentPage && ` ${currentPage.label} is the current page.`}</p>
+            </div>
+          )}
+        <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation">
           {NAV.map((g) => g.secondary ? (
             <details key={g.group} className="advanced-navigation" open={g.items.some(it => it.key === active)}>
               <summary>{g.group}</summary>
@@ -184,7 +313,9 @@ export function Shell({
             </div>
           ))}
         </nav>
-        <main className="main" id="workspace-main" tabIndex={-1}>
+        </div>
+        {drawer && <div className="nav-backdrop" aria-hidden="true" onClick={closeNavigation} />}
+        <main className="main" id="workspace-main" tabIndex={-1} inert={drawer}>
           <nav className="crumbs" aria-label="Breadcrumb"><ol>
             {crumbs.map((label, index) => <li key={`${index}-${label}`}>
               {index < crumbs.length - 1 && breadcrumbHref(label) ? <Link href={breadcrumbHref(label)}>{label}</Link> : <span aria-current={index === crumbs.length - 1 ? "page" : undefined}>{label}</span>}
@@ -194,7 +325,7 @@ export function Shell({
         </main>
       </div>
       {mobileActions && (
-        <div className="mbar">
+        <div className="mbar" inert={drawer}>
           {mobileActions.map((a) =>
             a.href ? (
               <a key={a.label} className={`btn${a.primary ? " p" : ""}`} href={a.href}>{a.label}</a>

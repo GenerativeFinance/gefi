@@ -47,6 +47,7 @@ import {
 } from "@/lib/site/runway-outcome";
 import { ConfirmDialog } from "./confirm-dialog";
 import { SiteIcon } from "./icon";
+import { useBrowserOffline } from "./use-browser-offline";
 import { RunwayCashChart } from "./runway-cash-chart";
 
 /**
@@ -109,6 +110,7 @@ export function RunwayTry() {
   const [dialog, setDialog] = useState<null | "remove" | "carry">(null);
   const seq = useRef(0);
   const form = useRef<HTMLFormElement>(null);
+  const offline = useBrowserOffline();
   const returnFocus = useRef<HTMLElement | null>(null);
   const focusQueue = useRef<string | null>(null);
   const [focusTick, setFocusTick] = useState(0);
@@ -372,6 +374,12 @@ export function RunwayTry() {
             <button className="btn" type="button" onClick={reset}>Reset to sample</button>
           </div>
           <p id="try-status" role="status" aria-live="polite" className="sm b" style={{ marginTop: 12, minHeight: 24 }}>{status}</p>
+          {offline && (
+            <p className="prov inf" data-testid="try-offline" style={{ marginTop: 8 }}>
+              <SiteIcon name="info" />
+              <span><b>The calculation still works offline.</b> This calculation runs in your browser and needs no service. Links to other pages need a connection.</span>
+            </p>
+          )}
         </form>
         <div className="card" style={{ marginTop: 16, padding: 18 }}>
           <h3 className="b sm">How runway is counted</h3>
@@ -522,6 +530,17 @@ export function RunwayTry() {
             </p>
           )}
         </div>
+        {run && !stale && (
+          <div className="card" style={{ padding: 18 }} data-testid="local-run">
+            <p className="b sm">This result exists only in this tab</p>
+            <p className="xs mu" style={{ marginTop: 6 }}>
+              Run <span className="mono" style={{ overflowWrap: "anywhere" }}>{run.id}</span> was calculated here from the inputs you typed. It was not sent anywhere. Keeping work in an account needs access.
+            </p>
+            <Link className="sm b" href="/contact?topic=access" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, marginTop: 4 }}>
+              I want to keep work like this <SiteIcon name="arrow" size={14} />
+            </Link>
+          </div>
+        )}
         {run && <RunwayCashChart periods={run.periods} title="Month-end cash · your result and the sample baseline" />}
         {run && rec && recovers && (
           <section className="card" aria-labelledby="try-count-h" data-testid="try-readings">

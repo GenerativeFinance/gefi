@@ -15,6 +15,19 @@
       "last_true_pass": null
     },
     {
+      "script": "access-states-browser-check.mjs",
+      "package_script": [
+        "test:access-states-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "admin-casework-browser-check.mjs",
       "package_script": [
         "test:admin-casework-browser"
@@ -524,6 +537,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-03",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "evidence-routing-browser-check.mjs",
+      "package_script": [
+        "test:evidence-routing-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -1111,6 +1137,19 @@
       "last_true_pass": null
     },
     {
+      "script": "organization-sign-in-browser-check.mjs",
+      "package_script": [
+        "test:organization-sign-in-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "owner-evaluation-browser-check.mjs",
       "package_script": [],
       "needs": [],
@@ -1209,7 +1248,9 @@
       "package_script": [
         "test:registry-browser"
       ],
-      "needs": [],
+      "needs": [
+        "WEB_TEST_PORT"
+      ],
       "runner": "self_hosted",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-self-hosted",
@@ -1285,6 +1326,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "public-entry-browser-check.mjs",
+      "package_script": [
+        "test:public-entry-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -1832,7 +1886,9 @@
     {
       "script": "workspace-access-browser-check.mjs",
       "package_script": [],
-      "needs": [],
+      "needs": [
+        "WEB_TEST_PORT"
+      ],
       "runner": "self_hosted",
       "owner": "unassigned: owner decision on #1230",
       "batch": "pr-journeys",
@@ -1867,7 +1923,9 @@
     {
       "script": "workspace-resume-browser-check.mjs",
       "package_script": [],
-      "needs": [],
+      "needs": [
+        "WEB_TEST_PORT"
+      ],
       "runner": "self_hosted",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-self-hosted",

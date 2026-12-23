@@ -50,6 +50,8 @@
     "test:g10-components-browser": "node --import ./scripts/ts-extension-hook.mjs scripts/g10-components-browser-check.mjs",
     "test:admin-casework-browser": "node scripts/admin-casework-browser-check.mjs",
     "test:landing-result-browser": "node scripts/landing-result-browser-check.mjs",
+    "test:public-entry-browser": "node scripts/public-entry-browser-check.mjs",
+    "test:organization-sign-in-browser": "node scripts/organization-sign-in-browser-check.mjs",
     "test:design-system-metrics-browser": "node scripts/design-system-metrics-browser-check.mjs",
     "test:issue-designs-browser": "node scripts/issue-designs-browser-check.mjs",
     "test:report-reopen-browser": "node scripts/report-reopen-browser-check.mjs",
@@ -66,6 +68,8 @@
     "test:runway-keep-browser": "node scripts/runway-keep-browser-check.mjs",
     "test:service-recovery-browser": "node scripts/service-recovery-browser-check.mjs",
     "test:zoom-focus-browser": "node scripts/zoom-focus-browser-check.mjs",
+    "test:evidence-routing-browser": "node scripts/evidence-routing-browser-check.mjs",
+    "test:access-states-browser": "node scripts/access-states-browser-check.mjs",
     "test:developer-work-browser": "node scripts/developer-work-browser-check.mjs",
     "test:marketplace-board-browser": "node scripts/marketplace-board-browser-check.mjs"
   },
