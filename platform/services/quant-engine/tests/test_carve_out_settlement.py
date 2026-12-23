@@ -90,6 +90,28 @@ class CarveOutSettlementTests(unittest.TestCase):
         self.assertEqual((r["cashBasisStatus"], r["cashBasisSpin"]), ("not_supplied", None))
         self.assertEqual(r["computationStatus"], "blocked_separation_funding")
 
+    def test_open_balances_and_untested_months_are_not_computed(self):
+        # SpinCo opens at -40 and receives 41: cash of 0, 17 and 75 with every balance known and settled.
+        c = combined()
+        c["separation"]["spinOpeningCashMinor"], c["dependencies"] = "-40", []
+        settled = {"id": "owed-to-spin", "creditor": "spin", "debtor": "parent", "amountMinor": "41",
+                   "originatedOn": "2026-01-10", "treatment": "settle_in_cash"}
+        c["intercompany"]["balances"] = [settled]
+        self.assertEqual(carve_out_settlement_path(c)["computationStatus"], "computed")
+        c["intercompany"]["balances"] = [settled, {**settled, "id": "open", "treatment": "unresolved"}]
+        r = carve_out_settlement_path(c)
+        self.assertEqual((r["computationStatus"], r["unresolvedBalanceIds"], closes(r["cashBasisSpin"])),
+                         ("computed_with_unresolved_intercompany", ["open"], [0, 17, 75]))
+        # March has no inventory balance, so March and April are untested. That outranks any computed status.
+        c["monthlyBridge"]["periods"][1]["closingBalances"]["inventoryMinor"] = None
+        r = carve_out_settlement_path(c)
+        self.assertEqual((r["computationStatus"], closes(r["cashBasisSpin"])), ("blocked_missing_balance", [0]))
+        c["dependencies"] = combined()["dependencies"]
+        self.assertEqual(carve_out_settlement_path(c)["computationStatus"], "blocked_missing_balance")
+        # A shortfall in a tested month still comes first: one unit less leaves February at -1.
+        settled["amountMinor"] = "40"
+        self.assertEqual(carve_out_settlement_path(c)["computationStatus"], "blocked_funding")
+
     def test_unmapped_ledger_stays_blocked_without_paths(self):
         c = combined()
         c["ledgerLines"][0]["perimeter"] = "unmapped"

@@ -9,7 +9,7 @@
   "module": "gefi_quant.carve_out_settlement",
   "entry": "gefi_quant.carve_out_settlement.carve_out_settlement_path",
   "path": "services/quant-engine/gefi_quant/carve_out_settlement.py",
-  "sha256": "280b62707c33d3ca57cc6483998529a6ba4fda12d12bbff93d366093117880c2",
+  "sha256": "91c1fcca2060eb3a29345c7c226901bf453cd4d008703c22011fcdd2e20390a0",
   "dependencies": [
    {
     "path": "services/quant-engine/gefi_quant/__init__.py",
@@ -92,7 +92,7 @@
  "units": "As carve-out-1.0.0: one caller-supplied currency with 0-6 minor digits; money as canonical integer minor-unit strings. Working-capital balances are nonnegative month-end amounts in the same currency. No FX conversion.",
  "horizon": "As carve-out-1.1.0. The settlement is dated on the first forecast day; cash is tested on that day after settlement and at each period close.",
  "rounding": "No new rounding. Each settled balance is the component producer's integer balance plus the integer settlement change.",
- "missingValues": "monthlyBridge and intercompany are required and may be null. Without a settlement the paths start from supplied opening cash. A missing working-capital balance stops the cash-basis path at the last computed month (cashBasisStatus blocked_missing_balance), and cashBasisSpin is null when no month is computed. An unmapped ledger line gives null paths. Balances left unresolved move no cash and stay listed in unresolvedBalanceIds.",
+ "missingValues": "monthlyBridge and intercompany are required and may be null. Without a settlement the paths start from supplied opening cash. A missing working-capital balance stops the cash-basis path at the last computed month (cashBasisStatus blocked_missing_balance) and gives that computationStatus unless a tested balance is negative; cashBasisSpin is null when no month is computed. An unmapped ledger line gives null paths. Balances left unresolved move no cash and stay listed in unresolvedBalanceIds; computationStatus is then computed_with_unresolved_intercompany unless another block or gap is reported first.",
  "permittedUse": [
   "Carry a caller-supplied intercompany settlement through standalone cash paths and locate funding gaps, for research on synthetic or permitted data."
  ],
@@ -105,7 +105,7 @@
   "The cash basis exists only for the separated entity, because carve-out-1.1.0 takes working-capital balances for that entity only. The parent path is accrual basis.",
   "Balances retained as third-party or left unresolved move no cash here. Their later collection or payment is not modelled.",
   "Opening working-capital balances are not checked against the settled intercompany balances. A balance supplied in both places would be counted twice.",
-  "A status is computed only when no tested balance is negative; months missing from the cash basis are not tested, so read cashBasisStatus with it. Shortfalls between closes are not modelled.",
+  "A status is computed only when no tested balance is negative; months missing from the cash basis are not tested and are never reported as computed. A higher-priority status can hide an open item, so read settlementStatus and cashBasisStatus with it. Shortfalls between closes are not modelled.",
   "Balances are inputs, not forecasts: no DSO, DIO, DPO, collection or payment term is assumed. Net working capital is receivables + inventory - payables - accrued expenses; other balance-sheet items (prepaids, deferred revenue, capex, tax, financing) are outside this bridge.",
   "Monthly P&L lines are the supplied standalone forecast amounts (spin revenue, direct cost, explicit pool outcomes, new standalone cost, one-time cost) and the prorated transition fee; reported and allocated history stay single historical-period columns from carve-out-1.0.0 and are not split by month.",
   "No approved allocation or intercompany policy, ledger data rights, authorised project execution, catalogue activation or complete-workload proof is provided. The registered GF-M26 v1 result does not cover this version."
@@ -2121,8 +2121,10 @@
     "enum": [
      "computed",
      "computed_with_diligence_gaps",
+     "computed_with_unresolved_intercompany",
      "blocked_funding",
      "blocked_separation_funding",
+     "blocked_missing_balance",
      "blocked_unmapped_ledger"
     ]
    },
@@ -2246,7 +2248,9 @@
       "computationStatus": {
        "enum": [
         "computed",
-        "computed_with_diligence_gaps"
+        "computed_with_diligence_gaps",
+        "computed_with_unresolved_intercompany",
+        "blocked_missing_balance"
        ]
       }
      }
@@ -2301,6 +2305,78 @@
          }
         }
        }
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "properties": {
+      "computationStatus": {
+       "enum": [
+        "computed",
+        "computed_with_diligence_gaps",
+        "computed_with_unresolved_intercompany"
+       ]
+      }
+     }
+    },
+    "then": {
+     "properties": {
+      "cashBasisStatus": {
+       "not": {
+        "const": "blocked_missing_balance"
+       }
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "properties": {
+      "computationStatus": {
+       "const": "computed"
+      }
+     }
+    },
+    "then": {
+     "properties": {
+      "settlementStatus": {
+       "not": {
+        "const": "computed_with_unresolved_intercompany"
+       }
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "properties": {
+      "computationStatus": {
+       "const": "blocked_missing_balance"
+      }
+     }
+    },
+    "then": {
+     "properties": {
+      "cashBasisStatus": {
+       "const": "blocked_missing_balance"
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "properties": {
+      "computationStatus": {
+       "const": "computed_with_unresolved_intercompany"
+      }
+     }
+    },
+    "then": {
+     "properties": {
+      "settlementStatus": {
+       "const": "computed_with_unresolved_intercompany"
       }
      }
     }
