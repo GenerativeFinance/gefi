@@ -1,0 +1,1488 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-trade-finance-doc-ai",
+  "experimentId": "GF-M13",
+  "issue": 126,
+  "producer": {
+    "version": "trade-doc-extraction-evaluation-1.0.0",
+    "modelVersionId": "trade-doc-extraction-evaluation-1_0_0",
+    "module": "gefi_quant.trade_doc_110",
+    "entry": "gefi_quant.trade_doc_110.evaluate_extraction",
+    "path": "services/quant-engine/gefi_quant/trade_doc_110.py",
+    "sha256": "660aaa7cb2e2dafb5be2912c2907be0bb61644eca8a9f1047d738d135ec44227",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/latency_probe.py",
+        "sha256": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_bundle.py",
+        "sha256": "c273b04057d188885b520615fbf98c4a2851bce893ac23c11f5ef286a1b19689"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_presentation.py",
+        "sha256": "f44421e3faf3303d5d0492eb8b0fbb6f66a62720db8c08eefa3789a75ba59cb6"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_recon.py",
+        "sha256": "246503bb28185a6d2e2162030ac53611960001d1f0d209924c38e3d68f992e45"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "units": "Counts are integers. Rates and differences are exact {numerator, denominator} ratios. A rate with a zero denominator is null.",
+  "horizon": "One call: 1 to 100 labelled cases. Each case has its own information cutoff.",
+  "rounding": "None. Every rate is an exact ratio.",
+  "missingValues": "A label on a document received after the cutoff is counted and not scored. An accepted field with no label counts as incorrect. A field sent to review is not accepted.",
+  "refusals": {
+    "typed": "Every malformed input is refused with a NumericalError code. A list or object in place of a name gets the code used for an unknown name in that place. Codes are listed in TRADE-DOC-RECON-HANDOFF.md.",
+    "assurance": "proof_required returns a blocked result."
+  },
+  "permittedUse": [
+    "Score declared rules against caller-supplied labels on synthetic or permitted research bundles, for a reviewer of the rules."
+  ],
+  "prohibitedUses": [
+    "Reporting the rates as extraction accuracy, compliance accuracy or expected performance on real documents.",
+    "Accepting a version for use because it beats the baseline here. No acceptance threshold is registered.",
+    "Use on real trade documents without separate authorization."
+  ],
+  "limitations": [
+    "No OCR or document understanding is run; extraction quality is entirely caller-supplied.",
+    "Rule ids are declared configuration; no UCP 600 / ISBP / legal compliance determination is made.",
+    "No sanctions screening, goods classification or transliteration; non-Latin names go to review.",
+    "Money is never converted between currencies; a currency mismatch is a discrepancy.",
+    "A reviewer must resolve every review item before any export enters an operational workflow.",
+    "Fixtures are caller-supplied synthetic labels; no predictive utility is claimed."
+  ],
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_trade_doc_110.py",
+      "evaluation/tests/test_trade_doc_110_declarations.py"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "documentType": {
+        "enum": [
+          "commercial_invoice",
+          "bill_of_lading",
+          "letter_of_credit",
+          "inspection_certificate"
+        ]
+      },
+      "fieldName": {
+        "enum": [
+          "amount",
+          "applicant",
+          "beneficiary",
+          "blNumber",
+          "consignee",
+          "expiryDate",
+          "inspectionDate",
+          "invoiceDate",
+          "invoiceNumber",
+          "latestShipmentDate",
+          "lcNumber",
+          "notifyParty",
+          "portOfDischarge",
+          "portOfLoading",
+          "quantity",
+          "shipmentDate",
+          "shipper"
+        ]
+      },
+      "unitInterval": {
+        "type": "string",
+        "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+      },
+      "source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "bbox"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+            }
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "cases",
+      "baseline",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "cases": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "caseId",
+            "bundle",
+            "fieldLabels",
+            "discrepancyLabels"
+          ],
+          "properties": {
+            "caseId": {
+              "$ref": "#/$defs/id"
+            },
+            "bundle": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bundleId",
+                "informationCutoff",
+                "minConfidence",
+                "currencyMinorDigits",
+                "quantityUnits",
+                "partySuffixes",
+                "requiredDocuments",
+                "ruleSet",
+                "documents",
+                "requestedAssurance"
+              ],
+              "properties": {
+                "bundleId": {
+                  "$ref": "#/$defs/id"
+                },
+                "informationCutoff": {
+                  "$ref": "#/$defs/date"
+                },
+                "minConfidence": {
+                  "type": "string",
+                  "pattern": "^(?:1(?:\\.0{1,12})?|0\\.(?=[0-9]*[1-9])[0-9]{1,12})$"
+                },
+                "currencyMinorDigits": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 50,
+                  "propertyNames": {
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 6
+                  }
+                },
+                "quantityUnits": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 50,
+                  "propertyNames": {
+                    "pattern": "^[A-Z]{1,10}$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?=.*[1-9])(?:(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,12})?|1000000(?:\\.0{1,12})?)$"
+                  }
+                },
+                "partySuffixes": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 50,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{1,20}$"
+                  },
+                  "uniqueItems": true
+                },
+                "requiredDocuments": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ruleId",
+                    "documentTypes"
+                  ],
+                  "properties": {
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "documentTypes": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 4,
+                      "items": {
+                        "$ref": "#/$defs/documentType"
+                      },
+                      "uniqueItems": true
+                    }
+                  }
+                },
+                "ruleSet": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ruleSetId",
+                    "version",
+                    "checks"
+                  ],
+                  "properties": {
+                    "ruleSetId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "version": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "checks": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 200,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "ruleId",
+                              "type",
+                              "left",
+                              "right",
+                              "tolerance"
+                            ],
+                            "properties": {
+                              "ruleId": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "type": {
+                                "const": "equal"
+                              },
+                              "left": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "amount"
+                                    ]
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "amount"
+                                    ]
+                                  }
+                                }
+                              },
+                              "tolerance": {
+                                "type": "null"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "ruleId",
+                              "type",
+                              "left",
+                              "right",
+                              "tolerance"
+                            ],
+                            "properties": {
+                              "ruleId": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "type": {
+                                "const": "equal"
+                              },
+                              "left": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "applicant",
+                                      "beneficiary",
+                                      "consignee",
+                                      "notifyParty",
+                                      "shipper"
+                                    ]
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "applicant",
+                                      "beneficiary",
+                                      "consignee",
+                                      "notifyParty",
+                                      "shipper"
+                                    ]
+                                  }
+                                }
+                              },
+                              "tolerance": {
+                                "type": "null"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "ruleId",
+                              "type",
+                              "left",
+                              "right",
+                              "tolerance"
+                            ],
+                            "properties": {
+                              "ruleId": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "type": {
+                                "const": "equal"
+                              },
+                              "left": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "quantity"
+                                    ]
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "quantity"
+                                    ]
+                                  }
+                                }
+                              },
+                              "tolerance": {
+                                "type": "null"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "ruleId",
+                              "type",
+                              "left",
+                              "right",
+                              "tolerance"
+                            ],
+                            "properties": {
+                              "ruleId": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "type": {
+                                "const": "equal"
+                              },
+                              "left": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "expiryDate",
+                                      "inspectionDate",
+                                      "invoiceDate",
+                                      "latestShipmentDate",
+                                      "shipmentDate"
+                                    ]
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "expiryDate",
+                                      "inspectionDate",
+                                      "invoiceDate",
+                                      "latestShipmentDate",
+                                      "shipmentDate"
+                                    ]
+                                  }
+                                }
+                              },
+                              "tolerance": {
+                                "type": "null"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "ruleId",
+                              "type",
+                              "left",
+                              "right",
+                              "tolerance"
+                            ],
+                            "properties": {
+                              "ruleId": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "type": {
+                                "const": "equal"
+                              },
+                              "left": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "blNumber",
+                                      "invoiceNumber",
+                                      "lcNumber",
+                                      "portOfDischarge",
+                                      "portOfLoading"
+                                    ]
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "blNumber",
+                                      "invoiceNumber",
+                                      "lcNumber",
+                                      "portOfDischarge",
+                                      "portOfLoading"
+                                    ]
+                                  }
+                                }
+                              },
+                              "tolerance": {
+                                "type": "null"
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "ruleId",
+                              "type",
+                              "left",
+                              "right",
+                              "tolerance"
+                            ],
+                            "properties": {
+                              "ruleId": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "type": {
+                                "const": "within_tolerance"
+                              },
+                              "left": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "amount"
+                                    ]
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "amount"
+                                    ]
+                                  }
+                                }
+                              },
+                              "tolerance": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "lower",
+                                  "upper"
+                                ],
+                                "properties": {
+                                  "lower": {
+                                    "$ref": "#/$defs/unitInterval"
+                                  },
+                                  "upper": {
+                                    "$ref": "#/$defs/unitInterval"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "ruleId",
+                              "type",
+                              "left",
+                              "right",
+                              "tolerance"
+                            ],
+                            "properties": {
+                              "ruleId": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "type": {
+                                "const": "within_tolerance"
+                              },
+                              "left": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "quantity"
+                                    ]
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "quantity"
+                                    ]
+                                  }
+                                }
+                              },
+                              "tolerance": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "lower",
+                                  "upper"
+                                ],
+                                "properties": {
+                                  "lower": {
+                                    "$ref": "#/$defs/unitInterval"
+                                  },
+                                  "upper": {
+                                    "$ref": "#/$defs/unitInterval"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "ruleId",
+                              "type",
+                              "left",
+                              "right",
+                              "tolerance"
+                            ],
+                            "properties": {
+                              "ruleId": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "type": {
+                                "const": "not_after"
+                              },
+                              "left": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "expiryDate",
+                                      "inspectionDate",
+                                      "invoiceDate",
+                                      "latestShipmentDate",
+                                      "shipmentDate"
+                                    ]
+                                  }
+                                }
+                              },
+                              "right": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "documentType",
+                                  "field"
+                                ],
+                                "properties": {
+                                  "documentType": {
+                                    "$ref": "#/$defs/documentType"
+                                  },
+                                  "field": {
+                                    "enum": [
+                                      "expiryDate",
+                                      "inspectionDate",
+                                      "invoiceDate",
+                                      "latestShipmentDate",
+                                      "shipmentDate"
+                                    ]
+                                  }
+                                }
+                              },
+                              "tolerance": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "days"
+                                ],
+                                "properties": {
+                                  "days": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 366
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "documents": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "documentId",
+                      "documentType",
+                      "receivedDate",
+                      "pageCount",
+                      "fields"
+                    ],
+                    "properties": {
+                      "documentId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "documentType": {
+                        "$ref": "#/$defs/documentType"
+                      },
+                      "receivedDate": {
+                        "$ref": "#/$defs/date"
+                      },
+                      "pageCount": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 500
+                      },
+                      "fields": {
+                        "type": "array",
+                        "minItems": 0,
+                        "maxItems": 17,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "field",
+                            "rawValue",
+                            "confidence",
+                            "source"
+                          ],
+                          "properties": {
+                            "field": {
+                              "$ref": "#/$defs/fieldName"
+                            },
+                            "rawValue": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "confidence": {
+                              "$ref": "#/$defs/unitInterval"
+                            },
+                            "source": {
+                              "$ref": "#/$defs/source"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "requestedAssurance": {
+                  "const": "none"
+                }
+              }
+            },
+            "fieldLabels": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 2000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "documentId",
+                  "field",
+                  "canonical"
+                ],
+                "properties": {
+                  "documentId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "field": {
+                    "$ref": "#/$defs/fieldName"
+                  },
+                  "canonical": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            },
+            "discrepancyLabels": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 201,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      },
+      "baseline": {
+        "const": "accept_all_parseable"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "rate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "difference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "counts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fields",
+          "accepted",
+          "correctAccepted",
+          "labels",
+          "reviewRouted",
+          "fieldPrecision",
+          "fieldRecall",
+          "abstentionRate"
+        ],
+        "properties": {
+          "fields": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accepted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "correctAccepted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "labels": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reviewRouted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fieldPrecision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fieldRecall": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "abstentionRate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "modelVersion",
+          "computationStatus",
+          "units",
+          "rules",
+          "metricRules",
+          "baselineRule",
+          "thresholds",
+          "limitations",
+          "caseIds",
+          "cases",
+          "baseline",
+          "modelMinusBaseline",
+          "extractionLatency"
+        ],
+        "properties": {
+          "model": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pooled",
+              "byDocumentType",
+              "discrepancyLabels",
+              "discrepanciesDetectedCorrectly",
+              "falsePositiveDiscrepancies",
+              "unnecessaryFieldReviews",
+              "falsePositiveReviewLoad",
+              "labelsWithheldAfterCutoff",
+              "discrepancyRecall"
+            ],
+            "properties": {
+              "pooled": {
+                "$ref": "#/$defs/counts"
+              },
+              "byDocumentType": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "commercial_invoice": {
+                    "$ref": "#/$defs/counts"
+                  },
+                  "bill_of_lading": {
+                    "$ref": "#/$defs/counts"
+                  },
+                  "letter_of_credit": {
+                    "$ref": "#/$defs/counts"
+                  },
+                  "inspection_certificate": {
+                    "$ref": "#/$defs/counts"
+                  }
+                }
+              },
+              "discrepancyLabels": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "discrepanciesDetectedCorrectly": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "falsePositiveDiscrepancies": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unnecessaryFieldReviews": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "falsePositiveReviewLoad": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "labelsWithheldAfterCutoff": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "discrepancyRecall": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "modelVersion": {
+            "const": "trade-doc-extraction-evaluation-1.0.0"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "amount": "integer minor units of the stated ISO currency (no FX applied)",
+              "quantity": "exact decimal in the declared base unit (rawQuantity * declared unit factor)",
+              "date": "ISO calendar date YYYY-MM-DD",
+              "confidence": "caller-supplied extraction confidence in [0,1]",
+              "bbox": "normalised page coordinates [x0,y0,x1,y1] in [0,1], x0<x1, y0<y1",
+              "tolerance": "fraction of the right-hand (reference) value, exact ratio",
+              "deviation": "(left - right) / right, exact ratio; null when right = 0",
+              "rates": "exact {numerator, denominator} ratios"
+            }
+          },
+          "rules": {
+            "const": {
+              "pointInTime": "documents with receivedDate > informationCutoff are withheld, counted and treated as absent",
+              "reviewRouting": "a field is accepted only if it normalises and confidence >= minConfidence; otherwise it is routed to review with every applicable reason and never used in a check",
+              "dateNormalisation": "accepted: YYYY-MM-DD, YYYYMMDD, D[D] MON YYYY (space or hyphen); numeric slash/dot forms are ambiguous_date_format; invalid calendar dates are unparseable",
+              "moneyNormalisation": "CCC amount or amount CCC; comma thousands groups must be exact; decimals beyond declared minor digits are excess_precision (never rounded); undeclared currency is routed to review; result in integer minor units",
+              "quantityNormalisation": "number followed by a declared unit token; base quantity = number * unit factor (exact)",
+              "partyNormalisation": "NFKD, combining marks removed, uppercase, non-alphanumerics to single spaces, trailing declared legal-form suffix tokens removed; remaining non-ASCII is unsupported_characters (no transliteration)",
+              "codeNormalisation": "uppercase, whitespace removed, must match [A-Z0-9][A-Z0-9/.-]{0,63}",
+              "equal": "canonical normalised values identical (money: same currency and minor amount)",
+              "within_tolerance": "same currency (money) and right*(1-lower) <= left <= right*(1+upper)",
+              "not_after": "left date <= right date + declared days",
+              "checkPreconditions": "missing document, missing field or field under review -> review_required (not consistent)",
+              "requiredDocuments": "each declared required type absent at cutoff is a discrepancy cited to the declared rule id",
+              "bundleStatus": "discrepancies_found if any discrepancy; else review_required if any review item; else no_discrepancy_detected",
+              "ordering": "documents by declared type order; fields by name; checks in declared order; discrepancies by (ruleId, documentType)"
+            }
+          },
+          "metricRules": {
+            "const": {
+              "fieldPrecision": "accepted fields whose canonical value equals the label / accepted fields (an accepted field with no label counts as incorrect)",
+              "fieldRecall": "correct accepted fields / labels for documents present at cutoff",
+              "abstentionRate": "review-routed fields / extracted fields (by document type)",
+              "discrepancyRecall": "labelled rule ids detected / labelled rule ids (pooled over cases)",
+              "falsePositiveReviewLoad": "detected rule ids not labelled + review-routed fields whose normalised value equals the label",
+              "extractionLatency": "not_measured: extraction is caller-supplied"
+            }
+          },
+          "baselineRule": {
+            "const": "accept_all_parseable: identical normalisation and rules, confidence ignored (threshold 0)"
+          },
+          "thresholds": {
+            "const": "none_declared: metrics are descriptive only"
+          },
+          "limitations": {
+            "const": [
+              "No OCR or document understanding is run; extraction quality is entirely caller-supplied.",
+              "Rule ids are declared configuration; no UCP 600 / ISBP / legal compliance determination is made.",
+              "No sanctions screening, goods classification or transliteration; non-Latin names go to review.",
+              "Money is never converted between currencies; a currency mismatch is a discrepancy.",
+              "A reviewer must resolve every review item before any export enters an operational workflow.",
+              "Fixtures are caller-supplied synthetic labels; no predictive utility is claimed."
+            ]
+          },
+          "caseIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "cases": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 100,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "model",
+                "baseline"
+              ],
+              "properties": {
+                "model": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "bundleStatus",
+                    "detectedRuleIds",
+                    "labelledRuleIds",
+                    "falsePositiveDiscrepancies"
+                  ],
+                  "properties": {
+                    "bundleStatus": {
+                      "enum": [
+                        "discrepancies_found",
+                        "review_required",
+                        "no_discrepancy_detected"
+                      ]
+                    },
+                    "detectedRuleIds": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 201,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "uniqueItems": true
+                    },
+                    "labelledRuleIds": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 201,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "uniqueItems": true
+                    },
+                    "falsePositiveDiscrepancies": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "baseline": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "bundleStatus",
+                    "detectedRuleIds",
+                    "labelledRuleIds",
+                    "falsePositiveDiscrepancies"
+                  ],
+                  "properties": {
+                    "bundleStatus": {
+                      "enum": [
+                        "discrepancies_found",
+                        "review_required",
+                        "no_discrepancy_detected"
+                      ]
+                    },
+                    "detectedRuleIds": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 201,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "uniqueItems": true
+                    },
+                    "labelledRuleIds": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 201,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "uniqueItems": true
+                    },
+                    "falsePositiveDiscrepancies": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "baseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pooled",
+              "byDocumentType",
+              "discrepancyLabels",
+              "discrepanciesDetectedCorrectly",
+              "falsePositiveDiscrepancies",
+              "unnecessaryFieldReviews",
+              "falsePositiveReviewLoad",
+              "labelsWithheldAfterCutoff",
+              "discrepancyRecall"
+            ],
+            "properties": {
+              "pooled": {
+                "$ref": "#/$defs/counts"
+              },
+              "byDocumentType": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "commercial_invoice": {
+                    "$ref": "#/$defs/counts"
+                  },
+                  "bill_of_lading": {
+                    "$ref": "#/$defs/counts"
+                  },
+                  "letter_of_credit": {
+                    "$ref": "#/$defs/counts"
+                  },
+                  "inspection_certificate": {
+                    "$ref": "#/$defs/counts"
+                  }
+                }
+              },
+              "discrepancyLabels": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "discrepanciesDetectedCorrectly": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "falsePositiveDiscrepancies": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unnecessaryFieldReviews": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "falsePositiveReviewLoad": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "labelsWithheldAfterCutoff": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "discrepancyRecall": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "modelMinusBaseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fieldPrecision",
+              "fieldRecall",
+              "discrepancyRecall",
+              "falsePositiveReviewLoad"
+            ],
+            "properties": {
+              "fieldPrecision": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/difference"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fieldRecall": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/difference"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "discrepancyRecall": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/difference"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "falsePositiveReviewLoad": {
+                "type": "integer"
+              }
+            }
+          },
+          "extractionLatency": {
+            "const": "not_measured"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M13"
+          },
+          "modelVersion": {
+            "const": "trade-doc-extraction-evaluation-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

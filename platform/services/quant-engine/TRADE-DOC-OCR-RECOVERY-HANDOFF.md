@@ -59,3 +59,14 @@ Eight new runtime tests use the existing quant discovery; the one JSON Schema de
 #124 still needs a fresh independently authored frozen set and qualified analyst review for the revised claim checker; existing probes must not be called independent generalization for a tuned candidate. #126 needs permitted representative document bundles, independent value/layout/party annotations, discrepancy ground truth and reviewer outcomes, plus authorized runtime/evidence/UI integration. No independent analyst, real document access or new empirical acceptance result was supplied. Both model issues remain open. This partial interface fix neither upgrades operational accuracy nor closes those gates.
 
 The retained `test-command-cwd-error.txt` is an initial wrong-directory invocation, not model execution. `initial-consumer-outcome-expectation.txt` preserves a test expectation correction: the bundle reports `outcome:not_compared` with `status:review_required`, rather than an outcome named review. Final56tests and the corrected actual consumer/mutation checks pass. Earlier focus/conformance runs are not added to final counts.
+
+## Review draft 1.1.0 (#126)
+
+`gefi_quant.trade_document_review_110` is `trade-document-review-1.1.0`. It composes the 1.1.0 rules from `trade_doc_110`. `trade-document-review-1.0.0` is unchanged, and the API adapter `apps/api/src/trade-document-review.ts` still runs it by its pinned bytes. Moving the adapter is a separate decision.
+
+- `requestedAssurance` is a required input. `proof_required` returns a blocked result; 1.0.0 refused it as an unknown field.
+- A malformed document type, check type, field name or document id is refused with a code. The input schema of 1.0.0 admits some of these, and its producer then raises `TypeError`.
+- A shipment date whose presentation period would end after 9999-12-31 is shown as read, with status `review_required` and reason `presentation_period_end_out_of_range`. 1.0.0 raises `OverflowError`.
+- The input schema now describes the nested rule inputs, not only their outer type.
+
+Every other draft is the 1.0.0 one, apart from the versions and the input digest. No document is approved by this check, and the examples are synthetic.
