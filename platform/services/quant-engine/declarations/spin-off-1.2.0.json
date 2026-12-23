@@ -9,7 +9,7 @@
   "module": "gefi_quant.spin_off_funding",
   "entry": "gefi_quant.spin_off_funding.spin_off_separation_funding",
   "path": "services/quant-engine/gefi_quant/spin_off_funding.py",
-  "sha256": "8c3f566ccc66874b0513e43b753ab56be382fc8400ef82de532318ec93dcfab7",
+  "sha256": "4d300ccdc35db121289054542a750358aaba8d781ecf0dbfce4ac2814a04ca8b",
   "dependencies": [
    {
     "path": "services/quant-engine/gefi_quant/__init__.py",
@@ -84,7 +84,7 @@
  "units": "As spin-off-1.0.0: one caller-supplied currency with 0-6 minor digits; money and drivers as canonical integer strings. Balance-sheet line amounts are nonnegative carrying amounts in the same currency, classified as cash, operating_asset, operating_liability or debt. No FX conversion.",
  "horizon": "As spin-off-1.1.0. Funding is tested on the separation date (separation.historicalPeriodEndExclusive) and at each forecast period's endExclusive.",
  "rounding": "No new rounding. Gaps are max(0, -balance) on the exact integer balances of spin-off-1.0.0 and the supplied opening cash.",
- "missingValues": "As spin-off-1.1.0. When balanceSheet is null or has an unmapped line, opening cash is not tied to a balance sheet and openingCashBasis is supplied_not_reconciled; the opening gap is still reported. firstFundingGapDate is null when no tested balance is negative.",
+ "missingValues": "As spin-off-1.1.0. When balanceSheet is null or has an unmapped line, opening cash is not tied to a balance sheet and openingCashBasis is supplied_not_reconciled; the opening gap is still reported. An unmapped line makes computationStatus blocked_unmapped_balance unless a funding gap already blocks it. firstFundingGapDate is null when no tested balance is negative.",
  "permittedUse": [
   "Test caller-supplied opening cash and standalone cash paths of a separation for shortfalls, for research on synthetic or permitted data."
  ],
@@ -1285,7 +1285,8 @@
     "enum": [
      "computed",
      "blocked_funding",
-     "blocked_separation_funding"
+     "blocked_separation_funding",
+     "blocked_unmapped_balance"
     ]
    },
    "separationFunding": {
@@ -1360,7 +1361,8 @@
       "computationStatus": {
        "enum": [
         "computed",
-        "blocked_funding"
+        "blocked_funding",
+        "blocked_unmapped_balance"
        ]
       }
      }
@@ -1369,6 +1371,37 @@
      "properties": {
       "computationStatus": {
        "const": "blocked_separation_funding"
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "properties": {
+      "spinOffPerimeter": {
+       "properties": {
+        "perimeterStatus": {
+         "const": "blocked_unmapped_balance"
+        }
+       }
+      }
+     }
+    },
+    "then": {
+     "properties": {
+      "computationStatus": {
+       "not": {
+        "const": "computed"
+       }
+      }
+     }
+    },
+    "else": {
+     "properties": {
+      "computationStatus": {
+       "not": {
+        "const": "blocked_unmapped_balance"
+       }
       }
      }
     }
