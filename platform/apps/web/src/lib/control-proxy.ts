@@ -50,7 +50,7 @@ export async function forwardControlRequest(request: Request, path: string[], en
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
-  if (!headers.has("authorization") && config.mode === "production" && path[0] === "v1"
+  if (!headers.has("authorization") && config.mode !== "demo" && path[0] === "v1"
       && new URL(config.apiUrl).protocol === "https:") {
     const session = await readGoogleSession(request, env);
     if (session) {
@@ -58,6 +58,7 @@ export async function forwardControlRequest(request: Request, path: string[], en
         return Response.json({ error: "cross_origin_request" }, { status: 403, headers: { "Cache-Control": "no-store" } });
       }
       headers.set("authorization", `Bearer ${session.token}`);
+      headers.set("x-gefi-session", session.id);
     }
   }
   const target = new URL(`/${path.map(encodeURIComponent).join("/")}`, config.apiUrl);
