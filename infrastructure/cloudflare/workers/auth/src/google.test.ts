@@ -10,7 +10,7 @@ it("accepts a signed Google token for this client and emits a namespaced identit
   const { publicKey, privateKey } = await generateKeyPair("RS256", { extractable: true });
   const jwk = { ...await exportJWK(publicKey), kid: "test-google", alg: "RS256", use: "sig" };
   const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ keys: [jwk] }));
-  const env = { GOOGLE_OAUTH_CLIENT_ID: clientId, AUTH_USER_AUDIENCE: "gefi-api:user:test" };
+  const env = { GOOGLE_OAUTH_CLIENT_ID: clientId, AUTH_USER_AUDIENCE: "gefi-api:user:test", AUTH_ENVIRONMENT: "dev" };
   const token = (aud: string) => new SignJWT({ email_verified: true, email: "fixture@example.test", roles: ["owner"] })
     .setProtectedHeader({ alg: "RS256", kid: jwk.kid }).setIssuedAt(now).setExpirationTime(now + 3600)
     .setIssuer("https://accounts.google.com").setSubject("12345").setAudience(aud).sign(privateKey);

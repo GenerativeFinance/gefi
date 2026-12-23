@@ -180,6 +180,59 @@ test("every declaration in the repository holds against the producers that GF-M 
 
 const strip = (body: Record<string, unknown>, ...keys: string[]) => Object.fromEntries(Object.entries(body).filter(([k]) => !keys.includes(k)));
 
+test("#1514: green declaration and schema parents fail together when the added model needs an owner", () => {
+  const { root, producerRoot } = fixture({ "x-1.0.0.json": declaration("x-1.0.0") });
+  const declarations = join(producerRoot, "declarations");
+  const addedFile = "x-1.1.0.json";
+  const git = (...args: string[]) => execFileSync("git", ["-C", root, ...args],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  const commit = (label: string) => {
+    git("add", ".");
+    git("commit", "--quiet", "-m", label);
+    return git("rev-parse", "HEAD");
+  };
+  const checkCandidate = () => checkModelDeclarations({ root, producerRoot, declarations,
+    protocols: { "GF-M901": { modelDefinitionId: "model-x" } }, admitted: [ADMITTED], closure: closure(producerRoot) });
+
+  try {
+    git("init", "--quiet", "--initial-branch=base", "--template=");
+    git("config", "user.name", "GeFi CI fixture");
+    git("config", "user.email", "fixture@example.invalid");
+    git("config", "commit.gpgsign", "false");
+    const base = commit("Baseline declaration and schema");
+
+    git("switch", "--quiet", "-c", "add-declaration");
+    const legacy = strip(declaration("x-1.1.0", {
+      evidence: { historical: { version: "x-1.0.0" }, revised: { experimentStatus: "not_run" } },
+    }), "owner", "prohibitedUses", "dataRequirement");
+    const declarationBytes = JSON.stringify(legacy);
+    writeFileSync(join(declarations, addedFile), declarationBytes);
+    // A pinned companion satisfies the original contract. The new policy requires an inline owner.
+    writeFileSync(join(declarations, "accountability/x-1.1.0.json"), JSON.stringify({
+      record: "model-version-accountability", version: "x-1.1.0",
+      declarationSha256: sha(declarationBytes), ...ACCOUNTABLE, permittedUse: ["synthetic test fixture"],
+    }));
+    const additions = commit("Add declaration with companion accountability");
+    assert.equal(checkCandidate().totals.accountabilityCompanion, 1);
+
+    git("switch", "--quiet", "-c", "require-owner", base);
+    const schemaPath = join(root, SCHEMA);
+    const schema = JSON.parse(readFileSync(schemaPath, "utf8"));
+    schema.$defs.declaration.required.push("owner");
+    writeFileSync(schemaPath, JSON.stringify(schema));
+    const policy = commit("Require inline model owner");
+    assert.equal(checkCandidate().totals.accountabilityInline, 1);
+
+    git("merge", "--quiet", "--no-ff", "-m", "Rehearse the combined candidate", additions);
+    assert.equal(git("rev-parse", "HEAD^1"), policy);
+    assert.equal(git("rev-parse", "HEAD^2"), additions);
+    assert.throws(checkCandidate, (error: Error) => error.message ===
+      `declaration_schema_invalid:${addedFile}:/owner`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("#1278: a missing field, a wrong type and an unknown key each fail with the file and field", () => {
   const base = declaration("x-1.0.0");
   const cases: [string, Record<string, unknown>, string][] = [

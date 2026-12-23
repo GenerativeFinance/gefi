@@ -1,0 +1,282 @@
+{
+  "$comment": "#1290: the one claim-phrase list. Read by apps/web/src/lib/site/claims-register.test.mjs (served pages) and ci/design_claims.py (design sources). Every pattern and unless pattern must compile under both JavaScript RegExp and Python re: no look-behind, no named groups, no \\p{} classes. flags is \"\" or \"i\". unless is matched against the text from 120 characters before to 120 characters after the hit, on the same line; when it matches, the hit is a negation or a bounded statement, not a claim. scope: served (src/app/(public)/**, src/components/site/**, src/lib/site/*.{ts,json}), design (platform/docs/design/**) or both.",
+  "version": 1,
+  "phrases": [
+    {
+      "id": "cert-soc",
+      "category": "certification",
+      "scope": "both",
+      "pattern": "\\bSOC ?[12]\\b",
+      "flags": "",
+      "reason": "Certification badge; no audit engagement is recorded (#1254, #1288)."
+    },
+    {
+      "id": "cert-iso",
+      "category": "certification",
+      "scope": "both",
+      "pattern": "\\bISO[ -]?(?:27001|27701|42001|9001)\\b",
+      "flags": "",
+      "reason": "Certification badge; no audit engagement is recorded (#1254, #1288)."
+    },
+    {
+      "id": "cert-ssl-secured",
+      "category": "certification",
+      "scope": "both",
+      "pattern": "\\bSSL[ -]secured\\b",
+      "flags": "i",
+      "reason": "PDF badge row; not a certification and not evidenced."
+    },
+    {
+      "id": "cert-gdpr-ready",
+      "category": "certification",
+      "scope": "both",
+      "pattern": "\\bGDPR[ -](?:ready|compliant|certified)\\b",
+      "flags": "i",
+      "reason": "Compliance badge; no counsel-reviewed assessment is recorded (#1254)."
+    },
+    {
+      "id": "cert-compliant",
+      "category": "certification",
+      "scope": "both",
+      "pattern": "\\b(?:SOC ?2|HIPAA|PCI[ -]DSS|ISO ?\\d{4,5})[ -]compliant\\b",
+      "flags": "i",
+      "reason": "Compliance badge (\"SOC 2 Compliant\")."
+    },
+    {
+      "id": "cert-certified",
+      "category": "certification",
+      "scope": "both",
+      "pattern": "\\bcertified\\b",
+      "flags": "i",
+      "unless": "\\bnot certified\\b|\\bno (?:security )?certification\\b|\\buncertified\\b",
+      "reason": "Certification claim (#1288 sweep token)."
+    },
+    {
+      "id": "sla-uptime",
+      "category": "sla-uptime",
+      "scope": "both",
+      "pattern": "\\buptime\\b|\\bSLA\\b|\\bservice[ -]level agreement\\b",
+      "flags": "i",
+      "unless": "\\bno (?:SLA|uptime|service[ -]level)\\b|\\bnot (?:offered|published|committed)\\b",
+      "reason": "SLA or uptime figure; no operated service is measured (#1288 sweep token)."
+    },
+    {
+      "id": "latency-ms",
+      "category": "sla-uptime",
+      "scope": "both",
+      "pattern": "\\b\\d+(?:\\.\\d+)? ?ms\\b",
+      "flags": "",
+      "reason": "Latency figure (#1288 sweep token)."
+    },
+    {
+      "id": "count-trusted-by",
+      "category": "user-count",
+      "scope": "both",
+      "pattern": "\\btrusted by\\b",
+      "flags": "i",
+      "reason": "Customer or user count (\"Trusted by 10,000+ users\")."
+    },
+    {
+      "id": "count-users",
+      "category": "user-count",
+      "scope": "both",
+      "pattern": "\\b\\d[\\d,.]*\\+? ?(?:k\\+? )?(?:users|customers|clients|institutions|banks|firms|companies|teams|organi[sz]ations|investors)\\b",
+      "flags": "i",
+      "reason": "User, customer or institution count."
+    },
+    {
+      "id": "perf-metric",
+      "category": "performance",
+      "scope": "both",
+      "pattern": "\\b(?:AUC|Sharpe(?: ratio)?|Sortino|alpha|annuali[sz]ed returns?|CAGR|hit rate|win rate|accuracy|precision|recall)\\b ?(?:of|=|:|is)? ?[-+]?\\d",
+      "flags": "i",
+      "unless": "\\bGF-M\\d{2}\\b|\\bstudy\\b|\\bEVAL-\\d+\\b|\\bexperiment\\b",
+      "reason": "Performance figure without a study or experiment id on the line."
+    },
+    {
+      "id": "dp-epsilon",
+      "category": "differential-privacy",
+      "scope": "both",
+      "pattern": "(?:ε|\\bepsilon\\b|\\beps\\b) ?(?:=|≤|<=|:) ?\\d|\\bprivacy budget\\b ?(?:of|=|:)? ?\\d",
+      "flags": "i",
+      "reason": "Differential-privacy epsilon; enforced differential privacy is unavailable (PUBLIC_PRIVACY_CLAIM)."
+    },
+    {
+      "id": "dp-participants",
+      "category": "differential-privacy",
+      "scope": "both",
+      "pattern": "\\b\\d[\\d,]* (?:participants|participating (?:banks|institutions)|data providers|contributors)\\b",
+      "flags": "i",
+      "reason": "Participant count beside privacy wording."
+    },
+    {
+      "id": "perimeter",
+      "category": "perimeter",
+      "scope": "both",
+      "pattern": "\\b(?:never|doesn['’]?t|does not|won['’]?t) leaves? (?:your|the) (?:perimeter|premises|device|infrastructure|environment|network)\\b|\\byour data never leaves\\b|\\bon[- ]prem(?:ise|ises)? execution\\b|\\bruns? (?:entirely )?(?:locally|on your (?:device|infrastructure|premises))\\b",
+      "flags": "i",
+      "reason": "Perimeter or local-execution claim; workspace calculations are browser-local prototypes or owner-service calls, not a perimeter guarantee."
+    },
+    {
+      "id": "audit-merkle",
+      "category": "audit",
+      "scope": "both",
+      "pattern": "\\bMerkle\\b|\\banchored (?:audit|log|hash|root)\\b|\\b(?:immutable|tamper[- ]proof) (?:audit|log|record)\\b",
+      "flags": "i",
+      "reason": "Merkle or anchored-audit wording; no anchored audit exists."
+    },
+    {
+      "id": "audit-written",
+      "category": "audit",
+      "scope": "both",
+      "pattern": "\\bwritten to (?:the )?audit log\\b",
+      "flags": "i",
+      "unless": "\\bRUN-\\d+\\b.*\\b(?:EVT|EVENT|AUD)-\\d+\\b|\\b(?:EVT|EVENT|AUD)-\\d+\\b.*\\bRUN-\\d+\\b",
+      "reason": "\"written to audit log\" needs a run id and an event id on the line."
+    },
+    {
+      "id": "realtime",
+      "category": "real-time-live",
+      "scope": "both",
+      "pattern": "\\breal[ -]?time\\b",
+      "flags": "i",
+      "unless": "\\b(?:not|no|never|without) (?:a |an |any |the |demonstrated |claimed )?real[ -]?time\\b|\\breal[ -]?time\\b[^.]{0,40}\\b(?:unavailable|not available|does not exist|is not)\\b|\\bavailable in real time\\b",
+      "reason": "Real-time claim (#1288 sweep token; catalogue-claims.test.mjs real-time)."
+    },
+    {
+      "id": "live",
+      "category": "real-time-live",
+      "scope": "both",
+      "pattern": "\\blive\\b",
+      "flags": "i",
+      "unless": "\\b(?:not|no|never|without) (?:a |an |any |the |demonstrated |claimed )?live\\b|\\blive\\b[^.]{0,40}\\b(?:unavailable|not available|does not exist|is not connected|not connected)\\b|\\blive region\\b|aria-live",
+      "reason": "Live claim (#1288 sweep token; catalogue-claims.test.mjs live, market-leads.test.mjs live feeds)."
+    },
+    {
+      "id": "live-adjustable",
+      "category": "real-time-live",
+      "scope": "both",
+      "pattern": "\\blive-adjustable\\b",
+      "flags": "i",
+      "reason": "catalogue-claims.test.mjs and market-leads.test.mjs: live-adjustable."
+    },
+    {
+      "id": "price",
+      "category": "price",
+      "scope": "both",
+      "pattern": "[$€£] ?\\d[\\d,]*(?:\\.\\d+)?(?: ?[kKmMbB]n?)?(?: ?/ ?(?:mo|month|yr|year|user|seat|run))?|\\b(?:USD|EUR|GBP) ?\\d[\\d,]*",
+      "flags": "",
+      "reason": "Price or currency amount (#1288 sweep token); no model price is confirmed."
+    },
+    {
+      "id": "percentage",
+      "category": "figure",
+      "scope": "served",
+      "pattern": "\\b\\d+(?:\\.\\d+)? ?%",
+      "flags": "",
+      "reason": "Percentage figure (#1288 sweep token)."
+    },
+    {
+      "id": "percentage-design",
+      "category": "figure",
+      "scope": "design",
+      "pattern": "\\b\\d+(?:\\.\\d+)? ?%",
+      "flags": "",
+      "reason": "Percentage figure in a design source; traced only through a digest-recorded g11-workbench data file."
+    },
+    {
+      "id": "production",
+      "category": "production",
+      "scope": "served",
+      "pattern": "\\bproduction\\b",
+      "flags": "i",
+      "unless": "\\b(?:not|no|never|without|before) (?:a |an |any |the |demonstrated |claimed )?production\\b|\\bproduction\\b[^.]{0,40}\\b(?:unavailable|not available|blocked|refus|not established|does not|is claimed)|\\bor production\\b",
+      "reason": "Production claim (#1288 sweep token)."
+    },
+    {
+      "id": "verified-badge",
+      "category": "must-not-show",
+      "scope": "both",
+      "pattern": "\\bverified\\b",
+      "flags": "i",
+      "unless": "\\b(?:not|no|never|without) (?:a |an |any |the |demonstrated |claimed )?verified\\b|\\bunverified\\b|\\bverified (?:digest|bytes|against)\\b|\\bsimply ['‘’\\\"]verified['‘’\\\"]",
+      "reason": "A single \"Verified\" badge (must-not-show, #94); #1288 sweep token."
+    },
+    {
+      "id": "ai-confidence",
+      "category": "must-not-show",
+      "scope": "both",
+      "pattern": "\\b(?:AI )?confidence score\\b|\\b\\d+ ?% confident\\b",
+      "flags": "i",
+      "reason": "AI confidence score (must-not-show)."
+    },
+    {
+      "id": "risk-chip",
+      "category": "must-not-show",
+      "scope": "both",
+      "pattern": "\\b(?:low|medium|high)[ -]risk\\b|\\bcompliant ?/ ?low-risk\\b",
+      "flags": "i",
+      "unless": "\\bno (?:risk|jurisdiction) chips?\\b|\\bnot (?:low|medium|high)[ -]risk\\b",
+      "reason": "Risk or jurisdiction chip (must-not-show)."
+    },
+    {
+      "id": "ga-beta",
+      "category": "must-not-show",
+      "scope": "both",
+      "pattern": "\\bGA\\b|\\bBETA\\b|\\bBeta\\b|\\bgenerally available\\b",
+      "flags": "",
+      "unless": "\\b(?:no|not|never) (?:GA|BETA|Beta)\\b|\\bGA or (?:BETA|Beta)\\b",
+      "reason": "GA or BETA stage label (must-not-show; #1288 sweep token GA)."
+    },
+    {
+      "id": "popularity",
+      "category": "must-not-show",
+      "scope": "both",
+      "pattern": "\\bmost popular\\b|\\b\\d[\\d,]* (?:downloads|subscribers|installs|stars)\\b|\\btrending\\b",
+      "flags": "i",
+      "reason": "Popularity (must-not-show)."
+    },
+    {
+      "id": "federation",
+      "category": "must-not-show",
+      "scope": "both",
+      "pattern": "\\bfederat(?:ed|ion)\\b",
+      "flags": "i",
+      "unless": "\\bunavailable\\b|\\bno federated\\b|\\bnot federated\\b|\\bwithout federat|\\bfederation (?:is|stays) (?:unavailable|held|out of scope)\\b|\\bfinds nothing\\b",
+      "reason": "Federation anywhere on a board (must-not-show); catalogue-claims.test.mjs federated; market-leads.test.mjs federated."
+    },
+    {
+      "id": "fzkml",
+      "category": "must-not-show",
+      "scope": "both",
+      "pattern": "\\bFZKML\\b",
+      "flags": "",
+      "reason": "FZKML anywhere on a board (must-not-show)."
+    },
+    {
+      "id": "proof-wording",
+      "category": "must-not-show",
+      "scope": "both",
+      "pattern": "\\b(?:proof|zk|zero[- ]knowledge)[ -](?:verified|validated|passed|proven)\\b|\\bcryptographically (?:verified|proven)\\b",
+      "flags": "i",
+      "unless": "\\bSimulated pass\\b|\\bNot integrated\\b",
+      "reason": "Proof wording other than \"Not integrated\" or \"Simulated pass\" (must-not-show)."
+    },
+    {
+      "id": "alt-data-input",
+      "category": "real-time-live",
+      "scope": "both",
+      "pattern": "\\bfrom (?:high-frequency )?alternative data\\b",
+      "flags": "i",
+      "reason": "catalogue-claims.test.mjs: alternative data as input."
+    },
+    {
+      "id": "historical-tick",
+      "category": "real-time-live",
+      "scope": "both",
+      "pattern": "\\bover historical tick data\\b",
+      "flags": "i",
+      "reason": "market-leads.test.mjs: historical tick data."
+    }
+  ]
+}

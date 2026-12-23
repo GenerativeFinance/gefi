@@ -90,6 +90,52 @@ export const FAILURE_MESSAGES: Record<Failure, string> = {
   malformed: "The model registry answered with data this page cannot verify, so nothing is shown.",
 };
 
+/** G01-S07: the second sentence of each failure. FAILURE_MESSAGES stays the first line, unchanged. */
+export const FAILURE_DETAILS: Record<Failure, string> = {
+  signed_out: "The list was cleared.",
+  denied: "You are signed in and can open the project, but reading its models was refused. Nothing is shown.",
+  not_found: "The page does not say which, so that a missing grant cannot be used to confirm that something exists.",
+  invalid_identity: "",
+  unavailable: "Your project and version stay in the address.",
+  malformed: "The answer did not match the expected shape. Showing part of it could mislead, so the list stays empty.",
+};
+
+/** No request is made while the browser is offline, and no earlier list is shown as current. */
+export const OFFLINE_MESSAGE = {
+  title: "You are offline",
+  detail: "The registry cannot be read. No cached version list is shown as current.",
+} as const;
+
+/** A value the registry does not return is shown as a dash with its reason, never invented. */
+export type Unreported = { value: "\u2014"; reason: string };
+const unreported = (reason: string): Unreported => ({ value: "\u2014", reason });
+
+export type RegistryRow = {
+  id: string; version: string; definitionId: string; name: string;
+  status: Unreported; assumptions: Unreported; runs: Unreported;
+};
+
+/** G01-S07 summary of a registry answer: a count of returned rows (0 is a real zero) and one row per stored version. */
+export function registrySummary(list: Pick<ProjectRegistry, "definitions" | "versions">, projectId: string) {
+  const count = list.versions.length;
+  const rows: RegistryRow[] = list.versions.map((item) => {
+    const definition = list.definitions.find((d) => d.id === item.definitionId);
+    return {
+      id: item.id, version: item.version, definitionId: item.definitionId,
+      name: definition ? `${definition.experimentId} ${definition.name}` : item.definitionId,
+      status: unreported("not reported by the registry"),
+      assumptions: unreported("not reported by the registry"),
+      runs: unreported("Unavailable: run list not loaded"),
+    };
+  });
+  return {
+    count,
+    statusLine: `${count} model version${count === 1 ? "" : "s"} in ${projectId}`,
+    latest: unreported("The registry does not mark a current version"),
+    rows,
+  };
+}
+
 export function failureFor(status: number): Failure {
   if (status === 401) return "signed_out";
   if (status === 403) return "denied";

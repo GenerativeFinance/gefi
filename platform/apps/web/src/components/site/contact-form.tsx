@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { sendContactRequest, type ContactResult } from "@/app/(public)/contact/actions";
+import { CONTACT_DRAFT_COPY, CONTACT_EMAIL, contactDraftState } from "@/lib/site/contact-draft";
 import { SiteIcon } from "./icon";
 import { PendingFact } from "./pending-fact";
+import { useBrowserOffline } from "./use-browser-offline";
 
 /**
  * Six honest states: idle, invalid, sending, delivered, failed, unavailable.
  * Input is never cleared unless delivery is confirmed, and a confirmation only
  * appears for a 2xx answer from the configured endpoint.
+ * Before sending, a quiet line says whether the draft is complete (held in this page only)
+ * or not; offline, nothing is sent and the entries stay.
  */
 const TOPICS = [
   { id: "access", label: "Access to save work and use my own data" },
@@ -31,6 +35,7 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
   const [reference, setReference] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const deliveryStatus = useRef<HTMLDivElement>(null);
+  const offline = useBrowserOffline();
 
   useEffect(() => {
     if (phase === "delivered" || phase === "failed" || phase === "unavailable") deliveryStatus.current?.focus();
@@ -39,9 +44,10 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (phase === "sending") return;
+    // Local checks need no connection, so field errors come first even when offline.
     const local: typeof errors = {};
     if (!name.trim()) local.name = "Enter your name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) local.email = "Enter an email like name@company.com.";
+    if (!CONTACT_EMAIL.test(email.trim())) local.email = "Enter an email like name@company.com.";
     if (Object.keys(local).length) {
       setErrors(local);
       setPhase("invalid");
@@ -49,6 +55,11 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
       return;
     }
     setErrors({});
+    if (offline) {
+      // No request is attempted without a connection, so no outcome is claimed.
+      deliveryStatus.current?.focus();
+      return;
+    }
     setPhase("sending");
     let result: ContactResult;
     try {
@@ -67,6 +78,8 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
 
   const count = Object.keys(errors).length;
   const delivered = phase === "delivered";
+  const draft = contactDraftState({ name, email, online: !offline });
+  const showOffline = offline && !delivered && phase !== "sending";
 
   return (
     <form ref={form} className="card" style={{ marginTop: 28, padding: 28 }} noValidate onSubmit={submit}>
@@ -115,16 +128,27 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
       </p>
       {!delivered && (
         <div className="row" style={{ marginTop: 18 }}>
-          <button className="btn p" type="submit" disabled={phase === "sending"} aria-busy={phase === "sending"}>
+          <button className="btn p" type="submit" disabled={phase === "sending"} aria-busy={phase === "sending"} aria-describedby={phase === "idle" || phase === "invalid" ? "c-draft" : undefined}>
             {phase === "sending" ? "Sending…" : phase === "failed" ? "Try again" : "Send request"}
           </button>
         </div>
+      )}
+      {(phase === "idle" || phase === "invalid") && draft !== "offline" && (
+        <p id="c-draft" className="xs mu" style={{ marginTop: 10 }} data-draft-state={draft}>
+          <b>{CONTACT_DRAFT_COPY[draft].heading}</b> {CONTACT_DRAFT_COPY[draft].message}
+        </p>
       )}
       <div ref={deliveryStatus} tabIndex={-1} role="status" aria-live="polite" style={{ marginTop: 16 }}>
         {delivered && (
           <div className="prov" style={{ background: "#E6F6EF" }}>
             <SiteIcon name="check" />
-            <span><b>Request accepted by the contact service.</b>{reference ? ` Reference ${reference}.` : ""} This does not book a meeting or confirm a reply time.</span>
+            <span><b>Request accepted by the contact service.</b>{reference ? ` Reference ${reference}.` : ""} This does not book a meeting or confirm a reply time. No access was granted. <Link href="/">Back to public home</Link></span>
+          </div>
+        )}
+        {showOffline && (
+          <div className="prov wa" id="c-draft" data-draft-state="offline">
+            <SiteIcon name="warn" />
+            <span><b>{CONTACT_DRAFT_COPY.offline.heading}</b> {CONTACT_DRAFT_COPY.offline.message}</span>
           </div>
         )}
         {phase === "failed" && (
@@ -136,7 +160,7 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
         {phase === "unavailable" && (
           <div className="prov wa">
             <SiteIcon name="clock" />
-            <span><b>The contact form isn’t connected yet, so your request wasn’t forwarded.</b> GeFi’s web server received it; the contact action did not forward it to the contact service. Your text is still here. Keep a copy and try again later. A direct contact address: <PendingFact id="direct-contact" /></span>
+            <span><b>The contact form isn’t connected yet, so your request wasn’t forwarded.</b> GeFi’s web server received it but could not pass it to the contact service. Your text is still here. Keep a copy and try again later. A direct contact address: <PendingFact id="direct-contact" /></span>
           </div>
         )}
       </div>

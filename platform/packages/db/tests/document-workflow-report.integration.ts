@@ -104,6 +104,25 @@ describe.skipIf(!url)('Python Board/LP facts through authenticated PostgreSQL do
     expect((await request('drafts/'+next.draftId+'/exports',{recipientSubject:actors[1].subject,approvedOnly:true})).status).toBe(409);
     observations.push({case:'regeneration',originalDigest:old.digest,regeneratedDigest:regenerated.digest,oldMark:'0.85',newMark:'0.8',correction:'-0.05',parentAttempt:first.attemptId,newAttempt:next.attemptId,originalAttribution:'retained readable immutable version; no claim that it is current'});
   });
+  it('refuses to pair original performance figures with corrected marks', async () => {
+    const mixed = [original[0], ...corrected.slice(1)];
+    const response = await request('attempts', input(mixed, 'marks-v2'));
+    expect(response.status).toBe(200);
+    const blocked = await response.json();
+    expect(blocked.draftId).toBeNull();
+    expect(blocked.wire).toMatchObject({ status: 'blocked', reason: 'invalid_grounded_proposal' });
+    const old = await (await request('drafts/' + first.draftId)).json();
+    expect(old.digest).toBe(first.draftDigest);
+    expect(old.specific.markSnapshotId).toBe('marks-v1');
+    observations.push({
+      case: 'mixed_mark_snapshot',
+      expected: { status: 'blocked', draftId: null, historicalDigest: first.draftDigest },
+      observed: { status: blocked.wire.status, draftId: blocked.draftId, historicalDigest: old.digest },
+      performanceReceipt: original[0].receipt.id,
+      marksReceipt: corrected[2].receipt.id,
+    });
+  });
+
   it('rejects a substituted old citation and a mixed reporting period before admitting a draft',async()=>{
     plan={citations:[{sourceId:original[0].receipt.id,factId:'residual_value-fund-net-marks-v1',unit:'USD',currency:'USD'}],quotes:[]};
     const substitution=await request('attempts',input(corrected,'marks-v2',next.attemptId));expect(substitution.status).toBe(200);const rejected=await substitution.json();expect(rejected.draftId).toBeNull();expect(rejected.wire.reason).toBe('citation_not_found');plan=undefined;
@@ -114,13 +133,11 @@ describe.skipIf(!url)('Python Board/LP facts through authenticated PostgreSQL do
     await sql`update domain_project_grants set revoked_at=now() where organization_id=${tenant} and project_id=${project} and user_id=${actors[1].id}`;
     expect((await request('drafts/'+next.draftId,undefined,1)).status).toBe(403);
     const denied=await request('drafts/'+first.draftId+'/exports',{recipientSubject:actors[1].subject,approvedOnly:true});
-    // The current generic shared authorization error maps to 503 on this route.
-    // Preserve the observed status: no package is returned, but denied/unavailable
-    // classification remains an owner handoff, not a fabricated 403 assertion.
-    expect(denied.status).toBe(503);expect(await denied.json()).toEqual({error:'grounding_or_policy_unavailable'});
-    const history=await (await request('attempts?projectId='+project)).json();expect(history.length).toBe(3);expect(history.every((a:{modelEvaluation:string;wire:{status:string}})=>a.modelEvaluation==='not_run'&&a.wire.status==='blocked')).toBe(true);
+    expect(denied.status).toBe(403);
+    expect(await denied.json()).toEqual({error:'recipient_access_required'});
+    const history=await (await request('attempts?projectId='+project)).json();expect(history.length).toBe(4);expect(history.every((a:{modelEvaluation:string;wire:{status:string}})=>a.modelEvaluation==='not_run'&&a.wire.status==='blocked')).toBe(true);
     const rows=await sql`select kind,body,sha256 from grounded_records where organization_id=${tenant}`;expect(rows.filter(r=>r.kind==='review')).toHaveLength(1);expect(rows.filter(r=>r.kind==='draft')).toHaveLength(2);
     for(const row of rows)expect(sha(canonical(row.body))).toBe(row.sha256);
-    observations.push({case:'current_access_and_retention',readAfterRevocation:403,exportAfterRevocation:503,exportStage:'recipient shared project authorization; no export returned; denial is currently classified unavailable',attempts:history,records:rows});
+    observations.push({case:'current_access_and_retention',readAfterRevocation:403,exportAfterRevocation:403,exportStage:'recipient permission recheck; no export returned',attempts:history,records:rows});
   });
 });
