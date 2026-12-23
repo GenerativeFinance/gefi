@@ -30,6 +30,7 @@ POSTGRES_FIXTURES = {
         "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-browser-sessions": "tests/browser-sessions.test.ts",
         "postgres-audit-scope": "tests/audit-scope.test.ts",
+        "postgres-audit-chain": "tests/audit-chain.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
@@ -104,7 +105,7 @@ POSTGRES_FIXTURES = {
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
-    "postgres-audit-scope",
+    "postgres-audit-scope", "postgres-audit-chain",
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb", "postgres-run-lineage",
@@ -537,7 +538,7 @@ def typescript():
     # assertion that was the first failure of most failed TypeScript jobs. Every later check still runs and is counted.
     checks = [web_check()]
     # Do not invoke workspace placeholder test scripts. Each suite must collect.
-    for package in ("schemas", "db", "api", "calc", "ai-tools"):
+    for package in ("schemas", "audit-events", "db", "api", "calc", "ai-tools"):
         with tempfile.TemporaryDirectory(prefix="gefi-vitest-") as directory:
             output = Path(directory) / "result.json"
             command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]

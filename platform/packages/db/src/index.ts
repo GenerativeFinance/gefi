@@ -111,6 +111,10 @@ export type MemoryAudit = {
   subjectId: string;
   payload: Record<string, unknown>;
   createdAt: Date;
+  /** Set by @gefi/audit-events, the only writer (#1275). Null on events from before migration 0040. */
+  sequence?: number | null;
+  previousHash?: string | null;
+  hash?: string | null;
 };
 
 export type MemoryStore = {

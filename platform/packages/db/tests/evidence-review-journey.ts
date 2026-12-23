@@ -12,6 +12,7 @@ import { buildEvidenceBundle } from "../../schemas/src/domain/evidence-bundle.js
 import { readEvidenceExport, verifyEvidenceExport } from "../../schemas/src/domain/evidence-export.js";
 import { readEvidencePack } from "../../schemas/src/domain/evidence-pack.js";
 import { readRun } from "../../../scripts/evidence-reproduce.mts";
+import { verifyAuditChains } from "../src/audit-chain.js";
 import type { Repository } from "../src/index.js";
 
 /**
@@ -294,9 +295,31 @@ export async function writeReviews(fixture: Fixture) {
     const audit = await sql`select e.kind, count(*)::int as n from audit_events e join domain_evidence_reviews r on r.id::text=e.subject_id
       where e.subject_type='evidence_review' and r.subject_id=${subject.id} group by e.kind order by e.kind`;
     expect(audit.map(row => [row.kind, row.n])).toEqual([["evidence.review.decided", 4], ["evidence.review.exported", fixture.datasets ? 6 : 4], ["evidence.review.requested", 4]]);
+    await checkDecisionChain(fixture, sql);
   } finally {
     await sql.end();
   }
+}
+
+/** Each decision is bound to its audit event (#1275): a decision edited behind the database's back is named, not accepted. */
+async function checkDecisionChain({ url, org, subject }: Fixture, sql: postgres.Sql) {
+  const chain = async () => (await verifyAuditChains(url)).organizations.find(row => row.organizationId === org)!;
+  const clean = await chain();
+  expect(clean, JSON.stringify(clean.broken)).toMatchObject({ ok: true });
+  const [decision] = await sql`select e.sequence, d.id, d.reason from audit_events e
+    join domain_evidence_review_decisions d on d.id::text = e.payload->'record'->>'id' join domain_evidence_reviews r on r.id = d.review_id
+    where e.kind = 'evidence.review.decided' and r.subject_id = ${subject.id} order by e.sequence limit 1`;
+  const write = (reason: string) => sql.begin(async tx => {
+    await tx`set local session_replication_role = replica`;
+    await tx`update domain_evidence_review_decisions set reason = ${reason} where id = ${decision!.id}`;
+  });
+  try {
+    await write("edited");
+    expect((await chain()).broken).toMatchObject({ sequence: decision!.sequence, reason: "record_changed" });
+  } finally {
+    await write(decision!.reason);
+  }
+  expect((await chain()).ok).toBe(true);
 }
 
 /** One approved result as an archive: the same bytes twice, whole for a reader without this service, and only what may leave. */
@@ -381,6 +404,7 @@ export async function readReviews(fixture: Fixture) {
     await withChangedResult(sql, fixture.org, (await sql`select result_id from domain_evidence_reviews where id=${waiting.reviewId}`)[0]!.result_id, async () => {
       expect((await call("reader", query)).body.states).toEqual({ numerical_validation: "stale", scientific_evaluation: "none", research_use: "stale", paper_use: "stale" });
     });
+    await checkDecisionChain(fixture, sql);
   } finally {
     await sql.end();
   }

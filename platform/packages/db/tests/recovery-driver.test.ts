@@ -61,6 +61,16 @@ describe.skipIf(!url)("recovery reconciliation across additive migrations", () =
       { table: "audit_events", column: "source", rows: 2 }, { table: "ledger", column: "project_id", rows: 1 }]);
   });
 
+  it("does not take a row written after the earlier reconciliation for a backfill", async () => {
+    const { columns, before } = await reset();
+    await sql.unsafe(`alter table audit_events add column sequence integer`);
+    await sql.unsafe(`insert into audit_events (id, kind, created_at, sequence) values (99, 'later', now() + interval '1 day', 1)`);
+    const added = addedColumns(columns, await tableColumns(url!, tables)), earlier = { audit_events: before.auditEventIds };
+    expect(await backfilledColumns(url!, added, earlier)).toEqual([]);
+    await sql.unsafe(`update audit_events set sequence = 2 where id = 1`);
+    expect(await backfilledColumns(url!, added, earlier)).toEqual([{ table: "audit_events", column: "sequence", rows: 1 }]);
+  });
+
   it("breaks audit continuity when an earlier audit row changes, even with added columns ignored", async () => {
     const { columns, before } = await reset();
     await sql.unsafe(`alter table audit_events add column actor text; update audit_events set kind = 'edited' where id = 1`);

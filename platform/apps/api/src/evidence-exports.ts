@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { MemoryStore, Repository } from "@gefi/db";
 import { authorize, type Scope } from "@gefi/schemas/domain/common";
 import { ReviewScope } from "@gefi/schemas/domain/evidence-bundle";
@@ -43,9 +43,9 @@ export function exportEvidence(repository: Repository, principal: VerifiedDomain
     const pack = await buildEvidencePack({ bundle, records, scope: use, states, withheld,
       registerRow: await options.readRegisterRow?.(bundle.subject.modelDefinitionId) ?? null });
     // The receipt's anchor: `pnpm evidence:verify <archive> --contents-sha256 <this>` ties a downloaded file to this event.
-    state.auditEvents.push({ id: randomUUID(), organizationId: scope.tenantId, actorId: actor.userId, kind: "evidence.review.exported", subjectType: "evidence_review",
+    appendAuditEvent(state, { organizationId: scope.tenantId, actorId: actor.userId, kind: "evidence.review.exported", subjectType: "evidence_review",
       subjectId: approvedBy[use]!, payload: { subject, scope: use, subjectDigest: bundle.subjectDigest, bundleDigest: bundle.bundleDigest,
-        contentsSha256: pack.contentsSha256, archiveSha256: pack.sha256, outputWithheld: withheld !== null }, createdAt: new Date() });
+        contentsSha256: pack.contentsSha256, archiveSha256: pack.sha256, outputWithheld: withheld !== null } });
     return { ...pack, bundleDigest: bundle.bundleDigest };
   }, scope.projectId);
 }

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { EvidenceReviewDecisionRow, EvidenceReviewRow, MemoryStore, Repository } from "@gefi/db";
 import { GFM_SCOPE } from "@gefi/schemas/domain/admission-bundle";
 import { Id, authorize, bytesDigest, digest, type Admission, type Scope } from "@gefi/schemas/domain/common";
@@ -202,9 +203,11 @@ export function createEvidenceReviews(repository: Repository, principal: Verifie
     const review = only(state.evidenceReviews.filter(row => row.id === reviewId && row.organizationId === scope.tenantId && row.projectId === scope.projectId));
     return { review, subject: { kind: SubjectKind.parse(review.subjectKind), id: review.subjectId } };
   };
-  const audit = (state: MemoryStore, actorId: string, review: EvidenceReviewRow, event: string, payload: Record<string, unknown>) =>
-    state.auditEvents.push({ id: randomUUID(), organizationId: scope.tenantId, actorId, kind: `evidence.review.${event}`, subjectType: "evidence_review",
-      subjectId: review.id, payload: { scope: review.scope, subjectDigest: review.subjectDigest, ...payload }, createdAt: new Date() });
+  const audit = (state: MemoryStore, actorId: string, review: EvidenceReviewRow, event: string, payload: Record<string, unknown>,
+    decision?: EvidenceReviewDecisionRow) =>
+    appendAuditEvent(state, { organizationId: scope.tenantId, actorId, kind: `evidence.review.${event}`, subjectType: "evidence_review",
+      subjectId: review.id, payload: { scope: review.scope, subjectDigest: review.subjectDigest, ...payload },
+      ...(decision && { record: { table: "domain_evidence_review_decisions", row: decision } }) });
 
   /** The rules of #1258 row 4, each with its own code. */
   function checkReviewer(state: MemoryStore, userId: string, run: { requestedBy: string; createdBy: string }, datasets: boolean) {
@@ -276,7 +279,7 @@ export function createEvidenceReviews(repository: Repository, principal: Verifie
         const decision: EvidenceReviewDecisionRow = { id: randomUUID(), organizationId: scope.tenantId, projectId: scope.projectId, reviewId: review.id,
           actorId: actor.userId, actorRole: role, actorPermissions: [...permissions].sort(), decision: input.decision, reason: input.reason, createdAt: new Date() };
         state.evidenceReviewDecisions.push(decision);
-        audit(state, actor.userId, review, "decided", { decisionId: decision.id, decision: decision.decision });
+        audit(state, actor.userId, review, "decided", { decisionId: decision.id, decision: decision.decision }, decision);
         return reviewView(await reviewedEvidence(state, scope, subject, readProtocol), review);
       }, scope.projectId);
     },
