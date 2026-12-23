@@ -1,0 +1,40 @@
+# Credit cohort calibration readback
+
+Refs #1561. `credit_cohort_calibration.py` scores supplied default probabilities on the holdout rows that
+`credit_vintage_admission.py` admits, one origination month at a time. It fits nothing and changes no scorer, retained
+study or outcome.
+
+Each cohort reports its source rows, labels, defaults, borrower groups, withheld rows by reason, observed rate, 95%
+Wilson interval, mean prediction, Brier score, and the Brier score of a constant baseline: the default rate of the
+admitted training labels.
+
+A cohort is **inconclusive** when any of these holds:
+
+- fewer borrower groups than the acceptance rule registered before scoring;
+- too many outcomes immature or unpublished at the cutoff, against the registered completeness floor;
+- several loans per borrower, because the interval assumes independent labels;
+- no training label, so no baseline.
+
+Otherwise it is `calibration_rejected` when the mean prediction lies outside the interval, and `not_rejected` when it
+does not. `not_rejected` is not a pass. The result as a whole is `not_rejected` only when every cohort is.
+
+Each prediction must name its measure and horizon. A bare probability is refused as `AMBIGUOUS_PROBABILITY`.
+
+## Worked fixture
+
+100 borrowers, 20 defaults, every prediction 20%, 2 defaults in 20 training loans. The Brier score is 0.16, the
+baseline's is 0.17. The Wilson interval is 13.3% to 28.9%. With 29 borrowers, no defaults and a 90% prediction the
+cohort stays inconclusive; with 30 it is rejected. With 5 of 100 outcomes unpublished a 95% floor is met; with 6 it is not.
+
+## Reproduce
+
+From `platform/`:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=evaluation:services/quant-engine \
+  python3 -m unittest discover -s evaluation/tests -p test_credit_cohort_calibration.py -v
+```
+
+Ten tests. All loans are invented. The minimum of 30 groups and the 95% floor are fixture values, not a policy: a real
+study registers its own. Permitted mature outcomes, empirical calibration, a method for repeated borrowers and
+independent review remain open on #1561. This makes no lending decision and no regulatory filing.
