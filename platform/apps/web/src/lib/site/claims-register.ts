@@ -35,7 +35,7 @@ export type ClaimExclusion = Readonly<{ file: string; lineIncludes: string; pr: 
 export const CLAIMS: readonly ClaimRow[] = register.claims;
 export const CLAIM_EXCLUSIONS: readonly ClaimExclusion[] = register.exclusions;
 
-/** Rows with evidence "none" after registering the merged Strategy Construction Engine page. The test fails if this number rises. Lower it as rows gain evidence or disappear. */
-export const NO_EVIDENCE_PINNED = 235;
+/** Rows with evidence "none" after registering matches that landed on main before this branch merged it. The test fails if this number rises. Lower it as rows gain evidence or disappear. */
+export const NO_EVIDENCE_PINNED = 238;
 
 export const noEvidenceCount = (rows: readonly ClaimRow[] = CLAIMS) => rows.filter((r) => r.evidence === "none").length;

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { finishGoogle, readGoogleSession, signOutGoogle, startGoogle } from "../src/lib/google-session.ts";
 import { forwardControlRequest } from "../src/lib/control-proxy.ts";
+import { sessionApi } from "./fixtures/session-api.mjs";
 
 const origin = "https://gefi.io";
 const env = {
@@ -37,6 +38,7 @@ test("production redirect and callback bind state, code verifier and Google iden
     nonce: target.searchParams.get("nonce"), email_verified: true, email: "fixture@example.test" };
   let token = await issue(claims);
   let calls = 0;
+  const owner = sessionApi();
   t.mock.method(globalThis, "fetch", async (url, options) => {
     if (String(url) === "https://www.googleapis.com/oauth2/v3/certs") return Response.json({ keys: [jwk] });
     if (String(url) === "https://oauth2.googleapis.com/token") {
@@ -47,7 +49,9 @@ test("production redirect and callback bind state, code verifier and Google iden
       assert.equal(Buffer.from(hash).toString("base64url"), target.searchParams.get("code_challenge"));
       return Response.json({ id_token: token });
     }
+    if (String(url) === env.API_INTERNAL_URL + "/v1/browser-sessions") return owner.handle(url, options);
     assert.equal(String(url), env.API_INTERNAL_URL + "/v1/auth/me");
+    assert.equal(options.headers.get("x-gefi-session"), [...owner.sessions.keys()][0]);
     assert.equal(options.headers.get("authorization"), "Bearer " + token);
     assert.equal(options.headers.has("cookie"), false);
     return Response.json({ ok: true });
@@ -71,7 +75,7 @@ test("production redirect and callback bind state, code verifier and Google iden
   assert.equal(session.includes(token), false);
   assert.match(session, /Secure; HttpOnly; SameSite=Lax/);
   const authenticated = new Request(origin + "/api/control/v1/auth/me", { headers: { Cookie: cookiePair(session) } });
-  assert.deepEqual(await readGoogleSession(authenticated, env), { token, email: claims.email });
+  assert.deepEqual(await readGoogleSession(authenticated, env), { id: [...owner.sessions.keys()][0], token, email: claims.email });
   assert.equal(await readGoogleSession(authenticated, { ...env, GOOGLE_OAUTH_CLIENT_SECRET: "different-fixture" }), undefined);
   assert.equal((await forwardControlRequest(authenticated, ["v1", "auth", "me"], env)).status, 200);
   assert.equal((await forwardControlRequest(new Request(authenticated, { method: "POST", headers: {

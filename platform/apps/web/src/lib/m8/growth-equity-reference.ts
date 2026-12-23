@@ -26,7 +26,7 @@ const output = z.object({ model: z.literal("GF-M29"), modelVersion: z.literal("g
   investorAsConvertedOwnership: ratio, postRoundUnits: amount,
   exitWaterfall: z.object({ proceedsMinor: amount, unresolvedClauseCount: z.literal(0), classes: z.array(z.object({
     classId: z.enum(["investorPrimary", "investorSecondary", "remainingCommon"]),
-    payoutMinor: amount, preferenceClaimMinor: amount,
+    payoutExactMinor: ratio, payoutMinor: amount, preferenceClaimMinor: amount,
     election: z.enum(["preference", "converted_common", "common"]),
   })).min(1) }).nullable(),
 });
@@ -53,6 +53,15 @@ export function growthReferenceChoices(raw: unknown) {
   ];
 }
 export const growthMoney = (value: string) => recordedMoney(value, "USD minor units")!;
+type Ratio = z.infer<typeof ratio>;
+/** Displayed payout minus exact payout, over the exact payout's denominator. */
+const adjustmentNumerator = (c: { payoutMinor: string; payoutExactMinor: Ratio }) =>
+  BigInt(c.payoutMinor) * BigInt(c.payoutExactMinor.denominator) - BigInt(c.payoutExactMinor.numerator);
+const magnitude = (value: bigint) => value < 0n ? -value : value;
+const exactMinor = (numerator: bigint, denominator: string, signed = false) => {
+  const sign = numerator < 0n ? "−" : signed && numerator > 0n ? "+" : "";
+  return `${sign}${magnitude(numerator)}${denominator === "1" ? "" : `/${denominator}`} minor units`;
+};
 const unavailable = (reason: string) => ({ status: "unavailable" as const, reason });
 const classLabels = { investorPrimary: "New investor · primary preferred", investorSecondary: "New investor · purchased secondary common", remainingCommon: "Remaining existing common holders (aggregate)" };
 const electionLabels = { preference: "Preference retained", converted_common: "Converted to common", common: "Common rights" };
@@ -77,7 +86,9 @@ export function growthReferenceView(raw: unknown, id: string) {
       (!blocked && (!o.exitWaterfall || o.investorExitProceedsMinor === null || o.investorMoic === null ||
         o.exitWaterfall.proceedsMinor !== i.exitEquityProceedsMinor ||
         new Set(classes.map(c => c.classId)).size !== classes.length ||
-        classes.reduce((sum, c) => sum + BigInt(c.payoutMinor), 0n).toString() !== i.exitEquityProceedsMinor)))
+        classes.reduce((sum, c) => sum + BigInt(c.payoutMinor), 0n).toString() !== i.exitEquityProceedsMinor ||
+        // Rounding moves each displayed payout by less than one minor unit from its exact value.
+        classes.some(c => magnitude(adjustmentNumerator(c)) >= BigInt(c.payoutExactMinor.denominator)))))
     return unavailable("The recorded distribution is incomplete or inconsistent. No return is inferred.");
   const pref = i.primaryPreference;
   return {
@@ -105,6 +116,8 @@ export function growthReferenceView(raw: unknown, id: string) {
     fundingGap: growthMoney(o.issuerFundingGapMinor),
     payouts: blocked ? null : classes.map(c => ({ id: c.classId, stakeholder: classLabels[c.classId],
       tier: c.classId === "investorPrimary" ? "Primary preferred (subject to election)" : "Common",
-      election: electionLabels[c.election], preferenceClaim: growthMoney(c.preferenceClaimMinor), payout: growthMoney(c.payoutMinor) })),
+      election: electionLabels[c.election], preferenceClaim: growthMoney(c.preferenceClaimMinor), payout: growthMoney(c.payoutMinor),
+      exactPayout: exactMinor(BigInt(c.payoutExactMinor.numerator), c.payoutExactMinor.denominator),
+      pennyAdjustment: exactMinor(adjustmentNumerator(c), c.payoutExactMinor.denominator, true) })),
   };
 }

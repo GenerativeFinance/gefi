@@ -117,6 +117,7 @@ export type MemoryStore = {
   organizations: MemoryOrg[];
   users: MemoryUser[];
   memberships: MemoryMembership[];
+  browserSessions: BrowserSessionRow[];
   models: MemoryModel[];
   scenarios: MemoryScenario[];
   assumptions: MemoryAssumption[];
@@ -194,6 +195,7 @@ export function createMemoryStore(): MemoryStore {
     organizations: [],
     users: [],
     memberships: [],
+    browserSessions: [],
     models: [],
     scenarios: [],
     assumptions: [],
@@ -415,6 +417,14 @@ export type CashReviewDecisionRow = {
   decision: "approve" | "reject";
   reason: string;
   createdAt: Date;
+};
+
+/** One browser sign-in (#1273). Only the revocation and the notice acknowledgement are ever set, each once. */
+export type BrowserSessionRow = {
+  id: string; organizationId: string; userId: string; identitySubject: string; signInDigest: string;
+  createdAt: Date; expiresAt: Date;
+  revokedAt: Date | null; revokedReason: string | null; revokedBy: string | null;
+  noticeVersion: string | null; noticeAcknowledgedAt: Date | null;
 };
 
 /** One approved, project-scoped capability activation bound to one catalogue experiment result. */

@@ -1,0 +1,93 @@
+experiment_id,definition_id,source_id,slug,name,family,original_issue,register_issue,declared_versions,routed_version_ids,register_evidence_state,owner
+GF-M01,model-macro-nowcast,model-macro-nowcast,macro-nowcast,Macro Nowcast,Macro / Investing,114,114,macro-factor-bridge-1.0.0,,no_admitted_evidence,unassigned
+GF-M02,model-portfolio-optimiser,model-portfolio-optimiser,portfolio-optimiser,Portfolio Optimiser,Optimisation / Investing,115,115,portfolio-optimiser-1.0.0,,reference_studies_only,unassigned
+GF-M03,model-sentiment-from-filings,model-sentiment-from-filings,sentiment-from-filings,Sentiment from Filings,NLP / Investing,116,116,filing-sentiment-1.0.0,,no_admitted_evidence,unassigned
+GF-M04,model-yield-curve-forecaster,model-yield-curve-forecaster,yield-curve-forecaster,Yield-Curve Forecaster,Investing,117,117,yield-curve-1.0.0,,no_admitted_evidence,unassigned
+GF-M05,model-commodities-flow-nowcast,model-commodities-flow-nowcast,commodities-flow-nowcast,Commodities Flow Nowcast,Macro,118,118,commodity-flow-interface-1.0.0,,no_admitted_evidence,unassigned
+GF-M06,model-credit-oracle,model-credit-oracle,credit-oracle,Credit Oracle,Credit / Risk,119,119,credit-oracle-1.0.0|credit-oracle-missing-1.0.0,,no_admitted_evidence,unassigned
+GF-M07,model-liquidity-stress-engine,model-liquidity-stress-engine,liquidity-stress-engine,Liquidity Stress Engine,Risk,120,120,liquidity-stress-1.0.0,,reference_studies_only,unassigned
+GF-M08,model-mortgage-default-prepay,model-mortgage-default-prepay,mortgage-default-prepay,Mortgage Default & Prepay,Credit,121,121,mortgage-hazard-1.0.0,,no_admitted_evidence,unassigned
+GF-M09,model-vendor-risk-aiops,model-vendor-risk-aiops,vendor-risk-aiops,Vendor Risk AIOps,Ops / Risk,122,122,vendor-dependencies-1.0.0|vendor-identity-review-1.0.0|vendor-risk-1.0.0,,no_admitted_evidence,unassigned
+GF-M10,model-fraud-graph,model-fraud-graph,fraud-graph,Fraud Graph,Fraud / AML,123,123,fraud-graph-1.0.0,,no_admitted_evidence,unassigned
+GF-M11,model-transaction-monitoring-explainer,model-transaction-monitoring-explainer,transaction-monitoring-explainer,Transaction Monitoring Explainer,AML,124,124,tm-explainer-claim-review-1.0.0,,no_admitted_evidence,unassigned
+GF-M12,model-claim-fraud-vision,model-claim-fraud-vision,claim-fraud-vision,Claim Fraud Vision,Insurance,125,125,claim-anomaly-1.0.0|claim-anomaly-1.1.0,,no_admitted_evidence,unassigned
+GF-M13,model-trade-finance-doc-ai,model-trade-finance-doc-ai,trade-finance-doc-ai,Trade Finance Doc AI,Trade Finance / Compliance,126,126,trade-doc-ocr-recovery-1.0.0|trade-document-review-1.0.0,,no_admitted_evidence,unassigned
+GF-M14,model-cross-border-payment-router,model-cross-border-payment-router,cross-border-payment-router,Cross-Border Payment Router,Payments,127,127,payment-router-1.0.0,,no_admitted_evidence,unassigned
+GF-M15,model-kyb-graph,model-kyb-graph,kyb-graph,KYB Graph,Compliance,128,128,kyb-graph-1.0.0,,no_admitted_evidence,unassigned
+GF-M16,model-tax-residency-classifier,model-tax-residency-classifier,tax-residency-classifier,Tax Residency Classifier,Compliance,129,129,tax-residency-1.0.0,,no_admitted_evidence,unassigned
+GF-M17,model-regulatory-change-summariser,model-regulatory-change-summariser,regulatory-change-summariser,Regulatory Change Summariser,Compliance / NLP,130,130,,,experiment_passed,unassigned
+GF-M18,model-esg-materiality-scorer,model-esg-materiality-scorer,esg-materiality-scorer,ESG Materiality Scorer,ESG,131,131,,,experiment_passed,unassigned
+GF-M19,model-liquidation-valuation,model-liquidation-valuation,liquidation-valuation,Liquidation Valuation,Valuation,132,132,liquidation-1.0.0,liquidation-1_0_0,experiment_passed,unassigned
+GF-M20,model-real-options-valuation,model-real-options-valuation,real-options-valuation,Real Options Valuation,Valuation,133,133,real-options-1.0.0,real-options-1_0_0,experiment_passed,unassigned
+GF-M21,model-merger-model,model-merger-model,merger-model,Merger Model,M&A,134,134,,,experiment_passed,unassigned
+GF-M22,model-accretion-dilution,model-accretion-dilution,accretion-dilution,Accretion / Dilution,M&A,135,135,,,experiment_passed,unassigned
+GF-M23,model-lbo-model,model-lbo-model,lbo-model,LBO Model,M&A,136,136,,,experiment_passed,unassigned
+GF-M24,model-mbo-model,model-mbo-model,mbo-model,MBO Model,M&A,137,137,mbo-1.1.0,,experiment_passed,unassigned
+GF-M25,model-spin-off-model,model-spin-off-model,spin-off-model,Spin-Off Model,M&A,138,138,spin-off-1.0.0|spin-off-1.1.0,spin-off-1_0_0,experiment_passed,unassigned
+GF-M26,model-carve-out-model,model-carve-out-model,carve-out-model,Carve-Out Model,M&A,139,139,carve-out-1.0.0|carve-out-1.1.0|carve-out-intercompany-1.0.0,carve-out-1_0_0,experiment_passed,unassigned
+GF-M27,model-recapitalization-model,model-recapitalization-model,recapitalization-model,Recapitalization,M&A,140,140,recapitalization-1.0.0|recapitalization-1.1.0|recapitalization-equity-rounds-1.0.0,recapitalization-1_0_0,experiment_passed,unassigned
+GF-M28,model-purchase-price-allocation,model-purchase-price-allocation,purchase-price-allocation,Purchase Price Allocation,M&A,141,141,purchase-allocation-1.0.0|purchase-allocation-stepup-1.0.0|purchase-policy-journals-1.0.0,,experiment_passed,unassigned
+GF-M29,model-growth-equity-model,model-growth-equity-model,growth-equity-model,Growth Equity Model,Venture / Growth,142,142,growth-equity-1.0.0|growth-equity-exit-1.0.0,,experiment_passed,unassigned
+GF-M30,model-ipo-model,model-ipo-model,ipo-model,IPO Model,Venture / Growth,143,143,ipo-1.0.0|ipo-comparables-1.0.0,,experiment_passed,unassigned
+GF-M31,model-startup-financial-model,model-startup-financial-model,startup-financial-model,Startup Financial Model,Venture / Growth,144,144,financed-startup-1.0.0|startup-1.0.0|startup-unit-economics-1.0.0,startup-1_0_0,experiment_passed,unassigned
+GF-M32,model-vc-method-valuation,model-vc-method-valuation,vc-method-valuation,VC Method Valuation,Venture / Growth,145,145,vc-valuation-1.0.0,vc-valuation-1_0_0,experiment_passed,unassigned
+GF-M33,model-vc-portfolio-tracker,model-vc-portfolio-tracker,vc-portfolio-tracker,VC Portfolio Tracker,Venture / Growth,146,,,,reference_studies_only,unassigned
+GF-M34,model-cap-table-manager,model-cap-table-manager,cap-table-manager,Cap Table Manager,Venture / Growth,147,,,,no_admitted_evidence,unassigned
+GF-M35,model-waterfall-distribution,model-waterfall-distribution,waterfall-distribution,Waterfall Distribution Engine,Venture / Growth,148,,,,no_admitted_evidence,unassigned
+GF-M36,model-safe-note-conversion,model-safe-note-conversion,safe-note-conversion,SAFE & Note Conversion,Venture / Growth,149,,,,no_admitted_evidence,unassigned
+GF-M37,model-follow-on-advisor,model-follow-on-advisor,follow-on-advisor,Follow-On Advisor,Venture / Growth,150,,,,no_admitted_evidence,unassigned
+GF-M38,model-startup-runway-tracker,model-startup-runway-tracker,startup-runway-tracker,Startup Runway Tracker,Venture / Growth,113,113,runway-1.0.0,runway-1_0_0,experiment_passed,unassigned
+GF-M39,model-fund-cash-flow-modeler,model-fund-cash-flow-modeler,fund-cash-flow-modeler,Fund Cash-Flow Modeler,Private Funds,151,151,fund-cash-dispersion-1.0.0|fund-cash-dispersion-1.1.0|fund-cash-model-1.0.0,fund-cash-model-1_0_0,no_admitted_evidence,unassigned
+GF-M40,model-fund-performance-engine,model-fund-performance-engine,fund-performance-engine,Fund Performance Engine,Private Funds,152,,,,no_admitted_evidence,unassigned
+GF-M41,model-capital-budgeting-engine,model-capital-budgeting-engine,capital-budgeting-engine,Capital Budgeting Engine,Capital Budgeting,153,,,,no_admitted_evidence,unassigned
+GF-M42,model-project-finance-modeler,model-project-finance-modeler,project-finance-modeler,Project Finance Modeler,Project Finance,154,154,project-finance-1.0.0|project-finance-joint-stress-1.0.0|project-finance-sensitivity-1.0.0,,experiment_passed,unassigned
+GF-M43,model-infrastructure-investment-modeler,model-infrastructure-investment-modeler,infrastructure-investment-modeler,Infrastructure Investment Modeler,Project Finance,155,155,infrastructure-1.0.0|infrastructure-indexed-tariffs-1.0.0,,experiment_passed,unassigned
+GF-M44,model-renewable-project-modeler,model-renewable-project-modeler,renewable-project-modeler,Renewable Project Modeler,Project Finance,156,156,renewable-1.1.0|renewable-ppa-project-1.0.0,,experiment_passed,unassigned
+GF-M45,model-re-development-modeler,model-re-development-modeler,re-development-modeler,RE Development Modeler,Real Estate,157,157,re-development-1.0.0|re-development-appraisal-1.0.0|re-development-phase-stress-1.0.0,,experiment_passed,unassigned
+GF-M46,model-re-acquisition-underwriter,model-re-acquisition-underwriter,re-acquisition-underwriter,RE Acquisition Underwriter,Real Estate,158,158,re-underwriting-1.0.0|re-underwriting-comparables-1.0.0|re-underwriting-comparables-1.1.0,,experiment_passed,unassigned
+GF-M47,model-lease-vs-buy-analyzer,model-lease-vs-buy-analyzer,lease-vs-buy-analyzer,Lease vs. Buy Analyzer,Real Estate,159,159,lease-buy-1.0.0,,experiment_passed,unassigned
+GF-M48,model-debt-schedule-engine,model-debt-schedule-engine,debt-schedule-engine,Debt Schedule Engine,Treasury,160,160,debt-1.0.0,,experiment_passed,unassigned
+GF-M49,model-working-capital-forecaster,model-working-capital-forecaster,working-capital-forecaster,Working Capital Forecaster,Treasury,161,161,working-capital-1.0.0|working-capital-1.0.0,,experiment_passed,unassigned
+GF-M50,model-securitization-modeler,model-securitization-modeler,securitization-modeler,Securitization Modeler,Structured Finance,162,162,securitization-1.1.0|securitization-waterfall-1.1.0,,no_admitted_evidence,unassigned
+GF-M51,model-trend-following-engine,model-trend-following-engine,trend-following-engine,Trend Following Engine,Trading / Directional,163,163,trend-following-1.0.0,,no_admitted_evidence,unassigned
+GF-M52,model-cross-sectional-mean-reversion,model-cross-sectional-mean-reversion,cross-sectional-mean-reversion,Cross-Sectional Mean Reversion,Trading / Directional,164,164,cross-sectional-reversion-1.0.0,,no_admitted_evidence,unassigned
+GF-M53,model-breakout-signal-engine,model-breakout-signal-engine,breakout-signal-engine,Breakout Signal Engine,Trading / Directional,165,165,breakout-1.0.0,,no_admitted_evidence,unassigned
+GF-M54,model-reversal-detector,model-reversal-detector,reversal-detector,Reversal Detector,Trading / Directional,166,166,reversal-detector-1.0.0,,reference_studies_only,unassigned
+GF-M55,model-global-macro-signal-engine,model-global-macro-signal-engine,global-macro-signal-engine,Global Macro Signal Engine,Trading / Directional,167,167,macro-signal-1.0.0,,reference_studies_only,unassigned
+GF-M56,model-carry-trade-optimizer,model-carry-trade-optimizer,carry-trade-optimizer,Carry Trade Optimizer,Trading / Directional,168,168,carry-trade-1.0.0,,reference_studies_only,unassigned
+GF-M57,model-statistical-arbitrage-engine,model-statistical-arbitrage-engine,statistical-arbitrage-engine,Statistical Arbitrage Engine,Trading / Arbitrage,169,169,stat-arb-causal-1.0.0,,reference_studies_only,unassigned
+GF-M58,model-pairs-trading-engine,model-pairs-trading-engine,pairs-trading-engine,Pairs Trading Engine,Trading / Arbitrage,170,170,pairs-financing-ledger-1.0.0,,reference_studies_only,unassigned
+GF-M59,model-convertible-arbitrage-modeler,model-convertible-arbitrage-modeler,convertible-arbitrage-modeler,Convertible Arbitrage Modeler,Trading / Arbitrage,171,171,convertible-arb-1.0.0,,reference_studies_only,unassigned
+GF-M60,model-fixed-income-arbitrage-engine,model-fixed-income-arbitrage-engine,fixed-income-arbitrage-engine,Fixed Income Arbitrage Engine,Trading / Arbitrage,172,172,fixed-income-arb-1.0.0,,reference_studies_only,unassigned
+GF-M61,model-merger-arbitrage-tracker,model-merger-arbitrage-tracker,merger-arbitrage-tracker,Merger Arbitrage Tracker,Trading / Arbitrage,173,173,merger-arbitrage-spread-1.0.0,,experiment_passed,unassigned
+GF-M62,model-fx-triangular-arbitrage-scanner,model-fx-triangular-arbitrage-scanner,fx-triangular-arbitrage-scanner,FX Triangular Arbitrage Scanner,Trading / Arbitrage,174,174,fx-triangular-cycle-1.0.0,,experiment_passed,unassigned
+GF-M63,model-calendar-spread-optimizer,model-calendar-spread-optimizer,calendar-spread-optimizer,Calendar Spread Optimizer,Trading / Arbitrage,175,175,futures-calendar-marks-1.0.0,,experiment_passed,unassigned
+GF-M64,model-options-vol-arb-engine,model-options-vol-arb-engine,options-vol-arb-engine,Options Volatility Arbitrage Engine,Trading / Arbitrage,176,176,black76-forward-greeks-1.0.0|vol-arb-black76-residual-1.0.0|vol-arb-black76-residual-1.1.0,,experiment_failed,unassigned
+GF-M65,model-market-making-engine,model-market-making-engine,market-making-engine,Market Making Engine,Trading / Microstructure,177,177,avellaneda-stoikov-replay-1.0.0,,experiment_passed,unassigned
+GF-M66,model-hft-signal-research-engine,model-hft-signal-research-engine,hft-signal-research-engine,HFT Signal Research Engine,Trading / Microstructure,178,178,l2-replay-exact-clock-1.0.0,,experiment_passed,unassigned
+GF-M67,model-multifactor-ranking-engine,model-multifactor-ranking-engine,multifactor-ranking-engine,Multifactor Ranking Engine,Trading / Factor,179,179,multifactor-ranking-1.0.0,,reference_studies_only,unassigned
+GF-M68,model-momentum-factor-screener,model-momentum-factor-screener,momentum-factor-screener,Momentum Factor Screener,Trading / Factor,180,180,momentum-pit-availability-1.0.0|momentum-screener-1.0.0,,reference_studies_only,unassigned
+GF-M69,model-value-low-vol-screener,model-value-low-vol-screener,value-low-vol-screener,Value & Low-Volatility Screener,Trading / Factor,181,,,,no_admitted_evidence,unassigned
+GF-M70,model-risk-parity-allocator,model-risk-parity-allocator,risk-parity-allocator,Risk Parity Allocator,Trading / Factor,182,,,,reference_studies_only,unassigned
+GF-M71,model-gradient-boosted-alpha-engine,model-gradient-boosted-alpha-engine,gradient-boosted-alpha-engine,Gradient-Boosted Alpha Engine,Trading / ML & Alt-Data,183,,,,no_admitted_evidence,unassigned
+GF-M72,model-transformer-sentiment-alpha,model-transformer-sentiment-alpha,transformer-sentiment-alpha,Transformer Sentiment Alpha,Trading / ML & Alt-Data,184,,,,no_admitted_evidence,unassigned
+GF-M73,model-rl-execution-agent,model-rl-execution-agent,rl-execution-agent,RL Execution Agent,Trading / ML & Alt-Data,185,185,execution-completion-policy-1.0.0|paper-book-execution-1.0.0,,reference_studies_only,unassigned
+GF-M74,model-alt-data-alpha-scanner,model-alt-data-alpha-scanner,alt-data-alpha-scanner,Alternative Data Alpha Scanner,Trading / ML & Alt-Data,186,,,,no_admitted_evidence,unassigned
+GF-M75,model-strategy-construction-engine,model-strategy-construction-engine,strategy-construction-engine,Strategy Construction Engine,Trading / Infrastructure,187,187,signal-composition-1.0.0|strategy-joint-lots-1.0.0|strategy-nonlinear-costs-1.0.0,,no_admitted_evidence,unassigned
+GF-M76,model-gefi-copilot,model-gefi-copilot,gefi-copilot,GeFi Copilot,Generative / Copilot,188,,,,no_admitted_evidence,unassigned
+GF-M77,model-ic-credit-memo-generator,model-ic-credit-memo-generator,ic-credit-memo-generator,IC & Credit Memo Generator,Generative / Documents,189,189,credit-memo-facts-1.1.0,,experiment_passed,unassigned
+GF-M78,model-board-lp-report-generator,model-board-lp-report-generator,board-lp-report-generator,Board & LP Report Generator,Generative / Documents,190,190,lp-report-facts-1.0.0,,experiment_passed,unassigned
+GF-M79,model-scenario-narrative-engine,model-scenario-narrative-engine,scenario-narrative-engine,Scenario Narrative Engine,Generative / Narrative,191,191,scenario-comparison-1.0.0|scenario-comparison-1.1.0,,experiment_passed,unassigned
+GF-M80,model-disclosure-drafter,model-disclosure-drafter,disclosure-drafter,Disclosure Drafter,Generative / Documents,192,192,disclosure-facts-1.1.0,,experiment_passed,unassigned
+GF-M81,model-cecl-ifrs9-ecl-engine,model-cecl-ifrs9-ecl-engine,cecl-ifrs9-ecl-engine,CECL / IFRS 9 ECL Engine,Banking / Provisioning,193,193,ecl-1.0.0,,experiment_passed,unassigned
+GF-M82,model-irrbb-alm-modeler,model-irrbb-alm-modeler,irrbb-alm-modeler,IRRBB / ALM Modeler,Banking / ALM,194,194,irrbb-1.0.0|irrbb-gap-ledger-1.0.0,irrbb-1_0_0,experiment_passed,unassigned
+GF-M83,model-deposit-behavior-model,model-deposit-behavior-model,deposit-behavior-model,Deposit Behavior Model,Banking / ALM,195,195,deposit-behavior-1.0.0|deposit-retention-grouped-1.0.0,,experiment_passed,unassigned
+GF-M84,model-basel-rwa-capital-calculator,model-basel-rwa-capital-calculator,basel-rwa-capital-calculator,Basel RWA & Capital Calculator,Banking / Capital,196,196,basel-rwa-1.0.0|basel-rwa-controls-1.0.0,,experiment_passed,unassigned
+GF-M85,model-wallet-risk-scorer,model-wallet-risk-scorer,wallet-risk-scorer,Wallet Risk Scorer,Crypto / Compliance,197,197,,,experiment_passed,unassigned
+GF-M86,model-stablecoin-depeg-monitor,model-stablecoin-depeg-monitor,stablecoin-depeg-monitor,Stablecoin Depeg Monitor,Crypto / Risk,198,198,,,experiment_passed,unassigned
+GF-M87,model-defi-protocol-risk-scorer,model-defi-protocol-risk-scorer,defi-protocol-risk-scorer,DeFi Protocol Risk Scorer,Crypto / Risk,199,199,,,experiment_passed,unassigned
+GF-M88,model-monte-carlo-simulation-service,model-monte-carlo-simulation-service,monte-carlo-simulation-service,Monte Carlo Simulation Service,Primitives / Simulation,200,200,monte-carlo-run-1.0.0,,experiment_passed,unassigned
+GF-M89,model-volatility-surface-service,model-volatility-surface-service,volatility-surface-service,Volatility Surface Service,Primitives / Volatility,201,201,,,experiment_passed,unassigned
+GF-M90,model-lp-treasury-cash-management,model-lp-treasury-cash-management,lp-treasury-cash-management,LP Treasury & Cash Management,Primitives / Treasury,202,202,lp-treasury-1.0.0,,experiment_passed,unassigned
+GF-M91,model-underwriting-pricing-engine,model-underwriting-pricing-engine,underwriting-pricing-engine,Underwriting Pricing Engine,Insurance / Pricing,203,203,underwriting-pricing-1.0.0,,experiment_passed,unassigned
+GF-M92,model-reserving-engine,model-reserving-engine,reserving-engine,Reserving Engine,Insurance / Reserving,204,204,reserving-intervals-1.0.0,,experiment_passed,unassigned

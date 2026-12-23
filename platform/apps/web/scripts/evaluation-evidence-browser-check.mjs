@@ -67,6 +67,41 @@ try {
     assert.equal(await page.getByTestId("eng28-excluded").locator("li").count(), 144);
     steps.push("ENG-28: population, baseline, unit and interval shown; 7 missing static runways with recorded reason; attempts 1–4 with failed criteria; 144 exclusions listed");
 
+    const spin = published.getByRole("region", { name: /GF-M25 Spin-Off Model/ });
+    const openCase = async (name) => {
+      const summary = spin.getByText(name, { exact: true });
+      await summary.click();
+      return summary.locator("..");
+    };
+    const expectRow = async (section, label, value) => {
+      const row = section.getByRole("row").filter({ has: page.getByRole("rowheader", { name: label, exact: true }) });
+      await row.getByRole("cell", { name: value, exact: true }).waitFor();
+    };
+    const worked = await openCase("Worked separation · revenue allocation");
+    const usage = await openCase("Usage allocation · same standalone assumptions");
+    const shortened = await openCase("Shorter transition services");
+    for (const [view, parent, spinCo] of [[worked, "USD 2.45", "USD 1.15"], [usage, "USD 2.45", "USD 1.15"], [shortened, "USD 2.35", "USD 1.25"]]) {
+      for (const [label, value] of [
+        ["Original perimeter", "USD 4.00"], ["Net separation adjustment", "USD −0.40"],
+        ["Parent operating cash", parent], ["SpinCo operating cash", spinCo],
+        ["Reconciliation residual", "USD 0.00"], ["Stranded within Parent cost", "USD 0.10"],
+      ]) await expectRow(view, label, value);
+    }
+    await expectRow(worked, "it", "USD 0.60");
+    await expectRow(worked, "it", "USD 0.40");
+    await expectRow(usage, "it", "USD 0.33");
+    await expectRow(usage, "it", "USD 0.67");
+    await expectRow(shortened, "Transition fee from SpinCo to Parent", "USD 0.10");
+    const deficit = await openCase("SpinCo funding shortfall");
+    await expectRow(deficit, "SpinCo funding gap", "USD 1.55");
+    const excess = await openCase("Rejected · shared pool overallocated");
+    const delayed = await openCase("Delayed separation · standalone costs unresolved");
+    for (const [view, code] of [[excess, "POOL_OUTCOME_CONSERVATION"], [delayed, "MISSING_POOL_OUTCOME"]]) {
+      await view.getByText(code, { exact: true }).waitFor();
+      assert.equal(await view.getByRole("table").count(), 0);
+    }
+    steps.push("GF-M25: allocation basis, both entities, adjustment, stranded costs, cash bridge, funding shortfall, rejected over-allocation and unresolved delay");
+
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 1, `${width}: horizontal overflow ${overflow}px`);
     await page.screenshot({ path: `${output}/evidence-${width}.png`, fullPage: width !== 1440 });

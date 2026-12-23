@@ -27,7 +27,8 @@ const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-zoom-focus";
 mkdirSync(output, { recursive: true });
 const workspace = new URL("../src/app/(workspace)/", import.meta.url);
 const topLevel = [
-  ...readdirSync(workspace, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${d.name}`),
+  // A route group directory such as "(evidence-missing)" is not an address.
+  ...readdirSync(workspace, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("(")).map((d) => `/${d.name}`),
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
@@ -35,8 +36,9 @@ const topLevel = [
 // version that render (renewable-project-modeler offers every model view; v1 is a well-formed version id).
 const PARAMS = { "[slug]": "renewable-project-modeler", "[versionId]": "v1" };
 const nested = readdirSync(workspace, { recursive: true }).map(String).filter((file) => file.endsWith("page.tsx"))
-  .map((file) => `/${file.split(/[\\/]/).slice(0, -1).map((part) => PARAMS[part] ?? part).join("/")}`)
-  .filter((route) => route.split("/").length > 2 && !topLevel.includes(route)).sort();
+  // Route groups are not part of the address; a catch-all ([...x]) exists only to answer "not found".
+  .map((file) => `/${file.split(/[\\/]/).slice(0, -1).filter((part) => !part.startsWith("(")).map((part) => PARAMS[part] ?? part).join("/")}`)
+  .filter((route) => route.split("/").length > 2 && !topLevel.includes(route) && !route.includes("[...")).sort();
 const routes = process.env.ZOOM_FOCUS_ROUTES === "nested" ? nested : topLevel;
 const ZOOMS = [100, 200, 400];
 const FOCUS_ZOOMS = new Set([100, 400]);

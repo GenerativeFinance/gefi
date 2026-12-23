@@ -1,0 +1,49 @@
+-- GeFi database roles (#1274). Run as a superuser, connected to the GeFi database, after the migrations:
+--   psql "$ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 -f platform/packages/db/scripts/setup-database-roles.sql
+-- Idempotent. It creates no password: the operator sets credentials (password or certificate) outside the
+-- repository. Grants are documented in docs/persistence.md ("Database roles").
+--
+--   gefi_app       the API's runtime role: no superuser, no BYPASSRLS, owns nothing; data access through
+--                  forced row-level security keyed on the transaction's gefi.organization_id.
+--   gefi_migrator  owns the schema and runs migrations. BYPASSRLS, because FORCE ROW LEVEL SECURITY binds table
+--                  owners too and a later data migration must still read every organisation's rows.
+--   gefi_operator  provisioning, pg_dump and pg_restore. BYPASSRLS; a member of gefi_migrator so a restore can
+--                  recreate objects owned by it (pg_restore --role=gefi_migrator).
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gefi_migrator') THEN CREATE ROLE gefi_migrator LOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gefi_operator') THEN CREATE ROLE gefi_operator LOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gefi_app') THEN CREATE ROLE gefi_app LOGIN; END IF;
+END $$;
+ALTER ROLE gefi_app NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+ALTER ROLE gefi_migrator NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION BYPASSRLS;
+ALTER ROLE gefi_operator NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION BYPASSRLS;
+GRANT gefi_migrator TO gefi_operator;
+
+-- The migration owner owns every schema object, so the application role owns none.
+DO $$ DECLARE r record; BEGIN
+  FOR r IN SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('public', 'drizzle') LOOP
+    EXECUTE format('ALTER TABLE %s OWNER TO gefi_migrator', r.name);
+  END LOOP;
+  FOR r IN SELECT format('%I.%I', sequence_schema, sequence_name) AS name FROM information_schema.sequences WHERE sequence_schema IN ('public', 'drizzle') LOOP
+    EXECUTE format('ALTER SEQUENCE %s OWNER TO gefi_migrator', r.name);
+  END LOOP;
+  FOR r IN SELECT p.oid::regprocedure AS name FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' LOOP
+    EXECUTE format('ALTER FUNCTION %s OWNER TO gefi_migrator', r.name);
+  END LOOP;
+END $$;
+GRANT USAGE, CREATE ON SCHEMA public TO gefi_migrator;
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'drizzle') THEN
+  ALTER SCHEMA drizzle OWNER TO gefi_migrator;
+  GRANT USAGE, CREATE ON SCHEMA drizzle TO gefi_migrator;
+  GRANT USAGE ON SCHEMA drizzle TO gefi_app, gefi_operator;
+  GRANT SELECT ON ALL TABLES IN SCHEMA drizzle TO gefi_app, gefi_operator;
+END IF; END $$;
+
+GRANT USAGE ON SCHEMA public TO gefi_app, gefi_operator;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO gefi_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO gefi_app;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO gefi_operator;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO gefi_operator;
+ALTER DEFAULT PRIVILEGES FOR ROLE gefi_migrator IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO gefi_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE gefi_migrator IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO gefi_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE gefi_migrator IN SCHEMA public GRANT SELECT ON TABLES TO gefi_operator;

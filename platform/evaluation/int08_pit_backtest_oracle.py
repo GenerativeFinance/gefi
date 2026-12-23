@@ -17,8 +17,18 @@ Contents
   sums; only the final square root is floating point.
 * ``select_as_of``: vintage selection over records with UTC publication and
   availability instants (latest revision known at the cutoff, per key).
+* ``evaluate_period_frozen``: the same period with buckets fixed at the decision
+  date from every scored name, and missing outcomes reported separately. This
+  is NOT the producer's contract; it measures how far the producer's
+  outcome-conditional membership departs from it.
+* ``compare_row`` / ``compare_series``: field-by-field comparison, including
+  the shape of every list, the field set, and the period ids and count.
 * ``split_adjusted_momentum`` / ``rank_percentiles``: exact price momentum
   with split effective dates, and average-rank percentiles.
+* ``momentum_reference``: exact price, earnings-surprise and combined scores
+  recomputed from the raw screen input.
+* ``visible_rows``: the part of a config known on its decision date, used to
+  prove that a "future" mutation touched nothing else.
 * Deterministic synthetic fixtures (``momentum_fixture``,
   ``multifactor_fixture``, ``walk_forward_fixture``) and future-row mutators
   (``momentum_future_mutations``, ``multifactor_future_mutations``).
@@ -191,7 +201,7 @@ def evaluate_period(scored, outcomes, k, cost, previous=None, next_as_of=None, a
         in_top[scored[i][1]] = in_top.get(scored[i][1], 0) + 1
     active = {s: F(in_top.get(s, 0), len(top)) - F(universe[s], len(ids)) for s in sorted(universe)}
     result = {
-        "evaluated": len(ids), "order": order, "bucketSizes": sizes, "bucketMeans": means,
+        "scored": len(scored), "evaluated": len(ids), "order": order, "bucketSizes": sizes, "bucketMeans": means,
         "top": top, "bottom": bottom, "topTurnover": tt, "bottomTurnover": bt,
         "topMinusBottom": gross, "costDeduction": cost * (tt + bt), "topMinusBottomNet": gross - cost * (tt + bt),
         "activeSectorShare": active, "maxAbsActiveSectorShare": max(abs(v) for v in active.values()),
@@ -217,13 +227,64 @@ def evaluate_series(series, k, cost):
     return rows
 
 
+def evaluate_period_frozen(scored, outcomes, k, previous=None):
+    """Buckets fixed at the decision date from every scored name.
+
+    Membership and turnover use nothing dated after the decision. Bucket means
+    use the outcomes that exist (None if a bucket has none) and ``missing``
+    names the members of each bucket whose outcome is absent. This is a
+    reference point for the outcome-availability finding, not a claim about how
+    a missing return should be treated."""
+    order = sorted(scored, key=lambda i: (-F(scored[i][0]), i))
+    groups, start = [], 0
+    for w in bucket_sizes(len(order), k):
+        groups.append(order[start:start + w])
+        start += w
+    means = []
+    for g in groups:
+        have = [F(outcomes[i]) for i in g if i in outcomes]
+        means.append(sum(have, F(0)) / len(have) if have else None)
+    top, bottom = set(groups[0]), set(groups[-1])
+    return {"groups": groups, "top": top, "bottom": bottom, "bucketMeans": means,
+            "missing": [[i for i in g if i not in outcomes] for g in groups],
+            "topMinusBottom": None if None in (means[0], means[-1]) else means[0] - means[-1],
+            "topTurnover": F(1) if previous is None else F(len(top - previous[0]), len(top)),
+            "bottomTurnover": F(1) if previous is None else F(len(bottom - previous[1]), len(bottom))}
+
+
 # --------------------------------------------------------------------------- comparator
+ROW_FIELDS = frozenset((
+    "periodId", "asOfDate", "outcomeEndDate", "evaluated", "rankInformationCoefficient", "bucketMeans", "bucketSizes",
+    "topMinusBottom", "topTurnover", "bottomTurnover", "topMinusBottomNet", "topBucketActiveSectorShare",
+    "maxAbsActiveSectorShare", "outcomeOverlapsNextRebalance", "producerConfigurationSha256"))
+
+
+def compare_series(producer_rows, oracle_rows, extra_fields=(), tol=F(1, 10**12)):
+    """Mismatches over a whole walk-forward: the period ids, their order and their
+    count first, then every row. ``extra_fields`` are the producer-specific row
+    fields the caller checks itself; any other unknown or absent field is a
+    mismatch, so nothing is skipped silently."""
+    got, want = [r.get("periodId") for r in producer_rows], [r["periodId"] for r in oracle_rows]
+    if not want:
+        return ["periods: the oracle has no rows to compare"]
+    if got != want:
+        return [f"periods: {got!r} != {want!r}"]
+    bad = []
+    for p, w in zip(producer_rows, oracle_rows):
+        fields = ROW_FIELDS | set(extra_fields)
+        if set(p) != fields:
+            bad.append(f"{w['periodId']}: fields {sorted(set(p) ^ fields)}")
+            continue
+        bad += [f"{w['periodId']}: {m}" for m in compare_row(p, w, tol)]
+    return bad
+
+
 def compare_row(producer_row, oracle_row, tol=F(1, 10**12)):
     """Return a list of mismatch strings (empty = agreement).
 
-    Exact: evaluated count, bucket sizes, turnover (a single int/int float
-    division is correctly rounded, so float(Fraction) must be equal), dates and
-    the overlap flag. Absolute tolerance ``tol`` (1e-12): bucket means, gross and
+    Exact: period id, evaluated count, bucket sizes, number of bucket means,
+    turnover (a single int/int float division is correctly rounded, so
+    float(Fraction) must be equal), dates and the overlap flag. Absolute tolerance ``tol`` (1e-12): bucket means, gross and
     net spreads, active sector shares and the rank IC, which the producer forms
     by summing floats."""
     bad = []
@@ -236,6 +297,8 @@ def compare_row(producer_row, oracle_row, tol=F(1, 10**12)):
         if abs(F(got) - F(want)) > tol:
             bad.append(f"{name}: {got!r} vs exact {float(want)!r}")
 
+    if "periodId" in oracle_row and producer_row["periodId"] != oracle_row["periodId"]:
+        bad.append("periodId")
     if producer_row["evaluated"] != oracle_row["evaluated"]:
         bad.append("evaluated")
     if producer_row["bucketSizes"] != oracle_row["bucketSizes"]:
@@ -243,8 +306,11 @@ def compare_row(producer_row, oracle_row, tol=F(1, 10**12)):
     for name in ("topTurnover", "bottomTurnover"):
         if producer_row[name] != float(oracle_row[name]):
             bad.append(f"{name}: {producer_row[name]!r} != {float(oracle_row[name])!r}")
-    for j, (g, w) in enumerate(zip(producer_row["bucketMeans"], oracle_row["bucketMeans"])):
-        near(f"bucketMeans.{j}", g, w)
+    if len(producer_row["bucketMeans"]) != len(oracle_row["bucketMeans"]):
+        bad.append(f"bucketMeans: {len(producer_row['bucketMeans'])} values, expected {len(oracle_row['bucketMeans'])}")
+    else:
+        for j, (g, w) in enumerate(zip(producer_row["bucketMeans"], oracle_row["bucketMeans"])):
+            near(f"bucketMeans.{j}", g, w)
     near("topMinusBottom", producer_row["topMinusBottom"], oracle_row["topMinusBottom"])
     near("topMinusBottomNet", producer_row["topMinusBottomNet"], oracle_row["topMinusBottomNet"])
     near("rankInformationCoefficient", producer_row["rankInformationCoefficient"], oracle_row["rankInformationCoefficient"])
@@ -338,6 +404,66 @@ def rank_percentiles(values):
         return {i: None for i in ids}
     ranks = _avg_ranks([F(values[i]) for i in ids])
     return {i: (r - 1) / (len(ids) - 1) for i, r in zip(ids, ranks)}
+
+
+def momentum_reference(c):
+    """Exact scores of a valid momentum screen, from its raw input only.
+
+    Returns {"priceOnly"|"surpriseOnly"|"combined": {id: (Fraction, sector)},
+    "crashRegimeFlag": str or None}.
+
+    Rules (documented contract of momentum-screener-1.0.0): a name needs a
+    listing on or before the window start and no delisting by the decision date;
+    price momentum is split adjusted; the announcement is the latest one at
+    least ``announcementLagDays`` old and at most ``maxAnnouncementAgeDays`` old;
+    its surprise uses the latest consensus dated strictly before it. Equal-date
+    announcements or snapshots have no documented order, so they raise here."""
+    a = parse_day(c["asOfDate"])
+    lookback, skip, tolerance = c["lookbackDays"], c["skipDays"], c["priceToleranceDays"]
+    sector = {s["id"]: s["sector"] for s in c["securities"]
+              if parse_day(s["listedFrom"]) <= a - timedelta(days=lookback)
+              and (s["delistDate"] is None or parse_day(s["delistDate"]) > a)}
+
+    def latest(rows, field):
+        newest = max(parse_day(r[field]) for r in rows)
+        rows = [r for r in rows if parse_day(r[field]) == newest]
+        if len(rows) > 1:
+            raise ValueError(f"no documented order for equal {field}")
+        return rows[0]
+
+    price, surprise = {}, {}
+    for s in sector:
+        found = split_adjusted_momentum([p for p in c["prices"] if p["securityId"] == s],
+                                        [x for x in c["corporateActions"] if x["securityId"] == s],
+                                        c["asOfDate"], lookback, skip, tolerance)
+        if found is not None:
+            price[s] = found[0]
+        usable = [e for e in c["earnings"] if e["securityId"] == s and
+                  c["announcementLagDays"] <= (a - parse_day(e["announcementDate"])).days <= c["maxAnnouncementAgeDays"]]
+        if not usable:
+            continue
+        ann = latest(usable, "announcementDate")
+        prior = [x for x in c["expectations"] if (x["securityId"], x["fiscalPeriod"]) == (s, ann["fiscalPeriod"])
+                 and parse_day(x["snapshotDate"]) < parse_day(ann["announcementDate"])]
+        if not prior:
+            continue
+        snap = latest(prior, "snapshotDate")
+        scale = F(snap["dispersion"]) if c["surpriseConvention"] == "standardised_by_dispersion" else abs(F(snap["consensusEps"]))
+        if scale:
+            surprise[s] = (F(ann["actualEps"]) - F(snap["consensusEps"])) / scale
+    pp, sp = rank_percentiles(price), rank_percentiles(surprise)
+    combined = {s: (pp[s] + sp[s]) / 2 for s in pp if pp[s] is not None and sp.get(s) is not None}
+    flag = None
+    if c["market"] is not None:
+        index = [(parse_day(p["date"]), p["close"]) for p in c["market"]["prices"] if parse_day(p["date"]) <= a]
+        first = _close_at_or_before(index, a - timedelta(days=lookback), tolerance)
+        last = _close_at_or_before(index, a - timedelta(days=skip), tolerance)
+        if first is not None and last is not None:
+            bear = F(last[1]) / F(first[1]) - 1 < F(c["market"]["bearThreshold"])
+            flag = "elevated_momentum_crash_exposure_post_bear_market" if bear else "no_bear_market_lookback_flag"
+    return {**{name: {s: (v, sector[s]) for s, v in scores.items() if v is not None}
+               for name, scores in (("priceOnly", pp), ("surpriseOnly", sp), ("combined", combined))},
+            "crashRegimeFlag": flag}
 
 
 # --------------------------------------------------------------------------- fixtures
@@ -446,7 +572,8 @@ def _after(rows, field, d):
 
 def momentum_future_mutations(config, rng):
     """Yield (kind, mutated config) where only rows dated strictly after the config's
-    asOfDate are touched. Each kind is applied to a randomly chosen row."""
+    asOfDate are touched. Each kind is applied to a randomly chosen row. A kind with
+    no future row to act on is not yielded, so every yielded config differs."""
     d = parse_day(config["asOfDate"])
 
     def pick(rows, field):
@@ -485,6 +612,7 @@ def momentum_future_mutations(config, rng):
                                       "splitRatio": "4", "sourceId": "future-split"})
 
     def split_delete(c):
+        if not _after(c["corporateActions"], "exDate", d): return False
         c["corporateActions"] = [a for a in c["corporateActions"] if parse_day(a["exDate"]) <= d]
 
     def split_corrupt(c):
@@ -612,15 +740,48 @@ def multifactor_future_mutations(config, rng):
         yield from m(kind, fn)
 
 
+def visible_rows(config):
+    """Everything in a screen config that is known on its decision date: rows dated
+    on or before it, names listed or eligible by then, and every undated field.
+    An end date after the decision date reads as open-ended, which is how it looks
+    on that day. Row order is kept."""
+    d = config["asOfDate"]
+    parse_day(d)
+    dated = {"prices": "date", "corporateActions": "exDate", "earnings": "announcementDate",
+             "expectations": "snapshotDate", "observations": "publishedDate"}
+    spans = {"securities": ("listedFrom", "delistDate"), "universe": ("eligibleFrom", "eligibleTo")}
+    view = {}
+    for key, value in config.items():  # ISO days sort as text
+        if key in dated:
+            view[key] = [r for r in value if r[dated[key]] <= d]
+        elif key in spans:
+            start, end = spans[key]
+            view[key] = [{**r, end: r[end] if r[end] is not None and r[end] <= d else None} for r in value if r[start] <= d]
+        elif key == "market" and value is not None:
+            view[key] = {**value, "prices": [p for p in value["prices"] if p["date"] <= d]}
+        else:
+            view[key] = value
+    return view
+
+
 # --------------------------------------------------------------------------- canonical comparison
-INPUT_ECHO = ("input", "configurationSha256", "producerConfigurationSha256")
+# Exact locations of the input echo and the input digests ("*" is any list item or key).
+# A field with one of these names anywhere else is compared like any other.
+INPUT_ECHO = ("input", "configurationSha256", "periods.*.producerConfigurationSha256",
+              "rankings.*.periods.*.producerConfigurationSha256")
 
 
 def strip(obj, drop=INPUT_ECHO):
+    """Copy of ``obj`` without the exact dotted paths in ``drop``."""
+    rules = [path.split(".") if isinstance(path, str) else path for path in drop]
+
+    def inner(name):
+        return [rule[1:] for rule in rules if len(rule) > 1 and rule[0] in ("*", name)]
     if isinstance(obj, dict):
-        return {k: strip(v, drop) for k, v in obj.items() if k not in drop}
+        gone = {rule[0] for rule in rules if len(rule) == 1}
+        return {k: strip(v, inner(k)) for k, v in obj.items() if k not in gone}
     if isinstance(obj, list):
-        return [strip(v, drop) for v in obj]
+        return [strip(v, inner(None)) for v in obj]
     return obj
 
 
@@ -672,7 +833,7 @@ def classify(run, base_config, mutated_config, drop=INPUT_ECHO, base_view=None, 
         return refused
     if sink is not None:
         sink.append(out)
-    if json.dumps(base, sort_keys=True) == json.dumps(out, sort_keys=True):
+    if decision_bytes(base, ()) == decision_bytes(out, ()):  # refuses NaN and infinity
         return "identical"
     tops = sorted({p.split(".")[0] if not p.startswith("coverage.") else p for p in changed_paths(base, out)})
     return "changed:" + ",".join(tops)

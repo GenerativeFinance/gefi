@@ -14,7 +14,7 @@ import { relayConfigFromEnvironment, startIdentityRelay } from "./identity-relay
 // process. No OAuth app, secret, hosted route or live credential is used.
 const apiDir = fileURLToPath(new URL("..", import.meta.url));
 const workerSource = fileURLToPath(new URL("../../../../infrastructure/cloudflare/workers/auth/src/index.ts", import.meta.url));
-const workerEnv = { GITHUB_OAUTH_CLIENT_ID: "fixture-client", GITHUB_OAUTH_CLIENT_SECRET: "fixture-only-secret", AUTH_USER_AUDIENCE: "gefi-api:user:dev" };
+const workerEnv = { GITHUB_OAUTH_CLIENT_ID: "fixture-client", GITHUB_OAUTH_CLIENT_SECRET: "fixture-only-secret", AUTH_USER_AUDIENCE: "gefi-api:user:dev", AUTH_ENVIRONMENT: "dev" };
 type Worker = { fetch(request: Request, env: Record<string, string>): Promise<Response> };
 
 let worker: Worker, upstream: Server, origin: string, directory: string;
@@ -182,6 +182,24 @@ describe("runnable private identity relay", { timeout: 60_000 }, () => {
       expect(relay.logs()).not.toContain("listening");
     }
     expect((await lstat(regular)).isFile()).toBe(true);
+  });
+
+  it("refuses a second startup without disturbing the live relay", async () => {
+    const socket = join(await privateDirectory(), "auth.sock");
+    const env = { GEFI_IDENTITY_RELAY_SOCKET: socket, GEFI_AUTH_ORIGIN: origin };
+    const first = await launch(env);
+    expect(first.logs()).toContain("listening");
+    const liveSocket = await lstat(socket);
+    const duplicate = await launch(env);
+    expect(duplicate.child.exitCode).toBe(1);
+    expect(duplicate.logs()).toContain("The relay socket is already in use");
+    expect(duplicate.logs()).not.toContain(socket);
+    expect((await lstat(socket)).ino).toBe(liveSocket.ino);
+    expect((await raw(socket, "/v1/verify", { headers: { authorization: "Bearer gho_userA" } })).status).toBe(200);
+    const exited = once(first.child, "close");
+    first.child.kill("SIGTERM");
+    await expect(exited).resolves.toEqual([0, null]);
+    await expect(lstat(socket)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("replaces only a stale socket and removes its socket on SIGTERM or SIGINT", async () => {

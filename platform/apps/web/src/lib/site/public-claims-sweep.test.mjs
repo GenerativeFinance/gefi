@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { blankComments, servedFiles, sweepText, TOKENS } from "../../../scripts/public-claims-sweep.mjs";
+import { blankComments, markdown, servedFiles, sweepText, TOKENS } from "../../../scripts/public-claims-sweep.mjs";
 
 // #1288: the sweep is report-only; #1290 makes it fail.
 const web = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -27,4 +27,12 @@ test("every token in the issue is matched, and comments are not", () => {
   assert.deepEqual(sweepText("// live\nconst a = 1; /* SOC 2 */\n", "x.ts"), []);
   assert.equal(blankComments("a\n// b\nc").split("\n").length, 3);
   assert.equal(sweepText('const u = "https://x"; // live', "x.ts").length, 1, "a trailing // after code is kept, so URLs survive");
+});
+
+test("the Markdown table preserves a literal backslash next to a pipe", () => {
+  const slash = String.fromCharCode(92);
+  const file = "src/app/(public)/privacy/page.tsx";
+  const rows = [{ file, line: 3, token: "soc", text: "SOC" + slash + "| ISO", owner: "Review owner", issue: 1254 }];
+  const rendered = markdown({ rows, scanned: [file], skipped: [], workspace: 0 });
+  assert.ok(rendered.includes("SOC" + slash.repeat(3) + "| ISO | Review owner | #1254 |"));
 });

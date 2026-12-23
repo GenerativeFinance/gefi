@@ -47,15 +47,18 @@ export function checkWallClockDeclaration(protocols: readonly ProtocolMetrics[])
 
 export type GfmReplayClassification = "exact_reproduction" | "reproduced_except_wall_clock";
 /**
- * #1228: a declared wall-clock value that is not one measured duration. Informational until the owner approves
- * the refusal (GFM_REPLAY_WALL_CLOCK_ENFORCED); then each finding refuses the replay with its own reason.
+ * #1228: a declared wall-clock value that is not one measured duration. While GFM_REPLAY_WALL_CLOCK_ENFORCED is
+ * true, each finding refuses the replay with its own reason.
  */
 export type WallClockFinding = {
   experimentId: string; metricId: string; side: "stored" | "rerun";
   reason: "metric_absent" | "metric_duplicated" | "value_missing" | "value_not_a_number" | "value_not_finite" | "value_negative";
 };
-/** Whether an invalid wall-clock value refuses the replay. False: recorded in the lane summary only (#1228, owner decision 1). */
-export const GFM_REPLAY_WALL_CLOCK_ENFORCED = false;
+/**
+ * Whether an invalid wall-clock value refuses the replay (and so fails the financial lane), or is only recorded in
+ * the lane summary. The owner approved the refusal on 22 Dec 2026 (#1228). Valid durations have no upper bound.
+ */
+export const GFM_REPLAY_WALL_CLOCK_ENFORCED = true;
 export type GfmReplay = {
   experimentId: string; resultId: string; receiptId: string;
   retrieval: { artifactDigestVerified: true; sha256: string; bytes: number };
@@ -113,7 +116,7 @@ export async function replayGfmExperiments(opts: {
   /** Executes the experiment again and returns the new report bytes. */
   execute: (experimentId: string) => Uint8Array;
   allowAccess?: (context: Admission, manifest: RunManifest, operation: "retrieve" | "rerun") => boolean;
-  /** Refuse an invalid wall-clock value instead of recording it. Defaults to GFM_REPLAY_WALL_CLOCK_ENFORCED. */
+  /** Refuse an invalid wall-clock value (true) or only record it (false). Defaults to GFM_REPLAY_WALL_CLOCK_ENFORCED. */
   enforceWallClockValues?: boolean;
 }): Promise<readonly GfmReplay[]> {
   const replays = new ReplayRepository(opts.runs, opts.allowAccess ?? (() => true));
@@ -156,8 +159,8 @@ export async function replayGfmExperiments(opts: {
     const replay = await replays.rerun(opts.context, { mode: deterministic ? "exact_replay" : "approximate_rerun", receiptId: receipt.id,
       runnerId: `gfm-replay-${experimentId}`, newAttemptId: `${experimentId}-replay-1`, derivedRunId: `${experimentId}-replay`,
       now: new Date().toISOString() }, protocol, measurement);
-    // #1228: the masked values must each be one measured duration, on both sides. Recorded unless the refusal is
-    // approved; when it is, it takes precedence so a missing or duplicated metric is refused with its own reason.
+    // #1228: the masked values must each be one measured duration, on both sides. The refusal
+    // takes precedence over the comparison, so a missing or duplicated metric is refused with its own reason.
     const findings = deterministic || !output ? [] : [...wallClockFindings(experimentId, retrieved.bytes, "stored", wallClock),
       ...wallClockFindings(experimentId, output, "rerun", wallClock)];
     if (findings.length && (opts.enforceWallClockValues ?? GFM_REPLAY_WALL_CLOCK_ENFORCED)) {

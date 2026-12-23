@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatUsd, latestLocalRun, summarizeRun } from "@/lib/m8/report-continuity";
 import { useWorkspace } from "./workspace-provider";
+import { requestReportFocus } from "./financial-journey";
 
 /**
  * Shown on /reports when the address names no run (#108). The page below reports the demo
@@ -20,9 +21,9 @@ export function ReportContinuity() {
         Your latest run in this browser tab is <b className="mono">{run.id}</b> ({run.scenario}, {run.assumptionVersion}):
         closing cash <b>{formatUsd(run.closingCash)}</b>,{" "}
         {run.runway === null ? "cash stays positive over the horizon" : `${run.runway} months of runway`}.
-        It is kept in this tab only and is lost on refresh.
+        It is lost on refresh unless you keep or download it.
       </p>
-      <p><Link className="btn" href={run.href}>Open the report for {run.id}</Link></p>
+      <p><Link className="btn narrow-full" href={run.href} onClick={requestReportFocus}>Open the report for {run.id}</Link></p>
     </section>
   );
 }

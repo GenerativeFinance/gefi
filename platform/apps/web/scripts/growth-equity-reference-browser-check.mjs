@@ -47,6 +47,9 @@ try {
     await assertCase("bridge-upside");
     assert.equal(await page.getByTestId("investor-exit").innerText(), "3.58 USD (358 minor units)");
     assert.ok((await funding.innerText()).includes("2.00 USD (200 minor units)"));
+    const upsideInvestor = selected.locator('[data-stakeholder="investorPrimary"]');
+    assert.equal(await upsideInvestor.locator('[data-field="exact"]').innerText(), "1075/3 minor units");
+    assert.equal(await upsideInvestor.locator('[data-field="adjustment"]').innerText(), "−1/3 minor units");
     await choose("secondary-cannot-fund-issuer-gap");
     assert.equal(await page.getByTestId("investor-exit").innerText(), "Unavailable: issuer funding gap");
     await choose("unresolved-terms");

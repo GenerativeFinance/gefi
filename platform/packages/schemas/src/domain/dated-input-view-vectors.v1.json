@@ -1,0 +1,2187 @@
+{
+ "version": "v1",
+ "issue": 1538,
+ "note": "Synthetic. Expected decisions are written by hand; the digests pin the canonical bytes both languages must produce.",
+ "vectors": [
+  {
+   "id": "one-known-row",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {},
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "581dd878958da96de22b1888da565ca4fadd40458a10f96592bc30124f1066f5"
+   }
+  },
+  {
+   "id": "published-late-for-an-earlier-period",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-04-01T09:00:00+02:00",
+      "retrievedAt": "2026-04-01T07:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [],
+    "excluded": {
+     "d1": "published_after_cutoff"
+    },
+    "missing": {
+     "acme 2026-03-27": "available_after_cutoff"
+    },
+    "stale": [
+     "acme"
+    ],
+    "rowSha256": [],
+    "viewSha256": "b352dbcb0eafb9ed191222fa9d372e9f58dc563090e79837d19ead37cb5425d3"
+   }
+  },
+  {
+   "id": "published-in-time-but-held-here-late",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-31T00:00:01Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [],
+    "excluded": {
+     "d1": "retrieved_after_cutoff"
+    },
+    "missing": {
+     "acme 2026-03-27": "available_after_cutoff"
+    },
+    "stale": [
+     "acme"
+    ],
+    "rowSha256": [],
+    "viewSha256": "e7fd506f3494986e5836b853aa42d08957efe3bdbc6126577ced4e37b67ed786"
+   }
+  },
+  {
+   "id": "available-exactly-at-the-cutoff",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-31T00:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {},
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "4179868107e6bc5f4dd858f7a8ea7ca29d636b544dfc015682821a409b7318f3"
+    ],
+    "viewSha256": "f4243574f34feb967ee81203e27941366fb58b5f208455f053e47dadd8277e81"
+   }
+  },
+  {
+   "id": "correction-known-in-time",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "12",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-28T09:00:00+01:00",
+      "retrievedAt": "2026-03-28T08:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r2"
+    ],
+    "excluded": {
+     "d1": "superseded"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "0bed4bb94f5b9cb9d20cd493cc9c71733028be3578c7e4f37bf375bc0eea6b50"
+    ],
+    "viewSha256": "13e2a9cfa894c405a3e99076d237cc0e5ed085239b91ba5d39a0d9714894e9d9"
+   }
+  },
+  {
+   "id": "correction-after-the-cutoff-keeps-the-original",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "12",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-04-02T09:00:00+02:00",
+      "retrievedAt": "2026-04-02T07:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {
+     "d2": "published_after_cutoff"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "b9994ce3801157a0c2a4b3e916f29fa2ceaafb961522af7e3ef469f9d1f5aac9"
+   }
+  },
+  {
+   "id": "later-view-of-the-same-tape-takes-the-correction",
+   "request": {
+    "purpose": "target",
+    "cutoff": "2026-04-03T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "12",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-04-02T09:00:00+02:00",
+      "retrievedAt": "2026-04-02T07:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r2"
+    ],
+    "excluded": {
+     "d1": "superseded"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "450390940c8159f81053f5d62b6dc79184fb497541e5c124f0f99fd200d94462"
+    ],
+    "viewSha256": "582cd776267a2ac033ed18e97971ad7e6f51cfd1bb2ca4affaab6f7581bfd034"
+   }
+  },
+  {
+   "id": "corrected-record-delivered-twice",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d3",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "12",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-28T09:00:00+01:00",
+      "retrievedAt": "2026-03-29T08:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "12",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-28T09:00:00+01:00",
+      "retrievedAt": "2026-03-28T08:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r2"
+    ],
+    "excluded": {
+     "d1": "superseded",
+     "d3": "duplicate_delivery"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "0bed4bb94f5b9cb9d20cd493cc9c71733028be3578c7e4f37bf375bc0eea6b50"
+    ],
+    "viewSha256": "e68a0a2c17b22b9fe2cc41b47c468a975c37712c39e041f3e7ff98f24eaf1139"
+   }
+  },
+  {
+   "id": "second-delivery-late-does-not-hide-the-first",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-04-05T00:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {
+     "d2": "duplicate_delivery"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "c30147cdb4399ded35dd6a18e796e9f59571d61c009f1f4635750dd18b316483"
+   }
+  },
+  {
+   "id": "retraction",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "x1",
+      "correctionOf": "r1",
+      "kind": "retraction",
+      "value": null,
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-28T09:00:00+01:00",
+      "retrievedAt": "2026-03-28T08:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [],
+    "excluded": {
+     "d1": "retracted",
+     "d2": "retraction_notice"
+    },
+    "missing": {
+     "acme 2026-03-27": "retracted"
+    },
+    "stale": [
+     "acme"
+    ],
+    "rowSha256": [],
+    "viewSha256": "4bef062dcf76b883996f3063d665e11f7f833d60c4270c456e4cdd6ef7fd4fc5"
+   }
+  },
+  {
+   "id": "retraction-arrives-before-its-target",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-30T00:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "x1",
+      "correctionOf": "r1",
+      "kind": "retraction",
+      "value": null,
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-28T09:00:00+01:00",
+      "retrievedAt": "2026-03-28T08:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [],
+    "excluded": {
+     "d1": "retracted",
+     "d2": "retraction_notice"
+    },
+    "missing": {
+     "acme 2026-03-27": "retracted"
+    },
+    "stale": [
+     "acme"
+    ],
+    "rowSha256": [],
+    "viewSha256": "4bef062dcf76b883996f3063d665e11f7f833d60c4270c456e4cdd6ef7fd4fc5"
+   }
+  },
+  {
+   "id": "retraction-after-the-cutoff-is-not-known",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "x1",
+      "correctionOf": "r1",
+      "kind": "retraction",
+      "value": null,
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-04-02T09:00:00+02:00",
+      "retrievedAt": "2026-04-02T07:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {
+     "d2": "published_after_cutoff"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "b9994ce3801157a0c2a4b3e916f29fa2ceaafb961522af7e3ef469f9d1f5aac9"
+   }
+  },
+  {
+   "id": "retracted-correction-restores-the-original",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "12",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-28T09:00:00+01:00",
+      "retrievedAt": "2026-03-28T08:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d3",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "x1",
+      "correctionOf": "r2",
+      "kind": "retraction",
+      "value": null,
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-30T09:00:00+02:00",
+      "retrievedAt": "2026-03-30T07:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {
+     "d2": "retracted",
+     "d3": "retraction_notice"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "f5db8f616f666da29a028a3957e2b83cfaf3493b9ccfe8616792195176c5bac3"
+   }
+  },
+  {
+   "id": "spring-clock-change-orders-by-instant",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-29T01:59:59+01:00",
+      "retrievedAt": "2026-03-29T01:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "12",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-29T03:00:00+02:00",
+      "retrievedAt": "2026-03-29T01:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r2"
+    ],
+    "excluded": {
+     "d1": "superseded"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "279a8376643705bfc305d56d85578cef959e5e4132ab1a83d7d76bf78dc70006"
+    ],
+    "viewSha256": "9d056415bb6a302a1a95fb779e36349b285a7b9299f06f9ca9dd28d993134bdd"
+   }
+  },
+  {
+   "id": "autumn-repeated-hour-orders-by-instant",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2025-10-27T00:00:00+01:00",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2025-10-24"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2025-10-24",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2025-10-24T16:00:00+02:00",
+      "publishedAt": "2025-10-26T02:30:00+02:00",
+      "retrievedAt": "2025-10-26T03:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2025-10-24",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "12",
+      "unit": "USD",
+      "eventAt": "2025-10-24T16:00:00+02:00",
+      "publishedAt": "2025-10-26T02:30:00+01:00",
+      "retrievedAt": "2025-10-26T03:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r2"
+    ],
+    "excluded": {
+     "d1": "superseded"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "91293bb8076e076ec02d587a9b8fa0bc01a6c869a5ca89cbaac83d87cd4cf55f"
+    ],
+    "viewSha256": "1610ee220328d4f8ae5efa9d7e8ebcb0179065c1de9bc02f17e3cfc555c8307f"
+   }
+  },
+  {
+   "id": "holiday-is-not-a-late-delivery",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-04-04T00:00:00Z",
+    "maxAgeDays": 10,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": [
+      "2026-04-03"
+     ]
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27",
+     "2026-04-03"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {},
+    "missing": {
+     "acme 2026-04-03": "market_closed"
+    },
+    "stale": [],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "dd0ffc4c96bb318509032524116c39fbbc4d1a2c8ff15d950b1e078de4b4a6ca"
+   }
+  },
+  {
+   "id": "never-delivered",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": []
+   },
+   "expected": {
+    "selected": [],
+    "excluded": {},
+    "missing": {
+     "acme 2026-03-27": "not_delivered"
+    },
+    "stale": [
+     "acme"
+    ],
+    "rowSha256": [],
+    "viewSha256": "00e0ff4c846b557cb7f96d3f2f2da5e7acf09fe99606741c3115934bedd3c4e8"
+   }
+  },
+  {
+   "id": "value-older-than-the-age-limit-is-stale",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 3,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {},
+    "missing": {},
+    "stale": [
+     "acme"
+    ],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "2ec6b54a1b84eeb4dc1453ed9d2f045253a61c4c5a746c627c4c071d01545972"
+   }
+  },
+  {
+   "id": "value-at-the-age-limit-is-not-stale",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 4,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {},
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "581dd878958da96de22b1888da565ca4fadd40458a10f96592bc30124f1066f5"
+   }
+  },
+  {
+   "id": "known-delisting-removes-later-periods",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": "2026-03-27",
+      "toKnownAt": "2026-03-20T00:00:00Z"
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [],
+    "excluded": {
+     "d1": "outside_universe"
+    },
+    "missing": {},
+    "stale": [
+     "acme"
+    ],
+    "rowSha256": [],
+    "viewSha256": "34fb7e2e5f5b849fcc4ab1ae38cedb4413d96c7ce8bf52295fcea00c62c8b015"
+   }
+  },
+  {
+   "id": "delisting-announced-after-the-cutoff-is-not-known",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": "2026-03-27",
+      "toKnownAt": "2026-04-20T00:00:00Z"
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {},
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "581dd878958da96de22b1888da565ca4fadd40458a10f96592bc30124f1066f5"
+   }
+  },
+  {
+   "id": "unlisted-entity-and-unrequested-period",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "zeta",
+      "period": "2026-03-27",
+      "revisionId": "q1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d3",
+      "entityId": "acme",
+      "period": "2026-03-26",
+      "revisionId": "q2",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "expected": {
+    "selected": [
+     "r1"
+    ],
+    "excluded": {
+     "d2": "outside_universe",
+     "d3": "period_not_requested"
+    },
+    "missing": {},
+    "stale": [],
+    "rowSha256": [
+     "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+    ],
+    "viewSha256": "34a61ce0792d0e121a7b4349f914285b758c8c288337e941126a5cacad4eb4a0"
+   }
+  }
+ ],
+ "refusals": [
+  {
+   "id": "skipped-local-hour",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-29T02:30:00+01:00",
+      "retrievedAt": "2026-03-30T00:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "OFFSET_ZONE_MISMATCH"
+  },
+  {
+   "id": "wrong-offset-for-the-zone",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+02:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "OFFSET_ZONE_MISMATCH"
+  },
+  {
+   "id": "local-time-without-offset",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "INVALID_INSTANT"
+  },
+  {
+   "id": "unknown-zone",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Mars/Olympus",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "INVALID_TIME_ZONE"
+  },
+  {
+   "id": "impossible-date",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-02-30",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "INVALID_DATE"
+  },
+  {
+   "id": "retrieved-before-published",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T16:59:59Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "RETRIEVED_BEFORE_PUBLISHED"
+  },
+  {
+   "id": "same-revision-different-content",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "11",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "REVISION_CONFLICT"
+  },
+  {
+   "id": "two-revisions-at-one-instant",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "11",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "AMBIGUOUS_REVISION_ORDER"
+  },
+  {
+   "id": "correction-of-another-entity",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "zeta",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "12",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-28T09:00:00+01:00",
+      "retrievedAt": "2026-03-28T08:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "CORRECTION_KEY_MISMATCH"
+  },
+  {
+   "id": "correction-not-later-than-its-target",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r2",
+      "correctionOf": "r1",
+      "kind": "value",
+      "value": "11",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "CORRECTION_NOT_LATER"
+  },
+  {
+   "id": "retraction-of-a-retraction",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d2",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "x1",
+      "correctionOf": "r1",
+      "kind": "retraction",
+      "value": null,
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-28T09:00:00+01:00",
+      "retrievedAt": "2026-03-28T08:10:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d3",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "x2",
+      "correctionOf": "x1",
+      "kind": "retraction",
+      "value": null,
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-29T09:00:00+02:00",
+      "retrievedAt": "2026-03-30T00:00:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "CORRECTION_OF_RETRACTION"
+  },
+  {
+   "id": "retraction-without-a-target",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "retraction",
+      "value": null,
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "RETRACTION_TARGET_REQUIRED"
+  },
+  {
+   "id": "numeric-value-not-text",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": 10,
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "INVALID_VALUE"
+  },
+  {
+   "id": "ambiguous-decimal",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "2,5",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "INVALID_VALUE"
+  },
+  {
+   "id": "unknown-field",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1",
+      "note": "x"
+     }
+    ]
+   },
+   "code": "INPUT_FIELDS"
+  },
+  {
+   "id": "repeated-delivery-id",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [
+     "2026-03-27"
+    ],
+    "rows": [
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     },
+     {
+      "deliveryId": "d1",
+      "entityId": "acme",
+      "period": "2026-03-27",
+      "revisionId": "r1",
+      "correctionOf": null,
+      "kind": "value",
+      "value": "10",
+      "unit": "USD",
+      "eventAt": "2026-03-27T16:00:00+01:00",
+      "publishedAt": "2026-03-27T18:00:00+01:00",
+      "retrievedAt": "2026-03-27T17:05:00Z",
+      "timeZone": "Europe/Paris",
+      "transformationVersion": "t1"
+     }
+    ]
+   },
+   "code": "DUPLICATE_OR_EMPTY"
+  },
+  {
+   "id": "no-periods",
+   "request": {
+    "purpose": "input",
+    "cutoff": "2026-03-31T00:00:00Z",
+    "maxAgeDays": 7,
+    "calendar": {
+     "id": "synthetic-paris",
+     "closed": []
+    },
+    "universe": [
+     {
+      "entityId": "acme",
+      "from": "2020-01-01",
+      "to": null,
+      "toKnownAt": null
+     }
+    ],
+    "periods": [],
+    "rows": []
+   },
+   "code": "DUPLICATE_OR_EMPTY"
+  }
+ ]
+}

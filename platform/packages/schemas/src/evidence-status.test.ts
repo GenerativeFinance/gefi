@@ -54,7 +54,8 @@ function sourceValues(): Record<StatusVocabulary, string[]> {
   const catalogue = quoted(one(models, /availability: z\.enum\(\[([^\]]*)\]\)/, "ModelDefinition availability"));
 
   const activations = read("apps/api/src/model-activations.ts");
-  const activation = quoted(one(activations, /let status: ([^=\n]+)=/, "activation status union"));
+  // One alternation per literal, no optional separator between two \s*: linear time (CodeQL js/redos on #1341).
+  const activation = quoted(one(activations, /let status: ("[a-z_]+"(?:\s*\|\s*"[a-z_]+")*)\s*=/, "activation status union"));
 
   // evidenceState is a template literal over the outcome set plus two literals (experiment-coverage.mts).
   const coverage = read("ci/experiment-coverage.mts");
@@ -96,6 +97,17 @@ describe("evidence-status mapping", () => {
   it("never maps planned, spec, sample, unknown, not_integrated or not_run to passed", () => {
     const neverPassed = new Set(["planned", "spec", "sample", "unknown", "not_integrated", "not_run", "experiment_not_run", "reference_studies_only", "no_admitted_evidence", "implemented"]);
     for (const m of STATUS_MAPPINGS) if (neverPassed.has(m.value)) expect(m.outcome, `${m.vocabulary}.${m.value}`).not.toBe("passed");
+  });
+
+  // A value that says an attempt failed, was blocked or was revoked, or that no path exists, must never read
+  // as passed. Only these four values may map to passed; each has its own origin-naming label.
+  it("maps an outcome to itself, experiment_<outcome> to that outcome, and only four values to passed", () => {
+    for (const o of EVIDENCE_OUTCOMES) {
+      expect(statusMapping("outcome", o).outcome, `outcome.${o}`).toBe(o);
+      expect(statusMapping("ci_evidence_state", `experiment_${o}`).outcome, `ci_evidence_state.experiment_${o}`).toBe(o);
+    }
+    const passed = STATUS_MAPPINGS.filter((m) => m.outcome === "passed").map((m) => `${m.vocabulary}.${m.value}`).sort();
+    expect(passed).toEqual(["activation_status.active", "capability_state.supported", "ci_evidence_state.experiment_passed", "outcome.passed"]);
   });
 
   it("gives no value a production, available, GA or Beta label", () => {
