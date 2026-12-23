@@ -26,3 +26,4 @@ export const PUBLIC_PRIVACY_CLAIM =
   "Explicit reference/demo outputs do not establish those guarantees.";
 
 export * from "./service-contracts";
+export * from "./evidence-status";

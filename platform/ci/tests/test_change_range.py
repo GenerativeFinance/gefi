@@ -148,6 +148,14 @@ class PushRangeTests(RepositoryCase):
             with self.subTest(payload=payload), self.assertRaisesRegex(change_range.Unknown, message):
                 change_range.resolve("push", payload, self.root)
 
+    def test_malformed_metadata_and_ref_lifecycle_flags_have_no_range(self):
+        after = self.manifest_then_readme()
+        valid = {"before": self.base, "after": after}
+        for payload in ([valid], True, {**valid, "created": True}, {**valid, "deleted": True},
+                        {**valid, "forced": 0}, {**valid, "created": "false"}):
+            with self.subTest(payload=payload), self.assertRaises(change_range.Unknown):
+                change_range.resolve("push", payload, self.root)
+
     def test_the_event_and_its_payload_are_read_from_the_runner_environment(self):
         after = self.manifest_then_readme()
         event = self.top / "event.json"

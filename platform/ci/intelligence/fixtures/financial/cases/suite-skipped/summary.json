@@ -1,0 +1,90 @@
+{
+  "status": "passed",
+  "sourceRevision": "8f29482d611ada50c0e7631a5637e79117ba4f94",
+  "sourceDigest": "70d291e915c27aa52e2a535431b5770d301ac27027ed5194ea6e6117c0133933",
+  "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+  "runtime": {
+    "node": "v22.23.5",
+    "pnpm": "10.33.3",
+    "python": "Python 3.13.18",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "suites": {
+    "typescript": {
+      "collected": 52,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0
+    },
+    "python": {
+      "collected": 1859,
+      "passed": 1856,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "gfmExperiments": [
+    {
+      "id": "GF-M17-result-1",
+      "experimentId": "GF-M17",
+      "status": "passed"
+    },
+    {
+      "id": "GF-M64-result-1",
+      "experimentId": "GF-M64",
+      "status": "failed"
+    },
+    {
+      "id": "GF-M88-result-1",
+      "experimentId": "GF-M88",
+      "status": "passed"
+    }
+  ],
+  "gfmReplays": [
+    {
+      "experimentId": "GF-M17",
+      "classification": "exact_reproduction",
+      "mode": "exact_replay",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M64",
+      "classification": "exact_reproduction",
+      "mode": "exact_replay",
+      "status": "passed"
+    },
+    {
+      "experimentId": "GF-M88",
+      "classification": "reproduced_except_wall_clock",
+      "mode": "approximate_rerun",
+      "status": "inconclusive"
+    }
+  ],
+  "gfmAdmissions": [
+    {
+      "experimentId": "GF-M17",
+      "file": "gfm-admissions/GF-M17.json",
+      "sha256": "f562db1cf239090f171918ba8ff76eacf5472a33cbfc7147c5eb96d222e6ef71",
+      "bytes": 32497,
+      "modelVersionId": "regulatory-change-1_0_0",
+      "resultId": "GF-M17-result-1"
+    },
+    {
+      "experimentId": "GF-M64",
+      "file": "gfm-admissions/GF-M64.json",
+      "sha256": "83965fe09005216f6fd41377abcf7d57324711b4c22fd59b1dec8388738588bd",
+      "bytes": 42890,
+      "modelVersionId": "vol-arb-black76-residual-1_0_0",
+      "resultId": "GF-M64-result-1"
+    },
+    {
+      "experimentId": "GF-M88",
+      "file": "gfm-admissions/GF-M88.json",
+      "sha256": "15181cd290d2c0e7018bb83a0ff5fcdf81fbbcd69e7e870ffd0114f4e50486de",
+      "bytes": 34581,
+      "modelVersionId": "monte-carlo-1_0_0",
+      "resultId": "GF-M88-result-1"
+    }
+  ]
+}

@@ -15,7 +15,8 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(`${base}/explore/models/commodities-flow-nowcast`);
     assert.equal(await page.getByRole("button", { name: "Run · not available", exact: true }).isDisabled(), true);
-    assert.ok((await page.getByText("Synthetic studies and source metadata", { exact: true }).innerText()).includes("Synthetic"));
+    // #1280 PR 1: the evidence chip is the register label from the #1289 contract, linked to the legend.
+    assert.equal(await page.getByRole("link", { name: /^Evidence: Research specification · / }).first().getAttribute("href"), "/resources/evidence-labels#model-research-specification");
     const jump = page.getByRole("link", { name: "Read coverage and evidence", exact: true });
     await jump.focus(); await jump.press("Enter");
     await page.waitForURL(url => url.hash === "#coverage");

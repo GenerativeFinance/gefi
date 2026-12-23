@@ -6,6 +6,8 @@ import { ReportBuilder } from "@/components/m8/report-builder";
 export const metadata = {"title": "Reports \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import { G08Screen } from "@/components/m8/g08-screen";
+import { g08Screen } from "@/lib/m8/g08-fixture";
 
 // Design source: M8 canvas · D14-Reports
 export default async function ReportsPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
@@ -19,11 +21,14 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 </div>
 
 {value("run") === undefined && <ReportContinuity />}
+<G08Screen screenKey="reports" screen={g08Screen("reports")} initialState={value("state")} embedded={{ title: "Start from the selected result", id: "reports-board" }} />
 <FinancialJourney view="reports" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
 <p><Link className="btn" href="/reports/documents">Read source-bound documents</Link></p>
 <p><Link className="btn" href="/reports/scenario-narratives">Inspect retained scenario narratives</Link></p>
-<ReportReopen />
+<div id="report-reopen"><ReportReopen /></div>
 <ReportBuilder runId={value("run")} compareId={value("compare")} />
+{/* G08-S02: save, read-back and provider-adoption states of the builder above. The fields stay in ReportBuilder. */}
+<G08Screen screenKey="builder" screen={g08Screen("builder")} initialState={value("build")} embedded={{ title: "Save a report version · states", id: "build-states" }} showForm={false} />
 <p><Link href="/reports/disclosure-lineage">Inspect disclosure revision and delivery evidence · public synthetic reference</Link></p>
 <p><Link href="/reports/trade-document-evidence">Inspect trade document discrepancies · public synthetic reference</Link></p>
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>

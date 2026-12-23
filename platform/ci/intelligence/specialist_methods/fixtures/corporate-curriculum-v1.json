@@ -1,0 +1,13 @@
+{
+  "schema": "gefi.intel.specialist-curriculum.v1",
+  "version": 1,
+  "role": "corporate-finance",
+  "escalation": "corporate-model-owner",
+  "topics": [
+    {"topic": "present-value", "after": [], "method": "discount-cash-flows", "oracle": "valuation.npv", "tasks": ["npv-two-period"]},
+    {"topic": "capital-cost", "after": ["present-value"], "method": "capital-cost", "oracle": "valuation.wacc", "tasks": ["wacc-hand", "wacc-all-equity", "wacc-no-capital"]},
+    {"topic": "enterprise-value", "after": ["present-value", "capital-cost"], "method": "enterprise-value", "oracle": "valuation.dcf", "tasks": ["dcf-terminal-hand", "dcf-zero-rate", "dcf-equity-deficit", "dcf-growth-equals-rate", "dcf-terminal-on-negative-flow"]},
+    {"topic": "working-capital-change", "after": [], "method": "working-capital-bridge", "oracle": "valuation.working_capital_period", "tasks": ["bridge-hand"]},
+    {"topic": "cash-conversion", "after": ["working-capital-change"], "method": "cash-conversion", "oracle": "valuation.days_ratio", "tasks": ["ccc-hand", "ccc-negative-cycle", "ccc-zero-sales"]}
+  ]
+}

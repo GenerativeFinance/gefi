@@ -17,6 +17,8 @@ try {
   for (const width of [1440, 1024, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, acceptDownloads: true });
     page.on("pageerror", (error) => errors.push(String(error)));
+    let downloads = 0;
+    page.on("download", () => downloads++);
 
     // Success path: baseline against downside.
     await page.goto(url("RUN-2291", "RUN-2292"));
@@ -52,6 +54,21 @@ try {
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", { name: "Export selected snapshot" });
     await dialog.waitFor();
+    // G02-S14: focus starts on the dialog heading; no scope is preselected and Download without one makes no file.
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "export-heading");
+    await dialog.getByRole("button", { name: "Download selected demo report (JSON)" }).click();
+    const scopeError = dialog.getByTestId("export-scope-error");
+    await scopeError.waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), "export-scope-error");
+    assert.equal(downloads, 0);
+    await dialog.getByRole("button", { name: "Download selected demo report (JSON)" }).press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), "export-scope-error");
+    assert.equal(downloads, 0);
+    assert.match(await scopeError.innerText(), /Choose one scope: this run only, or this run compared with RUN-2292\. No file was made\./);
+    await scopeError.getByRole("link").click();
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("type")), "radio");
+    await dialog.getByRole("radio", { name: "This run compared with RUN-2292" }).check();
+    assert.equal(await dialog.getByTestId("export-scope-error").count(), 0);
     assert.equal(await dialog.getByTestId("export-direction").innerText(), headline.split(" Convention:")[0]);
     assert.match(await dialog.getByTestId("export-compared-runs").innerText(), /^Base RUN-2291 .* · Comparison RUN-2292 /);
     assert.match(await dialog.getByTestId("export-changed-inputs").innerText(), /A-03 Revenue growth: 6% per month → 2% per month/);
@@ -71,6 +88,7 @@ try {
     assert.deepEqual(saved.comparisonReport.changedInputs.map((c) => c.id), ["A-03"]);
     assert.ok(saved.comparisonReport.checks.filter((c) => c.required).every((c) => c.same));
     assert.equal(saved.unsubmittedDecisionDraft, null);
+    assert.equal(downloads, 1);
 
     // Swapped: the direction and sign reverse, the magnitude does not.
     await page.goto(url("RUN-2292", "RUN-2291"));
@@ -81,12 +99,23 @@ try {
     await page.goto(url("RUN-2291", "RUN-2291"));
     await page.getByText("Same run selected twice").first().waitFor();
     assert.equal(await page.getByTestId("comparison-report-headline").count(), 0);
+    await page.getByRole("button", { name: "Preview JSON export" }).press("Enter");
+    assert.equal(await dialog.getByRole("radio", { name: "This run compared with RUN-2291" }).isDisabled(), true);
+    await dialog.getByRole("button", { name: "Download selected demo report (JSON)" }).press("Enter");
+    await scopeError.waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), "export-scope-error");
+    assert.match(await scopeError.innerText(), /^Choose one scope: this run only\. No file was made\./);
+    assert.equal(downloads, 1);
+    if (width === 390) await scopeError.screenshot({ path: `${output}/export-scope-error-390.jpg`, type: "jpeg", quality: 75 });
+    await dialog.getByRole("button", { name: "Close preview" }).press("Enter");
 
     // Failure and recovery: a comparison run that does not exist shows no report, and the export says so.
     await page.goto(url("RUN-2291", "RUN-9999"));
     await page.getByText("Comparison run RUN-9999 is not available").first().waitFor();
     assert.equal(await page.getByTestId("comparison-report").count(), 0);
     await page.getByRole("button", { name: "Preview JSON export" }).click();
+    assert.equal(await page.getByRole("radio", { name: /compared with/ }).count(), 0, "no comparison scope for a missing run");
+    await page.getByRole("radio", { name: "This run only" }).check();
     assert.equal(await page.getByTestId("export-comparison").innerText(), "No comparison run is included.");
     await page.getByRole("button", { name: "Close preview" }).click();
     // Recovery: choosing an existing comparison restores the report.
