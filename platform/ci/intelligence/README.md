@@ -9,29 +9,34 @@ Everything here is a sidecar:
 
 | Issue | Module | Contract |
 |---|---|---|
-| #1609 | `manifest.py` | `gefi-ci-artifact-manifest/v1`: closed artifact manifest and exact run attribution |
+| #1609 | `manifest.py` | `gefi-ci-artifact-manifest/v2` (v1 is still read): closed artifact manifest and exact run attribution |
 | #1610 | `assertions.py` | stable assertion identities and test mapping |
 | #1611 | `adapters/` | financial-conformance and browser-journey evidence adapters |
 | #1612 | `fingerprints.py` | versioned coverage and failure receipts |
 | #1594 | `publish.py` | stage and verify a closed bundle for a normalized lane |
 
-## #1609: closed artifact manifest (`gefi-ci-artifact-manifest/v1`)
+## #1609: closed artifact manifest (`gefi-ci-artifact-manifest/v2`)
 
 `manifest.py build --dir D --lane L` writes `D/artifact-manifest.json`. The manifest lists **every** regular file in
 `D` with its path, role, SHA-256 and size, and records the attribution: `repository`, `sha`, `run_id`, `run_attempt`,
 `job` and, when the job passes `CI_CHECK_RUN_ID`, `job_id`. `manifest_sha256` is the SHA-256 of the canonical JSON of
-every other field. The JSON Schema in `schemas/artifact-manifest.v1.schema.json` documents the same contract;
-`manifest.py` enforces it, and a test keeps the two in step.
+every other field. The JSON Schemas in `schemas/` document the same contract; `manifest.py` enforces it, and a test
+keeps them in step.
+
+**Version 2 adds `workflow`**, the path of the workflow file that started the run, taken from `GITHUB_WORKFLOW_REF`.
+Two workflows can use the same job name, and a run ID names its workflow only through GitHub's API, which stops
+answering once the run is deleted. Manifests already written as v1 keep verifying and are never rewritten. If the
+consumer expects a workflow, a v1 manifest gives `evidence_missing` (`workflow_unrecorded`), not `verified`.
 
 **Build fails closed.** It writes nothing, and exits 2, when any of these holds:
 
 - an attribution variable is missing or malformed (`GITHUB_REPOSITORY`, `GITHUB_SHA`, `GITHUB_RUN_ID`,
-  `GITHUB_RUN_ATTEMPT`, `GITHUB_JOB`);
+  `GITHUB_RUN_ATTEMPT`, `GITHUB_JOB`, `GITHUB_WORKFLOW_REF`), or the workflow belongs to another repository;
 - `GITHUB_SHA` is not the checked-out `HEAD`;
 - the directory is empty, or holds a symlink or a file with an unsafe name;
 - a file is larger than 64 MiB, or the directory holds more than 4,096 files.
 
-**Verify** (`manifest.py verify --dir D --sha S --repository R [--run-id N --run-attempt N --job J]`) compares three
+**Verify** (`manifest.py verify --dir D --sha S --repository R [--run-id N --run-attempt N --job J --workflow W]`) compares three
 things: the directory with its manifest, the manifest with the attribution the consumer knows independently (at least
 the commit and the repository: a fork's run builds the same commit, so a commit alone does not say whose run it was), and the lane report with both. The lane report must be this lane's, of this commit, clean, and written
 by this run, attempt and job, according to the `producer` block from #1223 part A. It returns one verdict and every
@@ -40,7 +45,7 @@ finding:
 | Verdict | Meaning | Exit | Finding codes |
 |---|---|---|---|
 | `verified` | everything listed is present and identical, nothing else is present, attribution matches | 0 | none |
-| `evidence_missing` | nothing contradicts the manifest, but evidence it needs is absent. **Never success** | 3 | `manifest_missing`, `artifact_missing`, `lane_report_missing`, `producer_missing` |
+| `evidence_missing` | nothing contradicts the manifest, but evidence it needs is absent. **Never success** | 3 | `manifest_missing`, `artifact_missing`, `lane_report_missing`, `producer_missing`, `workflow_unrecorded` |
 | `rejected` | something present contradicts the manifest or the expectation | 1 | `manifest_malformed`, `manifest_digest_mismatch`, `digest_mismatch`, `size_mismatch`, `unlisted_artifact`, `unsafe_entry`, `unsafe_path`, `attribution_mismatch`, `lane_report_mismatch`, `lane_report_malformed`, `producer_mismatch`, `expectation_invalid` |
 
 A rejected finding outranks a missing one. A report reused from an earlier attempt after "Re-run failed jobs" shows
@@ -101,7 +106,7 @@ It contains the exact normalized `<lane>.json`, `coverage.json`, `failure-finger
 Coverage uses the lane's existing required check names. Counted checks with missing counts, zero passes,
 failures or skips cannot earn complete coverage. Line and branch coverage are unmeasured.
 
-The manifest binds the repository, checked-out commit, run, attempt, and workflow job key. When Actions
+The manifest binds the repository, checked-out commit, workflow file, run, attempt, and workflow job key. When Actions
 supplies a numeric check-run ID, the producer and publisher require the same ID. A verified bundle can
 contain a failed run. Its verification means the retained bytes and provenance agree. The report, coverage,
 and failure receipts carry the outcome.
