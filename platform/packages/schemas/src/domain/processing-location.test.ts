@@ -11,7 +11,7 @@ const capability = (region: string, service: Service, change: Partial<Capability
   verifiedAt: "2026-12-01T00:00:00Z", expiresAt: "2027-03-01T00:00:00Z", ...change });
 const matrix = (region?: string, service?: Service, change?: Partial<Capability>): CapabilityMatrix => ({ schemaVersion: "gefi.processing-location.v1", revision: 4,
   capabilities: ["eu", "us"].flatMap(r => services.map(s => capability(r, s, r === region && s === service ? change : {}))) });
-const route = (region: string, change: Route["services"] = {}): Route => ({ id: `route-${region}`, 
+const route = (region: string, change: Route["services"] = {}): Route => ({ id: `route-${region}`,
   services: Object.fromEntries(Object.entries({ ...Object.fromEntries(REQUIRED_SERVICES.map(s => [s, idOf(region, s)])), ...change }).filter(([, id]) => id !== undefined)) });
 const policy = (tenantId: string, region: string, change: Partial<LocationPolicy> = {}): LocationPolicy => ({ schemaVersion: "gefi.processing-location.v1", tenantId, revision: 2,
   validFrom: "2026-12-01T00:00:00Z", expiresAt: "2027-06-01T00:00:00Z",
