@@ -122,6 +122,10 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-recovery-driver": (
+        "recovery driver as the operator role dumps and restores every organisation without superuser rights and leaves "
+        "the application role confined",
+    ),
     "postgres-route-authorization": (
         "route inventory and two-tenant authorization against PostgreSQL runs the default route matrix as the fixture superuser",
     ),
@@ -134,10 +138,6 @@ POSTGRES_LIVE_CASES = {
         "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
-    ),
-    "postgres-recovery-driver": (
-        "recovery driver as the operator role dumps and restores every organisation without superuser rights and leaves "
-        "the application role confined",
     ),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
