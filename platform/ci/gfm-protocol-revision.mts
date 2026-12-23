@@ -65,7 +65,7 @@ function resolve<P>(previous: ProtocolVersion<P>, experimentId: string, version:
 /** Every registered version of one experiment, oldest first. The last is the one executed and admitted. */
 export function protocolVersions<P>(folder: string, experimentId: string): ProtocolVersion<P>[] {
   const file = `${experimentId}.json`, bytes = readFileSync(join(folder, file));
-  const versions: ProtocolVersion<P>[] = [{ protocol: JSON.parse(bytes.toString("utf8")) as P, bytes, file }];
+  const versions: ProtocolVersion<P>[] = [{ protocol: JSON.parse(bytes.toString("utf8")) as P & { randomness?: TypedRandomness }, bytes, file }];
   for (let n = 2; existsSync(join(folder, `${experimentId}.v${n}.json`)); n += 1) {
     const next = `${experimentId}.v${n}.json`;
     versions.push(resolve(versions.at(-1)!, experimentId, `v${n}`, readFileSync(join(folder, next)), next));
