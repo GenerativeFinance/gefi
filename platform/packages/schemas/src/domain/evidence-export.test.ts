@@ -91,6 +91,9 @@ describe("evidence export archive", () => {
 
 describe("offline evidence verifier command", () => {
   const platform = fileURLToPath(new URL("../../../../", import.meta.url));
+  // Each test starts four to seven Node processes in sequence, which can pass Vitest's 5 s default on a busy runner.
+  // Every process keeps its own 10 s limit below.
+  const commandTestTimeout = 30_000;
 
   function invoke(...args: string[]) {
     const { status, stdout, stderr, error } = spawnSync(process.execPath, [
@@ -128,7 +131,7 @@ describe("offline evidence verifier command", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, commandTestTimeout);
 
   it("refuses malformed arguments and gives a structured result for a missing archive", () => {
     for (const args of [[], ["one.tar", "two.tar"], ["one.tar", "--unknown"], ["one.tar", "--contents-sha256"],
@@ -147,5 +150,5 @@ describe("offline evidence verifier command", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, commandTestTimeout);
 });
