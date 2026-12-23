@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { checksForSelectedRun } from "@/lib/m8/evaluation-evidence";
 import { summarizeRun } from "@/lib/m8/model-workspace";
 import { moneyText } from "@/lib/m8/metric-display";
@@ -14,10 +14,19 @@ const STATE: Record<string, { label: string; tone: string }> = {
   not_applicable: { label: "Does not apply to this run", tone: "inf" },
 };
 
-/** The analyst's selected project and run: its outcome, its limitation, and what has been checked on it. */
-export function EvaluationSelectedRun({ runId }: { runId?: string }) {
+/**
+ * Chooses another run in the URL only. A router navigation would re-request and re-render the whole evidence page, and on
+ * its large streamed payload such same-route transitions can stall without committing; local runs live only in memory,
+ * so a full page load would lose them.
+ */
+function chooseRun(id: string) {
+  window.history.replaceState(null, "", `/evaluation/evidence?run=${encodeURIComponent(id)}`);
+}
+
+/** The analyst's selected project and run (the URL's `run`): its outcome, its limitation, and what has been checked on it. */
+export function EvaluationSelectedRun() {
   const { runs } = useWorkspace();
-  const router = useRouter();
+  const runId = useSearchParams().get("run") ?? undefined;
   const run = runs.find((candidate) => candidate.id === (runId ?? "RUN-2291"));
   if (!run)
     return (
@@ -27,7 +36,7 @@ export function EvaluationSelectedRun({ runId }: { runId?: string }) {
           Run {runId} was calculated in another tab or before a reload; local runs are kept in memory only. Choose a run below or
           calculate it again in the model builder.
         </StatePanel>
-        <RunChooser runs={runs.map((item) => item.id)} value="" onChoose={(id) => router.replace(`/evaluation/evidence?run=${encodeURIComponent(id)}`)} />
+        <RunChooser runs={runs.map((item) => item.id)} value="" onChoose={chooseRun} />
       </section>
     );
   const summary = summarizeRun(run);
@@ -64,7 +73,7 @@ export function EvaluationSelectedRun({ runId }: { runId?: string }) {
       </ul>
       <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
         <RunChooser runs={runs.map((item) => item.id)} value={run.id}
-          onChoose={(id) => router.replace(`/evaluation/evidence?run=${encodeURIComponent(id)}`)} />
+          onChoose={chooseRun} />
         <Link className="btn" href={`/models/builder?model=MDL-0007&source=demo&run=${encodeURIComponent(run.id)}`}>
           Change assumptions in the builder
         </Link>

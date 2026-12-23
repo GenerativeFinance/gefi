@@ -19,7 +19,7 @@ const nodeFetch = globalThis.fetch;
 let db:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>,worker:{fetch(request:Request,env:Record<string,string>):Promise<Response>};
 const orgA=randomUUID(),orgB=randomUUID(),userA=randomUUID(),userB=randomUUID(),modelA=randomUUID(),modelB=randomUUID();
 let revoked=false,outage=false,wrongApp=false,expired=false,configured=true;
-const env={GITHUB_OAUTH_CLIENT_ID:'fixture-client',GITHUB_OAUTH_CLIENT_SECRET:'fixture-only-secret',AUTH_USER_AUDIENCE:'gefi-canonical'};
+const env={GITHUB_OAUTH_CLIENT_ID:'fixture-client',GITHUB_OAUTH_CLIENT_SECRET:'fixture-only-secret',AUTH_USER_AUDIENCE:'gefi-canonical',AUTH_ENVIRONMENT:'dev'};
 const security:ApiSecurity={mode:'authenticated',audience:'gefi-canonical',verifyIdentity:privateBindingVerifier({fetch:request=>worker.fetch(request,configured?env:{AUTH_USER_AUDIENCE:'gefi-canonical'})})};
 const request=(tenant:string,token:string,path='/models',method='GET',body?:unknown)=>createApp(repo,tenant,security).request('/v1'+path,{method,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json','X-GeFi-Role':'admin','X-Tenant-ID':tenant===orgA?orgB:orgA},...(body===undefined?{}:{body:JSON.stringify(body)})});
 describe.skipIf(!url)('merged identity Worker and canonical PostgreSQL composition',()=>{

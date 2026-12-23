@@ -1,0 +1,681 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M88",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-monte-carlo-simulation-service",
+    "modelVersionId": "monte-carlo-1_0_0",
+    "module": "gefi_quant.monte_carlo",
+    "path": "services/quant-engine/gefi_quant/monte_carlo.py",
+    "version": "monte-carlo-1.0.0",
+    "entry": "gefi_quant.monte_carlo.monte_carlo",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-monte_carlo",
+      "sha256": "712dd169623a6937a554797d8c1b8dd22428fa7de52f5c524408dbc37c29e22b",
+      "mediaType": "text/x-python",
+      "bytes": 10585
+    }
+  },
+  "source": {
+    "revision": "8f29482d611ada50c0e7631a5637e79117ba4f94",
+    "digest": "70d291e915c27aa52e2a535431b5770d301ac27027ed5194ea6e6117c0133933"
+  },
+  "environment": {
+    "digest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.13.18",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "8ce6e8efa0cdb3e230b37090c0a573afa358d696dd750c6fcff0d64764d32705",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-monte-carlo-simulation-service",
+      "modelVersionId": "monte-carlo-1_0_0",
+      "sourceRevision": "8f29482d611ada50c0e7631a5637e79117ba4f94",
+      "sourceDigest": "70d291e915c27aa52e2a535431b5770d301ac27027ed5194ea6e6117c0133933",
+      "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+      "engine": {
+        "id": "gefi_quant-monte_carlo",
+        "sha256": "712dd169623a6937a554797d8c1b8dd22428fa7de52f5c524408dbc37c29e22b",
+        "mediaType": "text/x-python",
+        "bytes": 10585
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M88",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M88",
+        "experimentVersion": "v1",
+        "protocolSha256": "8cd2d6ef22122f223c9df2f2993c693469615e9034b17417511744adb6c78fc5",
+        "populationInputSha256": "21734403e3c2b08dc7c62ce48f9d0b66e4e838a8b46bb63429bb2cda0de5d1e7",
+        "population": [
+          "zero-volatility-constant",
+          "zero-volatility-four-steps",
+          "arithmetic-drift-sampled",
+          "log-return-mean-single-path",
+          "singular-perfect-correlation",
+          "non-psd-correlation",
+          "resource-limit",
+          "currency-rejected"
+        ],
+        "referencePlanId": "monte-carlo-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.monte_carlo",
+          "path": "services/quant-engine/gefi_quant/monte_carlo.py",
+          "version": "monte-carlo-1.0.0",
+          "entry": "gefi_quant.monte_carlo.monte_carlo",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m88.py",
+          "sha256": "4ade08552bf989486a52a9b11553b1d8700614364769ae2118efd1ca6fbbf56a",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M88",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "8ce6e8efa0cdb3e230b37090c0a573afa358d696dd750c6fcff0d64764d32705",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 27,
+        "description": "Every hand-derived check of the frozen Monte Carlo reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "zero-volatility-violation-count",
+        "metricId": "zero-volatility-violation-count",
+        "unit": "values",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "zeroVolatility grid: values among every samplePaths level, every meanPath entry and terminalMean whose relative difference from the closed form 100*exp(mu*t) exceeds 1e-9. A priori bound: at most 120 steps x 3 binary64 roundings plus at most 20000 summands, each at most 2^-53 relative, is below 3e-12"
+      },
+      {
+        "id": "moment-tolerance-violation-count",
+        "metricId": "moment-tolerance-violation-count",
+        "unit": "tests",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "sampled grid (36 tests: 6 state results per seed x 3 seeds x 2 moments): |terminalMean - E[S]| > 5*sqrt((E[S^2]-E[S]^2)/n) or |terminalSecondMoment - E[S^2]| > 5*sqrt((E[S^4]-E[S^2]^2)/n), with every moment from the closed form (not the engine analytic fields). k = 5 matches the study registration; under the normal approximation the family-wise false-failure probability is at most 36 x 5.7e-7 = 2.1e-5"
+      },
+      {
+        "id": "drift-convention-ratio-error-max",
+        "metricId": "drift-convention-ratio-error-max",
+        "unit": "ratio",
+        "operator": "lte",
+        "threshold": 1e-9,
+        "description": "For each drift-convention pair at each seed (same seed and normals), max relative error of terminalMean and of every samplePaths level ratio (log_return_mean / arithmetic_sde_drift) against exp(sigma^2*T/2). Pathwise identity; the same binary64 bound as above (< 3e-12) applies"
+      },
+      {
+        "id": "covariance-misclassification-count",
+        "metricId": "covariance-misclassification-count",
+        "unit": "matrices",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "invalidCovariance grid: invalid matrices that do not return errorCode in {CORRELATION_SHAPE, INVALID_CORRELATION, CORRELATION_NOT_PSD} with field correlation, plus valid (PSD, including singular) matrices that do not compute"
+      },
+      {
+        "id": "seed-collision-count",
+        "metricId": "seed-collision-count",
+        "unit": "pairs",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "pairs of sampled executions of the same variant with different seed or stream whose terminal arrays are identical (a continuous law makes equality an RNG wiring defect)"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged (repeated-seed replay)"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "ba8293b42212599fb4efa5920351f125fca59ed8b5b64c6dd931b6e623a47128",
+  "attempt": {
+    "id": "GF-M88-attempt-1",
+    "runId": "GF-M88",
+    "manifestId": "8ce6e8efa0cdb3e230b37090c0a573afa358d696dd750c6fcff0d64764d32705",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-14T17:50:48.699Z"
+  },
+  "receipt": {
+    "id": "GF-M88-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M88",
+    "attemptId": "GF-M88-attempt-1",
+    "manifestId": "8ce6e8efa0cdb3e230b37090c0a573afa358d696dd750c6fcff0d64764d32705",
+    "modelVersionId": "monte-carlo-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M88",
+      "sha256": "d0d30df4a3dbc179eef991978663d14d6af2d2e2014866a0d2ac888f3a13578a",
+      "mediaType": "application/json",
+      "bytes": 9802
+    },
+    "createdAt": "2026-12-14T17:50:56.236Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M88-result-1",
+    "experimentId": "GF-M88",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M88",
+      "status": "passed",
+      "sourceRevision": "8f29482d611ada50c0e7631a5637e79117ba4f94"
+    },
+    "attemptId": "GF-M88-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "8ce6e8efa0cdb3e230b37090c0a573afa358d696dd750c6fcff0d64764d32705",
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "fc7953223207c870db30b3650c5dc17cec295b6d19d13fee0f603baf8c821d22",
+    "criteriaDigest": "ba8293b42212599fb4efa5920351f125fca59ed8b5b64c6dd931b6e623a47128",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 27,
+        "unit": "checks",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "zero-volatility-violation-count",
+        "value": 0,
+        "unit": "values",
+        "denominator": 720,
+        "interval": null
+      },
+      {
+        "id": "moment-tolerance-violation-count",
+        "value": 0,
+        "unit": "tests",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "drift-convention-ratio-error-max",
+        "value": 6.443247712766947e-16,
+        "unit": "ratio",
+        "denominator": 231,
+        "interval": null
+      },
+      {
+        "id": "covariance-misclassification-count",
+        "value": 0,
+        "unit": "matrices",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "seed-collision-count",
+        "value": 0,
+        "unit": "pairs",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "mean-standard-error",
+        "value": 0.2343539330744551,
+        "unit": "index level",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "mean-standard-error-ratio",
+        "value": 0.998769053587187,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "quantile-standard-error",
+        "value": 0.2660874555099786,
+        "unit": "index level",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "quantile-standard-error-ratio",
+        "value": 0.9323964337049196,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "quantile-error-z-max",
+        "value": 1.7424723170214946,
+        "unit": "standard errors",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "moment-error-z-max",
+        "value": 1.1197841503013666,
+        "unit": "standard errors",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "convergence-error-z-max",
+        "value": 1.0388946233791816,
+        "unit": "standard errors",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "convergence-standard-error-slope",
+        "value": -0.48604471038884156,
+        "unit": "log-log slope",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "simulated-path-count",
+        "value": 154048,
+        "unit": "paths",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "simulation-runtime",
+        "value": 0.04971686999999747,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "failed-sample-count",
+        "value": 0,
+        "unit": "samples",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-calibration-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "archived-replay-mismatch-count",
+        "value": 0,
+        "unit": "cases",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 58,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M88-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-14T17:50:48.699Z",
+    "completedAt": "2026-12-14T17:50:56.236Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-calibration-error has no value (protocol): unavailable: population is public synthetic only; no market data, and a seed does not establish real-world calibration"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M88",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M88-attempt-1",
+    "status": "passed",
+    "sourceRevision": "8f29482d611ada50c0e7631a5637e79117ba4f94",
+    "manifestId": "8ce6e8efa0cdb3e230b37090c0a573afa358d696dd750c6fcff0d64764d32705",
+    "parentAttemptId": null,
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "fc7953223207c870db30b3650c5dc17cec295b6d19d13fee0f603baf8c821d22",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 27,
+        "description": "Every hand-derived check of the frozen Monte Carlo reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "zero-volatility-violation-count",
+        "metricId": "zero-volatility-violation-count",
+        "unit": "values",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "zeroVolatility grid: values among every samplePaths level, every meanPath entry and terminalMean whose relative difference from the closed form 100*exp(mu*t) exceeds 1e-9. A priori bound: at most 120 steps x 3 binary64 roundings plus at most 20000 summands, each at most 2^-53 relative, is below 3e-12"
+      },
+      {
+        "id": "moment-tolerance-violation-count",
+        "metricId": "moment-tolerance-violation-count",
+        "unit": "tests",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "sampled grid (36 tests: 6 state results per seed x 3 seeds x 2 moments): |terminalMean - E[S]| > 5*sqrt((E[S^2]-E[S]^2)/n) or |terminalSecondMoment - E[S^2]| > 5*sqrt((E[S^4]-E[S^2]^2)/n), with every moment from the closed form (not the engine analytic fields). k = 5 matches the study registration; under the normal approximation the family-wise false-failure probability is at most 36 x 5.7e-7 = 2.1e-5"
+      },
+      {
+        "id": "drift-convention-ratio-error-max",
+        "metricId": "drift-convention-ratio-error-max",
+        "unit": "ratio",
+        "operator": "lte",
+        "threshold": 1e-9,
+        "description": "For each drift-convention pair at each seed (same seed and normals), max relative error of terminalMean and of every samplePaths level ratio (log_return_mean / arithmetic_sde_drift) against exp(sigma^2*T/2). Pathwise identity; the same binary64 bound as above (< 3e-12) applies"
+      },
+      {
+        "id": "covariance-misclassification-count",
+        "metricId": "covariance-misclassification-count",
+        "unit": "matrices",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "invalidCovariance grid: invalid matrices that do not return errorCode in {CORRELATION_SHAPE, INVALID_CORRELATION, CORRELATION_NOT_PSD} with field correlation, plus valid (PSD, including singular) matrices that do not compute"
+      },
+      {
+        "id": "seed-collision-count",
+        "metricId": "seed-collision-count",
+        "unit": "pairs",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "pairs of sampled executions of the same variant with different seed or stream whose terminal arrays are identical (a continuous law makes equality an RNG wiring defect)"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged (repeated-seed replay)"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 27,
+        "unit": "checks",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "zero-volatility-violation-count",
+        "value": 0,
+        "unit": "values",
+        "denominator": 720,
+        "interval": null
+      },
+      {
+        "id": "moment-tolerance-violation-count",
+        "value": 0,
+        "unit": "tests",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "drift-convention-ratio-error-max",
+        "value": 6.443247712766947e-16,
+        "unit": "ratio",
+        "denominator": 231,
+        "interval": null
+      },
+      {
+        "id": "covariance-misclassification-count",
+        "value": 0,
+        "unit": "matrices",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "seed-collision-count",
+        "value": 0,
+        "unit": "pairs",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "mean-standard-error",
+        "value": 0.2343539330744551,
+        "unit": "index level",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "mean-standard-error-ratio",
+        "value": 0.998769053587187,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "quantile-standard-error",
+        "value": 0.2660874555099786,
+        "unit": "index level",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "quantile-standard-error-ratio",
+        "value": 0.9323964337049196,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "quantile-error-z-max",
+        "value": 1.7424723170214946,
+        "unit": "standard errors",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "moment-error-z-max",
+        "value": 1.1197841503013666,
+        "unit": "standard errors",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "convergence-error-z-max",
+        "value": 1.0388946233791816,
+        "unit": "standard errors",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "convergence-standard-error-slope",
+        "value": -0.48604471038884156,
+        "unit": "log-log slope",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "simulated-path-count",
+        "value": 154048,
+        "unit": "paths",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "simulation-runtime",
+        "value": 0.04971686999999747,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "failed-sample-count",
+        "value": 0,
+        "unit": "samples",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-calibration-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "archived-replay-mismatch-count",
+        "value": 0,
+        "unit": "cases",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 58,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-calibration-error has no value (protocol): unavailable: population is public synthetic only; no market data, and a seed does not establish real-world calibration"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "d0d30df4a3dbc179eef991978663d14d6af2d2e2014866a0d2ac888f3a13578a"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M88.json",
+    "sha256": "d0d30df4a3dbc179eef991978663d14d6af2d2e2014866a0d2ac888f3a13578a",
+    "bytes": 9802,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M88\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 200,\n  \"modelDefinitionId\": \"model-monte-carlo-simulation-service\",\n  \"protocolSha256\": \"8cd2d6ef22122f223c9df2f2993c693469615e9034b17417511744adb6c78fc5\",\n  \"population\": {\n    \"study\": \"monte-carlo-2026-12-04\",\n    \"inputSha256\": \"21734403e3c2b08dc7c62ce48f9d0b66e4e838a8b46bb63429bb2cda0de5d1e7\",\n    \"referenceCases\": 8,\n    \"modelExecutions\": 58\n  },\n  \"baseline\": {\n    \"kind\": \"closed form and independent hand derivation\",\n    \"source\": \"lognormal closed forms E[S^k] = S0^k exp(k*m*T + k^2*sigma^2*T/2) and quantiles S0 exp(m*T + sigma*sqrt(T)*z_p) computed outside the engine with math and statistics.NormalDist; reference checks of monte-carlo-2026-12-04 (5 analytic standard errors, registered when the study was frozen); correlation validity by construction\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 27,\n      \"description\": \"Every hand-derived check of the frozen Monte Carlo reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"zero-volatility-violation-count\",\n      \"metricId\": \"zero-volatility-violation-count\",\n      \"unit\": \"values\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"zeroVolatility grid: values among every samplePaths level, every meanPath entry and terminalMean whose relative difference from the closed form 100*exp(mu*t) exceeds 1e-9. A priori bound: at most 120 steps x 3 binary64 roundings plus at most 20000 summands, each at most 2^-53 relative, is below 3e-12\"\n    },\n    {\n      \"id\": \"moment-tolerance-violation-count\",\n      \"metricId\": \"moment-tolerance-violation-count\",\n      \"unit\": \"tests\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"sampled grid (36 tests: 6 state results per seed x 3 seeds x 2 moments): |terminalMean - E[S]| > 5*sqrt((E[S^2]-E[S]^2)/n) or |terminalSecondMoment - E[S^2]| > 5*sqrt((E[S^4]-E[S^2]^2)/n), with every moment from the closed form (not the engine analytic fields). k = 5 matches the study registration; under the normal approximation the family-wise false-failure probability is at most 36 x 5.7e-7 = 2.1e-5\"\n    },\n    {\n      \"id\": \"drift-convention-ratio-error-max\",\n      \"metricId\": \"drift-convention-ratio-error-max\",\n      \"unit\": \"ratio\",\n      \"operator\": \"lte\",\n      \"threshold\": 1e-09,\n      \"description\": \"For each drift-convention pair at each seed (same seed and normals), max relative error of terminalMean and of every samplePaths level ratio (log_return_mean / arithmetic_sde_drift) against exp(sigma^2*T/2). Pathwise identity; the same binary64 bound as above (< 3e-12) applies\"\n    },\n    {\n      \"id\": \"covariance-misclassification-count\",\n      \"metricId\": \"covariance-misclassification-count\",\n      \"unit\": \"matrices\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"invalidCovariance grid: invalid matrices that do not return errorCode in {CORRELATION_SHAPE, INVALID_CORRELATION, CORRELATION_NOT_PSD} with field correlation, plus valid (PSD, including singular) matrices that do not compute\"\n    },\n    {\n      \"id\": \"seed-collision-count\",\n      \"metricId\": \"seed-collision-count\",\n      \"unit\": \"pairs\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"pairs of sampled executions of the same variant with different seed or stream whose terminal arrays are identical (a continuous law makes equality an RNG wiring defect)\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged (repeated-seed replay)\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"zero-volatility-violation-count\": \"passed\",\n    \"moment-tolerance-violation-count\": \"passed\",\n    \"drift-convention-ratio-error-max\": \"passed\",\n    \"covariance-misclassification-count\": \"passed\",\n    \"seed-collision-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m88.py\",\n    \"sha256\": \"4ade08552bf989486a52a9b11553b1d8700614364769ae2118efd1ca6fbbf56a\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 27.0,\n      \"unit\": \"checks\",\n      \"denominator\": 27,\n      \"interval\": null\n    },\n    {\n      \"id\": \"zero-volatility-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"values\",\n      \"denominator\": 720,\n      \"interval\": null\n    },\n    {\n      \"id\": \"moment-tolerance-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"tests\",\n      \"denominator\": 36,\n      \"interval\": null\n    },\n    {\n      \"id\": \"drift-convention-ratio-error-max\",\n      \"value\": 6.443247712766947e-16,\n      \"unit\": \"ratio\",\n      \"denominator\": 231,\n      \"interval\": null\n    },\n    {\n      \"id\": \"covariance-misclassification-count\",\n      \"value\": 0.0,\n      \"unit\": \"matrices\",\n      \"denominator\": 12,\n      \"interval\": null\n    },\n    {\n      \"id\": \"seed-collision-count\",\n      \"value\": 0.0,\n      \"unit\": \"pairs\",\n      \"denominator\": 16,\n      \"interval\": null\n    },\n    {\n      \"id\": \"mean-standard-error\",\n      \"value\": 0.2343539330744551,\n      \"unit\": \"index level\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"mean-standard-error-ratio\",\n      \"value\": 0.998769053587187,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"quantile-standard-error\",\n      \"value\": 0.2660874555099786,\n      \"unit\": \"index level\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"quantile-standard-error-ratio\",\n      \"value\": 0.9323964337049196,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"quantile-error-z-max\",\n      \"value\": 1.7424723170214946,\n      \"unit\": \"standard errors\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"moment-error-z-max\",\n      \"value\": 1.1197841503013666,\n      \"unit\": \"standard errors\",\n      \"denominator\": 36,\n      \"interval\": null\n    },\n    {\n      \"id\": \"convergence-error-z-max\",\n      \"value\": 1.0388946233791816,\n      \"unit\": \"standard errors\",\n      \"denominator\": 4,\n      \"interval\": null\n    },\n    {\n      \"id\": \"convergence-standard-error-slope\",\n      \"value\": -0.48604471038884156,\n      \"unit\": \"log-log slope\",\n      \"denominator\": 4,\n      \"interval\": null\n    },\n    {\n      \"id\": \"simulated-path-count\",\n      \"value\": 154048.0,\n      \"unit\": \"paths\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"simulation-runtime\",\n      \"value\": 0.04971686999999747,\n      \"unit\": \"seconds\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"failed-sample-count\",\n      \"value\": 0.0,\n      \"unit\": \"samples\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-calibration-error\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"archived-replay-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"cases\",\n      \"denominator\": 8,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 58,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"market-calibration-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: population is public synthetic only; no market data, and a seed does not establish real-world calibration\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.13.18\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

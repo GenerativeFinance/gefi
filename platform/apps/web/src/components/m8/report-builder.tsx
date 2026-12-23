@@ -200,8 +200,9 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
           <dt>Methodology</dt><dd>{reportingMethodology(draft)}</dd>
         </dl>
         {moved && (
-          <div className="call wa sm col" data-testid="rb-selection-moved" style={{ gap: 6 }}>
-            <span><b>Selection changed.</b> {selectionMovedMessage(draft, scenario)}</span>
+          <div className="call wa sm col" role="alert" aria-labelledby="rb-moved-h" data-testid="rb-selection-moved" style={{ gap: 6 }}>
+            <h3 id="rb-moved-h" className="b sm">A cited run changed: restart this draft</h3>
+            <span><b>Selection changed.</b> {selectionMovedMessage(draft, scenario)} The earlier preview is not silently refreshed.</span>
             <span><button type="button" className="btn s" onClick={() => chooseTemplate("scenario_comparison")}>Start a comparison of {scenario.base} against {scenario.comparison}</button></span>
           </div>
         )}

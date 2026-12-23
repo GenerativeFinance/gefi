@@ -147,8 +147,8 @@
 .app .tw:focus-visible{outline:2px solid var(--prit);outline-offset:2px}
 .app .main{overflow-x:visible;overflow-wrap:anywhere}
 .app .btn:disabled:hover{background:transparent}
-@media(max-width:1100px){:where(.app) .navigation-toggle{display:flex;margin:12px 20px}:where(.app) .side{display:none}:where(.app) .side.expanded{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));width:100%;overflow:visible}:where(.app) .side.expanded h4{display:block;grid-column:1/-1}:where(.app) .main{flex-basis:100%;width:100%}}
-@media(max-width:700px){:where(.app) .workspace-search{order:2;flex-basis:100%;max-width:none}:where(.app) .ctx{flex:1}.app .chip{max-width:100%;height:auto;min-height:22px;white-space:normal}:where(.app) .navigation-toggle{margin:12px 14px}:where(.app) .side.expanded{grid-template-columns:1fr 1fr}:where(.app) .mbar{flex-wrap:wrap;padding-bottom:max(10px,env(safe-area-inset-bottom))}:where(.app) .mbar .btn{white-space:normal;height:auto;min-height:38px}:where(.app) .axes .ax{height:auto;min-height:24px;white-space:normal}}
+@media(max-width:1100px){:where(.app) .navigation-toggle{display:flex;margin:12px 20px}:where(.app) .side{display:none}:where(.app) .main{flex-basis:100%;width:100%}}
+@media(max-width:700px){:where(.app) .workspace-search{order:2;flex-basis:100%;max-width:none}:where(.app) .ctx{flex:1}.app .chip{max-width:100%;height:auto;min-height:22px;white-space:normal}:where(.app) .navigation-toggle{margin:12px 14px}:where(.app) .mbar{flex-wrap:wrap;padding-bottom:max(10px,env(safe-area-inset-bottom))}:where(.app) .mbar .btn{white-space:normal;height:auto;min-height:38px}:where(.app) .axes .ax{height:auto;min-height:24px;white-space:normal}}
 /* Prototype controls retain layout without advertising a click action. */
 :where(.app) .seg span{padding:6px 12px;border-radius:7px;color:var(--mu);font-size:13px}
 :where(.app) .seg span.on{background:var(--pri);color:#fff;font-weight:600}
@@ -202,6 +202,18 @@
 .app .report-dialog dd { margin: 0; }
 .app .report-dialog fieldset { border: 1px solid #7180ac; border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
 @media (max-width: 480px) { .app .report-dialog dl { grid-template-columns: 1fr; } .app .report-dialog dd { margin-bottom: 0.25rem; } }
+/* G02-S14: full-screen export dialog at phone widths, with full-width 44 px actions. */
+@media (max-width: 390px) {
+  .app .report-dialog { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  .app .report-dialog .dialog-actions { flex-direction: column; align-items: stretch; }
+}
+.app .report-dialog .dialog-actions .btn { min-height: 44px; }
+.app .report-dialog .preview-scroll { max-height: 40vh; overflow: auto; }
+.app .report-dialog .preview-scroll th { overflow-wrap: anywhere; }
+/* G02-S13 / S15: full-width 44 px controls at narrow widths. */
+@media (max-width: 390px) {
+  .app .narrow-full { width: 100%; min-height: 44px; justify-content: center; }
+}
 
 .app .wrap-json { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Buttons that name long immutable identifiers (run and review UUIDs) wrap instead of widening the page. */
@@ -251,3 +263,45 @@
 /* #96 focus not obscured: keep focused controls clear of the sticky mobile action bar; on very short viewports (e.g. 400 % zoom) the bar stops sticking. */
 @media (max-width:700px){html:has(.app .mbar){scroll-padding-bottom:88px}}
 @media (max-width:700px) and (max-height:480px){.app .mbar{position:static}html:has(.app .mbar){scroll-padding-bottom:0}}
+/* G01-S13 service header: identity text (not a control) and the session action */
+:where(.app) .ctxid{display:inline-flex;align-items:center;min-height:36px;min-width:0;max-width:100%;padding:0 10px;border:1px solid var(--ln);border-radius:var(--rc);font-size:12px;color:var(--mu);overflow-wrap:anywhere}
+:where(.app) .ctxact{min-height:36px}
+@media(max-width:700px){:where(.app) .ctxid,:where(.app) .ctxact{min-height:44px}:where(.app) .ctxact{white-space:normal;height:auto}}
+/* G01-S14 navigation drawer: below the existing 1100 px breakpoint the open navigation is a modal panel over the page.
+   Wider, the wrapper adds no box and the sidebar is unchanged. Motion: none, so reduced motion needs nothing extra. */
+:where(.app) .nav-drawer{display:contents}
+@media(max-width:1100px){
+  .app .nav-drawer.open{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:86%;z-index:40;overflow-y:auto;overscroll-behavior:contain;background:var(--s1);border-right:1px solid var(--ln2)}
+  .app .nav-drawer-head{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px;background:var(--s1);border-bottom:1px solid var(--ln)}
+  .app .nav-drawer-head .btn{height:auto;min-height:44px}
+  .app .nav-drawer.open .side.expanded{display:block;flex:none;max-width:none;width:100%;min-height:0;overflow:visible;border:0;padding:8px 12px 24px}
+  .app .nav-drawer.open .side h4{display:block;font-size:12px}
+  .app .nav-drawer.open .nv{height:auto;min-height:44px;font-size:14px}
+  .app .nav-drawer.open .advanced-navigation>summary{display:flex;align-items:center;min-height:44px}
+  .app .nav-backdrop{position:fixed;inset:0;z-index:39;background:rgb(0 0 0/.55)}
+  html:has(.app .nav-drawer.open){overflow:hidden}
+}
+@media(max-width:340px){.app .nav-drawer.open{width:100%}}
+/* G01-S10 page search: the address sits beside the page name, below it on a phone; each row is 44 px tall there. */
+.app .search-results li{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-width:0}
+.app .search-results li .mono{overflow-wrap:anywhere;min-width:0}
+.app .search-results .btn{margin-top:8px}
+.app .search-results .search-section{margin-top:10px}
+@media(max-width:700px){.app .search-results li{flex-direction:column;align-items:stretch;padding-bottom:4px}.app .search-results a{display:flex;align-items:center;min-height:44px}.app .search-results li .mono{padding:0 8px}.app .search-results .btn{width:100%;min-height:44px}}
+/* G01-S15 the demo perspective sentence inside "scope details" on a phone. */
+.app .scope-mobile .demo-perspective{padding:4px 14px;overflow-wrap:anywhere}
+/* G01-S09 Home: primary actions of the start card are full width and 44 px tall on a phone; run IDs wrap at 320 px. */
+@media(max-width:700px){.app [data-testid=overview-start] .btn.p{width:100%;min-height:44px;height:auto;justify-content:center}.app [data-testid=overview-start] .kvs dd,.app .run-id,.app .home-projects a{overflow-wrap:anywhere}}
+
+/* G01-S11/S16: recovery links stack full width and 44px tall on phones; the access-states table becomes tiles at 320px. */
+@media(max-width:700px){.app nav[aria-label=Recovery] .btn{width:100%;min-height:44px}}
+.app .btn.s.acs-open{height:auto;min-height:44px;display:inline-flex;align-items:center}
+.app .acs-tiles{display:none}
+@media(max-width:360px){.app .acs-table{display:none}.app .acs-tiles{display:grid}}
+
+@media print { .app .no-print { display: none !important; } }
+/* G02-S13 Print beside the local report: only that report is printed (the class is set while printing). */
+@media print {
+  html.print-local-report .app :not([data-testid=local-report]):not([data-testid=local-report] *):not(:has([data-testid=local-report])) { display: none !important; }
+  html.print-local-report .app, html.print-local-report .app :has([data-testid=local-report]) { display: block !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; position: static !important; width: auto !important; min-height: 0 !important; }
+}

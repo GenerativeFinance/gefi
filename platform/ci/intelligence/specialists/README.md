@@ -1,0 +1,68 @@
+# INT-10 offline specialist reference
+
+All five roles use the same typed dispatcher, a closed table of deterministic
+functions, and an operator-supplied knowledge snapshot. This Python reference
+runs locally with the standard library. Its scope is synthetic research and
+read-only receipts. The product API still owns identity, authorization,
+model execution, and institutional decisions.
+
+| Role | Allowed tools and evidence | Escalation |
+| --- | --- | --- |
+| Corporate finance (#1651) | Periodic DCF with a domain methodology, and a working-capital bridge with an exact model/version reference | Corporate model owner |
+| Quant, derivatives and econometrics (#1652) | European calibration bounds with an exact model/version reference, and domain point-in-time selection with publication and availability clocks | Quant method review |
+| Portfolio and risk (#1653) | Long-only box feasibility with an exact model/version reference, and equal-probability loss VaR/ES with a domain convention | Portfolio risk review |
+| Financial data and reporting (#1654) | Domain ledger balance and exact model/version report-lineage readback | Financial controller or report evidence owner |
+| Federation, security and platform (#1655) | Separately granted subroles for privacy-accounting readback, verification-status readback, infrastructure binding review, and secure-review receipt readback | Privacy, verification, platform or security owner |
+
+`dispatch.Grant` comes from a trusted local caller and contains a pinned
+repository revision, allowed role and subrole pairs, and permitted model
+identities and versions. Request data has no authority to change that grant.
+`Library` accepts an operator-supplied snapshot of admitted synthetic
+references. Domain references specify the exact role, subrole, method and
+source revision. Model references also specify the exact model identity and
+version. Retrieval returns a single record only after confirming the scope
+and the canonical payload's SHA-256. Missing, stale, ambiguous and mismatched
+knowledge produces an abstention. The caller remains responsible for
+authenticating grants and refreshing source rights and revocations.
+
+The dispatcher accepts only registered tool functions and typed arguments.
+Tool payloads and evidence remain data. Available capabilities exclude shell,
+network, export, publication, trading, deployment, production access,
+credential handling, native verification, and external tool calls. Retained
+verification outcomes apply to the named subject and exact artifact. Privacy
+readback preserves conditional accounting separately from deployment
+qualification. Configuration review checks only a supplied binding list
+against a reviewed synthetic list.
+
+Financial outputs preserve exact rational values in the supplied minor unit.
+DCF uses periodic backward recursion with `flows_minor[0]` at time zero.
+The working-capital bridge uses receivables plus inventory less payables and
+reports the opposite cash effect. European call and put bounds use a common
+forward/discount convention and return an unavailable volatility. Vintage
+selection assumes one series and chooses the newest published and delivered
+revision within the cutoff. Portfolio feasibility checks only whether
+long-only weight boxes can sum to one. Tail risk uses the lower quantile and
+integrates the worst probability mass, taking fractional mass at a tied VaR.
+Ledger controls cover a single currency. Report readback preserves the
+separate human review state.
+
+The canonical model catalogue identifies relevant use cases such as GF-M49
+working capital, GF-M01 macro vintages, GF-M02 portfolio optimisation and
+GF-M78 reports. The reference functions do not activate those catalogue
+models. INT-08 numerical-oracle work and INT-09 runtime qualification remain
+separately attributed. This synthetic slice uses closed formulas checked by
+hand or independent fixture expectations.
+
+A refusal records the relevant escalation owner. A successful receipt
+identifies the request digest, policy, source revision, operation, and
+exact evidence selected. SHA-256 identities provide reproducibility, while
+independent review and trusted admission supply authority.
+
+Run from the repository root.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -m unittest discover -s platform/ci/tests -p 'test_intelligence_specialists*.py' -v
+```
+
+This standalone package has no service registration. Reverting its change
+removes the offline reference and tests.

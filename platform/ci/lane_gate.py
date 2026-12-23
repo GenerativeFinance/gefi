@@ -150,17 +150,23 @@ def _changes_problem(changes, revision, contract, lanes):
         return "changes_failed"
     if changes.get("revision") != revision:
         return "changes_stale"
-    recorded = changes.get("lanes")
-    if not isinstance(recorded, dict) or set(recorded) & set(BASE_LANES) or not isinstance(changes.get("paths"), list):
+    recorded, paths = changes.get("lanes"), changes.get("paths")
+    if not isinstance(recorded, dict) or set(recorded) & set(BASE_LANES):
+        return "changes_invalid"
+    if not isinstance(paths, list) or any(not isinstance(path, str) or not path for path in paths):
         return "changes_invalid"
     full = changes.get("full")
     if full is not None and not (isinstance(full, str) and full.strip()):
         return "changes_invalid"
     # Required recomputes the decision from the recorded paths, so an edited or hand-written report cannot drop a lane.
-    expected = changes_report(changes["paths"], revision, contract, lanes, full)["lanes"]
-    if {lane: item.get("applies") for lane, item in recorded.items() if isinstance(item, dict)} != \
-            {lane: item["applies"] for lane, item in expected.items()}:
+    expected = changes_report(paths, revision, contract, lanes, full)["lanes"]
+    if recorded.keys() != expected.keys():
         return "changes_invalid"
+    for lane, item in expected.items():
+        supplied = recorded[lane]
+        if (not isinstance(supplied, dict) or supplied.get("applies") is not item["applies"]
+                or supplied.get("reason") != item["reason"] or supplied.get("matched") != item["matched"]):
+            return "changes_invalid"
     return None
 
 

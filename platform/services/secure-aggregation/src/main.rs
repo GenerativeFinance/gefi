@@ -96,6 +96,9 @@ async fn mask_update() -> Response {
 async fn aggregate(payload: Result<Json<AggregateRequest>, JsonRejection>) -> Response {
     let Json(req) = match payload {
         Ok(req) => req,
+        Err(rejection) if rejection.status() == StatusCode::PAYLOAD_TOO_LARGE => {
+            return failure(StatusCode::PAYLOAD_TOO_LARGE, "payload_too_large");
+        }
         Err(_) => return failure(StatusCode::UNPROCESSABLE_ENTITY, "invalid_payload"),
     };
     match validate_input(&req) {
@@ -237,9 +240,8 @@ mod tests {
     async fn body_cap_is_enforced_before_cohort_processing() {
         let mut request = valid();
         request["masked_updates_hex"] = json!(["aa".repeat(MAX_BODY_BYTES)]);
-        assert_eq!(
-            send("/v1/secagg/aggregate", request.to_string()).await.0,
-            StatusCode::UNPROCESSABLE_ENTITY
-        );
+        let (status, body) = send("/v1/secagg/aggregate", request.to_string()).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(body["error"], "payload_too_large");
     }
 }

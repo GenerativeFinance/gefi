@@ -20,6 +20,11 @@ import { postgresRepository } from "../src/repository.js";
 // return the same identities, receipts and artifact digests (#195, queue 02-073).
 const database = process.env.TEST_DEPOSIT_EVIDENCE_URL;
 const handoff = process.env.TEST_DEPOSIT_RESTART_EVIDENCE;
+// The database this phase must read, set per phase by the script (#1215, #195): the origin for the restart phase and
+// the pg_restore copy for the restored phase. A phase aimed at the wrong database fails for that reason alone,
+// whatever grant or membership state that database happens to hold.
+const expectedDatabase = process.env.TEST_DEPOSIT_EXPECTED_DATABASE;
+const origin = "gefi_deposit_evidence_test", restored = "gefi_deposit_evidence_restored_test";
 const retention = "deposit-retention-grouped-1_0_0", behaviour = "deposit-behavior-1_0_0";
 
 describe("GF-M83 deposit readback after a database restart", () => {
@@ -37,8 +42,11 @@ describe("GF-M83 deposit readback after a database restart", () => {
 
   if (database && handoff) it("returns the selected retained version, cohort and receipt and refuses stale or mismatched reads", async () => {
     const url = new URL(database);
-    if (url.hostname !== "127.0.0.1" || !["/gefi_deposit_evidence_test", "/gefi_deposit_evidence_restored_test"].includes(url.pathname)) {
+    if (url.hostname !== "127.0.0.1" || ![`/${origin}`, `/${restored}`].includes(url.pathname)) {
       throw new Error("Use an isolated loopback deposit evidence database");
+    }
+    if (expectedDatabase !== origin && expectedDatabase !== restored) {
+      throw new Error(`TEST_DEPOSIT_EXPECTED_DATABASE must name ${origin} or ${restored} for this phase`);
     }
     const written = JSON.parse(readFileSync(handoff, "utf8"));
     const { org, user, scope, principal, permissions } = written;
@@ -49,13 +57,17 @@ describe("GF-M83 deposit readback after a database restart", () => {
     const admin = postgres(database);
     const repo = postgresRepository(database);
     try {
+      // Restore target first: the connection reads exactly the database this phase declares, and the restored phase
+      // never reads the origin it was copied from.
+      const [{ current }] = await admin`select current_database() as current`;
+      expect({ phase: expectedDatabase, read: current }).toEqual({ phase: expectedDatabase, read: expectedDatabase });
+      expect(written.origin).toBe(origin);
+      expect(current === written.origin).toBe(expectedDatabase === origin);
       // The server process really restarted between the phases.
       const [{ started }] = await admin`select pg_postmaster_start_time()::text as started`;
       expect(started).not.toBe(written.postmasterStartedAt);
       // Origin and restored schema references: the ledger read here is the one the writer recorded on the origin
       // database, and both equal this checkout's migration journal (hash and folder time, in order).
-      const [{ current }] = await admin`select current_database() as current`;
-      expect(written.origin).toBe("gefi_deposit_evidence_test");
       expect(current).toBe(url.pathname.slice(1));
       const ledger = (await admin`select hash, created_at::text as "createdAt" from drizzle.__drizzle_migrations order by id`)
         .map(row => ({ hash: row.hash, createdAt: row.createdAt }));

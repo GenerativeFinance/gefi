@@ -1,0 +1,253 @@
+{
+  "runId": "2b6ab6c71c6309350a792f3800774199d9314e2360311a2d21286a9212295f08",
+  "manifest": {
+    "manifestId": "dbdbc20eefab7fc228ef39fd26c00426e776ad3b84c265957ca3bb478bb484da",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "e1510000-0000-4000-8000-000000000001",
+        "projectId": "fund151-fixture"
+      },
+      "modelDefinitionId": "model-fund-cash-flow-modeler",
+      "modelVersionId": "fund-cash-model-1_0_0",
+      "sourceRevision": "4f27edb9e62217e1da863e4cee863781291083be",
+      "sourceDigest": "e30e9fc5dd9100063bb56a9dcaaa772e793db4f174ff8329757b1d4ae9851bea",
+      "environmentDigest": "31f1e27d40561a495ad2f03bdc7f5d72b450e61ede8589ed0f160abc8137d4ff",
+      "engine": {
+        "id": "gefi_quant-fund_cash_model",
+        "sha256": "ee7fa5e81e60a1036d5579c17183966b5672e34d9180ab2093c202424979b940",
+        "mediaType": "text/x-python",
+        "bytes": 16329
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "fund-cash-model-1_0_0",
+      "parameters": {
+        "execution": "catalogue_valuation_v1",
+        "requestDigest": "90846f192776e6ae9f05495e04624ac1e91e248166788a98478c09d28df9eb95",
+        "modelId": "e1510000-0000-4000-8000-000000000004",
+        "modelVersion": 1,
+        "modelSnapshotDigest": "0611a6531e763f3dd4dd68d7b565c066191553a1e4ddd7e2460fe2e54044d77a",
+        "input": {
+          "feeTerms": {
+            "amountsMinor": [
+              "500",
+              "500"
+            ],
+            "annualRatePpm": null,
+            "id": "fixture-explicit",
+            "method": "explicit_amounts",
+            "version": "1"
+          },
+          "investmentDetails": [
+            {
+              "amountMinor": "10000",
+              "companyId": "A",
+              "id": "initial-A",
+              "kind": "initial",
+              "periodIndex": 0,
+              "recycledMinor": "0"
+            }
+          ],
+          "minimumLiquidityMinor": [
+            "0",
+            "0"
+          ],
+          "mode": "deterministic",
+          "plan": {
+            "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+            "currency": "USD",
+            "investmentPeriodEndExclusive": "2027-01-01",
+            "lps": [
+              {
+                "callFulfillmentPpm": 1000000,
+                "commitmentMinor": "100000",
+                "id": "LP-A"
+              }
+            ],
+            "minorDigits": 2,
+            "openingPolicy": "new_fund_zero_prior_activity",
+            "periods": [
+              {
+                "endExclusive": "2026-01-01",
+                "expensesMinor": "0",
+                "lpDistributionsMinor": "0",
+                "ordinaryCallMinor": "10500",
+                "portfolioDistributionsMinor": "0",
+                "recallCallMinor": "0",
+                "recallableLpDistributionsMinor": "0",
+                "retainedForRecyclingMinor": "0",
+                "startDate": "2025-01-01"
+              },
+              {
+                "endExclusive": "2027-01-01",
+                "expensesMinor": "0",
+                "lpDistributionsMinor": "11500",
+                "ordinaryCallMinor": "0",
+                "portfolioDistributionsMinor": "12000",
+                "recallCallMinor": "0",
+                "recallableLpDistributionsMinor": "0",
+                "retainedForRecyclingMinor": "0",
+                "startDate": "2026-01-01"
+              }
+            ],
+            "recyclingEndExclusive": "2027-01-01",
+            "recyclingLimitMinor": "0",
+            "startDate": "2025-01-01"
+          },
+          "postingDates": [
+            "2025-01-01",
+            "2026-01-01"
+          ],
+          "timing": null,
+          "valuation": {
+            "accruedCarryMinor": "0",
+            "accruedLiabilitiesMinor": "0",
+            "date": "2027-01-01",
+            "otherAssetsMinor": "0",
+            "portfolioNavMinor": "0",
+            "sourceId": "fixture-marks"
+          }
+        },
+        "configuration": {
+          "id": "fund-cash-model-1_0_0-declaration",
+          "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+          "bytes": 102296,
+          "mediaType": "application/json"
+        },
+        "activationId": "70ca4798-e9b4-4bfc-a457-dde76c3e3cf7",
+        "admissionEnvironment": {
+          "id": "valuation-admission-environment",
+          "sha256": "22b182dec619f13175d1f5ed16a04093115dabe34dc2895a8dbb6510028c7187",
+          "mediaType": "application/json",
+          "bytes": 0
+        }
+      },
+      "policies": [
+        "a1f529e69931a5acaeaee66311dee47d6810a2c0d3bf9ac11226baf325b6732a"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 134217728,
+        "wallSeconds": 10,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "c3e37097-521f-4a86-8708-c3ab9ff959f8",
+    "runId": "2b6ab6c71c6309350a792f3800774199d9314e2360311a2d21286a9212295f08",
+    "manifestId": "dbdbc20eefab7fc228ef39fd26c00426e776ad3b84c265957ca3bb478bb484da",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-07T21:05:57.289Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "1eeb89c5-99a5-4d1f-8f1f-1b879fe0f87e",
+    "experimentId": "2b6ab6c71c6309350a792f3800774199d9314e2360311a2d21286a9212295f08",
+    "experimentVersion": "valuation-v1",
+    "scope": {
+      "tenantId": "e1510000-0000-4000-8000-000000000001",
+      "projectId": "fund151-fixture"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "2b6ab6c71c6309350a792f3800774199d9314e2360311a2d21286a9212295f08",
+      "status": "passed",
+      "sourceRevision": "4f27edb9e62217e1da863e4cee863781291083be",
+      "reason": "valuation_output_recorded"
+    },
+    "attemptId": "c3e37097-521f-4a86-8708-c3ab9ff959f8",
+    "parentAttemptId": null,
+    "manifestId": "dbdbc20eefab7fc228ef39fd26c00426e776ad3b84c265957ca3bb478bb484da",
+    "environmentDigest": "31f1e27d40561a495ad2f03bdc7f5d72b450e61ede8589ed0f160abc8137d4ff",
+    "dataVersions": [],
+    "configurationDigest": "f8a509849eba8acd70292e88963465ecab3bf26645c7a205a108552b1f310cf7",
+    "criteriaDigest": "7317972e8c3189517737c17b9486aa47bc869563cc0b21763441a3f722d45746",
+    "metrics": [
+      {
+        "id": "artifact_valid",
+        "value": 1,
+        "unit": "boolean",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "fund_cash_bridge_violations",
+        "value": 0,
+        "unit": "violations",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "fund_lp_bridge_violations",
+        "value": 0,
+        "unit": "violations",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "fund_recycling_bridge_violations",
+        "value": 0,
+        "unit": "violations",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "fund_nav_bridge_violations",
+        "value": 0,
+        "unit": "violations",
+        "denominator": null,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "valuation_result",
+        "receiptId": "70a8dc73-c1bc-4238-8539-ae4b3b47f8c6"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-07T21:05:57.289Z",
+    "completedAt": "2026-12-07T21:05:57.384Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
+      "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."
+    ]
+  },
+  "receipt": {
+    "id": "70a8dc73-c1bc-4238-8539-ae4b3b47f8c6",
+    "scope": {
+      "tenantId": "e1510000-0000-4000-8000-000000000001",
+      "projectId": "fund151-fixture"
+    },
+    "runId": "2b6ab6c71c6309350a792f3800774199d9314e2360311a2d21286a9212295f08",
+    "attemptId": "c3e37097-521f-4a86-8708-c3ab9ff959f8",
+    "manifestId": "dbdbc20eefab7fc228ef39fd26c00426e776ad3b84c265957ca3bb478bb484da",
+    "modelVersionId": "fund-cash-model-1_0_0",
+    "artifact": {
+      "id": "df3b1767-7220-4953-8e51-10f81815501a",
+      "sha256": "18560dd6c6e11499c7320112789cdb70f2e3c25cb8ee0a7875819f9940c22e4f",
+      "mediaType": "application/json",
+      "bytes": 7659
+    },
+    "createdAt": "2026-12-07T21:05:57.384Z"
+  },
+  "artifact": {
+    "id": "df3b1767-7220-4953-8e51-10f81815501a",
+    "sha256": "18560dd6c6e11499c7320112789cdb70f2e3c25cb8ee0a7875819f9940c22e4f",
+    "mediaType": "application/json",
+    "bytes": 7659,
+    "uri": "/v1/projects/fund151-fixture/receipts/70a8dc73-c1bc-4238-8539-ae4b3b47f8c6/artifact"
+  }
+}

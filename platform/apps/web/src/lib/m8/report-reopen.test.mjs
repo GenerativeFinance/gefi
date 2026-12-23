@@ -52,7 +52,7 @@ test("foreign or broken files are refused with a next step", () => {
   const cases = [
     ["not json", /not JSON/],
     [JSON.stringify({ format: "other" }), /not a GeFi local report/],
-    [JSON.stringify({ ...JSON.parse(file(baseline)), modelVersion: "1.4" }), /Only MDL-0007 v1.3/],
+    [JSON.stringify({ ...JSON.parse(file(baseline)), modelId: "MDL-0012" }), /Only MDL-0007 v1.3/],
     [JSON.stringify({ ...JSON.parse(file(baseline)), runId: "<script>" }), /no readable run ID/],
     [JSON.stringify({ ...JSON.parse(file(baseline)), assumptions: JSON.parse(file(baseline)).assumptions.slice(1) }), /Input A-01/],
     [JSON.stringify({ ...JSON.parse(file(baseline)), periods: [] }), /24 months/],
@@ -70,4 +70,40 @@ test("draft inclusion is reported as recorded", () => {
   assert.match(reopenReport(file(threePercent, undefined, decision, true)).report.draftInclusion, /Includes unsubmitted review text/);
   assert.match(reopenReport(file(threePercent, undefined, decision, false)).report.draftInclusion, /text was left out/);
   assert.match(reopenReport(file(threePercent)).report.draftInclusion, /No review draft text/);
+});
+
+test("the recorded-against-recomputed rows list each value with both numbers", () => {
+  const r = reopenReport(file(threePercent, baseline)).report;
+  assert.equal(r.rechecked, true);
+  assert.deepEqual(r.rows.map((row) => [row.name, row.recorded, row.recomputed, row.match]), [
+    ["Closing cash, Dec 2028", "USD −927,715", "USD −927,715", "Yes"],
+    ["Runway", "20 months", "20 months", "Yes"],
+    ["First month below zero", "Sep 2028 (USD −179,205)", "Sep 2028 (USD −179,205)", "Yes"],
+    [`Difference, ${threePercent.id} minus RUN-2291`, "USD −2,124,028", "USD −2,124,028", "Yes"],
+  ]);
+  assert.equal(r.assumptions.find((a) => a.id === "A-03").value, 0.03);
+  const tampered = JSON.parse(file(threePercent, baseline));
+  tampered.summary.closing = -680627;
+  tampered.comparison.closingDifference = -680627 - 1196313;
+  const t = reopenReport(JSON.stringify(tampered)).report;
+  assert.equal(t.reproduced, false);
+  assert.deepEqual(t.rows[0], { name: "Closing cash, Dec 2028", recorded: "USD −680,627", recomputed: "USD −927,715", match: "No" });
+  assert.equal(t.rows[3].recorded, "USD −1,876,940");
+  assert.equal(t.rows[3].recomputed, "USD −2,124,028");
+  assert.equal(t.rows[3].match, "No");
+});
+
+test("another MDL-0007 version is shown as recorded, not rechecked, and never recalculated", () => {
+  const data = { ...JSON.parse(file(threePercent, baseline)), modelVersion: "1.2" };
+  data.summary.closing = -680627;
+  const result = reopenReport(JSON.stringify(data));
+  assert.equal(result.ok, true);
+  const r = result.report;
+  assert.equal(r.rechecked, false);
+  assert.equal(r.reproduced, false);
+  assert.equal(r.modelVersion, "1.2");
+  assert.equal(r.closing, null);
+  assert.ok(r.rows.every((row) => row.recomputed === null && row.match === "Not rechecked"));
+  assert.equal(r.rows[0].recorded, "USD −680,627");
+  assert.doesNotMatch(JSON.stringify(r.rows), /927,715/);
 });

@@ -147,3 +147,44 @@ Files:
 - protocol: `protocols/gfm51-trend-following-v1.json`;
 - attempts: `results/gfm51-trend-following/`;
 - tests: `tests/test_gfm51_trend_experiment.py`.
+
+## Held-out reproduction (read-only, 15 Dec 2026)
+
+`gfm51_heldout_reproduction.py --stage final|development` regenerates the held-out partitions from the registered
+generator and seed. It scores them with the retained chosen rule through the runner's own `score_market` and
+compares each recorded held-out figure with the retained attempt. It never writes or edits an attempt.
+
+The figures compared are:
+- dataset digests;
+- Sharpe means, markets better, median net returns, median drawdown and mean turnover for both worlds;
+- the primary value, its bootstrap interval and the `inconclusive` outcome;
+- the null interval.
+
+It also recomputes each market's maximum drawdown from the exact-rational replay, independently of the producer.
+Training selection and the truncation look-ahead counts are not rerun; they stay as recorded.
+
+| Stage | Comparisons | Mismatches | Independent drawdown mismatches |
+|---|---|---|---|
+| final attempt 1 | 39 | 0 | 0 / 160 markets |
+| development attempt 1 | 39 | 0 | 0 / 160 markets |
+
+**Finding (descriptive turnover only, not a criterion).** The runner's `meanTurnover` sums exposure changes up to
+and including the final bar. The final bar's exposure is never held, and the producer never charges it.
+- In the final null world, 3 of 80 markets flip on the last bar. The recorded mean is 43.475 units; the producer's
+  charged mean is 43.4.
+- In the development trend world, 2 markets flip on the last bar: 21.7 recorded against 21.65 charged.
+- The final trend world is unaffected (39.275 both ways).
+
+The retained figures stay as recorded. A corrected runner definition would need a new registered attempt, which is
+the repository owner's decision.
+
+`tests/test_gfm51_heldout_reproduction.py` is the pull-request tier. It covers:
+- refusal on a changed protocol, generator or producer digest, with no file written;
+- the development dataset bytes;
+- outcomes that stay `inconclusive`;
+- the documented 43% drawdown and 39-unit turnover.
+
+The full reproduction regenerates the final seed, so it belongs to the scheduled or release tier.
+`services/quant-engine/tests/test_trend_following_lag_cost_drawdown.py` checks the producer's lag, cost and
+drawdown against an independent restatement. It covers lags 1–6 and 20, every rule, both exposure policies and both
+hold policies.
