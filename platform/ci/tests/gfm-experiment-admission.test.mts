@@ -388,7 +388,7 @@ test("finds no inconsistency in a correctly recorded failure or an explained inc
 test("every single-field edit of a real experiment report is reported but still admitted", t => {
   const reports = mkdtempSync(join(tmpdir(), "gfm-reports-"));
   const runner = new URL("../../evaluation/gfm_experiments.py", import.meta.url).pathname;
-  execFileSync(process.env.GEFI_PYTHON ?? "python3", ["-B", runner, reports], { encoding: "utf8", timeout: 300_000 });
+  execFileSync(process.env.GEFI_PYTHON ?? "python3", ["-B", runner.replace("gfm_experiments", "gfm_protocol_versions"), reports], { encoding: "utf8", timeout: 300_000 });
   const reverse = (s: string) => s === "passed" ? "failed" : "passed";
   const tried = { outcome: 0, inventory: 0, identity: 0, counts: 0 };
   const expected = { ...tried };
@@ -491,7 +491,7 @@ test("admitGfmExperiments carries a real report's detail inconsistency beside th
   const runner = join(platform, "evaluation/gfm_experiments.py");
   const runnerBytes = readFileSync(runner);
   const produced = mkdtempSync(join(tmpdir(), "gfm-admit-reports-"));
-  execFileSync(python, ["-B", runner, produced], { encoding: "utf8", timeout: 300_000 });
+  execFileSync(python, ["-B", join(platform, "evaluation/gfm_protocol_versions.py"), produced], { encoding: "utf8", timeout: 300_000 });
   const measures = JSON.parse(execFileSync(python, ["-B", runner, "--measures"], { encoding: "utf8" }));
   const pythonVersion = execFileSync(python, ["--version"], { encoding: "utf8" }).trim();
   const plans = JSON.parse(readFileSync(join(platform, "ci/financial-owner-reference-plans.json"), "utf8")) as ReferencePlan[];

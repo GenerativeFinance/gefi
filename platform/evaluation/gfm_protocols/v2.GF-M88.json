@@ -3,7 +3,7 @@
   "experimentId": "GF-M88",
   "version": "v2",
   "title": "Monte Carlo simulation service: v1 with its seeds and generator typed",
-  "registeredAt": "2026-12-23T14:09:28Z",
+  "registeredAt": "2026-12-23T14:27:44Z",
   "registeredBy": "Session 02 (Claude)",
   "declaredBeforeExecution": true,
   "researchQuestion": {
@@ -38,7 +38,7 @@
     "priorAccess": {
       "kind": "previously_viewed",
       "designation": "exploratory",
-      "statement": "v1 ran on this same population before v2 was registered, and its outcome (passed) was known. v2 repeats it to record its randomness; it is not a new test."
+      "statement": "v1 ran on this same population before v2 was registered, and its outcome (passed) was known. v2 repeats it to record its randomness; it is not a new test. Unpublished drafts of v2, which named another command, had also run locally with the same outcome."
     }
   },
   "split": {
@@ -257,7 +257,7 @@
   },
   "environment": {
     "runtime": "CPython 3.13",
-    "command": "python evaluation/gfm_experiments.py OUTPUT_DIR GF-M88@v2",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M88@v2",
     "dependencies": {
       "kind": "lockfile",
       "path": "ci/requirements.lock",

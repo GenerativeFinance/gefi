@@ -5,10 +5,10 @@ import { canonical } from "../packages/schemas/src/domain/common.ts";
 import { protocolViolation, type ResearchProtocol } from "../packages/schemas/src/domain/research-protocol.ts";
 
 /**
- * Later versions of a GF-M catalogue protocol (#1835). `GF-M88.json` is v1 and is never edited; `GF-M88.v2.json` beside
+ * Later versions of a GF-M catalogue protocol (#1835). `GF-M88.json` is v1 and is never edited; `v2.GF-M88.json` beside
  * it is a closed research protocol whose `catalogueRevision` pins v1's bytes. A revision states its randomness in a typed
  * field and changes nothing else that is executed: the resolved protocol is the superseded one with the revision's
- * version, registration and randomness. `evaluation/gfm_experiments.py` (`load_protocol`) resolves by the same rules.
+ * version, registration and randomness. `evaluation/gfm_protocol_versions.py` (`load_protocol`) resolves by the same rules.
  *
  * Refusals read `gfm_protocol_revision_<reason>:<experimentId>:<version>`.
  */
@@ -66,8 +66,8 @@ function resolve<P>(previous: ProtocolVersion<P>, experimentId: string, version:
 export function protocolVersions<P>(folder: string, experimentId: string): ProtocolVersion<P>[] {
   const file = `${experimentId}.json`, bytes = readFileSync(join(folder, file));
   const versions: ProtocolVersion<P>[] = [{ protocol: JSON.parse(bytes.toString("utf8")) as P & { randomness?: TypedRandomness }, bytes, file }];
-  for (let n = 2; existsSync(join(folder, `${experimentId}.v${n}.json`)); n += 1) {
-    const next = `${experimentId}.v${n}.json`;
+  for (let n = 2; existsSync(join(folder, `v${n}.${experimentId}.json`)); n += 1) {
+    const next = `v${n}.${experimentId}.json`;
     versions.push(resolve(versions.at(-1)!, experimentId, `v${n}`, readFileSync(join(folder, next)), next));
   }
   return versions;

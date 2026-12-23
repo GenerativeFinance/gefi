@@ -1,12 +1,11 @@
 """Execute the pre-registered GF-M19..GF-M24 experiments (Session 02, s02).
 
-    python evaluation/gfm_experiments.py OUTPUT_DIR [GF-M19 | GF-M88@v1 ...]
+    python evaluation/gfm_experiments.py OUTPUT_DIR [GF-M19 ...]
 
 Each protocol in ``gfm_protocols/`` was committed before this runner existed. The runner
 executes the registered population (the frozen reference study plus the declared
 perturbation grid) against the quant-engine models, measures every registered metric, and
 evaluates only the registered criteria. Descriptive metrics are reported without thresholds.
-An experiment runs under its newest protocol version; ``@v1`` selects an earlier one, to replay evidence made under it.
 
 Invariants are recomputed here from inputs and outputs with exact rationals; they do not
 read the engine's own residual fields. Proof stays ``unsupported_complete_workload`` and no
@@ -19,7 +18,6 @@ import importlib.util
 import json
 import math
 import platform as host
-import re
 import sys
 from fractions import Fraction as F
 from pathlib import Path
@@ -54,64 +52,9 @@ def rational(value):
     return F(int(value['numerator']), int(value['denominator']))
 
 
-def randomness_in(value):
-    """The seeds and generators under every `seed`, `seeds` or `rng` key, at any depth."""
-    seeds, generators, pending = set(), set(), [value]
-    while pending:
-        node = pending.pop()
-        if isinstance(node, list):
-            pending += node
-        elif isinstance(node, dict):
-            for key, child in node.items():
-                if key in ('seed', 'seeds'):
-                    seeds.update(str(seed) for seed in (child if isinstance(child, list) else [child]))
-                elif key == 'rng':
-                    generators.add(str(child))
-                else:
-                    pending.append(child)
-    return seeds, generators
-
-
-def check_randomness(experiment, declared, value):
-    """The typed declaration names exactly the seeds and generator in `value`; a deterministic protocol has none."""
-    seeded = declared['kind'] == 'seeded'
-    expected = ({str(seed) for seed in declared['seeds']}, {declared['generator']}) if seeded else (set(), set())
-    if randomness_in(value) != expected:
-        raise RuntimeError(f'{experiment}: declared randomness differs from the seeds and generator the population uses')
-
-
-def revise(experiment, version, previous, previous_name, previous_sha, document):
-    """The superseded protocol with this revision's version, registration and typed randomness (#1835).
-
-    The rules of ci/gfm-protocol-revision.mts, which also holds the document to the closed schema."""
-    supersedes = document['catalogueRevision']['supersedes']
-    if (document['experimentId'], document['version']) != (experiment, version) or supersedes != {
-            'path': f'evaluation/gfm_protocols/{previous_name}', 'version': previous['version'], 'sha256': previous_sha}:
-        raise RuntimeError(f'{experiment}: protocol {version} does not supersede the registered {previous["version"]}')
-    criteria = [{k: v for k, v in c.items() if k not in ('basis', 'rationale')} for c in document['criteria']]
-    metrics = [(m['metricId'], m['unit']) for m in previous['criteria'] + previous['descriptiveMetrics']]
-    if criteria != previous['criteria'] or [(m['id'], m['unit']) for m in document['metrics']] != metrics:
-        raise RuntimeError(f'{experiment}: protocol {version} changes the criteria or metrics of {previous["version"]}')
-    randomness = document['environment']['randomness']
-    check_randomness(experiment, randomness, previous['population'])
-    return {**previous, 'version': version, 'registeredAt': document['registeredAt'][:10],
-            'registeredBy': document['registeredBy'], 'randomness': randomness}
-
-
-def load_protocol(experiment, version=None):
-    """The newest registered version, or the one named, and the digest of its own file."""
+def load_protocol(experiment):
     path = PROTOCOLS / f'{experiment}.json'
-    protocol, digest, number = json.loads(path.read_text()), sha256(path.read_bytes()), 1
-    while protocol['version'] != version:
-        number += 1
-        later = PROTOCOLS / f'{experiment}.v{number}.json'
-        if not later.is_file():
-            if version is not None:
-                raise RuntimeError(f'{experiment}: no registered protocol {version}')
-            break
-        protocol = revise(experiment, f'v{number}', protocol, path.name, digest, json.loads(later.read_text()))
-        path, digest = later, sha256(later.read_bytes())
-    return protocol, digest
+    return json.loads(path.read_text()), sha256(path.read_bytes())
 
 
 def load_study(protocol, population=None):
@@ -472,7 +415,7 @@ MEASURES.update(SESSION03_MEASURES)
 
 
 def experiments():
-    return sorted(path.stem for path in PROTOCOLS.glob('GF-M*.json') if not re.search(r'\.v\d+$', path.stem))
+    return sorted(path.stem for path in PROTOCOLS.glob('GF-M*.json'))
 
 
 def measure_for(experiment):
@@ -568,16 +511,13 @@ def evaluate(criteria, metrics):
     return ('failed' if 'failed' in values else 'inconclusive' if 'inconclusive' in values else 'passed'), outcomes
 
 
-def run_experiment(experiment, version=None):
-    protocol, protocol_sha = load_protocol(experiment, version)
+def run_experiment(experiment):
+    protocol, protocol_sha = load_protocol(experiment)
     spec = load_study(protocol)
     run = Runner(spec)
     matched, total, observed = check_agreement(spec, run)
     metrics = [metric('reference-check-agreement', matched, 'checks', total)]
     metrics += measure_for(experiment)(protocol, spec, run, observed)
-    if 'randomness' in protocol:
-        # Bound to what was executed, not only to the registered text: every input the model was given.
-        check_randomness(experiment, protocol['randomness'], [data for data, _, _ in run.calls])
     metrics.append(metric('reexecution-mismatch-count', run.reexecution_mismatches(), 'executions', len(run.calls)))
     registered = {c['metricId'] for c in protocol['criteria']} | {d['metricId'] for d in protocol['descriptiveMetrics']}
     if {m['id'] for m in metrics} != registered or len(metrics) != len(registered):
@@ -609,9 +549,8 @@ def main(argv):
     output = Path(argv[0])
     output.mkdir(parents=True, exist_ok=True)
     selected = argv[1:] or experiments()
-    for selection in selected:
-        experiment, _, version = selection.partition('@')
-        report = run_experiment(experiment, version or None)
+    for experiment in selected:
+        report = run_experiment(experiment)
         (output / f'{experiment}.json').write_text(json.dumps(report, indent=2) + '\n')
         print(f"{experiment}: {report['status']} {report['criterionOutcomes']}")
     # A failed or inconclusive outcome is evidence to admit, not a runner error.

@@ -93,7 +93,7 @@ function gfmFixture(experimentId = "GF-M31", path = `ci/fixtures/gfm-admission-$
 async function gfmHere(selection = "GF-M31", path?: string): Promise<EvidenceRecords> {
   const [experimentId] = selection.split("@");
   const fixture = gfmFixture(experimentId, path) as EvidenceRecords & { manifest: RunManifest; plan: object; attempt: object; result: object; receipt: { artifact: object } };
-  execFileSync(executable, [join(root, "evaluation/gfm_experiments.py"), temporary, selection], { cwd: root, env: { ...process.env, PYTHONPATH: join(root, "services/quant-engine"), PYTHONDONTWRITEBYTECODE: "1" } });
+  execFileSync(executable, [join(root, "evaluation/gfm_protocol_versions.py"), temporary, selection], { cwd: root, env: { ...process.env, PYTHONPATH: join(root, "services/quant-engine"), PYTHONDONTWRITEBYTECODE: "1" } });
   const report = new Uint8Array(readFileSync(join(temporary, `${experimentId}.json`)));
   const [source, environment] = [await sourceIdentity(root), await environmentIdentity(root, executable)];
   const { measurement } = JSON.parse(new TextDecoder().decode(report));
@@ -226,6 +226,14 @@ test("a GF-M result admitted from this checkout reproduces through the replay li
   // Uncommitted changes are a source difference; CI always runs from a clean checkout.
   if (dirty && !process.env.CI) assert.deepEqual([result.reason, result.runnerDifferences], ["source_differs", ["source"]]);
   else assert.equal(result.outcome, "identical", JSON.stringify(result));
+});
+
+test("the retained GF-M88 v1 bundle is still accepted for reproduction here (#1835)", async () => {
+  // Its protocol, producer and measurement code are compared with this checkout's before anything runs; an edit to
+  // gfm_experiments.py, or losing v1, would answer `producer_differs`.
+  const retained = gfmFixture("GF-M88", "ci/intelligence/fixtures/financial/cases/passed/gfm-admissions/GF-M88.json");
+  const result = await run(await stored(retained), true);
+  assert.deepEqual([result.outcome, result.reason], ["inconclusive", "approximate_rerun_runner_differs"], JSON.stringify(result));
 });
 
 test("a GF-M88 result made under protocol v1 still reproduces under v1, though v2 now runs (#1835)", async () => {

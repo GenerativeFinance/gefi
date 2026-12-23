@@ -48,11 +48,11 @@ const Randomness = z.discriminatedUnion("kind", [
 /**
  * Present only on a later version of a GF-M catalogue protocol (#1835). The runner executes the population, baseline,
  * descriptive metrics, compute bounds and producer of the version named here, from exactly these bytes; this document
- * cannot restate or change them. `ci/gfm-protocol-revision.mts` and `evaluation/gfm_experiments.py` resolve it and
+ * cannot restate or change them. `ci/gfm-protocol-revision.mts` and `evaluation/gfm_protocol_versions.py` resolve it and
  * refuse one whose criteria or metrics differ from that version's.
  */
 const CatalogueRevision = z.object({
-  supersedes: z.object({ path: z.string().regex(/^evaluation\/gfm_protocols\/GF-M\d+(\.v\d+)?\.json$/), version: Id, sha256: Digest }).strict(),
+  supersedes: z.object({ path: z.string().regex(/^evaluation\/gfm_protocols\/(v\d+\.)?GF-M\d+\.json$/), version: Id, sha256: Digest }).strict(),
   change: Text,
 }).strict();
 

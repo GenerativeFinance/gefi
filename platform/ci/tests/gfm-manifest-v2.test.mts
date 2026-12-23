@@ -115,9 +115,9 @@ test("each v2 executes v1's population, criteria and measures, from v1 bytes tha
 test("a revision that changes what v1 executes, or misstates its randomness, is refused by name", () => {
   const folder = mkdtempSync(join(tmpdir(), "gfm-revision-"));
   try {
-    const refused = (id: string, reason: string, edit: (d: Document) => void, name = `${id}.v2.json`) => {
+    const refused = (id: string, reason: string, edit: (d: Document) => void, name = `v2.${id}.json`) => {
       cpSync(registered, folder, { recursive: true });
-      const path = join(folder, name), document = JSON.parse(readFileSync(join(registered, `${id}.v2.json`), "utf8")) as Document;
+      const path = join(folder, name), document = JSON.parse(readFileSync(join(registered, `v2.${id}.json`), "utf8")) as Document;
       edit(document);
       writeFileSync(path, JSON.stringify(document));
       assert.throws(() => loadProtocols(folder), new RegExp(`^Error: ${reason}$`), `${id} ${reason}`);
@@ -144,7 +144,7 @@ test("a revision that changes what v1 executes, or misstates its randomness, is 
     refused("GF-M88", revision("criteria"), d => { d.criteria.pop(); });
     refused("GF-M88", revision("metrics"), d => { d.metrics.pop(); });
     // A version with no predecessor, or a file named outside the scheme, is not silently ignored.
-    refused("GF-M88", "gfm_protocol_unregistered:GF-M88.v4", () => {}, "GF-M88.v4.json");
+    refused("GF-M88", "gfm_protocol_unregistered:v4.GF-M88", () => {}, "v4.GF-M88.json");
     refused("GF-M88", "gfm_protocol_unregistered:GF-M88-v2", () => {}, "GF-M88-v2.json");
     // An edited v1 is refused by the revision that pins it.
     cpSync(registered, folder, { recursive: true });

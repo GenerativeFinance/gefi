@@ -257,6 +257,8 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   });
   stage = "gfm-experiments";
   const gfmRunner = join(root, "evaluation/gfm_experiments.py");
+  // Runs each experiment under its newest protocol version, through gfmRunner (#1835).
+  const gfmVersions = join(root, "evaluation/gfm_protocol_versions.py");
   const gfmRunnerBytes = readFileSync(gfmRunner);
   const gfmExperiments = await admitGfmExperiments({
     runs, evidence, context, scope, sourceRevision: before, sourceDigest, environmentDigest, policy, output,
@@ -267,7 +269,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     measures: () => JSON.parse(command(python, [gfmRunner, "--measures"])),
     observe() {
       const reports = join(output, "gfm-reports");
-      command(python, [gfmRunner, reports]);
+      command(python, [gfmVersions, reports]);
       return reports;
     },
   });
@@ -300,7 +302,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     },
     execute(experimentId) {
       // One fresh execution of every experiment, into a new folder, serves all replays of this run.
-      if (!replayed) { command(python, [gfmRunner, replayReports]); replayed = true; }
+      if (!replayed) { command(python, [gfmVersions, replayReports]); replayed = true; }
       return readFileSync(join(replayReports, `${experimentId}.json`));
     },
   });

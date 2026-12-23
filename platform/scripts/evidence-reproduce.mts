@@ -204,9 +204,9 @@ async function gfmRunner({ manifest, attempt, receipt, records }: Run, python: s
   for (const version of protocolVersions<typeof current.protocol>(protocols, experimentId)) {
     if (await bytesDigest(new Uint8Array(version.bytes)) === body.parameters.protocolSha256) registered = version;
   }
-  const run = (args: string[]) => {
+  const run = (runner: string, args: string[]) => {
     try {
-      return execFileSync(python, [at("evaluation/gfm_experiments.py"), ...args], { cwd: platform, encoding: "utf8", timeout: 300_000,
+      return execFileSync(python, [at(`evaluation/${runner}`), ...args], { cwd: platform, encoding: "utf8", timeout: 300_000,
         maxBuffer: 1 << 24, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PYTHONPATH: at("services/quant-engine"), PYTHONDONTWRITEBYTECODE: "1" } });
     } catch {
       throw new NotReproducible("execution_failed", "gfm_runner_failed");
@@ -215,7 +215,7 @@ async function gfmRunner({ manifest, attempt, receipt, records }: Run, python: s
   const producer = await load(() => producerIdentity(registered.protocol, JSON.parse(readFileSync(at("ci/financial-owner-reference-plans.json"), "utf8")), at("services/quant-engine")));
   const additional = producer.producer.additional.map(({ module, sha256 }) => ({ module, sha256 }));
   // File names come from this checkout's runner, never from the bundle.
-  const measured = JSON.parse(run(["--measures"]))[experimentId] as NonNullable<typeof measurement>;
+  const measured = JSON.parse(run("gfm_experiments.py", ["--measures"]))[experimentId] as NonNullable<typeof measurement>;
   const protocol = new Uint8Array(registered.bytes);
   requireSame([["engine", producer.engine, body.engine], ["model_version", producer.modelVersionId, body.modelVersionId],
     ["additional_producer", additional, (frozen?.additional ?? []).map(({ module, sha256 }) => ({ module, sha256 }))],
@@ -231,7 +231,7 @@ async function gfmRunner({ manifest, attempt, receipt, records }: Run, python: s
   const rerun = () => {
     const reports = mkdtempSync(join(tmpdir(), "gefi-reproduce-"));
     try {
-      run([reports, `${experimentId}@${registered.protocol.version}`]);
+      run("gfm_protocol_versions.py", [reports, `${experimentId}@${registered.protocol.version}`]);
       return new Uint8Array(readFileSync(join(reports, `${experimentId}.json`)));
     } finally {
       rmSync(reports, { recursive: true, force: true });

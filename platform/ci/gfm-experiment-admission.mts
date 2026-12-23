@@ -31,6 +31,8 @@ if (new Set(REGISTERED_EXPERIMENTS).size !== REGISTERED_EXPERIMENTS.length) thro
 /** Whether an inconsistent report detail (reportDetailInconsistencies) refuses admission. false: it is only reported, in
  * summary.json gfmReportDetail, until hosted runs show no inconsistency on real reports; true makes it fail the stage. */
 export const GFM_REPORT_DETAIL_ENFORCED = false;
+/** Selects the protocol version that runs (#1835). */
+const SELECTION = "gfm_protocol_versions.py";
 /** A protocol may register a descriptive metric as unavailable for its population; the reason is mandatory. */
 const UNAVAILABLE = /^unavailable: \S/;
 
@@ -338,7 +340,9 @@ export async function admitGfmExperiments(opts: {
     const measurement = await measurementIdentity(declaredMeasures[protocol.experimentId], opts.evaluationRoot, protocol.experimentId);
     const parameters = { scope: GFM_SCOPE, experimentId: protocol.experimentId, experimentVersion: protocol.version, protocolSha256,
       populationInputSha256: protocol.population.inputSha256, population: protocol.population.caseIds,
-      referencePlanId: producer.referencePlanId, producer: producer.producer, experimentRunner: { sha256: opts.runner.sha256, bytes: opts.runner.bytes }, measurement };
+      referencePlanId: producer.referencePlanId, producer: producer.producer, experimentRunner: { sha256: opts.runner.sha256, bytes: opts.runner.bytes }, measurement,
+      // A later version is resolved outside the runner, so that code is bound too. A v1 manifest is unchanged.
+      ...(protocol.version !== "v1" && { protocolSelection: { module: SELECTION, sha256: await bytesDigest(readFileSync(join(opts.evaluationRoot, SELECTION))) } }) };
     const bounds = protocol.computeBounds;
     const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
       modelDefinitionId: protocol.modelDefinitionId, modelVersionId: producer.modelVersionId,

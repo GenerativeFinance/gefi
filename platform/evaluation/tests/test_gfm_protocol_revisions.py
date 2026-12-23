@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import gfm_experiments as gfm
+import gfm_protocol_versions as versions
 
 REVISED = ('GF-M65', 'GF-M66', 'GF-M88', 'GF-M90', 'GF-M92')
 PCG32 = 'pcg32-xsh-rr-64-32-box-muller-v1'
@@ -21,34 +22,42 @@ def comparable(report):
 
 class ProtocolRevisionTests(unittest.TestCase):
     def test_v2_is_what_runs_and_measures_exactly_what_v1_does(self):
-        self.assertEqual([e for e in gfm.experiments() if gfm.load_protocol(e)[0]['version'] != 'v1'], list(REVISED))
+        self.assertEqual([e for e in gfm.experiments() if versions.load_protocol(e)[0]['version'] != 'v1'], list(REVISED))
         self.assertEqual(len(gfm.experiments()), 47)
         for experiment in REVISED:
-            first, second = gfm.run_experiment(experiment, 'v1'), gfm.run_experiment(experiment)
+            first, second = versions.run_experiment(experiment, 'v1'), versions.run_experiment(experiment)
             self.assertEqual((first['experimentVersion'], second['experimentVersion']), ('v1', 'v2'), experiment)
-            for report, name in ((first, f'{experiment}.json'), (second, f'{experiment}.v2.json')):
+            for report, name in ((first, f'{experiment}.json'), (second, f'v2.{experiment}.json')):
                 self.assertEqual(report['protocolSha256'], gfm.sha256((gfm.PROTOCOLS / name).read_bytes()), name)
             self.assertEqual(comparable(first), comparable(second), experiment)
+
+    def test_the_runner_retained_results_name_is_unchanged_and_runs_v1(self):
+        # Retained GF-M results record this digest as part of their measurement identity.
+        self.assertEqual(gfm.sha256(Path(gfm.__file__).read_bytes()), 'ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f')
+        before = gfm.load_protocol, gfm.Runner
+        self.assertEqual(versions.run_experiment('GF-M65')['experimentVersion'], 'v2')
+        self.assertEqual((gfm.load_protocol, gfm.Runner), before)
+        self.assertEqual(gfm.run_experiment('GF-M65')['experimentVersion'], 'v1')
 
     def test_command_line_selects_a_version(self):
         with tempfile.TemporaryDirectory() as folder:
             for selection, version in (('GF-M65@v1', 'v1'), ('GF-M65@v2', 'v2'), ('GF-M65', 'v2')):
-                self.assertEqual(gfm.main([folder, selection]), 0)
+                self.assertEqual(versions.main([folder, selection]), 0)
                 self.assertEqual(json.loads((Path(folder) / 'GF-M65.json').read_text())['experimentVersion'], version)
         for experiment in ('GF-M65', 'GF-M19'):
             with self.assertRaisesRegex(RuntimeError, 'no registered protocol v3'):
-                gfm.load_protocol(experiment, 'v3')
+                versions.load_protocol(experiment, 'v3')
 
     def edited(self, experiment, edit):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         copy = Path(folder.name) / 'gfm_protocols'
         shutil.copytree(gfm.PROTOCOLS, copy)
-        path = copy / f'{experiment}.v2.json'
+        path = copy / f'v2.{experiment}.json'
         document = json.loads(path.read_text())
         edit(document)
         path.write_text(json.dumps(document))
-        return patch.object(gfm, 'PROTOCOLS', copy)
+        return patch.object(versions, 'PROTOCOLS', copy)
 
     def test_a_revision_that_disagrees_is_refused(self):
         def randomness(**changes):
@@ -66,7 +75,7 @@ class ProtocolRevisionTests(unittest.TestCase):
         ]
         for experiment, edit, message in cases:
             with self.edited(experiment, edit), self.assertRaisesRegex(RuntimeError, message):
-                gfm.load_protocol(experiment)
+                versions.load_protocol(experiment)
 
     def test_a_seed_or_generator_used_at_execution_but_not_declared_is_refused(self):
         """The registered grid agrees here; only the inputs handed to the model do not."""
@@ -80,12 +89,12 @@ class ProtocolRevisionTests(unittest.TestCase):
             return patch.object(gfm, 'measure_for', lambda _: measure)
         identity = patch.object(gfm, 'measurement_identity', lambda _: {})
         with identity, with_input({}):
-            self.assertEqual(gfm.run_experiment('GF-M88')['status'], 'passed')
+            self.assertEqual(versions.run_experiment('GF-M88')['status'], 'passed')
         for changes in ({'seed': '99'}, {'rng': 'mt19937'}):
             with identity, with_input(changes), self.assertRaisesRegex(RuntimeError, 'declared randomness differs'):
-                gfm.run_experiment('GF-M88')
+                versions.run_experiment('GF-M88')
             with identity, with_input(changes):
-                self.assertEqual(gfm.run_experiment('GF-M88', 'v1')['experimentVersion'], 'v1')
+                self.assertEqual(versions.run_experiment('GF-M88', 'v1')['experimentVersion'], 'v1')
 
 
 if __name__ == '__main__':

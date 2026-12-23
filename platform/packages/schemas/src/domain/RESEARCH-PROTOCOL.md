@@ -42,7 +42,7 @@ The #1226 repair (adding `experimentId`, or renaming the file) keeps a protocol 
 
 ## Later versions of a GF-M catalogue protocol
 
-`evaluation/gfm_protocols/GF-M88.json` is v1. A later version sits beside it as `GF-M88.v2.json`, and the runner and the admission use the newest one. It is a protocol of this schema with one more block:
+`evaluation/gfm_protocols/GF-M88.json` is v1. A later version sits beside it as `v2.GF-M88.json`, and the runner and the admission use the newest one. It is a protocol of this schema with one more block:
 
 - `catalogueRevision.supersedes` names the previous version's path, version and SHA-256. The population, grid, baseline, descriptive metrics, compute bounds and producer are executed from those bytes. The new version cannot restate or change them.
 - `criteria` and `metrics` must equal the previous version's, or it is refused (`gfm_protocol_revision_criteria`, `gfm_protocol_revision_metrics`).
@@ -51,7 +51,7 @@ The #1226 repair (adding `experimentId`, or renaming the file) keeps a protocol 
 
 The first five (GF-M65, GF-M66, GF-M88, GF-M90 and GF-M92, #1835) only type their randomness. To change a population or a threshold, register a separate study instead.
 
-`python evaluation/gfm_experiments.py OUTPUT_DIR GF-M88@v1` runs an earlier version, and `pnpm evidence:reproduce` picks the version a bundle records.
+`python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M88@v1` runs an earlier version. `gfm_experiments.py` still measures every version and must stay byte-identical, because retained results record its digest, and `pnpm evidence:reproduce` picks the version a bundle records.
 
 ## Policy
 
