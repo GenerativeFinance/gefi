@@ -63,3 +63,13 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## `vendor-risk-1.1.0`: incident coverage, receipt dates and exact priors (#122)
+
+`gefi_quant.vendor_risk_coverage.assess_vendors_with_coverage` keeps the 1.0.0 scoring rules and changes three input meanings:
+
+- Operational risk is current only when a declared incident feed covers the lookback window and is recent enough. Otherwise it is a gap, and incidents already known still raise the lower bound.
+- Evidence is admitted by `receivedOn`, not `observedOn`.
+- A prior score may be the exact ratio an earlier assessment published.
+
+With full coverage and same-day receipt every score equals 1.0.0. The version is declared, not dispatched. The retained GF-M09 outcomes (replay inconclusive, reviewer case failed) are unchanged, and 1.1.0 was not studied.
