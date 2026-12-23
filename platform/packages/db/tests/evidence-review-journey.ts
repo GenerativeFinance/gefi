@@ -1,9 +1,12 @@
 import postgres from "postgres";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import type { AdmissionBundleOptions } from "../../../apps/api/src/admission-bundle-adoption.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createEvidenceReviews, type ReviewSubject } from "../../../apps/api/src/evidence-reviews.js";
 import { createApp } from "../../../apps/api/src/index.js";
+import { forwardControlRequest } from "../../../apps/web/src/lib/control-proxy.js";
+import { decideReview, exportGate, printedRefusal, readSubjectReviews, type Send } from "../../../apps/web/src/lib/m8/bundle-review.js";
+import { downloadPack } from "../../../apps/web/src/lib/m8/evidence-pack-download.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import { buildEvidenceBundle } from "../../schemas/src/domain/evidence-bundle.js";
 import { readEvidenceExport, verifyEvidenceExport } from "../../schemas/src/domain/evidence-export.js";
@@ -61,6 +64,16 @@ function open({ repo, org, project, subject, creator, bundles, url }: Fixture) {
     where organization_id=${org} and project_id=${project} and user_id=${idOf(name)}`;
   return { sql, idOf, accountOf, call, query, grant, base, missing, download, refused,
     request: (url: string, init: RequestInit) => app.request(url, init),
+    /** The web app's own request (#1295): through its proxy to this API, as one person. */
+    browser: (name: Name): Send => async (path, init) => {
+      const url = new URL(`http://web.test/api/control${path}`);
+      vi.stubGlobal("fetch", (target: URL, forwarded: RequestInit) => app.request(target.href, forwarded));
+      try {
+        const answer = await forwardControlRequest(new Request(url, { ...init, headers: { ...init?.headers, authorization: `Bearer gho_review${name}` } }),
+          url.pathname.split("/").slice(3).map(decodeURIComponent), { GEFI_MODE: "demo", API_INTERNAL_URL: "http://localhost" });
+        return new Response(await answer.arrayBuffer(), answer);
+      } finally { vi.unstubAllGlobals(); }
+    },
     signIn: async () => { creatorAccount = (await sql`select identity_subject from users where id=${creator}`)[0]!.identity_subject; } };
 }
 
@@ -79,7 +92,7 @@ async function withChangedResult(sql: postgres.Sql, org: string, resultId: strin
 
 export async function writeReviews(fixture: Fixture) {
   const { org, project, subject, repo } = fixture;
-  const { sql, idOf, accountOf, call, query, grant, base, missing, download, refused, signIn } = open(fixture);
+  const { sql, idOf, accountOf, call, query, grant, base, missing, download, refused, signIn, browser } = open(fixture);
   const READ = ["models:read", "runs:read", "evidence:read", ...(fixture.datasets ? ["datasets:read"] : [])];
   const REVIEWER = [...READ, "results:review"];
   try {
@@ -184,6 +197,25 @@ export async function writeReviews(fixture: Fixture) {
     expect(reviewed.bundle.bundleDigest).not.toBe(bundle.bundleDigest);
 
     await checkExport(fixture, reviewed.bundle);
+
+    // The web libraries read, decide and download through the web proxy.
+    const shown = await readSubjectReviews(project, subject, browser("reader"));
+    if (!shown.ok) throw new Error(shown.error);
+    // Older cash reviews keep their details on the cash routes; here only their ids are read.
+    expect(shown.data).toEqual({ ...reviewed, unscopedReviews: reviewed.unscopedReviews.map(({ reviewId, scope }: { reviewId: string; scope: null }) => ({ reviewId, scope })) });
+    expect(["numerical_validation", "paper_use"].map(use => exportGate(shown.data, use as "paper_use").state.id)).toEqual(["review-approved", "review-none"]);
+    const [review] = shown.data.reviews;
+    expect(await decideReview(review!, "approve", "Figures match", browser("reviewer"))).toEqual({ ok: true, data: approved.body });
+    for (const [name, printed] of [["requester", "refused-requester"], ["creator", "refused-run-creator"], ["unassigned", "refused-not-assigned"],
+      ["reader", "refused-not-authorized"], ["outsider", "refused-not-found"]] as const) {
+      if (name === "creator") await grant(name, [...new Set([...creatorGrant!.permissions, ...REVIEWER])]);
+      const answer = await decideReview(review!, "approve", "Figures match", browser(name));
+      expect(!answer.ok && printedRefusal(answer.status, answer.error).id, name).toBe(printed);
+    }
+    await grant("creator", creatorGrant!.permissions);
+    expect(await downloadPack(project, subject, "numerical_validation", reviewed.bundle.bundleDigest, browser("reader"))).toMatchObject({ kind: "verified", anchored: false });
+    expect(await downloadPack(project, subject, "paper_use", reviewed.bundle.bundleDigest, browser("reader")))
+      .toMatchObject({ kind: "unavailable", title: "Not sent for review · nothing was downloaded" });
     for (const lost of READ) {
       await grant("reader", READ.filter(permission => permission !== lost));
       await refused("reader", 404, "not_found");
@@ -229,6 +261,10 @@ export async function writeReviews(fixture: Fixture) {
         bundle: { items: { review: { absent: { reason: "review_stale" } } } } });
       expect((await call("reader", `/${id}`)).body).toMatchObject({ state: "stale", subjectDigest, currentSubjectDigest: changed.subjectDigest });
       await refused("reader", 403, "evidence_export_review_stale");
+      const shown = await readSubjectReviews(project, subject, browser("reader"));
+      expect(shown.ok && exportGate(shown.data, "numerical_validation")).toMatchObject({ allowed: false, state: { id: "review-stale" } });
+      expect(await downloadPack(project, subject, "numerical_validation", changed.bundle.bundleDigest, browser("reader")))
+        .toMatchObject({ kind: "unavailable", title: "Stale · a new review is required · nothing was downloaded" });
       for (const digest of [subjectDigest, changed.subjectDigest]) {
         expect(await decide("reviewer", waiting, "approve", "Late", digest)).toEqual({ status: 409, body: { error: "evidence_review_stale" } });
       }
@@ -257,7 +293,7 @@ export async function writeReviews(fixture: Fixture) {
     expect(await rows()).toBe(untouched);
     const audit = await sql`select e.kind, count(*)::int as n from audit_events e join domain_evidence_reviews r on r.id::text=e.subject_id
       where e.subject_type='evidence_review' and r.subject_id=${subject.id} group by e.kind order by e.kind`;
-    expect(audit.map(row => [row.kind, row.n])).toEqual([["evidence.review.decided", 4], ["evidence.review.exported", fixture.datasets ? 5 : 3], ["evidence.review.requested", 4]]);
+    expect(audit.map(row => [row.kind, row.n])).toEqual([["evidence.review.decided", 4], ["evidence.review.exported", fixture.datasets ? 6 : 4], ["evidence.review.requested", 4]]);
   } finally {
     await sql.end();
   }
