@@ -136,6 +136,12 @@ Every pull request listed is open. Heads are as of this record.
 
 ### Merge order
 
+**Update, late 23 December:** [#1970](https://github.com/GenerativeFinance/gefi/pull/1970) (`ab0b322c5`) contains 17 of the pull requests above, unchanged, with one regenerated register: #1869, #1875, #1883, #1888, #1895, #1901, #1907, #1915, #1918, #1935, #1936, #1940, #1941, #1944, #1949, #1951 and #1954. Merge it instead of the 17, with **Create a merge commit**. On `main` `f6d2c1396` with #1970, 2,402 quant and 2,331 evaluation tests pass locally.
+
+Heads that moved since the table: #1384 `b582667b7`, #1901 `3bce8bbf7`, #1918 `f7f3cc0a7`, #1944 `127ee57f1`, #1954 `ca700a686`. #1759 conflicts with `main`; Session 15 authored it.
+
+For the pull requests that stay separate:
+
 Every PR that adds a declaration changes `platform/docs/financial/model-evidence-register.json`. Each one after the first will conflict there. Regenerate the file with the financial lane (`python ci/run.py financial`); do not merge it by hand.
 
 ## Blockers shared by many issues
