@@ -24,3 +24,9 @@ test("anything that is not a full commit SHA is ignored, leaving Next.js its ran
   assert.equal(commitBuildId({ CF_PAGES_COMMIT_SHA: `${A}x` }, () => "not a sha"), null);
   assert.equal(commitBuildId({}, noGit), null);
 });
+
+test("buildIdentity shows the commit used for the build ID, or unknown build", async () => {
+  const { buildIdentity } = await import("./build-id.mjs");
+  assert.deepEqual(buildIdentity({ GITHUB_SHA: A }, noGit), { sha: A, label: "aaaaaaaa" });
+  assert.deepEqual(buildIdentity({ CF_PAGES_COMMIT_SHA: "main" }, noGit), { sha: null, label: "unknown build" });
+});

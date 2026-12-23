@@ -1,0 +1,42 @@
+{
+  "architecture": {
+    "active_params": 8000000000,
+    "experts": null,
+    "head_dim": 128,
+    "kv_heads": 8,
+    "layers": 32,
+    "max_context_tokens": 32768,
+    "total_params": 8000000000
+  },
+  "format": "gguf",
+  "license": {
+    "evidence_ref": "synthetic-license-evidence-0001",
+    "spdx": "Apache-2.0",
+    "status": "resolved"
+  },
+  "model_id": "synthetic-dense-8b",
+  "quantization": {
+    "bits_per_weight_milli": 4500,
+    "scheme": "q4-synthetic"
+  },
+  "revision": "1111111111111111111111111111111111111111",
+  "rights": {
+    "decision": "approved",
+    "decision_ref": "synthetic-rights-decision-0001",
+    "grants": {
+      "commercial_use": false,
+      "fine_tuning": false,
+      "local_inference": true,
+      "redistribution": false,
+      "training": false
+    }
+  },
+  "schema": "gefi.intel-local.model-entry.v1",
+  "weights": [
+    {
+      "bytes": 4500000000,
+      "path": "synthetic-dense-8b.q4.gguf",
+      "sha256": "a41dbeeb8c9e84c8f17aff88ee6360ee0e1193961db549f9678c2fff2ef10665"
+    }
+  ]
+}

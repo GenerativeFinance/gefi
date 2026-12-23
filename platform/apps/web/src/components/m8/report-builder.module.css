@@ -53,12 +53,13 @@
 }
 
 @media print {
-  :global(.app):has(.preview) :not(.preview):not(.preview *):not(:has(.preview)) {
+  /* Not while the local report's own Print is in use (G02-S13). */
+  :global(html:not(.print-local-report) .app):has(.preview) :not(.preview):not(.preview *):not(:has(.preview)) {
     display: none !important;
   }
 
-  :global(.app):has(.preview),
-  :global(.app):has(.preview) :has(.preview) {
+  :global(html:not(.print-local-report) .app):has(.preview),
+  :global(html:not(.print-local-report) .app):has(.preview) :has(.preview) {
     background: white !important;
     display: block !important;
     margin: 0 !important;

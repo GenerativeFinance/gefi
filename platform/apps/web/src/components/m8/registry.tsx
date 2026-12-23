@@ -9,6 +9,8 @@ import {
   MODELS,
   type RegistryQuery,
 } from "@/lib/m8/model-workspace";
+import { CALCULATOR_SLUG, RESULTS_LINK, resultsHref } from "@/lib/m8/model-results";
+import { ResultKindLabel } from "./result-kind-label";
 import { StatePanel } from "./state-panel";
 export function Registry({
   query,
@@ -140,6 +142,8 @@ export function Registry({
                     <th scope="col">Review</th>
                     <th scope="col">Execution capability</th>
                     <th scope="col">Next action</th>
+                    <th scope="col">Results link opens</th>
+                    <th scope="col">Result kind</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -170,6 +174,18 @@ export function Registry({
                           {model.capability === "local_fixture" ? "Open model" : "Inspect model availability"}
                         </Link>
                       </td>
+                      {model.id === "MDL-0007" && model.capability === "local_fixture" ? <>
+                        <td>
+                          <div>{RESULTS_LINK.calculator.opens}</div>
+                          <Link className="btn s" href={resultsHref(CALCULATOR_SLUG)} aria-label={`Open results for ${model.name}`}>
+                            Open results
+                          </Link>
+                        </td>
+                        <td><span className="row"><ResultKindLabel kind="demo_fixture" /> or <ResultKindLabel kind="browser_local" /></span></td>
+                      </> : <>
+                        <td>{model.name} is unavailable — this model cannot be calculated in the demo workspace. The cash-flow model is not opened in its place.</td>
+                        <td>None</td>
+                      </>}
                     </tr>
                   ))}
                 </tbody>

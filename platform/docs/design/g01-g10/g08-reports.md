@@ -36,7 +36,7 @@
 | G08-S09 | `/reports/saved/RPT-0021/deliveries/DLV-0104/revoke (proposed)` | New screen | Revoke a delivery | 7 |
 | G08-S10 | `/collaboration` | Reuse + new state | Projects and source-linked collaboration | 7 |
 | G08-S11 | `/collaboration/invitations (proposed)` | Reuse + new state | Invitations | 14 |
-| G08-S12 | `/collaboration/assignments (proposed)` | Reuse + new state | Assignments | 14 |
+| G08-S12 | `/collaboration/tasks (proposed; moved from /collaboration/assignments, which G05-S14 serves)` | Reuse + new state | Assignments | 14 |
 | G08-S13 | `/collaboration/discussions/RUN-2292 (proposed)` | Reuse + new state | Discussion on RUN-2292 | 11 |
 | G08-S14 | `/collaboration/return?from=MSG-0204 (proposed)` | New screen | Pick up where you left off | 11 |
 
@@ -779,7 +779,7 @@ Deliveries of RPT-0021 by outcome and version (deliveries, Outcome). The chart a
 
 ### G08-S12 · Assignments
 
-- **Route:** `/collaboration/assignments (proposed)`
+- **Route:** `/collaboration/tasks (proposed; moved from /collaboration/assignments, which G05-S14 serves)`
 - **Kind:** Reuse + new state
 - **Issues:** #109 #98
 - **Lede:** Turn a discussion about an exact run into a remediation task with an owner. A task stays attached to the run it was written about. Assigning a task is not a review decision and approves nothing.

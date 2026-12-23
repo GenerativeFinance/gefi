@@ -50,10 +50,10 @@ export default async function GrowthEquityReference({ searchParams }: {
       <section className="card col" aria-label="Preference terms"><h2>Preference tier and election</h2><p>{view.preference}</p><p>{view.conversion}</p><p>{view.participationCap}</p>
         <p>Terms are supplied assumptions. They do not establish contractual interpretation or legal approval.</p></section>
       <section className="card col" aria-label="Stakeholder exit distribution"><h2>Exit distribution by stakeholder class</h2>
-        <p>Supplied exit equity (scenario input): {view.exitEquity}. Remaining common holders are aggregated; the reference does not identify individual shareholders.</p>
+        <p>Supplied exit equity (scenario input): {view.exitEquity}. Remaining common holders are aggregated; the reference does not identify individual shareholders. Displayed payouts are rounded so that they add up to the exit equity. Rounding alone can lower a displayed payout by one minor unit when exit equity rises, so compare scenarios on exact payouts.</p>
         {view.payouts ? <div className="tw" role="region" tabIndex={0} aria-label="Stakeholder payout table"><table className={`tbl ${styles.values}`}>
-          <caption>Selected scenario only · exact recorded payouts</caption><thead><tr><th scope="col">Stakeholder class</th><th scope="col">Tier / recorded election</th><th scope="col">Preference claim</th><th scope="col">Exit payout</th></tr></thead>
-          <tbody>{view.payouts.map(row => <tr key={row.id} data-stakeholder={row.id}><th scope="row">{row.stakeholder}</th><td>{row.tier}<br />{row.election}</td><td>{row.preferenceClaim}</td><td>{row.payout}</td></tr>)}</tbody>
+          <caption>Selected scenario only · exact payout, displayed payout and the rounding between them</caption><thead><tr><th scope="col">Stakeholder class</th><th scope="col">Tier / recorded election</th><th scope="col">Preference claim</th><th scope="col">Exact payout</th><th scope="col">Exit payout (displayed)</th><th scope="col">Penny adjustment</th></tr></thead>
+          <tbody>{view.payouts.map(row => <tr key={row.id} data-stakeholder={row.id}><th scope="row">{row.stakeholder}</th><td>{row.tier}<br />{row.election}</td><td>{row.preferenceClaim}</td><td data-field="exact">{row.exactPayout}</td><td>{row.payout}</td><td data-field="adjustment">{row.pennyAdjustment}</td></tr>)}</tbody>
         </table></div> : <p>Unavailable: no stakeholder distribution was computed for the funding-gap case.</p>}
       </section>
       <details className="card col"><summary>Selected evidence identity and limits</summary>

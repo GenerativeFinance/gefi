@@ -1,0 +1,41 @@
+{
+  "datedSource": {
+    "projectId": "fictional-project", "entityId": "fictional-entity", "scenarioId": "base", "cutoff": "2027-01-31",
+    "currency": "USD", "minorDigits": 2, "runId": "synthetic-13-week",
+    "artifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "monthlySource": {
+    "projectId": "fictional-project", "entityId": "fictional-entity", "scenarioId": "base", "cutoff": "2027-01-31",
+    "currency": "USD", "minorDigits": 2, "runId": "synthetic-24-month",
+    "artifactSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "start": "2027-02-01",
+  "openingSpendableMinor": "1500000",
+  "reserveMinor": "1000000",
+  "events": [
+    {"id": "payroll", "date": "2027-02-01", "order": 2, "kind": "payment", "state": "due",
+     "restriction": "unrestricted", "instrument": "operating", "amountMinor": "5000000", "sourceRef": "fictional-payroll"},
+    {"id": "customer-settlement", "date": "2027-02-01", "order": 5, "kind": "receipt", "state": "scheduled",
+     "restriction": "unrestricted", "instrument": "operating", "amountMinor": "12000000", "sourceRef": "fictional-invoice"},
+    {"id": "unawarded-grant", "date": "2027-02-01", "order": 6, "kind": "receipt", "state": "unawarded",
+     "restriction": "unrestricted", "instrument": "grant", "amountMinor": "20000000", "sourceRef": "fictional-call"},
+    {"id": "restricted-grant", "date": "2027-02-02", "order": 1, "kind": "receipt", "state": "settled",
+     "restriction": "restricted", "instrument": "grant", "amountMinor": "4000000", "sourceRef": "fictional-terms"},
+    {"id": "conditional-credit", "date": "2027-02-02", "order": 2, "kind": "receipt", "state": "conditional",
+     "restriction": "unrestricted", "instrument": "credit", "amountMinor": "6000000", "sourceRef": "fictional-credit"}
+  ],
+  "monthlySlices": [
+    {"start": "2027-02-01", "endExclusive": "2027-03-01", "receiptsMinor": "12000000", "paymentsMinor": "5000000"},
+    {"start": "2027-03-01", "endExclusive": "2027-04-01", "receiptsMinor": "0", "paymentsMinor": "0"},
+    {"start": "2027-04-01", "endExclusive": "2027-05-01", "receiptsMinor": "0", "paymentsMinor": "0"},
+    {"start": "2027-05-01", "endExclusive": "2027-05-03", "receiptsMinor": "0", "paymentsMinor": "0"}
+  ],
+  "contributionScenarios": [
+    {"id": "timely-credit", "date": "2027-02-01", "order": 1, "instrument": "credit", "amountMinor": "4500000",
+     "sourceRef": "fictional-draw-net-of-fees"},
+    {"id": "cent-short-equity", "date": "2027-02-01", "order": 1, "instrument": "equity", "amountMinor": "4499999",
+     "sourceRef": "fictional-equity-net-of-fees"},
+    {"id": "late-grant", "date": "2027-02-01", "order": 3, "instrument": "grant", "amountMinor": "4500000",
+     "sourceRef": "fictional-delayed-grant"}
+  ]
+}

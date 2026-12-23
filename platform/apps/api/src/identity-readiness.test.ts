@@ -23,7 +23,7 @@ vi.mock("./runtime.js", () => ({ createRuntime: () => ({
 
 const workerSource = fileURLToPath(new URL("../../../../infrastructure/cloudflare/workers/auth/src/index.ts", import.meta.url));
 const audience = "gefi-api:user:fixture";
-const staged = { GITHUB_OAUTH_CLIENT_ID: "fixture-client", GITHUB_OAUTH_CLIENT_SECRET: "fixture-only-secret", AUTH_USER_AUDIENCE: audience };
+const staged = { GITHUB_OAUTH_CLIENT_ID: "fixture-client", GITHUB_OAUTH_CLIENT_SECRET: "fixture-only-secret", AUTH_USER_AUDIENCE: audience, AUTH_ENVIRONMENT: "dev" };
 type Worker = { fetch(request: Request, env: Record<string, string>): Promise<Response> };
 
 let worker: Worker, upstream: Server, origin: string, closedOrigin: string, directory: string;
@@ -251,8 +251,8 @@ describe("documented owner startup refusals", { timeout: 30_000 }, () => {
       expect(error?.message, missing).toBe(notConfigured);
     }
     expect(fixture.serve).not.toHaveBeenCalled();
-    expect(fixture.closeRepository).toHaveBeenCalledTimes(3);
-    expect(fixture.closeReadiness).toHaveBeenCalledTimes(3);
+    expect(fixture.closeRepository).toHaveBeenCalledTimes(Object.keys(staged).length);
+    expect(fixture.closeReadiness).toHaveBeenCalledTimes(Object.keys(staged).length);
   });
 
   it("maps an absent socket, a stopped relay, an unreachable gefi-auth and an invalid answer to the relay message", async () => {

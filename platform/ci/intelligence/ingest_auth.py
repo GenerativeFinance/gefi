@@ -17,8 +17,8 @@ one `reason` otherwise:
 4. **Time:** `issued_at` is not more than `skew` seconds in the future, `expires_at` is after `now - skew`, and the
    lifetime `expires_at - issued_at` is positive and at most `max_lifetime`.
 5. **Signature:** HMAC-SHA256 over the canonical bytes (`canonical_bytes`), compared in constant time.
-6. **Payload:** sha256 of the payload bytes equals `payload_digest`, so a modified payload is refused even with a
-   valid envelope.
+6. **Payload:** enforce the byte limit before calculating the payload digest. A modified payload is refused
+   even with a valid envelope.
 7. **Revision:** if the caller expects a revision, it must be exactly the signed one.
 8. **Nonce:** consumed atomically in a `NonceStore`. Only a request that passed every check above consumes a nonce,
    so forged requests cannot burn nonces. The same `(project, nonce)` a second time is a `replay`, including when
@@ -42,13 +42,15 @@ from typing import Mapping
 
 CONTRACT = "gefi.ci-intel.ingest-envelope.v1"
 MAX_ENVELOPE_BYTES = 4096
+MAX_PAYLOAD_BYTES = 4 * 1024 * 1024
 MIN_KEY_BYTES = 32
 
 REASONS = frozenset({
     "keyring_invalid", "envelope_too_large", "envelope_invalid", "duplicate_key", "field_unknown", "field_missing",
     "field_format", "contract_unknown", "key_unknown", "key_revoked", "key_not_valid_now", "issuer_mismatch",
     "project_mismatch", "repository_mismatch", "audience_mismatch", "issued_in_future", "expired",
-    "lifetime_invalid", "signature_invalid", "payload_modified", "revision_mismatch", "replay", "store_unavailable",
+    "lifetime_invalid", "signature_invalid", "payload_modified", "payload_too_large", "revision_mismatch",
+    "replay", "store_unavailable", "clock_invalid",
 })
 
 _NAME = re.compile(r"^[a-z0-9][a-z0-9.-]{0,62}\Z")
@@ -241,17 +243,22 @@ class Verifier:
     store: NonceStore
     skew: int = 60
     max_lifetime: int = 300
+    max_payload_bytes: int = MAX_PAYLOAD_BYTES
 
     def __post_init__(self):
-        if not _NAME.match(self.audience) or not isinstance(self.keys, Mapping) or not self.keys:
+        if (not isinstance(self.audience, str) or not _NAME.match(self.audience)
+                or not isinstance(self.keys, Mapping) or not self.keys):
             raise IngestRefused("keyring_invalid")
-        if not (0 <= self.skew <= 300 and 0 < self.max_lifetime <= 3600):
+        bounds = ((self.skew, 0, 300), (self.max_lifetime, 1, 3600), (self.max_payload_bytes, 1, MAX_PAYLOAD_BYTES))
+        if any(type(value) is not int or not minimum <= value <= maximum for value, minimum, maximum in bounds):
             raise IngestRefused("keyring_invalid")
 
     def verify(self, raw_envelope: bytes, payload: bytes, now: int, expected_revision: str | None = None) -> dict:
         """Return the verified attribution (`project`, `repository`, `revision`, `run_id`, `payload_digest`,
         `key_id`, `nonce`); raise `IngestRefused` otherwise. See the module docstring for the order of checks."""
         envelope = parse_envelope(raw_envelope)
+        if type(now) is not int or not 0 < now < 2**53:
+            raise IngestRefused("clock_invalid")
         key = self.keys.get(envelope["key_id"])
         if key is None:
             raise IngestRefused("key_unknown")
@@ -277,8 +284,11 @@ class Verifier:
         expected = hmac.new(key.secret, canonical_bytes(envelope), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected, envelope["signature"]):
             raise IngestRefused("signature_invalid")
-        if not isinstance(payload, (bytes, bytearray)) or not hmac.compare_digest(
-                payload_digest(bytes(payload)), envelope["payload_digest"]):
+        if not isinstance(payload, (bytes, bytearray)):
+            raise IngestRefused("payload_modified")
+        if len(payload) > self.max_payload_bytes:
+            raise IngestRefused("payload_too_large")
+        if not hmac.compare_digest(payload_digest(bytes(payload)), envelope["payload_digest"]):
             raise IngestRefused("payload_modified")
         if expected_revision is not None and expected_revision != envelope["revision"]:
             raise IngestRefused("revision_mismatch")

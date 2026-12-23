@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { registry, version } from "../../../scripts/fixtures/project-model-registry.mjs";
-import { executionSummary, failureFor, isId, readProjectModelVersion, readProjectRegistry } from "./project-model-registry.ts";
+import { FAILURE_DETAILS, FAILURE_MESSAGES, OFFLINE_MESSAGE, executionSummary, failureFor, isId, readProjectModelVersion, readProjectRegistry, registrySummary } from "./project-model-registry.ts";
 
 const reply = (status, body) => async () => new Response(body === undefined ? null : JSON.stringify(body), { status });
 const signal = () => new AbortController().signal;
@@ -108,4 +108,36 @@ test("actual service blocks remain distinct from unauthorized reads and preserve
     assert.equal(executionSummary(result.data.execution).title, "Valuation execution blocked");
   }
   assert.equal((await readProjectModelVersion("alpha", "liquidation-1_0_0", signal(), reply(403, executable()))).kind, "denied");
+});
+
+test("G01-S07: every failure has a second sentence; the first line is unchanged", () => {
+  assert.deepEqual(Object.keys(FAILURE_DETAILS).sort(), Object.keys(FAILURE_MESSAGES).sort());
+  assert.equal(FAILURE_DETAILS.signed_out, "The list was cleared.");
+  assert.match(FAILURE_DETAILS.not_found, /cannot be used to confirm that something exists/);
+  assert.equal(OFFLINE_MESSAGE.title, "You are offline");
+});
+
+test("G01-S07: the registry summary counts returned rows and never reports what the registry did not return", () => {
+  const summary = registrySummary(registry(["runway-v1", "runway-v2"]), "alpha");
+  assert.equal(summary.count, 2);
+  assert.equal(summary.statusLine, "2 model versions in alpha");
+  assert.deepEqual(summary.rows.map((row) => [row.id, row.version, row.name]),
+    [["runway-v1", "1.0.0", "GF-M38 Cash flow and runway"], ["runway-v2", "1.1.0", "GF-M38 Cash flow and runway"]]);
+  for (const row of summary.rows)
+    for (const cell of [row.status, row.assumptions, row.runs]) {
+      assert.equal(cell.value, "\u2014");
+      assert.ok(cell.reason.length > 0);
+    }
+  assert.equal(summary.rows[0].runs.reason, "Unavailable: run list not loaded");
+  assert.equal(summary.latest.value, "\u2014");
+  const one = registrySummary({ definitions: [], versions: [{ id: "x", definitionId: "unknown-def", version: "2.0.0" }] }, "beta");
+  assert.equal(one.statusLine, "1 model version in beta");
+  assert.equal(one.rows[0].name, "unknown-def");
+});
+
+test("G01-S07: an empty answer is a real zero", () => {
+  const summary = registrySummary(registry([]), "beta");
+  assert.equal(summary.count, 0);
+  assert.equal(summary.statusLine, "0 model versions in beta");
+  assert.deepEqual(summary.rows, []);
 });
