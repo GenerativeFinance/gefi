@@ -52,6 +52,6 @@ A withdrawal does not delete the signed contribution or the list of the group. W
 ## What these tests do not show
 
 - **Secrecy of an update from the coordinator.** That needs a reviewed secure aggregation protocol in production, see `services/secure-aggregation/CURRENT-HANDOFF.md`.
-- **A privacy guarantee.** Accounting adds up a declared mechanism. It does not show that the noise was added.
+- **A privacy guarantee.** The charge in the acceptance tests is a configured number added to a counter (`docs/privacy-accounting.md`). It does not measure privacy loss or show that noise was added.
 - **A valid proof.** The acceptance tests use a made-up prover answer.
 - **Behaviour of real institutions**, networks or keys.
