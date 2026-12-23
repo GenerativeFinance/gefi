@@ -108,7 +108,7 @@ def read_ledger(config):
     if complete < as_of:
         return common | {'status': 'unavailable', 'reasons': [{'item': 'events', 'reason': 'EVENT_COVERAGE_INCOMPLETE'}], 'navMinor': None}
 
-    held = dict.fromkeys(assets, Fraction(0))
+    held, earned = dict.fromkeys(assets, Fraction(0)), dict.fromkeys(assets, 0)
     for name, row in _keyed(config['openingHoldings'], 'assetId', 'assetId shares', 'openingHoldings').items():
         held[_known(name, assets, 'UNKNOWN_ASSET', 'openingHoldings')] = _positive(decimal(row['shares'], f'openingHoldings.{name}.shares'), f'openingHoldings.{name}.shares')
     cash = dict.fromkeys(currencies, 0)
@@ -166,7 +166,9 @@ def read_ledger(config):
             held[asset], basis[asset] = held[asset] * Fraction(new, old), (name, effective)
         else:
             due = held[asset] * nonnegative(event['perShareMinor'], f'{path}.perShareMinor')
-            book(event, effective, path, 'dividendsMinor', [(assets[asset]['currency'], round_even(due.numerator, due.denominator))])
+            value = round_even(due.numerator, due.denominator)
+            earned[asset] += value
+            book(event, effective, path, 'dividendsMinor', [(assets[asset]['currency'], value)])
 
     opening = dict(cash)
     for date in sorted({row[0] for row in moves}):
@@ -204,7 +206,7 @@ def read_ledger(config):
             factor[name] = _positive(decimal(rate['reportingPerUnit'], f'rates.{name}'), f'rates.{name}') * Fraction(10) ** (currencies[home]['minorDigits'] - row['minorDigits'])
     lines, total = [], sum(((cash[n] + sum(owed[n])) * factor[n] for n in currencies if n in factor), Fraction(0))
     for name, shares in held.items():
-        line = {'assetId': name, 'currency': assets[name]['currency'], 'shares': ratio(shares), 'shareBasisId': basis[name][0], 'valueMinor': None, 'reportingValueMinor': None}
+        line = {'assetId': name, 'currency': assets[name]['currency'], 'shares': ratio(shares), 'shareBasisId': basis[name][0], 'dividendsMinor': str(earned[name]), 'valueMinor': None, 'reportingValueMinor': None}
         lines.append(line)
         mark = marks.get(name)
         if not shares:
@@ -219,6 +221,7 @@ def read_ledger(config):
             line['reportingValueMinor'] = ratio(value * factor[line['currency']])
             total += value * factor[line['currency']]
     return common | {'status': 'unavailable' if reasons else 'valued_paper', 'reasons': reasons, 'cash': balances, 'holdings': lines, 'pending': pending,
+                     'reportingFactors': {name: ratio(value) for name, value in factor.items()},
                      'navMinor': None if reasons else ratio(total), 'navRoundedMinor': None if reasons else str(round_even(total.numerator, total.denominator)),
                      'reconciliation': _compare(config['statement'], held, cash, assets, currencies)}
 

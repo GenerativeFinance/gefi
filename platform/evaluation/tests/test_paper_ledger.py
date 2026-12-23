@@ -56,6 +56,7 @@ class PaperLedger(unittest.TestCase):
         self.assertEqual((config, result), (before, read_ledger(config)))
         cash, held = by(result['cash'], 'currency'), by(result['holdings'], 'assetId')
         self.assertEqual({k: exact(v['shares']) for k, v in held.items()}, {'ABC': 15, 'DEF': 4})
+        self.assertEqual({k: v['dividendsMinor'] for k, v in held.items()}, {'ABC': '600', 'DEF': '0'})
         # USD: 100,000 - 22,000 + 50,000 - 500. The dividend (20 x 30) and the sale (24,500 - 100) are owed, not cash.
         self.assertEqual((cash['USD']['settledMinor'], cash['USD']['receivableMinor'], cash['USD']['payableMinor'], cash['USD']['availableMinor']), ('127500', '25000', '0', '127500'))
         self.assertEqual((cash['USD']['flowsMinor'], cash['USD']['feesMinor'], cash['USD']['dividendsMinor'], cash['USD']['tradesMinor'], cash['USD']['fxMinor']), ('50000', '-600', '600', '24500', '-22000'))
