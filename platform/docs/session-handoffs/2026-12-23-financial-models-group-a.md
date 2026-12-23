@@ -39,7 +39,7 @@ The 26 model issues share six criteria:
 | #123 | GF-M10 Fraud graph | partial | none | partial | Study failed | [#1384](https://github.com/GenerativeFinance/gefi/pull/1384), [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) |
 | #124 | GF-M11 Transaction-monitoring explainer | partial | none | partial | No independent blinded result | [#1883](https://github.com/GenerativeFinance/gefi/pull/1883) |
 | #125 | GF-M12 Claim fraud vision | partial | none | partial | Study failed | [#1384](https://github.com/GenerativeFinance/gefi/pull/1384) |
-| #126 | GF-M13 Trade finance documents | partial | none | met | Passed, synthetic | [#1951](https://github.com/GenerativeFinance/gefi/pull/1951) |
+| #126 | GF-M13 Trade finance documents | partial | none | met | Passed, synthetic | [#1951](https://github.com/GenerativeFinance/gefi/pull/1951), [#1954](https://github.com/GenerativeFinance/gefi/pull/1954) |
 | #127 | GF-M14 Cross-border payment router | partial | none | partial | Passed, synthetic | [#1901](https://github.com/GenerativeFinance/gefi/pull/1901) |
 | #128 | GF-M15 KYB graph | partial | none | met | Passed, synthetic | [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) |
 | #129 | GF-M16 Tax residency | partial | none | partial | No retained study | [#1211](https://github.com/GenerativeFinance/gefi/pull/1211) |
@@ -70,7 +70,7 @@ The 26 model issues share six criteria:
 | #123 | Escalation wrapper, after #1210 | Permitted transactions with delayed labels (#85); `modelVersion` on blocked output |
 | #124 | Declare the review-metric modules | Fresh independent blinded set; qualified analysts |
 | #125 | Declare the score and image evaluators | Adjudicated images with rights; `modifiedAt` decision |
-| #126 | `proof_required` handling, after checking with the author of #773; typed refusals for a list or object in place of a field name; declare bundle and presentation modules | Representative document bundles |
+| #126 | `proof_required` handling, after checking with the author of #773; new versions of the presentation check and the review: a shipment date in year 9999 crashes both, and the review's schema accepts it; typed refusals for a list or object in place of a field name | Representative document bundles |
 | #127 | Declare the payment calendar and route evaluators | Permitted quotes and settled outcomes |
 | #128 | Bind screening evidence to a result | Registry ground truth; edge-age policy |
 | #129 | Conflicting-residence wrapper, coordinated with #1211 | Approved dated jurisdiction and treaty pack |
@@ -121,6 +121,7 @@ Every pull request listed is open. Heads are as of this record.
 | [#1944](https://github.com/GenerativeFinance/gefi/pull/1944) | #151 | `4d2898e64` | Declarations for the fund cash plan, scenario and stress producers |
 | [#1949](https://github.com/GenerativeFinance/gefi/pull/1949) | #140 | `7f1f02421` | `recapitalization-before-after-1.0.0`: keeping the old debt against refinancing it |
 | [#1951](https://github.com/GenerativeFinance/gefi/pull/1951) | #126 | `140c6e3d1` | `trade-doc-recon-1.0.0`: declaration for the unchanged reconciliation producer |
+| [#1954](https://github.com/GenerativeFinance/gefi/pull/1954) | #126 | `67107b967` | `trade-doc-presentation-1.0.0`, `trade-doc-bundle-1.0.0`, `trade-doc-bundle-confidence-1.0.0`: declarations for unchanged producers. Full evaluation suite passes on this branch |
 
 [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
 
