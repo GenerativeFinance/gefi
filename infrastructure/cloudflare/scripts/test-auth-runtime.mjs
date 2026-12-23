@@ -29,9 +29,10 @@ const readyWorker = (name, auth) => ({
 });
 let providerStatus = 200;
 let providerCalls = 0;
-const authWorker = environment => ({
-  name: `auth-${environment}`, modules: true, script: authScript, compatibilityDate: "2026-12-01",
-  bindings: { GITHUB_OAUTH_CLIENT_ID: `fixture-app-${environment}`, GITHUB_OAUTH_CLIENT_SECRET: "test-secret", AUTH_USER_AUDIENCE: `gefi-api:user:${environment}`, AUTH_ENVIRONMENT: environment },
+// `issuers` differs from the environment only where a test needs a signed-in user: GitHub is accepted in dev alone (#1256).
+const authWorker = (environment, issuers = environment, name = `auth-${environment}`) => ({
+  name, modules: true, script: authScript, compatibilityDate: "2026-12-01",
+  bindings: { GITHUB_OAUTH_CLIENT_ID: `fixture-app-${environment}`, GITHUB_OAUTH_CLIENT_SECRET: "test-secret", AUTH_USER_AUDIENCE: `gefi-api:user:${environment}`, AUTH_ENVIRONMENT: issuers, GOOGLE_OAUTH_CLIENT_ID: `fixture-google-${environment}` },
   outboundService: async req => {
     assert.equal(req.url, `https://api.github.com/applications/fixture-app-${environment}/token`);
     assert.equal(req.method, "POST");
@@ -42,11 +43,12 @@ const authWorker = environment => ({
 // Miniflare 5 exposes the supported converter for the v4-style test fixture.
 const mf = new Miniflare(convertV4MiniflareOptions({ workers: [
   apiWorker("api", { FEDERATION_PUBLIC_REFERENCE_MODE: "true", ENVIRONMENT: "dev", API_PUBLIC_URL: "http://localhost:8787" }),
-  apiWorker("edge", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }, { REGIONAL_EU: "eu" }),
-  apiWorker("edge-without-eu", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }),
-  apiWorker("eu", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://eu.api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }, {}, "eu"),
+  apiWorker("edge", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }, { REGIONAL_EU: "eu", AUTH: "auth-prod-routing" }),
+  apiWorker("edge-without-eu", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }, { AUTH: "auth-prod-routing" }),
+  apiWorker("eu", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://eu.api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }, { AUTH: "auth-prod-routing" }, "eu"),
   authWorker("dev"),
   authWorker("prod"),
+  authWorker("prod", "dev", "auth-prod-routing"),
   // #1219 readiness: a staging API Worker with every binding it requires (Vectorize is a wrapped
   // an RPC stub because workerd has no local index), and one whose auth service is bound but unconfigured.
   readyWorker("ready-staging", "auth-staging"),
@@ -163,6 +165,13 @@ async function checkRegionalAuth() {
     "INSERT INTO users (id,auth0_sub,email,primary_tenant_id,jurisdiction,created_at) VALUES ('eu-user','github|123','eu@example.test','eu-member','eu',1);",
     `INSERT INTO memberships (tenant_id,user_id,jurisdiction,roles_json,created_at) VALUES ('eu-member','eu-user','eu','["admin"]',1);`,
   ].join("\n"));
+  // #1256: with both apps' credentials bound, staging and prod refuse a GitHub token without calling GitHub.
+  for (const environment of ["staging", "prod"]) {
+    const verifier = await mf.getWorker(`auth-${environment}`), calls = providerCalls;
+    const refused = await verifier.fetch("https://gefi-auth/v1/verify", { method: "POST", headers: { Authorization: "Bearer gho_valid" } });
+    assert.deepEqual([refused.status, (await refused.json()).error, providerCalls], [401, "auth_invalid", calls]);
+    checks++;
+  }
   const edge = await mf.getWorker("edge");
   const disconnected = await mf.getWorker("edge-without-eu");
   const regional = await mf.getWorker("eu");

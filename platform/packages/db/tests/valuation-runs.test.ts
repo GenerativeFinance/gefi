@@ -47,7 +47,7 @@ const headers = { Authorization: "Bearer gho_valuationOwner", "Content-Type": "a
 const asReader = { ...headers, Authorization: "Bearer gho_valuationReader" };
 const asAdmin = { ...headers, Authorization: "Bearer gho_valuationAdmin" };
 const security: ApiSecurity = {
-  mode: "authenticated", audience: "valuation-test",
+  mode: "authenticated", identityEnvironment: "dev", audience: "valuation-test",
   verifyIdentity: async request => ({ active: true, credential_type: "user",
     claims: { iss: "https://github.com", sub: request.headers.get("authorization") === asReader.Authorization ? readerSubject :
         request.headers.get("authorization") === asAdmin.Authorization ? adminSubject : subject,

@@ -4,8 +4,8 @@ Reads `platform/docs/architecture/decisions.md` only. It checks the register's o
 every row of the research-plan tables (#1254 to #1258) has a decider, a default date, a status
 from the closed list and an evidence key that section 1 defines; a row is
 "default applied, not decided" only on or after its default date, and only with the
-#1250 entry named; and no #1254 to #1258 row reads "answered" while its evidence key says the
-issue has no comment.
+#1250 entry named; and a #1254 to #1258 row reads "answered" only when an evidence entry it cites links
+a comment on that row's own issue.
 """
 from datetime import date
 from pathlib import Path
@@ -117,13 +117,27 @@ class DecisionRegisterTest(unittest.TestCase):
                 self.assertIn("E-1250", self.col(header, cells, "Evidence"),
                               "an applied default must cite the #1250 entry")
 
-    def test_no_plan_row_is_answered_while_its_issue_has_no_comment(self):
-        no_comment = re.search(r"\| E-1254 to E-1258 \|[^\n]*\| 0 comments", self.evidence_section)
-        if not no_comment:
-            return
+    def answer_is_evidenced(self, row, evidence_cell):
+        """An answered row cites a section 1 entry that links a comment on the row's own issue."""
+        cited = set(re.findall(r"E-[0-9A-Z]+", evidence_cell))
+        link = rf"/issues/{row[:4]}#issuecomment-\d+"
+        return any(cells[0] in cited and re.search(link, " ".join(cells[1:]))
+                   for _, cells in tables(self.evidence_section))
+
+    def test_every_answered_plan_row_links_the_answer_on_its_own_issue(self):
         for header, cells in self.plan_rows():
+            if status_of(self.col(header, cells, "Status")) != "answered":
+                continue
             with self.subTest(row=row_id(cells[0])):
-                self.assertNotEqual(status_of(self.col(header, cells, "Status")), "answered")
+                self.assertTrue(self.answer_is_evidenced(row_id(cells[0]), self.col(header, cells, "Evidence")),
+                                "answered without an evidence entry linking a comment on its issue")
+
+    def test_rule_detects_an_answer_without_its_comment(self):
+        # Negative controls: the 15 December reading (no comments), another issue's comment, and no key.
+        self.assertTrue(self.answer_is_evidenced("1256-2", "E-1256A, E-ADR2"))
+        self.assertFalse(self.answer_is_evidenced("1256-1", "E-1256, E-ADR2"))
+        self.assertFalse(self.answer_is_evidenced("1254-1", "E-1256A"))
+        self.assertFalse(self.answer_is_evidenced("1256-2", ""))
 
     def test_rule_detects_an_early_default(self):
         # Negative control: a row defaulted before its date must be caught by the date rule.

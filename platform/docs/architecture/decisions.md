@@ -13,6 +13,9 @@ answer**. One default applies from that date, the partner-results store (row 125
 is recorded as "default applied, not decided" and is not an answer. Every other default
 date is in the future: 24 December 2026, 29 December 2026 and 28 January 2027.
 
+Update, 23 December 2026: the owner answered rows 1256-2 to 1256-4 (E-1256A). No other
+row was re-read for this update.
+
 ## How to read and update a row
 
 - **Status** is exactly one of:
@@ -44,6 +47,7 @@ date is in the future: 24 December 2026, 29 December 2026 and 28 January 2027.
 | E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 15:10 to 15:30 UTC | 0 comments on each issue. No owner answer exists on any of them. |
 | E-1255P2 | #1255 body, heading "Part 2. Commercial route and partner-results store (founder with legal; answer by 28 January 2027, day 45; the store default applies from day 1)", and its rule "With no answer by a part's date, work proceeds on its default and #1250 records 'default applied, not decided'" | The store row's default applies from day 1, 15 December 2026. The other three part 2 rows default on 28 January 2027. |
 | E-1250 | `gh api repos/GenerativeFinance/gefi/issues/1250/comments`, 15:15 UTC | 2 comments, both 15 December 2026: S07 migration numbers (13:34 UTC) and the S11 #1288 claims sweep (14:47 UTC). Neither records an answer or an applied default. The 1255-2d entry was posted at 15:46 UTC: https://github.com/GenerativeFinance/gefi/issues/1250#issuecomment-7740400990. |
+| E-1256A | [#1256 comment](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579), 23 December 2026 00:38 UTC | The owner answered rows 1256-2 to 1256-4; an AI session recorded it on their behalf. Hosting (1256-1) and the day-45 rows stay open. The MFA test sign-in had not been run. |
 | E-ADR2 | `ADR-0002-deployment-and-identity.md` on `main`; PR #1351; PR #1420 | ADR-0002 merged on 15 December 2026 (#1351, merge `fa81f526`) with status "Proposed (draft). Not accepted. No row below is decided." Merging it recorded no answer. #1420 (a note saying so) is open. |
 | E-92 | [#92 comment 7604590565](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7604590565) (10 Dec 2026 23:55 UTC) and [7605470495](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7605470495) (11 Dec 2026 00:35 UTC) | Both exist and record the owner decisions in rows 92-1 to 92-3. |
 | E-90 | `gh api repos/GenerativeFinance/gefi/issues/90/comments` | 24 comments; the newest (15 Dec 2026 14:03 UTC) is a work claim. No owner answer on rewards. |
@@ -111,14 +115,16 @@ re-plans #1251. The matching #1250 entry: [#1250 comment, 15 Dec 2026](https://g
 
 Source: <https://github.com/GenerativeFinance/gefi/issues/1256>. Decider: owner. Record:
 `ADR-0002-deployment-and-identity.md`, merged on 15 December 2026 as a **proposal**
-(status `Proposed`, E-ADR2). Merging it decided nothing, so every row stays `open`.
+(E-ADR2); merging it decided nothing. The owner answered rows 1256-2 to 1256-4 on
+23 December 2026 (E-1256A), and the ADR is now partly accepted. For those rows the date and
+text columns hold the answer. The other rows stay `open`.
 
 | Row | Question | Decider | Default from | Proposed default (not decided) | Status | Evidence | Downstream |
 |---|---|---|---|---|---|---|---|
 | [1256-1](https://github.com/GenerativeFinance/gefi/issues/1256) | Hosting | Owner | 29 Dec 2026 | Web on Pages; API, workers and PostgreSQL in one managed region; retire the `gefi-api` and `gefi-compliance` deploy jobs and any deployed root Jekyll Worker `gefi` | open | E-1256, E-ADR2 | #1283, #1284, #1291 PR 2 |
-| [1256-2](https://github.com/GenerativeFinance/gefi/issues/1256) | Identity provider and MFA | Owner | 29 Dec 2026 | Google OIDC (#1205) with an enforced MFA value; GitHub OAuth in development only | open | E-1256, E-ADR2 | #1272, #1273, #61 |
-| [1256-3](https://github.com/GenerativeFinance/gefi/issues/1256) | Token verifier | Owner | 29 Dec 2026 | The `gefi-auth` Worker with an issuer allowlist and the MFA check | open | E-1256, E-ADR2 | #1272 |
-| [1256-4](https://github.com/GenerativeFinance/gefi/issues/1256) | Session issuer | Owner | 29 Dec 2026 | `apps/web`, as since #1205 | open | E-1256, E-ADR2 | #1273 |
+| [1256-2](https://github.com/GenerativeFinance/gefi/issues/1256) | Identity provider and MFA | Owner | 23 Dec 2026 | Google OIDC (#1205); GitHub OAuth in development only. MFA enforcement stays off until a test sign-in shows whether the ID token carries `amr` or `acr` | answered | E-1256A, E-ADR2 | #1272, #1273, #61 |
+| [1256-3](https://github.com/GenerativeFinance/gefi/issues/1256) | Token verifier | Owner | 23 Dec 2026 | The `gefi-auth` Worker with the configured issuer allowlist | answered | E-1256A, E-ADR2 | #1272 |
+| [1256-4](https://github.com/GenerativeFinance/gefi/issues/1256) | Session issuer | Owner | 23 Dec 2026 | `apps/web`, as since #1205 | answered | E-1256A, E-ADR2 | #1273 |
 | [1256-5](https://github.com/GenerativeFinance/gefi/issues/1256) | Region | Owner | 28 Jan 2027 | One region in the #1254 jurisdiction | open | E-1256, E-ADR2 | #1284 |
 | [1256-6](https://github.com/GenerativeFinance/gefi/issues/1256) | Tenancy | Owner | 28 Jan 2027 | Per-organisation deployments for pilots, row-level security enforced anyway | open | E-1256, E-ADR2 | #1274 |
 | [1256-7](https://github.com/GenerativeFinance/gefi/issues/1256) | Record bytes | Owner | 28 Jan 2027 | PostgreSQL for now | open | E-1256, E-ADR2 | #1253 |
@@ -246,3 +252,4 @@ outside this file, and on PR #1350's branch. Details: `doc-corrections-2026-12-1
 |---|---|---|
 | 14 Dec 2026 | Register created; D-01 to D-06 moved from `migration-tasks.md`; #1254 to #1258, #92, #90 and `inventory.ts` overrides indexed. No row answered or defaulted by this change. | S01 (Refs #1291) |
 | 15 Dec 2026 | Every row given its decider, default date, status and evidence key; evidence read live (section 1). 1255-2d set to "default applied, not decided" from 15 Dec 2026 under #1255 part 2's day-1 rule; no owner answered it. ADR-0002 recorded as merged as a proposal; 1256 rows stay `open`. Section 4 indexes four decision packets; section 5 lists the files that cite rows. No row answered. | S01 (Refs #1291, #1255) |
+| 23 Dec 2026 | Rows 1256-2 to 1256-4 set to `answered` from the owner's answer on #1256 (E-1256A). GitHub OAuth removed from the staging and prod issuer lists in the same change. | S02 (Refs #1256, #1272) |

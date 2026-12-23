@@ -31,7 +31,7 @@ const base = "/v1/financial/cash-runs";
 const tokens: Record<string, string> = { "Bearer gho_cashfixture": "github|1072", "Bearer gho_reviewertwo": "github|2002",
   "Bearer gho_readonly": "github|2003", "Bearer gho_foreign": "github|2004" };
 const security: ApiSecurity = {
-  mode: "authenticated", audience: "cash-fixture",
+  mode: "authenticated", identityEnvironment: "dev", audience: "cash-fixture",
   verifyIdentity: async request => {
     const subject = tokens[request.headers.get("authorization") ?? ""];
     if (!subject) return { active: false };

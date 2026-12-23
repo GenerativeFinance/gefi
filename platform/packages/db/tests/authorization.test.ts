@@ -11,7 +11,7 @@ const orgA=randomUUID(),orgB=randomUUID(),userA=randomUUID(),userB=randomUUID(),
 let admin:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>;
 let revoked=false;
 const envelope=(subject:string)=>({active:!revoked,credential_type:"user",claims:{iss:"https://github.com",sub:subject,aud:"canonical:test",iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60,roles:["owner"],tenant_id:orgB}});
-const security={mode:"authenticated" as const,audience:"canonical:test",verifyIdentity:async(req:Request)=>{
+const security={mode:"authenticated" as const,identityEnvironment:"dev",audience:"canonical:test",verifyIdentity:async(req:Request)=>{
  const auth=req.headers.get("authorization");
  if(auth==="Bearer gho_expired") return {...envelope("github|1"),claims:{...envelope("github|1").claims,exp:1}};
  return envelope(auth==="Bearer gho_B"?"github|2":"github|1");

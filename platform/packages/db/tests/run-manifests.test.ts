@@ -133,7 +133,7 @@ const observationGrants = (permissions: string[]) => (_state: unknown, principal
 });
 const tokens: Record<string, string> = { "Bearer gho_owner": subject, "Bearer gho_reader": "github|3072" };
 const security: ApiSecurity = {
-  mode: "authenticated", audience: "jobs-fixture",
+  mode: "authenticated", identityEnvironment: "dev", audience: "jobs-fixture",
   verifyIdentity: async request => {
     const sub = tokens[request.headers.get("authorization") ?? ""];
     if (!sub) return { active: false };

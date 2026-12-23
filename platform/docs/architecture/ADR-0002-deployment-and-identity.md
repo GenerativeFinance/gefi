@@ -1,9 +1,17 @@
 # ADR-0002: Deployment target and identity
 
-- **Status: Proposed (draft). Not accepted. No row below is decided.**
+- **Status: partly accepted. Accepted: identity provider, token verifier and session issuer
+  (rows 1256-2 to 1256-4). Open: hosting (row 1256-1), MFA enforcement, and every day-45 row.**
+- Answered by the repository owner on 23 December 2026, recorded on their behalf by an AI session in
+  [a comment on #1256](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579):
+
+  | Row | Decision |
+  |---|---|
+  | 1256-2 | Option (i): Google OIDC, with GitHub OAuth in development only. MFA enforcement stays off until the operator check in section 11 shows whether Google's ID token carries `amr` or `acr`. If it carries neither, the provider becomes option (ii) before #1287. |
+  | 1256-3 | Option (i): the `gefi-auth` Worker with the configured issuer allowlist |
+  | 1256-4 | Option (i): `apps/web` |
 - Merged to `main` on 15 December 2026 (#1351, merge `fa81f526`) **as a proposal only**. Merging
-  it recorded no answer: on that date #1256 had no owner comment and no default had applied. The
-  status above stays until step 2 below.
+  it recorded no answer: on that date #1256 had no owner comment and no default had applied.
 - Decision issue: #1256. Register rows 1256-1 to 1256-9 in `decisions.md`.
 - Drafted: 14 December 2026 against `main` at `7ea8ec5531817c3022e870ff180d952d09533ff6` (Refs #1256).
 - Supersedes nothing. ADR-0001 (accepted) stays as written; its deployment note follows in #1291 PR 2.

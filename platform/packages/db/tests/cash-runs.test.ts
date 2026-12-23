@@ -74,7 +74,7 @@ const tokens: Record<string, string> = {
 };
 const as = (token: string) => ({ ...headers, authorization: `Bearer gho_${token}` });
 const security: ApiSecurity = {
-  mode: "authenticated", audience: "cash-fixture",
+  mode: "authenticated", identityEnvironment: "dev", audience: "cash-fixture",
   verifyIdentity: async request => {
     const authorization = request.headers.get("authorization") ?? "";
     const expired = authorization === "Bearer gho_expiredfixture";

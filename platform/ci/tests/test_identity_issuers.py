@@ -36,6 +36,12 @@ class IdentityIssuerConfigTests(unittest.TestCase):
                     self.assertTrue(entry["jwksUrl"].startswith("https://"), entry)
                     self.assertIn(entry["issuer"], entry["issuerValues"])
 
+    def test_github_oauth_is_accepted_in_dev_only(self):
+        """Owner decision on #1256, 23 December 2026. Adding it elsewhere needs a new decision."""
+        environments = json.loads((WORKER / "issuers.json").read_text())["environments"]
+        self.assertEqual(["dev"], [name for name, environment in environments.items()
+                                   if any(entry["kind"] == "github-oauth" for entry in environment["issuers"])])
+
     def test_no_issuer_or_key_set_literal_in_verifier_or_api_source(self):
         config = json.loads((WORKER / "issuers.json").read_text())
         literals = {entry["issuer"] for env in config["environments"].values() for entry in env["issuers"]}

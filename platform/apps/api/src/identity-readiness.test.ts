@@ -203,9 +203,9 @@ describe("API-side settings (checklist item 4 and 6)", { timeout: 30_000 }, () =
     syntheticProvider = true;
     const request = new Request("https://canonical-api/v1/auth/me", { headers: { authorization: "Bearer gho_fixture" } });
     // verifiedSubject is the check every authenticated route (including /v1/auth/me) applies to the envelope.
-    const matched = createNodeIdentity({ GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: audience })!;
+    const matched = createNodeIdentity({ GEFI_IDENTITY_ENVIRONMENT: "dev", GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: audience })!;
     await expect(verifiedSubject(request, matched)).resolves.toBe("github|1001");
-    const mismatched = createNodeIdentity({ GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: "gefi-api:user:other" })!;
+    const mismatched = createNodeIdentity({ GEFI_IDENTITY_ENVIRONMENT: "dev", GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: "gefi-api:user:other" })!;
     // The credential-free probe cannot see the API's audience, so readiness alone does not catch item 4.
     await expect(mismatched.checkAvailability!()).resolves.toBeUndefined();
     await expect(verifiedSubject(request, mismatched)).rejects.toMatchObject({ status: 401, message: "unauthorized" });

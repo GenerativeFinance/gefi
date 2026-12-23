@@ -23,7 +23,7 @@ const HIDDEN = 150;
 let admin: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>;
 let verifierDown = false;
 
-const security = { mode: "authenticated" as const, audience: "audit-scope:test", verifyIdentity: async (req: Request) => {
+const security = { mode: "authenticated" as const, identityEnvironment: "dev", audience: "audit-scope:test", verifyIdentity: async (req: Request) => {
   if (verifierDown) throw new Error("verifier offline");
   const now = Math.floor(Date.now() / 1000);
   const sub = subjects[(req.headers.get("authorization") ?? "").replace("Bearer ", "")] ?? "github|9999";
