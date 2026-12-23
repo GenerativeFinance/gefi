@@ -144,6 +144,7 @@ class Drill(Base):
     def test_restore_reproduces_every_row_count_digest_and_blob(self):
         record = self.restore()
         self.assertEqual(record["tables"], EXPECTED_ROWS)
+        self.assertEqual(record["snapshot_created_at"], self.snap.manifest["created_at"])
         self.assertEqual(record["blobs"], 4)  # alpha v1 quarantine + approved, alpha v2, beta
         self.assertEqual(mg.schema_digest(self.target), mg.schema_digest(self.conn))
         for table in bk.TABLES:
@@ -154,7 +155,8 @@ class Drill(Base):
         self.restore()
         alpha = md.ProjectStore(self.target, "alpha")
         self.assertEqual([d for _, d, _, _ in rights.history(alpha, "art-v1", "storage")], ["unknown", "granted"])
-        self.assertEqual(rights.admission(alpha, "art-v1", "index").reasons, ("right_denied:index",))
+        self.assertEqual(rights.admission(alpha, "art-v1", "index").reasons,
+                         ("artifact_not_approved:quarantine", "right_denied:index"))
         self.assertEqual(alpha.resolve_alias("register", "R-0002"), ("artifact", "art-v2"))
         self.assertEqual(register.resolve(alpha, "resources", "R-1"), "RES-1")
         (body,), = alpha.select("SELECT fields_json FROM register_resources WHERE project_id = ? AND resource_id = 'RES-1'")

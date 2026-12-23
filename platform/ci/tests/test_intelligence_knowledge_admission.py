@@ -62,6 +62,63 @@ class Admission(unittest.TestCase):
         with self.assertRaisesRegex(Refused, "^reviewer_is_producer$"):
             self.ledger.review(self.candidate, switched, PRODUCER)
 
+    def admit(self, candidate, policy=POLICY):
+        self.ledger.submit(candidate, policy, PRODUCER)
+        self.ledger.review(candidate, policy, REVIEWER)
+        self.ledger.admit(candidate, policy, REVIEWER)
+
+    def test_one_person_cannot_hold_two_roles_by_changing_letter_case(self):
+        with self.assertRaisesRegex(Refused, "^roles_overlap$"):
+            replace(POLICY, reviewers=frozenset({PRODUCER.upper()}))
+        self.ledger.submit(self.candidate, POLICY, PRODUCER)
+        switched = replace(POLICY, producers=frozenset(), reviewers=frozenset({PRODUCER.title()}))
+        with self.assertRaisesRegex(Refused, "^reviewer_is_producer$"):
+            self.ledger.review(self.candidate, switched, PRODUCER.title())
+
+    def test_anyone_who_once_produced_or_reviewed_cannot_sign(self):
+        self.admit(self.candidate)
+        second = "fixture-second-reviewer"
+        for former, role in ((REVIEWER, "reviewers"), (PRODUCER, "producers")):
+            changed = {"reviewers": frozenset({second}), "signers": frozenset({former.upper()})}
+            if role == "producers":
+                changed["producers"] = frozenset()
+            policy = replace(POLICY, version=f"fixture-{role}", **changed)
+            self.ledger.review(self.candidate, policy, second)
+            self.ledger.admit(self.candidate, policy, second)
+            with self.subTest(role), self.assertRaisesRegex(Refused, "^not_releasable$"):
+                self.ledger.attest((self.candidate,), policy, former.upper())
+
+    def test_revoked_content_does_not_return_under_another_revision_or_id(self):
+        other, evidence = fixture("f" * 40)
+        self.admit(self.candidate)
+        first, self.evidence = self.evidence, evidence
+        self.admit(other)  # the same text, admitted at a second revision before the revocation
+        self.evidence = first
+        self.ledger.retire(self.candidate, POLICY, REVIEWER)
+        self.evidence = evidence
+        with self.assertRaisesRegex(Refused, "^content_revoked$"):
+            self.ledger.attest((other,), POLICY, SIGNER)
+        for again in (replace(self.candidate, revision="d" * 40), replace(self.candidate, id="case-2")):
+            with self.assertRaisesRegex(Refused, "^content_revoked$"):
+                self.ledger.submit(again, POLICY, PRODUCER)
+        for sql in ("DELETE FROM knowledge_revoked_content", "UPDATE knowledge_revoked_content SET project = 'x'"):
+            with self.assertRaises(sqlite3.IntegrityError):
+                self.ledger.db.execute(sql)
+
+    def test_a_state_row_that_disagrees_with_the_event_log_is_refused(self):
+        self.ledger.submit(self.candidate, POLICY, PRODUCER)
+        self.ledger.review(self.candidate, POLICY, REVIEWER)
+        self.ledger.db.execute("UPDATE knowledge_candidates SET state = 'admitted'")
+        with self.assertRaisesRegex(Refused, "^ledger_state_mismatch$"):
+            self.ledger.attest((self.candidate,), POLICY, SIGNER)
+        self.ledger.db.execute("UPDATE knowledge_candidates SET state = 'reviewed', producer = 'someone-else'")
+        with self.assertRaisesRegex(Refused, "^ledger_state_mismatch$"):
+            self.ledger.admit(self.candidate, POLICY, REVIEWER)
+
+    def test_a_candidate_of_another_project_is_refused(self):
+        with self.assertRaisesRegex(Refused, "^project_mismatch$"):
+            self.ledger.submit(replace(self.candidate, project="another-project"), POLICY, PRODUCER)
+
     def test_missing_fabricated_and_unlicensed_evidence_are_refused(self):
         self.ledger.submit(self.candidate, POLICY, PRODUCER)
         original = self.evidence

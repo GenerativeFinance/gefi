@@ -40,6 +40,8 @@ TABS = ("resources", "evidence")
 # A cell starting with one of these is executed as a formula when opened in a spreadsheet (CSV/formula injection).
 FORMULA_LEADS = ("=", "+", "-", "@", "\t", "\r")
 # Plain numbers and dash placeholders start with + or - but cannot be formulas, so they are admitted.
+_INVISIBLE = re.compile(r"^[\s\ufeff\u200b-\u200f\u2060-\u2064]+")
+MAX_CSV_CELL = 16 * 1024 * 1024
 _HARMLESS = re.compile(r"[+-]?\d+(\.\d+)?([eE][+-]?\d+)?|-+")
 
 
@@ -63,14 +65,22 @@ def load_contract(path: Path = CONTRACT_PATH) -> dict[str, Any]:
 
 
 def read_csv(path: Path) -> list[list[str]]:
-    with path.open(newline="", encoding="utf-8-sig") as handle:
-        return [list(row) for row in csv.reader(handle)]
+    """Every row as text. A cell over the contract's limit is still read, so the importer can stage it."""
+    previous = csv.field_size_limit(MAX_CSV_CELL)
+    try:
+        with path.open(newline="", encoding="utf-8-sig") as handle:
+            return [list(row) for row in csv.reader(handle)]
+    except (csv.Error, UnicodeDecodeError) as error:
+        raise StoreError("csv_invalid", type(error).__name__) from error
+    finally:
+        csv.field_size_limit(previous)
 
 
 def formula_risk(cell: str) -> bool:
     if not cell or _HARMLESS.fullmatch(cell.strip()):
         return False
-    return cell.startswith(FORMULA_LEADS) or cell.lstrip(" ").startswith(FORMULA_LEADS)
+    # The importer stores the stripped cell, so a lead hidden behind a line break or another space is a lead too.
+    return cell.startswith(FORMULA_LEADS) or _INVISIBLE.sub("", cell).startswith(FORMULA_LEADS)
 
 
 @dataclasses.dataclass
@@ -112,7 +122,12 @@ class Report:
 
 
 def _cells(row: Sequence[Any]) -> list[str]:
-    return ["" if c is None else c if isinstance(c, str) else str(c) for c in row]
+    cells = ["" if c is None else c if isinstance(c, str) else str(c) for c in row]
+    try:
+        "".join(cells).encode("utf-8")
+    except UnicodeEncodeError:
+        raise StoreError("cell_encoding_invalid", "a cell holds an unpaired surrogate") from None
+    return cells
 
 
 def _check_headers(contract: dict[str, Any], tabs: dict[str, list[list[str]]]) -> None:
@@ -435,6 +450,8 @@ class ReconciliationReport:
     proposals_existing: int  # already recorded by an earlier batch; their status and decision are left untouched
     blank_rows: int
     dispositions: dict[str, int]  # per disposition text, over every non-blank row
+    # Recorded proposals whose disposition text now differs. The recorded text is kept; a person should look again.
+    changed_dispositions: list[str] = dataclasses.field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return dataclasses.asdict(self)
@@ -513,6 +530,9 @@ def import_reconciliation(store: ProjectStore, *, rows: Sequence[Sequence[Any]],
         if candidate == own:
             self_matches += 1
             continue
+        if (candidate, own) in proposals:
+            problems.append(f"row {number}: {own} -> {candidate} reverses row {proposals[candidate, own][1]}")
+            continue
         earlier = proposals.get((own, candidate))
         if earlier and earlier[0] != disposition:
             problems.append(f"row {number}: {own} -> {candidate} also at row {earlier[1]} with another disposition")
@@ -526,6 +546,13 @@ def import_reconciliation(store: ProjectStore, *, rows: Sequence[Sequence[Any]],
                if a not in known or b not in known]
     if missing:
         raise StoreError("reconciliation_unresolved", "; ".join(missing[:20]))
+
+    recorded = {(a, b): text for a, b, text in store.select(
+        "SELECT from_id, to_id, disposition FROM register_merge_proposals WHERE project_id = ?")}
+    reversed_pairs = [f"row {n}: {a} -> {b}" for (a, b), (_, n) in proposals.items() if (b, a) in recorded]
+    if reversed_pairs:
+        raise StoreError("reconciliation_reversed", "; ".join(reversed_pairs[:20]))
+    changed = sorted(f"{a} -> {b}" for (a, b), (text, _) in proposals.items() if recorded.get((a, b), text) != text)
 
     added = existing = 0
     with store.batch(batch_id, source="master-register:reconciliation", source_revision=source_revision,
@@ -545,7 +572,7 @@ def import_reconciliation(store: ProjectStore, *, rows: Sequence[Sequence[Any]],
         if not set(proposals) <= stored:
             raise StoreError("reconcile_mismatch", "merge proposals")
     return ReconciliationReport(batch_id, "committed", input_sha, len(table) - 1 - blank, self_matches, added, existing,
-                                blank, dict(sorted(dispositions.items())))
+                                blank, dict(sorted(dispositions.items())), changed)
 
 
 def decide_merge(writer: Writer, from_id: str, to_id: str, decision: str, *, decided_by: str) -> None:

@@ -54,13 +54,13 @@ class Migrations(unittest.TestCase):
     def test_fresh_database_gets_every_table_and_a_ledger_row(self):
         conn = mg.connect()
         self.addCleanup(conn.close)
-        self.assertEqual(mg.migrate(conn, now=NOW), [1, 2, 3, 4, 5])
+        self.assertEqual(mg.migrate(conn, now=NOW), [1, 2, 3, 4, 5, 6])
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertEqual(tables, EXPECTED_TABLES)
         self.assertEqual(conn.execute("SELECT version, name FROM intel_schema_migrations").fetchall(),
                          [(1, "intelligence_metadata"), (2, "rights_history_and_dedup"),
                           (3, "master_register"), (4, "register_evidence_unlinked"),
-                          (5, "register_merge_proposals")])
+                          (5, "register_merge_proposals"), (6, "history_cannot_be_replaced")])
 
     def test_replay_is_a_no_op_and_two_fresh_builds_have_the_same_schema(self):
         conn = fresh()
@@ -81,7 +81,7 @@ class Migrations(unittest.TestCase):
         self.addCleanup(conn.close)
         self.assertEqual(mg.migrate(conn, mg.load()[:1], now=NOW), [1])
         seeded(conn)
-        self.assertEqual(mg.migrate(conn, now=NOW), [2, 3, 4, 5])
+        self.assertEqual(mg.migrate(conn, now=NOW), [2, 3, 4, 5, 6])
         self.assertEqual(mg.schema_digest(conn), mg.schema_digest(fresh()))
         self.assertEqual(md.ProjectStore(conn, "alpha").count("evidence"), 1)
 
@@ -103,13 +103,33 @@ class Migrations(unittest.TestCase):
 
     def test_a_migration_that_fails_part_way_leaves_nothing_behind(self):
         conn = fresh()
-        broken = mg.load() + [mg.Migration(6, "broken", "c" * 64,
+        broken = mg.load() + [mg.Migration(7, "broken", "c" * 64,
                                            "CREATE TABLE half_done (a INTEGER);\nINSERT INTO no_such_table VALUES (1);\n")]
         with self.assertRaises(sqlite3.OperationalError):
             mg.migrate(conn, broken, now=NOW)
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertNotIn("half_done", tables)
-        self.assertEqual(conn.execute("SELECT max(version) FROM intel_schema_migrations").fetchone()[0], 5)
+        self.assertEqual(conn.execute("SELECT max(version) FROM intel_schema_migrations").fetchone()[0], 6)
+
+    def test_two_runners_on_one_file_apply_each_migration_once(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = str(Path(folder) / "store.sqlite")
+            first, second = mg.connect(path), mg.connect(path)
+            self.addCleanup(first.close)
+            self.addCleanup(second.close)
+            # The second runner reads an empty ledger, then the first applies everything before the second writes.
+            real = mg._ledger
+
+            def stale(conn):
+                applied = real(conn)
+                mg._ledger = real
+                self.assertEqual(mg.migrate(first, now=NOW), [1, 2, 3, 4, 5, 6])
+                return applied
+
+            mg._ledger = stale
+            self.addCleanup(setattr, mg, "_ledger", real)
+            self.assertEqual(mg.migrate(second, now=NOW), [])
+            self.assertEqual(second.execute("SELECT count(*) FROM intel_schema_migrations").fetchone()[0], 6)
 
     def test_the_sql_file_has_no_transaction_statements_for_d1(self):
         for migration in mg.load():
@@ -211,8 +231,102 @@ class Transactions(unittest.TestCase):
     def test_the_commit_receipt_binds_the_written_rows(self):
         store = seeded(fresh())
         expected = md.sha256(md.canonical({"batch": "b1", "input_sha256": "1" * 64, "written": [
-            ["artifact", "art-1"], ["claim", "claim-1"], ["evidence", "ev-1"]]}))
+            ["artifact", "art-1"], ["claim", "claim-1"], ["evidence", "ev-1"]], "contents": [[md.sha256(md.canonical(row)), 1] for row in (
+                ["artifacts", {"project_id": "alpha", "artifact_id": "art-1", "sha256": D1, "bytes": 10,
+                               "media_type": "application/pdf", "storage_state": "quarantine", "batch_id": "b1"}],
+                ["claims", {"project_id": "alpha", "claim_id": "claim-1", "statement": "Revenue grew.",
+                            "status": "asserted", "batch_id": "b1"}],
+                ["evidence", {"project_id": "alpha", "evidence_id": "ev-1", "claim_id": "claim-1", "artifact_id": "art-1",
+                              "locator": "p.3", "stance": "supports", "batch_id": "b1"}])]}))
         self.assertEqual(store.receipts(), [("b1/committed", "batch_committed", expected)])
+
+    def test_the_commit_receipt_changes_when_only_the_content_changes(self):
+        digests = set()
+        for statement in ("Revenue grew.", "Revenue fell."):
+            store = md.ProjectStore(fresh(), "alpha")
+            store.ensure_project(NOW)
+            with store.batch("b1", source="test", source_revision="r1", input_sha256="1" * 64, now=NOW) as w:
+                w.claim("claim-1", statement)
+            digests.add(store.receipts()[0][2])
+        self.assertEqual(len(digests), 2)
+
+    def test_a_batch_id_too_long_for_its_receipt_is_refused_before_any_write(self):
+        store = seeded(fresh())
+        for batch_id in ("", "b" * 119, None):
+            with self.subTest(batch_id=batch_id), self.assertRaises(md.StoreError) as caught:
+                with store.batch(batch_id, source="test", source_revision="r1", input_sha256="2" * 64, now=NOW):
+                    pass
+            self.assertEqual(caught.exception.code, "value_invalid")
+        with store.batch("b" * 118, source="test", source_revision="r1", input_sha256="2" * 64, now=NOW):
+            pass
+        self.assertEqual(store.count("receipts"), 2)
+
+
+class HistoryCannotBeReplaced(unittest.TestCase):
+    """`INSERT OR REPLACE` deletes the old row without firing a delete trigger, so each table needs its own guard."""
+
+    def setUp(self):
+        self.conn = fresh()
+        self.store = seeded(self.conn)
+        with self.store.batch("b2", source="test", source_revision="r1", input_sha256="2" * 64, now=NOW) as w:
+            w.artifact("art-2", D2, 10, "application/pdf")
+            w.right("art-1", "storage", "denied", "synthetic terms", "reviewer-a")
+            w.alias("register", "R-1", "artifact", "art-1")
+            w.alias("register", "C-1", "claim", "claim-1")
+            w.execute("INSERT INTO artifact_sources VALUES ('alpha', 'art-1', 'https://example.com/r', 'v1')")
+            w.execute("INSERT INTO dedup_candidates VALUES ('alpha', 'art-1', 'art-2', 'similar_content', 0.9, 'distinct', 'a', ?)", (NOW,))
+            for record in ("RES-1", "RES-2"):
+                w.execute("INSERT INTO register_resources VALUES ('alpha', ?, '{}', ?, 'b2', 'b2')", (record, D1))
+            w.execute("INSERT INTO register_evidence VALUES ('alpha', 'EV-1', 'RES-1', '{}', ?, 'b2', 'b2')", (D1,))
+            w.execute("INSERT INTO register_versions VALUES ('alpha', 'resource', 'RES-1', ?, '{}', 'b2')", (D1,))
+            w.execute("INSERT INTO register_crosswalk VALUES ('alpha', 'n', 'OLD-1', 'resource', 'RES-1', 'b2')")
+            w.execute("INSERT INTO register_staging VALUES ('alpha', 'b2', 'resources', 2, 'column_count', 'd', '[]')")
+            w.execute("INSERT INTO register_merge_proposals VALUES ('alpha', 'RES-1', 'RES-2', 'review', 2, 'b2', 'distinct', 'a', ?)",
+                      (NOW,))
+
+    def test_replacing_any_row_is_refused_and_leaves_every_row_as_it_was(self):
+        tables = sorted(EXPECTED_TABLES - {"projects", "intel_schema_migrations"})
+        for table in tables:
+            before = self.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2, 3").fetchall()
+            self.assertTrue(before, table)
+            for clause in ("INSERT OR REPLACE", "INSERT OR IGNORE", "INSERT"):
+                with self.subTest(table=table, clause=clause):
+                    with self.assertRaisesRegex(sqlite3.IntegrityError, "duplicate_key"):
+                        self.conn.execute(f"{clause} INTO {table} VALUES ({', '.join('?' for _ in before[0])})", before[0])
+                    self.assertEqual(self.conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2, 3").fetchall(), before)
+
+    def test_identities_and_decisions_cannot_be_deleted_or_renamed(self):
+        for sql in ("DELETE FROM dedup_candidates", "DELETE FROM artifact_sources", "UPDATE artifact_sources SET revision = 'v2'",
+                    "DELETE FROM claims WHERE claim_id = 'claim-1'", "UPDATE claims SET claim_id = 'claim-9'",
+                    "DELETE FROM artifacts WHERE artifact_id = 'art-1'",
+                    "UPDATE register_resources SET resource_id = 'RES-9' WHERE resource_id = 'RES-2'",
+                    "UPDATE register_evidence SET evidence_id = 'EV-9'"):
+            with self.subTest(sql), self.assertRaisesRegex(sqlite3.IntegrityError, "preserved|immutable|final"):
+                self.conn.execute(sql)
+
+    def test_a_pending_candidate_accepts_a_decision_but_not_new_facts(self):
+        with self.store.batch("b3", source="test", source_revision="r1", input_sha256="3" * 64, now=NOW) as w:
+            w.artifact("art-3", "c" * 64, 10, "application/pdf")
+            w.execute("INSERT INTO dedup_candidates VALUES ('alpha', 'art-1', 'art-3', 'similar_content', 0.9, 'pending', NULL, NULL)")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "dedup_decision_final"):
+            self.conn.execute("UPDATE dedup_candidates SET score = 0.1 WHERE right_id = 'art-3'")
+        self.conn.execute("UPDATE dedup_candidates SET status = 'distinct', decided_by = 'a', decided_at = ? WHERE right_id = 'art-3'", (NOW,))
+
+    def test_an_upgrade_from_0005_keeps_sources_and_candidates(self):
+        conn = mg.connect()
+        self.addCleanup(conn.close)
+        mg.migrate(conn, mg.load()[:5], now=NOW)
+        store = md.ProjectStore(conn, "alpha")
+        store.ensure_project(NOW)
+        with store.batch("b1", source="test", source_revision="r1", input_sha256="1" * 64, now=NOW) as w:
+            w.artifact("art-1", D1, 10, "application/pdf")
+            w.artifact("art-2", D2, 10, "application/pdf")
+            w.execute("INSERT INTO artifact_sources VALUES ('alpha', 'art-1', 'https://example.com/r', 'v1')")
+            w.execute("INSERT INTO dedup_candidates VALUES ('alpha', 'art-1', 'art-2', 'similar_content', 0.9, 'same_work', 'a', ?)", (NOW,))
+        rows = [conn.execute(f"SELECT * FROM {table}").fetchall() for table in ("artifact_sources", "dedup_candidates")]
+        self.assertEqual(mg.migrate(conn, now=NOW), [6])
+        self.assertEqual([conn.execute(f"SELECT * FROM {table}").fetchall() for table in ("artifact_sources", "dedup_candidates")], rows)
+        self.assertEqual(mg.schema_digest(conn), mg.schema_digest(self.conn))
 
 
 class ProjectIsolation(unittest.TestCase):

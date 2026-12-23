@@ -250,5 +250,7 @@ def restore(snap: Snapshot, cipher: Cipher, target: sqlite3.Connection, bucket: 
         target.execute("ROLLBACK")
         raise
     return {"format": FORMAT, "manifest_sha256": expected_manifest_sha256, "schema_sha256": m["schema_sha256"],
+            # Nothing decided after this moment is in the target. A right denied since then reads as granted again.
+            "snapshot_created_at": m["created_at"],
             "tables": {t: m["tables"][t]["rows"] for t in TABLES}, "blobs": len(m["blobs"]),
             "recovery_seconds": round(time.perf_counter() - started, 6)}

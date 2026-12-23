@@ -36,7 +36,10 @@ REMOVALS = {
     "jsonl": [(CODE + "strict_jsonl.py", "object_pairs_hook=_no_duplicates, ", "", {"negative"})],
     "attribution": [(CODE + "bundle.py", "if theirs.get(field) != attribution.get(field):", "if False:", {"negative"})],
     "sidecar_isolation": [(WORKFLOW, "pattern: 'platform-{changes,containers,contracts,financial,python,rust,typescript}'",
-                           "pattern: platform-*", {"positive"})],
+                           "pattern: platform-*", {"positive", "negative"}),
+                          (CODE + "isolation.py", "        elif not pattern or not below_verdicts:", "        elif False:", {"negative"}),
+                          (CODE + "isolation.py", 'if any(name.startswith("platform-intelligence") for name in names):', "if False:",
+                           {"negative"})],
     "assertion_conflicts": [(CODE + "assertions.py", "if value in observed:", "if False:", {"negative"})],
     "fixture_semantics": [(CODE + "adapters/financial.py", "for name in sorted(present - admitted):", "for name in ():", {"negative"})],
     "patch_binding": [

@@ -162,6 +162,27 @@ class CleanImport(unittest.TestCase):
         fields = store.select("SELECT fields_json FROM register_evidence WHERE project_id = ? AND evidence_id = 'EV-0002'")
         self.assertIn('"resource_id":"R-18"', fields[0][0])  # the cited historical ID is preserved as evidence
 
+    def test_a_formula_hidden_behind_invisible_characters_is_still_a_formula(self):
+        for lead in ("\n", "\r\n", "\u00a0", "\x0b", "\x0c", "\u2028", "\u3000", "\ufeff", "\u200b", " \n\u00a0", "\t"):
+            for sign in "=+-@":
+                with self.subTest(lead=lead, sign=sign):
+                    self.assertTrue(rg.formula_risk(f"{lead}{sign}HYPERLINK(1)"))
+        for cell in ("\nplain text", "\u00a0" + "12.5", " -3 ", "a=b", "\ufeffTitle"):
+            self.assertFalse(rg.formula_risk(cell), repr(cell))
+
+    def test_unreadable_input_has_a_stable_refusal(self):
+        with self.assertRaises(md.StoreError) as caught:
+            run(fresh()[1], resources=[R_HEAD, res("RES-0001", "lone \ud800 surrogate")])
+        self.assertEqual(caught.exception.code, "cell_encoding_invalid")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "tab.csv"
+            path.write_bytes(b"a,b\n\xff\xfe,1\n")
+            with self.assertRaises(md.StoreError) as caught:
+                rg.read_csv(path)
+            self.assertEqual(caught.exception.code, "csv_invalid")
+            path.write_text("a,b\n" + "x" * 200_000 + ",1\n", encoding="utf-8")
+            self.assertEqual(len(rg.read_csv(path)[1][0]), 200_000)  # read, so the importer can stage it
+
     def test_numbers_and_dash_placeholders_are_not_treated_as_formulas(self):
         _, store = fresh()
         report = run(store, resources=[R_HEAD, res("RES-1", revision="-5", notes="+44"),
@@ -573,7 +594,7 @@ class EvidenceLinkMigration(unittest.TestCase):
         run(store)
         before = {t: conn.execute(f"SELECT * FROM {t} ORDER BY 1, 2").fetchall()
                   for t in ("register_resources", "register_evidence", "register_crosswalk", "register_versions")}
-        self.assertEqual(mg.migrate(conn, now=NOW), [4, 5])
+        self.assertEqual(mg.migrate(conn, now=NOW), [4, 5, 6])
         for table, rows in before.items():
             self.assertEqual(conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall(), rows, table)
         self.assertEqual(mg.schema_digest(conn), mg.schema_digest(fresh()[0]))
@@ -708,6 +729,28 @@ class MergeProposals(unittest.TestCase):
         with self.assertRaises(md.StoreError) as caught:
             reconcile(store, [AUDIT_RECONCILIATION_HEADERS[:-1]] + [r[:-1] for r in RECONCILIATION[1:]])
         self.assertEqual(caught.exception.code, "header_mismatch")
+
+    def test_a_proposal_and_its_reverse_never_both_wait_for_a_decision(self):
+        forward, backward = RECONCILIATION[3], rec("Gemini", "3", "RES-071" + P, "Gemini:4:RES-150" + P, EXACT)
+        _, store = with_live_resources()
+        with self.assertRaises(md.StoreError) as caught:
+            reconcile(store, [RECONCILIATION[0], forward, backward])
+        self.assertEqual(caught.exception.code, "reconciliation_row_invalid")
+        self.assertIn("reverses row 2", str(caught.exception))
+        reconcile(store, [RECONCILIATION[0], forward])
+        with self.assertRaises(md.StoreError) as caught:
+            reconcile(store, [RECONCILIATION[0], backward], batch="R2")
+        self.assertEqual(caught.exception.code, "reconciliation_reversed")
+        self.assertEqual(store.count("register_merge_proposals"), 1)
+
+    def test_a_changed_disposition_is_reported_and_the_recorded_text_is_kept(self):
+        _, store = with_live_resources()
+        self.assertEqual(reconcile(store).changed_dispositions, [])
+        changed = [list(row) for row in RECONCILIATION]
+        changed[3] = rec("Gemini", "4", "RES-150" + P, "Gemini:3:RES-071" + P, DISTINCT)
+        report = reconcile(store, changed, batch="R2")
+        self.assertEqual(report.changed_dispositions, [f"Gemini:4:RES-150{P} -> Gemini:3:RES-071{P}"])
+        self.assertEqual(rg.pending_merges(store), PAIRS)
 
     def test_a_contract_without_a_reconciliation_tab_is_refused(self):
         _, store = fresh()

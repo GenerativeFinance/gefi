@@ -14,6 +14,7 @@ import json
 import sqlite3
 from typing import Any, Iterator
 
+MAX_BATCH_ID = 118  # its receipt id is `<batch_id>/committed`, and identifiers hold at most 128 characters
 RIGHTS = ("storage", "index", "rag", "commercial", "training", "redistribution")
 
 
@@ -35,12 +36,13 @@ def _constraint(error: sqlite3.Error) -> StoreError:
     text = str(error)
     for code in ("alias_target_missing", "alias_immutable", "receipt_append_only", "artifact_identity_immutable",
                  "rights_history_preserved", "dedup_decision_final", "crosswalk_target_missing",
-                 "crosswalk_immutable", "register_history_preserved", "merge_decision_final"):
+                 "crosswalk_immutable", "register_history_preserved", "merge_decision_final",
+                 "source_history_preserved", "artifact_withdrawn_final"):
         if code in text:
             return StoreError(code, text)
     if "FOREIGN KEY" in text:
         return StoreError("reference_missing", text)
-    if "UNIQUE" in text or "PRIMARY KEY" in text:
+    if "UNIQUE" in text or "PRIMARY KEY" in text or "duplicate_key" in text:
         return StoreError("duplicate", text)
     if "CHECK" in text:
         return StoreError("value_invalid", text)
@@ -53,6 +55,7 @@ class Writer:
     def __init__(self, conn: sqlite3.Connection, project_id: str, batch_id: str, now: str):
         self._conn, self.project_id, self.batch_id, self._now = conn, project_id, batch_id, now
         self.written: list[tuple[str, str]] = []
+        self.contents: list[tuple[str, int]] = []  # digest of each statement's values, and the rows it changed
 
     def _insert(self, table: str, row: dict[str, Any]) -> None:
         row = {"project_id": self.project_id, **row}
@@ -62,6 +65,7 @@ class Writer:
             self._conn.execute(f"INSERT INTO {table} ({columns}) VALUES ({marks})", tuple(row.values()))
         except sqlite3.Error as error:
             raise _constraint(error) from error
+        self.contents.append((sha256(canonical([table, row])), 1))
 
     def artifact(self, artifact_id: str, digest: str, size: int, media_type: str, state: str = "quarantine") -> None:
         self._insert("artifacts", {"artifact_id": artifact_id, "sha256": digest, "bytes": size, "media_type": media_type,
@@ -86,9 +90,18 @@ class Writer:
         """Runs one statement inside this batch, with constraint errors mapped to `StoreError` codes. Used by the
         policy modules in this package (rights, dedup). Returns the number of rows changed."""
         try:
-            return self._conn.execute(sql, params).rowcount
+            changed = self._conn.execute(sql, params).rowcount
         except sqlite3.Error as error:
             raise _constraint(error) from error
+        self.contents.append((sha256(canonical([sql, list(params)])), changed))
+        return changed
+
+    def storage_state(self, artifact_id: str, state: str) -> None:
+        """Move an artifact to `approved` or `withdrawn`. A withdrawal is final."""
+        if not self.execute("UPDATE artifacts SET storage_state = ? WHERE project_id = ? AND artifact_id = ?",
+                            (state, self.project_id, artifact_id)):
+            raise StoreError("reference_missing", artifact_id)
+        self.written.append(("artifact_state", f"{artifact_id}/{state}"))
 
     def alias(self, namespace: str, alias: str, entity_kind: str, entity_id: str) -> None:
         self._insert("aliases", {"namespace": namespace, "alias": alias, "entity_kind": entity_kind,
@@ -114,6 +127,8 @@ class ProjectStore:
     def batch(self, batch_id: str, *, source: str, source_revision: str, input_sha256: str, now: str) -> Iterator[Writer]:
         """One all-or-nothing batch. Raises `batch_duplicate` if these input bytes were already committed."""
         conn = self._conn
+        if not isinstance(batch_id, str) or not 1 <= len(batch_id) <= MAX_BATCH_ID:
+            raise StoreError("value_invalid", f"batch_id needs 1 to {MAX_BATCH_ID} characters")
         conn.execute("BEGIN IMMEDIATE")
         try:
             existing = conn.execute("SELECT batch_id FROM batches WHERE project_id = ? AND input_sha256 = ?",
@@ -130,7 +145,8 @@ class ProjectStore:
             yield writer
             conn.execute("UPDATE batches SET state = 'committed' WHERE project_id = ? AND batch_id = ?",
                          (self.project_id, batch_id))
-            payload = sha256(canonical({"batch": batch_id, "input_sha256": input_sha256, "written": writer.written}))
+            payload = sha256(canonical({"batch": batch_id, "input_sha256": input_sha256, "written": writer.written,
+                                        "contents": writer.contents}))
             conn.execute("INSERT INTO receipts (project_id, receipt_id, batch_id, kind, subject_id, payload_sha256, "
                          "created_at) VALUES (?, ?, ?, 'batch_committed', ?, ?, ?)",
                          (self.project_id, f"{batch_id}/committed", batch_id, batch_id, payload, now))
@@ -148,8 +164,9 @@ class ProjectStore:
         return self._conn.execute(f"SELECT count(*) FROM {table} WHERE project_id = ?", (self.project_id,)).fetchone()[0]
 
     def select(self, sql: str, params: tuple = ()) -> list[tuple]:
-        """Read-only query bound to this project. `sql` must filter on `project_id = ?` as its first placeholder;
-        this project's id is passed as that parameter, so a caller cannot read another project by mistake."""
+        """Read-only query. `sql` must filter on `project_id = ?` as its first placeholder, and this project's id is
+        passed as that parameter. This only checks that the filter is written. It does not parse the query, so the
+        caller must also constrain every joined table."""
         if not sql.lstrip().upper().startswith("SELECT") or "project_id = ?" not in sql:
             raise StoreError("query_unscoped", sql[:60])
         return self._conn.execute(sql, (self.project_id, *params)).fetchall()

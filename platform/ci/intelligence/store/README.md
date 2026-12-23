@@ -17,6 +17,7 @@ not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally 
 | `migrations/0003_master_register.sql` | #1622 | Register records, append-only versions, immutable historical-ID crosswalk, staging |
 | `migrations/0004_register_evidence_unlinked.sql` | #1622 | Register evidence may be stored without a resource link |
 | `migrations/0005_register_merge_proposals.sql` | #1622 | Merge proposals from 'Canonical Reconciliation', each waiting for a person's final decision |
+| `migrations/0006_history_cannot_be_replaced.sql` | #1620, #1622, #1623 | Recorded history cannot be replaced, deleted or renamed; one artifact can have several sources |
 | `register.py`, `register_contract.v2.json` | #1622 | Master Register import: header contract, staging, reconciliation by readback |
 | `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
@@ -69,6 +70,9 @@ python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence
 
 - Forward-only. A schema change is a new numbered file, and an applied file must never be edited: the runner refuses
   with `migration_edited`. A database recording a version this code lacks is refused with `migration_unknown`.
+- Recorded history cannot be replaced (`0006`). `INSERT OR REPLACE` would delete a row without firing its delete
+  trigger, so an insert over an existing key is refused as `duplicate` in every table, whatever its conflict clause.
+- A batch receipt binds the values each statement wrote, not only the row names.
 - There are no down migrations. Rollback means restoring the last snapshot taken before the migration (backup and
   restore drill: #1624), then fixing forward.
 - A failed migration leaves the database at the previous version, with no partial tables and no ledger row.
@@ -112,14 +116,17 @@ implies another. Each use needs its chain of rights:
 | redistribution | storage, redistribution |
 
 Admission is deny-by-default. An absent row, an `unknown` decision and a `denied` decision each deny, with reason
-codes `right_absent:<kind>`, `right_unknown:<kind>` and `right_denied:<kind>`. A decision needs a basis and a
+codes `right_absent:<kind>`, `right_unknown:<kind>` and `right_denied:<kind>`. The artifact's own state is checked too:
+a withdrawn artifact is denied for every use and a quarantined one for every use but storage
+(`artifact_not_approved:<state>`). A withdrawal is final. A decision needs a basis and a
 decider. Every decision is appended to `rights_history`, which cannot be edited, and a rights row cannot be deleted.
 
 **Deduplication** never merges or deletes:
 
 - Identical bytes are already one artifact, through content addressing.
 - The same canonical URL at a different revision gives two artifacts. Each has an `artifact_sources` row, and a
-  `same_url_new_revision` candidate pairs them. Canonicalization folds scheme and host case, removes explicit
+  `same_url_new_revision` candidate pairs them. Different bytes at one revision contradict each other and are paired
+  as `same_revision_conflict`. The same bytes at several revisions or URLs are one artifact with several source rows. Canonicalization folds scheme and host case, removes explicit
   default ports and treats an empty path as `/`. The remaining path, query order, encoding and fragment stay
   exact because they may refer to distinct revisions or citations. This can leave equivalent locators for
   semantic or human review. Existing stored identities are kept as recorded.
@@ -169,7 +176,10 @@ traffic. Keep a successful drill record before any operator promotes the restore
    and need separate authorization.
 2. Check out the code revision whose migrations match the manifest.
 3. Restore with the recorded `manifest_sha256` and compare the drill record with the manifest.
-4. Only after comparison does an owner decide whether to switch readers to the restored store.
+4. Replay every withdrawal and every `denied` or `unknown` rights decision recorded after `snapshot_created_at` (in the
+   drill record). The snapshot does not know about them, so a right denied since then reads as `granted` again, and a
+   withdrawn artifact as approved. Restore does not do this step and cannot detect that it was missed.
+5. Only after comparison and replay does an owner decide whether to switch readers to the restored store.
 
 **Proposed targets (not approved; owner decision in #1608):** RPO 24 h (daily snapshot), RTO 4 h, retention of 7
 daily, 4 weekly and 12 monthly snapshots (`backup.PROPOSED_POLICY`). The synthetic drill restores in well under a
