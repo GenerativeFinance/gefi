@@ -71,6 +71,13 @@ The document has these fields:
 
 v2 renames `head_sha` to `sha` and makes `run_id` a decimal string, matching #1609. The controls and refusal reasons are unchanged. GitHub's metadata still gives `workflow_run.id` as an integer, and the collector compares its decimal form with the expected `run_id`; a string or boolean `id` is `run_mismatch`. No v1 document was ever produced outside tests.
 
+## Handing the bytes on
+
+`collect(..., deliver=handler)` passes the verified archive bytes to `handler`, for example
+`bounded_archive.extract_to_quarantine`. A refused, quarantined or duplicate artifact never reaches it. If the handler
+raises, the ledger is not updated, so the artifact can be collected again.
+`tests/test_intelligence_pipeline.py` runs the whole path: download, quarantine, strict JSONL, intake and queue.
+
 ## Configuration
 
 `Policy(repository, download_hosts, max_redirects=3, max_archive_bytes=64 MiB, max_entries=256, max_entry_bytes=16 MiB, max_total_bytes=128 MiB, max_ratio=100)`
