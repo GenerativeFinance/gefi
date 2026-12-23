@@ -1685,7 +1685,8 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       .map((row: Context) => [row.scenarioName, row.modelVersion])).toEqual([["Downside", 2]]);
   });
 
-  it("builds an evidence bundle from every stored cash run, live and after restore (#1262)", async () => {
+  // ci/run.py requires each named case to pass in exactly one phase, so the live and restored readings are two cases.
+  for (const phase of ["live", "after restore"]) it.runIf(restored === (phase === "after restore"))(`builds an evidence bundle from every stored cash run ${phase} (#1262)`, async () => {
     const stored = await first.transaction(org, async state => state.cashRuns.map(row => {
       const find = <T extends { id: string }>(rows: T[], id: string | null) => rows.find(candidate => candidate.id === id);
       const receipt = find(state.runOutputs, row.receiptId)?.receipt as { artifact: { id: string } } | undefined;
