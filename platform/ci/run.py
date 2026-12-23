@@ -114,6 +114,10 @@ POSTGRES_FIXTURES = {
     "test-approved-runs.sh": {
         "postgres-approved-runs": "tests/approved-runs.test.ts",
     },
+    # #1575: stored revisions, approvals and decisions on suggestions.
+    "test-assisted-records.sh": {
+        "postgres-assisted-records": "tests/assisted-records.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
