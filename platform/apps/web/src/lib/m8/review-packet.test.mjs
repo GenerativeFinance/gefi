@@ -27,8 +27,14 @@ test("the baseline has no shortfall finding and its percentages read as percenta
 test("a conditional approval is blocked until each critical finding is named", () => {
   const findings = reviewFindings(downside);
   assert.deepEqual(checkDecision("changes_requested", "  ", findings), {
-    ok: false, field: "reason", message: "Add a reason and any remaining conditions.", findingIds: [],
+    ok: false, field: "reason", message: "Enter a reason of at least 10 characters.", findingIds: [],
   });
+  // Short text is refused like blank text; nine characters after trimming is still too short.
+  assert.deepEqual(checkDecision("changes_requested", "  Too short ".slice(0, 11), findings), {
+    ok: false, field: "reason", message: "Enter a reason of at least 10 characters.", findingIds: [],
+  });
+  assert.deepEqual(checkDecision("rejected", "  123456789  ", findings).ok, false);
+  assert.deepEqual(checkDecision("rejected", "1234567890", findings), { ok: true });
   const blocked = checkDecision("approved_with_conditions", "Looks fine", findings);
   assert.equal(blocked.ok, false);
   assert.deepEqual(blocked.findingIds, ["F-1"]);
@@ -36,7 +42,9 @@ test("a conditional approval is blocked until each critical finding is named", (
   assert.deepEqual(checkDecision("approved_with_conditions", "Approve only once F-1 is funded by July 2028", findings), { ok: true });
   assert.deepEqual(checkDecision("changes_requested", "Fund the gap", findings), { ok: true });
   // F-10 does not count as naming F-1.
-  assert.equal(checkDecision("approved_with_conditions", "see F-10", findings).ok, false);
+  const f10 = checkDecision("approved_with_conditions", "see F-10 for the condition", findings);
+  assert.equal(f10.ok, false);
+  assert.deepEqual(f10.findingIds, ["F-1"]);
 });
 
 test("a decision on another run of the model is kept and reported, not reused", () => {

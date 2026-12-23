@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 import native_profiles
-from native_profiles import (ARTIFACTS, FROZEN_OWNERS, GENUINE_CHECKS, HISTORICAL_ADMITTED_RECEIPTS, REQUIREMENT,
+from native_profiles import (ARTIFACTS, DRIZZLE, FROZEN_OWNERS, GENUINE_CHECKS, HISTORICAL_ADMITTED_RECEIPTS, REQUIREMENT,
                              RUNNER_ROOT, Rejected, assess_native, job_inventory, measured_counts, required_set,
                              resource_inventory, sha)
 from run import counts
@@ -193,9 +193,14 @@ class CompatibilityMigrations(Records):
     def admitted(self, owner=ADMITTED_OWNER, migrations=None, digest=True, edit_after_receipt=False, receipt_changes=()):
         verified, _ = native_profiles.admitted_inventory()
         proof = self.write("native_artifact", "public-proof.bin", "proof")
+        applied = journal_migrations(15) if migrations is None else migrations
         report = {**self.detail(), "cases": admitted_cases(), "verificationDispatches": len(verified),
                   "normalBinarySha256": "c" * 64, "artifactSha256": sha(proof), "ownerSourceRevision": owner,
-                  "migrations": journal_migrations(15) if migrations is None else migrations}
+                  "migrations": applied}
+        if owner == self.revision:
+            journal = DRIZZLE / "meta/_journal.json"
+            report["migrationJournal"] = {"entries": len(json.loads(journal.read_text(encoding="utf-8"))["entries"]),
+                                          "sha256": sha(journal)}
         written = self.write("native_artifact", "report.json", report)
         receipt = {**self.detail(), "requiredGateSatisfied": True, "cases": len(report["cases"]), "ownerSourceRevision": owner,
                    "migrations": len(report["migrations"])}

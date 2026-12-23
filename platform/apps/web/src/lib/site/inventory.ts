@@ -9,6 +9,7 @@
  * Both mappings are a design proposal awaiting owner confirmation (see PR notes).
  */
 import definitions from "../m8/catalogue-definitions.json" with { type: "json" };
+import { RESULT_KINDS } from "../m8/result-kind.ts";
 
 export type Availability = "run" | "sample" | "spec" | "down";
 export type Job = "forecast-cash" | "valuations" | "portfolio" | "risk" | "credit" | "deals" | "other";
@@ -115,4 +116,65 @@ export function filterInventory({ q = "", job = "", availability = "" }: Catalog
   const order: Availability[] = ["run", "sample", "spec", "down"];
   results.sort((a, b) => order.indexOf(a.availability) - order.indexOf(b.availability) || a.name.localeCompare(b.name));
   return { results, facetCounts: countBy(byQueryAndJob), facetTotal: byQueryAndJob.length };
+}
+
+/** G02-S01 summary: available to run + sample available + research specification (+ temporarily unavailable) = total. */
+export function catalogueSummary(entries: readonly InventoryEntry[] = INVENTORY) {
+  const c = countBy(entries);
+  return { ...c, total: c.run + c.sample + c.spec + c.down };
+}
+
+/**
+ * The result kind a card's result would carry if opened (G02-S06 labels). A temporarily unavailable
+ * calculator is still browser-local; a research specification has no result, so null.
+ */
+export function catalogueResultKind(entry: Pick<InventoryEntry, "availability">): string | null {
+  if (entry.availability === "run" || entry.availability === "down") return RESULT_KINDS.browser_local.label;
+  if (entry.availability === "sample") return `${RESULT_KINDS.demo_fixture.label} · synthetic sample`;
+  return null;
+}
+
+export type CatalogueState = "all" | "filtered" | "empty";
+
+/** Count line and filter sentences for the catalogue; `matches` is the length of the same filterInventory result the cards use. */
+export function describeCatalogueQuery({ q = "", job = "", availability = "" }: CatalogueQuery, matches: number, total = INVENTORY.length) {
+  const jobLabel = JOBS.find((j) => j.id === job)?.label.toLowerCase();
+  const availLabel = (AVAILABILITY_LABEL as Record<string, string | undefined>)[availability]?.toLowerCase();
+  const query = q.trim();
+  const parts = [query, jobLabel, availLabel].filter(Boolean) as string[];
+  if (!parts.length) return { state: "all" as CatalogueState, countLine: `${matches} of ${total} models shown`, describe: "", appliedLine: "", remainingLine: "" };
+  const describe = `“${parts.join(" · ")}”`;
+  const applied = [query && `search “${query}”`, jobLabel && `job “${jobLabel}”`, availLabel && `availability “${availLabel}”`].filter(Boolean);
+  const remaining = total - matches;
+  return {
+    state: (matches === 0 ? "empty" : "filtered") as CatalogueState,
+    countLine: `${matches} of ${total} models match ${describe}`,
+    describe,
+    appliedLine: `Filters applied: ${applied.join(", ")}.`,
+    remainingLine: remaining > 0
+      ? `The other ${remaining} ${remaining === 1 ? "record is" : "records are"} still in the catalogue and ${remaining === 1 ? "comes" : "come"} back when you clear the filters.`
+      : "",
+  };
+}
+
+/** G02-S01 "Model records, example rows": a few records shown as a table, in catalogue order. */
+export const EXAMPLE_ROW_SLUGS = [
+  "cash-flow-runway", "credit-oracle", "renewable-project-modeler", "fund-cash-flow-modeler", "lp-treasury-cash-management",
+] as const;
+
+const OPENABLE: Record<Availability, string> = {
+  run: "Calculator and worked example",
+  sample: "Synthetic evaluation EVAL-0440",
+  spec: "Specification page",
+  down: "Worked example and method (calculator temporarily unavailable)",
+};
+
+/**
+ * Example rows drawn from the same filtered results the cards use, so a search or filter narrows the
+ * table too and an empty search shows no rows. Result kind is "None" for a research specification.
+ */
+export function catalogueExampleRows(results: readonly InventoryEntry[]) {
+  return results
+    .filter((e) => (EXAMPLE_ROW_SLUGS as readonly string[]).includes(e.slug))
+    .map((e) => ({ entry: e, openable: OPENABLE[e.availability], resultKind: catalogueResultKind(e) ?? "None" }));
 }

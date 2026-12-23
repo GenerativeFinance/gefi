@@ -21,7 +21,7 @@ Every finding is listed with a stable code, whatever the verdict. Nothing here i
 Usage, from platform/:
 
     python ci/intelligence/manifest.py build --dir ci-results --lane python      # attribution from GITHUB_* env
-    python ci/intelligence/manifest.py verify --dir ci-results --sha <40-hex> [--run-id N --run-attempt N --job J]
+    python ci/intelligence/manifest.py verify --dir ci-results --sha <40-hex> --repository OWNER/NAME [--run-id N --run-attempt N --job J]
 
 Stdlib only.
 """
@@ -261,17 +261,23 @@ def verdict_of(findings):
 def verify(directory, expected=None):
     """Verify `directory`'s manifest against its files and the caller's `expected` attribution fields.
 
-    `expected` is a dict of attribution fields the consumer knows independently (at least `sha`); a field the caller
-    does not pass is not compared. Returns {"verdict", "findings", "manifest_sha256", "attribution", "lane"}.
+    `expected` is a dict of attribution fields the consumer knows independently: at least `repository` and `sha` (a
+    fork runs the same commit); a field the caller does not pass is not compared. Returns {"verdict", "findings", "manifest_sha256", "attribution", "lane", "artifacts"};
+    `artifacts` is the manifest's list once it parses (None before), for `bundle.bind`.
     """
     root = Path(directory)
-    result = {"verdict": None, "findings": [], "manifest_sha256": None, "attribution": None, "lane": None}
+    result = {"verdict": None, "findings": [], "manifest_sha256": None, "attribution": None, "lane": None, "artifacts": None}
     findings = result["findings"]
     expected = dict(expected or {})
     if not expected.get("sha"):
         findings.append({"code": "expectation_invalid", "detail": "sha is required"})
     elif not _SHA1.fullmatch(str(expected["sha"])):
         findings.append({"code": "expectation_invalid", "detail": "sha is not 40 lowercase hex"})
+    # A fork's run builds the same commit, so a commit alone does not say whose evidence this is.
+    if not expected.get("repository"):
+        findings.append({"code": "expectation_invalid", "detail": "repository is required"})
+    elif not isinstance(expected["repository"], str) or not _REPOSITORY.fullmatch(expected["repository"]):
+        findings.append({"code": "expectation_invalid", "detail": "repository is not owner/name"})
     path = root / MANIFEST_NAME
     if path.is_symlink() or (path.exists() and not path.is_file()):
         findings.append({"code": "unsafe_entry", "path": MANIFEST_NAME})
@@ -292,7 +298,8 @@ def verify(directory, expected=None):
         findings.append({"code": "manifest_malformed", "detail": problem})
         result["verdict"] = verdict_of(findings)
         return result
-    result.update(manifest_sha256=manifest["manifest_sha256"], attribution=manifest["attribution"], lane=manifest["lane"])
+    result.update(manifest_sha256=manifest["manifest_sha256"], attribution=manifest["attribution"], lane=manifest["lane"],
+                  artifacts=manifest["artifacts"])
     body = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
     if canonical.digest(body) != manifest["manifest_sha256"]:
         findings.append({"code": "manifest_digest_mismatch"})
@@ -346,7 +353,7 @@ def main(argv=None, env=None):
     check = sub.add_parser("verify", help="verify <dir>/artifact-manifest.json; prints the result as JSON")
     check.add_argument("--dir", required=True)
     check.add_argument("--sha", required=True)
-    check.add_argument("--repository")
+    check.add_argument("--repository", required=True)
     check.add_argument("--run-id")
     check.add_argument("--run-attempt", type=int)
     check.add_argument("--job")
@@ -363,8 +370,8 @@ def main(argv=None, env=None):
         Path(args.dir, MANIFEST_NAME).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
         print(json.dumps({"written": True, "manifest_sha256": manifest["manifest_sha256"], "artifacts": len(manifest["artifacts"])}))
         return 0
-    expected = {"sha": args.sha}
-    for field, value in (("repository", args.repository), ("run_id", args.run_id), ("run_attempt", args.run_attempt), ("job", args.job)):
+    expected = {"sha": args.sha, "repository": args.repository}
+    for field, value in (("run_id", args.run_id), ("run_attempt", args.run_attempt), ("job", args.job)):
         if value is not None:
             expected[field] = value
     result = verify(args.dir, expected)

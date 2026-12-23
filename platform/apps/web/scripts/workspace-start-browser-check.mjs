@@ -5,10 +5,16 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
+import { baselineDraft, calculateSessionRun } from "../src/lib/m8/model-workspace.ts";
+import { resumeResultText } from "../src/lib/m8/home-start.ts";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3217";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-s05-start";
 mkdirSync(output, { recursive: true });
+// G01-S09 result line: the figures the existing calculator gives for the inputs this check types (A-03 = 3%).
+const sample = calculateSessionRun({ ...baselineDraft(), "A-03": "3" }, 1);
+assert.ok(sample.ok);
+const expectedResult = resumeResultText(sample.run);
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const errors = [];
 const observations = [];
@@ -65,6 +71,7 @@ try {
     await start.getByRole("heading", { name: "Resume analysis" }).waitFor();
     assert.match(await start.innerText(), new RegExp(`${runId}[\\s\\S]*MDL-0007 v1\\.3`));
     assert.match(await start.innerText(), /Kept in this browser tab only/);
+    assert.equal((await start.getByTestId("resume-result").innerText()).trim(), expectedResult, `${width}: result line`);
     await page.screenshot({ path: `${output}/home-resume-${width}.png`, fullPage: width <= 390 });
     // The run ID is shown above; the action label stays short enough to fit inside the button at 320 px.
     const resumeLink = start.getByRole("link", { name: "Resume this run" });
@@ -117,6 +124,25 @@ try {
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/models\/builder\?source=demo&model=MDL-0007$/);
   console.log("projects destination, catalogue link, signed-out state and keyboard path verified");
+
+  // G01-S09 after reload: the reload clears the tab-only run; Home names the lost run once and offers the sample.
+  page.on("dialog", (dialog) => dialog.accept());
+  const home = page.getByTestId("overview-start");
+  await page.getByLabel(/Revenue growth · A-03/).fill("3");
+  await page.getByRole("button", { name: "Calculate local snapshot" }).first().click();
+  await page.waitForURL(/run=LOCAL-RUN-/);
+  const lostRun = new URL(page.url()).searchParams.get("run");
+  await page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link", { name: "Home", exact: true }).click();
+  await page.waitForURL(/\/home$/);
+  await home.getByRole("heading", { name: "Resume analysis" }).waitFor();
+  await page.reload({ waitUntil: "networkidle" });
+  await home.getByRole("heading", { name: "Your local run was cleared by the reload" }).waitFor();
+  assert.match(await home.innerText(), new RegExp(`${lostRun} existed only in the previous page load and cannot be resumed`));
+  assert.equal(await home.getByRole("link", { name: "Open the local sample" }).getAttribute("href"), "/models/builder?source=demo&model=MDL-0007");
+  await page.screenshot({ path: `${output}/home-after-reload-1440.png` });
+  await page.reload({ waitUntil: "networkidle" });
+  await home.getByRole("heading", { name: "Start with the local sample" }).waitFor();
+  console.log(`after-reload state verified (run ${lostRun})`);
   console.log(JSON.stringify({ primaryTaskPosition: observations }, null, 2));
   assert.deepEqual(errors, []);
 } finally {

@@ -22,6 +22,12 @@ export type Finding = Readonly<{
 }>;
 
 
+/** What MDL-0007 v1.3 does not model. Shared by the review packet (F-3) and the report's Limitations section. */
+export const MODEL_SCOPE_LIMITATION = "No financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.";
+/** G02-S12: a decision draft needs a reason of at least this many characters (after trimming). */
+export const MIN_REASON_LENGTH = 10;
+export const REASON_TOO_SHORT = `Enter a reason of at least ${MIN_REASON_LENGTH} characters.`;
+
 export function reviewFindings(run: RunSnapshot): Finding[] {
   const summary = summarizeRun(run);
   const findings: Finding[] = [];
@@ -100,7 +106,7 @@ export function reviewFindings(run: RunSnapshot): Finding[] {
     severity: "major",
     category: "Model scope",
     owner: null, suggestedRole: "Reviewer", status: "open",
-    statement: "No financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.",
+    statement: MODEL_SCOPE_LIMITATION,
     implication: "Cash timing and anything after Dec 2028 are outside this result.",
     citation: { label: `${run.id} · MDL-0007 v1.3`, view: "reviews", anchor: "snapshot-inputs" },
     origin: "Deterministic template",
@@ -114,11 +120,11 @@ export type DecisionCheck =
   | { ok: true }
   | { ok: false; field: "reason"; message: string; findingIds: string[] };
 
-// A reason is always required. A conditional approval must name every open critical finding it is conditioned on;
+// A reason of at least 10 characters is always required. A conditional approval must name every open critical finding it is conditioned on;
 // otherwise the draft is blocked and the reviewer is pointed back to the rationale. "Approve" is not offered at all.
 export function checkDecision(choice: string, reason: string, findings: readonly Finding[]): DecisionCheck {
   const text = reason.trim();
-  if (!text) return { ok: false, field: "reason", message: "Add a reason and any remaining conditions.", findingIds: [] };
+  if (text.length < MIN_REASON_LENGTH) return { ok: false, field: "reason", message: REASON_TOO_SHORT, findingIds: [] };
   if (choice !== "approved_with_conditions") return { ok: true };
   const missing = findings
     .filter((f) => f.severity === "critical" && !new RegExp(`\\b${f.id}\\b`).test(text))

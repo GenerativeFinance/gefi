@@ -1,9 +1,15 @@
 import { createHash } from 'node:crypto';
-import { postgresRepository } from '@gefi/db';
+import { postgresRepository, type MemoryStore } from '@gefi/db';
 import type { Principal } from '../authorization.js';
 import { privacyExposureLedger, pythonReferenceAccountant } from '../privacy-ledger.js';
 
 type Fixture = { principal: Principal; releaseId: string; receiverUrl: string };
+
+function stagedArtifact(state: MemoryStore, modelId: string, digest: string) {
+    return state.artifacts.find(item =>
+        item.modelId === modelId && item.sha256 === digest &&
+        createHash('sha256').update(item.content).digest('hex') === digest);
+}
 
 async function run() {
     const databaseUrl = process.env.TEST_PRIVACY_LEDGER_DATABASE_URL;
@@ -23,6 +29,7 @@ async function run() {
     const repository = postgresRepository(databaseUrl);
     const ledger = privacyExposureLedger(repository, principal.organizationId, {
         account: pythonReferenceAccountant({ python, accountantRoot, expectedSourceRevision }),
+        verifyStagedArtifact: (state, modelId, digest) => !!stagedArtifact(state, modelId, digest),
     });
     try {
         const { release, newlyMarked } = await ledger.markPossible(principal, releaseId);
@@ -31,9 +38,8 @@ async function run() {
             return;
         }
         const content = await repository.transaction(principal.organizationId, async state => {
-            const artifact = state.artifacts.find(item =>
-                item.modelId === release.modelId && item.sha256 === release.artifactDigest);
-            if (!artifact || createHash('sha256').update(artifact.content).digest('hex') !== release.artifactDigest) {
+            const artifact = stagedArtifact(state, release.modelId, release.artifactDigest);
+            if (!artifact) {
                 throw new Error('Staged fixture digest mismatch');
             }
             return artifact.content;

@@ -11,6 +11,7 @@ import unittest
 
 from gefi_quant.cash import NumericalError, amount
 from gefi_quant.working_capital import schedule_collections, working_capital_period
+from gefi_quant.working_capital_101 import forecast_working_capital_101, working_capital_period_101
 
 MAX = 2**63 - 1
 
@@ -73,6 +74,30 @@ class InvoiceRowCodes(unittest.TestCase):
         self.assertEqual(out["rows"][0]["status"], "missing_due_date")
         self.assertEqual(out["amountByStatusMinor"]["missing_due_date"], "1000")
         self.assertEqual(out["ageingReconciliationResidualMinor"], "0")
+
+
+class WorkingCapitalRangeSuccessor(unittest.TestCase):
+    def test_preserves_the_highest_valid_effect_and_refuses_the_next_cent(self):
+        valid = working_capital_period_101(boundary(0))
+        self.assertEqual(valid, {**working_capital_period(boundary(0)), "modelVersion": "working-capital-1.0.1"})
+        with self.assertRaises(NumericalError) as raised:
+            working_capital_period_101(boundary(1))
+        self.assertEqual((raised.exception.code, raised.exception.field), ("AMOUNT_RANGE", "workingCapitalCashEffectMinor"))
+        with self.assertRaisesRegex(NumericalError, "AMOUNT_RANGE"):
+            working_capital_period_101(boundary(2))
+
+    def test_forecast_cannot_return_a_period_with_an_unrepresentable_effect(self):
+        config = boundary(1)
+        forecast = {key: config.pop(key) for key in ("currency", "minorDigits", "opening")}
+        with self.assertRaises(NumericalError) as raised:
+            forecast_working_capital_101({**forecast, "periods": [config]})
+        self.assertEqual((raised.exception.code, raised.exception.field), ("AMOUNT_RANGE", "workingCapitalCashEffectMinor"))
+        valid = forecast_working_capital_101({
+            **forecast, "opening": boundary(0)["opening"], "periods": [{**config, "collectionsMinor": "0"}],
+        })
+        self.assertEqual(valid["modelVersion"], "working-capital-1.0.1")
+        self.assertEqual(valid["periods"][0]["modelVersion"], valid["modelVersion"])
+        self.assertEqual(valid["periods"][0]["workingCapitalCashEffectMinor"], str(MAX))
 
 
 if __name__ == "__main__":

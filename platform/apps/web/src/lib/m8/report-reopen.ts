@@ -23,15 +23,29 @@ export type ReopenedComparison = Readonly<{
   note: string;
 }>;
 
+/** G02-S15: one value as the file records it and as recomputed now. `recomputed` is null when not rechecked. */
+export type ReopenRow = Readonly<{
+  name: string;
+  recorded: string;
+  recomputed: string | null;
+  match: "Yes" | "No" | "Not rechecked";
+}>;
+
 export type Reopened = Readonly<{
   runId: string;
   modelId: string;
   modelVersion: string;
   assumptionVersion: string;
   growth: number;
-  closing: number;
+  /** Recomputed closing cash; null when the file names a model version this page cannot recalculate. */
+  closing: number | null;
   runway: number | null;
   reproduced: boolean;
+  /** False only for another MDL-0007 version: its values are shown as recorded, not rechecked. */
+  rechecked: boolean;
+  rows: readonly ReopenRow[];
+  /** The six inputs as stored in the file, for recalculating them in the workspace. */
+  assumptions: readonly Assumption[];
   findings: readonly string[];
   comparison: ReopenedComparison | null;
   draftInclusion: string;
@@ -54,10 +68,11 @@ export function reopenReport(text: string): ReopenResult {
   }
   if (!isObject(data) || data.format !== REPORT_FORMAT)
     return fail(`This is not a GeFi local report (expected format ${REPORT_FORMAT}). Choose a report downloaded from this page.`);
-  if (data.modelId !== "MDL-0007" || data.modelVersion !== "1.3")
+  if (data.modelId !== "MDL-0007" || typeof data.modelVersion !== "string")
     return fail("This report names a model this calculator cannot reproduce. Only MDL-0007 v1.3 reports can be checked here.");
   const runId = typeof data.runId === "string" ? data.runId : "";
   if (!/^[A-Za-z0-9-]{3,80}$/.test(runId)) return fail("The report has no readable run ID, so it cannot be tied to a run.");
+  if (data.modelVersion !== "1.3") return notRechecked(data, runId);
 
   // Inputs: exactly the six assumption IDs of the fixed graph, each with a finite value and its unit.
   const raw = Array.isArray(data.assumptions) ? data.assumptions : [];
@@ -111,6 +126,28 @@ export function reopenReport(text: string): ReopenResult {
     };
   }
 
+  const firstNegative = periods.find((p) => p.cash < 0);
+  const rows: ReopenRow[] = [
+    row("Closing cash, Dec 2028", recordedMoney(summary.closing), usdText(closing), finite(summary.closing) && SAME(summary.closing, closing)),
+    row("Runway", recordedRunwayText(recordedRunway), runwayText(runway), recordedRunway === (runway === null ? "24+" : String(runway))),
+    (() => {
+      const r = recordedFirstNegative(summary.firstNegative);
+      const same =
+        r.kind === "none" ? !firstNegative : r.kind === "month" && !!firstNegative && r.label === firstNegative.label && SAME(r.cash, firstNegative.cash);
+      return row("First month below zero", r.text, firstNegative ? `${firstNegative.label} (${usdText(firstNegative.cash)})` : "None through Dec 2028", same);
+    })(),
+  ];
+  if (rows[2].match === "No") findings.push(`Recorded first month below zero ${rows[2].recorded}; its inputs give ${rows[2].recomputed}.`);
+  if (comparison)
+    rows.push(
+      row(
+        `Difference, ${comparison.baseRunId} minus ${comparison.comparisonRunId}`,
+        usdText(comparison.recordedDifference),
+        usdText(comparison.recomputedDifference),
+        comparison.holds,
+      ),
+    );
+
   return {
     ok: true,
     report: {
@@ -122,14 +159,81 @@ export function reopenReport(text: string): ReopenResult {
       closing,
       runway,
       reproduced: findings.length === 0,
+      rechecked: true,
+      rows,
+      assumptions,
       findings,
       comparison,
-      draftInclusion:
-        data.unsubmittedDecisionDraftInclusion === "included_by_user_choice"
-          ? "Includes unsubmitted review text, by the downloader's choice."
-          : data.unsubmittedDecisionDraftInclusion === "excluded"
-            ? "A review draft existed; its text was left out."
-            : "No review draft text.",
+      draftInclusion: draftInclusionText(data.unsubmittedDecisionDraftInclusion),
+    },
+  };
+}
+
+const row = (name: string, recorded: string, recomputed: string, same: boolean): ReopenRow => ({
+  name,
+  recorded,
+  recomputed,
+  match: same ? "Yes" : "No",
+});
+const recordedMoney = (v: unknown) => (finite(v) ? usdText(v) : "— (not recorded in the file)");
+const recordedRunwayText = (v: unknown) =>
+  v === "24+" ? `${HORIZON_MONTHS}+ months` : typeof v === "string" && /^\d{1,2}$/.test(v) ? `${v} months` : "— (not recorded in the file)";
+function recordedFirstNegative(v: unknown):
+  | { kind: "none"; text: string }
+  | { kind: "month"; label: string; cash: number; text: string }
+  | { kind: "unreadable"; text: string } {
+  if (v === undefined || v === null) return { kind: "none", text: "None through Dec 2028" };
+  if (isObject(v) && typeof v.label === "string" && finite(v.cash))
+    return { kind: "month", label: v.label, cash: v.cash, text: `${v.label} (${usdText(v.cash)})` };
+  return { kind: "unreadable", text: "— (unreadable in the file)" };
+}
+function draftInclusionText(v: unknown) {
+  return v === "included_by_user_choice"
+    ? "Includes unsubmitted review text, by the downloader's choice."
+    : v === "excluded"
+      ? "A review draft existed; its text was left out."
+      : "No review draft text.";
+}
+
+/**
+ * G02-S15.version: an MDL-0007 file made with another model version. Its recorded values are shown as recorded,
+ * never recalculated under v1.3 and presented as the same result.
+ */
+function notRechecked(data: Record<string, unknown>, runId: string): ReopenResult {
+  const modelVersion = String(data.modelVersion);
+  if (!/^[0-9A-Za-z.-]{1,20}$/.test(modelVersion)) return fail("The report has no readable model version, so it cannot be tied to a model.");
+  const summary = isObject(data.summary) ? data.summary : {};
+  const growthRaw = Array.isArray(data.assumptions) ? data.assumptions.find((a) => isObject(a) && a.id === "A-03") : undefined;
+  const growth = isObject(growthRaw) && finite(growthRaw.value) ? growthRaw.value : Number.NaN;
+  const rows: ReopenRow[] = [
+    { name: "Closing cash, Dec 2028", recorded: recordedMoney(summary.closing), recomputed: null, match: "Not rechecked" },
+    { name: "Runway", recorded: recordedRunwayText(summary.runway), recomputed: null, match: "Not rechecked" },
+    { name: "First month below zero", recorded: recordedFirstNegative(summary.firstNegative).text, recomputed: null, match: "Not rechecked" },
+  ];
+  if (isObject(data.comparison) && typeof data.comparison.comparisonRunId === "string" && /^[A-Za-z0-9-]{3,80}$/.test(data.comparison.comparisonRunId))
+    rows.push({
+      name: `Difference, ${runId} minus ${data.comparison.comparisonRunId}`,
+      recorded: recordedMoney(data.comparison.closingDifference),
+      recomputed: null,
+      match: "Not rechecked",
+    });
+  return {
+    ok: true,
+    report: {
+      runId,
+      modelId: "MDL-0007",
+      modelVersion,
+      assumptionVersion: typeof data.assumptionVersion === "string" ? data.assumptionVersion : "not recorded",
+      growth,
+      closing: null,
+      runway: null,
+      reproduced: false,
+      rechecked: false,
+      rows,
+      assumptions: [],
+      findings: [],
+      comparison: null,
+      draftInclusion: draftInclusionText(data.unsubmittedDecisionDraftInclusion),
     },
   };
 }

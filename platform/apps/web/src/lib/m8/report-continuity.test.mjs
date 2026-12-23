@@ -22,7 +22,7 @@ test("the 3% growth case summarizes to USD −927,715 and links to its own repor
   const summary = summarizeRun(local("LOCAL-RUN-b", { "A-03": 0.03 }));
   assert.equal(formatUsd(summary.closingCash), "USD −927,715");
   assert.equal(summary.runway, 20);
-  assert.equal(summary.href,"/reports?model=MDL-0007&source=demo&run=LOCAL-RUN-b");
+  assert.equal(summary.href,"/reports?model=MDL-0007&source=demo&run=LOCAL-RUN-b&compare=RUN-2291");
 });
 
 test("positive amounts carry no sign", () => {

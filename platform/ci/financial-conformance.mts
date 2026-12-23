@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bytesDigest, digest, DOMAIN_VERSION, type Admission } from "../packages/schemas/src/domain/common.ts";
@@ -11,7 +11,7 @@ import { admitOwnerReferenceStudies } from "./financial-owner-reference-admissio
 import { experimentCoverage } from "./experiment-coverage.mts";
 import { checkWallClockDeclaration, GFM_REPLAY_WALL_CLOCK_ENFORCED, replayGfmExperiments } from "./gfm-replay.mts";
 import { fileSha256, gfmManifestV2, summarizeManifestV2, type GfmProtocol } from "./gfm-manifest-v2.mts";
-import { GFM_REPORT_DETAIL_ENFORCED, admitGfmExperiments, loadProtocols, producerIdentity } from "./gfm-experiment-admission.mts";
+import { GFM_REPORT_DETAIL_ENFORCED, admitGfmExperiments, loadProtocols, producerIdentity, reportDetailSummary } from "./gfm-experiment-admission.mts";
 import { checkModelDeclarations } from "./model-declarations.mts";
 import { checkModelEvidenceRegister } from "./model-evidence-register.mts";
 import { discoverRegisteredStudies } from "./registered-studies.mts";
@@ -71,8 +71,8 @@ let sourceRevision: string | undefined;
 let stage = "checkout";
 let stageDetail: string | undefined;
 
-function command(program: string, args: string[], env = pythonEnv) {
-  const result = spawnSync(program, args, { cwd: root, env, encoding: "utf8", timeout: 120_000, maxBuffer: 4 * 1024 * 1024 });
+function command(program: string, args: string[], env = pythonEnv, timeout = 120_000) {
+  const result = spawnSync(program, args, { cwd: root, env, encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024 });
   if (result.stderr) process.stderr.write(result.stderr);
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${program} failed with exit code ${result.status}: ${result.stdout}`);
@@ -173,7 +173,8 @@ async function run() {
   const vitestReport = join(output, "vitest.json");
   stage = "typescript-suite";
   try {
-    command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--reporter=json", `--outputFile=${vitestReport}`], { ...pythonEnv, ...reportEnv });
+    // The calc suite includes the independent Python reference run, whose own limit is 180 s.
+    command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--reporter=json", `--outputFile=${vitestReport}`], { ...pythonEnv, ...reportEnv }, 300_000);
   } finally {
     if (existsSync(vitestReport)) {
       const ts = JSON.parse(readFileSync(vitestReport, "utf8"));
@@ -190,7 +191,7 @@ r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover(s
 failed=len(r.errors)+len(r.failures)+len(r.unexpectedSuccesses)
 skipped=len(r.skipped)+len(r.expectedFailures)
 print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,failed=failed,skipped=skipped)))`;
-  suites.python = JSON.parse(command(python, ["-c", pythonTestRunner, join(quantRoot, "tests")]));
+  suites.python = JSON.parse(command(python, ["-c", pythonTestRunner, join(quantRoot, "tests")], pythonEnv, 300_000));
   requirePassingSuite(suites.python);
 
   const components = [];
@@ -393,7 +394,8 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     modelDeclarations: modelDeclarations.totals,
     registeredStudies: registeredStudies.totals,
     gfmReplays: gfmReplays.map(({ experimentId, classification, receipt }) => ({ experimentId, classification, mode: receipt.mode, status: receipt.status })),
-    // #1228: declared wall-clock values that are not one finite, non-negative number; informational while `enforced` is false.
+    // #1228: declared wall-clock values that are not one finite, non-negative number. While `enforced` is true
+    // any such value has already failed the lane, so `invalid` is empty in a passing summary.
     gfmReplayWallClock: { enforced: GFM_REPLAY_WALL_CLOCK_ENFORCED, checked: gfmReplays.filter(r => r.wallClockMetrics.length).length,
       invalid: gfmReplays.flatMap(r => r.wallClockFindings) },
     ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
@@ -402,6 +404,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
 try {
   const summary = await run();
   writeFileSync(join(output, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, reportDetailSummary(summary.gfmReportDetail));
   console.log(JSON.stringify({ sourceRevision: summary.sourceRevision, suites: summary.suites, components: summary.components.length }));
 } catch (error) {
   // #967: a failed summary says where and why; a failure before the revision is read leaves not-run.json instead,

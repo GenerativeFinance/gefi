@@ -1,0 +1,135 @@
+{
+  "schema": "gefi.p0-gate-review/v1",
+  "reviewDate": null,
+  "candidate": {
+    "sourceRevision": null,
+    "releaseManifestDigest": null,
+    "images": []
+  },
+  "rows": [
+    {
+      "id": "identity",
+      "result": "blocked",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1272",
+        "https://github.com/GenerativeFinance/gefi/issues/1273",
+        "https://github.com/GenerativeFinance/gefi/issues/1231"
+      ],
+      "reason": "#1272 and #1273 open; the API requires no MFA (authorization.ts on main); #1231 identity regression tests open",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "tenant_isolation",
+      "result": "blocked",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1274"
+      ],
+      "reason": "#1274 open; no tenant-isolation evidence on a deployed candidate",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "durable_postgres",
+      "result": "not_run",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1216",
+        "https://github.com/GenerativeFinance/gefi/pull/1303"
+      ],
+      "reason": "No staging candidate exists (#1284). Migration and restore checks exist only as local runs on PR #1303 and #1314, not on a candidate",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "encryption_secrets",
+      "result": "blocked",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1282",
+        "https://github.com/GenerativeFinance/gefi/issues/1256"
+      ],
+      "reason": "#1282 open; ADR-0002 (#1256) not decided, so no secret store or encryption configuration exists",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "data_classification",
+      "result": "blocked",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1253"
+      ],
+      "reason": "#1253 open",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "provider_agreements",
+      "result": "blocked",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1254",
+        "https://github.com/GenerativeFinance/gefi/issues/1257"
+      ],
+      "reason": "No contracting entity (#1254) and no model-provider decision (#1257); no plan issue for agreements",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "threat_model_incident",
+      "result": "blocked",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1281",
+        "https://github.com/GenerativeFinance/gefi/issues/1282"
+      ],
+      "reason": "#1281 register and #1282 incident response open; the only threat model covers federation privacy",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "scanning_sbom",
+      "result": "not_run",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1286",
+        "https://github.com/GenerativeFinance/gefi/issues/966"
+      ],
+      "reason": "No image built from a candidate has been scanned; #1286 SBOM/scan wiring and #966 audit lanes not merged",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "audit_operator_access",
+      "result": "blocked",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1275",
+        "https://github.com/GenerativeFinance/gefi/issues/1258"
+      ],
+      "reason": "#1275 audit-chain verifier and #1258 break-glass holder open",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "backup_restore_dr",
+      "result": "not_run",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1285",
+        "https://github.com/GenerativeFinance/gefi/pull/1303"
+      ],
+      "reason": "Restore check and DR procedure are in draft PR #1303; no authorized staging restore or exercise has run, so no RPO/RTO is measured",
+      "candidateRevision": null,
+      "checkedAt": null
+    },
+    {
+      "id": "external_test",
+      "result": "not_run",
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1258"
+      ],
+      "reason": "No tester commissioned (#1258 decision 9 open) and no candidate to test",
+      "candidateRevision": null,
+      "checkedAt": null
+    }
+  ],
+  "externalTest": {
+    "findings": []
+  },
+  "requiredApproverRoles": [],
+  "approvals": []
+}
