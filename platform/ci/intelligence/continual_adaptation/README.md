@@ -23,6 +23,27 @@ independent exchangeable paired directions under the null. The scripted
 synthetic corpus provides a test of arithmetic and policy, not evidence
 that this assumption holds for real specialist tasks.
 
+A skill that loses more pairs than it gains narrows the result even when the
+total improves. When there is anything adverse, the report carries
+`adverse_regressions`: lost tasks, skills with a net loss, results missing from
+one arm only, and protected tasks the baseline passed and the candidate left
+without a result. Reports with nothing adverse keep their earlier bytes.
+
+### Wave register
+
+`wave_register.WaveRegister` is an evaluator-owned SQLite file. A wave is
+registered before either arm runs and scored once against the stored history.
+A task digest can serve one series per method, so a stopped series cannot be
+renamed and scored again on the same tasks. `summary` gives longitudinal
+totals, counts registered waves without a report, and widens the net-gain
+bounds by every missing pair. It stays `incomplete` until all planned waves
+are reported.
+
+Limits: totals describe the registered tasks and are not a pooled significance
+test. Reworded tasks have new digests and need the holdout owner's
+contamination checks. To roll back, stop using the register; `paired.assess`
+works without it.
+
 ## Adaptation design
 
 Inputs require a version, content digest, independent admission,
