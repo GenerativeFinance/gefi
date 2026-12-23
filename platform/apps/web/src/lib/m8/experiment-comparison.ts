@@ -1,6 +1,7 @@
 import { canonical } from "@gefi/schemas/domain/common";
 import type { ExperimentReceipt } from "./experiment-receipt";
 import { irrbbReceiptView } from "./irrbb-receipt";
+import { hftPerformanceComparison } from "./hft-performance-receipt";
 
 export function comparisonIssue(
   left: ExperimentReceipt,
@@ -46,5 +47,5 @@ export function comparisonIssue(
         almLeft.niiHorizonPeriods !== almRight.niiHorizonPeriods || almLeft.balanceSheetTreatment !== almRight.balanceSheetTreatment)
       return "ALM currencies, period frequencies or NII horizon/treatment differ. These measurements cannot be compared directly.";
   }
-  return null;
+  return hftPerformanceComparison(left, right);
 }

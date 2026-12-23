@@ -1,0 +1,44 @@
+{
+  "scope": "Actual shared checker using model-owned lifecycle bundle, not promotion into closed primary tier",
+  "result": {
+    "declarations": [
+      {
+        "file": "fund-cash-model-1.0.0.json",
+        "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+        "kind": "model-version-declaration",
+        "experimentId": "GF-M39",
+        "modelDefinitionId": "model-fund-cash-flow-modeler",
+        "version": "fund-cash-model-1.0.0",
+        "modelVersionId": "fund-cash-model-1_0_0",
+        "producer": {
+          "module": "gefi_quant.fund_cash_model",
+          "path": "services/quant-engine/gefi_quant/fund_cash_model.py",
+          "pin": "pinned"
+        },
+        "closure": {
+          "complete": true,
+          "missing": [],
+          "extra": []
+        },
+        "relation": "admitted_version",
+        "admittedModelVersionId": "fund-cash-model-1_0_0",
+        "revision": null,
+        "verifiedFiles": 15
+      }
+    ],
+    "examples": [
+      "fund-cash-model-1.0.0-example.json"
+    ],
+    "totals": {
+      "declarations": 1,
+      "examples": 1,
+      "admittedVersion": 1,
+      "revisionOfAdmitted": 0,
+      "separateProducer": 0,
+      "noRegisteredExperiment": 0,
+      "externallyPinned": 0,
+      "closureComplete": 1,
+      "closureIncomplete": 0
+    }
+  }
+}

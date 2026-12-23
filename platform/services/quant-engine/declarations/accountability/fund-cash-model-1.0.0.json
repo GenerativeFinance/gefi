@@ -1,0 +1,15 @@
+{
+  "record": "model-version-accountability",
+  "version": "fund-cash-model-1.0.0",
+  "declarationSha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "permittedUse": [
+    "Caller-assumption private-fund planning/research forecasts only, not issued notices or executed investments."
+  ],
+  "prohibitedUses": [
+    "Issuing LP capital-call notices, executing investments, or treating a forecast as a realized cash outcome.",
+    "Presenting gross portfolio cash as LP-net cash, or hiding infeasible paths and missing exit marks.",
+    "Use on real fund, LP or personal data, or in a production or automated workflow, without the activation, rights and review this version still requires."
+  ],
+  "dataRequirement": "none"
+}

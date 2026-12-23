@@ -1,0 +1,937 @@
+{
+  "schema": "gefi.gfm66.performance-reader-observations.v1",
+  "scope": "synthetic_transport_of_retained_Linux_diagnostics_not_authorized_admission_or_fresh_measurement",
+  "readerSourceRevision": "637da8fe198313b6eba07c05d97e60090a5d677b",
+  "recordedAt": "2026-12-08T18:40:56.357Z",
+  "readerRuntime": "v24.22.3",
+  "originalReference": {
+    "pins": {
+      "protocol": {
+        "path": "evaluation/protocols/gfm66-exact-clock-benchmark-v1.json",
+        "sha256": "ec83ce34f4b96d808c16a8827cb3fbf78e771ee8b7fa00c6f1b0432fc705c322"
+      },
+      "report": {
+        "path": "evaluation/results/gfm66-exact-clock-benchmark-v1.json",
+        "sha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a"
+      }
+    },
+    "revision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383",
+    "reportBytes": 154037,
+    "producerVersion": "l2-replay-exact-clock-1.0.0",
+    "producerSha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+    "originalAttempt": "seed-178-001",
+    "registration": "8a89093266b6b9e657b9f306e7a5f3b0d6892fdd",
+    "originalStatus": "passed",
+    "empiricalStatus": "not_run",
+    "inputSha256": "734c1a6808a50bc8231c34bd9f740ba823d07446560f452e1fcf32ace9ad294a",
+    "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+    "profile": {
+      "id": "gfm66-exact-clock-benchmark-v1",
+      "clockMode": "canonical_decimal_string_nanoseconds",
+      "messages": 432,
+      "samples": 64,
+      "delays": [
+        "0",
+        "1"
+      ],
+      "sampleDelayRows": 128,
+      "clockOriginNs": "9007199254740993",
+      "sequenceOrigin": "9007199254741201",
+      "estimatedWorkUnits": 1757808,
+      "depthLevels": 1,
+      "hawkes": null
+    },
+    "performance": {
+      "environment": {
+        "python": "3.12.14",
+        "implementation": "CPython",
+        "system": "Linux",
+        "release": "6.18.64",
+        "machine": "x86_64"
+      },
+      "throughput": [
+        {
+          "wallNs": 30857759,
+          "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+        },
+        {
+          "wallNs": 31688348,
+          "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+        },
+        {
+          "wallNs": 29602291,
+          "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+        }
+      ],
+      "memory": {
+        "peakRssBytes": 16252928,
+        "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+      },
+      "medianWallNs": 30857759,
+      "inputEventsPerSecond": {
+        "exact": {
+          "numerator": "432000000000",
+          "denominator": "30857759"
+        },
+        "value": 13999.72045928546
+      }
+    },
+    "environmentDigest": "49efc8710e785118a475343a5db7dd24ec65cbf9550221d46bd96d6aa6eaa84b"
+  },
+  "loadCalls": 0,
+  "measurementCalls": 0,
+  "rows": [
+    {
+      "id": "baseline",
+      "expected": "bound",
+      "observed": "bound",
+      "matches": true,
+      "receipt": {
+        "manifest": {
+          "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "tenant-a",
+              "projectId": "project-a"
+            },
+            "modelDefinitionId": "model-hft-signal-research-engine",
+            "modelVersionId": "l2-replay-exact-clock-1_0_0",
+            "sourceRevision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383",
+            "sourceDigest": "e947f4760aa38de00b88510bf80c04a7532bc11612abbbf8e6044dceee857397",
+            "environmentDigest": "49efc8710e785118a475343a5db7dd24ec65cbf9550221d46bd96d6aa6eaa84b",
+            "engine": {
+              "id": "l2-replay-exact-clock-1_0_0",
+              "sha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+              "mediaType": "text/x-python",
+              "bytes": 7087
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "hft-exact-clock-performance-readback-v1",
+            "parameters": {
+              "fixturePurpose": "synthetic_reader_transport_only_not_authorized_run",
+              "hftPerformanceContext": {
+                "schemaVersion": "gefi.hft-performance-context.v1",
+                "profile": {
+                  "id": "gfm66-exact-clock-benchmark-v1",
+                  "clockMode": "canonical_decimal_string_nanoseconds",
+                  "messages": 432,
+                  "samples": 64,
+                  "delays": [
+                    "0",
+                    "1"
+                  ],
+                  "sampleDelayRows": 128,
+                  "clockOriginNs": "9007199254740993",
+                  "sequenceOrigin": "9007199254741201",
+                  "estimatedWorkUnits": 1757808,
+                  "depthLevels": 1,
+                  "hawkes": null
+                },
+                "producerVersion": "l2-replay-exact-clock-1.0.0",
+                "inputSha256": "734c1a6808a50bc8231c34bd9f740ba823d07446560f452e1fcf32ace9ad294a",
+                "deterministicArtifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+                "reportSha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+                "originalAttempt": "seed-178-001",
+                "environment": {
+                  "python": "3.12.14",
+                  "implementation": "CPython",
+                  "system": "Linux",
+                  "release": "6.18.64",
+                  "machine": "x86_64"
+                }
+              }
+            },
+            "policies": [
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "ceilings": {
+              "cpuSeconds": 1,
+              "memoryBytes": 1073741824,
+              "wallSeconds": 10,
+              "artifactBytes": 1048576,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "plan": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "gfm66-reader-transport",
+          "version": "v1",
+          "scope": {
+            "tenantId": "tenant-a",
+            "projectId": "project-a"
+          },
+          "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+          "criteria": [
+            {
+              "id": "workload-count",
+              "metricId": "input-events",
+              "unit": "events",
+              "operator": "eq",
+              "threshold": 432,
+              "description": "Reader transport retains the fixed synthetic workload, not a performance threshold"
+            }
+          ],
+          "requiredArtifactRoles": [
+            "benchmark-report"
+          ],
+          "requiredSuite": false
+        },
+        "result": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "hft-reader-baseline",
+          "experimentId": "gfm66-reader-transport",
+          "experimentVersion": "v1",
+          "scope": {
+            "tenantId": "tenant-a",
+            "projectId": "project-a"
+          },
+          "wire": {
+            "schemaVersion": "gefi.contracts.v1",
+            "runId": "run-1",
+            "status": "passed",
+            "sourceRevision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383"
+          },
+          "attemptId": "hft-reader-baseline",
+          "parentAttemptId": null,
+          "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+          "environmentDigest": "49efc8710e785118a475343a5db7dd24ec65cbf9550221d46bd96d6aa6eaa84b",
+          "dataVersions": [],
+          "configurationDigest": "7649e70d515075f5b28bb9fc09d28134d676c0b862107d5d49793808421c9495",
+          "criteriaDigest": "71ffc1bbc3d12c16ec7a581503deec1fca75ae341cfdfd3aabffbee1932c72e6",
+          "metrics": [
+            {
+              "id": "input-events",
+              "value": 432,
+              "unit": "events",
+              "denominator": null,
+              "interval": null
+            },
+            {
+              "id": "adapter-median-wall",
+              "value": 30857759,
+              "unit": "nanoseconds",
+              "denominator": 3,
+              "interval": null
+            },
+            {
+              "id": "adapter-throughput",
+              "value": 13999.72045928546,
+              "unit": "input events/second",
+              "denominator": 432,
+              "interval": null
+            },
+            {
+              "id": "process-peak-rss",
+              "value": 16252928,
+              "unit": "bytes",
+              "denominator": 1,
+              "interval": null
+            }
+          ],
+          "artifacts": [
+            {
+              "role": "benchmark-report",
+              "receiptId": "hft-report-baseline"
+            }
+          ],
+          "suite": null,
+          "processExitCode": 0,
+          "startedAt": "2026-12-08T00:00:00Z",
+          "completedAt": "2026-12-08T00:00:01Z",
+          "states": {
+            "computation": "passed",
+            "proof": "not_run",
+            "privacy": "not_run",
+            "review": "unreviewed"
+          },
+          "limitations": [
+            "Synthetic receipt transport fixture only; IDs and timestamps are not original #815 admission evidence.",
+            "Recorded #815 Linux diagnostics only, not a fresh execution, venue latency, empirical GF-M66 or current authorization."
+          ]
+        },
+        "attempt": {
+          "id": "hft-reader-baseline",
+          "runId": "run-1",
+          "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T00:00:00Z"
+        },
+        "receipts": [
+          {
+            "id": "hft-report-baseline",
+            "scope": {
+              "tenantId": "tenant-a",
+              "projectId": "project-a"
+            },
+            "runId": "run-1",
+            "attemptId": "hft-reader-baseline",
+            "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+            "modelVersionId": "l2-replay-exact-clock-1_0_0",
+            "artifact": {
+              "id": "gfm66-retained-report",
+              "sha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+              "mediaType": "application/json",
+              "bytes": 154037
+            },
+            "createdAt": "2026-12-08T00:00:01Z"
+          }
+        ]
+      },
+      "view": {
+        "status": "bound",
+        "context": {
+          "schemaVersion": "gefi.hft-performance-context.v1",
+          "profile": {
+            "id": "gfm66-exact-clock-benchmark-v1",
+            "clockMode": "canonical_decimal_string_nanoseconds",
+            "messages": 432,
+            "samples": 64,
+            "delays": [
+              "0",
+              "1"
+            ],
+            "sampleDelayRows": 128,
+            "clockOriginNs": "9007199254740993",
+            "sequenceOrigin": "9007199254741201",
+            "estimatedWorkUnits": 1757808,
+            "depthLevels": 1,
+            "hawkes": null
+          },
+          "producerVersion": "l2-replay-exact-clock-1.0.0",
+          "inputSha256": "734c1a6808a50bc8231c34bd9f740ba823d07446560f452e1fcf32ace9ad294a",
+          "deterministicArtifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+          "reportSha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+          "originalAttempt": "seed-178-001",
+          "environment": {
+            "python": "3.12.14",
+            "implementation": "CPython",
+            "system": "Linux",
+            "release": "6.18.64",
+            "machine": "x86_64"
+          }
+        },
+        "environmentClass": "CPython 3.12.14 / Linux 6.18.64 / x86_64",
+        "missing": [],
+        "wallNs": 30857759,
+        "peakRssBytes": 16252928,
+        "throughput": 13999.72045928546,
+        "archivedTrials": [
+          30857759,
+          31688348,
+          29602291
+        ],
+        "empiricalStatus": "not_run",
+        "reportSha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+        "supportsComparison": true
+      },
+      "comparison": null
+    },
+    {
+      "id": "missing-rss",
+      "expected": "incomplete",
+      "observed": "incomplete",
+      "matches": true,
+      "receipt": {
+        "manifest": {
+          "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "tenant-a",
+              "projectId": "project-a"
+            },
+            "modelDefinitionId": "model-hft-signal-research-engine",
+            "modelVersionId": "l2-replay-exact-clock-1_0_0",
+            "sourceRevision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383",
+            "sourceDigest": "e947f4760aa38de00b88510bf80c04a7532bc11612abbbf8e6044dceee857397",
+            "environmentDigest": "49efc8710e785118a475343a5db7dd24ec65cbf9550221d46bd96d6aa6eaa84b",
+            "engine": {
+              "id": "l2-replay-exact-clock-1_0_0",
+              "sha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+              "mediaType": "text/x-python",
+              "bytes": 7087
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "hft-exact-clock-performance-readback-v1",
+            "parameters": {
+              "fixturePurpose": "synthetic_reader_transport_only_not_authorized_run",
+              "hftPerformanceContext": {
+                "schemaVersion": "gefi.hft-performance-context.v1",
+                "profile": {
+                  "id": "gfm66-exact-clock-benchmark-v1",
+                  "clockMode": "canonical_decimal_string_nanoseconds",
+                  "messages": 432,
+                  "samples": 64,
+                  "delays": [
+                    "0",
+                    "1"
+                  ],
+                  "sampleDelayRows": 128,
+                  "clockOriginNs": "9007199254740993",
+                  "sequenceOrigin": "9007199254741201",
+                  "estimatedWorkUnits": 1757808,
+                  "depthLevels": 1,
+                  "hawkes": null
+                },
+                "producerVersion": "l2-replay-exact-clock-1.0.0",
+                "inputSha256": "734c1a6808a50bc8231c34bd9f740ba823d07446560f452e1fcf32ace9ad294a",
+                "deterministicArtifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+                "reportSha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+                "originalAttempt": "seed-178-001",
+                "environment": {
+                  "python": "3.12.14",
+                  "implementation": "CPython",
+                  "system": "Linux",
+                  "release": "6.18.64",
+                  "machine": "x86_64"
+                }
+              }
+            },
+            "policies": [
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "ceilings": {
+              "cpuSeconds": 1,
+              "memoryBytes": 1073741824,
+              "wallSeconds": 10,
+              "artifactBytes": 1048576,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "plan": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "gfm66-reader-transport",
+          "version": "v1",
+          "scope": {
+            "tenantId": "tenant-a",
+            "projectId": "project-a"
+          },
+          "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+          "criteria": [
+            {
+              "id": "workload-count",
+              "metricId": "input-events",
+              "unit": "events",
+              "operator": "eq",
+              "threshold": 432,
+              "description": "Reader transport retains the fixed synthetic workload, not a performance threshold"
+            }
+          ],
+          "requiredArtifactRoles": [
+            "benchmark-report"
+          ],
+          "requiredSuite": false
+        },
+        "result": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "hft-reader-missing-rss",
+          "experimentId": "gfm66-reader-transport",
+          "experimentVersion": "v1",
+          "scope": {
+            "tenantId": "tenant-a",
+            "projectId": "project-a"
+          },
+          "wire": {
+            "schemaVersion": "gefi.contracts.v1",
+            "runId": "run-1",
+            "status": "passed",
+            "sourceRevision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383"
+          },
+          "attemptId": "hft-reader-missing-rss",
+          "parentAttemptId": null,
+          "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+          "environmentDigest": "49efc8710e785118a475343a5db7dd24ec65cbf9550221d46bd96d6aa6eaa84b",
+          "dataVersions": [],
+          "configurationDigest": "7649e70d515075f5b28bb9fc09d28134d676c0b862107d5d49793808421c9495",
+          "criteriaDigest": "71ffc1bbc3d12c16ec7a581503deec1fca75ae341cfdfd3aabffbee1932c72e6",
+          "metrics": [
+            {
+              "id": "input-events",
+              "value": 432,
+              "unit": "events",
+              "denominator": null,
+              "interval": null
+            },
+            {
+              "id": "adapter-median-wall",
+              "value": 30857759,
+              "unit": "nanoseconds",
+              "denominator": 3,
+              "interval": null
+            },
+            {
+              "id": "adapter-throughput",
+              "value": 13999.72045928546,
+              "unit": "input events/second",
+              "denominator": 432,
+              "interval": null
+            }
+          ],
+          "artifacts": [
+            {
+              "role": "benchmark-report",
+              "receiptId": "hft-report-missing-rss"
+            }
+          ],
+          "suite": null,
+          "processExitCode": 0,
+          "startedAt": "2026-12-08T00:00:00Z",
+          "completedAt": "2026-12-08T00:00:01Z",
+          "states": {
+            "computation": "passed",
+            "proof": "not_run",
+            "privacy": "not_run",
+            "review": "unreviewed"
+          },
+          "limitations": [
+            "Synthetic receipt transport fixture only; IDs and timestamps are not original #815 admission evidence.",
+            "Recorded #815 Linux diagnostics only, not a fresh execution, venue latency, empirical GF-M66 or current authorization."
+          ]
+        },
+        "attempt": {
+          "id": "hft-reader-missing-rss",
+          "runId": "run-1",
+          "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T00:00:00Z"
+        },
+        "receipts": [
+          {
+            "id": "hft-report-missing-rss",
+            "scope": {
+              "tenantId": "tenant-a",
+              "projectId": "project-a"
+            },
+            "runId": "run-1",
+            "attemptId": "hft-reader-missing-rss",
+            "manifestId": "38bd2adc675bb8f48ccb14616ec53f441576498921303bbdc231cd2a9da33f25",
+            "modelVersionId": "l2-replay-exact-clock-1_0_0",
+            "artifact": {
+              "id": "gfm66-retained-report",
+              "sha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+              "mediaType": "application/json",
+              "bytes": 154037
+            },
+            "createdAt": "2026-12-08T00:00:01Z"
+          }
+        ]
+      },
+      "view": {
+        "status": "incomplete",
+        "context": {
+          "schemaVersion": "gefi.hft-performance-context.v1",
+          "profile": {
+            "id": "gfm66-exact-clock-benchmark-v1",
+            "clockMode": "canonical_decimal_string_nanoseconds",
+            "messages": 432,
+            "samples": 64,
+            "delays": [
+              "0",
+              "1"
+            ],
+            "sampleDelayRows": 128,
+            "clockOriginNs": "9007199254740993",
+            "sequenceOrigin": "9007199254741201",
+            "estimatedWorkUnits": 1757808,
+            "depthLevels": 1,
+            "hawkes": null
+          },
+          "producerVersion": "l2-replay-exact-clock-1.0.0",
+          "inputSha256": "734c1a6808a50bc8231c34bd9f740ba823d07446560f452e1fcf32ace9ad294a",
+          "deterministicArtifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+          "reportSha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+          "originalAttempt": "seed-178-001",
+          "environment": {
+            "python": "3.12.14",
+            "implementation": "CPython",
+            "system": "Linux",
+            "release": "6.18.64",
+            "machine": "x86_64"
+          }
+        },
+        "environmentClass": "CPython 3.12.14 / Linux 6.18.64 / x86_64",
+        "missing": [
+          "process-peak-rss"
+        ],
+        "wallNs": 30857759,
+        "peakRssBytes": null,
+        "throughput": 13999.72045928546,
+        "archivedTrials": [
+          30857759,
+          31688348,
+          29602291
+        ],
+        "empiricalStatus": "not_run",
+        "reportSha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+        "supportsComparison": false
+      },
+      "comparison": null
+    },
+    {
+      "id": "mismatched-profile",
+      "expected": "unavailable",
+      "observed": "unavailable",
+      "matches": true,
+      "receipt": {
+        "manifest": {
+          "manifestId": "ad6d483c3833382aad7cc83e35fe560d725e182fe04bdb24ec574671fbf0d53a",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "tenant-a",
+              "projectId": "project-a"
+            },
+            "modelDefinitionId": "model-hft-signal-research-engine",
+            "modelVersionId": "l2-replay-exact-clock-1_0_0",
+            "sourceRevision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383",
+            "sourceDigest": "e947f4760aa38de00b88510bf80c04a7532bc11612abbbf8e6044dceee857397",
+            "environmentDigest": "49efc8710e785118a475343a5db7dd24ec65cbf9550221d46bd96d6aa6eaa84b",
+            "engine": {
+              "id": "l2-replay-exact-clock-1_0_0",
+              "sha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+              "mediaType": "text/x-python",
+              "bytes": 7087
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "hft-exact-clock-performance-readback-v1",
+            "parameters": {
+              "fixturePurpose": "synthetic_reader_transport_only_not_authorized_run",
+              "hftPerformanceContext": {
+                "schemaVersion": "gefi.hft-performance-context.v1",
+                "profile": {
+                  "id": "gfm66-exact-clock-benchmark-v1",
+                  "clockMode": "floating_point_nanoseconds",
+                  "messages": 432,
+                  "samples": 64,
+                  "delays": [
+                    "0",
+                    "1"
+                  ],
+                  "sampleDelayRows": 128,
+                  "clockOriginNs": "9007199254740993",
+                  "sequenceOrigin": "9007199254741201",
+                  "estimatedWorkUnits": 1757808,
+                  "depthLevels": 1,
+                  "hawkes": null
+                },
+                "producerVersion": "l2-replay-exact-clock-1.0.0",
+                "inputSha256": "734c1a6808a50bc8231c34bd9f740ba823d07446560f452e1fcf32ace9ad294a",
+                "deterministicArtifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+                "reportSha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+                "originalAttempt": "seed-178-001",
+                "environment": {
+                  "python": "3.12.14",
+                  "implementation": "CPython",
+                  "system": "Linux",
+                  "release": "6.18.64",
+                  "machine": "x86_64"
+                }
+              }
+            },
+            "policies": [
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "ceilings": {
+              "cpuSeconds": 1,
+              "memoryBytes": 1073741824,
+              "wallSeconds": 10,
+              "artifactBytes": 1048576,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "plan": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "gfm66-reader-transport",
+          "version": "v1",
+          "scope": {
+            "tenantId": "tenant-a",
+            "projectId": "project-a"
+          },
+          "manifestId": "ad6d483c3833382aad7cc83e35fe560d725e182fe04bdb24ec574671fbf0d53a",
+          "criteria": [
+            {
+              "id": "workload-count",
+              "metricId": "input-events",
+              "unit": "events",
+              "operator": "eq",
+              "threshold": 432,
+              "description": "Reader transport retains the fixed synthetic workload, not a performance threshold"
+            }
+          ],
+          "requiredArtifactRoles": [
+            "benchmark-report"
+          ],
+          "requiredSuite": false
+        },
+        "result": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "hft-reader-mismatched-profile",
+          "experimentId": "gfm66-reader-transport",
+          "experimentVersion": "v1",
+          "scope": {
+            "tenantId": "tenant-a",
+            "projectId": "project-a"
+          },
+          "wire": {
+            "schemaVersion": "gefi.contracts.v1",
+            "runId": "run-1",
+            "status": "passed",
+            "sourceRevision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383"
+          },
+          "attemptId": "hft-reader-mismatched-profile",
+          "parentAttemptId": null,
+          "manifestId": "ad6d483c3833382aad7cc83e35fe560d725e182fe04bdb24ec574671fbf0d53a",
+          "environmentDigest": "49efc8710e785118a475343a5db7dd24ec65cbf9550221d46bd96d6aa6eaa84b",
+          "dataVersions": [],
+          "configurationDigest": "1a9717e7f27dd3cd51078a7b1c82d40f1061197b43bfc77e69d7090f4922d1b5",
+          "criteriaDigest": "71ffc1bbc3d12c16ec7a581503deec1fca75ae341cfdfd3aabffbee1932c72e6",
+          "metrics": [
+            {
+              "id": "input-events",
+              "value": 432,
+              "unit": "events",
+              "denominator": null,
+              "interval": null
+            },
+            {
+              "id": "adapter-median-wall",
+              "value": 30857759,
+              "unit": "nanoseconds",
+              "denominator": 3,
+              "interval": null
+            },
+            {
+              "id": "adapter-throughput",
+              "value": 13999.72045928546,
+              "unit": "input events/second",
+              "denominator": 432,
+              "interval": null
+            },
+            {
+              "id": "process-peak-rss",
+              "value": 16252928,
+              "unit": "bytes",
+              "denominator": 1,
+              "interval": null
+            }
+          ],
+          "artifacts": [
+            {
+              "role": "benchmark-report",
+              "receiptId": "hft-report-mismatched-profile"
+            }
+          ],
+          "suite": null,
+          "processExitCode": 0,
+          "startedAt": "2026-12-08T00:00:00Z",
+          "completedAt": "2026-12-08T00:00:01Z",
+          "states": {
+            "computation": "passed",
+            "proof": "not_run",
+            "privacy": "not_run",
+            "review": "unreviewed"
+          },
+          "limitations": [
+            "Synthetic receipt transport fixture only; IDs and timestamps are not original #815 admission evidence.",
+            "Recorded #815 Linux diagnostics only, not a fresh execution, venue latency, empirical GF-M66 or current authorization."
+          ]
+        },
+        "attempt": {
+          "id": "hft-reader-mismatched-profile",
+          "runId": "run-1",
+          "manifestId": "ad6d483c3833382aad7cc83e35fe560d725e182fe04bdb24ec574671fbf0d53a",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T00:00:00Z"
+        },
+        "receipts": [
+          {
+            "id": "hft-report-mismatched-profile",
+            "scope": {
+              "tenantId": "tenant-a",
+              "projectId": "project-a"
+            },
+            "runId": "run-1",
+            "attemptId": "hft-reader-mismatched-profile",
+            "manifestId": "ad6d483c3833382aad7cc83e35fe560d725e182fe04bdb24ec574671fbf0d53a",
+            "modelVersionId": "l2-replay-exact-clock-1_0_0",
+            "artifact": {
+              "id": "gfm66-retained-report",
+              "sha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+              "mediaType": "application/json",
+              "bytes": 154037
+            },
+            "createdAt": "2026-12-08T00:00:01Z"
+          }
+        ]
+      },
+      "view": {
+        "status": "unavailable",
+        "reason": "The workload, exact-clock profile or retained benchmark identity differs from #815.",
+        "supportsComparison": false
+      },
+      "comparison": null
+    },
+    {
+      "id": "other-environment",
+      "expected": "unavailable",
+      "observed": "unavailable",
+      "matches": true,
+      "receipt": {
+        "manifest": {
+          "manifestId": "c55ed183b4058157bfb6a04d1a7fb55ba16ba337ec765273d130e7274b18e6c3",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "tenant-a",
+              "projectId": "project-a"
+            },
+            "modelDefinitionId": "model-hft-signal-research-engine",
+            "modelVersionId": "l2-replay-exact-clock-1_0_0",
+            "sourceRevision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383",
+            "sourceDigest": "e947f4760aa38de00b88510bf80c04a7532bc11612abbbf8e6044dceee857397",
+            "environmentDigest": "d6e18f4fc72e7e7e532d675eabaca57ff5a66b319e6a3000613335aaf6bc631e",
+            "engine": {
+              "id": "l2-replay-exact-clock-1_0_0",
+              "sha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+              "mediaType": "text/x-python",
+              "bytes": 7087
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "hft-exact-clock-performance-readback-v1",
+            "parameters": {
+              "fixturePurpose": "synthetic_reader_transport_only_not_authorized_run",
+              "hftPerformanceContext": {
+                "schemaVersion": "gefi.hft-performance-context.v1",
+                "profile": {
+                  "id": "gfm66-exact-clock-benchmark-v1",
+                  "clockMode": "canonical_decimal_string_nanoseconds",
+                  "messages": 432,
+                  "samples": 64,
+                  "delays": [
+                    "0",
+                    "1"
+                  ],
+                  "sampleDelayRows": 128,
+                  "clockOriginNs": "9007199254740993",
+                  "sequenceOrigin": "9007199254741201",
+                  "estimatedWorkUnits": 1757808,
+                  "depthLevels": 1,
+                  "hawkes": null
+                },
+                "producerVersion": "l2-replay-exact-clock-1.0.0",
+                "inputSha256": "734c1a6808a50bc8231c34bd9f740ba823d07446560f452e1fcf32ace9ad294a",
+                "deterministicArtifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+                "reportSha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a",
+                "originalAttempt": "seed-178-001",
+                "environment": {
+                  "python": "3.11.16",
+                  "implementation": "CPython",
+                  "system": "Darwin",
+                  "release": "unmeasured-control",
+                  "machine": "arm64"
+                }
+              }
+            },
+            "policies": [
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "ceilings": {
+              "cpuSeconds": 1,
+              "memoryBytes": 1073741824,
+              "wallSeconds": 10,
+              "artifactBytes": 1048576,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "plan": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "gfm66-reader-transport",
+          "version": "v1",
+          "scope": {
+            "tenantId": "tenant-a",
+            "projectId": "project-a"
+          },
+          "manifestId": "c55ed183b4058157bfb6a04d1a7fb55ba16ba337ec765273d130e7274b18e6c3",
+          "criteria": [
+            {
+              "id": "workload-count",
+              "metricId": "input-events",
+              "unit": "events",
+              "operator": "eq",
+              "threshold": 432,
+              "description": "Reader transport retains the fixed synthetic workload, not a performance threshold"
+            }
+          ],
+          "requiredArtifactRoles": [
+            "benchmark-report"
+          ],
+          "requiredSuite": false
+        },
+        "result": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "hft-reader-other-environment",
+          "experimentId": "gfm66-reader-transport",
+          "experimentVersion": "v1",
+          "scope": {
+            "tenantId": "tenant-a",
+            "projectId": "project-a"
+          },
+          "wire": {
+            "schemaVersion": "gefi.contracts.v1",
+            "runId": "run-1",
+            "status": "not_run",
+            "sourceRevision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383"
+          },
+          "attemptId": null,
+          "parentAttemptId": null,
+          "manifestId": "c55ed183b4058157bfb6a04d1a7fb55ba16ba337ec765273d130e7274b18e6c3",
+          "environmentDigest": "d6e18f4fc72e7e7e532d675eabaca57ff5a66b319e6a3000613335aaf6bc631e",
+          "dataVersions": [],
+          "configurationDigest": "6b704b9e6436298c627d3fbc4a0eaf8f698abd4cd7dd4f3cf29884a587dec944",
+          "criteriaDigest": "71ffc1bbc3d12c16ec7a581503deec1fca75ae341cfdfd3aabffbee1932c72e6",
+          "metrics": [],
+          "artifacts": [],
+          "suite": null,
+          "processExitCode": null,
+          "startedAt": null,
+          "completedAt": null,
+          "states": {
+            "computation": "not_run",
+            "proof": "not_run",
+            "privacy": "not_run",
+            "review": "unreviewed"
+          },
+          "limitations": [
+            "Synthetic receipt transport fixture only; IDs and timestamps are not original #815 admission evidence.",
+            "Recorded #815 Linux diagnostics only, not a fresh execution, venue latency, empirical GF-M66 or current authorization."
+          ]
+        },
+        "attempt": null,
+        "receipts": []
+      },
+      "view": {
+        "status": "unavailable",
+        "reason": "The reported runtime/environment class differs from the retained Linux measurement. Its performance is unavailable here.",
+        "supportsComparison": false
+      },
+      "comparison": "HFT measurements from different runtime/environment classes cannot be pooled or compared as the same performance profile."
+    }
+  ]
+}

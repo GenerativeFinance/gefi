@@ -76,3 +76,40 @@ test("the policy separates participant-local inputs from what the coordinator re
   assert.ok(POLICY.participantLocal.some((item) => /Raw/.test(item)));
   assert.ok(POLICY.shared.every((item) => !/raw|row|label|identifier/i.test(item)));
 });
+
+test("an unrelated dataset or a successor does not join the bound roster", () => {
+  const harbor = DATASETS.find((dataset) => dataset.id === "DS-0102");
+  const baseline = federationState();
+  const catalogue = [
+    ...DATASETS,
+    { ...harbor, version: 4 },
+    { ...harbor, id: "DS-unrelated" },
+  ];
+  const state = federationState({ catalogue });
+  assert.deepEqual(state.participants.map((p) => p.key), baseline.participants.map((p) => p.key));
+  assert.equal(state.eligible, 1);
+});
+
+test("a missing bound version remains in the denominator and a successor cannot stand in for it", () => {
+  const harbor = DATASETS.find((dataset) => dataset.id === "DS-0102");
+  const catalogue = [...DATASETS.filter((dataset) => dataset !== harbor), { ...harbor, version: 4 }];
+  const state = federationState({ catalogue });
+  assert.equal(state.participants.length, 4);
+  assert.equal(state.eligible, 0);
+  assert.equal(state.participants.find((p) => p.key === "DS-0102@3").condition, "metadata_unavailable");
+  assert.match(state.blockers[0].title, /0 of 4 participants eligible, 3 required/);
+  assert.match(state.blockers.find((b) => b.kind === "unavailable_metadata").detail, /DS-0102@3/);
+  assert.ok(state.blockers.some((b) => b.kind === "service_not_integrated"));
+});
+
+test("ambiguous catalogue metadata for a bound key never counts toward quorum", () => {
+  const harbor = DATASETS.find((dataset) => dataset.id === "DS-0102");
+  for (const catalogue of [[...DATASETS, { ...harbor, rights: "missing_consent" }],
+    [{ ...harbor, rights: "missing_consent" }, ...DATASETS]]) {
+    const state = federationState({ catalogue });
+    const bound = state.participants.find((p) => p.key === "DS-0102@3");
+    assert.equal(state.eligible, 0);
+    assert.equal(bound.condition, "metadata_unavailable");
+    assert.match(bound.failing.join(" "), /ambiguous/i);
+  }
+});
