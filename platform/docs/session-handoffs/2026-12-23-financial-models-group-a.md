@@ -1,0 +1,145 @@
+# Financial models, Group A: acceptance matrix and progress ledger
+
+- **Date:** 23 December 2026. **Base:** `main` `36c368edf`.
+- **Scope:** the 31 open issues assigned to this workstream: 26 model issues in #113 to #151, and #1244, #1245, #1559, #1563 and #1564.
+- **Result: no issue can be closed yet.** Nothing here is merged, and every issue still has an unmet criterion.
+- This is a record for resuming work. The live issue and its comments take precedence.
+
+## How to read it
+
+The 26 model issues share six criteria:
+
+| Key | Criterion |
+|---|---|
+| C1 | Every version declares its schemas, units, horizon, rounding, missing values, permitted use and limits |
+| C2 | Authorized runs keep model, configuration, dataset and environment identity |
+| C3 | The experiment's checks exist as collected tests or registered experiments |
+| C4 | Every attempt emits the shared result envelope, and retries keep earlier outcomes |
+| C5 | Invariants run in pull-request CI; statistical work runs in a scheduled or release tier |
+| C6 | The interface shows real availability and failures, and documentation links model to evidence |
+
+**C4, C5 and C6 are partial for all 26 issues**, so the table omits them. For C5, the weekly `research()` job in `ci/run.py` runs no GF-M study.
+
+"Retained outcome" is the recorded result of a study. A pass on synthetic data shows numerical reproduction. It is not predictive validation and does not permit investment use. No model here is investment-qualified, and no model has an assigned owner (#1255).
+
+## Model issues
+
+| Issue | Model | C1 declared | C2 authorized runs | C3 checks | Retained outcome | Open PRs |
+|---|---|---|---|---|---|---|
+| #113 | GF-M38 Startup runway | partial | partial: `runway-1_0_0` | met | Passed, synthetic exact reproduction | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859), [#1841](https://github.com/GenerativeFinance/gefi/pull/1841) |
+| #114 | GF-M01 Macro nowcast | partial | none | met | First vintage replay failed; named-target study passed | [#1759](https://github.com/GenerativeFinance/gefi/pull/1759), [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) |
+| #115 | GF-M02 Portfolio optimiser | partial | none | met | Minimum-variance study passed; regime study inconclusive | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859) |
+| #116 | GF-M03 Filing sentiment | partial | none | partial | No permitted-corpus result | [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) |
+| #117 | GF-M04 Yield-curve forecaster | partial | none | met | Joint-scenario study passed | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859) |
+| #118 | GF-M05 Commodity flows | partial | none | partial | No voyage-data result | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859), [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) |
+| #119 | GF-M06 Credit oracle | partial: 1.0.0 pins no producer hash | none | met | Calibration study inconclusive | [#1477](https://github.com/GenerativeFinance/gefi/pull/1477) |
+| #120 | GF-M07 Liquidity stress | partial | none | met | Early-warning study inconclusive | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859), [#1915](https://github.com/GenerativeFinance/gefi/pull/1915) |
+| #121 | GF-M08 Mortgage default and prepay | partial: 1.0.0 pins no producer hash | none | met | Study failed; stays failed | [#1888](https://github.com/GenerativeFinance/gefi/pull/1888) |
+| #122 | GF-M09 Vendor risk | partial | none | met | Incident replay inconclusive; reviewer case failed (35 of 36) | [#1859](https://github.com/GenerativeFinance/gefi/pull/1859), [#1895](https://github.com/GenerativeFinance/gefi/pull/1895) |
+| #123 | GF-M10 Fraud graph | partial | none | partial | Study failed | [#1384](https://github.com/GenerativeFinance/gefi/pull/1384), [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) |
+| #124 | GF-M11 Transaction-monitoring explainer | partial | none | partial | No independent blinded result | [#1883](https://github.com/GenerativeFinance/gefi/pull/1883) |
+| #125 | GF-M12 Claim fraud vision | partial | none | partial | Study failed | [#1384](https://github.com/GenerativeFinance/gefi/pull/1384) |
+| #126 | GF-M13 Trade finance documents | partial | none | met | Passed, synthetic | none |
+| #127 | GF-M14 Cross-border payment router | partial | none | partial | Passed, synthetic | [#1901](https://github.com/GenerativeFinance/gefi/pull/1901) |
+| #128 | GF-M15 KYB graph | partial | none | met | Passed, synthetic | [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) |
+| #129 | GF-M16 Tax residency | partial | none | partial | No retained study | [#1211](https://github.com/GenerativeFinance/gefi/pull/1211) |
+| #138 | GF-M25 Spin-off | met | partial: `spin-off-1_0_0` | met | Passed, synthetic exact reproduction | [#1869](https://github.com/GenerativeFinance/gefi/pull/1869) |
+| #139 | GF-M26 Carve-out | met | partial: `carve-out-1_0_0` | met | Passed, synthetic exact reproduction | [#1875](https://github.com/GenerativeFinance/gefi/pull/1875) |
+| #140 | GF-M27 Recapitalization | partial | partial: `recapitalization-1_0_0` | met | Passed, synthetic exact reproduction | [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) |
+| #141 | GF-M28 Purchase price allocation | partial | none | met | Passed, synthetic exact reproduction | [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) |
+| #142 | GF-M29 Growth equity | met | none | met | Passed, synthetic exact reproduction | none |
+| #143 | GF-M30 IPO | met | none | met | Passed, synthetic exact reproduction | none |
+| #144 | GF-M31 Startup financial model | met | largely met: `startup-1_0_0` | met | Passed, synthetic exact reproduction | [#1841](https://github.com/GenerativeFinance/gefi/pull/1841) |
+| #145 | GF-M32 VC method valuation | met | partial: `vc-valuation-1_0_0` | met | Passed, synthetic exact reproduction | [#1841](https://github.com/GenerativeFinance/gefi/pull/1841) |
+| #151 | GF-M39 Fund cash flows | partial | partial: `fund-cash-model-1_0_0` | partial | Two studies passed; no admitted GF-M39 protocol | none |
+
+### What remains for each
+
+| Issue | Implementable work nobody has claimed | Exact owner or data blocker |
+|---|---|---|
+| #113 | Declare the intramonth module after #1859 merges | Owner decisions: G09 precision rule, G10 key format (draft #1369), intramonth payment option and same-day order, retry lineage |
+| #114 | None unowned; Session 15 holds #1244 and #1245 | Survey semantics, source authentication, authentic data vintages |
+| #115 | Views (Black-Litterman) input | Covariance, cost and liquidity policy (#1257, #1258); permitted return data |
+| #116 | Calibration evaluator | Permitted annotated filings |
+| #117 | Declared forecast producer; only the curve bootstrap is declared | ECB retrospective-access policy; real quotes |
+| #118 | None found | Licensed voyage data; holdout-port rule |
+| #119 | Bounded successor for the missing-value variant, after #1477; interval on default probability | Owner approval of saturation or refusal semantics; lender data |
+| #120 | None found | Reviewed LCR and NSFR rule pack; owner approval of the shock combination rule |
+| #121 | None found | Servicing data; hazard cap or refusal decision |
+| #122 | Declare the identity evaluator and replay 2.0.0 | Vendor data; Session 16 holds replay maturity (#1767) |
+| #123 | Escalation wrapper, after #1210 | Permitted transactions with delayed labels (#85); `modelVersion` on blocked output |
+| #124 | Declare the review-metric modules | Fresh independent blinded set; qualified analysts |
+| #125 | Declare the score and image evaluators | Adjudicated images with rights; `modifiedAt` decision |
+| #126 | `proof_required` handling, after checking with the author of #773; declare reconciliation, bundle and presentation modules | Representative document bundles |
+| #127 | Declare the payment calendar and route evaluators | Permitted quotes and settled outcomes |
+| #128 | Bind screening evidence to a result | Registry ground truth; edge-age policy |
+| #129 | Conflicting-residence wrapper, coordinated with #1211 | Approved dated jurisdiction and treaty pack |
+| #138 | Statement roll-forward | Approved perimeter; ledger rights |
+| #139 | None found | Approved allocation mapping; ledger rights |
+| #140 | Before and after comparison with supplied old-facility rates | Covenant definitions |
+| #141 | Route a version (Session 02) | Independent accounting, valuation and tax review |
+| #142 | One-factor growth and margin grid; route a version (Session 02) | Owner-approved successor for the break-even return residue (-9.09e-13) |
+| #143 | Holder ledger; route a version (Session 02) | None recorded beyond the shared blockers |
+| #144 | None found | Whole-customer cohort rounding policy |
+| #145 | Refuse a multiple whose basis differs from the metric | None recorded beyond the shared blockers |
+| #151 | Declare the cash, scenario and stress modules | Realized-outcome dataset; GF-M39 admission (Session 02) |
+
+## Cross-model issues
+
+| Issue | Subject | Held by | PR | State | What is missing |
+|---|---|---|---|---|---|
+| #1244 | GF-M01 input boundary | Session 15 | [#1759](https://github.com/GenerativeFinance/gefi/pull/1759) | Candidate on the PR, not on main | Model-owner decision on survey values; merge |
+| #1245 | GF-M01 vintage replay v2 | Session 15 | none | Claimed on `codex/s15/1245-named-vintage-replay` | The session's own delivery and review |
+| #1559 | Forecast edits against corrections and actions | unclaimed | none | No criterion met | #1550, #1551, #99, #1264 and #1275, all open and blocked |
+| #1563 | Conversion, waterfall and fund performance | Session 04 | none | Synthetic reference slice claimed 23 Dec | The session's own delivery; the fund review screen is not claimed |
+| #1564 | Valuation, macro and liquidity checks | Session 04 | none | Synthetic reference cases claimed 22 Dec | Inputs behind E01 (136.672483) are not in the repository; family selection and the MR01 to MR18 mapping |
+
+## Progress ledger
+
+All pull requests are open. Heads are as of this record.
+
+| PR | Issue | Head | Delivers |
+|---|---|---|---|
+| [#1759](https://github.com/GenerativeFinance/gefi/pull/1759) | #114, #1244 | `8db68c33d` | Observed-release checks at every nowcast entry point. Merged with main here; authored by Session 15 |
+| [#1477](https://github.com/GenerativeFinance/gefi/pull/1477) | #119 | `03f937341` | Typed refusal for log-odds overflow |
+| [#1384](https://github.com/GenerativeFinance/gefi/pull/1384) | #123, #125 | `aab45ed59` | Point-in-time, unknown-entity and duplicate-image tests |
+| [#1211](https://github.com/GenerativeFinance/gefi/pull/1211) | #129 | `baa352a39` | `tax-residency-1.1.0`: presence outside the declared jurisdictions |
+| [#1859](https://github.com/GenerativeFinance/gefi/pull/1859) | #113, #115, #117, #118, #120, #122 | `9d3f0a79e` | Six diagnostics written by another session |
+| [#1869](https://github.com/GenerativeFinance/gefi/pull/1869) | #138 | `26f029f27` | `spin-off-1.2.0`: separation-date cash shortfall |
+| [#1875](https://github.com/GenerativeFinance/gefi/pull/1875) | #139 | `1a846a3fc` | `carve-out-1.2.0`: intercompany settlement carried through cash |
+| [#1883](https://github.com/GenerativeFinance/gefi/pull/1883) | #124 | `676dadabc` | `tm-explainer-claim-review-1.1.0`: named counterparties |
+| [#1888](https://github.com/GenerativeFinance/gefi/pull/1888) | #121 | `39867f290` | `mortgage-hazard-1.1.0`: dated rate and house-price path |
+| [#1895](https://github.com/GenerativeFinance/gefi/pull/1895) | #122 | `817ac4faa` | `vendor-risk-1.1.0`: a missing incident feed is a gap |
+| [#1901](https://github.com/GenerativeFinance/gefi/pull/1901) | #127 | `213c760d8` | Fee-tier route evaluator, and a declaration for the fee-tier router |
+| [#1907](https://github.com/GenerativeFinance/gefi/pull/1907) | #114, #116, #118 | `1ed403158` | Evaluators that count each row once |
+| [#1915](https://github.com/GenerativeFinance/gefi/pull/1915) | #120 | `35f2b4ea9` | `liquidity-stress-1.1.0`: shocks by declared exposure |
+| [#1918](https://github.com/GenerativeFinance/gefi/pull/1918) | #140, #141 | `15a3a97fe` | Declarations for two existing producers |
+
+[#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
+
+### Verification so far
+
+- A scratch merge of #1869, #1875, #1883, #1888, #1895, #1901 and #1907: 2,362 quant tests pass. Of 2,236 evaluation tests, two failed at first:
+  - The GF-M09 declaration inventory did not list `vendor-risk-1.1.0`. Fixed in #1895.
+  - `test_gfm73_execution_references` fails when it runs after `test_execution_holdout_retained` in one process. It also happens on main's code, and the module passes alone. Not fixed.
+- #1915 and #1918 ran focused tests only.
+- Hosted CI was queued for nearly every PR above. #1384 had three failures from the page-template mapping test that also fails on main; [#1842](https://github.com/GenerativeFinance/gefi/pull/1842) fixes it.
+
+### Merge order
+
+Every PR that adds a declaration changes `platform/docs/financial/model-evidence-register.json`. Each one after the first will conflict there. Regenerate the file with the financial lane (`python ci/run.py financial`); do not merge it by hand.
+
+## Blockers shared by many issues
+
+- **Model owners:** none is assigned (#1255). Owner approval is a closure condition for new semantics.
+- **Authorized runs (C2):** #114 to #129, #141, #142 and #143 have no version that a project can run. Routing belongs with Session 02.
+- **Database suites:** `valuation-runs.test.ts` and `fund-cash-runs.test.ts` never run in hosted CI (#1216).
+- **Data:** most retained studies use synthetic data. Permitted data, or permission for the wider use, is missing for the predictive claims listed above.
+- **Independent review** is required before closure and has not happened for any PR above.
+
+## To resume
+
+1. Check live claims and PR states; they change daily.
+2. Fix legitimate CI failures on the PRs above. Do not rerun or dispatch workflows.
+3. Continue with "Implementable work nobody has claimed", claiming on the issue first.
+4. Close an issue only when all six criteria have evidence on main and independent review is recorded.
