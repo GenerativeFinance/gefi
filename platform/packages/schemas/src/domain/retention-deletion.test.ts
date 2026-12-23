@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyRetention, classAllows, openVault, planDigest, planRetention, readRecord, restoreBackup, type Hold, type StoredRecord } from "./retention-deletion";
+import { admitData, applyRetention, classAllows, dataClasses, dataOrigins, openVault, ownerRetentionPolicy, planDigest, planRetention, readRecord, restoreBackup, type Hold, type StoredRecord } from "./retention-deletion";
 
 const hash = (c: string) => c.repeat(64);
 const record = (id: string, change: Partial<StoredRecord> = {}): StoredRecord => ({ id, tenantId: "t1", classId: "customer", createdAt: "2027-01-01T00:00:00Z", contentDigest: hash("a"), content: `PRIVATE-${id}`, derivedFrom: [], ...change });
@@ -62,6 +62,49 @@ describe("plan", () => {
     expect(await planDigest(plan)).toBe(await planDigest(planRetention(vault, policy, [], [request], early)));
     expect(await planDigest(plan)).not.toBe(await planDigest(planRetention(vault, policy, [hold()], [request], early)));
     expect(() => planRetention(vault, { ...policy, rules: [policy.rules[0]] }, [], [], early)).toThrow("class_rule_missing:report");
+  });
+});
+
+describe("the owner's #1257 answers", () => {
+  const now = "2027-06-01T00:00:00Z", go = { state: "go", recordRef: "issue-1287", decidedAt: now };
+  const admit = (origin: string | null, gate: object = { state: "not_decided" }, review: string | null = null, classId: string | null = "public") => admitData({ classId, origin }, gate, review, now);
+
+  it("holds only synthetic, fictional or public data before the gate, whatever the class says", () => {
+    for (const classId of dataClasses) expect(dataOrigins.map(origin => admit(origin, undefined, "review-1", classId))).toEqual(["admitted", "admitted", "admitted", "gate_not_passed", "gate_not_passed"]);
+    expect([admit("partner", { ...go, state: "no_go" }, "review-1"), admit("customer", { ...go, decidedAt: "2027-06-01T00:00:01Z" }, "review-1")]).toEqual(["gate_not_passed", "gate_not_passed"]);
+    expect([admit("synthetic", go, null, null), admit("synthetic", go, null, "internal"), admit(null, go), admit("scraped", go)]).toEqual(["record_class_missing", "record_class_unknown", "record_origin_missing", "record_origin_unknown"]);
+  });
+
+  it("still needs counsel after the gate", () => {
+    expect([admit("customer", go), admit("customer", go, "review-1"), admit("partner", go, "review-1")]).toEqual(["legal_review_missing", "admitted", "admitted"]);
+  });
+
+  const owned = ownerRetentionPolicy({ confidential_financial: ["compute"] });
+  const kept = (id: string, projectId?: string, change: Partial<StoredRecord> = {}) => record(id, { classId: "confidential_financial", createdAt: "2027-01-01T00:00:00Z", ...(projectId ? { projectId } : {}), ...change });
+  const held = openVault([kept("ledger", "p1"), kept("forecast", "p1", { derivedFrom: ["ledger"] }), kept("other", "p2"), kept("ledger", "p1", { tenantId: "t2" })]);
+  const projects = [{ tenantId: "t1", id: "p1", endedAt: "2027-03-01T00:00:00Z" }, { tenantId: "t1", id: "p2", endedAt: null }, { tenantId: "t2", id: "p1", endedAt: null }];
+  const due = (at: string, requests: object[] = []) => planRetention(held, owned, [], requests, at, projects).steps.map(s => `${s.tenantId}/${s.recordId}:${s.action}:${s.cause}`);
+
+  it("keeps a record for the project's life and 90 days, then deletes it and what came from it", () => {
+    expect(due("2027-05-29T23:59:59.999Z")).toEqual([]);
+    expect(due("2027-05-30T00:00:00Z")).toEqual(["t1/forecast:delete:retention", "t1/ledger:delete:retention"]);
+    // An active project keeps its records for as long as it runs.
+    expect(due("2037-01-01T00:00:00Z")).toEqual(["t1/forecast:delete:retention", "t1/ledger:delete:retention"]);
+  });
+
+  it("lets a deletion request act earlier, and keeps the digest and audit event", () => {
+    const early = [{ id: "q1", tenantId: "t1", recordId: "ledger", requestedBy: "owner", at: "2027-02-01T00:00:00Z" }];
+    expect(due("2027-02-01T00:00:00Z", early)).toEqual(["t1/forecast:delete:request", "t1/ledger:delete:request"]);
+    const after = applyRetention(held, planRetention(held, owned, [], early, "2027-02-01T00:00:00Z", projects));
+    expect([readRecord(after, "t1", "forecast"), readRecord(after, "t2", "ledger").status, after.audit.length]).toEqual([{ status: "record_deleted", contentDigest: hash("a") }, "available", 2]);
+    expect(JSON.stringify(after)).not.toContain("PRIVATE-forecast");
+  });
+
+  it("refuses a record whose project is not known, and a class allows only listed uses", () => {
+    expect(() => planRetention(openVault([kept("loose")]), owned, [], [], now, projects)).toThrow("project_unknown:loose");
+    expect(() => planRetention(held, owned, [], [], now, [...projects, projects[0]])).toThrow("project_duplicate");
+    expect(["compute", "ai_training"].map(use => classAllows(kept("x"), owned, use))).toEqual(["allowed", "class_forbids_use"]);
+    expect(owned.legalReviewRef).toBeNull();
   });
 });
 
