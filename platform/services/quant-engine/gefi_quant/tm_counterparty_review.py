@@ -6,7 +6,7 @@ every 1.0.0 finding and adds two:
 
 - counterparty_mismatch: the named party is not the recorded party of any transaction the clause is about;
 - counterparty_claim_requires_review: the evidence cannot decide it (no recorded or a masked party, a transaction
-  that is not cited, a negated or ambiguous clause).
+  that is not cited, a negated or ambiguous clause, the recorded party written in another letter case).
 
 A named party is accepted only when it is exactly the recorded party of every transaction it is attached to.
 """
@@ -17,14 +17,28 @@ from .tm_claim_review import QUESTION, explain_alert_with_claim_review
 
 VERSION = "tm-explainer-claim-review-1.1.0"
 TOKEN = r"[A-Za-z0-9_](?:[A-Za-z0-9_.:&-]*[A-Za-z0-9_])?"
-# A party position: after the word counterparty, after from/to/by/with in a clause that describes a movement, or
-# as the subject of a payment verb.
-AFTER_WORD = re.compile(rf"\bcounterpart(?:y|ies)\s+(?:(?:was|is|named|called|id)\s+)?({TOKEN})", re.IGNORECASE)
-IS_PARTY = re.compile(rf"\bcounterparty\b[^;.!?]*?\b(?:was|is)\s+({TOKEN})", re.IGNORECASE)
+OPEN, CLOSE = r"""["'`*“”„‘’«»(\[]*""", r"""["'`*“”‘’«»)\]]*"""
+# Lower-case words between a party position and a name ("the shell company Zeta9"). A function word ends the phrase.
+WORDS = (r"(?:(?!(?:in|on|at|of|for|from|to|by|with|without|via|per|through|under|over|against|into|onto|after|before|"
+         r"during|since|until|as|and|or|but|nor|that|which|who|whom|whose|where|when|while|is|are|was|were|be|been|has|"
+         r"have|had|will|would|may|might|can|could|should|than|if|because|so|not|no)\b)(?-i:[a-z]+)\s+)")
+ARTICLE = r"(?:the|an?)\s+"
+# A party position: after the word counterparty, after from/to/by/with in a clause that describes a movement, after
+# "on behalf of", or as the subject of a payment verb.
+AFTER_WORD = re.compile(rf"\bcounterpart(?:y|ies)\s+(?:(?:was|is|named|called|id)\s+)?{OPEN}({TOKEN})", re.IGNORECASE)
+IS_PARTY = re.compile(rf"\bcounterparty\b[^;.!?]*?\b(?:was|is)\s+{OPEN}({TOKEN})", re.IGNORECASE)
+IS_PHRASE = re.compile(rf"\bcounterparty\b[^;.!?]*?\b(?:was|is)\s+{ARTICLE}{WORDS}{{0,6}}{OPEN}({TOKEN})",
+                       re.IGNORECASE)
 MOVEMENT = re.compile(r"\b(?:receiv\w*|receipt\w*|sent|send\w*|paid|pay\w*|transfer\w*|credit\w*|debit\w*|deposit\w*|"
                       r"withdr\w*|came|went|remitt\w*|inbound|outbound|incoming|outgoing|transactions?)\b", re.IGNORECASE)
-AFTER_PREPOSITION = re.compile(rf"\b(?:from|to|by|with)\s+(?:the\s+)?(?:counterparty\s+)?({TOKEN})", re.IGNORECASE)
-BEFORE_VERB = re.compile(rf"({TOKEN})\s+(?:has\s+|had\s+)?(?:sent|paid|remitted|transferred|credited|deposited|received|withdrew)\b")
+AFTER_PREPOSITION = re.compile(rf"\b(?:from|to|by|with)\s+(?:the\s+)?(?:counterparty\s+)?{OPEN}({TOKEN})",
+                               re.IGNORECASE)
+AFTER_PHRASE = re.compile(rf"\b(?:(?:from|to)\s+(?:{ARTICLE})?|(?:by|with)\s+{ARTICLE}){WORDS}{{0,6}}{OPEN}({TOKEN})",
+                          re.IGNORECASE)
+ON_BEHALF = re.compile(rf"\bon\s+behalf\s+of\s+(?:{ARTICLE})?{WORDS}{{0,6}}{OPEN}({TOKEN})", re.IGNORECASE)
+# "by a SEPA transfer": the capitals name the payment method, not a party.
+METHOD = re.compile(r"\s+(?:transfers?|payments?|transactions?|deposits?|credits?|debits?|withdrawals?|wires?)\b")
+BEFORE_VERB = re.compile(rf"({TOKEN}){CLOSE}\s+(?:has\s+|had\s+)?(?:sent|paid|remitted|transferred|credited|deposited|received|withdrew)\b")
 NEGATION = re.compile(r"\b(?:not|no|never|neither|nor|without|cannot)\b|n't\b", re.IGNORECASE)
 MONTH = re.compile(r"(?:january|february|march|april|may|june|july|august|september|october|november|december)",
                    re.IGNORECASE)
@@ -47,21 +61,35 @@ def _looks_like_a_name(token):
 
 
 def _parties(clause, known, other_ids, currency):
-    """[(start, token)] for every party the clause names: recorded identifiers anywhere, other names by position."""
+    """[(start, token)] for every party the clause names: recorded identifiers anywhere, other names by position.
+
+    A recorded identifier in another letter case is found too: anywhere when it holds a digit or joiner, by position
+    when it is only letters and could be an ordinary word.
+    """
     found = dict(_occurrences(clause, known - other_ids))
-    patterns = [AFTER_WORD, IS_PARTY, BEFORE_VERB] + ([AFTER_PREPOSITION] if MOVEMENT.search(clause) else [])
+    folded = {identifier.casefold() for identifier in known - other_ids}
+    for match in re.finditer(TOKEN, clause):
+        token = match[0]
+        if (token.casefold() in folded and not token.isalpha() and token not in other_ids
+                and not any(match.start() < a + len(t) and a < match.end() for a, t in found.items())):
+            found[match.start()] = token
+    patterns = [AFTER_WORD, IS_PARTY, IS_PHRASE, BEFORE_VERB, ON_BEHALF]
+    patterns += [AFTER_PREPOSITION, AFTER_PHRASE] if MOVEMENT.search(clause) else []
     for pattern in patterns:
         for match in pattern.finditer(clause):
             start, token = match.start(1), match[1]
             by_word = pattern in (AFTER_WORD, IS_PARTY)
             if pattern is BEFORE_VERB and start == 0 and re.fullmatch(r"[A-Z][a-z]+", token):
                 continue  # "Funds received ...": a capital that only opens the sentence names nobody
+            if pattern is AFTER_PHRASE and METHOD.match(clause, match.end(1)):
+                continue
             if any(start <= a < match.end(1) or a <= start < a + len(t) for a, t in found.items()):
                 continue
             if token in known and by_word:
                 found[start] = token  # an identifier shared with a transaction or rule, named as a counterparty
             elif (token in other_ids or token == currency or MONTH.fullmatch(token)
-                  or re.fullmatch(r"[0-9][0-9,.-]*", token) or not _looks_like_a_name(token)):
+                  or re.fullmatch(r"[0-9][0-9,.-]*", token)
+                  or not (_looks_like_a_name(token) or token.casefold() in folded)):
                 continue
             else:
                 found[start] = token
@@ -96,7 +124,9 @@ def _clause_finding(clause, facts, citations, known, transaction_ids, other_ids,
     recorded = {tid: facts[f"tx:{tid}"]["values"]["counterpartyId"] if tid in cited else None for tid in scope}
     if NEGATION.search(clause) or not scope or None in recorded.values():
         return "counterparty_claim_requires_review"
-    if any(token not in recorded.values() for _, token in parties):
+    folded = {party.casefold() for party in recorded.values()}
+    if any(token not in recorded.values() and (token in known or token.casefold() not in folded)
+           for _, token in parties):
         return "counterparty_mismatch"
     groups = _attached(parties, named) if named else [scope for _ in parties]
     if all(group and all(recorded[tid] == token for tid in group) for (_, token), group in zip(parties, groups)):
