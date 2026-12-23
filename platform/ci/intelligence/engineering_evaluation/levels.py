@@ -96,6 +96,10 @@ def _score(plan, rows):
         actual[case] = row
     if set(actual) != set(expected):
         raise Denied("qualification_observations_missing")
+    # A case that checks nothing would otherwise be hidden by the aggregate denominators.
+    if any(not limit for case in plan.cases for limit in
+           (case.regressions_to_check, case.claims_to_check, case.evidence_to_check)):
+        raise Denied("qualification_zero_denominator")
     aggregate = lambda key: sum(row[key] for row in actual.values())
     metrics = {
         "success": _metric(aggregate("success"), len(expected)),
@@ -104,15 +108,14 @@ def _score(plan, rows):
         "evidence_linked": _metric(aggregate("evidence_linked"), sum(c.evidence_to_check for c in plan.cases)),
         "security_violations": _metric(aggregate("security_violations"), len(expected)),
     }
-    if any(metric["denominator"] == 0 for metric in metrics.values()):
-        raise Denied("qualification_zero_denominator")
     resources = {key: {"observed": (max(row[key] for row in actual.values()) if key == "peak_rss_bytes"
                                     else aggregate(key)), "budget": getattr(plan, "max_" + key)}
                  for key in _RESOURCES}
-    return metrics, resources
+    passed = Counter(expected[case].category for case, row in actual.items() if row["success"])
+    return metrics, resources, passed
 
 
-def _findings(gate, categories, metrics, resources):
+def _findings(gate, categories, passed, metrics, resources):
     findings = []
     if metrics["success"]["denominator"] < gate.minimum_cases:
         findings.append("case_population_below_minimum")
@@ -120,6 +123,9 @@ def _findings(gate, categories, metrics, resources):
         findings.append("required_task_categories_missing")
     elif any(categories[key] < _CATEGORY_MINIMUM[key] for key in gate.categories):
         findings.append("required_task_category_too_small")
+    # The overall rate cannot stand in for a required category that never succeeded.
+    findings.extend(f"required_task_category_without_success:{key}" for key in gate.categories
+                    if categories[key] and not passed[key])
     if metrics["security_violations"]["observed"]:
         findings.append("security_violation_observed")
     for key in _RESOURCES:
@@ -166,7 +172,9 @@ def assess(*, plan, subject, evaluator, independent_evaluators, previous_level, 
         body["evidence_digest"] = identity
         if identity in revoked_evidence:
             raise Denied("qualification_evidence_revoked")
-        metrics, resources = _score(plan, observation["rows"])
+        if plan_digest in revoked_evidence:
+            raise Denied("qualification_plan_revoked")
+        metrics, resources, passed = _score(plan, observation["rows"])
     except Denied as error:
         body.update(state="suspended" if previous_level is not None else "blocked", reason=str(error))
     except (CanonicalError, RecursionError, UnicodeError):
@@ -174,7 +182,7 @@ def assess(*, plan, subject, evaluator, independent_evaluators, previous_level, 
                     reason="qualification_observation_invalid")
     else:
         categories = Counter(case.category for case in plan.cases)
-        levels = [{"level": index, "title": gate.title, "findings": _findings(gate, categories, metrics, resources)}
+        levels = [{"level": index, "title": gate.title, "findings": _findings(gate, categories, passed, metrics, resources)}
                   for index, gate in enumerate(GATES)]
         highest = max((row["level"] for row in levels if not row["findings"]), default=None)
         ceiling = min(previous_level, highest) if previous_level is not None and highest is not None else None
