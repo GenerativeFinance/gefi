@@ -224,15 +224,15 @@
         "turnover": "0.000000000000"
       },
       {
-        "borrowFee": "0.000049950000",
+        "borrowFee": "0.000050000000",
         "date": "2027-03-04",
         "delisted": [],
-        "grossReturn": "0.049950000000",
+        "grossReturn": "0.050000000000",
         "netExposure": "0.000000000000",
-        "netReturn": "0.048900050000",
-        "researchEquity": "1.048900050000",
-        "tradeCost": "0.001000000000",
-        "turnover": "1.000000000000"
+        "netReturn": "0.048901098901",
+        "researchEquity": "1.048901098901",
+        "tradeCost": "0.000999000999",
+        "turnover": "0.999000999001"
       }
     ],
     "experimentStatus": "not_run",
@@ -306,10 +306,10 @@
     "strategy": {
       "maxDrawdown": "0.000000000000",
       "meanRankIc": 1.0,
-      "netReturn": "0.048900050000",
+      "netReturn": "0.048901098901",
       "rankIcObservations": 1,
       "targetChangeTurnover": "1.000000000000",
-      "turnover": "1.000000000000"
+      "turnover": "0.999000999001"
     },
     "walkForward": {
       "folds": [
@@ -320,7 +320,7 @@
             "lookbackDates": 1
           },
           "testEnd": "2027-03-04",
-          "testNetReturn": "0.048900050000",
+          "testNetReturn": "0.048901098901",
           "trainEnd": "2027-03-03",
           "trainNetReturn": "0.000000000000"
         }

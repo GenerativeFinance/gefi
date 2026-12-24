@@ -20,6 +20,8 @@ class SeparatePeriodTests(unittest.TestCase):
     def test_separate_periods_keep_the_1_0_0_figures(self):
         old, new = walk_100(SEPARATE), momentum_walk_forward(SEPARATE)
         self.assertEqual((old['rankings'], new['refusedPeriods']), (new['rankings'], []))
+        self.assertIn('flagged, not corrected', ' '.join(old['limitations']))
+        self.assertNotIn('flagged', ' '.join(new['limitations']))
 
     def test_an_overlapping_period_is_listed_and_not_scored(self):
         result = momentum_walk_forward(OVERLAP)
@@ -32,6 +34,11 @@ class SeparatePeriodTests(unittest.TestCase):
     def test_the_choice_does_not_depend_on_outcomes(self):
         changed = {**OVERLAP, 'periods': [{**p, 'forwardReturns': {'A': '-0.9', 'D': '0.5', 'C': '0', 'B': '0.1'}} for p in OVERLAP['periods']]}
         self.assertEqual(momentum_walk_forward(changed)['refusedPeriods'], momentum_walk_forward(OVERLAP)['refusedPeriods'])
+
+    def test_a_rebalance_inside_a_scored_outcome_is_refused_even_if_its_own_outcome_starts_later(self):
+        # The owner's rule is about the next rebalance date, not only about two outcome windows.
+        c = with_periods(('p1', '2027-03-01', '2027-03-02', '2027-03-03'), ('p2', '2027-03-02', '2027-03-04', '2027-03-05'), ('p3', '2027-03-03', '2027-03-04', '2027-03-05'))
+        self.assertEqual([p['periodId'] for p in momentum_walk_forward(c)['refusedPeriods']], ['p2'])
 
     def test_too_few_separate_periods_and_invalid_refused_periods(self):
         with self.assertRaisesRegex(NumericalError, 'INSUFFICIENT_SEPARATE_PERIODS'):

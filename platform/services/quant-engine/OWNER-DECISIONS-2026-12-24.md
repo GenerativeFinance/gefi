@@ -18,7 +18,7 @@ Each change is a new module. Old versions, declarations, results and attempts ar
 
 - **Every trade pays (GF-M51, GF-M52).** `position_accounting.py` carries the amount held in each name. Cost applies to the gap between
   that amount and the target, so a roll pays for the sale and the purchase. `turnover` counts every trade and `targetChangeTurnover`
-  keeps the 1.0.0 measure. Net returns with a cost are not comparable with 1.0.0. The cost-sensitivity entries still use the old rule.
+  keeps the 1.0.0 measure. In GF-M52 the target applies to what is left after paying for the trade, solved exactly. Net returns with a cost are not comparable with 1.0.0. The cost-sensitivity entries still use the old rule.
 - **Exact ranks (GF-M55).** On the frozen replay, 1.0.0 misses one reference and 1.1.0 misses none. The check was written after the failure
   was seen, so it is development evidence. Attempt 1 stays failed, and a new attempt needs its protocol registered first. Periods must
   be written `YYYY-MM` or `YYYY-Qn`.
@@ -27,9 +27,10 @@ Each change is a new module. Old versions, declarations, results and attempts ar
 - **Variance order (GF-M63).** It applies to options with equal forwards. With different forwards the comparison is not an arbitrage
   condition, and the result says `not_comparable`. Only the supplied volatilities are tested, not the quoted prices or scenarios.
 - **Separate periods (GF-M68).** Periods are taken earliest first. One that starts before the last scored outcome ends is listed under
-  `refusedPeriods` and not scored. The choice uses dates alone, and at least two periods must remain.
+  `refusedPeriods` and not scored, even if its own outcome starts later. The choice uses dates alone, and at least two periods must remain.
 
 ## Still open
 
-Drawdown policy for GF-M56, vintage timing for GF-M55 (question V), and options O1 to O6 for the GF-M67 and GF-M68 rankings. Independent
+Drawdown policy for GF-M56, vintage timing for GF-M55 (question V), whether GF-M52 may trade a held name on a date it is marked `unavailable` (1.1.0 still brings it back to target
+and charges for it), and options O1 to O6 for the GF-M67 and GF-M68 rankings. Independent
 review of every version above is also needed. All inputs here are synthetic.

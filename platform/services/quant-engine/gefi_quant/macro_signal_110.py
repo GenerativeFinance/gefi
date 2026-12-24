@@ -16,11 +16,11 @@ from .strategy_common import cumulative, max_drawdown, mean_se, spearman
 VERSION = 'macro-signal-1.1.0'
 
 
-def period_start(period):
+def period_start(period, field='releases.period'):
     """First day of a period written YYYY-MM or YYYY-Qn."""
     match = re.fullmatch(r'([1-9][0-9]{3})-(?:(0[1-9]|1[0-2])|Q([1-4]))', period)
     if match is None:
-        raise NumericalError('PERIOD_FORMAT', 'releases.period')
+        raise NumericalError('PERIOD_FORMAT', field)
     year, month, quarter = match.groups()
     return date(int(year), int(month) if month else 3 * int(quarter) - 2, 1)
 
@@ -37,6 +37,8 @@ def macro_signal(c):
     for row in c['releases']:
         if day(row['publishedOn'], 'releases.publishedOn') < period_start(row['period']):
             raise NumericalError('RELEASE_BEFORE_PERIOD', f"releases.{row['series']}.{row['period']}")
+    for row in c['consensus']:
+        period_start(row['period'], 'consensus.period')
     released = {(r['series'], r['period'], r['publishedOn']): Fraction(r['value']) for r in c['releases']}
     expected = {(r['series'], r['period']): Fraction(r['value']) for r in c['consensus']}
     series = {s['id']: s for s in c['series']}

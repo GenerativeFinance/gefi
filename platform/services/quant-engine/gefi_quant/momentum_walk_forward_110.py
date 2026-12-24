@@ -2,7 +2,7 @@
 
 1.0.0 scores every period and flags one whose outcome runs past the next rebalance, so the same returns can count
 twice. Here a period is scored only if it starts on or after the end of the last scored outcome. The choice uses dates
-alone. The others are listed as refused, and at least two must remain.
+alone: a rebalance dated before the last scored outcome ended is refused, even if its own outcome starts later. The others are listed as refused, and at least two must remain.
 """
 from copy import deepcopy
 
@@ -11,6 +11,7 @@ from .ranking_walk_forward import momentum_walk_forward as _historical
 from .reference_common import blocked, metadata
 
 VERSION = 'momentum-walk-forward-1.1.0'
+FLAGGED = ('overlapping outcome windows are flagged, not corrected', 'a period that overlaps a scored outcome is refused, not corrected')
 
 
 def momentum_walk_forward(c):
@@ -30,4 +31,5 @@ def momentum_walk_forward(c):
         raise NumericalError('INSUFFICIENT_SEPARATE_PERIODS', 'periods')
     if refused:
         result = _historical({**c, 'periods': kept})
-    return {**result, **meta, 'periodSelection': 'earliest_first_non_overlapping_by_date', 'refusedPeriods': refused, 'input': deepcopy(c)}
+    limits = [text.replace(*FLAGGED) for text in result['limitations']]
+    return {**result, **meta, 'limitations': limits, 'periodSelection': 'earliest_first_non_overlapping_by_date', 'refusedPeriods': refused, 'input': deepcopy(c)}

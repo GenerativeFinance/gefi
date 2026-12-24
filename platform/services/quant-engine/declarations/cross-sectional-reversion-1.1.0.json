@@ -19,7 +19,7 @@
       "tests": [
         {
           "path": "services/quant-engine/tests/test_position_accounting.py",
-          "sha256": "412fa5122ff43ba40a69c56d74fe897af8f2ac8ee2406ca93abb39d4ca9e8f7b"
+          "sha256": "53d24cddf3df8882084a57a781bc436d0254cbf68d2a3486d282398de491108b"
         }
       ]
     }
@@ -280,6 +280,7 @@
     "Factor exposure covers only supplied loadings; omitted factors are unmeasured. Half-life is a flagged diagnostic, not a stationarity proof.",
     "The registered GF-M52-NESTED attempt 1 passes mechanical criteria on four synthetic panels and is not admitted; the full GF-M52 experiment stays not_run. This declaration claims no performance.",
     "No registry version, activation, API producer or UI availability is created.",
+    "A held name marked unavailable is still brought back to its target weight each date, at a cost.",
     "reversion_cost_sensitivity still uses the 1.0.0 cost rule and is not covered here.",
     "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
   ],
@@ -961,7 +962,7 @@
       },
       {
         "path": "services/quant-engine/gefi_quant/position_accounting.py",
-        "sha256": "33741b887f640e3092a26f227affad4d5435a3c8ff65133f5588fe670eb3b788"
+        "sha256": "39b3901b15ec3313d0113b644a9e28bdec321bebface61242f6be73b6257a4ab"
       },
       {
         "path": "services/quant-engine/gefi_quant/reference_common.py",
@@ -987,7 +988,7 @@
     "Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer; a non-positive research equity curve is refused (RESEARCH_EQUITY_EXHAUSTED)."
   ],
   "units": {
-    "costs": "costBpsPerUnitTurnover is charged on every date on the amount traded to return to target weights, as a share of equity before the trade. borrowFeeBpsPerDate is charged per date on the short amount held.",
+    "costs": "costBpsPerUnitTurnover is charged on every date on the amount traded to return to target weights, as a share of equity before the trade; weights apply to what is left after paying. borrowFeeBpsPerDate is charged per date on the short amount held. grossReturn and borrowFee are shares of the equity the weights apply to.",
     "exposures": "grossExposure, netExposure, groupNetExposure and factorExposure are fractions of unit research equity; factorExposure uses caller-supplied loadings only.",
     "performance": "netReturn, maxDrawdown, turnover and researchEquity are dimensionless fractions of a unit research equity curve starting at 1, not currency P&L. rankIc is a Spearman correlation in [-1, 1].",
     "ranks": "ranks are 1 for the most negative group-relative deviation, average ranks for ties, written as an integer or n/2 string.",

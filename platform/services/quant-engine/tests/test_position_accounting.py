@@ -6,6 +6,7 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.cross_sectional_reversion import cross_sectional_reversion as reversion_100
 from gefi_quant.cross_sectional_reversion_110 import cross_sectional_reversion
+from gefi_quant.position_accounting import run
 from gefi_quant.trend_following import trend_following as trend_100
 from gefi_quant.trend_following_110 import trend_following
 import test_cross_sectional_reversion as reversion_cases
@@ -43,15 +44,18 @@ def trend_books(bars, exposure, rate):
 
 
 def reversion_books(panel, rebalances, rate, borrow):
-    """Units priced from 100 and cash. Each date sells and buys back to target after paying for the trade."""
+    """Units priced from 100 and cash. Each date trades to target weights of what is left after paying."""
+    scale = 10 ** 40
     targets = {r['tradeDate']: {a: F(w) for a, w in r['weights'].items()} for r in rebalances}
     price, units, target, cash, traded = {}, {}, {}, F(1), F(0)
     for now, after in zip(panel, panel[1:]):
         target = targets.get(now['date'], target)
         at = lambda a: price.setdefault(a, F(100))  # noqa: E731
         equity = cash + sum(n * at(a) for a, n in units.items())
-        notional = sum(abs(target.get(a, 0) * equity - units.get(a, 0) * at(a)) for a in target.keys() | units.keys())
-        base = equity - rate * notional
+        base = equity
+        for _ in range(60):  # pay, resize, pay again, until the books close
+            notional = sum(abs(target.get(a, 0) * base - units.get(a, 0) * at(a)) for a in target.keys() | units.keys())
+            base = F(round((equity - rate * notional) * scale), scale)
         units = {a: w * base / at(a) for a, w in target.items()}
         cash = base - sum(n * at(a) for a, n in units.items()) - borrow * sum(-n * at(a) for a, n in units.items() if n < 0)
         traded += notional / equity
@@ -135,6 +139,22 @@ class ReversionTests(unittest.TestCase):
             self.assertLess(abs(F(result['strategy']['netReturn']) - net), F(1, 10 ** 9))
             self.assertLess(abs(F(result['strategy']['turnover']) - traded), F(1, 10 ** 9))
             self.assertGreater(F(result['strategy']['turnover']), F(result['strategy']['targetChangeTurnover']))
+
+    def test_every_trade_pays_for_itself_at_high_cost(self):
+        for bps in (100, 300, 3_000):
+            c = self.config(3, costBpsPerUnitTurnover=bps)
+            result = cross_sectional_reversion(c)
+            net, traded = reversion_books(c['panel'], result['rebalances'], F(bps, 10_000), F(3, 10_000))
+            self.assertLess(abs(F(result['strategy']['netReturn']) - net), F(1, 10 ** 9))
+            self.assertLess(abs(F(result['strategy']['turnover']) - traded), F(1, 10 ** 9))
+            # The return of the target weights does not depend on what trading costs.
+            self.assertEqual([d['grossReturn'] for d in result['dated']], [d['grossReturn'] for d in reversion_100(c)['dated']])
+
+    def test_hand_trade_paid_from_its_own_proceeds(self):
+        # 1 = S + 0.1 * (S / 2 + S / 2), so 10/11 is invested and 1/11 is paid.
+        row, = run([dict(target={'a': F(1, 2), 'b': F(-1, 2)}, returns={'a': F(0), 'b': F(0)}, end=[], date='d')], F(1, 10), F(0), size_after_cost=True)['rows']
+        self.assertLess(abs(row['cost'] - F(1, 11)), CLOSE)
+        self.assertLess(abs(row['trade'] - F(10, 11)), CLOSE)
 
     def test_without_costs_only_turnover_differs_from_1_0_0(self):
         c = self.config(2, costBpsPerUnitTurnover=0, borrowFeeBpsPerDate=0)

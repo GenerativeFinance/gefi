@@ -48,6 +48,13 @@ class MacroSignal110Tests(unittest.TestCase):
                 self.assertEqual(event['positions']['a'], event['positions']['b'])
                 self.assertAlmostEqual(abs(event['informationCoefficient']), 3 / 12 ** .5, delta=1e-12)
 
+    def test_a_consensus_period_in_another_format_is_refused(self):
+        c = config()
+        c['consensus'].append({**c['consensus'][0], 'period': 'Dec-2025'})
+        macro_100(c)
+        with self.assertRaisesRegex(NumericalError, 'PERIOD_FORMAT'):
+            macro_signal(c)
+
     def test_release_before_its_period_is_refused(self):
         c = config()
         row = c['releases'][0]
