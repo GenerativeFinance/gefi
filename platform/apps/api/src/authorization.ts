@@ -172,8 +172,9 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   if(['reviewer','support'].includes(principal.role)) {
     if(governanceRead||(principal.role==='reviewer'&&governanceReview))return;
-    if (principal.role === "reviewer" && method === "GET" &&
-        (isCashRoute(method, path) || isValuationReplayRoute(method, path) || isProjectEvidenceRoute(method, path))) return;
+    // #1265: a reviewer may replay a stored valuation run before deciding, but starts no run of their own.
+    if (principal.role === "reviewer" && (isValuationReplayRoute(method, path) ||
+        method === "GET" && (isCashRoute(method, path) || isProjectEvidenceRoute(method, path)))) return;
     throw new AccessError(403,'permission_denied');
   }
   if (isProjectEvidenceRoute(method, path)) return;
