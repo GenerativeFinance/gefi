@@ -34,12 +34,15 @@ describe.skipIf(!url)("audit chain against PostgreSQL", () => {
   /** Runs `edit` with triggers and foreign keys off, verifies in the same database, then restores the rows. */
   async function tampered(tables: string[], edit: () => Promise<unknown>, heads = {}) {
     for (const table of tables) await sql.unsafe(`create table "${table}_saved" as table "${table}"`);
+    // PostgreSQL would refuse an unchained event, so whoever adds one has removed that constraint first.
     await sql`set session_replication_role = replica`;
+    await sql`alter table audit_events drop constraint audit_events_chained`;
     try {
       await edit();
       return await verifyAuditChains(url!, heads);
     } finally {
       for (const table of tables) await sql.unsafe(`delete from "${table}"; insert into "${table}" table "${table}_saved"; drop table "${table}_saved"`);
+      await sql`alter table audit_events add constraint audit_events_chained check (sequence is not null) not valid`;
       await sql`set session_replication_role = origin`;
       expect((await verifyAuditChains(url!)).ok).toBe(true);
     }
@@ -178,6 +181,14 @@ describe.skipIf(!url)("audit chain against PostgreSQL", () => {
     await expect(insert(99, "not-a-hash")).rejects.toMatchObject({ code: "23514" });
     await expect(sql`update audit_events set sequence = 99 where organization_id = ${BUSY} and sequence = 5`).rejects.toMatchObject({ code: "23514" });
     await expect(sql`delete from audit_events where organization_id = ${BUSY}`).rejects.toMatchObject({ code: "23514" });
+  });
+
+  it("refuses an event from an API older than the chain, so a rollback cannot break it", async () => {
+    // The insert of the version before migration 0038. It names no chain column.
+    const head = chainOf(await verifyAuditChains(url!), BUSY).head;
+    await expect(sql`insert into audit_events(id, organization_id, actor_id, kind, subject_type, subject_id, payload, created_at)
+      values (${id(200)}, ${BUSY}, 'a', 'old', 'fixture', '1', '{}', now())`).rejects.toMatchObject({ code: "23514", constraint_name: "audit_events_chained" });
+    expect(chainOf(await verifyAuditChains(url!), BUSY)).toMatchObject({ ok: true, head });
   });
 
   it("refuses to verify as a role that would see no rows", async () => {

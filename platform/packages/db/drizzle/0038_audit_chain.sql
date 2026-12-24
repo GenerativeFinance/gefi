@@ -9,6 +9,9 @@ ALTER TABLE "audit_events" ADD CONSTRAINT "audit_events_chain" CHECK (
   num_nonnulls("sequence", "previous_hash", "hash") = 0 OR (num_nonnulls("sequence", "previous_hash", "hash") = 3
     AND "sequence" > 0 AND "previous_hash" ~ '^[a-f0-9]{64}$' AND "hash" ~ '^[a-f0-9]{64}$'));--> statement-breakpoint
 ALTER TABLE "audit_events" ADD CONSTRAINT "audit_events_sequence_once" UNIQUE("organization_id", "sequence");--> statement-breakpoint
+-- Every new event must be in a chain. NOT VALID: the rows from before the chain stay as they are. An API from before this
+-- migration writes unchained events, so after a rollback its writes are refused instead of breaking the chain for good.
+ALTER TABLE "audit_events" ADD CONSTRAINT "audit_events_chained" CHECK ("sequence" IS NOT NULL) NOT VALID;--> statement-breakpoint
 DO $$
 DECLARE
   tenant record; event_id uuid; at timestamptz; previous text := repeat('0', 64); body text;
