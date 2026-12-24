@@ -8,7 +8,7 @@ if ((step !== "migrate" && step !== "setup") || process.argv.length !== 3 || !ur
   process.exit(2);
 }
 try {
-  await deployDatabase(url, step, { operatorMember: process.env.GEFI_OPERATOR_MEMBER || undefined });
+  await deployDatabase(url, step, { operatorMember: process.env.GEFI_OPERATOR_MEMBER || undefined, audit: process.env.GEFI_ENABLE_PGAUDIT === "1" });
   console.log(`database ${step} finished`);
 } catch (error) {
   // The message only: a driver error object can carry connection details.
