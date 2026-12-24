@@ -62,7 +62,7 @@ are all in the future: 29 December 2026 and 28 January 2027.
 | E-ADR3 | `ADR-0003-bias-control-layer.md` | Drafted 22 December 2026 as a proposal; accepted for rows 1258-5 and 1258-6 on the owner's answer of 23 December 2026 (E-1258B). |
 | E-775 | PR #775; #1247; `platform/docs/financial/model-evidence-register.json` | #775 merged on 20 December 2026, so GF-M39 has a routed version. #1247 (GF-M40) is open and GF-M40 has none. |
 | E-92 | [#92 comment 7604590565](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7604590565) (10 Dec 2026 23:55 UTC) and [7605470495](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7605470495) (11 Dec 2026 00:35 UTC) | Both exist and record the owner decisions in rows 92-1 to 92-3. |
-| E-1265 | [#1265 comment 8029922792](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8029922792), 24 Dec 2026 | The owner's answer to who may reproduce a stored run by its ID, given in their Session 02 chat and recorded by that session. |
+| E-1265 | [#1265 comment 8029922792](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8029922792) and [comment 8033948499](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8033948499), 24 Dec 2026 | The owner's answers to who may reproduce a stored run by its ID and whether reviewers may replay, given in their Session 02 chat and recorded by that session. |
 | E-90 | `gh api repos/GenerativeFinance/gefi/issues/90/comments` | 24 comments; the newest (15 Dec 2026 14:03 UTC) is a work claim. No owner answer on rewards. |
 | E-INV | `platform/apps/web/src/lib/site/inventory.ts` L78-L83 at `49803a89` | Unchanged since `7ea8ec55` (no commit touches the file in `7ea8ec55..49803a89`). |
 | E-D | `migration-tasks.md` L23-L32 at `7ea8ec55` (moved here by #1349); issues #58, #61, #62, #79, #81 | No owner answer recorded for D-01 to D-06; ADR-0002 is only `Proposed` (E-ADR2). |
@@ -212,7 +212,8 @@ Source: <https://github.com/GenerativeFinance/gefi/issues/1265>. Decider: owner.
 
 | Row | Decision | Decider | Effective | Status | Evidence | Source and implementation |
 |---|---|---|---|---|---|---|
-| 1265-1 | `pnpm evidence:reproduce <run-id>` reproduces approved runs only ([option A](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8014194844)). Replay inside GeFi is unchanged. Whether reviewers get `replay:run` was not asked and is open | Owner | 24 Dec 2026 | answered | E-1265 | [#1265 comment 8029922792](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8029922792); built in #1919 and #1932, not yet merged |
+| 1265-1 | `pnpm evidence:reproduce <run-id>` reproduces approved runs only ([option A](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8014194844)). Replay inside GeFi is unchanged | Owner | 24 Dec 2026 | answered | E-1265 | [#1265 comment 8029922792](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8029922792); built in #1919 and #1932, not yet merged |
+| 1265-2 | Pilot reviewers may replay a stored valuation run inside GeFi before they decide, with a grant per project. The `reviewer` role still cannot start a new run | Owner | 24 Dec 2026 | answered | E-1265 | [#1265 comment 8033948499](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8033948499); built in #2074, not yet merged |
 
 ### #90 · Contribution reward policy (open)
 
@@ -276,4 +277,4 @@ outside this file, and on PR #1350's branch. Details: `doc-corrections-2026-12-1
 | 23 Dec 2026 | Eight owner answers recorded: 1255-1a, 1256-2 to 1256-4 and 1258-1 to 1258-4, each linked to its comment. ADR-0002 marked accepted for its three answered rows. `decision-request-2026-12-23.md` added for the 35 open rows and 1255-2d. No default applied. | Refs #1255, #1256, #1258 |
 | 23 Dec 2026, 23:30 UTC | Nine more owner answers recorded: 1255-1e, 1256-1, 1257-1, 1257-2 and 1258-5 to 1258-9, each linked to its comment. ADR-0003 accepted; ADR-0002 marked accepted for hosting too. The decision request now asks for the 26 open rows. 1257-1 and 1257-2 still need counsel. No default applied. | Refs #1255, #1256, #1257, #1258 |
 | 24 Dec 2026 | The five remaining rows of #1255 part 1 recorded as answered: 1255-1b, 1255-1c, 1255-1d, 1255-1f and 1255-1g. The decision request now asks for the 21 open rows. No default applied. | Refs #1255, #1278, #1289 |
-| 24 Dec 2026 | Row 1265-1 added: only an approved run may be reproduced by its ID. No default applied. | Refs #1265 |
+| 24 Dec 2026 | Rows 1265-1 and 1265-2 added: only an approved run may be reproduced by its ID, and pilot reviewers may replay inside GeFi. No default applied. | Refs #1265 |
