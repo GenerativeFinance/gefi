@@ -26,6 +26,7 @@ event. Give it to the recipient separately: it lets them detect an archive that 
 | `bundle.json` | The evidence bundle |
 | `records/…` | The records the bundle references, as the canonical JSON its digests were computed from |
 | `artifacts/output.…` | The output, byte for byte |
+| `records/summary.json` | What the summary prints that no other record holds: the approved use, the state of every use, and the model evidence label |
 | `summary.md` | Recorded fields in a fixed template. Every figure names its run, field, model evidence label and input origin |
 
 Two exports of the same bundle with the same review and rights state are byte-identical. A new replay or decision changes the
@@ -45,6 +46,10 @@ pnpm evidence:reproduce export.tar
 
 `evidence:verify` checks the bytes ([details](evidence-export-verification.md)). `evidence:reproduce` rebuilds the bundle from the
 records, runs the model again and compares the output. It needs the interpreter the original run used to answer `identical`.
+
+Reading the archive also renders `summary.md` again from the records and refuses a difference (`export_summary_mismatch`). A use
+shown as approved or rejected must have that decision among the archive's reviews (`export_review_state_mismatch`). Only
+`--contents-sha256` protects the model evidence label, a pending or out-of-date state, and the id of the person who created the run.
 
 ## Limits
 
