@@ -140,7 +140,7 @@ Migration `0035_row_level_security` enables and **forces** row-level security on
 - The repository already sets the tenant per transaction with `set_config(..., true)`.
 - On a pooled connection the setting reads `''` once the transaction ends. `nullif` turns that into `NULL`, so a role without `BYPASSRLS` then sees no rows, can write none, and raises no cast error.
 
-`platform/packages/db/scripts/setup-database-roles.sql` creates three roles. Run it as a superuser after the migrations. It is idempotent and sets no password: the operator provides credentials outside the repository.
+`platform/packages/db/scripts/setup-database-roles.sql` creates three roles. Run it after the migrations, as a superuser or as the administrator of a managed database (see below). It is idempotent and sets no password: the operator provides credentials outside the repository.
 
 | Role | Attributes | Grants |
 |---|---|---|
@@ -160,6 +160,17 @@ The API must connect as `gefi_app`. The append-only and write-scope triggers sti
 | `round_manifests`, `round_roster`, `client_updates`, `update_commitments`, `aggregation_commitments`, `proof_artifacts` | the round's model (`training_rounds` → `models`) belongs to the tenant |
 
 `organizations` and `users` also carry restrictive `gefi_tenant_no_insert` and `gefi_tenant_no_delete` policies. `gefi_app` can therefore never create or delete an organisation or a user, even under a matching tenant setting. Those are provisioning actions for `gefi_operator`, or `gefi_migrator` in a migration; both bypass row-level security. The repository already refuses changes to `users` and `memberships` with `identity_administration_requires_dedicated_repository`. A user-creation path, such as #1276's admin flow, must run under the operator role.
+
+**Managed PostgreSQL.** A provider's administrator is no superuser. The script then needs PostgreSQL 16 or later and an administrator that owns the database and has `CREATEROLE` and `BYPASSRLS`. Without `BYPASSRLS` it stops and changes nothing when run in one transaction, as the command below does. Whether a provider gives that right is a fact to check on a throwaway instance.
+
+**Without development packages.** `drizzle-kit` is a development tool, so a production image migrates with this command instead, from `apps/api`, with `DATABASE_URL` set. It applies the same files and journal:
+
+```bash
+./node_modules/.bin/tsx ../../packages/db/scripts/deploy-database.ts setup    # once, on a new database, as its administrator
+./node_modules/.bin/tsx ../../packages/db/scripts/deploy-database.ts migrate  # every later release, as gefi_migrator
+```
+
+`setup` may be repeated to renew the roles and grants. It sets no password. `GEFI_OPERATOR_MEMBER` names one role that may use `gefi_operator`.
 
 **Enumeration test.** `tests/row-level-security.test.ts` (`TEST_RLS_DATABASE_URL`, superuser on an empty disposable database) fails when any other table lacks forced row-level security and the policy, so every later tenant table must add its own policy in its migration. The same test checks reads and writes as `gefi_app` across organisations and with no tenant setting, both live and on a `pg_dump`/`pg_restore` copy made by `gefi_operator`. It is listed in `ci/postgres-unregistered.json` until its fixture registration lands (#1216, #971).
 
