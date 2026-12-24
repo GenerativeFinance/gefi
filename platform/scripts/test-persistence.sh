@@ -57,6 +57,14 @@ RESTORE_AUDIT_CHAIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}
 docker exec "$container" createdb -U gefi gefi_tenant_exit_test
 TEST_TENANT_EXIT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tenant_exit_test" \
   run_suite postgres-tenant-exit tests/tenant-exit.test.ts
+# #1522 job outbox: duplicate and lost deliveries, expiry and redrive, cancellation against completion at twenty points.
+docker exec "$container" createdb -U gefi gefi_job_dispatch_test
+TEST_JOB_DISPATCH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_job_dispatch_test" \
+  run_suite postgres-job-dispatch tests/job-dispatch.test.ts
+# #1525 run outputs: create-once publication by the lease holder, storage faults, download checks and cleanup.
+docker exec "$container" createdb -U gefi gefi_output_store_test
+TEST_OUTPUT_STORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_output_store_test" \
+  run_suite postgres-output-store tests/output-store.test.ts
 # Recovery reconciliation across additive migrations (#93): only a rewrite or backfill reads as changed state.
 docker exec "$container" createdb -U gefi gefi_recovery_driver_test
 TEST_RECOVERY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_driver_test" \
