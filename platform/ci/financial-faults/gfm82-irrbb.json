@@ -1,0 +1,772 @@
+{
+  "model": "GF-M82",
+  "module": "gefi_quant/irrbb.py",
+  "producerVersion": "irrbb-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "irrbb.py",
+      "old": "        flows[len(profile) - 1] += notional - sum(flows)\n",
+      "new": "        flows[len(profile) - 1] += notional - sum(flows)\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "profile-remainder",
+      "rule": "deposits that did not run off leave at the end",
+      "file": "irrbb.py",
+      "old": "        flows[len(profile) - 1] += notional - sum(flows)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_irrbb_gap_ledger.IrrbbGapLedgerTests.test_independent_eighty_grids_exact_quotas_and_exhaustive_allocation",
+        "test_irrbb_gap_ledger.IrrbbGapLedgerTests.test_nmd_terminal_residual_and_supplied_schedule_identity",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "contractual-late",
+      "rule": "a contract deposit is due in period 1",
+      "file": "irrbb.py",
+      "old": "            flows[0] = Fraction(notional)",
+      "new": "            flows[-1] = Fraction(notional)",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "linear-as-bullet",
+      "rule": "a linear loan repays each period",
+      "file": "irrbb.py",
+      "old": "flows = [Fraction(notional, maturity)] * maturity",
+      "new": "flows[-1] = Fraction(notional)",
+      "expectedFailingTests": [
+        "test_irrbb_bucket_edges.IrrbbBucketEdges.test_contractual_principal_reprices_at_maturity_and_unsupported_stays_blocked",
+        "test_irrbb_gap_ledger.IrrbbGapLedgerTests.test_bounded_json_worker_success_exact_bytes_and_no_artifact_overwrite",
+        "test_irrbb_gap_ledger.IrrbbGapLedgerTests.test_declared_bucket_grouping_changes_apportionment_not_exact_totals",
+        "test_irrbb_gap_ledger.IrrbbGapLedgerTests.test_independent_eighty_grids_exact_quotas_and_exhaustive_allocation",
+        "test_irrbb_gap_ledger.IrrbbGapLedgerTests.test_maximum_book_and_period_domain_with_closed_form_quota",
+        "test_irrbb_gap_ledger.IrrbbGapLedgerTests.test_one_minor_linear_tie_and_visible_half_even_difference",
+        "test_irrbb_gap_ledger.IrrbbGapLedgerTests.test_rounding_is_after_side_aggregation_not_per_instrument"
+      ]
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency and its decimals are checked",
+      "file": "irrbb.py",
+      "old": "    format_money(\"0\", c[\"currency\"], c[\"minorDigits\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "periods-allowed",
+      "rule": "a year has 1, 2, 4 or 12 periods",
+      "file": "irrbb.py",
+      "old": "if m not in (1, 2, 4, 12):",
+      "new": "if m not in (1, 2, 3, 4, 12):",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "curve-limit",
+      "rule": "a curve has at most 120 points",
+      "file": "irrbb.py",
+      "old": "<= len(c[\"baseCurvePpm\"]) <= 120",
+      "new": "<= len(c[\"baseCurvePpm\"]) <= 121",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "horizon-limit",
+      "rule": "the income horizon lies within the curve",
+      "file": "irrbb.py",
+      "old": "integer(c[\"niiHorizonPeriods\"], 1, n",
+      "new": "integer(c[\"niiHorizonPeriods\"], 1, n + 1",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "shock-limit",
+      "rule": "there are at most 16 shocks",
+      "file": "irrbb.py",
+      "old": "len(c[\"shocks\"]) > 16",
+      "new": "len(c[\"shocks\"]) > 17",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_shocks_are_unique_limited_and_cover_the_curve_exactly"
+      ]
+    },
+    {
+      "id": "duplicate-shock",
+      "rule": "a shock name is used once",
+      "file": "irrbb.py",
+      "old": "            raise NumericalError(\"DUPLICATE_SHOCK\", sid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_shocks_are_unique_limited_and_cover_the_curve_exactly"
+      ]
+    },
+    {
+      "id": "tenor-length",
+      "rule": "a shock covers every point",
+      "file": "irrbb.py",
+      "old": " or len(s[\"bps\"]) != n:",
+      "new": " or len(s[\"bps\"]) < n:",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_shocks_are_unique_limited_and_cover_the_curve_exactly"
+      ]
+    },
+    {
+      "id": "shock-kind",
+      "rule": "the kind of shock is known",
+      "file": "irrbb.py",
+      "old": "            raise NumericalError(\"SHOCK_KIND\", sid)",
+      "new": "            bps = [0] * n",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_shocks_are_unique_limited_and_cover_the_curve_exactly"
+      ]
+    },
+    {
+      "id": "bucket-order",
+      "rule": "bucket limits rise",
+      "file": "irrbb.py",
+      "old": "buckets != sorted(set(buckets))",
+      "new": "set(buckets) != set(sorted(buckets))",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_units_and_invalid_inputs_rejected",
+        "test_irrbb_bucket_edges.IrrbbBucketEdges.test_invalid_bucket_edges_are_refused_with_gap_codes"
+      ]
+    },
+    {
+      "id": "bucket-range",
+      "rule": "a bucket limit lies within the curve",
+      "file": "irrbb.py",
+      "old": "integer(b, 1, n, \"gapBucketsPeriods\")",
+      "new": "integer(b, 1, n + 1, \"gapBucketsPeriods\")",
+      "expectedFailingTests": [
+        "test_irrbb_bucket_edges.IrrbbBucketEdges.test_invalid_bucket_edges_are_refused_with_gap_codes"
+      ]
+    },
+    {
+      "id": "duplicate-instrument",
+      "rule": "an instrument is counted once",
+      "file": "irrbb.py",
+      "old": "iid in ids or i[\"side\"]",
+      "new": "i[\"side\"]",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_instrument_terms_must_fit_the_kind"
+      ]
+    },
+    {
+      "id": "side-unknown",
+      "rule": "a side is asset or liability",
+      "file": "irrbb.py",
+      "old": " or i[\"side\"] not in (\"asset\", \"liability\")",
+      "new": "",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_instrument_terms_must_fit_the_kind"
+      ]
+    },
+    {
+      "id": "kind-unknown",
+      "rule": "the kind of instrument is known",
+      "file": "irrbb.py",
+      "old": " or i[\"kind\"] not in (\"fixed\", \"floating\", \"nmd\")",
+      "new": "",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_instrument_terms_must_fit_the_kind"
+      ]
+    },
+    {
+      "id": "notional-zero",
+      "rule": "an amount is above zero",
+      "file": "irrbb.py",
+      "old": "        if notional <= 0:",
+      "new": "        if notional < 0:",
+      "expectedFailingTests": [
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "nmd-extra-terms",
+      "rule": "a deposit takes no loan terms",
+      "file": "irrbb.py",
+      "old": " or i[\"replacementSpreadPpm\"] is not None:\n                raise NumericalError(\"NMD_TERMS\", iid)\n            fields",
+      "new": ":\n                raise NumericalError(\"NMD_TERMS\", iid)\n            fields",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_instrument_terms_must_fit_the_kind"
+      ]
+    },
+    {
+      "id": "beta-negative",
+      "rule": "a pass-through is not negative",
+      "file": "irrbb.py",
+      "old": "if not 0 <= row[\"beta\"] <= 1",
+      "new": "if not row[\"beta\"] <= 1",
+      "expectedFailingTests": [
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "profile-length",
+      "rule": "a profile covers the maturity",
+      "file": "irrbb.py",
+      "old": "len(prof) != maturity",
+      "new": "len(prof) > maturity",
+      "expectedFailingTests": [
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "profile-negative",
+      "rule": "a run-off share is not negative",
+      "file": "irrbb.py",
+      "old": "min(row[\"profile\"]) < 0 or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "nmd-block-on-loan",
+      "rule": "a loan takes no deposit terms",
+      "file": "irrbb.py",
+      "old": "if i[\"nmd\"] is not None or i[\"amortisation\"]",
+      "new": "if i[\"amortisation\"]",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_instrument_terms_must_fit_the_kind"
+      ]
+    },
+    {
+      "id": "amortisation-kind",
+      "rule": "the repayment rule is known",
+      "file": "irrbb.py",
+      "old": " or i[\"amortisation\"] not in (\"bullet\", \"linear\"):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_instrument_terms_must_fit_the_kind"
+      ]
+    },
+    {
+      "id": "floating-replacement",
+      "rule": "a floating loan has no replacement spread",
+      "file": "irrbb.py",
+      "old": "                raise NumericalError(\"FLOATING_REPLACES_AT_OWN_SPREAD\", iid)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_instrument_terms_must_fit_the_kind"
+      ]
+    },
+    {
+      "id": "bp-scale",
+      "rule": "a basis point is 100 millionths",
+      "file": "irrbb.py",
+      "old": "r = z + 100 * b",
+      "new": "r = z + 10 * b",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_behavioural_switch_and_floor",
+        "test_irrbb.IrrbbTests.test_eve_matches_independent_cash_flow_pv",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_bucket_edges.IrrbbBucketEdges.test_signed_shock_direction_is_carried_to_curve_and_eve",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "floor-on-base",
+      "rule": "the floor applies to shocked curves only",
+      "file": "irrbb.py",
+      "old": " and shock[\"id\"] != \"base\" else r",
+      "new": " else r",
+      "expectedFailingTests": [
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "floor-lost",
+      "rule": "the floor applies",
+      "file": "irrbb.py",
+      "old": "max(r, floor) if floor is not None",
+      "new": "max(r, floor) if False",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_behavioural_switch_and_floor",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "df-simple",
+      "rule": "discounting compounds",
+      "file": "irrbb.py",
+      "old": "Fraction(PPM * m, PPM * m + r) ** t",
+      "new": "Fraction(PPM * m, PPM * m + r * t)",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_eve_matches_independent_cash_flow_pv",
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "df-annual",
+      "rule": "a rate is split over the periods",
+      "file": "irrbb.py",
+      "old": "Fraction(PPM * m, PPM * m + r) ** t",
+      "new": "Fraction(PPM, PPM + r) ** t",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_zero_spread_floater_resetting_at_forward_is_worth_par",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "forward-spot",
+      "rule": "a forward rate comes from two discount factors",
+      "file": "irrbb.py",
+      "old": "df[t - 1] / df[t] - 1 for t",
+      "new": "df[0] / df[t] - 1 for t",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_eve_matches_independent_cash_flow_pv",
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb.IrrbbTests.test_zero_spread_floater_resetting_at_forward_is_worth_par"
+      ]
+    },
+    {
+      "id": "residual-net",
+      "rule": "a principal gap is counted without its sign",
+      "file": "irrbb.py",
+      "old": "reconciliation += abs(sum(principal) - b[\"notional\"])",
+      "new": "reconciliation = 0",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the repayments are built to add up exactly to the amount, so the gap is always zero. Acceptance is the owner's decision"
+    },
+    {
+      "id": "beta-ignored",
+      "rule": "a deposit takes part of the shock",
+      "file": "irrbb.py",
+      "old": "Fraction(shock[\"bps\"][0] * 100) * b[\"beta\"]",
+      "new": "Fraction(shock[\"bps\"][0] * 100)",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_eve_matches_independent_cash_flow_pv",
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "beta-contractual",
+      "rule": "the contract view keeps the deposit rate",
+      "file": "irrbb.py",
+      "old": " if behavioural else 0\n                deposit",
+      "new": " if True else 0\n                deposit",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "deposit-shock-last",
+      "rule": "a deposit follows the first point",
+      "file": "irrbb.py",
+      "old": "shock[\"bps\"][0] * 100",
+      "new": "shock[\"bps\"][-1] * 100",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "deposit-floor",
+      "rule": "a deposit rate is not negative",
+      "file": "irrbb.py",
+      "old": "                if deposit < 0:",
+      "new": "                if False:",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "fixed-coupon-annual",
+      "rule": "a coupon is split over the periods",
+      "file": "irrbb.py",
+      "old": "if b[\"kind\"] == \"fixed\":\n                    rate = Fraction(b[\"coupon\"], PPM * m)",
+      "new": "if b[\"kind\"] == \"fixed\":\n                    rate = Fraction(b[\"coupon\"], PPM)",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_a_replaced_loan_earns_its_spread",
+        "test_irrbb_faults.IrrbbRules.test_yearly_coupons_and_spreads_are_split_over_the_periods"
+      ]
+    },
+    {
+      "id": "float-first-coupon",
+      "rule": "the first floating coupon is known",
+      "file": "irrbb.py",
+      "old": "if t == 1 else fwd[t] +",
+      "new": "if t == 0 else fwd[t] +",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_eve_matches_independent_cash_flow_pv",
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_faults.IrrbbRules.test_a_replaced_loan_earns_its_spread",
+        "test_irrbb_faults.IrrbbRules.test_yearly_coupons_and_spreads_are_split_over_the_periods"
+      ]
+    },
+    {
+      "id": "float-spread",
+      "rule": "a floating loan earns its spread",
+      "file": "irrbb.py",
+      "old": "fwd[t] + Fraction(b[\"spread\"], PPM * m)\n                else:\n                    rate = deposit",
+      "new": "fwd[t]\n                else:\n                    rate = deposit",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_yearly_coupons_and_spreads_are_split_over_the_periods"
+      ]
+    },
+    {
+      "id": "interest-on-closing",
+      "rule": "interest is on the opening balance",
+      "file": "irrbb.py",
+      "old": "                interest = balance * rate\n",
+      "new": "                interest = (balance - principal[t - 1]) * rate\n",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_eve_matches_independent_cash_flow_pv",
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb.IrrbbTests.test_zero_spread_floater_resetting_at_forward_is_worth_par",
+        "test_irrbb_faults.IrrbbRules.test_a_replaced_loan_earns_its_spread",
+        "test_irrbb_faults.IrrbbRules.test_yearly_coupons_and_spreads_are_split_over_the_periods",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "principal-not-valued",
+      "rule": "repayments are part of the value",
+      "file": "irrbb.py",
+      "old": "pv += (interest + principal[t - 1]) * df[t]",
+      "new": "pv += interest * df[t]",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_eve_matches_independent_cash_flow_pv",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb.IrrbbTests.test_zero_spread_floater_resetting_at_forward_is_worth_par",
+        "test_irrbb_faults.IrrbbRules.test_yearly_coupons_and_spreads_are_split_over_the_periods",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "value-one-early",
+      "rule": "a flow is discounted to its own date",
+      "file": "irrbb.py",
+      "old": "principal[t - 1]) * df[t]\n",
+      "new": "principal[t - 1]) * df[t - 1]\n",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_eve_matches_independent_cash_flow_pv",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb.IrrbbTests.test_zero_spread_floater_resetting_at_forward_is_worth_par",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "horizon-short",
+      "rule": "income includes the last horizon period",
+      "file": "irrbb.py",
+      "old": "                if t <= horizon:",
+      "new": "                if t < horizon:",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_faults.IrrbbRules.test_yearly_coupons_and_spreads_are_split_over_the_periods",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "horizon-ignored",
+      "rule": "income stops at the horizon",
+      "file": "irrbb.py",
+      "old": "                if t <= horizon:",
+      "new": "                if True:",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "replacement-nmd",
+      "rule": "a replaced deposit pays the deposit rate",
+      "file": "irrbb.py",
+      "old": "                        rate = deposit\n                    elif",
+      "new": "                        rate = fwd[t]\n                    elif",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "replacement-float-spread",
+      "rule": "a replaced floating loan keeps its spread",
+      "file": "irrbb.py",
+      "old": "                        rate = fwd[t] + Fraction(b[\"spread\"], PPM * m)\n                    else:\n                        rate = fwd[t] +",
+      "new": "                        rate = fwd[t]\n                    else:\n                        rate = fwd[t] +",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_a_replaced_loan_earns_its_spread"
+      ]
+    },
+    {
+      "id": "replacement-fixed-spread",
+      "rule": "a replaced fixed loan earns the new spread",
+      "file": "irrbb.py",
+      "old": "rate = fwd[t] + Fraction(b[\"replacement\"], PPM * m)",
+      "new": "rate = fwd[t]",
+      "expectedFailingTests": [
+        "test_irrbb_faults.IrrbbRules.test_a_replaced_loan_earns_its_spread"
+      ]
+    },
+    {
+      "id": "replacement-same-period",
+      "rule": "a repayment earns from the next period",
+      "file": "irrbb.py",
+      "old": "                    income += repaid * rate\n                    repaid += principal[t - 1] if t <= T else 0\n",
+      "new": "                    repaid += principal[t - 1] if t <= T else 0\n                    income += repaid * rate\n",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_faults.IrrbbRules.test_a_replaced_loan_earns_its_spread",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "replacement-last-only",
+      "rule": "replaced balances add up",
+      "file": "irrbb.py",
+      "old": "repaid += principal[t - 1] if t <= T else 0",
+      "new": "repaid = principal[t - 1] if t <= T else repaid",
+      "expectedFailingTests": [
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "liability-sign-value",
+      "rule": "liabilities lower the value",
+      "file": "irrbb.py",
+      "old": "eve += b[\"sign\"] * pv",
+      "new": "eve += pv",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_eve_matches_independent_cash_flow_pv",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "liability-sign-income",
+      "rule": "liabilities lower the income",
+      "file": "irrbb.py",
+      "old": "nii += b[\"sign\"] * income",
+      "new": "nii += income",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "detail-sign",
+      "rule": "a line has the sign of its side",
+      "file": "irrbb.py",
+      "old": "\"presentValue\": ratio(b[\"sign\"] * pv)",
+      "new": "\"presentValue\": ratio(pv)",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "detail-income-sign",
+      "rule": "a line of income has the sign of its side",
+      "file": "irrbb.py",
+      "old": "\"horizonInterest\": ratio(b[\"sign\"] * income)",
+      "new": "\"horizonInterest\": ratio(income)",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "delta-rounded",
+      "rule": "a change is rounded once",
+      "file": "irrbb.py",
+      "old": "\"deltaEveMinor\": str(posted(b[\"eve\"] - base_b[\"eve\"]))",
+      "new": "\"deltaEveMinor\": str(posted(b[\"eve\"]) - posted(base_b[\"eve\"]))",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "contractual-base",
+      "rule": "the contract view is compared with its own base",
+      "file": "irrbb.py",
+      "old": "posted(k[\"eve\"] - base_c[\"eve\"])",
+      "new": "posted(k[\"eve\"] - base_b[\"eve\"])",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_bucket_edges.IrrbbBucketEdges.test_contractual_principal_reprices_at_maturity_and_unsupported_stays_blocked",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "contractual-income-base",
+      "rule": "contract income is compared with its own base",
+      "file": "irrbb.py",
+      "old": "posted(k[\"nii\"] - base_c[\"nii\"])",
+      "new": "posted(k[\"nii\"] - base_b[\"nii\"])",
+      "expectedFailingTests": [
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "gap-edge",
+      "rule": "a bucket includes its limit",
+      "file": "irrbb.py",
+      "old": "t <= g[\"upToPeriod\"]",
+      "new": "t < g[\"upToPeriod\"]",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_bucket_edges.IrrbbBucketEdges.test_contractual_principal_reprices_at_maturity_and_unsupported_stays_blocked",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "gap-float-maturity",
+      "rule": "a floating loan reprices next period",
+      "file": "irrbb.py",
+      "old": "flows = [(1, Fraction(b[\"notional\"]))] if",
+      "new": "flows = [(b[\"maturity\"], Fraction(b[\"notional\"]))] if",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_bucket_edges.IrrbbBucketEdges.test_contractual_principal_reprices_at_maturity_and_unsupported_stays_blocked"
+      ]
+    },
+    {
+      "id": "gap-contractual",
+      "rule": "the gap uses the behavioural deposits",
+      "file": "irrbb.py",
+      "old": "b[\"profile\"], True)\n        flows",
+      "new": "b[\"profile\"], False)\n        flows",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "gap-sign",
+      "rule": "the gap is assets minus liabilities",
+      "file": "irrbb.py",
+      "old": "g[\"assetsMinor\"] - g[\"liabilitiesMinor\"]",
+      "new": "g[\"liabilitiesMinor\"] - g[\"assetsMinor\"]",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_bucket_edges.IrrbbBucketEdges.test_edges_short_of_maturity_put_principal_in_explicit_open_bucket",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    },
+    {
+      "id": "gap-not-cumulative",
+      "rule": "the running gap adds up",
+      "file": "irrbb.py",
+      "old": "cumulative += g[\"gapMinor\"]",
+      "new": "cumulative = g[\"gapMinor\"]",
+      "expectedFailingTests": [
+        "test_irrbb.IrrbbTests.test_fixture_cases",
+        "test_irrbb.IrrbbTests.test_versioned_reference_study_replays",
+        "test_irrbb_bucket_edges.IrrbbBucketEdges.test_edges_short_of_maturity_put_principal_in_explicit_open_bucket",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_complete_frozen_observations_replay",
+        "test_irrbb_nmd_stress.IrrbbNmdStressTests.test_independent_references_and_input_immutability"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "currency-check",
+      "periods-allowed",
+      "curve-limit",
+      "horizon-limit",
+      "shock-limit",
+      "duplicate-shock",
+      "tenor-length",
+      "shock-kind",
+      "duplicate-instrument",
+      "side-unknown",
+      "kind-unknown",
+      "nmd-extra-terms",
+      "nmd-block-on-loan",
+      "amortisation-kind",
+      "floating-replacement",
+      "residual-net",
+      "fixed-coupon-annual",
+      "float-spread",
+      "replacement-float-spread",
+      "replacement-fixed-spread"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "fixed-coupon-annual",
+      "float-spread",
+      "replacement-float-spread",
+      "replacement-fixed-spread"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_irrbb_faults",
+      "test_irrbb",
+      "test_irrbb_bucket_edges",
+      "test_irrbb_nmd_stress",
+      "test_irrbb_gap_ledger",
+      "test_irrbb_gap_rounding_grid"
+    ]
+  }
+}
