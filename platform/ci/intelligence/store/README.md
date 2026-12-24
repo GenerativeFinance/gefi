@@ -3,7 +3,8 @@
 GEFI-INT-04 (#1596). This directory holds the schema, the migration runner and the project-scoped data layer for the
 intelligence metadata database. That database is separate from every product database. Its intended target is the
 `gefi-intel-metadata` D1 database declared in `infrastructure/cloudflare/intelligence/isolation.v1.json` (#1667). It is
-not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally and in CI.
+not provisioned. Nothing here calls Cloudflare. SQLite stands in for D1 in the tests, and `local_engine.py` repeats the work on
+the D1 and R2 code of the local Workers runtime.
 
 | File | Issue | Purpose |
 |---|---|---|
@@ -55,11 +56,21 @@ python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence
 - **Unknown is recorded.** A right can be explicitly `unknown`. The admission policy (#1623) denies both `unknown` and
   an absent row.
 
+## Local D1 and R2 check
+
+`python3 ci/intelligence/store/local_engine.py`, run from `platform/` after `pnpm install`, takes about five seconds. It uses no
+account or network and keeps nothing on disk. It applies every migration to the runtime's D1, runs the hand-written statements in
+`fixtures/store/engine-probes.json` on D1 and SQLite, and compares the schema and every row. It then runs `BlobStore` over the
+runtime's R2, with 16 writers racing for one key. `fixtures/store/local-engine-receipt.json` holds the last run. A test refuses the
+receipt when a migration, a probe or the code has changed since.
+
+A provisioned database or bucket can still differ in its access policy, size limits, replication and concurrency.
+
 ## D1 compatibility assumptions (to confirm at the INT-01 dry run, #1607)
 
 - D1 enforces foreign keys by default. Locally, `migrate.connect()` turns them on.
-- `STRICT` tables, `CHECK`, `GLOB` and triggers with `RAISE(ABORT, …)` are SQLite features D1 supports. No live D1 has
-  confirmed them here, because none is provisioned.
+- `STRICT` tables, `CHECK`, `GLOB` and triggers with `RAISE(ABORT, …)` work in the local runtime's D1 (see above). No live D1
+  has confirmed them, because none is provisioned.
 - Migration files contain no `BEGIN`/`COMMIT`/`PRAGMA`. D1 applies a migration file as one batch, and the local runner
   wraps each file in one transaction. A test checks this.
 - `wrangler d1 migrations apply` keeps its own `d1_migrations` table. This runner's `intel_schema_migrations` ledger

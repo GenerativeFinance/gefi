@@ -106,6 +106,13 @@ WHEN NEW.project_id IS NOT OLD.project_id OR NEW.evidence_id IS NOT OLD.evidence
 BEGIN SELECT RAISE(ABORT, 'register_history_preserved'); END;
 
 -- One guard per table, over its primary key and any other unique key.
+CREATE TRIGGER projects_no_replace BEFORE INSERT ON projects
+WHEN EXISTS (SELECT 1 FROM projects x WHERE x.project_id = NEW.project_id)
+BEGIN SELECT RAISE(ABORT, 'duplicate_key'); END;
+
+CREATE TRIGGER projects_immutable BEFORE UPDATE ON projects
+BEGIN SELECT RAISE(ABORT, 'project_immutable'); END;
+
 CREATE TRIGGER batches_no_replace BEFORE INSERT ON batches
 WHEN EXISTS (SELECT 1 FROM batches x WHERE x.project_id = NEW.project_id AND (x.batch_id = NEW.batch_id OR x.input_sha256 = NEW.input_sha256))
 BEGIN SELECT RAISE(ABORT, 'duplicate_key'); END;

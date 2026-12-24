@@ -37,14 +37,14 @@ def _constraint(error: sqlite3.Error) -> StoreError:
     for code in ("alias_target_missing", "alias_immutable", "receipt_append_only", "artifact_identity_immutable",
                  "rights_history_preserved", "dedup_decision_final", "crosswalk_target_missing",
                  "crosswalk_immutable", "register_history_preserved", "merge_decision_final",
-                 "source_history_preserved", "artifact_withdrawn_final"):
+                 "source_history_preserved", "artifact_withdrawn_final", "project_immutable"):
         if code in text:
             return StoreError(code, text)
     if "FOREIGN KEY" in text:
         return StoreError("reference_missing", text)
     if "UNIQUE" in text or "PRIMARY KEY" in text or "duplicate_key" in text:
         return StoreError("duplicate", text)
-    if "CHECK" in text:
+    if "CHECK" in text or "cannot store" in text:  # STRICT tables refuse a value of another type
         return StoreError("value_invalid", text)
     return StoreError("store_error", text)
 
