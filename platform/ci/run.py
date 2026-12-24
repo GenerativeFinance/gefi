@@ -97,6 +97,11 @@ POSTGRES_FIXTURES = {
     "test-model-scenario-idempotency.sh": {
         "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
     },
+    # #1543: the model-use register through the restricted application role, then a server restart and a new process.
+    "test-model-use.sh": {
+        "postgres-model-use": "tests/model-use.test.ts",
+        "postgres-model-use-restart": "tests/model-use-restart.test.ts",
+    },
     # #1547: the durable final-holdout register, through the restricted role and across a server crash.
     "test-holdout-studies.sh": {
         "postgres-holdout-studies": "tests/holdout-studies.test.ts",
@@ -104,6 +109,10 @@ POSTGRES_FIXTURES = {
     # #1542: saved model definitions, through the restricted role and across a server crash.
     "test-model-definitions.sh": {
         "postgres-model-definitions": "tests/model-definitions.test.ts",
+    },
+    # #1279: the venture round pack through the project API, each run reproduced from its stored bundle.
+    "test-venture-round-pack.sh": {
+        "postgres-venture-round-pack": "tests/venture-round-pack.test.ts",
     },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
@@ -145,6 +154,9 @@ POSTGRES_LIVE_CASES = {
         "the database itself refuses a second reservation, a skipped exposure and any rewrite",
         "agrees with the SQLite reference on the same sequence of calls",
     )),
+    "postgres-venture-round-pack": tuple(
+        f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
+        for experiment in ("GF-M31", "GF-M32", "GF-M38")),
     "postgres-deposit-evidence": ("GF-M83 retained deposit evidence serves the exact retained cohort, version and "
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
@@ -161,6 +173,20 @@ POSTGRES_LIVE_CASES = {
         "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
+    ),
+    "postgres-model-use": tuple("model-use register on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "opens a traceable case for delayed labels, distribution shift, a revised feed and a breached loss limit and shows a fallback or nothing",
+        "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
+        "reinstates only after remediation, new evidence and a separate validator",
+        "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "keeps two institutions that use the same build for different purposes apart",
+        "settles races between suspension, reinstatement and release without losing either side",
+        "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
+    )),
+    "postgres-model-use-restart": (
+        "model-use register after a PostgreSQL restart keeps the case, the invalidated release, the runs and the dissent and still "
+        "withholds the claim",
     ),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
@@ -513,6 +539,7 @@ def postgres_checks():
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         env.setdefault("TEST_RECAP_PYTHON", sys.executable)
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
+        env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
