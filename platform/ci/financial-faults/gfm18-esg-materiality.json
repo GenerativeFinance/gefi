@@ -31,7 +31,7 @@
       "old": "return True if True in (f, i) else False if (f, i) == (False, False) else None",
       "new": "return None if None in (f, i) else f or i",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_first_day_and_one_day"
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day"
       ]
     },
     {
@@ -75,7 +75,7 @@
       "old": "None if pe == 1 else (po - pe) / (1 - pe)",
       "new": "(po - pe) / (1 - pe) if pe != 1 else Fraction(1)",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_agreement_that_chance_explains"
+        "test_regulatory_disclosure_limits.EsgLimits.test_agreement_that_chance_explains"
       ]
     },
     {
@@ -85,7 +85,7 @@
       "old": "        raise NumericalError(\"INVALID_PERIOD\", \"boundary\")",
       "new": "        pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -95,7 +95,7 @@
       "old": "    if end < start:",
       "new": "    if end <= start:",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_first_day_and_one_day"
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day"
       ]
     },
     {
@@ -105,7 +105,7 @@
       "old": "            raise NumericalError(\"DUPLICATE_TOPIC\", tid)",
       "new": "            pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -115,13 +115,13 @@
       "old": "if \"*\" in t[\"industries\"] or b[\"industry\"] in t[\"industries\"]:",
       "new": "if b[\"industry\"] in t[\"industries\"]:",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_agreement_that_chance_explains",
-        "test_disclosure_limits.EsgLimits.test_claims_and_trends",
-        "test_disclosure_limits.EsgLimits.test_conflicting_measurements",
-        "test_disclosure_limits.EsgLimits.test_first_day_and_one_day",
-        "test_disclosure_limits.EsgLimits.test_reaching_the_limit",
-        "test_disclosure_limits.EsgLimits.test_refusals",
-        "test_disclosure_limits.EsgLimits.test_weight_sensitivity",
+        "test_regulatory_disclosure_limits.EsgLimits.test_agreement_that_chance_explains",
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends",
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements",
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day",
+        "test_regulatory_disclosure_limits.EsgLimits.test_reaching_the_limit",
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals",
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity",
         "test_esg_materiality.EsgMaterialityTests.test_axes_stay_separate_and_framework_changes_result",
         "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
         "test_esg_materiality.EsgMaterialityTests.test_flags_are_evidence_backed_not_conclusive",
@@ -137,7 +137,7 @@
       "old": " or gid(m[\"id\"], \"metric.id\") in metrics",
       "new": "",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -147,7 +147,7 @@
       "old": "        raise NumericalError(\"COMBINATION_RULE\", \"combination\")",
       "new": "        pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -157,7 +157,7 @@
       "old": "min(weights.values()) < 0 or ",
       "new": "",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -167,7 +167,7 @@
       "old": "            raise NumericalError(\"SENSITIVITY_DELTA\", \"sensitivityDelta\")",
       "new": "            pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -177,7 +177,7 @@
       "old": "        raise NumericalError(\"SENSITIVITY_WITHOUT_WEIGHTS\", \"sensitivityDelta\")",
       "new": "        pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -187,7 +187,7 @@
       "old": "            raise NumericalError(\"CONVERSION_FACTOR\", \"factor\")",
       "new": "            pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -197,7 +197,7 @@
       "old": "if eid in ids or e[\"topic\"]",
       "new": "if e[\"topic\"]",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -207,7 +207,7 @@
       "old": " or e[\"axis\"] not in AXES or e[\"kind\"]",
       "new": " or e[\"kind\"]",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -228,11 +228,11 @@
       "old": "if not start <= when <= end:",
       "new": "if not start <= when < end:",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_claims_and_trends",
-        "test_disclosure_limits.EsgLimits.test_conflicting_measurements",
-        "test_disclosure_limits.EsgLimits.test_first_day_and_one_day",
-        "test_disclosure_limits.EsgLimits.test_reaching_the_limit",
-        "test_disclosure_limits.EsgLimits.test_refusals",
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends",
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements",
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day",
+        "test_regulatory_disclosure_limits.EsgLimits.test_reaching_the_limit",
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals",
         "test_esg_materiality.EsgMaterialityTests.test_axes_stay_separate_and_framework_changes_result",
         "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
         "test_esg_materiality.EsgMaterialityTests.test_flags_are_evidence_backed_not_conclusive",
@@ -248,7 +248,7 @@
       "old": "if not start <= when <= end:",
       "new": "if not start < when <= end:",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_first_day_and_one_day"
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day"
       ]
     },
     {
@@ -258,7 +258,7 @@
       "old": "                raise NumericalError(\"STATEMENT_TERMS\", eid)",
       "new": "                pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -268,7 +268,7 @@
       "old": "                    raise NumericalError(\"CLAIM_TERMS\", eid)",
       "new": "                    pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -278,7 +278,7 @@
       "old": "                    raise NumericalError(\"MEASUREMENT_TERMS\", eid)",
       "new": "                    pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -299,8 +299,8 @@
       "old": "\"canonical\": value * factor",
       "new": "\"canonical\": value",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_claims_and_trends",
-        "test_disclosure_limits.EsgLimits.test_conflicting_measurements",
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends",
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements",
         "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
         "test_esg_materiality.EsgMaterialityTests.test_flags_are_evidence_backed_not_conclusive",
         "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
@@ -324,7 +324,7 @@
       "old": " and a[\"sourceId\"] != bm[\"sourceId\"]",
       "new": "",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_conflicting_measurements"
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements"
       ]
     },
     {
@@ -334,7 +334,7 @@
       "old": "and a[\"canonical\"] != bm[\"canonical\"]:",
       "new": "and a[\"value\"] != bm[\"value\"]:",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_conflicting_measurements"
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements"
       ]
     },
     {
@@ -344,7 +344,7 @@
       "old": "if len({d for d, _, _ in series}) < 2:",
       "new": "if len(series) < 1:",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_claims_and_trends"
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends"
       ]
     },
     {
@@ -354,7 +354,7 @@
       "old": " for m in measurements if m[\"metric\"] == k[\"metric\"])",
       "new": " for m in measurements)",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_claims_and_trends"
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends"
       ]
     },
     {
@@ -364,7 +364,7 @@
       "old": "\"increase\" if l[2] > f[2] else \"decrease\" if l[2] < f[2] else",
       "new": "\"increase\" if l[2] >= f[2] else \"decrease\" if l[2] < f[2] else",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_claims_and_trends"
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends"
       ]
     },
     {
@@ -385,7 +385,7 @@
       "old": "            raise NumericalError(\"ASSESSMENT_SCOPE\", \"assessment\")",
       "new": "            pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -406,7 +406,7 @@
       "old": " or ev[\"topic\"] != a[\"topic\"]",
       "new": "",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -416,7 +416,7 @@
       "old": "            raise NumericalError(\"DUPLICATE_ASSESSMENT\", rid)",
       "new": "            pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_refusals"
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
       ]
     },
     {
@@ -426,7 +426,7 @@
       "old": "med >= threshold",
       "new": "med > threshold",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_reaching_the_limit"
+        "test_regulatory_disclosure_limits.EsgLimits.test_reaching_the_limit"
       ]
     },
     {
@@ -469,9 +469,9 @@
       "old": "if all(material_map[t][ax][\"status\"] == \"assessed\" for ax in AXES)}",
       "new": "if any(material_map[t][ax][\"status\"] == \"assessed\" for ax in AXES)}",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_agreement_that_chance_explains",
-        "test_disclosure_limits.EsgLimits.test_first_day_and_one_day",
-        "test_disclosure_limits.EsgLimits.test_reaching_the_limit",
+        "test_regulatory_disclosure_limits.EsgLimits.test_agreement_that_chance_explains",
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day",
+        "test_regulatory_disclosure_limits.EsgLimits.test_reaching_the_limit",
         "test_esg_materiality.EsgMaterialityTests.test_axes_stay_separate_and_framework_changes_result",
         "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
         "test_esg_materiality.EsgMaterialityTests.test_flags_are_evidence_backed_not_conclusive",
@@ -487,7 +487,7 @@
       "old": "wf * s[\"financial\"] + (1 - wf) * s[\"impact\"]",
       "new": "wf * s[\"impact\"] + (1 - wf) * s[\"financial\"]",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_weight_sensitivity",
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity",
         "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
         "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
       ]
@@ -499,7 +499,7 @@
       "old": "(-values[t], t)",
       "new": "(values[t], t)",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_weight_sensitivity",
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity",
         "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
         "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
       ]
@@ -511,7 +511,7 @@
       "old": "            if not 0 <= wf <= 1:\n                continue\n",
       "new": "",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_weight_sensitivity"
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity"
       ]
     },
     {
@@ -521,7 +521,7 @@
       "old": "if not 0 <= wf <= 1:",
       "new": "if not 0 < wf < 1:",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_weight_sensitivity"
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity"
       ]
     },
     {
@@ -531,7 +531,7 @@
       "old": "max((abs(v) for v in moved.values())",
       "new": "max((v for v in moved.values())",
       "expectedFailingTests": [
-        "test_disclosure_limits.EsgLimits.test_weight_sensitivity"
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity"
       ]
     }
   ],
@@ -573,7 +573,7 @@
     "date": "2026-12-24",
     "baseCommit": "a81d26931",
     "testFiles": [
-      "test_disclosure_limits",
+      "test_regulatory_disclosure_limits",
       "test_esg_materiality"
     ]
   }

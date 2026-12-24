@@ -20,7 +20,7 @@
       "old": "        raise NumericalError(\"DOCUMENT_STATUS\", name)",
       "new": "        pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
       ]
     },
     {
@@ -30,7 +30,7 @@
       "old": "dates[\"publicationDate\"] is None or dates[\"publicationDate\"] > retrieved",
       "new": "dates[\"publicationDate\"] is None",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
       ]
     },
     {
@@ -40,7 +40,7 @@
       "old": "dates[\"publicationDate\"] > retrieved",
       "new": "dates[\"publicationDate\"] >= retrieved",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
       ]
     },
     {
@@ -70,7 +70,7 @@
       "old": "dates[\"adoptionDate\"] < dates[\"publicationDate\"]",
       "new": "dates[\"adoptionDate\"] <= dates[\"publicationDate\"]",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
       ]
     },
     {
@@ -80,7 +80,7 @@
       "old": "dates[\"effectiveDate\"] < dates[\"adoptionDate\"]",
       "new": "dates[\"effectiveDate\"] <= dates[\"adoptionDate\"]",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
       ]
     },
     {
@@ -90,7 +90,7 @@
       "old": "        findings.append(\"withdrawn_with_effective_date\")",
       "new": "        pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_date_findings"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_date_findings"
       ]
     },
     {
@@ -100,7 +100,7 @@
       "old": "s[\"status\"] in (\"final\", \"superseded\") and",
       "new": "s[\"status\"] == \"superseded\" and",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_date_findings"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_date_findings"
       ]
     },
     {
@@ -131,7 +131,7 @@
       "old": " or prev[\"snapshotId\"] == cur[\"snapshotId\"]",
       "new": "",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
       ]
     },
     {
@@ -141,8 +141,8 @@
       "old": "prev[\"retrieved\"] > cur[\"retrieved\"]",
       "new": "prev[\"retrieved\"] >= cur[\"retrieved\"]",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_a_removed_start_date_is_not_missed",
-        "test_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_a_removed_start_date_is_not_missed",
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
       ]
     },
     {
@@ -152,7 +152,7 @@
       "old": "            raise NumericalError(\"STATUS_REGRESSION\", \"current.status\")",
       "new": "            pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused",
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused",
         "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
       ]
     },
@@ -163,7 +163,7 @@
       "old": "prev[\"status\"] in (\"withdrawn\", \"superseded\")",
       "new": "prev[\"status\"] in (\"withdrawn\",)",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
       ]
     },
     {
@@ -173,7 +173,7 @@
       "old": "mapping.setdefault(e[\"passageId\"], []).append(e)",
       "new": "mapping[e[\"passageId\"]] = [e]",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_two_obligations_for_one_passage"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_two_obligations_for_one_passage"
       ]
     },
     {
@@ -183,7 +183,7 @@
       "old": " or len(emitted) != len(c[\"emittedEventKeys\"])",
       "new": "",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
       ]
     },
     {
@@ -213,7 +213,7 @@
       "old": "renumbered[p] = by_text[t].pop(0)",
       "new": "renumbered[p] = by_text[t][0]",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_two_passages_with_the_same_text"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_two_passages_with_the_same_text"
       ]
     },
     {
@@ -223,8 +223,8 @@
       "old": "        if by_text.get(t):",
       "new": "        if False:",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_removed_passage",
-        "test_disclosure_limits.RegulatoryChangeLimits.test_two_passages_with_the_same_text",
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_removed_passage",
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_two_passages_with_the_same_text",
         "test_regulatory_change.RegulatoryChangeTests.test_fixture_cases",
         "test_regulatory_change.RegulatoryChangeTests.test_summary_scoring_metrics",
         "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
@@ -237,7 +237,7 @@
       "old": "            event(\"passage_removed\", p, text_digest(old[p]), None, passageId=p, beforeText=old[p])",
       "new": "            pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_removed_passage"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_removed_passage"
       ]
     },
     {
@@ -258,7 +258,7 @@
       "old": "if prev is not None and before != cur[k]:",
       "new": "if before != cur[k]:",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_first_document"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_first_document"
       ]
     },
     {
@@ -322,7 +322,7 @@
       "old": "        raise NumericalError(\"CLAIM_LIMIT\", \"claims\")",
       "new": "        pass",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_number_of_claims"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_number_of_claims"
       ]
     },
     {
@@ -342,7 +342,7 @@
       "old": "if pid in texts else old_texts.get(pid)",
       "new": "if pid in texts else None",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_scores"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_scores"
       ]
     },
     {
@@ -352,7 +352,7 @@
       "old": " and k[\"quote\"] and source",
       "new": " and source",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_scores"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_scores"
       ]
     },
     {
@@ -362,7 +362,7 @@
       "old": "if policy not in mapped.get(pid, set()):",
       "new": "if policy not in set().union(*mapped.values()):",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_scores",
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_scores",
         "test_regulatory_change.RegulatoryChangeTests.test_summary_scoring_metrics"
       ]
     },
@@ -383,7 +383,7 @@
       "old": "ratio(Fraction(len(unsupported), impacts)) if impacts",
       "new": "ratio(Fraction(len(unsupported), max(len(cand[\"claims\"]), 1))) if impacts",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_scores"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_scores"
       ]
     },
     {
@@ -393,7 +393,7 @@
       "old": " and e[\"after\"] is not None]",
       "new": "]",
       "expectedFailingTests": [
-        "test_disclosure_limits.RegulatoryChangeLimits.test_a_removed_start_date_is_not_missed"
+        "test_regulatory_disclosure_limits.RegulatoryChangeLimits.test_a_removed_start_date_is_not_missed"
       ]
     }
   ],
@@ -426,7 +426,7 @@
     "date": "2026-12-24",
     "baseCommit": "a81d26931",
     "testFiles": [
-      "test_disclosure_limits",
+      "test_regulatory_disclosure_limits",
       "test_regulatory_change"
     ]
   }
