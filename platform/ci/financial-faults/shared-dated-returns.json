@@ -3,7 +3,7 @@
   "module": "gefi_quant/dated_returns.py",
   "producerVersion": "unversioned; its bytes are pinned by the declarations that use it",
   "location": "proposed (#1236 owner decision 2): default applied, not decided",
-  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these.",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. The four faults in quantEngineGroup were caught before only because the digest of the file changed. Evaluation tests: those four faults were also run against the evaluation test files that import the solver, a model that uses it, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
   "faults": [
     {
       "id": "control",
@@ -301,5 +301,17 @@
         "test_securitization.SecuritizationTests.test_realised_yield_closed_form_outstanding_and_bad_prices"
       ]
     }
-  ]
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "unsorted-dates",
+      "no-residual-check",
+      "zero-flows-as-one-sided",
+      "out-of-bounds-solved"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "zero-flows-as-one-sided",
+      "out-of-bounds-solved"
+    ]
+  }
 }

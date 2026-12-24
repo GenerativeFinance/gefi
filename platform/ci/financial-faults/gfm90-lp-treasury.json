@@ -3,7 +3,7 @@
   "module": "gefi_quant/lp_treasury.py",
   "producerVersion": "lp-treasury-1.0.0",
   "location": "proposed (#1236 owner decision 2): default applied, not decided",
-  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these.",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
   "faults": [
     {
       "id": "control",
@@ -583,5 +583,44 @@
         "test_lp_treasury_rules.TreasuryRules.test_a_call_on_the_horizon_end_is_reserved_and_reduces_available_cash"
       ]
     }
-  ]
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "flow-on-start",
+      "matured-opening-position",
+      "duplicate-floor-date",
+      "opening-floor",
+      "distribution-uplift",
+      "override-before-start",
+      "override-twice",
+      "overlapping-outages",
+      "reserve-horizon-day",
+      "distribution-shock-ignored",
+      "outage-last-day",
+      "outage-cash-available",
+      "unpaid-calls-ignored",
+      "reserve-not-deducted",
+      "restricted-exposure",
+      "reserved-exposure",
+      "receivable-exposure",
+      "exposure-at-limit",
+      "floor-one-day-late",
+      "maturity-bank-outage",
+      "distribution-bank-outage",
+      "last-unmet-reported",
+      "peak-unpaid-last",
+      "gap-pooled-accounts",
+      "subscription-all-cash",
+      "subscription-failed-bank",
+      "settlement-bank-outage",
+      "minimum-size",
+      "maximum-size",
+      "maturity-at-horizon",
+      "settles-at-maturity",
+      "proposals-independent",
+      "late-flag",
+      "after-horizon-total"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  }
 }

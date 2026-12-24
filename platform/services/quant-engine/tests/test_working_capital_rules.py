@@ -1,4 +1,4 @@
-"""GF-M49 rules that no other test protected (#1236). Expected values are worked out by hand."""
+"""GF-M49 rules that no other quant-engine test protected (#1236). Expected values are worked out by hand."""
 import unittest
 
 from gefi_quant.cash import NumericalError

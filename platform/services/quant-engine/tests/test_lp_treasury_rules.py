@@ -1,4 +1,4 @@
-"""GF-M90 rules that no other test protected (#1236). Expected values are worked out by hand.
+"""GF-M90 rules that no other quant-engine test protected (#1236). Expected values are worked out by hand.
 
 The base case holds 100 at one bank from 28 February to 3 March 2028 (five days). A call of 60 is due on 29 February.
 """
