@@ -158,6 +158,13 @@ describe("recipient copies", () => {
     expect((await attempt(["pair"], two, list)).status).toBe("prepared");
   });
 
+  it("shares an entity's own figure without a contributor count, and still withholds one that was not allowed", async () => {
+    const own = [...weeks, { ...quarter, contributors: null }, { ...payroll, contributors: null }, vendor];
+    const result = await prepareCopy(project({}, own), own, policy, now);
+    expect(result).toMatchObject({ status: "prepared", projection: { sections: [{ rows: [{ figureId: "quarter" }] }, { rows: [], withheld: 2 }] } });
+    expect(() => project({}, [...weeks, quarter, { ...payroll, contributors: 0 }, vendor])).toThrow();
+  });
+
   it("refuses drafts, another audience and an expired policy", async () => {
     const refuse = (source = project(), change: Partial<DisclosurePolicy> = {}) => prepareCopy(source, figures, { ...policy, ...change }, now);
     expect(await refuse(project({}, figures, []))).toEqual({ status: "refused", reason: "source_not_reviewed" });
