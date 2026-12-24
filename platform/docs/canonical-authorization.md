@@ -290,6 +290,25 @@ the same transaction. Only owners and admins see those events in `GET /v1/audit`
   refuses them, and neither may write memberships or users.
 - Members, roles and invitations are not implemented yet (#1276, second part).
 
+### Access review
+
+`POST /v1/access-reviews` with `{dormantAfterDays?, expiringWithinDays?}` (defaults 90 and 30) shows an owner or admin
+every member's role and current project grants, and flags what needs a decision. It changes no access. The response holds
+user and project ids, project names and no person's name or email. The digest of the review is written to the audit log
+as `access_review.recorded`, so a saved copy can be checked later.
+
+| Finding | Meaning |
+| --- | --- |
+| `dormant`, `no_recorded_activity` | The member's newest audit event is older than the limit, or there is none. Browser sign-ins and changes are logged. Reads with a command-line token are not. |
+| `no_linked_identity` | The user cannot sign in: no issuer and subject is linked. |
+| `disabled_with_grants` | The user is disabled but still holds grants. They have no effect until the user is enabled again. |
+| `expires_soon` | The grant ends within the limit. |
+| `external_without_expiry` | A `reviewer` or `regulator` holds a grant that never expires. |
+| `no_administrator`, `administrator_expires` | No active owner or admin holds a grant on the project, or only grants that expire. |
+| `similar_name` | Another open project's name differs only by case, accents, spacing or punctuation. |
+
+Directory groups, service accounts and two-person elevation are not implemented (#1517).
+
 ### Runtime modes
 
 `GEFI_MODE` must be `demo`, `staging` or `production`; anything else, including

@@ -32,6 +32,7 @@ POSTGRES_FIXTURES = {
         "postgres-audit-scope": "tests/audit-scope.test.ts",
         "postgres-audit-chain": "tests/audit-chain.test.ts",
         "postgres-project-administration": "tests/project-administration.test.ts",
+        "postgres-access-review": "tests/access-review.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
