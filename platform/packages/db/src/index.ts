@@ -1,5 +1,6 @@
 export * from "./schema";
 export * from "./repository";
+export * from "./tenant-client";
 export * from "./migration-state";
 
 import { drizzle } from "drizzle-orm/postgres-js";
