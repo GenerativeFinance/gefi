@@ -139,18 +139,40 @@ class Failures(Base):
         stored = self.stored()
         self.assertEqual(sorted(stored["done"]), ["1005/1/505"])
         self.assertEqual({k: v["reason"] for k, v in stored["failed"].items()},
-                         {"1001/1/501": "outcome:refused:x", "1002/1/502": "outcome:quarantined:x",
+                         {"1001/1/501": "outcome:refused:unspecified", "1002/1/502": "outcome:quarantined:unspecified",
                           "1003/1/503": "outcome_invalid", "1004/1/504": "outcome_invalid"})
         self.assertEqual((summary["failed"], summary["complete"]), (4, False))
 
     def test_processor_exception_is_recorded_and_retried(self):
         b.run(self.path, BINDING, ITEMS, Recorder({502: RuntimeError("boom")}))
         self.assertEqual(self.stored()["failed"]["1002/1/502"], {"artifact_digest": ITEMS[1]["artifact_digest"], "attempts": 1,
-                                                                 "reason": "process_error:RuntimeError"})
+                                                                 "reason": "process_error"})
         retry = Recorder()
         summary = b.run(self.path, BINDING, ITEMS, retry)
         self.assertEqual((retry.calls, summary["complete"]), ([502], True))
         self.assertEqual(self.stored()["failed"], {})
+
+    def test_processor_diagnostics_are_allowlisted_before_checkpointing(self):
+        supplied = "synthetic-private-diagnostic"
+        outcomes = {501: {"status": "refused", "reason": supplied},
+                    502: {"status": supplied, "reason": "digest_mismatch"},
+                    503: {"status": "quarantined", "reason": "digest_mismatch"}}
+        b.run(self.path, BINDING, ITEMS[:3], Recorder(outcomes))
+        self.assertNotIn(supplied, self.path.read_text())
+        self.assertEqual([item["reason"] for item in self.stored()["failed"].values()],
+                         ["outcome:refused:unspecified", "outcome_invalid", "outcome:quarantined:digest_mismatch"])
+
+    def test_failed_and_dead_lettered_digests_cannot_be_replaced(self):
+        original = ITEMS[0]
+        replacement = descriptor(1, digest="sha256:" + "e" * 64)
+        for attempt in range(1, 4):
+            b.run(self.path, BINDING, [original], Recorder({501: "refused"}))
+            processor = Recorder()
+            report = b.run(self.path, BINDING, [replacement], processor)
+            self.assertEqual((report["conflict"], processor.calls), (1, []))
+            state = "dead_letter" if attempt == 3 else "failed"
+            row = self.stored()[state]["1001/1/501"]
+            self.assertEqual((row["artifact_digest"], row["attempts"]), (original["artifact_digest"], attempt))
 
     def test_repeated_failure_moves_to_dead_letter(self):
         for _ in range(3):
