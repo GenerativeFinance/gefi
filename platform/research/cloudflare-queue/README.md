@@ -39,8 +39,8 @@ is decided in #1256.
 
 ## Limits
 
-- **`recordOutput` is not fenced.** A canceled worker can still store an output receipt. It cannot make it the job's accepted
-  result, because completion checks the fence. A reader must therefore use the job's completed receipt.
+- **`recordOutput` alone is not fenced.** A canceled worker can still store an output receipt, though not as the job's accepted
+  result. Workers must publish through `output-store.ts`, which checks the lease (#1525).
 - A dead letter must stay in the source queue's jurisdiction. Local queues have none, so this was not tested.
 - Hosted delivery times, limits and cost are unknown.
 - The trial's supervisor is a flag set by the test. It proves nothing about real process termination.
