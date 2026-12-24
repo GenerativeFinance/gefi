@@ -885,6 +885,7 @@ def financial_report(path, revision):
 def financial():
     log = []
     code, value = run_python_suite(ROOT / "ci/tests", "test_financial_owner_evidence.py", log=log)
+    retain_source("financial", "financial-owner-evidence-tests", "unittest-verbose", "".join(log), ROOT / "ci/tests")
     checks = [explain({"name": "financial-owner-evidence-tests", "status": test_status(code, value),
                        "exit_code": code, "counts": value}, failures.unittest_failure("".join(log)))]
     tsx = ["pnpm", "--filter", "@gefi/api", "exec", "tsx"]
@@ -900,6 +901,7 @@ def financial():
         env = {**os.environ, "ENG28_HANDOFF_ROOT": str(ROOT)} if name == "gfm-research-handoff" else None
         code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"], env=env)
         value = node_test_counts(output, suite)
+        retain_source("financial", f"{name}-tests", "node-tap", output, ROOT / "ci/tests", suite)
         checks.append(explain({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
                               failures.tap_failure(output)))
 

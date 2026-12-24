@@ -146,6 +146,25 @@ class LaneAssertions(unittest.TestCase):
         index, files = phases({"write": "passed", "read": "passed"}, {"write": "passed"})
         self.assertEqual((index["checks"][name]["reason"], files), ("phase_inventory_mismatch", {}))
 
+    def test_the_financial_lane_keeps_each_helper_suite(self):
+        tap = ("TAP version 13\n# Subtest: sums\nok 1 - sums\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n"
+               "# cancelled 0\n# skipped 0\n# todo 0\n")
+        said = "test_a (test_financial_owner_evidence.T.test_a) ... ok\n\n" + "-" * 70 + "\nRan 1 test in 0.001s\n\nOK\n"
+
+        def python_suite(*_, log):
+            log.append(said)
+            return 0, run.counts(1, 1)
+        reports = []
+        with patch.object(run, "execute", return_value=(0, tap)), patch.object(run, "run_python_suite", python_suite), \
+                patch.object(run, "write_report", lambda lane, checks: reports.append(checks)), \
+                patch.object(run.subprocess, "check_output", return_value="a" * 40), \
+                contextlib.redirect_stdout(io.StringIO()):
+            run.financial()
+        groups = {"financial-owner-evidence-tests", *(f"{name}-tests" for name in run.FINANCIAL_HELPER_SUITES)}
+        index, _ = lane_assertions.collect(self.results, "financial", groups, {"checks": reports[0]}, ATTRIBUTION)
+        self.assertEqual({state["state"] for state in index["checks"].values()}, {"extracted"})
+        self.assertTrue(index["complete"])
+
     def test_symlinked_sources_are_refused(self):
         check = self.suite()
         real = self.results / "assertion-sources"

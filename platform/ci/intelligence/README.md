@@ -131,7 +131,8 @@ that looks like a credential refuses the whole check. These states never change 
 | typescript | five Vitest packages, PostgreSQL suites, single-file `node --test` checks | the web suite, which runs many files under one TAP stream |
 | python | every `unittest` group and the pinned replays | |
 | contracts | the live contract suite | other contract checks, which are not test suites |
-| rust, financial | | all: no retained format has an extractor yet |
+| financial | the owner-evidence suite and every single-file `node --test` helper suite | `financial-typescript` and `financial-python`, whose cases are in the financial evidence adapter's documents |
+| rust | | all: `cargo test` runs in the terse format, which prints no test names |
 
 A `unittest` group whose tests print to standard output can put text after its closing lines. It is then refused as
 `unittest_truncated`, because it cannot be told apart from cut-off output. `python-ci-tests` is in this state today.
