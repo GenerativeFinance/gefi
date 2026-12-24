@@ -297,9 +297,9 @@ async function checkExport(fixture: Fixture, bundle: { bundleDigest: string }) {
     for (const [change, snapshotId, reason] of [[{ revoked: true }, bound, "rights_expired_revoked_or_incompatible"],
       [{}, null, "current_policy_differs_from_the_run"]] as const) {
       const next = { ...policy!.policy, ...change, id: `${policy!.policy.id}-export`, version: policy!.version + 1 };
-      const row = { ...policy, id: `${project}:${datasetId}:${next.version}`, version: next.version, policy: next, policy_digest: await digest("data-policy", next) };
+      const row: Record<string, unknown> = { ...policy, id: `${project}:${datasetId}:${next.version}`, version: next.version, policy: next, policy_digest: await digest("data-policy", next) };
       const direct = (work: (tx: postgres.TransactionSql) => Promise<unknown>) => sql.begin(async tx => { await tx`set local session_replication_role = replica`; await work(tx); });
-      await direct(tx => tx`insert into domain_dataset_policies ${tx(row as Record<string, never>)}`);
+      await direct(tx => tx`insert into domain_dataset_policies ${tx(row)}`);
       try {
         const held = await download("reader");
         const { contents, files: kept } = await readEvidenceExport(held.bytes);
