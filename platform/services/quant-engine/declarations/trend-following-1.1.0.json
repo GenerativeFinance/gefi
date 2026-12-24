@@ -1,0 +1,943 @@
+{
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "historical": {
+      "declaration": {
+        "path": "services/quant-engine/declarations/trend-following-1.0.0.json",
+        "sha256": "04baf31441915e62805e3b525d469303cb3e003359f90dc6e28baa447f2ef468"
+      },
+      "meaning": "trend-following-1.0.0 is the unchanged parent module. Its registered result is about trend-following-1.0.0 and is not evidence for this version.",
+      "version": "trend-following-1.0.0"
+    },
+    "productAvailability": "planned",
+    "revised": {
+      "experimentStatus": "not_run",
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version.",
+      "scope": "Signals, timing and inputs are those of trend-following-1.0.0. Cost now applies to every trade, so net returns with a cost are not comparable with 1.0.0. turnover counts every trade and targetChangeTurnover is the 1.0.0 measure.",
+      "tests": [
+        {
+          "path": "services/quant-engine/tests/test_position_accounting.py",
+          "sha256": "412fa5122ff43ba40a69c56d74fe897af8f2ac8ee2406ca93abb39d4ca9e8f7b"
+        }
+      ]
+    }
+  },
+  "experimentId": "GF-M51",
+  "horizon": {
+    "bars": "3..1000 strictly increasing calendar dates (YYYY-MM-DD), no time zone or session clock; the first bar cannot be a roll.",
+    "bounds": "<=24 regimes, <=40 sensitivity rows, <=20 walk-forward candidates and folds. No network calls.",
+    "evaluation": "Regimes and walk-forward folds are inclusive date windows over interval end dates. Sensitivity rows are in-sample, full-series and descriptive only.",
+    "signalTiming": "A signal uses only bars 0..t (closed bars). Exposure over (t, t+1] comes from the signal closed at t - executionLagBars + 1, so executionLagBars = 1 trades on the next interval.",
+    "windows": "fastBars and slowBars are 1..250 bar counts; moving_average_crossover requires fastBars < slowBars; channel_breakout uses the slowBars prior bars and ignores fastBars."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "bars": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "close": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "contractId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "date": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "rollFromClose": {
+              "oneOf": [
+                {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "date",
+            "contractId",
+            "close",
+            "rollFromClose"
+          ],
+          "type": "object"
+        },
+        "maxItems": 1000,
+        "minItems": 3,
+        "type": "array"
+      },
+      "breakoutHoldPolicy": {
+        "enum": [
+          "hold_until_opposite",
+          "signal_bar_only"
+        ]
+      },
+      "costBpsPerUnitTurnover": {
+        "maximum": 10000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "executionLagBars": {
+        "maximum": 20,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "exposurePolicy": {
+        "enum": [
+          "long_short_unit",
+          "long_only_unit"
+        ]
+      },
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "fastBars": {
+            "maximum": 250,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rule": {
+            "enum": [
+              "moving_average_crossover",
+              "time_series_momentum",
+              "channel_breakout"
+            ]
+          },
+          "slowBars": {
+            "maximum": 250,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rule",
+          "fastBars",
+          "slowBars"
+        ],
+        "type": "object"
+      },
+      "priceAdjustmentPolicy": {
+        "const": "explicit_roll_closes"
+      },
+      "regimes": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "endDate": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "startDate": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "startDate",
+            "endDate"
+          ],
+          "type": "object"
+        },
+        "maxItems": 24,
+        "minItems": 0,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "sensitivityGrid": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "fastBars": {
+              "maximum": 250,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "rule": {
+              "enum": [
+                "moving_average_crossover",
+                "time_series_momentum",
+                "channel_breakout"
+              ]
+            },
+            "slowBars": {
+              "maximum": 250,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "rule",
+            "fastBars",
+            "slowBars"
+          ],
+          "type": "object"
+        },
+        "maxItems": 40,
+        "minItems": 0,
+        "type": "array"
+      },
+      "walkForward": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "candidates": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "fastBars": {
+                      "maximum": 250,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "rule": {
+                      "enum": [
+                        "moving_average_crossover",
+                        "time_series_momentum",
+                        "channel_breakout"
+                      ]
+                    },
+                    "slowBars": {
+                      "maximum": 250,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "fastBars",
+                    "slowBars"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              },
+              "folds": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "testEnd": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "testStart": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "trainEnd": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "trainStart": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "trainStart",
+                    "trainEnd",
+                    "testStart",
+                    "testEnd"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              },
+              "selectionCriterion": {
+                "const": "train_net_return_then_grid_order"
+              }
+            },
+            "required": [
+              "selectionCriterion",
+              "candidates",
+              "folds"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "priceAdjustmentPolicy",
+      "bars",
+      "parameters",
+      "executionLagBars",
+      "exposurePolicy",
+      "breakoutHoldPolicy",
+      "costBpsPerUnitTurnover",
+      "regimes",
+      "sensitivityGrid",
+      "walkForward",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 163,
+  "limitations": [
+    "Signals, timing and inputs are those of trend-following-1.0.0. Cost now applies to every trade, so net returns with a cost are not comparable with 1.0.0. turnover counts every trade and targetChangeTurnover is the 1.0.0 measure.",
+    "Prices are caller-declared. No point-in-time universe, adjustment provenance, venue session or roll policy is verified beyond explicit contract changes with a same-day outgoing close.",
+    "Unit exposure only: no position sizing, volatility targeting, margin, financing, slippage beyond the declared turnover cost, or capacity.",
+    "Sensitivity rows are in-sample and descriptive; walk-forward selection uses training net return then grid order and keeps losing folds. Neither is evidence of future returns.",
+    "The registered GF-M51 study is synthetic: its final attempt 1 is inconclusive (Sharpe difference interval spans zero) and not admitted. This declaration claims no performance.",
+    "Full empirical GF-M51 stays not_run; no registry version, activation, API producer or UI availability is created.",
+    "trend_cost_sensitivity still uses the 1.0.0 cost rule and is not covered here.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
+  ],
+  "missingValues": {
+    "bars": "Every bar needs date, contractId, close and rollFromClose. rollFromClose is null unless the contract changes, and required when it does. Missing, non-positive, off-pattern or out-of-order values are errors (NumericalError), never filled.",
+    "exposureStatistics": "averageAbsoluteExposure and averageNetExposure are null when there are no intervals.",
+    "warmup": "Before the rule window is complete the signal is null and exposure is 0; the warm-up is not reported as a flat signal.",
+    "windows": "A regime with no intervals reports intervals 0 and null returns. A walk-forward fold with no test intervals reports a null testNetReturn and testOutcome; an empty training window is an error."
+  },
+  "modelDefinitionId": "model-trend-following-engine",
+  "operationScope": "supplied_explicit_roll_closes_closed_bar_signals_lagged_unit_exposure_exact_research_accounting_no_orders",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M51"
+          },
+          "modelVersion": {
+            "const": "trend-following-1.1.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "bars": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "exposureOverNextInterval": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "researchEquity": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "signal": {
+                  "enum": [
+                    -1,
+                    0,
+                    1,
+                    null
+                  ]
+                }
+              },
+              "required": [
+                "date",
+                "signal",
+                "exposureOverNextInterval",
+                "researchEquity"
+              ],
+              "type": "object"
+            },
+            "maxItems": 1000,
+            "minItems": 3,
+            "type": "array"
+          },
+          "baseline": {
+            "additionalProperties": false,
+            "properties": {
+              "averageAbsoluteExposure": {
+                "oneOf": [
+                  {
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "averageNetExposure": {
+                "oneOf": [
+                  {
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "grossReturn": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "id": {
+                "const": "buy_and_hold_unit"
+              },
+              "intervals": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxDrawdown": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "netReturn": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "targetChangeTurnover": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "turnover": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "grossReturn",
+              "netReturn",
+              "maxDrawdown",
+              "turnover",
+              "averageAbsoluteExposure",
+              "averageNetExposure",
+              "intervals",
+              "targetChangeTurnover"
+            ],
+            "type": "object"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "costRule": {
+            "const": "every_trade_including_drift_and_both_sides_of_a_roll"
+          },
+          "costTotal": {
+            "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+            "type": "string"
+          },
+          "executionLagBars": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "model": {
+            "const": "GF-M51"
+          },
+          "modelVersion": {
+            "const": "trend-following-1.1.0"
+          },
+          "output": {
+            "const": "research_simulation_no_orders"
+          },
+          "regimes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "buyAndHoldNetReturn": {
+                  "oneOf": [
+                    {
+                      "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "intervals": {
+                  "maximum": 1000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "netReturn": {
+                  "oneOf": [
+                    {
+                      "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "intervals",
+                "netReturn",
+                "buyAndHoldNetReturn"
+              ],
+              "type": "object"
+            },
+            "maxItems": 24,
+            "minItems": 0,
+            "type": "array"
+          },
+          "sensitivity": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "averageAbsoluteExposure": {
+                      "oneOf": [
+                        {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "averageNetExposure": {
+                      "oneOf": [
+                        {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "grossReturn": {
+                      "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                      "type": "string"
+                    },
+                    "intervals": {
+                      "maximum": 1000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "maxDrawdown": {
+                      "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                      "type": "string"
+                    },
+                    "netReturn": {
+                      "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "fastBars": {
+                          "maximum": 250,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "rule": {
+                          "enum": [
+                            "moving_average_crossover",
+                            "time_series_momentum",
+                            "channel_breakout"
+                          ]
+                        },
+                        "slowBars": {
+                          "maximum": 250,
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "rule",
+                        "fastBars",
+                        "slowBars"
+                      ],
+                      "type": "object"
+                    },
+                    "targetChangeTurnover": {
+                      "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                      "type": "string"
+                    },
+                    "turnover": {
+                      "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "parameters",
+                    "grossReturn",
+                    "netReturn",
+                    "maxDrawdown",
+                    "turnover",
+                    "averageAbsoluteExposure",
+                    "averageNetExposure",
+                    "intervals",
+                    "targetChangeTurnover"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 40,
+                "minItems": 0,
+                "type": "array"
+              },
+              "scope": {
+                "const": "in_sample_full_series_descriptive_only"
+              }
+            },
+            "required": [
+              "scope",
+              "rows"
+            ],
+            "type": "object"
+          },
+          "signalTiming": {
+            "const": "closed_bar_then_lagged_exposure"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "strategy": {
+            "additionalProperties": false,
+            "properties": {
+              "averageAbsoluteExposure": {
+                "oneOf": [
+                  {
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "averageNetExposure": {
+                "oneOf": [
+                  {
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "grossReturn": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "intervals": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxDrawdown": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "netReturn": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "targetChangeTurnover": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "turnover": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "grossReturn",
+              "netReturn",
+              "maxDrawdown",
+              "turnover",
+              "averageAbsoluteExposure",
+              "averageNetExposure",
+              "intervals",
+              "targetChangeTurnover"
+            ],
+            "type": "object"
+          },
+          "walkForward": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "const": "not_requested"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "folds": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "selected": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "fastBars": {
+                              "maximum": 250,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "rule": {
+                              "enum": [
+                                "moving_average_crossover",
+                                "time_series_momentum",
+                                "channel_breakout"
+                              ]
+                            },
+                            "slowBars": {
+                              "maximum": 250,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "rule",
+                            "fastBars",
+                            "slowBars"
+                          ],
+                          "type": "object"
+                        },
+                        "testIntervals": {
+                          "maximum": 1000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "testNetReturn": {
+                          "oneOf": [
+                            {
+                              "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "testOutcome": {
+                          "enum": [
+                            "loss",
+                            "gain_or_flat",
+                            null
+                          ]
+                        },
+                        "trainNetReturn": {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "selected",
+                        "trainNetReturn",
+                        "testNetReturn",
+                        "testIntervals",
+                        "testOutcome"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "foldsRetainedIncludingLosses": {
+                    "maximum": 20,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "status": {
+                    "const": "computed"
+                  }
+                },
+                "required": [
+                  "status",
+                  "foldsRetainedIncludingLosses",
+                  "folds"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "output",
+          "signalTiming",
+          "executionLagBars",
+          "bars",
+          "strategy",
+          "costTotal",
+          "baseline",
+          "regimes",
+          "sensitivity",
+          "walkForward",
+          "limitations",
+          "costRule"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "owner": "Unassigned, pending #1255",
+  "permittedUse": [
+    "Caller-authorized offline research simulation only. No order, routing, trading recommendation or market-data rights; outputs are labelled research_simulation_no_orders."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/directional_common.py",
+        "sha256": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/position_accounting.py",
+        "sha256": "33741b887f640e3092a26f227affad4d5435a3c8ff65133f5588fe670eb3b788"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trend_following.py",
+        "sha256": "5442d2491e629357d4d6330125d010a3106f925c65f4b1eee128b275c045d711"
+      }
+    ],
+    "entry": "gefi_quant.trend_following_110.trend_following",
+    "modelVersionId": "trend-following-1_1_0",
+    "module": "gefi_quant.trend_following_110",
+    "path": "services/quant-engine/gefi_quant/trend_following_110.py",
+    "sha256": "59a5a0fa628f8625b14eb4c9934760d6335614d3d56023fb96272c7f9cba06fa",
+    "version": "trend-following-1.1.0"
+  },
+  "prohibitedUses": [
+    "Investment advice, order placement, live trading or a claim of future returns."
+  ],
+  "rounding": {
+    "display": "Every reported return, exposure and equity value is a decimal string rounded half-even to 12 places from the exact Fraction; consumers must not re-derive cash amounts from these strings.",
+    "exact": "Amounts held and equity are carried as fractions rounded half to even to 30 decimal places at each bar."
+  },
+  "runtimeValidation": [
+    "Closed schemas define shapes. The producer enforces dates, ordering, roll closes, positive decimals, window and lag ranges, rule and policy enums, regime terms, fold order and grid limits.",
+    "Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer; a non-positive research equity curve is refused (RESEARCH_EQUITY_EXHAUSTED)."
+  ],
+  "units": {
+    "costs": "costBpsPerUnitTurnover is an integer basis-point charge on the amount traded as a share of equity before the trade: changes of target, trades that undo drift, and both the sale and the purchase at a contract roll.",
+    "exposure": "exposureOverNextInterval is a unit notional fraction (-1, 0 or 1) held over (t, t+1]; long_only_unit maps -1 to 0.",
+    "performance": "grossReturn, netReturn, maxDrawdown, turnover, costTotal and researchEquity are dimensionless fractions of a unit research equity curve starting at 1, not currency P&L.",
+    "prices": "close and rollFromClose are caller-supplied settlement or close prices of the held contract, in that contract's price units; only ratios are used, so no currency or multiplier is applied.",
+    "returns": "Dimensionless simple returns of the held contract over (t-1, t]; on a roll bar the outgoing contract's rollFromClose supplies the return and the incoming close becomes the next base, so a roll gap is never P&L.",
+    "signal": "Dimensionless -1, 0 or 1 from bars up to and including t; null while the rule window is incomplete."
+  }
+}

@@ -1,0 +1,51 @@
+"""Equity from positions held as currency amounts, charging every trade (GF-M51 and GF-M52 1.1.0).
+
+A target weight does not hold itself: prices move each position away from it, and a futures roll sells one contract to
+buy another. Here the amount held in each name is carried forward at its own return, and cost applies to the difference
+between that amount and the new target. Amounts are kept to 30 decimal places, rounded half to even.
+"""
+from fractions import Fraction
+
+from .cash import NumericalError, round_even
+
+GRID = 10 ** 30
+
+
+def _fix(value):
+    value = Fraction(value) * GRID
+    return Fraction(round_even(value.numerator, value.denominator), GRID)
+
+
+def run(steps, cost, borrow, *, size_after_cost):
+    """One row per step. A step has `target` weights, `returns` to the next date, names that `end` there, and `date`.
+
+    Turnover and costs are fractions of the equity before the trade. `size_after_cost` says whether the target is a
+    share of equity after the cost is paid.
+    """
+    equity, held, rows, peak, drawdown = Fraction(1), {}, [], Fraction(1), Fraction(0)
+    for step in steps:
+        target = step['target']
+        traded = sum((abs(target.get(a, 0) * equity - held.get(a, 0)) for a in target.keys() | held.keys()), Fraction(0))
+        charge = cost * traded
+        held = {a: w * (equity - charge if size_after_cost else equity) for a, w in target.items() if w}
+        fee = borrow * -sum((v for v in held.values() if v < 0), Fraction(0))
+        gain = sum((v * step['returns'][a] for a, v in held.items()), Fraction(0))
+        after = _fix(equity - charge - fee + gain)
+        if after <= 0:
+            raise NumericalError('RESEARCH_EQUITY_EXHAUSTED', step['date'])
+        peak = max(peak, after)
+        drawdown = max(drawdown, 1 - after / peak)
+        rows.append({'date': step['date'], 'trade': _fix(traded / equity), 'cost': _fix(charge / equity), 'fee': _fix(fee / equity),
+                     'gross': _fix(gain / equity), 'net': _fix(after / equity - 1), 'equity': after})
+        held = {a: _fix(v * (1 + step['returns'][a])) for a, v in held.items() if a not in step['end']}
+        equity = after
+    return {'rows': rows, 'netReturn': equity - 1, 'maxDrawdown': drawdown, 'turnover': sum((r['trade'] for r in rows), Fraction(0))}
+
+
+def between(rows, start, end):
+    """Compounded net return over the rows dated in [start, end], and how many there are."""
+    inside = [i for i, row in enumerate(rows) if start <= row['date'] <= end]
+    if not inside:
+        return None, 0
+    opening = rows[inside[0] - 1]['equity'] if inside[0] else Fraction(1)
+    return rows[inside[-1]]['equity'] / opening - 1, len(inside)
