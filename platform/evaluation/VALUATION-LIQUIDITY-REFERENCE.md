@@ -16,5 +16,5 @@ All redemptions are known on day 0. A fund sells eligible units until cash and u
 ## Not covered
 
 - **The E01 figure 136.672483.** Its inputs are not in the repository, so it is neither reproduced nor disputed here.
-- The shared accounting schedule, the macro and rate checks, the MR01–MR18 mapping and family selection remain open on #1564.
+- The shared accounting schedule and the inflation index lag are in `ACCOUNTING-SCHEDULE-REFERENCE.md`. The MR01–MR18 mapping and family selection remain open on #1564.
 - No producer is compared with these cases yet.
