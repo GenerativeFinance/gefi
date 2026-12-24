@@ -19,6 +19,10 @@ COPY evaluation/protocols/gfm67-ranking-walk-forward-v1.json ./evaluation/protoc
 COPY evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json ./evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json
 COPY evaluation/results/gfm07-liquidity-readback/archived-attempts.json ./evaluation/results/gfm07-liquidity-readback/archived-attempts.json
 COPY docs/financial/model-evidence-register.json ./docs/financial/model-evidence-register.json
+# The model guides read these three versions' declarations, owners and recorded worked examples.
+COPY services/quant-engine/declarations/runway-1.0.0.json services/quant-engine/declarations/startup-1.0.0.json services/quant-engine/declarations/vc-valuation-1.0.0.json ./services/quant-engine/declarations/
+COPY services/quant-engine/declarations/accountability/runway-1.0.0.json services/quant-engine/declarations/accountability/startup-1.0.0.json services/quant-engine/declarations/accountability/vc-valuation-1.0.0.json ./services/quant-engine/declarations/accountability/
+COPY services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json ./services/quant-engine/tests/reference_studies/
 # The project finance reference page reopens retained records through the API's shared reader, so that one source file is
 # a build input of this image. Its only imports (zod, @gefi/schemas) are web dependencies; the link below lets the
 # compiler resolve them from the reader's own directory without installing the API workspace.
