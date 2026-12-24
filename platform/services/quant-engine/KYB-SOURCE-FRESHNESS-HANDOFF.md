@@ -103,3 +103,7 @@ Two entries share the version `kyb-source-freshness-1.0.0`, so each declaration 
 `evaluation/tests/test_evaluator_declarations_b.py` replays each example, checks its values by hand arithmetic and runs seeded input changes. No accountable owner is recorded yet (#1255). GF-M15 stays `not_run`.
 
 The declarations record one exception to the rule that exclusion only adds unknown exposure. A stale record with a conflicting registry id can block a name match. When it is removed, two fresh records can merge, and coverage can change from incomplete to `complete` with `staleGuardApplied` false. The test file has a worked case. The producer is unchanged.
+
+### Corrected version 1.1.0
+
+`gefi_quant/kyb_source_freshness_110.py` calls 1.0.0 unchanged. A stale record can be the only reason two records are kept apart, because it holds a conflicting registry number. When 1.0.0 drops it, the two records merge and incomplete coverage can become complete. Version 1.1.0 lists such merges in `mergesAfterStaleRemoval`. If one is on the subject's ownership chain, coverage stays incomplete. All other input gives the 1.0.0 result.
