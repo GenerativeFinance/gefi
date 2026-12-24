@@ -3,7 +3,7 @@
 Versioned evidence about a CI run, written **next to** the lane reports that `platform/ci/run.py` already produces.
 Everything here is a sidecar:
 
-- Platform CI publishes separate, informational artifacts from the TypeScript, Python, Rust and Live contracts lanes.
+- Platform CI publishes separate, informational artifacts from the TypeScript, Python, Rust, Live contracts and Financial lanes.
 - The existing normalized artifact names and the inputs consumed by `Platform / Required` retain their existing contract.
 - The publisher uses the Python standard library. It reads the normalized report and stages its bundle locally. The existing pinned GitHub artifact action handles upload.
 
@@ -94,7 +94,7 @@ The tests live in `platform/ci/tests`, so the existing `python-ci-tests` check c
 
 ### Normalized lane publication
 
-Each base lane stages a dedicated bundle in the runner temporary directory after its ordinary upload.
+Each base lane and the financial lane stage a dedicated bundle in the runner temporary directory after its ordinary upload.
 The informational artifact is named `platform-intelligence-<lane>-attempt-<n>` and retained for seven days.
 It contains the exact normalized `<lane>.json`, `coverage.json`, `failure-fingerprints.json`, and
 `artifact-manifest.json`, `assertions.json` and one `assertions/<group>.<phase>.json` for each extracted check. The
@@ -110,7 +110,7 @@ and failure receipts carry the outcome.
 The publisher exits 2 and leaves no upload directory if the report is missing, malformed, or bound to
 another revision, run, attempt, or job. Staging uses a fresh directory and moves the verified bundle into
 place. An informational step failure is recorded on the job while Required uses the existing normalized
-artifacts. To roll back publication, remove the two informational steps in each base lane.
+artifacts. To roll back publication, remove the two informational steps in each of these lanes.
 
 From `platform/ci`, verify a downloaded artifact with the repository, checked-out revision, run, attempt,
 and job read independently from GitHub:
@@ -145,8 +145,12 @@ The Python worker line-buffers standard output, so what a test prints stays befo
 those lines is refused as `unittest_truncated`, because it cannot be told apart from cut-off output. A test that echoes
 another unittest run must capture that echo, or the whole group is refused.
 
-Raw output is not uploaded. The financial and browser adapters remain available for explicitly supplied evidence. The
-publisher does not read browser, financial, customer, or source files. Authenticity, collector ingestion and historical backfill have separate contracts.
+The financial bundle adds `financial-conformance.json`, the financial adapter's record of `summary.json` or `not-run.json`.
+It names each file by digest. The files are in the same job's `financial-conformance-summary` artifact and are not copied.
+A study that fails its own gate is a `failed` item in a `passed` record, because the two outcomes are separate.
+
+Raw output is not uploaded. No Platform CI job writes browser journey evidence, so the browser adapter runs only on
+evidence supplied to it. The publisher does not read customer or source files. Authenticity, collector ingestion and historical backfill have separate contracts.
 
 ## #1610: stable assertion identities (`gefi-ci-assertions/v1`)
 

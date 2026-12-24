@@ -9,6 +9,9 @@ import tempfile
 
 from aggregate import BASE_LANES, COMMANDS, MEASURED
 from intelligence import fingerprints, lane_assertions, manifest
+from intelligence.adapters import financial
+
+LANES = (*BASE_LANES, "financial")
 
 
 def _write_json(path, value):
@@ -17,7 +20,7 @@ def _write_json(path, value):
 
 def publish(source: Path, output: Path, lane: str, attribution: dict) -> dict:
     """Return the verified manifest and put only its files at a previously absent output path."""
-    if lane not in BASE_LANES or attribution.get("job") != lane:
+    if lane not in LANES or attribution.get("job") != lane:
         raise ValueError("lane_job_mismatch")
     if output.exists() or output.is_symlink():
         raise ValueError("output_already_exists")
@@ -42,6 +45,9 @@ def publish(source: Path, output: Path, lane: str, attribution: dict) -> dict:
     )
     failures = fingerprints.fingerprints(raw)
     index, documents = lane_assertions.collect(source, lane, MEASURED[lane], parsed, attribution)
+    if lane == "financial":
+        # Names the evidence by digest. The files themselves are in this job's `financial-conformance-summary` artifact.
+        documents = {**documents, "financial-conformance.json": financial.adapt(source / "financial-conformance", attribution)}
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".ci-intelligence-") as staging:
         bundle = Path(staging) / "bundle"
@@ -65,7 +71,7 @@ def publish(source: Path, output: Path, lane: str, attribution: dict) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lane", choices=BASE_LANES, required=True)
+    parser.add_argument("--lane", choices=LANES, required=True)
     parser.add_argument("--source", type=Path, default=Path("../ci-results"))
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()

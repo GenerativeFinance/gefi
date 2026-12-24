@@ -631,6 +631,24 @@ jobs:
           path: platform/ci-results/financial-conformance/not-run.json
           if-no-files-found: error
           retention-days: 7
+      - name: Stage CI intelligence evidence (informational)
+        id: intelligence
+        if: always()
+        continue-on-error: true
+        env:
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+        working-directory: platform/ci
+        run: python3 -m intelligence.publish --lane financial --out "$RUNNER_TEMP/intelligence-financial"
+      - name: Upload CI intelligence evidence (informational)
+        if: always() && steps.intelligence.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: platform-intelligence-financial-attempt-${{ github.run_attempt }}
+          overwrite: true
+          path: ${{ runner.temp }}/intelligence-financial/
+          if-no-files-found: error
+          retention-days: 7
       # An artifact can be missing from the run's listing for a few seconds after its upload finalizes
       # ("Artifact not found"), so a download that fails at once is retried once after a pause.
       # A second failure fails the job; the downloaded bytes are verified below either way.
