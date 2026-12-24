@@ -150,6 +150,8 @@ Migration `0035_row_level_security` enables and **forces** row-level security on
 
 The API must connect as `gefi_app`. The append-only and write-scope triggers still apply under every role.
 
+**Triggers read the real tables.** The script takes the right to create temporary tables away from `gefi_app`, and sets `search_path = pg_catalog, public, pg_temp` on every function in `public`. Otherwise a session that ran its own SQL could create a temporary table under the name a trigger reads and have its own rows checked instead. Run the script again after any migration that adds or replaces a function. A `pg_restore` copy keeps the function setting, but the right to create temporary tables belongs to the database, so run the script on the copy too.
+
 **Tables without `organization_id`.** Migration `0036_row_level_security_legacy_tables` forces row-level security on the fifteen tables that have no `organization_id`. Each policy derives the tenant from the row the table hangs off. There are no exceptions: `RLS_TEMPORARY_EXCEPTIONS` in `src/row-level-security.ts` is empty, and adding a table to it needs its own review.
 
 | Tables | `gefi_tenant_isolation` (`USING` and `WITH CHECK`) |

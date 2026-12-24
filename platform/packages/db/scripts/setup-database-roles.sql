@@ -19,6 +19,16 @@ ALTER ROLE gefi_migrator NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION BYPAS
 ALTER ROLE gefi_operator NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION BYPASSRLS;
 GRANT gefi_migrator TO gefi_operator;
 
+-- Triggers name their tables without a schema. PostgreSQL looks in the session's temporary schema first, and every role may
+-- create temporary tables by default, so a session could show a trigger rows of its own. Two independent guards: the
+-- application role cannot create temporary tables, and every function reads pg_catalog and public before anything else.
+-- Run this script again after a migration that adds or replaces a function.
+DO $$ BEGIN
+  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC, gefi_app', current_database());
+  EXECUTE format('GRANT TEMPORARY ON DATABASE %I TO gefi_migrator', current_database());
+END $$;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+
 -- The migration owner owns every schema object, so the application role owns none.
 DO $$ DECLARE r record; BEGIN
   FOR r IN SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('public', 'drizzle') LOOP
@@ -29,6 +39,7 @@ DO $$ DECLARE r record; BEGIN
   END LOOP;
   FOR r IN SELECT p.oid::regprocedure AS name FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' LOOP
     EXECUTE format('ALTER FUNCTION %s OWNER TO gefi_migrator', r.name);
+    EXECUTE format('ALTER FUNCTION %s SET search_path = pg_catalog, public, pg_temp', r.name);
   END LOOP;
 END $$;
 GRANT USAGE, CREATE ON SCHEMA public TO gefi_migrator;
