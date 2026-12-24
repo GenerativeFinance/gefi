@@ -1,6 +1,6 @@
 # Decision request · 23 December 2026
 
-This page asks for every answer still missing on #1254 to #1258: 21 open questions, and one where a
+This page asks for every answer still missing on #1254 to #1258: 18 open questions, and one where a
 default already applies. It decides nothing. Status is kept only in [`decisions.md`](decisions.md),
 and the options with their consequences are in [`decision-cards/`](decision-cards/).
 
@@ -15,9 +15,6 @@ decided". That is not approval, and it cannot sign a contract, spend money or au
 
 | Row | Question | Proposed default | Default from | What it holds up |
 |---|---|---|---|---|
-| 1255-3a | Roles and result-origin words | Analyst, reviewer, owner; "First-party run", "Reported", "Synthetic fixture", "Demo" | 29 Dec 2026 | #1259 |
-| 1255-3b | What closes a design issue | An exported board and a field-to-source table | 29 Dec 2026 | #1295 |
-| 1255-3c | August queue, Drive PDFs, legacy fields | Archive the queue and PDFs; drop the legacy fields from new boards | 29 Dec 2026 | #1291 PR 2 |
 | 1256-6 | Tenancy | One deployment per organisation for pilots, with row-level security enforced anyway | 28 Jan 2027 | #1274 |
 | 1256-7 | Record bytes | PostgreSQL for now | 28 Jan 2027 | #1253 |
 | 1256-8 | Rate-limit store | The Node API, keyed by verified subject | 28 Jan 2027 | Headers and limits |
