@@ -46,6 +46,7 @@ Each targets the branch of the PR it corrects.
 | #2022 | #151 | Corrected fund cash checks, 1.1.0. Based on #2008 |
 | #2024 | #127, #128 | Corrected source freshness and payment arrivals, 1.1.0. Based on #2008 |
 | #2018 | #125 | Corrected claim split check, 1.1.0. Based on #2017 |
+| #2031 | #124, #125 | Masks sensitive values in the grounding result (1.1.0), and declares `claim-image-eval-1.1.0`. Based on #2017 |
 | #2013 | #116 | Calibration of filing-sentiment probabilities |
 | #2019 | #156 | Curtailed, outage and delivered energy per period |
 
@@ -103,7 +104,7 @@ These versions cannot be edited, so each needs a new version. #2001 pins each of
 | `credit-oracle-missing-1.0.0` | The same | none yet |
 | `trade-document-review-1.0.0` | `TypeError` for a list in place of a name | #1977 |
 | `strategy-nonlinear-costs-1.0.0`, `momentum-screener-1.0.0` | Extreme values cause `OverflowError` or a result outside the schema | none yet |
-| `project-finance-sensitivity-1.0.0`, `re-development-appraisal-1.0.0` | Results longer than the schema's 19 digits | none yet |
+| `project-finance-sensitivity-1.0.0`, `re-development-appraisal-1.0.0` | Results longer than the schema's 19 digits. The values are correct, and it takes amounts near 10^18 minor units | none; widen the limit in the next version made for another reason |
 | `claim-anomaly-1.0.0`, `claim-anomaly-1.1.0`, `payment-router-1.0.0` | Years before 1000 written without leading zeros | none yet |
 | `carry-trade-1.0.0`, `carry-trade-1.1.0` | A quote dated in year 1 gives a result outside the schema | none yet |
 | `tax-residency-1.0.0` | One stay ending in the year 9998 takes 7 seconds | #2002 |
@@ -119,7 +120,7 @@ Found while declaring existing evaluators (#2008, #2017). The declarations state
 | Claim scores | One claim in training and test data can be reported as a clean split | #2018 |
 | Payment routes, KYB control links | The path limits do not count dead ends, so a dense input within the limits can run for hours. No service route calls either one | none yet, not urgent |
 | Vendor matching | Tax numbers `-` and `.` both become empty, and names in a non-Latin script lose every letter, so unrelated vendors are paired | #2005, in `vendor-risk-1.1.0`. The two 1.0.0 evaluators keep it |
-| Checker robustness | A sentence flagged for sensitive data is returned in full | none yet |
+| Grounding check | A sentence flagged for sensitive data is returned in full | #2031 |
 | Alias incident replay | Labels carry no date, so a scenario can use a match not yet known | none yet; needs a new input field |
 
 ## Model issues
@@ -139,9 +140,9 @@ Common to all: no assigned model owner (#1255), no independent review, and no au
 | #121 GF-M08 | #1888 reviewed, ready | none found | Servicing data |
 | #122 GF-M09 | Fix for #1895; #2017 | Date the alias labels; evaluate the 1.1.0 vendor matching | Vendor data |
 | #123 GF-M10 | #1384 ready; #2011 | Escalation wrapper after #1210 | Transactions with delayed labels |
-| #124 GF-M11 | Fix for #1883; #2017 | Redact flagged sentences | Blinded set and analysts |
-| #125 GF-M12 | #1384 ready; #2017; #2018 | Declare `claim-image-eval-1.1.0` | Adjudicated images with rights |
-| #126 GF-M13 | #1951, #1954 ready; #1977 | `proof_required` handling | Representative documents |
+| #124 GF-M11 | Fix for #1883; #2017; #2031 | none found | Blinded set and analysts |
+| #125 GF-M12 | #1384 ready; #2017; #2018; #2031 | none found | Adjudicated images with rights |
+| #126 GF-M13 | #1951, #1954 ready; #1977 | none found | Representative documents |
 | #127 GF-M14 | Fix for #1901; #2008; #2024 | Bound the route search | Permitted quotes and outcomes |
 | #128 GF-M15 | #2011; #2008; #2024 | Bind screening evidence to a result; bound the control search | Registry ground truth; edge-age policy |
 | #129 GF-M16 | #2002 | Conflicting-residence wrapper after #1211 | Approved jurisdiction rules |
@@ -154,10 +155,10 @@ Common to all: no assigned model owner (#1255), no independent review, and no au
 | #144 GF-M31 | Fuzzed, no defect | none found | Cohort rounding policy |
 | #145 GF-M32 | #1935 reviewed, ready | none found | none beyond the common items |
 | #151 GF-M39 | #1944 ready; #2008; #2022 | none found | Realized outcomes |
-| #154 GF-M42 | Defect recorded in #2001 | New sensitivity version | none beyond the common items |
+| #154 GF-M42 | Defect recorded in #2001 | none worth a version alone | none beyond the common items |
 | #155 GF-M43 | #1982 | none found | Whether a termination payment is revenue |
 | #156 GF-M44 | #2019 | none found | Whether to add the version, and the order of the losses |
-| #157 GF-M45 | Defect recorded in #2001 | New appraisal version | none beyond the common items |
+| #157 GF-M45 | Defect recorded in #2001 | none worth a version alone | none beyond the common items |
 | #158 GF-M46 | Fuzzed, no defect | none found | none beyond the common items |
 | #159 GF-M47 | Fuzzed, no defect | Routing, which touches shared files | none beyond the common items |
 | #160 GF-M48 | Fuzzed, no defect | New protocol version for completeness | Approval of that protocol |
@@ -184,7 +185,7 @@ Branch `claude/zealous-babbage-1kde5c` holds work for #113, #117 and #122 that h
 ## Merge order
 
 1. #2005 into #1970, then #1970 into `main`.
-2. #2008, then #2022 and #2024. #2017, then #2018.
+2. #2008, then #2022 and #2024. #2017, then #2018 and #2031.
 3. The rest in any order.
 
 #2017 and #1970 change the same list of GF-M09 declarations in `test_gfm09_attempt_state_reconciliation.py`. Keep both sets of names.
