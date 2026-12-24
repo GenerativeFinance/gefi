@@ -3,12 +3,19 @@
 Version 1.0.0 uses the last price of a security however old it is. Here the
 caller gives a maximum price age. Older prices are still used, and the
 security and the result are marked stale (owner decision of 24 December 2026).
+
+Version 1.0.0 also goes on compounding after a rule has lost all capital, which
+a loss of 100% with trading costs allows. Here the cumulative returns of a rule
+end with the first period that loses all capital, and the result says so (#1236).
 Everything else is version 1.0.0, which stays unchanged.
 
 Age is counted in calendar days from the last price up to the screen date.
 """
+from fractions import Fraction
+from math import prod
+
 from .cash import NumericalError, day, integer
-from .reference_common import blocked, fields, metadata
+from .reference_common import blocked, fields, metadata, ratio
 from .value_low_vol import MODEL, VERSION as VERSION_100
 from .value_low_vol import compare_screen_history as compare_100, value_low_vol_screen as screen_100
 
@@ -38,6 +45,26 @@ def value_low_vol_screen(c):
             'staleSecurities': sorted(stale), 'warnings': [WARNING] if stale else []}
 
 
+def _until_loss(rule, periods, aggregate):
+    """The aggregate of a rule, with cumulative returns up to its first loss of all capital."""
+    def compounded(key):
+        values = [p['rules'][rule][key] for p in used]
+        return ratio(prod(1 + Fraction(int(v['numerator']), int(v['denominator'])) for v in values) - 1)
+
+    used = []
+    for period in periods:
+        used.append(period)
+        net = period['rules'][rule]['costAdjustedReturn']
+        if net is None:
+            break
+        if int(net['numerator']) <= -int(net['denominator']):
+            return {**aggregate, 'cumulativeGrossReturn': compounded('grossReturn'),
+                    'cumulativeCostAdjustedReturn': compounded('costAdjustedReturn'), 'cumulativeStatus': 'capital_exhausted',
+                    'capitalExhaustion': {'screenAsOf': period['asOf'], 'endDate': period['endDate'], 'costAdjustedReturn': net,
+                                          'periodsNotCompounded': len(periods) - len(used)}}
+    return {**aggregate, 'capitalExhaustion': None}
+
+
 def compare_screen_history(c):
     """Compare screens of version 1.1.0, and name the screens that used a stale price."""
     fields(c, 'screens forwardReturns costRate requestedAssurance', 'screenHistory')
@@ -49,4 +76,7 @@ def compare_screen_history(c):
         raise NumericalError('SCREEN_RESULT', 'screens')
     result = compare_100({**c, 'screens': [{**s, 'modelVersion': VERSION_100} for s in screens]})
     stale = [s['asOf'] for s in screens if s['staleSecurities']]
-    return {**result, **meta, 'staleScreens': stale, 'warnings': [WARNING] if stale else []}
+    aggregate = {rule: _until_loss(rule, result['periods'], row) for rule, row in result['aggregate'].items()}
+    policy = {**result['policy'], 'cumulative': 'compounded up to the first period that loses all capital; '
+                                                'null if a period before that has no return'}
+    return {**result, **meta, 'policy': policy, 'aggregate': aggregate, 'staleScreens': stale, 'warnings': [WARNING] if stale else []}

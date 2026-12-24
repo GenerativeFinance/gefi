@@ -2,12 +2,13 @@
 
 import copy
 import unittest
+from fractions import Fraction as F
 
 from gefi_quant.cash import NumericalError
 from gefi_quant.value_low_vol import compare_screen_history as compare_100
 from gefi_quant.value_low_vol import value_low_vol_screen as screen_100
 from gefi_quant.value_low_vol_110 import compare_screen_history, value_low_vol_screen
-from test_value_low_vol import by_id, config
+from test_value_low_vol import by_id, config, frac, history as two_periods
 
 NEW = ("priceFreshness", "staleSecurities", "warnings", "staleScreens")
 
@@ -24,6 +25,10 @@ def without_age(result):
     result.get("policy", {}).pop("maxPriceAgeDays", None)
     for row in result.get("securities", []):
         row.pop("priceFreshness", None)
+    if "aggregate" in result:
+        result["policy"].pop("cumulative")
+        for row in result["aggregate"].values():
+            row.pop("capitalExhaustion", None)
     return result
 
 
@@ -82,6 +87,38 @@ class PriceAgeTests(unittest.TestCase):
         with self.assertRaises(NumericalError) as caught:  # 1.0.0 does not say how old a price is
             history(compare_screen_history, screens)
         self.assertEqual(caught.exception.code, "SCREEN_RESULT")
+
+    def cumulative(self, *returns, cost="0.001"):
+        """The value rule holds a and b, then a and c; each number is the return of every security in a period."""
+        c = {**two_periods(), "costRate": cost}
+        for screen, forward, value in zip(c["screens"], c["forwardReturns"], returns):
+            screen.update(modelVersion="value-low-vol-1.1.0", staleSecurities=[])
+            forward["returns"] = {} if value is None else dict.fromkeys("abcd", value)
+        found = compare_screen_history(c)["aggregate"]["value"]
+        returns = [found["cumulativeGrossReturn"], found["cumulativeCostAdjustedReturn"]]
+        return [r and frac(r) for r in returns], found["cumulativeStatus"], found["capitalExhaustion"]
+
+    def test_a_loss_of_all_capital_ends_the_cumulative_returns(self):
+        # Both periods trade the whole portfolio at 0.001: the first loses 100.1%.
+        loss = {"numerator": "-1001", "denominator": "1000"}
+        for second in ("-1", "5", None):
+            returns, status, lost = self.cumulative("-1", second)
+            self.assertEqual((returns, status), ([-1, F(-1001, 1000)], "capital_exhausted"))
+            self.assertEqual(lost, {"screenAsOf": "2026-01-31", "endDate": "2026-02-28", "costAdjustedReturn": loss,
+                                    "periodsNotCompounded": 1})
+        # 10% less 0.1%, then the loss: 1.099 times -0.001 is left.
+        returns, status, lost = self.cumulative("0.1", "-1")
+        self.assertEqual((returns, status), ([-1, F(-1001099, 1000000)], "capital_exhausted"))
+        self.assertEqual((lost["screenAsOf"], lost["periodsNotCompounded"]), ("2026-02-28", 0))
+        # The cost alone can take the rest, and a loss of exactly 100% counts.
+        self.assertEqual(self.cumulative("-0.999", "5")[1], "capital_exhausted")
+        self.assertEqual(self.cumulative("-1", "5", cost="0")[1], "capital_exhausted")
+
+    def test_without_such_a_loss_nothing_changes(self):
+        returns, status, lost = self.cumulative("-0.998", "0")
+        self.assertEqual((returns, status, lost), ([F("-0.998"), F("0.001") * F("0.999") - 1], "computed", None))
+        # A missing return before the loss leaves the capital unknown.
+        self.assertEqual(self.cumulative(None, "-1"), ([None, None], "unavailable_incomplete_periods", None))
 
     def test_refusals(self):
         for limit in (-1, 3661, "5", None):
