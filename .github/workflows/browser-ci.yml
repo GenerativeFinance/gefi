@@ -46,6 +46,10 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: "10.33.3"
+      # The version platform-ci runs the same runway fixture with.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.14"
       - name: Build the web app and its Pages bundle once
         working-directory: platform
         run: |
@@ -63,7 +67,10 @@ jobs:
       - name: Journeys against the same build
         if: ${{ !cancelled() }}
         working-directory: platform
-        run: node ci/browser/run-journeys.mjs --evidence "$RUNNER_TEMP/browser-evidence/journeys" --revision "$GITHUB_SHA"
+        # The runner image has PostgreSQL 16. With the runway fixture up, no journey may be excluded.
+        run: >-
+          ci/browser/runway-fixture.sh
+          node ci/browser/run-journeys.mjs --require-all --evidence "$RUNNER_TEMP/browser-evidence/journeys" --revision "$GITHUB_SHA"
       - name: Evidence of a failure (synthetic data, scanned by the runner)
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

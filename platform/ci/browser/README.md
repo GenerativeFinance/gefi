@@ -181,7 +181,21 @@ their own fixture inputs. They never see the runner's whole environment.
   later, unseen. They now stop.
 - `cash-export-scope` found a real fault: a refused download does not move focus to the refusal. #1945 fixes it.
 
-With the first two fixes and #1945, every journey passes except `runway-workspace`, which stays excluded.
+With the first two fixes and #1945, every journey passes.
+
+### The runway fixture
+
+`runway-workspace` needs a stored receipt and the API that serves it. `runway-fixture.sh` prepares both and runs the
+command after it:
+
+```bash
+cd platform && ci/browser/runway-fixture.sh node ci/browser/run-journeys.mjs --require-all --evidence /tmp/journeys
+```
+
+It starts a disposable PostgreSQL 16 on loopback, runs the two phases of `runway-runs.test.ts` with a database restart
+between them, and starts `gfm38-authorized-owner.mts`, the real API with a synthetic sign-in. It needs `initdb`,
+`pg_ctl` and Python 3.12. The runner gives this journey its own `next start`, because the other journeys use an app
+with no API. Without the fixture the journey is still excluded by name, and `--require-all` fails.
 
 ## Input contract by locale (register T08): observations
 

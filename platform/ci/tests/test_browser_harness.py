@@ -119,13 +119,14 @@ const cases = {
   excluded: classify({ code: null, assertions: 0, output: "", excluded: "needs TEST_RUNWAY_EVIDENCE" }),
 };
 const leaks = scanEvidence(process.argv[2], ["fixture-private-value-123"]);
-const parent = { PATH: "/bin", HOME: "/h", GITHUB_TOKEN: "x", AWS_SECRET_ACCESS_KEY: "y", TEST_RUNWAY_EVIDENCE: "/r.json",
+const parent = { PATH: "/bin", HOME: "/h", GITHUB_TOKEN: "x", AWS_SECRET_ACCESS_KEY: "y", TEST_RUNWAY_EVIDENCE: "/r.json", TEST_RUNWAY_API_URL: "a",
   TEST_RUNWAY_BEARER: "b", CHROMIUM_EXECUTABLE_PATH: "/c" };
 const env = { runway: childEnv(parent, "runway-workspace", { WEB_TEST_URL: "u" }), comparison: childEnv(parent, "comparison-outcome", {}) };
 const exclusions = {
   unset: exclusion("runway-workspace", {}),
-  receiptOnly: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json" }, (p) => p === "/r.json"),
-  both: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json" }, () => true),
+  noApi: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json" }, () => true),
+  receiptOnly: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json", TEST_RUNWAY_API_URL: "a" }, (p) => p === "/r.json"),
+  both: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json", TEST_RUNWAY_API_URL: "a" }, () => true),
   other: exclusion("comparison-outcome", {}),
 };
 console.log(JSON.stringify({ cases, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded"),
@@ -167,11 +168,13 @@ class JourneyRunnerTests(unittest.TestCase):
         self.assertEqual(kinds["huge.log"], "unscanned: larger than 50 MiB")
         self.assertEqual(kinds["trace.zip"], "unscanned: compressed archive")
         self.assertEqual(result["env"]["runway"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c",
-                                                   "TEST_RUNWAY_EVIDENCE": "/r.json", "TEST_RUNWAY_BEARER": "b", "WEB_TEST_URL": "u"})
+                                                   "TEST_RUNWAY_EVIDENCE": "/r.json", "TEST_RUNWAY_API_URL": "a",
+                                                   "TEST_RUNWAY_BEARER": "b", "WEB_TEST_URL": "u"})
         self.assertEqual(result["env"]["comparison"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c"})
         exclusions = result["exclusions"]
         self.assertIn("needs TEST_RUNWAY_EVIDENCE", exclusions["unset"])
-        self.assertEqual(exclusions["receiptOnly"], "fixture file(s) missing: 1 of 2 named by TEST_RUNWAY_EVIDENCE")
+        self.assertEqual(exclusions["receiptOnly"], "fixture file(s) missing: 1 of 2 named by TEST_RUNWAY_EVIDENCE, TEST_RUNWAY_API_URL")
+        self.assertIn("needs TEST_RUNWAY_API_URL", exclusions["noApi"])
         self.assertIsNone(exclusions["both"])
         self.assertIsNone(exclusions["other"])
         self.assertTrue(all("gho_" not in json.dumps(leak) and "fixture-private" not in json.dumps(leak) for leak in result["leaks"]))
