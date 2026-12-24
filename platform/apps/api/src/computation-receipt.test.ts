@@ -1,4 +1,4 @@
-import { generateKeyPairSync, sign } from "node:crypto";
+import { generateKeyPairSync, sign, verify } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { ASSURANCE, STANDING_GAP, checkReceipt, compareRoutes, signingBytes, type ReceiptPolicy, type RouteRegistration, type RouteRun } from "./computation-receipt.js";
 
@@ -41,10 +41,13 @@ describe("computation receipt (#1577)", () => {
     expect(code(signed(), rules({ revokedAt: "2026-12-24T11:30:00Z" }))).toBe("receipt_key_revoked");
     expect(code(signed(), rules({ operator: "Another operator" }))).toBe("receipt_operator_mismatch");
     expect(code(signed(), rules({ publicKey: "not a key" }))).toBe("receipt_signature_invalid");
-    // A 512-bit RSA signature is also 64 bytes long, so the length alone does not show the algorithm.
-    const rsa = generateKeyPairSync("rsa", { modulusLength: 512 });
-    expect(Buffer.from(signed({}, rsa as unknown as typeof pair).signature, "base64")).toHaveLength(64);
-    expect(code(signed({}, rsa as unknown as typeof pair), rules({ publicKey: pem(rsa as unknown as typeof pair) }))).toBe("receipt_signature_invalid");
+    // A 512-bit RSA signature is also 64 bytes long, so the length alone does not show the algorithm. This one is a real signature
+    // of `payload`, made once with a key that was not kept.
+    const rsaKey = "-----BEGIN PUBLIC KEY-----\nMFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAMvtuB2Pn8iI+yklEdG4pVz192NPB8RFn9oN2/AJv/VaTZj7fS3n42J57V+QSnT1p7GdJ+f0nHz3WaA9pBmYTC8CAwEAAQ==\n-----END PUBLIC KEY-----\n";
+    const rsaSignature = "PpqzBDPwgmOFWEFG0i0Zzbo/o8e2rAXSzXysrxqukZkwGQxf8V314i2NXk6peY0jvY09WpjIYy9ThL9XEasZsQ==";
+    expect(verify(null, signingBytes(payload), rsaKey, Buffer.from(rsaSignature, "base64"))).toBe(true);
+    expect(Buffer.from(rsaSignature, "base64")).toHaveLength(64);
+    expect(code({ payload, signature: rsaSignature }, rules({ publicKey: rsaKey }))).toBe("receipt_signature_invalid");
   });
 
   it("applies the freshness policy", () => {
