@@ -237,6 +237,7 @@ export async function writeReviews(fixture: Fixture) {
     const columns = await sql`select * from domain_evidence_reviews where id=${id}`;
     const insert = (change: Record<string, unknown>) => sql`insert into domain_evidence_reviews ${sql({ ...columns[0], id: none, idempotency_key: "direct", ...change })}`;
     for (const change of [{ scope: "live" }, { reviewer_ids: [idOf("creator")] }, { reviewer_ids: [idOf("requester")] }, { reviewer_ids: [] },
+      { run_created_by: idOf("unassigned") }, { run_created_by: idOf("unassigned"), reviewer_ids: [idOf("creator")] },
       { reviewer_ids: [idOf("reviewer"), idOf("reviewer")] }, { subject_id: "another-run" }, { subject_kind: otherKind }, { project_id: "another-project" },
       { protocol: subject.kind === "gfm_experiment" ? "{}" : "{ }" }, { subject_digest: "short" }]) {
       await expect(insert(change), JSON.stringify(change)).rejects.toMatchObject({ code: "23514" });
