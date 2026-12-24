@@ -66,10 +66,15 @@ BEGIN
           AND run.id::text = NEW.subject_id AND run.result_id = NEW.result_id AND run.created_by = NEW.run_created_by)
       WHEN 'valuation_run' THEN m.manifest -> 'body' -> 'parameters' ->> 'execution' = 'catalogue_valuation_v1'
         AND a.run_id = NEW.subject_id AND a.parent_attempt_id IS NULL
+        -- No creator column: the append-only audit event names the person, as in evidence-reviews.ts.
+        AND EXISTS (SELECT 1 FROM audit_events e WHERE e.organization_id = NEW.organization_id AND e.subject_type = 'valuation_run'
+          AND e.subject_id = NEW.subject_id AND e.kind LIKE 'financial.valuation.%' AND e.actor_id = NEW.run_created_by::text)
       -- The protocol kept with the review is the one the experiment's manifest names, so it can be read after the file changes.
       WHEN 'gfm_experiment' THEN m.manifest -> 'body' -> 'parameters' ->> 'scope' = 'registered_catalogue_experiment'
         AND r.result ->> 'id' = NEW.subject_id
         AND m.manifest -> 'body' -> 'parameters' ->> 'protocolSha256' = encode(sha256(convert_to(NEW.protocol, 'UTF8')), 'hex')
+        AND EXISTS (SELECT 1 FROM audit_events e WHERE e.organization_id = NEW.organization_id AND e.subject_type = 'experiment_result'
+          AND e.subject_id = NEW.result_id AND e.kind = 'evidence.admission_bundle.adopted' AND e.actor_id = NEW.run_created_by::text)
       ELSE false END
   ) THEN
     RAISE EXCEPTION 'evidence review binding mismatch' USING ERRCODE = '23514';
