@@ -1,0 +1,484 @@
+{
+  "model": "GF-M12",
+  "module": "gefi_quant/claim_anomaly.py",
+  "producerVersion": "claim-anomaly-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "claim_anomaly.py",
+      "old": "c['hashBits'] // 4, 'nearDuplicateThreshold'",
+      "new": "c['hashBits'] // 4, 'nearDuplicateThreshold'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "threshold-half",
+      "rule": "the threshold is at most a quarter of the bits",
+      "file": "claim_anomaly.py",
+      "old": "c['hashBits'] // 4, 'nearDuplicateThreshold'",
+      "new": "c['hashBits'] // 2, 'nearDuplicateThreshold'",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "multiple-one",
+      "rule": "an outlier multiple is above 1",
+      "file": "claim_anomaly.py",
+      "old": "        if multiple <= 1:",
+      "new": "        if multiple < 1:",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "duplicate-group",
+      "rule": "a peer group appears once",
+      "file": "claim_anomaly.py",
+      "old": "raise NumericalError('DUPLICATE_PEER_GROUP', 'peerGroups.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "duplicate-claim",
+      "rule": "a claim appears once",
+      "file": "claim_anomaly.py",
+      "old": "raise NumericalError('DUPLICATE_CLAIM_ID', 'claims.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "loss-after-report",
+      "rule": "a loss is not after its report",
+      "file": "claim_anomaly.py",
+      "old": "        if loss > reported.date():",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "loss-on-report-day",
+      "rule": "a loss may be reported on its day",
+      "file": "claim_anomaly.py",
+      "old": "        if loss > reported.date():",
+      "new": "        if loss >= reported.date():",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_times_at_each_limit"
+      ]
+    },
+    {
+      "id": "zero-claim",
+      "rule": "a claim is positive",
+      "file": "claim_anomaly.py",
+      "old": "        value = amount(k['amountMinor'], 'claims.amountMinor')\n        if value <= 0:",
+      "new": "        value = amount(k['amountMinor'], 'claims.amountMinor')\n        if value < 0:",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "other-currency",
+      "rule": "claims share one currency",
+      "file": "claim_anomaly.py",
+      "old": "        if k['currency'] != c['currency']:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "claim-at-cutoff",
+      "rule": "a claim reported at the cutoff is admitted",
+      "file": "claim_anomaly.py",
+      "old": "'admitted': reported <= as_of}",
+      "new": "'admitted': reported < as_of}",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_times_at_each_limit"
+      ]
+    },
+    {
+      "id": "future-claim",
+      "rule": "a later claim is withheld",
+      "file": "claim_anomaly.py",
+      "old": "'admitted': reported <= as_of}",
+      "new": "'admitted': True}",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_amount_outlier_leave_one_out_median",
+        "test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline",
+        "test_claim_anomaly.ClaimAnomalyTests.test_point_in_time_admission",
+        "test_claim_anomaly.ClaimAnomalyTests.test_referral_queue_order_and_reasons_hand_computed",
+        "test_seventh_fault_batch.Claims.test_values_at_each_limit"
+      ]
+    },
+    {
+      "id": "duplicate-image",
+      "rule": "an image appears once",
+      "file": "claim_anomaly.py",
+      "old": "        if iid in images:\n            raise NumericalError('DUPLICATE_IMAGE_ID', 'images.id')\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "early-upload",
+      "rule": "an image is uploaded after the report",
+      "file": "claim_anomaly.py",
+      "old": "        if uploaded < claim['reported']:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "upload-at-report",
+      "rule": "an image may be uploaded with the report",
+      "file": "claim_anomaly.py",
+      "old": "        if uploaded < claim['reported']:",
+      "new": "        if uploaded <= claim['reported']:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_times_at_each_limit"
+      ]
+    },
+    {
+      "id": "image-at-cutoff",
+      "rule": "an image uploaded at the cutoff is admitted",
+      "file": "claim_anomaly.py",
+      "old": "claim['admitted'] and uploaded <= as_of}",
+      "new": "claim['admitted'] and uploaded < as_of}",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_times_at_each_limit"
+      ]
+    },
+    {
+      "id": "future-image",
+      "rule": "a later image is withheld",
+      "file": "claim_anomaly.py",
+      "old": "claim['admitted'] and uploaded <= as_of}",
+      "new": "claim['admitted']}",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_hamming_distance_exact_and_near_duplicate",
+        "test_claim_anomaly.ClaimAnomalyTests.test_image_size_limit_excludes_from_comparison",
+        "test_claim_anomaly.ClaimAnomalyTests.test_point_in_time_admission",
+        "test_claim_anomaly.ClaimAnomalyTests.test_within_claim_duplicates_are_informational",
+        "test_seventh_fault_batch.Claims.test_labels",
+        "test_seventh_fault_batch.Claims.test_the_queue_counts_kinds_of_reason"
+      ]
+    },
+    {
+      "id": "median-upper",
+      "rule": "an even median is the mean of the middle two",
+      "file": "claim_anomaly.py",
+      "old": "F(v[n // 2 - 1] + v[n // 2], 2)",
+      "new": "F(v[n // 2])",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_amount_outlier_leave_one_out_median"
+      ]
+    },
+    {
+      "id": "size-exclusive",
+      "rule": "an image at the size limit is screened",
+      "file": "claim_anomaly.py",
+      "old": "if m['bytes'] > p['limit']:",
+      "new": "if m['bytes'] >= p['limit']:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_values_at_each_limit"
+      ]
+    },
+    {
+      "id": "photo-on-loss-day",
+      "rule": "a photo of the loss day is not before it",
+      "file": "claim_anomaly.py",
+      "old": "m['capture'].date() < k['loss']:",
+      "new": "m['capture'].date() <= k['loss']:",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_referral_queue_order_and_reasons_hand_computed",
+        "test_claim_anomaly.ClaimAnomalyTests.test_timeline_rules_and_legitimate_edit",
+        "test_claim_anomaly.ClaimAnomalyTests.test_within_claim_duplicates_are_informational",
+        "test_seventh_fault_batch.Claims.test_the_queue_counts_kinds_of_reason"
+      ]
+    },
+    {
+      "id": "capture-at-upload",
+      "rule": "a photo may be taken at its upload",
+      "file": "claim_anomaly.py",
+      "old": "if m['capture'] > m['uploaded']:",
+      "new": "if m['capture'] >= m['uploaded']:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_times_at_each_limit"
+      ]
+    },
+    {
+      "id": "edit-at-report",
+      "rule": "an edit at the report is not after it",
+      "file": "claim_anomaly.py",
+      "old": "m['modified'] > k['reported']:",
+      "new": "m['modified'] >= k['reported']:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_times_at_each_limit"
+      ]
+    },
+    {
+      "id": "distance-exclusive",
+      "rule": "a distance at the threshold matches",
+      "file": "claim_anomaly.py",
+      "old": "            if d > thr:",
+      "new": "            if d >= thr:",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline"
+      ]
+    },
+    {
+      "id": "one-side-referred",
+      "rule": "both claims of a pair get the reason",
+      "file": "claim_anomaly.py",
+      "old": "for mine, other in ((a, b), (b, a)):",
+      "new": "for mine, other in ((a, b),):",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline",
+        "test_claim_anomaly.ClaimAnomalyTests.test_missing_metadata_never_creates_a_reason",
+        "test_claim_anomaly.ClaimAnomalyTests.test_referral_queue_order_and_reasons_hand_computed",
+        "test_seventh_fault_batch.Claims.test_the_queue_counts_kinds_of_reason"
+      ]
+    },
+    {
+      "id": "same-claimant",
+      "rule": "the claimants of a pair are compared",
+      "file": "claim_anomaly.py",
+      "old": "same = claims[a['claimId']]['claimant'] == claims[b['claimId']]['claimant']",
+      "new": "same = a['claimId'] == b['claimId']",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_hamming_distance_exact_and_near_duplicate"
+      ]
+    },
+    {
+      "id": "own-amount",
+      "rule": "a claim is not its own peer",
+      "file": "claim_anomaly.py",
+      "old": "for o in adm_claims if o != cid and",
+      "new": "for o in adm_claims if",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_amount_outlier_leave_one_out_median",
+        "test_claim_anomaly.ClaimAnomalyTests.test_point_in_time_admission"
+      ]
+    },
+    {
+      "id": "all-groups",
+      "rule": "peers are in the same group",
+      "file": "claim_anomaly.py",
+      "old": "if o != cid and claims[o]['group'] == k['group']]",
+      "new": "if o != cid]",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_amount_outlier_leave_one_out_median",
+        "test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline",
+        "test_claim_anomaly.ClaimAnomalyTests.test_point_in_time_admission",
+        "test_claim_anomaly.ClaimAnomalyTests.test_referral_queue_order_and_reasons_hand_computed",
+        "test_claim_anomaly.ClaimAnomalyTests.test_within_claim_duplicates_are_informational",
+        "test_seventh_fault_batch.Claims.test_the_queue_counts_kinds_of_reason",
+        "test_seventh_fault_batch.Claims.test_values_at_each_limit"
+      ]
+    },
+    {
+      "id": "peers-exclusive",
+      "rule": "the minimum number of peers is enough",
+      "file": "claim_anomaly.py",
+      "old": "if len(peers) < g['minPeers']:",
+      "new": "if len(peers) <= g['minPeers']:",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_amount_outlier_leave_one_out_median"
+      ]
+    },
+    {
+      "id": "outlier-inclusive",
+      "rule": "an amount at the multiple is no outlier",
+      "file": "claim_anomaly.py",
+      "old": "if k['amount'] > g['multiple'] * med:",
+      "new": "if k['amount'] >= g['multiple'] * med:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_values_at_each_limit"
+      ]
+    },
+    {
+      "id": "order-by-reasons",
+      "rule": "the order counts kinds, not reasons",
+      "file": "claim_anomaly.py",
+      "old": "-len({r['kind'] for r in s['reasons'][c]})",
+      "new": "-len(s['reasons'][c])",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_the_queue_counts_kinds_of_reason"
+      ]
+    },
+    {
+      "id": "order-small-first",
+      "rule": "a larger amount is first",
+      "file": "claim_anomaly.py",
+      "old": "-claims[c]['amount'], c)",
+      "new": "claims[c]['amount'], c)",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_referral_queue_order_and_reasons_hand_computed"
+      ]
+    },
+    {
+      "id": "split-distance",
+      "rule": "a split distance at the threshold leaks",
+      "file": "claim_anomaly.py",
+      "old": "_distance(a['hash'], b['hash']) <= thr)",
+      "new": "_distance(a['hash'], b['hash']) < thr)",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_split_leakage_guard"
+      ]
+    },
+    {
+      "id": "device-ignored",
+      "rule": "a shared device is leakage",
+      "file": "claim_anomaly.py",
+      "old": "bool(pairs or claimants or devices)",
+      "new": "bool(pairs or claimants)",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_a_shared_device_or_claimant_alone_is_leakage"
+      ]
+    },
+    {
+      "id": "claimant-ignored",
+      "rule": "a shared claimant is leakage",
+      "file": "claim_anomaly.py",
+      "old": "bool(pairs or claimants or devices)",
+      "new": "bool(pairs or devices)",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_a_shared_device_or_claimant_alone_is_leakage"
+      ]
+    },
+    {
+      "id": "missing-as-clean",
+      "rule": "missing metadata is not clean",
+      "file": "claim_anomaly.py",
+      "old": "if missing_hash or missing_device\n",
+      "new": "if missing_hash and missing_device\n",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_split_leakage_guard"
+      ]
+    },
+    {
+      "id": "precision-of-all",
+      "rule": "precision is of the claims referred",
+      "file": "claim_anomaly.py",
+      "old": "_rate(tp, tp + fp)",
+      "new": "_rate(tp, len(truth))",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline"
+      ]
+    },
+    {
+      "id": "recall-of-referred",
+      "rule": "recall is of the true anomalies",
+      "file": "claim_anomaly.py",
+      "old": "_rate(tp, tp + fn)",
+      "new": "_rate(tp, tp + fp + fn)",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline"
+      ]
+    },
+    {
+      "id": "false-rate",
+      "rule": "the false rate is of the sound claims",
+      "file": "claim_anomaly.py",
+      "old": "_rate(fp, fp + tn)",
+      "new": "_rate(fp, len(truth))",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline"
+      ]
+    },
+    {
+      "id": "duplicate-case",
+      "rule": "a case appears once",
+      "file": "claim_anomaly.py",
+      "old": "raise NumericalError('DUPLICATE_CASE_ID', 'cases.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_labels"
+      ]
+    },
+    {
+      "id": "label-withheld",
+      "rule": "a label of a later claim is not scored",
+      "file": "claim_anomaly.py",
+      "old": "            if not p['claims'][k]['admitted']:\n                labels_withheld += 1\n                continue\n",
+      "new": "            if not p['claims'][k]['admitted']:\n                labels_withheld += 1\n                s['reasons'][k] = s0['reasons'][k] = []\n",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline"
+      ]
+    },
+    {
+      "id": "pair-with-itself",
+      "rule": "a labelled pair has two images",
+      "file": "claim_anomaly.py",
+      "old": "len(pair) != 2 or pair[0] == pair[1]\n",
+      "new": "len(pair) != 2\n",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_labels"
+      ]
+    },
+    {
+      "id": "pair-twice",
+      "rule": "a pair is labelled once",
+      "file": "claim_anomaly.py",
+      "old": "                raise NumericalError('DUPLICATE_REUSE_PAIR', 'cases.reusePairs')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_labels"
+      ]
+    },
+    {
+      "id": "unscreened-pair",
+      "rule": "a pair not screened is not a miss",
+      "file": "claim_anomaly.py",
+      "old": "                pairs_withheld += 1\n                continue\n",
+      "new": "                pairs_withheld += 1\n",
+      "expectedFailingTests": [
+        "test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline"
+      ]
+    },
+    {
+      "id": "unlabelled-hidden",
+      "rule": "detections without a label are reported",
+      "file": "claim_anomaly.py",
+      "old": "for d in detected[name] if d not in labelled)",
+      "new": "for d in detected[name] if d in labelled)",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Claims.test_labels"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "loss-on-report-day",
+    "claim-at-cutoff",
+    "upload-at-report",
+    "image-at-cutoff",
+    "size-exclusive",
+    "capture-at-upload",
+    "edit-at-report",
+    "outlier-inclusive",
+    "order-by-reasons",
+    "device-ignored",
+    "claimant-ignored",
+    "duplicate-case",
+    "pair-with-itself",
+    "pair-twice",
+    "unlabelled-hidden"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_seventh_fault_batch",
+      "test_claim_anomaly"
+    ]
+  }
+}

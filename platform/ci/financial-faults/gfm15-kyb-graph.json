@@ -1,0 +1,553 @@
+{
+  "model": "GF-M15",
+  "module": "gefi_quant/kyb_graph.py",
+  "producerVersion": "kyb-graph-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "kyb_graph.py",
+      "old": "if not 0 < review <= merge <= 1:",
+      "new": "if not 0 < review <= merge <= 1:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "review-above-merge",
+      "rule": "the review threshold is not above the merge one",
+      "file": "kyb_graph.py",
+      "old": "if not 0 < review <= merge <= 1:",
+      "new": "if not (0 < review and 0 < merge <= 1):",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "token-twice",
+      "rule": "a legal form appears once",
+      "file": "kyb_graph.py",
+      "old": "    if len(set(tokens)) != len(tokens):",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "accents-kept",
+      "rule": "accents do not count",
+      "file": "kyb_graph.py",
+      "old": "if not unicodedata.combining(ch)).casefold()",
+      "new": ").casefold()",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_normalisation_rules"
+      ]
+    },
+    {
+      "id": "all-legal-forms",
+      "rule": "a name of legal forms keeps them",
+      "file": "kyb_graph.py",
+      "old": "return tuple(kept or tokens)",
+      "new": "return tuple(kept)",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_normalisation_rules"
+      ]
+    },
+    {
+      "id": "case-in-identifier",
+      "rule": "identifiers ignore case",
+      "file": "kyb_graph.py",
+      "old": "re.sub(r'[\\s./-]', '', value).upper()",
+      "new": "re.sub(r'[\\s./-]', '', value)",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_hand_computed_multi_layer_ownership",
+        "test_kyb_graph.KybGraphTests.test_inputs_not_mutated_and_deterministic_order",
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes",
+        "test_kyb_graph.KybGraphTests.test_normalisation_rules",
+        "test_seventh_fault_batch.Ownership.test_control_of_another_group_is_not_listed",
+        "test_seventh_fault_batch.Ownership.test_days_and_shares_at_the_limit"
+      ]
+    },
+    {
+      "id": "duplicate-record",
+      "rule": "a record appears once",
+      "file": "kyb_graph.py",
+      "old": "raise NumericalError('DUPLICATE_RECORD_ID', 'records.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "half-identifier",
+      "rule": "a registry has a number",
+      "file": "kyb_graph.py",
+      "old": "if (r['registry'] is None) != (r['registryId'] is None):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "future-record",
+      "rule": "a later record is withheld",
+      "file": "kyb_graph.py",
+      "old": "        if rec['observed'] > cutoff:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes",
+        "test_kyb_graph.KybGraphTests.test_pairwise_precision_recall_against_labels",
+        "test_kyb_graph.KybGraphTests.test_point_in_time_withholding_control_and_freshness"
+      ]
+    },
+    {
+      "id": "record-today",
+      "rule": "a record of the day counts",
+      "file": "kyb_graph.py",
+      "old": "        if rec['observed'] > cutoff:",
+      "new": "        if rec['observed'] >= cutoff:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_point_in_time_withholding_control_and_freshness"
+      ]
+    },
+    {
+      "id": "score-of-smaller",
+      "rule": "the score divides by all words",
+      "file": "kyb_graph.py",
+      "old": "F(len(ta & tb), len(ta | tb))",
+      "new": "F(len(ta & tb), min(len(ta), len(tb)))",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_pairwise_precision_recall_against_labels",
+        "test_kyb_graph.KybGraphTests.test_review_band_and_jurisdiction_keep_competing_matches",
+        "test_seventh_fault_batch.Ownership.test_merge_order",
+        "test_seventh_fault_batch.Ownership.test_scores_at_each_threshold"
+      ]
+    },
+    {
+      "id": "types-mixed",
+      "rule": "a person is not an organisation",
+      "file": "kyb_graph.py",
+      "old": "        return 'no_match', 'type_mismatch', score\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_review_band_and_jurisdiction_keep_competing_matches"
+      ]
+    },
+    {
+      "id": "conflict-merged",
+      "rule": "different numbers in one registry do not merge",
+      "file": "kyb_graph.py",
+      "old": "        return 'refused', 'registry_identifier_conflict', score\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_identifier_conflicts_refuse_merges"
+      ]
+    },
+    {
+      "id": "merge-exclusive",
+      "rule": "a score at the merge threshold merges",
+      "file": "kyb_graph.py",
+      "old": "if score >= rules['merge']:",
+      "new": "if score > rules['merge']:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_merge_order",
+        "test_seventh_fault_batch.Ownership.test_scores_at_each_threshold"
+      ]
+    },
+    {
+      "id": "jurisdiction-ignored",
+      "rule": "names in two jurisdictions do not merge",
+      "file": "kyb_graph.py",
+      "old": "        if a['jurisdiction'] == b['jurisdiction']:",
+      "new": "        if True:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_pairwise_precision_recall_against_labels",
+        "test_kyb_graph.KybGraphTests.test_review_band_and_jurisdiction_keep_competing_matches"
+      ]
+    },
+    {
+      "id": "review-exclusive",
+      "rule": "a score at the review threshold is reviewed",
+      "file": "kyb_graph.py",
+      "old": "if score >= rules['review']:",
+      "new": "if score > rules['review']:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_scores_at_each_threshold"
+      ]
+    },
+    {
+      "id": "names-first",
+      "rule": "numbers merge before names",
+      "file": "kyb_graph.py",
+      "old": "(c['rule'] != 'registry_identifier_equal', -c['_s'],",
+      "new": "(c['rule'] == 'registry_identifier_equal', -c['_s'],",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_merge_order"
+      ]
+    },
+    {
+      "id": "weak-names-first",
+      "rule": "a higher score merges first",
+      "file": "kyb_graph.py",
+      "old": "-c['_s'], c['recordA'], c['recordB'])",
+      "new": "c['_s'], c['recordA'], c['recordB'])",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_merge_order"
+      ]
+    },
+    {
+      "id": "chain-conflict",
+      "rule": "a chain cannot join two numbers",
+      "file": "kyb_graph.py",
+      "old": "elif any(k in idents[rb] and idents[rb][k] != v for k, v in idents[ra].items()):",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_identifier_conflicts_refuse_merges",
+        "test_seventh_fault_batch.Ownership.test_merge_order"
+      ]
+    },
+    {
+      "id": "identifiers-forgotten",
+      "rule": "a joined entity keeps both numbers",
+      "file": "kyb_graph.py",
+      "old": "idents[root] = {**idents[ra], **idents[rb]}",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_merge_order"
+      ]
+    },
+    {
+      "id": "duplicate-edge",
+      "rule": "an edge appears once",
+      "file": "kyb_graph.py",
+      "old": "raise NumericalError('DUPLICATE_EDGE_ID', 'ownershipEdges.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "owns-itself",
+      "rule": "a record does not own itself",
+      "file": "kyb_graph.py",
+      "old": "        if owner == owned:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "person-owned",
+      "rule": "a person is not owned",
+      "file": "kyb_graph.py",
+      "old": "        if types[owned] == 'person':",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "zero-share",
+      "rule": "a share is positive",
+      "file": "kyb_graph.py",
+      "old": "if not 0 < share <= 1:",
+      "new": "if not 0 <= share <= 1:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_days_and_shares_at_the_limit"
+      ]
+    },
+    {
+      "id": "share-over-one",
+      "rule": "a share is at most 1",
+      "file": "kyb_graph.py",
+      "old": "if not 0 < share <= 1:",
+      "new": "if not 0 < share:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "future-edge",
+      "rule": "a later edge is withheld",
+      "file": "kyb_graph.py",
+      "old": "        if observed > cutoff:\n            withheld.append({",
+      "new": "        if False:\n            withheld.append({",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_point_in_time_withholding_control_and_freshness"
+      ]
+    },
+    {
+      "id": "edge-today",
+      "rule": "an edge of the day counts",
+      "file": "kyb_graph.py",
+      "old": "        if observed > cutoff:\n            withheld.append({",
+      "new": "        if observed >= cutoff:\n            withheld.append({",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_days_and_shares_at_the_limit"
+      ]
+    },
+    {
+      "id": "zero-threshold",
+      "rule": "an ownership threshold is positive",
+      "file": "kyb_graph.py",
+      "old": "if not 0 < threshold <= 1:",
+      "new": "if not 0 <= threshold <= 1:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "policy-later",
+      "rule": "the policy applies at the cutoff",
+      "file": "kyb_graph.py",
+      "old": "        raise NumericalError('POLICY_NOT_EFFECTIVE', 'beneficialOwnerPolicy.effectiveFrom')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "policy-today",
+      "rule": "a policy may start on the day",
+      "file": "kyb_graph.py",
+      "old": "'beneficialOwnerPolicy.effectiveFrom') > cutoff:",
+      "new": "'beneficialOwnerPolicy.effectiveFrom') >= cutoff:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_days_and_shares_at_the_limit"
+      ]
+    },
+    {
+      "id": "conflict-first-share",
+      "rule": "conflicting shares have no value",
+      "file": "kyb_graph.py",
+      "old": "'status': 'consistent' if len(values) == 1 else 'conflicting_evidence',\n                         'share': values[0] if len(values) == 1 else None",
+      "new": "'status': 'consistent',\n                         'share': values[0]",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_conflicting_registries_and_over_allocation"
+      ]
+    },
+    {
+      "id": "over-inclusive",
+      "rule": "shares of exactly 1 are allowed",
+      "file": "kyb_graph.py",
+      "old": "if incoming[n] > 1}",
+      "new": "if incoming[n] >= 1}",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_conflicting_registries_and_over_allocation",
+        "test_kyb_graph.KybGraphTests.test_cycles_detected_and_reported_not_resolved",
+        "test_kyb_graph.KybGraphTests.test_hand_computed_multi_layer_ownership",
+        "test_kyb_graph.KybGraphTests.test_threshold_boundary_and_complete_coverage"
+      ]
+    },
+    {
+      "id": "over-ignored",
+      "rule": "shares above 1 are not computed",
+      "file": "kyb_graph.py",
+      "old": "if incoming[n] > 1}",
+      "new": "if False}",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_conflicting_registries_and_over_allocation"
+      ]
+    },
+    {
+      "id": "self-cycle",
+      "rule": "an entity that owns itself is a cycle",
+      "file": "kyb_graph.py",
+      "old": " or comp[0] in gsucc.get(comp[0], ()):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_cycles_detected_and_reported_not_resolved"
+      ]
+    },
+    {
+      "id": "cycle-downstream",
+      "rule": "an owner above a cycle is not computed",
+      "file": "kyb_graph.py",
+      "old": "if x in cyclic or reach & cyclic:",
+      "new": "if x in cyclic:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_cycles_detected_and_reported_not_resolved"
+      ]
+    },
+    {
+      "id": "conflict-own-edge",
+      "rule": "an owner with a conflicting edge is not computed",
+      "file": "kyb_graph.py",
+      "old": "if conflicted_owners & (reach | {x}):",
+      "new": "if conflicted_owners & reach:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_conflicting_registries_and_over_allocation"
+      ]
+    },
+    {
+      "id": "conflict-downstream",
+      "rule": "an owner above a conflict is not computed",
+      "file": "kyb_graph.py",
+      "old": "if conflicted_owners & (reach | {x}):",
+      "new": "if x in conflicted_owners:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_conflicting_registries_and_over_allocation"
+      ]
+    },
+    {
+      "id": "indirect-lost",
+      "rule": "indirect ownership adds up",
+      "file": "kyb_graph.py",
+      "old": "sum((pairs[(n, v)]['share'] * effective(v) for v in sorted(gsucc.get(n, ()))), F(0))",
+      "new": "sum((pairs[(n, v)]['share'] for v in sorted(gsucc.get(n, ())) if v == s), F(0))",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_hand_computed_multi_layer_ownership",
+        "test_kyb_graph.KybGraphTests.test_inputs_not_mutated_and_deterministic_order",
+        "test_kyb_graph.KybGraphTests.test_threshold_boundary_and_complete_coverage",
+        "test_seventh_fault_batch.Ownership.test_control_of_another_group_is_not_listed",
+        "test_seventh_fault_batch.Ownership.test_days_and_shares_at_the_limit"
+      ]
+    },
+    {
+      "id": "path-sum",
+      "rule": "a path multiplies its shares",
+      "file": "kyb_graph.py",
+      "old": "product *= pairs[h]['share']",
+      "new": "product = min(product, pairs[h]['share'])",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_hand_computed_multi_layer_ownership"
+      ]
+    },
+    {
+      "id": "exposure-all-owners",
+      "rule": "only persons reduce the open share",
+      "file": "kyb_graph.py",
+      "old": "        if check != exposure:\n            raise NumericalError('OWNERSHIP_CONSERVATION', 'ownershipEdges')\n    if cycles",
+      "new": "        exposure = check = 1 - sum((effective(x) for x in ancestors), F(0))\n    if cycles",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_hand_computed_multi_layer_ownership",
+        "test_kyb_graph.KybGraphTests.test_threshold_boundary_and_complete_coverage"
+      ]
+    },
+    {
+      "id": "owner-threshold",
+      "rule": "an owner at the threshold counts",
+      "file": "kyb_graph.py",
+      "old": ">= threshold else 'below_threshold'",
+      "new": "> threshold else 'below_threshold'",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_threshold_boundary_and_complete_coverage"
+      ]
+    },
+    {
+      "id": "control-elsewhere",
+      "rule": "control of another group is not listed",
+      "file": "kyb_graph.py",
+      "old": "key=lambda t: t[2]['id']) if v in nodes]",
+      "new": "key=lambda t: t[2]['id'])]",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_control_of_another_group_is_not_listed"
+      ]
+    },
+    {
+      "id": "freshness-swapped",
+      "rule": "the newest date is the latest",
+      "file": "kyb_graph.py",
+      "old": "freshness[src] = (min(lo, when), max(hi, when))",
+      "new": "freshness[src] = (min(lo, when), min(hi, when))",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_point_in_time_withholding_control_and_freshness"
+      ]
+    },
+    {
+      "id": "incomplete-as-complete",
+      "rule": "an open share is not complete",
+      "file": "kyb_graph.py",
+      "old": "'complete' if exposure == 0 else 'incomplete_unattributed'",
+      "new": "'complete'",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_hand_computed_multi_layer_ownership",
+        "test_kyb_graph.KybGraphTests.test_identifier_conflicts_refuse_merges",
+        "test_kyb_graph.KybGraphTests.test_threshold_boundary_and_complete_coverage"
+      ]
+    },
+    {
+      "id": "precision-recall",
+      "rule": "precision is of the pairs found",
+      "file": "kyb_graph.py",
+      "old": "'precision': ratio(F(tp, tp + fp)) if tp + fp else None",
+      "new": "'precision': ratio(F(tp, tp + fn)) if tp + fn else None",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_pairwise_precision_recall_against_labels"
+      ]
+    },
+    {
+      "id": "future-label",
+      "rule": "a later label is withheld",
+      "file": "kyb_graph.py",
+      "old": "'labels.labelledDate') > cutoff:",
+      "new": "'labels.labelledDate') > cutoff and False:",
+      "expectedFailingTests": [
+        "test_kyb_graph.KybGraphTests.test_pairwise_precision_recall_against_labels"
+      ]
+    },
+    {
+      "id": "label-today",
+      "rule": "a label of the day counts",
+      "file": "kyb_graph.py",
+      "old": "'labels.labelledDate') > cutoff:",
+      "new": "'labels.labelledDate') >= cutoff:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_matching_labels"
+      ]
+    },
+    {
+      "id": "duplicate-label",
+      "rule": "a record has one label",
+      "file": "kyb_graph.py",
+      "old": "raise NumericalError('DUPLICATE_LABEL', 'labels.recordId')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_matching_labels"
+      ]
+    },
+    {
+      "id": "one-record",
+      "rule": "an evaluation needs two records",
+      "file": "kyb_graph.py",
+      "old": "if len(evaluated) < 2:",
+      "new": "if len(evaluated) < 1:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_matching_labels"
+      ]
+    },
+    {
+      "id": "baseline-mixes-types",
+      "rule": "the baseline separates types",
+      "file": "kyb_graph.py",
+      "old": "setdefault((rec['type'], rec['tokens']), [])",
+      "new": "setdefault(rec['tokens'], [])",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Ownership.test_matching_labels"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "merge-exclusive",
+    "review-exclusive",
+    "names-first",
+    "weak-names-first",
+    "identifiers-forgotten",
+    "zero-share",
+    "edge-today",
+    "policy-today",
+    "control-elsewhere",
+    "label-today",
+    "duplicate-label",
+    "one-record",
+    "baseline-mixes-types"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_seventh_fault_batch",
+      "test_kyb_graph"
+    ]
+  }
+}

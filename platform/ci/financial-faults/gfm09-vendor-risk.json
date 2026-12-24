@@ -1,0 +1,642 @@
+{
+  "model": "GF-M09",
+  "module": "gefi_quant/vendor_risk.py",
+  "producerVersion": "vendor-risk-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "vendor_risk.py",
+      "old": "    if not 0 <= result <= 1:",
+      "new": "    if not 0 <= result <= 1:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "score-over-one",
+      "rule": "a score is 0 to 1",
+      "file": "vendor_risk.py",
+      "old": "    if not 0 <= result <= 1:",
+      "new": "    if not 0 <= result:",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "negative-weight",
+      "rule": "a weight is not negative",
+      "file": "vendor_risk.py",
+      "old": "        if weights[k] < 0:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_refusals"
+      ]
+    },
+    {
+      "id": "zero-weights",
+      "rule": "the weights are not all zero",
+      "file": "vendor_risk.py",
+      "old": "    if sum(weights.values()) == 0:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "zero-delta",
+      "rule": "a change threshold is positive",
+      "file": "vendor_risk.py",
+      "old": "if not 0 < delta <= 1:",
+      "new": "if not 0 <= delta <= 1:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_refusals"
+      ]
+    },
+    {
+      "id": "duplicate-vendor",
+      "rule": "a vendor appears once",
+      "file": "vendor_risk.py",
+      "old": "raise NumericalError('DUPLICATE_VENDOR_ID', 'vendors.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "blank-name",
+      "rule": "a name is not blank",
+      "file": "vendor_risk.py",
+      "old": "1 <= len(v['legalName'].strip()) <= 200",
+      "new": "1 <= len(v['legalName']) <= 200",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_refusals"
+      ]
+    },
+    {
+      "id": "negative-spend",
+      "rule": "spend is not negative",
+      "file": "vendor_risk.py",
+      "old": "        if spend < 0:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_refusals"
+      ]
+    },
+    {
+      "id": "pending-approved",
+      "rule": "only approved vendors are scored",
+      "file": "vendor_risk.py",
+      "old": "v['approvalStatus'] == 'approved'",
+      "new": "v['approvalStatus'] != 'rejected'",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_a_change_of_a_tenth_either_way_opens_a_case",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_alias_incidents_and_canonical_rule",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_alias_replay_missed_incidents_hand_computed",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_missed_merge_effect",
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_exact_spend_concentration_excludes_unapproved",
+        "test_vendor_risk.VendorRiskTests.test_future_evidence_and_incidents_withheld",
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score",
+        "test_vendor_risk.VendorRiskTests.test_missing_evidence_explicit_with_bounds",
+        "test_vendor_risk.VendorRiskTests.test_supplier_identity_merge_candidates"
+      ]
+    },
+    {
+      "id": "duplicate-evidence",
+      "rule": "an evidence id appears once",
+      "file": "vendor_risk.py",
+      "old": "raise NumericalError('DUPLICATE_EVIDENCE_ID', 'evidence.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "same-day-evidence",
+      "rule": "one record for a vendor, component and day",
+      "file": "vendor_risk.py",
+      "old": "raise NumericalError('EVIDENCE_DATE_CONFLICT', 'evidence.observedOn')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "evidence-stranger",
+      "rule": "evidence names a known vendor",
+      "file": "vendor_risk.py",
+      "old": "raise NumericalError('UNKNOWN_VENDOR', 'evidence.vendorId')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "duplicate-incident",
+      "rule": "an incident appears once",
+      "file": "vendor_risk.py",
+      "old": "raise NumericalError('DUPLICATE_INCIDENT_ID', 'incidents.id')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_refusals"
+      ]
+    },
+    {
+      "id": "reported-first",
+      "rule": "an incident is reported after it occurs",
+      "file": "vendor_risk.py",
+      "old": "        if reported < occurred:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "reported-same-day",
+      "rule": "an incident may be reported on its day",
+      "file": "vendor_risk.py",
+      "old": "        if reported < occurred:",
+      "new": "        if reported <= occurred:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.VendorReplay.test_the_days_at_each_end",
+        "test_seventh_fault_batch.VendorReplay.test_the_lead_starts_at_the_first_alert",
+        "test_seventh_fault_batch.Vendors.test_a_change_of_a_tenth_either_way_opens_a_case",
+        "test_seventh_fault_batch.Vendors.test_identity_groups",
+        "test_seventh_fault_batch.Vendors.test_incident_window_and_limit",
+        "test_seventh_fault_batch.Vendors.test_records_of_the_day_count",
+        "test_seventh_fault_batch.Vendors.test_refusals",
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_decomposition_invariant_over_deterministic_weights",
+        "test_vendor_risk.VendorRiskTests.test_exact_spend_concentration_excludes_unapproved",
+        "test_vendor_risk.VendorRiskTests.test_expired_evidence_is_never_current_or_assurance",
+        "test_vendor_risk.VendorRiskTests.test_future_evidence_and_incidents_withheld",
+        "test_vendor_risk.VendorRiskTests.test_incident_replay_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_inputs_not_mutated_and_deterministic",
+        "test_vendor_risk.VendorRiskTests.test_invalid_inputs_raise_specific_codes",
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score",
+        "test_vendor_risk.VendorRiskTests.test_missing_evidence_explicit_with_bounds",
+        "test_vendor_risk.VendorRiskTests.test_supplier_identity_merge_candidates"
+      ]
+    },
+    {
+      "id": "suffix-kept",
+      "rule": "company suffixes do not count in a name",
+      "file": "vendor_risk.py",
+      "old": "tokens[-1] in NAME_SUFFIXES",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_alias_replay_missed_incidents_hand_computed",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_false_merge_and_missed_merge_lists",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_missed_merge_effect",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_pairwise_precision_recall_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_supplier_identity_merge_candidates"
+      ]
+    },
+    {
+      "id": "suffix-only-name",
+      "rule": "a name keeps its last word",
+      "file": "vendor_risk.py",
+      "old": "while len(tokens) > 1 and",
+      "new": "while len(tokens) > 0 and",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_identity_groups"
+      ]
+    },
+    {
+      "id": "name-without-country",
+      "rule": "equal names in two countries are not grouped",
+      "file": "vendor_risk.py",
+      "old": " + '|' + v['country']",
+      "new": "",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_identity_groups",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_false_merge_and_missed_merge_lists",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_pairwise_precision_recall_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_supplier_identity_merge_candidates"
+      ]
+    },
+    {
+      "id": "tax-case",
+      "rule": "tax numbers ignore case",
+      "file": "vendor_risk.py",
+      "old": "re.sub('[^A-Z0-9]', '', v['taxId'].upper())), [])",
+      "new": "re.sub('[^A-Za-z0-9]', '', v['taxId'])), [])",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_identity_groups",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_false_merge_and_missed_merge_lists",
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_pairwise_precision_recall_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_supplier_identity_merge_candidates"
+      ]
+    },
+    {
+      "id": "tax-conflict-hidden",
+      "rule": "two tax numbers under one name conflict",
+      "file": "vendor_risk.py",
+      "old": "len(taxes) > 1",
+      "new": "len(taxes) > 2",
+      "expectedFailingTests": [
+        "test_vendor_identity_eval.VendorIdentityEvalTests.test_false_merge_and_missed_merge_lists",
+        "test_vendor_risk.VendorRiskTests.test_supplier_identity_merge_candidates"
+      ]
+    },
+    {
+      "id": "country-conflict-hidden",
+      "rule": "one tax number in two countries conflicts",
+      "file": "vendor_risk.py",
+      "old": "for i in ids}) > 1 else None",
+      "new": "for i in ids}) > 2 else None",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_identity_groups"
+      ]
+    },
+    {
+      "id": "merged-unapproved",
+      "rule": "a merged share counts approved spend",
+      "file": "vendor_risk.py",
+      "old": "merged = sum(vendors[i]['spend'] for i in ids if vendors[i]['approved'])",
+      "new": "merged = sum(vendors[i]['spend'] for i in ids)",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_supplier_identity_merge_candidates"
+      ]
+    },
+    {
+      "id": "spend-of-all",
+      "rule": "the total is approved spend",
+      "file": "vendor_risk.py",
+      "old": "total = sum(vendors[v]['spend'] for v in approved)",
+      "new": "total = sum(v['spend'] for v in vendors.values())",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_a_change_of_a_tenth_either_way_opens_a_case",
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_exact_spend_concentration_excludes_unapproved",
+        "test_vendor_risk.VendorRiskTests.test_future_evidence_and_incidents_withheld",
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score",
+        "test_vendor_risk.VendorRiskTests.test_missing_evidence_explicit_with_bounds"
+      ]
+    },
+    {
+      "id": "future-evidence",
+      "rule": "later evidence is withheld",
+      "file": "vendor_risk.py",
+      "old": "        if e['on'] > as_of:\n            withheld",
+      "new": "        if False:\n            withheld",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_a_change_of_a_tenth_either_way_opens_a_case",
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_expired_evidence_is_never_current_or_assurance",
+        "test_vendor_risk.VendorRiskTests.test_future_evidence_and_incidents_withheld",
+        "test_vendor_risk.VendorRiskTests.test_incident_replay_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score"
+      ]
+    },
+    {
+      "id": "evidence-today-withheld",
+      "rule": "evidence of the day counts",
+      "file": "vendor_risk.py",
+      "old": "        if e['on'] > as_of:\n            withheld",
+      "new": "        if e['on'] >= as_of:\n            withheld",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_records_of_the_day_count"
+      ]
+    },
+    {
+      "id": "oldest-evidence",
+      "rule": "the latest evidence counts",
+      "file": "vendor_risk.py",
+      "old": "e['on'] > latest[k]['on']",
+      "new": "e['on'] < latest[k]['on']",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_future_evidence_and_incidents_withheld"
+      ]
+    },
+    {
+      "id": "future-incident",
+      "rule": "an incident reported later is withheld",
+      "file": "vendor_risk.py",
+      "old": "        if x['reported'] > as_of:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_a_change_of_a_tenth_either_way_opens_a_case",
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_future_evidence_and_incidents_withheld",
+        "test_vendor_risk.VendorRiskTests.test_incident_replay_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score"
+      ]
+    },
+    {
+      "id": "incident-today-withheld",
+      "rule": "an incident reported on the day counts",
+      "file": "vendor_risk.py",
+      "old": "        if x['reported'] > as_of:",
+      "new": "        if x['reported'] >= as_of:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_records_of_the_day_count"
+      ]
+    },
+    {
+      "id": "lookback-inclusive",
+      "rule": "the first day of the window is outside",
+      "file": "vendor_risk.py",
+      "old": "        elif window < x['occurred'] <= as_of:",
+      "new": "        elif window <= x['occurred'] <= as_of:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_incident_window_and_limit"
+      ]
+    },
+    {
+      "id": "expiry-early",
+      "rule": "evidence at its maximum age is current",
+      "file": "vendor_risk.py",
+      "old": "if age <= rules['maxAge'][k]",
+      "new": "if age < rules['maxAge'][k]",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_expired_evidence_is_never_current_or_assurance"
+      ]
+    },
+    {
+      "id": "expired-used",
+      "rule": "expired evidence is not scored",
+      "file": "vendor_risk.py",
+      "old": "comp[k] = e['score'] if status == 'current' else None",
+      "new": "comp[k] = e['score']",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_a_change_of_a_tenth_either_way_opens_a_case",
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_expired_evidence_is_never_current_or_assurance",
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score"
+      ]
+    },
+    {
+      "id": "operational-uncapped",
+      "rule": "the incident score is at most 1",
+      "file": "vendor_risk.py",
+      "old": "min(F(1), n['material'] * rules['points']['material'] + n['minor'] * rules['points']['minor'])",
+      "new": "n['material'] * rules['points']['material'] + n['minor'] * rules['points']['minor']",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_incident_window_and_limit"
+      ]
+    },
+    {
+      "id": "minor-ignored",
+      "rule": "minor incidents count",
+      "file": "vendor_risk.py",
+      "old": " + n['minor'] * rules['points']['minor'])",
+      "new": ")",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_future_evidence_and_incidents_withheld",
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score"
+      ]
+    },
+    {
+      "id": "missing-as-zero",
+      "rule": "a missing score is not zero",
+      "file": "vendor_risk.py",
+      "old": "composite = weighted / wc if wc else None",
+      "new": "composite = weighted / wall if wc else None",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_a_change_of_a_tenth_either_way_opens_a_case",
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_decomposition_invariant_over_deterministic_weights",
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score"
+      ]
+    },
+    {
+      "id": "threshold-exclusive",
+      "rule": "a score at the threshold is reviewed",
+      "file": "vendor_risk.py",
+      "old": "composite >= rules['threshold']",
+      "new": "composite > rules['threshold']",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.VendorReplay.test_the_days_at_each_end",
+        "test_seventh_fault_batch.VendorReplay.test_the_lead_starts_at_the_first_alert",
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_incident_replay_hand_computed"
+      ]
+    },
+    {
+      "id": "contribution-of-all",
+      "rule": "contributions add up to the score",
+      "file": "vendor_risk.py",
+      "old": "ratio(w[k] * comp[k] / wc)",
+      "new": "ratio(w[k] * comp[k] / wall)",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_component_scores_and_decomposition_hand_computed",
+        "test_vendor_risk.VendorRiskTests.test_decomposition_invariant_over_deterministic_weights"
+      ]
+    },
+    {
+      "id": "upper-bound",
+      "rule": "the upper bound counts gaps as 1",
+      "file": "vendor_risk.py",
+      "old": "(weighted + wall - wc) / wall",
+      "new": "weighted / wall",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_missing_evidence_explicit_with_bounds"
+      ]
+    },
+    {
+      "id": "hhi-not-squared",
+      "rule": "concentration squares the shares",
+      "file": "vendor_risk.py",
+      "old": "F(vendors[v]['spend'], total) ** 2",
+      "new": "F(vendors[v]['spend'], total)",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_exact_spend_concentration_excludes_unapproved"
+      ]
+    },
+    {
+      "id": "prior-same-day",
+      "rule": "an earlier assessment is earlier",
+      "file": "vendor_risk.py",
+      "old": "'priorAssessments.asOf') >= as_of:",
+      "new": "'priorAssessments.asOf') > as_of:",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "duplicate-prior",
+      "rule": "a vendor has one earlier assessment",
+      "file": "vendor_risk.py",
+      "old": "raise NumericalError('DUPLICATE_PRIOR', 'priorAssessments.vendorId')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_refusals"
+      ]
+    },
+    {
+      "id": "delta-exclusive",
+      "rule": "a change at the threshold opens a case",
+      "file": "vendor_risk.py",
+      "old": "abs(proposed - prior['score']) >= rules['delta']",
+      "new": "abs(proposed - prior['score']) > rules['delta']",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_a_change_of_a_tenth_either_way_opens_a_case"
+      ]
+    },
+    {
+      "id": "fall-ignored",
+      "rule": "a fall in the score counts too",
+      "file": "vendor_risk.py",
+      "old": "abs(proposed - prior['score']) >= rules['delta']",
+      "new": "proposed - prior['score'] >= rules['delta']",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Vendors.test_a_change_of_a_tenth_either_way_opens_a_case"
+      ]
+    },
+    {
+      "id": "version-change-ignored",
+      "rule": "a new rule version opens a case",
+      "file": "vendor_risk.py",
+      "old": "if prior['ruleVersion'] != rules['version']:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score"
+      ]
+    },
+    {
+      "id": "published-despite-case",
+      "rule": "an open case holds the score",
+      "file": "vendor_risk.py",
+      "old": "published, state = prior['score'], 'held_pending_case'",
+      "new": "published, state = proposed, 'held_pending_case'",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_material_change_opens_case_and_holds_score"
+      ]
+    },
+    {
+      "id": "checkpoint-repeat",
+      "rule": "checkpoints increase",
+      "file": "vendor_risk.py",
+      "old": "if any(b <= a for",
+      "new": "if any(b < a for",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.VendorReplay.test_checkpoints_increase"
+      ]
+    },
+    {
+      "id": "baseline-knows-future",
+      "rule": "the baseline uses reported incidents only",
+      "file": "vendor_risk.py",
+      "old": "x['vendorId'] == v and x['reported'] <= t and",
+      "new": "x['vendorId'] == v and",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.VendorReplay.test_the_baseline_does_not_know_an_unreported_incident"
+      ]
+    },
+    {
+      "id": "hit-same-day",
+      "rule": "an alert comes before the incident",
+      "file": "vendor_risk.py",
+      "old": "t < x['occurred'] <= t + timedelta",
+      "new": "t <= x['occurred'] <= t + timedelta",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.VendorReplay.test_the_days_at_each_end"
+      ]
+    },
+    {
+      "id": "hit-horizon",
+      "rule": "an incident on the last day counts",
+      "file": "vendor_risk.py",
+      "old": "t < x['occurred'] <= t + timedelta",
+      "new": "t < x['occurred'] < t + timedelta",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.VendorReplay.test_the_days_at_each_end"
+      ]
+    },
+    {
+      "id": "minor-as-material",
+      "rule": "only material incidents are scored",
+      "file": "vendor_risk.py",
+      "old": "x['severity'] == 'material' and vendors",
+      "new": "vendors",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_incident_replay_hand_computed"
+      ]
+    },
+    {
+      "id": "window-first-day",
+      "rule": "incidents after the first checkpoint count",
+      "file": "vendor_risk.py",
+      "old": "and lo < x['occurred'] <= hi)",
+      "new": "and lo <= x['occurred'] <= hi)",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.VendorReplay.test_the_days_at_each_end"
+      ]
+    },
+    {
+      "id": "lead-latest",
+      "rule": "the lead starts at the first alert",
+      "file": "vendor_risk.py",
+      "old": "(x['occurred'] - before[0]).days",
+      "new": "(x['occurred'] - before[-1]).days",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.VendorReplay.test_the_lead_starts_at_the_first_alert"
+      ]
+    },
+    {
+      "id": "late-alert-same-day",
+      "rule": "an alert on the day is late, not early",
+      "file": "vendor_risk.py",
+      "old": "<= t < x['occurred']]",
+      "new": "<= t <= x['occurred']]",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.VendorReplay.test_the_days_at_each_end"
+      ]
+    },
+    {
+      "id": "delay-when-detected",
+      "rule": "a delay is only for missed incidents",
+      "file": "vendor_risk.py",
+      "old": "delay = None if before or not after else",
+      "new": "delay = None if not after else",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_incident_replay_hand_computed"
+      ]
+    },
+    {
+      "id": "coverage-of-status",
+      "rule": "coverage counts by status",
+      "file": "vendor_risk.py",
+      "old": "coverage[vendors[v]['category']][scored[v]['evidenceFreshness'][k]['status']] += 1",
+      "new": "coverage[vendors[v]['category']]['current'] += 1",
+      "expectedFailingTests": [
+        "test_vendor_risk.VendorRiskTests.test_incident_replay_hand_computed"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "negative-weight",
+    "zero-delta",
+    "blank-name",
+    "negative-spend",
+    "duplicate-incident",
+    "suffix-only-name",
+    "country-conflict-hidden",
+    "evidence-today-withheld",
+    "incident-today-withheld",
+    "lookback-inclusive",
+    "operational-uncapped",
+    "duplicate-prior",
+    "delta-exclusive",
+    "fall-ignored",
+    "checkpoint-repeat",
+    "baseline-knows-future",
+    "hit-same-day",
+    "hit-horizon",
+    "window-first-day",
+    "lead-latest",
+    "late-alert-same-day"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_seventh_fault_batch",
+      "test_vendor_identity_eval",
+      "test_vendor_risk"
+    ]
+  }
+}
