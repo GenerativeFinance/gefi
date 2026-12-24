@@ -124,6 +124,13 @@ export function isBrowserSessionCreateRoute(method: string, path: string) {
   return method === "POST" && path === "/v1/browser-sessions";
 }
 
+/** Project creation, archiving and grants (#1276). These run in the administration transaction, not the ordinary one. */
+export function isProjectAdministrationRoute(method: string, path: string) {
+  return method === "POST" && (path === "/v1/projects" || /^\/v1\/projects\/[^/]+\/(archive|grants\/[^/]+\/revocations)$/.test(path)) ||
+    method === "GET" && /^\/v1\/projects\/[^/]+\/grants$/.test(path) ||
+    method === "PUT" && /^\/v1\/projects\/[^/]+\/grants\/[^/]+$/.test(path);
+}
+
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
   // #1273: every member opens and ends their own browser session; owners and admins end another member's.
@@ -146,7 +153,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isModelActivationRoute(method, path) || isEvidenceAdoptionRoute(method, path)) {
+  if (isModelActivationRoute(method, path) || isEvidenceAdoptionRoute(method, path) || isProjectAdministrationRoute(method, path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }

@@ -3,6 +3,8 @@ import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
 import { registerEvidenceReviewRoutes } from "./evidence-review-routes.js";
 import { registerProjectNameRoutes } from "./project-names.js";
+import { registerProjectRoutes } from "./project-routes.js";
+import { registerProjectGrantRoutes } from "./project-grant-routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import { registerCashRoutes } from "./cash-routes.js";
@@ -15,7 +17,7 @@ import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isJobObservationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, type ApiSecurity, type Principal } from "./authorization.js";
+import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isJobObservationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isProjectAdministrationRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
 import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
@@ -129,7 +131,9 @@ export function createApp(
         if (!security || security.mode !== "authenticated") throw new AccessError(503,"identity_verifier_required");
         subject = await verifiedSubject(c.req.raw, security);
       }
-      await repository.transaction(tenantId, async (store) => {
+      const administers = isProjectAdministrationRoute(c.req.method, c.req.path);
+      if (administers && !repository.administer) throw new AccessError(503, "project_access_unavailable");
+      await repository[administers ? "administer" : "transaction"]!(tenantId, async (store) => {
         if (subject && tenantId) checkBrowserSession(store, c.req, subject, tenantId);
         const principal = subject && tenantId ? currentPrincipal(store, subject, tenantId) : null;
         if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
@@ -354,6 +358,8 @@ export function createApp(
   registerEvidenceReviewRoutes(app, repository, bundles?.readProtocol);
   registerProjectEvidenceRoutes(app, repository, { readProtocol: bundles?.readProtocol, readRegisterRow: bundles?.readRegisterRow });
   registerProjectNameRoutes(app);
+  registerProjectRoutes(app);
+  registerProjectGrantRoutes(app);
   registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---

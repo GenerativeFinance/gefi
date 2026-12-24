@@ -5,6 +5,8 @@ import { createMemoryStore, type MemoryStore } from "./index";
 export interface Repository {
   readonly kind: "postgres" | "memory";
   transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  /** The same unit of work, also allowed to write projects and grants (#1276). Only administration routes use it. */
+  administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
   close(): Promise<void>;
 }
 
@@ -58,6 +60,8 @@ const tables = {
 } as const;
 type Key = keyof typeof tables;
 const projectAuthority = new Set<Key>(["domainProjects", "projectGrants", "datasetProviderGrants", "cashPolicies"]);
+/** The part of `projectAuthority` that `administer` may write. */
+const administered = new Set<Key>(["domainProjects", "projectGrants"]);
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
 const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources"]);
@@ -65,9 +69,8 @@ const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpda
 
 export function postgresRepository(connectionString: string): Repository {
   const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
-  return {
-    kind: "postgres",
-    async transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>) {
+  const unitOfWork = (writable: ReadonlySet<Key>) =>
+    async <T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T> => {
       if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
       const result = await client.begin("isolation level read committed", async (sql) => {
         // All writers for one tenant serialize, including different API processes.
@@ -92,7 +95,7 @@ export function postgresRepository(connectionString: string): Repository {
         const before = structuredClone(state);
         const value = await work(state);
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
-          if (projectAuthority.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
+          if (projectAuthority.has(key) && !writable.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
             throw new Error("project_authority_requires_operator_repository");
           }
           if ((key === "users" || key === "memberships" || key === "billingProducts" || key === "modelPrivacyPolicies") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
@@ -114,6 +117,9 @@ export function postgresRepository(connectionString: string): Repository {
                 const previous = JSON.parse(old.get(row.id)!) as { state: string; attempts: number; leaseToken: string | null };
                 const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and state = ${previous.state} and attempts = ${previous.attempts} and lease_token is not distinct from ${previous.leaseToken} returning id`;
                 if (updated.length !== 1) throw new Error("effect_lease_conflict");
+              } else if (administered.has(key)) {
+                // A project id is unique only within its organisation.
+                await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId}`;
               } else {
                 await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id}`;
               }
@@ -126,7 +132,11 @@ export function postgresRepository(connectionString: string): Repository {
         return value;
       });
       return result as T;
-    },
+    };
+  return {
+    kind: "postgres",
+    transaction: unitOfWork(new Set()),
+    administer: unitOfWork(administered),
     async close() { await client.end(); },
   };
 }
