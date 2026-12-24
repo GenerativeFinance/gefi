@@ -143,7 +143,8 @@ def _canonical(body: dict) -> str:
 class Queue:
     def __init__(self, path: str, config: Config | None = None, crash_hook: Callable[[str], None] | None = None):
         """`crash_hook(point)` exists for crash-recovery tests only: it is called at named points inside the commit
-        transaction (`after_records`, `after_checkpoint`) and may kill the process."""
+        transaction (`after_records`, `after_checkpoint`) and the enqueue transaction (`after_enqueue`), and may
+        kill the process."""
         self.path, self.config = path, config or Config()
         self._crash_hook = crash_hook or (lambda point: None)
         self._local = threading.local()
@@ -174,8 +175,12 @@ class Queue:
                    (now, actor, action, message_id, detail))
 
     # --- producer side ----------------------------------------------------------------------------------------------
-    def enqueue(self, message_id: str, project: str, payload: bytes, now: int) -> str:
-        """Returns `enqueued` or `duplicate`. The same id with a different payload is refused, never overwritten."""
+    def enqueue(self, message_id: str, project: str, payload: bytes, now: int,
+                within: Callable[[sqlite3.Connection], None] | None = None) -> str:
+        """Returns `enqueued` or `duplicate`. The same id with a different payload is refused, never overwritten.
+
+        `within(db)` runs first in the same transaction. If it raises, nothing is written; if the message is refused,
+        what `within` wrote is rolled back too."""
         if not isinstance(message_id, str) or not MESSAGE_ID.match(message_id):
             raise QueueRefused("message_id_invalid")
         if not isinstance(project, str) or not PROJECT.match(project):
@@ -186,6 +191,8 @@ class Queue:
             raise QueueRefused("payload_too_large")
         digest = hashlib.sha256(payload).hexdigest()
         with self._transaction() as db:
+            if within is not None:
+                within(db.db)
             row = db.execute("SELECT project, payload_sha256 FROM messages WHERE message_id = ?",
                              (message_id,)).fetchone()
             if row is not None:
@@ -196,6 +203,7 @@ class Queue:
             db.execute("INSERT INTO messages (message_id, project, payload, payload_sha256, state, attempts,"
                        " next_attempt_at, enqueued_at, updated_at) VALUES (?, ?, ?, ?, 'pending', 0, ?, ?, ?)",
                        (message_id, project, bytes(payload), digest, now, now, now))
+            self._crash_hook("after_enqueue")
             self._audit(db, now, "system", "enqueued", message_id, digest)
             return "enqueued"
 

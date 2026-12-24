@@ -6,19 +6,20 @@
    must fit. Otherwise the result is `refused` and no task runs.
 2. **Contamination.** It is checked before running and while running:
    - an exposure attestation lists the suite digest or a task digest → `contaminated`, and no task runs;
-   - a suite canary appears in any output → `contaminated`, and the run stops;
+   - a suite canary appears in any output → `contaminated`, and the run stops. This includes an output the budget
+     could not pay for: its task stays `budget_exhausted` and unscored, and the leak is still reported;
    - no attestation for this entry → the run continues, but the result can be no better than `inconclusive`.
 3. **Fixed order and budget.** Tasks run in `task_id` order with the suite seed. A task whose cost would cross the
    budget makes the result `failed` with `budget_exhausted:<dimension>`; the remaining tasks are `not_run`.
 4. **Score.** Exact match after trimming whitespace, in thousandths. `passed` needs at least the suite threshold.
 
 Latency and energy come from the adapter and are recorded with its `measurement` label. The only adapter today is
-`MockAdapter`, so every receipt says `simulated`. Energy is `null` with `energy: "unavailable"` unless every task reported it.
+`MockAdapter`, so every receipt says `simulated`, and the registry refuses to route on it. Energy is `null` with `energy: "unavailable"` unless every task reported it.
 
 The receipt binds the source revision, an `observed_at` time supplied by the caller, the entry digest, the hardware
 digest, the runtime spec, the capability receipt, the memory estimate, the suite digest, the budget, the exposure
 attestation and every task outcome. With the same inputs it is byte-identical. `verify_receipt` recomputes the digest
-and re-derives the score and status from the task outcomes. `registry_qualification(receipt)` gives the
+and re-derives the score and every status from the recorded reasons, exposure, budget and task outcomes. `registry_qualification(receipt)` gives the
 `qualification` value that `Registry.route_decision` (#1648) accepts.
 """
 import hashlib
@@ -147,6 +148,8 @@ def qualify(*, suite, entry, hardware, runtime_spec, profile, adapter, budget_li
             results.append({**record, "outcome": "not_run"})
             continue
         output = adapter.generate({"prompt": task["prompt"], "max_tokens": suite["max_tokens_per_task"], "seed": suite["seed"]})
+        text = output["text"]
+        leaked = any(canary in text for canary in suite["canaries"])
         try:
             allowance.charge(tokens=output["prompt_tokens"] + output["completion_tokens"],
                              simulated_us=output["latency_us"], energy_mj=output.get("energy_mj"))
@@ -154,13 +157,15 @@ def qualify(*, suite, entry, hardware, runtime_spec, profile, adapter, budget_li
             exhausted = refusal.reason
             reasons.append(refusal.reason)
             results.append({**record, "outcome": "budget_exhausted"})
+            if leaked:
+                contaminated = True
+                reasons.append(f"canary_emitted:{task['task_id']}")
             continue
-        text = output["text"]
         record.update(output_sha256=hashlib.sha256(text.encode()).hexdigest(), prompt_tokens=output["prompt_tokens"],
                       completion_tokens=output["completion_tokens"], latency_us=output["latency_us"],
                       energy_mj=output.get("energy_mj"))
         energy_values.append(output.get("energy_mj"))
-        if any(canary in text for canary in suite["canaries"]):
+        if leaked:
             contaminated = True
             reasons.append(f"canary_emitted:{task['task_id']}")
             results.append({**record, "outcome": "contaminated"})
@@ -196,6 +201,27 @@ def qualify(*, suite, entry, hardware, runtime_spec, profile, adapter, budget_li
     return {**body, "receipt_digest": digest(RECEIPT_SCHEMA, body)}
 
 
+def _derived_status(receipt):
+    """The only status the rest of the receipt supports, or None when its parts contradict each other."""
+    reasons, outcomes = receipt["reasons"], [task["outcome"] for task in receipt["tasks"]]
+    adapter, measurement = receipt["adapter"], receipt["metrics"]["measurement"]
+    refused = any(r == "insufficient_memory" or r.startswith("runtime_incompatible:") for r in reasons)
+    exposed = receipt["exposure"]["state"] == "contaminated"
+    leaked = "contaminated" in outcomes or any(r.startswith("canary_emitted:") for r in reasons)
+    exhausted = receipt["budget"]["exhausted"] is not None or "budget_exhausted" in outcomes
+    ran = any(outcome != "not_run" for outcome in outcomes)
+    if (len(outcomes) != receipt["suite"]["task_count"]
+            or set(outcomes) - {"correct", "incorrect", "contaminated", "budget_exhausted", "not_run"}
+            or (adapter is None) != (refused or exposed)
+            or measurement != (adapter["measurement"] if adapter else None)
+            or (adapter is None and ran) or (adapter is not None and not ran)
+            or ("not_run" in outcomes and not (refused or exposed or leaked or exhausted))):
+        return None
+    return _status(refused=refused, contaminated=exposed or leaked, exhausted=exhausted,
+                   unattested=receipt["exposure"]["state"] != "attested_clean",
+                   correct_milli=receipt["score"]["correct_milli"], threshold=receipt["suite"]["pass_threshold_milli"])
+
+
 def verify_receipt(receipt):
     """Return a list of problems; empty means the digest and the derived score and status agree."""
     if not isinstance(receipt, dict) or receipt.get("schema") != RECEIPT_SCHEMA:
@@ -209,12 +235,9 @@ def verify_receipt(receipt):
             problems.append("score_inconsistent")
         if receipt["status"] not in STATUSES:
             problems.append("status_unknown")
-        elif receipt["status"] == "passed" and (receipt["exposure"]["state"] != "attested_clean"
-                                                or receipt["metrics"]["measurement"] is None
-                                                or any(t["outcome"] != "correct" and t["outcome"] != "incorrect" for t in tasks)
-                                                or receipt["score"]["correct_milli"] < receipt["suite"]["pass_threshold_milli"]):
+        elif receipt["status"] != _derived_status(receipt):
             problems.append("status_inconsistent")
-    except (KeyError, TypeError, ZeroDivisionError):
+    except (AttributeError, KeyError, TypeError, ZeroDivisionError):
         return ["receipt_malformed"]
     return problems
 
@@ -223,4 +246,5 @@ def registry_qualification(receipt):
     problems = verify_receipt(receipt)
     if problems:
         raise Refusal("receipt_invalid:" + ",".join(problems))
-    return {"status": receipt["status"], "entry_digest": receipt["entry"]["entry_digest"]}
+    return {"status": receipt["status"], "entry_digest": receipt["entry"]["entry_digest"],
+            "measurement": receipt["metrics"]["measurement"]}
