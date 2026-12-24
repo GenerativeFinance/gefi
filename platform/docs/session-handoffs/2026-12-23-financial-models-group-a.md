@@ -141,6 +141,15 @@ Every pull request listed is open. Heads are as of this record.
 
 Heads that moved since the table: #1384 `b582667b7`, #1901 `3bce8bbf7`, #1918 `f7f3cc0a7`, #1944 `127ee57f1`, #1954 `ca700a686`. #1759 conflicts with `main`; Session 15 authored it.
 
+**Update, 24 December:**
+
+- [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) and [#1841](https://github.com/GenerativeFinance/gefi/pull/1841) are on `main`.
+- [#1970](https://github.com/GenerativeFinance/gefi/pull/1970) is now at `fdf45e87d`. It includes [#2005](https://github.com/GenerativeFinance/gefi/pull/2005), in which Session 03 fixed seven of the combined pull requests, and `main` at `a81d26931`. On that head all 2,451 quant and 2,376 evaluation tests pass locally.
+- [#1977](https://github.com/GenerativeFinance/gefi/pull/1977) and [#1992](https://github.com/GenerativeFinance/gefi/pull/1992) are also in #1970, although GitHub shows them as open against their first bases.
+- [#2015](https://github.com/GenerativeFinance/gefi/pull/2015) is at `b779e373a`.
+- #123: the escalation wrapper waited for #1210. Session 03 has opened it as [#2041](https://github.com/GenerativeFinance/gefi/pull/2041).
+- #129: [#2002](https://github.com/GenerativeFinance/gefi/pull/2002) holds Session 03's fixes for [#1211](https://github.com/GenerativeFinance/gefi/pull/1211) and should merge into it first.
+
 Overnight Session 03 has since claimed most of the "Implementable work nobody has claimed" column: #116, #122, #124, #125, #126 ([#1977](https://github.com/GenerativeFinance/gefi/pull/1977)), #127, #128, #138 ([#1998](https://github.com/GenerativeFinance/gefi/pull/1998)) and #151. Rows still without a claim there: #113 (waits for #1859), #119 (waits for #1477), #123 (waits for #1210) and #129 (waits for #1211). Read the issue's latest comments before taking any of them.
 
 For the pull requests that stay separate:
