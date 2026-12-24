@@ -32,20 +32,22 @@ The missing-owner case has a permanent test (#1712).
 TEST_CASH_PYTHON=<reviewed python> platform/scripts/compatibility-rehearsal.sh <old platform/> <new platform/> <empty directory>
 ```
 
-It creates cash results with the old API, applies the new migrations, reads the results with both versions, and lets the old API write on the new schema. Each step is that version's own suite, which compares exact bytes, units, manifests and refusal codes. It takes under a minute.
+It creates cash results with the old API, applies the new migrations, reads the results with both versions, lets the old API write on the new schema, and returns to the new API. Each step is that version's own suite, which compares exact bytes, units, manifests and refusal codes. It takes under a minute. It exits 1 when the first step fails or an audit chain is broken. Read the list of failed tests yourself: a schema may refuse an old writer on purpose.
 
-**Run of 24 December 2026.** Old: `main` at `f6d2c1396`. New: a disposable merge of the open pull requests, `faf34812e`, with migration `0038_audit_chain`.
+**Run of 24 December 2026.** Old: `main` at `a81d26931`. New: the branch of #1864 at `018c8e758`, with migration `0038_audit_chain`.
 
 | Step | Result |
 |---|---|
-| Old API creates results | 16 of 16 pass |
-| New API reads them after the migration | 10 of 11 pass, see below |
-| Old API reads them after the migration | 10 of 10 pass |
-| Old API writes on the new schema | 16 of 16 pass |
-| Audit chain after those writes | **Broken**: `unchained_event` |
+| 1. Old API creates results | 16 of 16 pass |
+| 2. New API reads them after the migration | 10 of 11 pass |
+| 3. Old API reads them after the migration | 7 of 10 pass |
+| 4. Old API writes on the new schema | Refused: 15 of 16 fail, mostly with 503 |
+| 5. New API returns after that rollback | 10 of 11 pass, 3 new events chained |
+| Audit chain after steps 4 and 5 | Intact |
 
-- The one failure in the second step expects a chain written by the new API. Events from the old API are sealed as history instead, and the verifier accepts them.
-- The last row affects a rollback. The older API works on the new schema, but its audit events stay outside the chain. They cannot be edited, so the check reports that organisation as broken from then on. After migration 0038, undo a release with a forward fix, or restore the database copy taken before the migration.
+- Steps 2 and 5 have the same one failure. That test expects a chain that the new API wrote from the start. Events from the old API are sealed as history instead, and the verifier accepts them.
+- **What a rollback means after migration 0038.** The old API still shows results. The database refuses its audit events, so every action that records one fails: runs, reviews, activations and exports. Nothing is lost and the chain stays whole, but customers cannot work until the new version is back. Undo a release with a forward fix, or restore the database copy taken before the migration.
+- An earlier version of the migration let the old API write. All 16 write tests passed, and the audit chain of that organisation was broken for good. The refusal replaces that.
 
 ## What waiting costs
 
