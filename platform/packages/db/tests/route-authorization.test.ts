@@ -26,6 +26,8 @@ const PUBLIC: Record<string, string> = {
   "GET /ready": "readiness without tenant data",
   "POST /v1/billing/webhook": "provider-signed payload (billing-signature.ts), no bearer",
 };
+/** For a verified identity without a membership: anonymous 401, another tenant's invitation 404 (member-administration.test.ts). */
+const IDENTITY = ["POST /v1/invitations/acceptances"];
 /** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
 const TENANT = [
   "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "POST /v1/users/:userId/browser-sessions/revocations",
@@ -57,6 +59,8 @@ const TENANT = [
   "POST /v1/projects/:projectId/model-registry/:versionId/runs",
   "GET /v1/projects/:projectId/model-registry/:versionId/runs",
   "GET /v1/projects/:projectId/jobs/:jobId/observations", "POST /v1/projects/:projectId/jobs/:jobId/observations",
+  "GET /v1/members", "PUT /v1/members/:userId", "POST /v1/members/:userId/removal",
+  "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/:invitationId/revocations",
   "POST /v1/projects", "POST /v1/projects/:projectId/archive", "GET /v1/projects/:projectId/grants",
   "PUT /v1/projects/:projectId/grants/:userId", "POST /v1/projects/:projectId/grants/:userId/revocations",
   "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
@@ -121,11 +125,22 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
   it("classifies every registered route exactly once", () => {
     const registered = [...new Set((app as unknown as { routes: { method: string; path: string }[] }).routes
       .filter((route) => route.method !== "ALL").map((route) => `${route.method} ${route.path}`))].sort();
-    const classified = [...Object.keys(PUBLIC), ...TENANT].sort();
+    const classified = [...Object.keys(PUBLIC), ...IDENTITY, ...TENANT].sort();
     expect(new Set(classified).size).toBe(classified.length);
     expect(registered.filter((route) => !classified.includes(route)), "registered but unclassified").toEqual([]);
     expect(classified.filter((route) => !registered.includes(route)), "classified but not registered").toEqual([]);
   });
+
+  for (const route of IDENTITY) {
+    it(`${route}: anonymous is refused, and a verified caller without an invitation gets no access and no disclosure`, async () => {
+      const [method, path] = route.split(" ") as [string, string], body = { token: "A".repeat(43) };
+      expect((await call(method, path, {})).status).toBe(401);
+      for (const authorization of ["Bearer gho_A", "Bearer gho_B"]) {
+        const response = await app.request(path, { method, headers: { authorization, "content-type": "application/json", "x-organization-id": orgB }, body: JSON.stringify(body) });
+        expect([response.status, await response.json()]).toEqual([404, { error: "not_found" }]);
+      }
+    });
+  }
 
   for (const route of TENANT) {
     const [method, path] = route.split(" ");
