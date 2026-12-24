@@ -1,0 +1,674 @@
+{
+  "model": "GF-M14",
+  "module": "gefi_quant/payment_router.py",
+  "producerVersion": "payment-router-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "payment_router.py",
+      "old": "    if out['from'] == out['to']:",
+      "new": "    if out['from'] == out['to']:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "self-loop",
+      "rule": "a hop joins two nodes",
+      "file": "payment_router.py",
+      "old": "    if out['from'] == out['to']:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_refusals"
+      ]
+    },
+    {
+      "id": "fee-whole",
+      "rule": "a fee is below the whole amount",
+      "file": "payment_router.py",
+      "old": "if not 0 <= out['pct'] < 1:",
+      "new": "if not 0 <= out['pct'] <= 1:",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "negative-fee",
+      "rule": "a fee is not negative",
+      "file": "payment_router.py",
+      "old": "if not 0 <= out['pct'] < 1:",
+      "new": "if not out['pct'] < 1:",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_refusals"
+      ]
+    },
+    {
+      "id": "quote-same-currency",
+      "rule": "no quote without a conversion",
+      "file": "payment_router.py",
+      "old": "            _err('FX_QUOTE_NOT_ALLOWED', f + '.fxQuote')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "quote-other-pair",
+      "rule": "a quote is for the pair",
+      "file": "payment_router.py",
+      "old": "            _err('QUOTE_CURRENCY_MISMATCH', g)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_excess_fees_and_unsupported_quote_contracts_fail_closed",
+        "test_payment_router.PaymentRouterTests.test_conversion_direction"
+      ]
+    },
+    {
+      "id": "zero-rate",
+      "rule": "a rate is positive",
+      "file": "payment_router.py",
+      "old": "        if rate <= 0:",
+      "new": "        if rate < 0:",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "quote-window",
+      "rule": "a quote ends after it starts",
+      "file": "payment_router.py",
+      "old": "        if expires <= quoted:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes",
+        "test_sixth_fault_batch.Routes.test_refusals"
+      ]
+    },
+    {
+      "id": "quote-window-empty",
+      "rule": "a quote ends after it starts",
+      "file": "payment_router.py",
+      "old": "        if expires <= quoted:",
+      "new": "        if expires < quoted:",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_refusals"
+      ]
+    },
+    {
+      "id": "rate-not-inverted",
+      "rule": "a reversed pair is inverted",
+      "file": "payment_router.py",
+      "old": "rate if q['baseCurrency'] == out['fromCurrency'] else 1 / rate",
+      "new": "rate",
+      "expectedFailingTests": [
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_forward_inverse_and_minor_digit_scaling",
+        "test_payment_quote_identity.QuoteIdentityTests.test_binds_recommended_hops_to_exact_hand_derived_fees_and_quote_terms",
+        "test_payment_quote_identity.QuoteIdentityTests.test_one_quote_id_with_two_sets_of_terms_is_refused",
+        "test_payment_quote_identity.QuoteIdentityTests.test_other_infeasibility_at_reuse_is_refused_separately",
+        "test_payment_quote_identity.QuoteIdentityTests.test_reuse_is_refused_once_a_replanned_hop_starts_at_or_after_its_quote_expiry",
+        "test_payment_quote_identity.QuoteIdentityTests.test_substituted_binding_or_terms_are_refused",
+        "test_payment_router.PaymentRouterTests.test_conversion_direction",
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline",
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed"
+      ]
+    },
+    {
+      "id": "quote-at-request",
+      "rule": "a quote of the moment is known",
+      "file": "payment_router.py",
+      "old": "quoted > request",
+      "new": "quoted >= request",
+      "expectedFailingTests": [
+        "test_payment_router_tiers.PaymentRouterTierTests.test_every_preregistered_case"
+      ]
+    },
+    {
+      "id": "currency-limit",
+      "rule": "at most 50 currencies",
+      "file": "payment_router.py",
+      "old": "<= len(table) <= 50",
+      "new": "<= len(table) <= 51",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_refusals"
+      ]
+    },
+    {
+      "id": "zero-amount",
+      "rule": "the amount is positive",
+      "file": "payment_router.py",
+      "old": "if pay['amount'] <= 0:",
+      "new": "if pay['amount'] < 0:",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "same-endpoint",
+      "rule": "a payment goes to another node",
+      "file": "payment_router.py",
+      "old": "if pay['source'] == pay['destination']:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "zero-reference",
+      "rule": "the reference rate is positive",
+      "file": "payment_router.py",
+      "old": "if pay['reference'] <= 0 or",
+      "new": "if pay['reference'] < 0 or",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_refusals"
+      ]
+    },
+    {
+      "id": "reference-not-one",
+      "rule": "one currency has a rate of 1",
+      "file": "payment_router.py",
+      "old": " or (pay['sourceCurrency'] == pay['destinationCurrency'] and pay['reference'] != 1):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "deadline-before-request",
+      "rule": "the deadline is not before the request",
+      "file": "payment_router.py",
+      "old": "pay['deadline'] < request:",
+      "new": "False:",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "deadline-at-request-refused",
+      "rule": "the deadline may be the request",
+      "file": "payment_router.py",
+      "old": "pay['deadline'] < request:",
+      "new": "pay['deadline'] <= request:",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_deadlines"
+      ]
+    },
+    {
+      "id": "hop-limit",
+      "rule": "at most 500 hops",
+      "file": "payment_router.py",
+      "old": "len(c['hops']) <= 500",
+      "new": "len(c['hops']) <= 501",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_refusals"
+      ]
+    },
+    {
+      "id": "duplicate-hop",
+      "rule": "a hop id appears once",
+      "file": "payment_router.py",
+      "old": "        _err('DUPLICATE_HOP_ID', 'hops.hopId')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "revisits-node",
+      "rule": "a route visits a node once",
+      "file": "payment_router.py",
+      "old": " or h['to'] in seen:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_bounded_search",
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed"
+      ]
+    },
+    {
+      "id": "wrong-currency",
+      "rule": "a hop starts in the running currency",
+      "file": "payment_router.py",
+      "old": " or h['fromCurrency'] != currency",
+      "new": "",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_currencies_must_connect"
+      ]
+    },
+    {
+      "id": "wrong-final-currency",
+      "rule": "a route ends in the destination currency",
+      "file": "payment_router.py",
+      "old": "if h['toCurrency'] == pay['destinationCurrency']:",
+      "new": "if True:",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_currencies_must_connect"
+      ]
+    },
+    {
+      "id": "one-hop-more",
+      "rule": "the hop limit holds",
+      "file": "payment_router.py",
+      "old": "elif len(path) + 1 < depth and",
+      "new": "elif len(path) < depth and",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_bounded_search"
+      ]
+    },
+    {
+      "id": "truncated-at-limit",
+      "rule": "a search with exactly the limit is complete",
+      "file": "payment_router.py",
+      "old": "if len(out) > limit:",
+      "new": "if len(out) >= limit:",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_bounded_search"
+      ]
+    },
+    {
+      "id": "unavailable-used",
+      "rule": "a closed hop is refused",
+      "file": "payment_router.py",
+      "old": "rs.append('hop_unavailable')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_payment_route_eval.PaymentRouteEvalTests.test_availability_under_partial_outage_by_corridor_hand_computed",
+        "test_payment_route_eval.PaymentRouteEvalTests.test_selection_latency_structure_via_shared_probe_without_timing_assertions",
+        "test_payment_route_eval.PaymentRouteEvalTests.test_truncated_search_is_undetermined_never_available",
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline",
+        "test_payment_router.PaymentRouterTests.test_explicit_no_feasible_route_and_fees_exceed",
+        "test_payment_router.PaymentRouterTests.test_future_quote_withheld_and_liquidity_outage"
+      ]
+    },
+    {
+      "id": "compliance-ignored",
+      "rule": "an ineligible hop is refused",
+      "file": "payment_router.py",
+      "old": "rs.append('ineligible_compliance')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_future_quote_withheld_and_liquidity_outage"
+      ]
+    },
+    {
+      "id": "sanctions-ignored",
+      "rule": "an uncleared hop is refused",
+      "file": "payment_router.py",
+      "old": "rs.append('ineligible_sanctions')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed"
+      ]
+    },
+    {
+      "id": "cutoff-exclusive",
+      "rule": "a start at the cut-off is in time",
+      "file": "payment_router.py",
+      "old": "if t > datetime(",
+      "new": "if t >= datetime(",
+      "expectedFailingTests": [
+        "test_payment_quote_identity.QuoteIdentityTests.test_other_infeasibility_at_reuse_is_refused_separately",
+        "test_payment_router.PaymentRouterTests.test_expired_quote_and_missed_cutoff_rejected"
+      ]
+    },
+    {
+      "id": "expiry-inclusive",
+      "rule": "a quote has ended at its expiry",
+      "file": "payment_router.py",
+      "old": "elif t >= h['quote']['expires']:",
+      "new": "elif t > h['quote']['expires']:",
+      "expectedFailingTests": [
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_expiry_at_request_or_later_leg_cannot_be_successful",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_valid_old_quote_is_not_mislabeled_as_independently_fresh_or_executed",
+        "test_payment_quote_identity.QuoteIdentityTests.test_reuse_is_refused_once_a_replanned_hop_starts_at_or_after_its_quote_expiry",
+        "test_payment_router.PaymentRouterTests.test_expired_quote_and_missed_cutoff_rejected",
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed"
+      ]
+    },
+    {
+      "id": "liquidity-exclusive",
+      "rule": "an amount at the limit fits",
+      "file": "payment_router.py",
+      "old": "a > h['max']",
+      "new": "a >= h['max']",
+      "expectedFailingTests": [
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_liquidity_checked_before_fees_at_every_leg"
+      ]
+    },
+    {
+      "id": "fee-floor",
+      "rule": "a percentage fee is rounded up",
+      "file": "payment_router.py",
+      "old": "math.ceil(h['pct'] * a)",
+      "new": "math.floor(h['pct'] * a)",
+      "expectedFailingTests": [
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_caller_selected_fee_tier_boundary_and_ceiling",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_nested_principal_fees_and_per_currency_ledger",
+        "test_payment_quote_identity.QuoteIdentityTests.test_binds_recommended_hops_to_exact_hand_derived_fees_and_quote_terms",
+        "test_payment_quote_identity.QuoteIdentityTests.test_substituted_binding_or_terms_are_refused",
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline",
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed",
+        "test_payment_router_tiers.PaymentRouterTierTests.test_one_tier_schedule_reconciles_with_payment_router_1_0_0"
+      ]
+    },
+    {
+      "id": "fixed-fee-dropped",
+      "rule": "the fixed fee is charged",
+      "file": "payment_router.py",
+      "old": "fee = h['fixed'] + math",
+      "new": "fee = math",
+      "expectedFailingTests": [
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_caller_selected_fee_tier_boundary_and_ceiling",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_forward_inverse_and_minor_digit_scaling",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_liquidity_checked_before_fees_at_every_leg",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_nested_principal_fees_and_per_currency_ledger",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_partial_outage_composes_actual_surviving_route_body_and_rank",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_provider_window_and_both_outage_endpoints",
+        "test_payment_quote_identity.QuoteIdentityTests.test_binds_recommended_hops_to_exact_hand_derived_fees_and_quote_terms",
+        "test_payment_router.PaymentRouterTests.test_conversion_direction",
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline",
+        "test_payment_router.PaymentRouterTests.test_explicit_no_feasible_route_and_fees_exceed",
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed",
+        "test_payment_router_tiers.PaymentRouterTierTests.test_one_tier_schedule_reconciles_with_payment_router_1_0_0",
+        "test_sixth_fault_batch.RouteReplay.test_errors_do_not_cancel",
+        "test_sixth_fault_batch.RouteReplay.test_the_baseline_follows_its_name",
+        "test_sixth_fault_batch.Routes.test_fees",
+        "test_sixth_fault_batch.Routes.test_order_of_equal_routes"
+      ]
+    },
+    {
+      "id": "zero-net",
+      "rule": "a net of zero cannot be sent",
+      "file": "payment_router.py",
+      "old": "if net <= 0:",
+      "new": "if net < 0:",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_fees"
+      ]
+    },
+    {
+      "id": "digits-ignored",
+      "rule": "minor units differ by currency",
+      "file": "payment_router.py",
+      "old": "exact = net * rate * F(10) ** (digits[h['toCurrency']] - digits[h['fromCurrency']])",
+      "new": "exact = net * rate",
+      "expectedFailingTests": [
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_forward_inverse_and_minor_digit_scaling",
+        "test_payment_router.PaymentRouterTests.test_amount_conservation_across_amounts",
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline",
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed"
+      ]
+    },
+    {
+      "id": "out-rounded",
+      "rule": "the amount received is rounded down",
+      "file": "payment_router.py",
+      "old": "out = math.floor(exact)",
+      "new": "out = round(exact)",
+      "expectedFailingTests": [
+        "test_payment_quote_identity.QuoteIdentityTests.test_binds_recommended_hops_to_exact_hand_derived_fees_and_quote_terms",
+        "test_payment_quote_identity.QuoteIdentityTests.test_no_route_has_no_binding_to_reuse",
+        "test_payment_quote_identity.QuoteIdentityTests.test_one_quote_id_with_two_sets_of_terms_is_refused",
+        "test_payment_quote_identity.QuoteIdentityTests.test_other_infeasibility_at_reuse_is_refused_separately",
+        "test_payment_quote_identity.QuoteIdentityTests.test_reuse_is_refused_once_a_replanned_hop_starts_at_or_after_its_quote_expiry",
+        "test_payment_quote_identity.QuoteIdentityTests.test_same_quote_on_two_hops_with_equal_exact_terms_is_one_identity",
+        "test_payment_quote_identity.QuoteIdentityTests.test_substituted_binding_or_terms_are_refused",
+        "test_payment_route_eval.PaymentRouteEvalTests.test_availability_under_partial_outage_by_corridor_hand_computed",
+        "test_payment_route_eval.PaymentRouteEvalTests.test_inputs_not_mutated_and_order_independent",
+        "test_payment_route_eval.PaymentRouteEvalTests.test_outage_window_boundaries_inclusive_arrival_exclusive_end",
+        "test_payment_route_eval.PaymentRouteEvalTests.test_selection_latency_structure_via_shared_probe_without_timing_assertions",
+        "test_payment_route_eval.PaymentRouteEvalTests.test_truncated_search_is_undetermined_never_available",
+        "test_payment_router.PaymentRouterTests.test_amount_conservation_across_amounts",
+        "test_payment_router.PaymentRouterTests.test_bounded_search",
+        "test_payment_router.PaymentRouterTests.test_conversion_direction",
+        "test_payment_router.PaymentRouterTests.test_earliest_arrival_objective_and_deadline",
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline",
+        "test_payment_router.PaymentRouterTests.test_expired_quote_and_missed_cutoff_rejected",
+        "test_payment_router.PaymentRouterTests.test_future_quote_withheld_and_liquidity_outage",
+        "test_payment_router.PaymentRouterTests.test_inputs_not_mutated_and_hop_order_independent",
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed",
+        "test_sixth_fault_batch.Routes.test_deadlines"
+      ]
+    },
+    {
+      "id": "settlement-ignored",
+      "rule": "settlement takes time",
+      "file": "payment_router.py",
+      "old": "t = t + timedelta(minutes=h['settlement'])",
+      "new": "t = t + timedelta(minutes=0)",
+      "expectedFailingTests": [
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_expiry_at_request_or_later_leg_cannot_be_successful",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_no_survivor_and_truncated_search_never_look_successful",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_partial_outage_composes_actual_surviving_route_body_and_rank",
+        "test_payment_quote_decision.PaymentQuoteDecisionTests.test_provider_window_and_both_outage_endpoints",
+        "test_payment_quote_identity.QuoteIdentityTests.test_no_route_has_no_binding_to_reuse",
+        "test_payment_quote_identity.QuoteIdentityTests.test_reuse_is_refused_once_a_replanned_hop_starts_at_or_after_its_quote_expiry",
+        "test_payment_route_eval.PaymentRouteEvalTests.test_availability_under_partial_outage_by_corridor_hand_computed",
+        "test_payment_route_eval.PaymentRouteEvalTests.test_outage_window_boundaries_inclusive_arrival_exclusive_end",
+        "test_payment_router.PaymentRouterTests.test_earliest_arrival_objective_and_deadline",
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline",
+        "test_payment_router.PaymentRouterTests.test_expired_quote_and_missed_cutoff_rejected",
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed",
+        "test_sixth_fault_batch.RouteReplay.test_errors_do_not_cancel",
+        "test_sixth_fault_batch.RouteReplay.test_the_baseline_follows_its_name",
+        "test_sixth_fault_batch.Routes.test_deadlines",
+        "test_sixth_fault_batch.Routes.test_order_of_equal_routes"
+      ]
+    },
+    {
+      "id": "deadline-exclusive",
+      "rule": "an arrival at the deadline is in time",
+      "file": "payment_router.py",
+      "old": "t > pay['deadline']:",
+      "new": "t >= pay['deadline']:",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_deadlines"
+      ]
+    },
+    {
+      "id": "reference-digits",
+      "rule": "the reference uses the currency digits",
+      "file": "payment_router.py",
+      "old": "ref = pay['amount'] * pay['reference'] * F(10) ** (digits[pay['destinationCurrency']] - digits[pay['sourceCurrency']])",
+      "new": "ref = pay['amount'] * pay['reference']",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed"
+      ]
+    },
+    {
+      "id": "fees-last-hop",
+      "rule": "fees in one currency add up",
+      "file": "payment_router.py",
+      "old": "fees.get(leg['fromCurrency'], 0) + int(leg['feeMinor'])",
+      "new": "int(leg['feeMinor'])",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_fees"
+      ]
+    },
+    {
+      "id": "latest-expiry",
+      "rule": "the earliest expiry is reported",
+      "file": "payment_router.py",
+      "old": "min(expiries)[0]",
+      "new": "max(expiries)[0]",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed"
+      ]
+    },
+    {
+      "id": "tie-by-id",
+      "rule": "equal routes with fewer hops are first",
+      "file": "payment_router.py",
+      "old": "(r['_cost'], r['_t'], r['hopCount'], r['routeId'])",
+      "new": "(r['_cost'], r['_t'], r['routeId'])",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_order_of_equal_routes"
+      ]
+    },
+    {
+      "id": "cost-tie-arrival",
+      "rule": "equal costs are in arrival order",
+      "file": "payment_router.py",
+      "old": "(r['_cost'], r['_t'], r['hopCount'], r['routeId'])",
+      "new": "(r['_cost'], r['hopCount'], r['routeId'])",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_order_of_equal_routes"
+      ]
+    },
+    {
+      "id": "arrival-tie-cost",
+      "rule": "equal arrivals are in cost order",
+      "file": "payment_router.py",
+      "old": "(r['_t'], r['_cost'], r['hopCount'], r['routeId'])",
+      "new": "(r['_t'], r['hopCount'], r['routeId'])",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.Routes.test_order_of_equal_routes"
+      ]
+    },
+    {
+      "id": "baseline-any-route",
+      "rule": "the baseline has one hop",
+      "file": "payment_router.py",
+      "old": "if x['hopCount'] == 1)",
+      "new": ")",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline"
+      ]
+    },
+    {
+      "id": "baseline-policy-swapped",
+      "rule": "the baseline follows its name",
+      "file": "payment_router.py",
+      "old": "'min_cost' if c['baseline'] == 'cheapest_direct' else 'earliest_arrival')\n    rows",
+      "new": "'earliest_arrival' if c['baseline'] == 'cheapest_direct' else 'min_cost')\n    rows",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.RouteReplay.test_the_baseline_follows_its_name"
+      ]
+    },
+    {
+      "id": "savings-sign",
+      "rule": "savings are chosen less baseline",
+      "file": "payment_router.py",
+      "old": "int(chosen['landedAmountMinor']) - int(base['landedAmountMinor'])",
+      "new": "int(base['landedAmountMinor']) - int(chosen['landedAmountMinor'])",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline"
+      ]
+    },
+    {
+      "id": "advance-sign",
+      "rule": "an advance is baseline less chosen",
+      "file": "payment_router.py",
+      "old": "(base['_t'] - chosen['_t'])",
+      "new": "(chosen['_t'] - base['_t'])",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline"
+      ]
+    },
+    {
+      "id": "observation-mismatch",
+      "rule": "an observation is for the chosen route",
+      "file": "payment_router.py",
+      "old": " or o['routeId'] != chosen['routeId']:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline"
+      ]
+    },
+    {
+      "id": "landed-error-sign",
+      "rule": "an error is forecast less actual",
+      "file": "payment_router.py",
+      "old": "int(chosen['landedAmountMinor']) - landed",
+      "new": "landed - int(chosen['landedAmountMinor'])",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline"
+      ]
+    },
+    {
+      "id": "late-sign",
+      "rule": "late is positive",
+      "file": "payment_router.py",
+      "old": "(arrived - chosen['_t'])",
+      "new": "(chosen['_t'] - arrived)",
+      "expectedFailingTests": [
+        "test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline",
+        "test_sixth_fault_batch.RouteReplay.test_errors_do_not_cancel"
+      ]
+    },
+    {
+      "id": "duplicate-case",
+      "rule": "a case appears once",
+      "file": "payment_router.py",
+      "old": "        _err('DUPLICATE_CASE_ID', 'cases.caseId')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.RouteReplay.test_a_case_appears_once"
+      ]
+    },
+    {
+      "id": "on-time-exclusive",
+      "rule": "an arrival as forecast is on time",
+      "file": "payment_router.py",
+      "old": "sum(m <= 0 for m in late)",
+      "new": "sum(m < 0 for m in late)",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.RouteReplay.test_errors_do_not_cancel"
+      ]
+    },
+    {
+      "id": "lateness-net",
+      "rule": "early arrivals do not cancel late ones",
+      "file": "payment_router.py",
+      "old": "_mean([max(0, m) for m in late])",
+      "new": "_mean(late)",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.RouteReplay.test_errors_do_not_cancel"
+      ]
+    },
+    {
+      "id": "absolute-error-signed",
+      "rule": "errors do not cancel",
+      "file": "payment_router.py",
+      "old": "_mean([abs(e) for e in err])",
+      "new": "_mean(err)",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.RouteReplay.test_errors_do_not_cancel"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "self-loop",
+    "negative-fee",
+    "quote-window-empty",
+    "currency-limit",
+    "zero-reference",
+    "deadline-at-request-refused",
+    "hop-limit",
+    "wrong-currency",
+    "wrong-final-currency",
+    "zero-net",
+    "deadline-exclusive",
+    "fees-last-hop",
+    "tie-by-id",
+    "cost-tie-arrival",
+    "arrival-tie-cost",
+    "baseline-policy-swapped",
+    "duplicate-case",
+    "on-time-exclusive",
+    "lateness-net",
+    "absolute-error-signed"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_sixth_fault_batch",
+      "test_payment_quote_identity",
+      "test_payment_router",
+      "test_payment_router_tiers",
+      "test_payment_calendar",
+      "test_payment_route_eval",
+      "test_payment_quote_decision"
+    ]
+  }
+}

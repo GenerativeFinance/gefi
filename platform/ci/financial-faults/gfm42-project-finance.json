@@ -1,0 +1,810 @@
+{
+  "model": "GF-M42",
+  "module": "gefi_quant/project_finance.py",
+  "producerVersion": "project-finance-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "project_finance.py",
+      "old": "raise NumericalError(\"UNRESOLVED_PROJECT_COVENANT_POLICY\", \"policy\")",
+      "new": "raise NumericalError(\"UNRESOLVED_PROJECT_COVENANT_POLICY\", \"policy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "policy-not-checked",
+      "rule": "the covenant definitions are declared",
+      "file": "project_finance.py",
+      "old": "raise NumericalError(\"UNRESOLVED_PROJECT_COVENANT_POLICY\", \"policy\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_missing_covenants_timing_and_reserves",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "period-limit",
+      "rule": "at most 120 periods",
+      "file": "project_finance.py",
+      "old": "<= 120",
+      "new": "<= 121",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "period-length",
+      "rule": "every period has the declared days",
+      "file": "project_finance.py",
+      "old": "(b - a).days != days or",
+      "new": "False or",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "period-gap",
+      "rule": "periods follow each other",
+      "file": "project_finance.py",
+      "old": "(previous is not None and a != previous)",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "phase-not-checked",
+      "rule": "a phase is construction or operation",
+      "file": "project_finance.py",
+      "old": "raise NumericalError(\"PROJECT_PHASE\", \"phase\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "opex-ignored",
+      "rule": "operating cost lowers cash",
+      "file": "project_finance.py",
+      "old": "            - v[\"cashOperatingCostMinor\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_full_year_outage_produces_no_energy_and_cannot_service_debt",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_renewable.RenewableTests.test_hand_mw_hours_energy_and_signed_cash",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "tax-ignored",
+      "rule": "tax lowers cash",
+      "file": "project_finance.py",
+      "old": "            - v[\"taxPaidMinor\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "wc-sign",
+      "rule": "a working capital increase uses cash",
+      "file": "project_finance.py",
+      "old": "            - v[\"workingCapitalIncreaseMinor\"]\n",
+      "new": "            + v[\"workingCapitalIncreaseMinor\"]\n",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "maintenance-ignored",
+      "rule": "maintenance lowers cash",
+      "file": "project_finance.py",
+      "old": "            - v[\"maintenanceCapexMinor\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "construction-in-cfads",
+      "rule": "construction is not in the covenant cash",
+      "file": "project_finance.py",
+      "old": "            - v[\"maintenanceCapexMinor\"]\n",
+      "new": "            - v[\"maintenanceCapexMinor\"] - v[\"constructionCapexMinor\"]\n",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_construction_cfads_is_excluded_from_llcr",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_excess_construction_equity_is_never_distributed_during_construction",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_equal_to_minimum_is_compliant",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_full_refill_comes_before_any_distribution",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_reserve_pays_mandatory_service_then_partial_refill_still_traps",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_sponsor_cash_is_not_project_economics",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.ProjectFinance.test_a_repaid_loan_does_not_extend_the_loan_life",
+        "test_third_fault_batch.ProjectFinance.test_ratios_cover_every_loan"
+      ]
+    },
+    {
+      "id": "construction-not-paid",
+      "rule": "construction uses cash",
+      "file": "project_finance.py",
+      "old": "p[\"_cfads\"] - v[\"constructionCapexMinor\"] + v[\"equityContributionMinor\"]",
+      "new": "p[\"_cfads\"] + v[\"equityContributionMinor\"]",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_construction_cfads_is_excluded_from_llcr",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_excess_construction_equity_is_never_distributed_during_construction",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_full_refill_comes_before_any_distribution",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_reserve_pays_mandatory_service_then_partial_refill_still_traps",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "equity-not-received",
+      "rule": "equity adds cash",
+      "file": "project_finance.py",
+      "old": "- v[\"constructionCapexMinor\"] + v[\"equityContributionMinor\"]",
+      "new": "- v[\"constructionCapexMinor\"]",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_construction_cfads_is_excluded_from_llcr",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_excess_construction_equity_is_never_distributed_during_construction",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_equal_to_minimum_is_compliant",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_full_refill_comes_before_any_distribution",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_reserve_pays_mandatory_service_then_partial_refill_still_traps",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_sponsor_cash_is_not_project_economics",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.ProjectFinance.test_a_repaid_loan_does_not_extend_the_loan_life",
+        "test_third_fault_batch.ProjectFinance.test_ratios_cover_every_loan"
+      ]
+    },
+    {
+      "id": "service-interest-only",
+      "rule": "service includes principal",
+      "file": "project_finance.py",
+      "old": "int(f[\"interestDueMinor\"]) + int(f[\"mandatoryPrincipalDueMinor\"])",
+      "new": "int(f[\"interestDueMinor\"])",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_attribution_orders_default_paths_first",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_passing_dscr_does_not_clear_the_final_period_payment_gap",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.ProjectFinance.test_a_low_service_ratio_is_a_breach_on_its_own",
+        "test_third_fault_batch.ProjectFinance.test_ratios_cover_every_loan"
+      ]
+    },
+    {
+      "id": "service-principal-only",
+      "rule": "service includes interest",
+      "file": "project_finance.py",
+      "old": "int(f[\"interestDueMinor\"]) + int(f[\"mandatoryPrincipalDueMinor\"])",
+      "new": "int(f[\"mandatoryPrincipalDueMinor\"])",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "service-one-loan",
+      "rule": "service covers every loan",
+      "file": "project_finance.py",
+      "old": "                for f in debt[\"facilities\"]\n            )\n        )\n        dscr",
+      "new": "                for f in debt[\"facilities\"][:1]\n            )\n        )\n        dscr",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_ratios_cover_every_loan"
+      ]
+    },
+    {
+      "id": "principal-one-loan",
+      "rule": "principal covers every loan",
+      "file": "project_finance.py",
+      "old": "sum(int(f[\"principalBeforePaymentMinor\"]) for f in debt[\"facilities\"])",
+      "new": "sum(int(f[\"principalBeforePaymentMinor\"]) for f in debt[\"facilities\"][:1])",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_a_repaid_loan_does_not_extend_the_loan_life",
+        "test_third_fault_batch.ProjectFinance.test_ratios_cover_every_loan"
+      ]
+    },
+    {
+      "id": "repaid-loan-maturity",
+      "rule": "a loan with no balance does not set the maturity",
+      "file": "project_finance.py",
+      "old": "            if int(f[\"principalBeforePaymentMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_a_repaid_loan_does_not_extend_the_loan_life"
+      ]
+    },
+    {
+      "id": "earliest-maturity",
+      "rule": "loan life runs to the latest maturity",
+      "file": "project_finance.py",
+      "old": "maturity = max(maturities)",
+      "new": "maturity = min(maturities)",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_a_repaid_loan_does_not_extend_the_loan_life",
+        "test_third_fault_batch.ProjectFinance.test_ratios_cover_every_loan"
+      ]
+    },
+    {
+      "id": "llcr-past-cash",
+      "rule": "loan life cash starts with the current period",
+      "file": "project_finance.py",
+      "old": "for q in drivers[i:]",
+      "new": "for q in drivers",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.ProjectFinance.test_a_repaid_loan_does_not_extend_the_loan_life",
+        "test_third_fault_batch.ProjectFinance.test_ratios_cover_every_loan"
+      ]
+    },
+    {
+      "id": "llcr-next-period",
+      "rule": "the current period counts",
+      "file": "project_finance.py",
+      "old": "for q in drivers[i:]",
+      "new": "for q in drivers[i + 1:]",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_excess_construction_equity_is_never_distributed_during_construction",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_equal_to_minimum_is_compliant",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_full_refill_comes_before_any_distribution",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_reserve_pays_mandatory_service_then_partial_refill_still_traps",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_one_cent_boundary_for_service_and_reserve_refill",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_passing_dscr_does_not_clear_the_final_period_payment_gap",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.ProjectFinance.test_a_low_service_ratio_is_a_breach_on_its_own",
+        "test_third_fault_batch.ProjectFinance.test_a_repaid_loan_does_not_extend_the_loan_life",
+        "test_third_fault_batch.ProjectFinance.test_cash_after_the_last_maturity_does_not_count",
+        "test_third_fault_batch.ProjectFinance.test_ratios_cover_every_loan"
+      ]
+    },
+    {
+      "id": "llcr-after-maturity",
+      "rule": "cash after maturity does not count",
+      "file": "project_finance.py",
+      "old": "if day(q[\"endExclusive\"], \"endExclusive\") <= maturity",
+      "new": "if True",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_cash_after_the_last_maturity_does_not_count"
+      ]
+    },
+    {
+      "id": "llcr-short-life",
+      "rule": "loan life must be covered by the periods",
+      "file": "project_finance.py",
+      "old": "if future and day(future[-1][\"endExclusive\"], \"endExclusive\") == maturity:",
+      "new": "if future:",
+      "expectedFailingTests": [
+        "test_project_finance.ProjectFinanceTests.test_incomplete_loan_life_traps_distributions",
+        "test_third_fault_batch.ProjectFinance.test_a_repaid_loan_does_not_extend_the_loan_life"
+      ]
+    },
+    {
+      "id": "llcr-construction-cash",
+      "rule": "construction cash does not count",
+      "file": "project_finance.py",
+      "old": "q[\"_cfads\"] if q[\"phase\"] == \"operation\" else 0 for q in future",
+      "new": "q[\"_cfads\"] for q in future",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_construction_cfads_is_excluded_from_llcr"
+      ]
+    },
+    {
+      "id": "llcr-discount-start",
+      "rule": "the first cash is one period away",
+      "file": "project_finance.py",
+      "old": "npv([0] + eligible,",
+      "new": "npv(eligible,",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "llcr-undiscounted",
+      "rule": "loan life cash is discounted",
+      "file": "project_finance.py",
+      "old": "npv([0] + eligible, config[\"loanDiscountRatePpmPerPeriod\"])",
+      "new": "npv([0] + eligible, 0)",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "construction-tested",
+      "rule": "covenants are not tested in construction",
+      "file": "project_finance.py",
+      "old": "if p[\"phase\"] == \"construction\":",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_construction_cfads_is_excluded_from_llcr",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_excess_construction_equity_is_never_distributed_during_construction",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "dscr-at-minimum",
+      "rule": "a ratio equal to the minimum passes",
+      "file": "project_finance.py",
+      "old": "dscr < dscr_min or",
+      "new": "dscr <= dscr_min or",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_one_cent_boundary_for_service_and_reserve_refill",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_passing_dscr_does_not_clear_the_final_period_payment_gap"
+      ]
+    },
+    {
+      "id": "llcr-at-minimum",
+      "rule": "a ratio equal to the minimum passes",
+      "file": "project_finance.py",
+      "old": "llcr < llcr_min\n",
+      "new": "llcr <= llcr_min\n",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_equal_to_minimum_is_compliant",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_one_cent_boundary_for_service_and_reserve_refill",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_passing_dscr_does_not_clear_the_final_period_payment_gap"
+      ]
+    },
+    {
+      "id": "llcr-not-tested",
+      "rule": "the loan life ratio is tested",
+      "file": "project_finance.py",
+      "old": "or llcr is not None and llcr < llcr_min\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches"
+      ]
+    },
+    {
+      "id": "dscr-not-tested",
+      "rule": "the service ratio is tested",
+      "file": "project_finance.py",
+      "old": "dscr is not None and dscr < dscr_min or",
+      "new": "False or",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_a_low_service_ratio_is_a_breach_on_its_own"
+      ]
+    },
+    {
+      "id": "unavailable-passes",
+      "rule": "an unavailable ratio does not pass",
+      "file": "project_finance.py",
+      "old": "covenant = \"unavailable\"",
+      "new": "covenant = \"compliant_with_declared_definitions\"",
+      "expectedFailingTests": [
+        "test_project_finance.ProjectFinanceTests.test_incomplete_loan_life_traps_distributions"
+      ]
+    },
+    {
+      "id": "breach-not-listed",
+      "rule": "breaches are listed",
+      "file": "project_finance.py",
+      "old": "            breaches.append(p[\"endExclusive\"])\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.ProjectFinance.test_a_low_service_ratio_is_a_breach_on_its_own"
+      ]
+    },
+    {
+      "id": "breach-start-date",
+      "rule": "a breach is dated at the period end",
+      "file": "project_finance.py",
+      "old": "breaches.append(p[\"endExclusive\"])",
+      "new": "breaches.append(p[\"startDate\"])",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.ProjectFinance.test_a_low_service_ratio_is_a_breach_on_its_own"
+      ]
+    },
+    {
+      "id": "breach-distributes",
+      "rule": "a breach stops distributions",
+      "file": "project_finance.py",
+      "old": "            \"breach\",\n            \"unavailable\",\n            \"not_tested",
+      "new": "            \"unavailable\",\n            \"not_tested",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "unavailable-distributes",
+      "rule": "an unavailable ratio stops distributions",
+      "file": "project_finance.py",
+      "old": "            \"unavailable\",\n            \"not_tested_construction\",\n        )",
+      "new": "            \"not_tested_construction\",\n        )",
+      "expectedFailingTests": [
+        "test_project_finance.ProjectFinanceTests.test_incomplete_loan_life_traps_distributions"
+      ]
+    },
+    {
+      "id": "construction-distributes",
+      "rule": "construction pays no distributions",
+      "file": "project_finance.py",
+      "old": "            \"unavailable\",\n            \"not_tested_construction\",\n        )",
+      "new": "            \"unavailable\",\n        )",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_construction_cfads_is_excluded_from_llcr",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_excess_construction_equity_is_never_distributed_during_construction",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "shortfall-distributes",
+      "rule": "a shortfall stops distributions",
+      "file": "project_finance.py",
+      "old": ") or bool(int(debt[\"fundingShortfallMinor\"]))",
+      "new": ")",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_reserve_pays_mandatory_service_then_partial_refill_still_traps",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_passing_dscr_does_not_clear_the_final_period_payment_gap"
+      ]
+    },
+    {
+      "id": "distribution-uncapped",
+      "rule": "a distribution has a limit",
+      "file": "project_finance.py",
+      "old": "min(v[\"permittedDistributionMinorMax\"], max(0, cash - reserve))",
+      "new": "max(0, cash - reserve)",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project"
+      ]
+    },
+    {
+      "id": "distribution-uses-reserve",
+      "rule": "the reserve is kept",
+      "file": "project_finance.py",
+      "old": "max(0, cash - reserve))",
+      "new": "max(0, cash))",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_excess_construction_equity_is_never_distributed_during_construction",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_full_refill_comes_before_any_distribution",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_sponsor_cash_is_not_project_economics",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_one_cent_boundary_for_service_and_reserve_refill"
+      ]
+    },
+    {
+      "id": "distribution-kept",
+      "rule": "a distribution leaves the project",
+      "file": "project_finance.py",
+      "old": "cash = checked(cash - distribution)",
+      "new": "cash = checked(cash)",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_excess_construction_equity_is_never_distributed_during_construction",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_full_refill_comes_before_any_distribution",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_one_cent_boundary_for_service_and_reserve_refill",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "reserve-shortfall-hidden",
+      "rule": "a reserve shortfall is shown",
+      "file": "project_finance.py",
+      "old": "str(reserve - reserve_balance)",
+      "new": "\"0\"",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_reserve_pays_mandatory_service_then_partial_refill_still_traps",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_one_cent_boundary_for_service_and_reserve_refill"
+      ]
+    },
+    {
+      "id": "sponsor-equity-late",
+      "rule": "equity is paid at the period start",
+      "file": "project_finance.py",
+      "old": "sponsor_cash[a] = checked(sponsor_cash.get(a, 0) - v[\"equityContributionMinor\"])",
+      "new": "sponsor_cash[b] = checked(sponsor_cash.get(b, 0) - v[\"equityContributionMinor\"])",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "sponsor-overwrite",
+      "rule": "two flows on one day add up",
+      "file": "project_finance.py",
+      "old": "checked(sponsor_cash.get(a, 0) - v[\"equityContributionMinor\"])",
+      "new": "checked(0 - v[\"equityContributionMinor\"])",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "sponsor-no-distributions",
+      "rule": "distributions reach the sponsor",
+      "file": "project_finance.py",
+      "old": "checked(sponsor_cash.get(b, 0) + distribution)",
+      "new": "checked(sponsor_cash.get(b, 0))",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "project-without-construction",
+      "rule": "project cash counts construction",
+      "file": "project_finance.py",
+      "old": "            project_cash.get(b, 0) + p[\"_cfads\"] - v[\"constructionCapexMinor\"]",
+      "new": "            project_cash.get(b, 0) + p[\"_cfads\"]",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_construction_cfads_is_excluded_from_llcr",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_sponsor_cash_is_not_project_economics",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "principal-not-carried",
+      "rule": "balances carry over",
+      "file": "project_finance.py",
+      "old": "openingPrincipalMinor=state[\"closingPrincipalMinor\"],",
+      "new": "openingPrincipalMinor=f[\"openingPrincipalMinor\"],",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.ConstructionPhaseTiming.test_excess_construction_equity_is_never_distributed_during_construction",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_equal_to_minimum_is_compliant",
+        "test_m42_project_finance_reserve_coverage.LlcrBoundary.test_llcr_one_minor_unit_below_minimum_breaches",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_distribution_cap_leaves_excess_cash_in_the_project",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_full_refill_comes_before_any_distribution",
+        "test_m42_project_finance_reserve_coverage.ReserveAccount.test_reserve_pays_mandatory_service_then_partial_refill_still_traps",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_attribution_orders_default_paths_first",
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_debt_left_after_the_last_period_is_not_a_computed_result",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_incomplete_loan_life_traps_distributions",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_unpaid_service_stops_the_later_waterfall_pending_default_terms",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.ProjectFinance.test_a_low_service_ratio_is_a_breach_on_its_own",
+        "test_third_fault_batch.ProjectFinance.test_a_repaid_loan_does_not_extend_the_loan_life",
+        "test_third_fault_batch.ProjectFinance.test_cash_after_the_last_maturity_does_not_count",
+        "test_third_fault_batch.ProjectFinance.test_ratios_cover_every_loan"
+      ]
+    },
+    {
+      "id": "unpaid-interest-lost",
+      "rule": "unpaid interest carries over",
+      "file": "project_finance.py",
+      "old": "                openingUnpaidInterestMinor=state[\"unpaidInterestMinor\"],\n",
+      "new": "",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: interest is unpaid only after a missed payment, and that stops the run before another period starts. Acceptance is the owner's decision"
+    },
+    {
+      "id": "unpaid-fees-lost",
+      "rule": "unpaid fees carry over",
+      "file": "project_finance.py",
+      "old": "                openingUnpaidFeesMinor=state[\"unpaidFeesMinor\"],\n",
+      "new": "",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: fees are unpaid only after a missed payment, and that stops the run before another period starts. Acceptance is the owner's decision"
+    },
+    {
+      "id": "default-continues",
+      "rule": "a missed payment stops the run",
+      "file": "project_finance.py",
+      "old": "            status = \"blocked_default_terms_required\"\n            break",
+      "new": "            status = \"blocked_default_terms_required\"",
+      "expectedFailingTests": [
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_unpaid_service_stops_the_later_waterfall_pending_default_terms",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "default-status-hidden",
+      "rule": "a missed payment changes the status",
+      "file": "project_finance.py",
+      "old": "            status = \"blocked_default_terms_required\"\n            break",
+      "new": "            break",
+      "expectedFailingTests": [
+        "test_m42_project_finance_sensitivity.SensitivityTests.test_reference_cases",
+        "test_project_family_gaps.RenewableTerminalAndOutage.test_full_year_outage_produces_no_energy_and_cannot_service_debt",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_unpaid_service_stops_the_later_waterfall_pending_default_terms",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "last-period-default-blocks",
+      "rule": "a miss in the last period has no later period to block",
+      "file": "project_finance.py",
+      "old": " and i + 1 < len(drivers):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "min-dscr-construction",
+      "rule": "the lowest ratio is over operation",
+      "file": "project_finance.py",
+      "old": "if p[\"phase\"] == \"operation\" and p[\"dscr\"][\"status\"] == \"finite\"",
+      "new": "if p[\"dscr\"][\"status\"] == \"finite\"",
+      "expectedFailingTests": [
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "max-dscr",
+      "rule": "the lowest ratio is reported",
+      "file": "project_finance.py",
+      "old": "ratio(min(coverages))",
+      "new": "ratio(max(coverages))",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m42_project_finance_reserve_coverage.RetainedStudyIdentities.test_every_computed_period_reconciles",
+        "test_project_finance.ProjectFinanceTests.test_hand_linked_debt_reserves_construction_and_sculpting",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "sponsor-irr-on-default",
+      "rule": "a stopped run has no return",
+      "file": "project_finance.py",
+      "old": "            dated_irr(sponsor_cash)\n            if status == \"computed\"",
+      "new": "            dated_irr(sponsor_cash)\n            if True",
+      "expectedFailingTests": [
+        "test_project_finance_payment_gap.ProjectFinancePaymentGapTests.test_unpaid_service_stops_the_later_waterfall_pending_default_terms",
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "project-irr-on-default",
+      "rule": "a stopped run has no return",
+      "file": "project_finance.py",
+      "old": "            dated_irr(project_cash)\n            if status == \"computed\"",
+      "new": "            dated_irr(project_cash)\n            if True",
+      "expectedFailingTests": [
+        "test_renewable.RenewableTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "discount-rate-checked-late",
+      "rule": "the discount rate is checked first",
+      "file": "project_finance.py",
+      "old": "    npv([0], config[\"loanDiscountRatePpmPerPeriod\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_third_fault_batch.ProjectFinance.test_refusals_and_limits"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "period-limit",
+    "period-length",
+    "period-gap",
+    "phase-not-checked",
+    "service-one-loan",
+    "principal-one-loan",
+    "repaid-loan-maturity",
+    "earliest-maturity",
+    "llcr-after-maturity",
+    "dscr-not-tested",
+    "unpaid-interest-lost",
+    "unpaid-fees-lost",
+    "discount-rate-checked-late"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_third_fault_batch",
+      "test_m42_project_finance_reserve_coverage",
+      "test_m42_project_finance_sensitivity",
+      "test_project_finance",
+      "test_project_finance_payment_gap",
+      "test_infrastructure",
+      "test_renewable",
+      "test_project_family_gaps"
+    ]
+  }
+}

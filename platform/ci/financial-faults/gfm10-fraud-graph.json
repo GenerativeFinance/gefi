@@ -1,0 +1,567 @@
+{
+  "model": "GF-M10",
+  "module": "gefi_quant/fraud_graph.py",
+  "producerVersion": "fraud-graph-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "fraud_graph.py",
+      "old": "raise NumericalError('CROSS_TENANT_ACCESS', field)",
+      "new": "raise NumericalError('CROSS_TENANT_ACCESS', field)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "cross-tenant",
+      "rule": "data of another tenant is refused",
+      "file": "fraud_graph.py",
+      "old": "raise NumericalError('CROSS_TENANT_ACCESS', field)",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_cross_tenant_access_rejected",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_invalid_inputs_raise_specific_codes",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_holdout_error_codes",
+        "test_fraud_graph_transaction.ScoreTransactionTests.test_refusals_blocked_and_no_mutation"
+      ]
+    },
+    {
+      "id": "edge-limit",
+      "rule": "at most 50,000 edges",
+      "file": "fraud_graph.py",
+      "old": "not len(es) <= MAX_EDGES",
+      "new": "not len(es) <= MAX_EDGES + 1",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.GraphFeatures.test_limits_and_types"
+      ]
+    },
+    {
+      "id": "duplicate-edge",
+      "rule": "an edge appears once",
+      "file": "fraud_graph.py",
+      "old": "        ids.add(eid)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_invalid_inputs_raise_specific_codes",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_holdout_error_codes"
+      ]
+    },
+    {
+      "id": "endpoint-source",
+      "rule": "an edge starts at an account",
+      "file": "fraud_graph.py",
+      "old": "if src.split(':')[0] != need_src or dst",
+      "new": "if dst",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.GraphFeatures.test_limits_and_types"
+      ]
+    },
+    {
+      "id": "endpoint-target",
+      "rule": "an edge ends at an allowed type",
+      "file": "fraud_graph.py",
+      "old": " or dst.split(':')[0] not in need_dst:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "self-loop",
+      "rule": "an edge joins two entities",
+      "file": "fraud_graph.py",
+      "old": "        if src == dst:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "zero-payment",
+      "rule": "a payment is positive",
+      "file": "fraud_graph.py",
+      "old": "if value <= 0:",
+      "new": "if value < 0:",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_holdout_error_codes"
+      ]
+    },
+    {
+      "id": "amount-on-link",
+      "rule": "only payments have an amount",
+      "file": "fraud_graph.py",
+      "old": "        elif e['amountMinor'] is not None:\n",
+      "new": "        elif False:\n",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "label-limit",
+      "rule": "at most 50,000 labels",
+      "file": "fraud_graph.py",
+      "old": "not len(ls) <= MAX_EDGES",
+      "new": "not len(ls) <= MAX_EDGES + 1",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.GraphFeatures.test_limits_and_types"
+      ]
+    },
+    {
+      "id": "label-unknown",
+      "rule": "a label names a payment",
+      "file": "fraud_graph.py",
+      "old": "raise NumericalError('UNKNOWN_TRANSACTION', 'labels.transactionId')",
+      "new": "continue",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "label-of-link",
+      "rule": "only payments have labels",
+      "file": "fraud_graph.py",
+      "old": "payments = {e['id']: e for e in edges if e['kind'] == 'payment'}",
+      "new": "payments = {e['id']: e for e in edges}",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "duplicate-label",
+      "rule": "a payment has one label",
+      "file": "fraud_graph.py",
+      "old": "raise NumericalError('DUPLICATE_LABEL', 'labels.transactionId')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "label-before-event",
+      "rule": "a label follows its payment",
+      "file": "fraud_graph.py",
+      "old": "if at < payments[tid]['at']:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "label-at-event-refused",
+      "rule": "a label may be made at once",
+      "file": "fraud_graph.py",
+      "old": "if at < payments[tid]['at']:",
+      "new": "if at <= payments[tid]['at']:",
+      "expectedFailingTests": [
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_compute_bound_and_size_errors",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_latency_inputs_not_mutated_and_digests_deterministic",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_latency_structure_without_asserting_timings",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_a_score_disagreeing_with_the_time_split_is_refused",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_structure_and_agreement_without_asserting_timings",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_units_are_integer_nanoseconds_and_older_evidence_stays_unmeasured"
+      ]
+    },
+    {
+      "id": "zero-threshold",
+      "rule": "a threshold is at least 1",
+      "file": "fraud_graph.py",
+      "old": "b['thresholds'][k], 1, 10 ** 6",
+      "new": "b['thresholds'][k], 0, 10 ** 6",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "one-way-neighbours",
+      "rule": "neighbours count both ways",
+      "file": "fraud_graph.py",
+      "old": "        self.nbr[b].add(a)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_entity_features_hand_computed"
+      ]
+    },
+    {
+      "id": "size-not-added",
+      "rule": "a joined group has both sizes",
+      "file": "fraud_graph.py",
+      "old": "self.size[ra] += self.size[rb]",
+      "new": "self.size[ra] += 1",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.GraphFeatures.test_two_groups_that_join_add_their_sizes"
+      ]
+    },
+    {
+      "id": "outflow-last",
+      "rule": "payments out add up",
+      "file": "fraud_graph.py",
+      "old": "self.outflow.get(a, 0) + e['amount']",
+      "new": "e['amount']",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.GraphFeatures.test_payments_and_devices_add_up"
+      ]
+    },
+    {
+      "id": "paid-last",
+      "rule": "payments out are counted",
+      "file": "fraud_graph.py",
+      "old": "self.paid.get(a, 0) + 1",
+      "new": "1",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.GraphFeatures.test_payments_and_devices_add_up"
+      ]
+    },
+    {
+      "id": "link-one-way",
+      "rule": "a link joins both accounts",
+      "file": "fraud_graph.py",
+      "old": "            self.links.setdefault(b, set()).add(a)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_entity_features_hand_computed",
+        "test_fraud_graph.FraudGraphTests.test_rule_score_baseline_hand_computed",
+        "test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_average_precision_exact_with_tie_bounds",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_link_confidence_threshold_excludes_and_counts",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_mule_ring_and_household_evidence_subgraphs",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_precision_recall_curve_over_budgets_hand_computed",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring"
+      ]
+    },
+    {
+      "id": "shares-with-itself",
+      "rule": "an account does not share with itself",
+      "file": "fraud_graph.py",
+      "old": "        shared.discard(x)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_entity_features_hand_computed",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring",
+        "test_sixth_fault_batch.GraphFeatures.test_payments_and_devices_add_up"
+      ]
+    },
+    {
+      "id": "last-device",
+      "rule": "every device counts",
+      "file": "fraud_graph.py",
+      "old": "shared |= self.users[d]",
+      "new": "shared = set(self.users[d])",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.GraphFeatures.test_payments_and_devices_add_up"
+      ]
+    },
+    {
+      "id": "threshold-exclusive",
+      "rule": "a value at the threshold counts",
+      "file": "fraud_graph.py",
+      "old": ">= base['thresholds'][k]]",
+      "new": "> base['thresholds'][k]]",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_rule_score_baseline_hand_computed",
+        "test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_average_precision_exact_with_tie_bounds",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_link_confidence_threshold_excludes_and_counts",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_mule_ring_and_household_evidence_subgraphs",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_precision_recall_curve_over_budgets_hand_computed",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring",
+        "test_fraud_graph_transaction.ScoreTransactionTests.test_an_edge_at_the_payment_instant_is_not_admitted",
+        "test_fraud_graph_transaction.ScoreTransactionTests.test_hand_derived_scores_strictly_before_each_payment"
+      ]
+    },
+    {
+      "id": "score-counts-rules",
+      "rule": "a score adds the weights",
+      "file": "fraud_graph.py",
+      "old": "sum(base['weights'][k] for k in fired)",
+      "new": "len(fired)",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_rule_score_baseline_hand_computed",
+        "test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_average_precision_exact_with_tie_bounds",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_duplicated_device_injection_and_device_cap",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_link_confidence_threshold_excludes_and_counts",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_precision_recall_curve_over_budgets_hand_computed",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring",
+        "test_fraud_graph_transaction.ScoreTransactionTests.test_an_edge_at_the_payment_instant_is_not_admitted",
+        "test_fraud_graph_transaction.ScoreTransactionTests.test_hand_derived_scores_strictly_before_each_payment"
+      ]
+    },
+    {
+      "id": "edge-at-cutoff",
+      "rule": "an edge at the cutoff is withheld",
+      "file": "fraud_graph.py",
+      "old": "if e['at'] < cutoff:",
+      "new": "if e['at'] <= cutoff:",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_entity_features_hand_computed",
+        "test_fraud_graph.FraudGraphTests.test_future_edges_and_labels_withheld_at_cutoff"
+      ]
+    },
+    {
+      "id": "label-at-cutoff",
+      "rule": "a label at the cutoff is withheld",
+      "file": "fraud_graph.py",
+      "old": "if v['at'] < cutoff}",
+      "new": "if v['at'] <= cutoff}",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.GraphFeatures.test_a_label_made_at_the_cutoff_is_withheld"
+      ]
+    },
+    {
+      "id": "future-label",
+      "rule": "a later label is withheld",
+      "file": "fraud_graph.py",
+      "old": "for t, v in sorted(labels.items()) if v['at'] < cutoff}",
+      "new": "for t, v in sorted(labels.items())}",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_future_edges_and_labels_withheld_at_cutoff",
+        "test_sixth_fault_batch.GraphFeatures.test_a_label_made_at_the_cutoff_is_withheld"
+      ]
+    },
+    {
+      "id": "split-order",
+      "rule": "the split is before the end",
+      "file": "fraud_graph.py",
+      "old": "if not split < end:",
+      "new": "if not split <= end:",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "edge-at-end",
+      "rule": "an edge at the end is withheld",
+      "file": "fraud_graph.py",
+      "old": "kept = [e for e in edges if e['at'] < end]",
+      "new": "kept = [e for e in edges if e['at'] <= end]",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.TimeSplit.test_the_end_is_outside_the_test_period"
+      ]
+    },
+    {
+      "id": "payment-at-split",
+      "rule": "a payment at the split is tested",
+      "file": "fraud_graph.py",
+      "old": "e['at'] >= split:\n",
+      "new": "e['at'] > split:\n",
+      "expectedFailingTests": [
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_a_score_disagreeing_with_the_time_split_is_refused",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_structure_and_agreement_without_asserting_timings",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_units_are_integer_nanoseconds_and_older_evidence_stays_unmeasured"
+      ]
+    },
+    {
+      "id": "scored-after-adding",
+      "rule": "a payment does not see itself",
+      "file": "fraud_graph.py",
+      "old": "        for e in kept[i:j]:  # score before any same-timestamp edge is added: strictly-before admission\n",
+      "new": "        for e in kept[i:j]:\n            graph.add(e)\n        for e in kept[i:j]:\n",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_duplicated_device_injection_and_device_cap",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_precision_recall_curve_over_budgets_hand_computed",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring",
+        "test_fraud_graph_transaction.ScoreTransactionTests.test_equals_the_time_split_score_for_every_test_payment",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_structure_and_agreement_without_asserting_timings",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_units_are_integer_nanoseconds_and_older_evidence_stays_unmeasured",
+        "test_sixth_fault_batch.TimeSplit.test_payments_of_the_same_moment_do_not_see_each_other"
+      ]
+    },
+    {
+      "id": "same-time-seen",
+      "rule": "edges of the same moment are not seen",
+      "file": "fraud_graph.py",
+      "old": "while j < len(kept) and kept[j]['at'] == kept[i]['at']:",
+      "new": "while j < min(len(kept), i + 1):",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.TimeSplit.test_payments_of_the_same_moment_do_not_see_each_other"
+      ]
+    },
+    {
+      "id": "label-at-end",
+      "rule": "a label at the end is withheld",
+      "file": "fraud_graph.py",
+      "old": "lab is not None and lab['at'] < end else None",
+      "new": "lab is not None and lab['at'] <= end else None",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.TimeSplit.test_the_end_is_outside_the_test_period"
+      ]
+    },
+    {
+      "id": "payee-scored",
+      "rule": "the payer is scored",
+      "file": "fraud_graph.py",
+      "old": "f = graph.features(e['from'])",
+      "new": "f = graph.features(e['to'])",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_no_future_edge_leakage_into_transaction_scores",
+        "test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_average_precision_exact_with_tie_bounds",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_duplicated_device_injection_and_device_cap",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_edge_replay_policies",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_link_confidence_threshold_excludes_and_counts",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_mule_ring_and_household_evidence_subgraphs",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_precision_recall_curve_over_budgets_hand_computed",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_subgraph_uses_only_admitted_edges_strictly_before_and_is_bounded",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring",
+        "test_fraud_graph_transaction.ScoreTransactionTests.test_equals_the_time_split_score_for_every_test_payment",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_structure_and_agreement_without_asserting_timings",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_units_are_integer_nanoseconds_and_older_evidence_stays_unmeasured",
+        "test_sixth_fault_batch.TimeSplit.test_equal_scores_are_in_time_order"
+      ]
+    },
+    {
+      "id": "lowest-first",
+      "rule": "the highest score is first",
+      "file": "fraud_graph.py",
+      "old": "(-s['ruleScore'], s['_at'], s['transactionId'])",
+      "new": "(s['ruleScore'], s['_at'], s['transactionId'])",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_average_precision_exact_with_tie_bounds",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_edge_replay_policies",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_link_confidence_threshold_excludes_and_counts",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_mule_ring_and_household_evidence_subgraphs",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_precision_recall_curve_over_budgets_hand_computed",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_subgraph_uses_only_admitted_edges_strictly_before_and_is_bounded",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring"
+      ]
+    },
+    {
+      "id": "tie-by-id",
+      "rule": "equal scores are in time order",
+      "file": "fraud_graph.py",
+      "old": "(-s['ruleScore'], s['_at'], s['transactionId'])",
+      "new": "(-s['ruleScore'], s['transactionId'])",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.TimeSplit.test_equal_scores_are_in_time_order"
+      ]
+    },
+    {
+      "id": "budget-exclusive",
+      "rule": "the budget is used in full",
+      "file": "fraud_graph.py",
+      "old": "rank <= budget",
+      "new": "rank < budget",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_budget_changes_only_cut_point",
+        "test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_curve_matches_slice_one_at_each_budget",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring"
+      ]
+    },
+    {
+      "id": "unlabelled-is-legit",
+      "rule": "an unlabelled alert is not a false one",
+      "file": "fraud_graph.py",
+      "old": "if s['alerted'] and s['label'] == 'legit']",
+      "new": "if s['alerted'] and s['label'] != 'fraud']",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_budget_changes_only_cut_point",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_curve_matches_slice_one_at_each_budget"
+      ]
+    },
+    {
+      "id": "recall-of-alerts",
+      "rule": "recall is of all fraud",
+      "file": "fraud_graph.py",
+      "old": "ratio(F(len(tp), len(fraud)))",
+      "new": "ratio(F(len(tp), n_alert))",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_budget_changes_only_cut_point",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_curve_matches_slice_one_at_each_budget",
+        "test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring"
+      ]
+    },
+    {
+      "id": "value-is-count",
+      "rule": "value capture uses amounts",
+      "file": "fraud_graph.py",
+      "old": "sum(int(s['amountMinor']) for s in tp), fraud_value",
+      "new": "len(tp), len(fraud)",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_curve_matches_slice_one_at_each_budget"
+      ]
+    },
+    {
+      "id": "leak-one-side",
+      "rule": "a leak has both periods",
+      "file": "fraud_graph.py",
+      "old": "if members & train and members & test:",
+      "new": "if members & test:",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_component_leakage_check_across_split",
+        "test_sixth_fault_batch.TimeSplit.test_an_edge_at_the_split_is_not_training_data"
+      ]
+    },
+    {
+      "id": "train-includes-split",
+      "rule": "an entity of the split day is in the test",
+      "file": "fraud_graph.py",
+      "old": "train = {x for e in kept if e['at'] < split",
+      "new": "train = {x for e in kept if e['at'] <= split",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.TimeSplit.test_an_edge_at_the_split_is_not_training_data"
+      ]
+    },
+    {
+      "id": "withheld-label-at-end",
+      "rule": "a label at the end is withheld",
+      "file": "fraud_graph.py",
+      "old": "sum(v['at'] >= end for v in labels.values())",
+      "new": "sum(v['at'] > end for v in labels.values())",
+      "expectedFailingTests": [
+        "test_sixth_fault_batch.TimeSplit.test_the_end_is_outside_the_test_period"
+      ]
+    },
+    {
+      "id": "new-as-established",
+      "rule": "an unseen payer is new",
+      "file": "fraud_graph.py",
+      "old": "'established' if f['seen'] else 'new'",
+      "new": "'new' if f['seen'] else 'established'",
+      "expectedFailingTests": [
+        "test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_duplicated_device_injection_and_device_cap",
+        "test_fraud_graph_eval.FraudGraphEvalTests.test_precision_recall_curve_over_budgets_hand_computed",
+        "test_fraud_graph_transaction.ScoreTransactionTests.test_equals_the_time_split_score_for_every_test_payment",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_structure_and_agreement_without_asserting_timings",
+        "test_fraud_graph_transaction.TransactionLatencyTests.test_units_are_integer_nanoseconds_and_older_evidence_stays_unmeasured",
+        "test_sixth_fault_batch.TimeSplit.test_payments_of_the_same_moment_do_not_see_each_other"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "edge-limit",
+    "endpoint-source",
+    "label-limit",
+    "size-not-added",
+    "outflow-last",
+    "paid-last",
+    "last-device",
+    "label-at-cutoff",
+    "edge-at-end",
+    "same-time-seen",
+    "label-at-end",
+    "tie-by-id",
+    "train-includes-split",
+    "withheld-label-at-end"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_sixth_fault_batch",
+      "test_fraud_graph",
+      "test_fraud_graph_eval",
+      "test_fraud_graph_latency",
+      "test_fraud_graph_transaction"
+    ]
+  }
+}

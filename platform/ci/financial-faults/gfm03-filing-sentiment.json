@@ -1,0 +1,564 @@
+{
+  "model": "GF-M03",
+  "module": "gefi_quant/filing_sentiment.py",
+  "producerVersion": "filing-sentiment-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "filing_sentiment.py",
+      "old": " or w != w.strip() or '  ' in w:",
+      "new": " or w != w.strip() or '  ' in w:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "term-spaces",
+      "rule": "a term has no outer or double spaces",
+      "file": "filing_sentiment.py",
+      "old": " or w != w.strip() or '  ' in w:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_lexicon_and_text_are_checked"
+      ]
+    },
+    {
+      "id": "categories",
+      "rule": "every category is present",
+      "file": "filing_sentiment.py",
+      "old": " or set(lex['categories']) != set(CATEGORIES):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_lexicon_and_text_are_checked"
+      ]
+    },
+    {
+      "id": "ambiguous-term",
+      "rule": "a term is in one category",
+      "file": "filing_sentiment.py",
+      "old": "raise NumericalError('AMBIGUOUS_TERM', ' '.join(t))",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "empty-text",
+      "rule": "an empty section is not measured",
+      "file": "filing_sentiment.py",
+      "old": "        return 'EMPTY_TEXT'",
+      "new": "        return None",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_scanned_malformed_empty_and_language_abstain"
+      ]
+    },
+    {
+      "id": "malformed-limit",
+      "rule": "more than 1% bad characters is malformed",
+      "file": "filing_sentiment.py",
+      "old": "bad * 100 > len(section_text)",
+      "new": "bad * 10 > len(section_text)",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_text_quality_limits"
+      ]
+    },
+    {
+      "id": "malformed-at-limit",
+      "rule": "exactly 1% bad characters is allowed",
+      "file": "filing_sentiment.py",
+      "old": "bad * 100 > len(section_text)",
+      "new": "bad * 100 >= len(section_text)",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_text_quality_limits"
+      ]
+    },
+    {
+      "id": "tabs-are-bad",
+      "rule": "line breaks and tabs are normal text",
+      "file": "filing_sentiment.py",
+      "old": "ch not in '\\n\\r\\t'",
+      "new": "ch not in '\\n\\r'",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_text_quality_limits"
+      ]
+    },
+    {
+      "id": "scan-any-format",
+      "rule": "only scans get the scan check",
+      "file": "filing_sentiment.py",
+      "old": "source_format == 'ocr_text' and ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_text_quality_limits"
+      ]
+    },
+    {
+      "id": "scan-limit",
+      "rule": "a scan needs half letters",
+      "file": "filing_sentiment.py",
+      "old": "for ch in stripped) * 2 <",
+      "new": "for ch in stripped) <",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_text_quality_limits"
+      ]
+    },
+    {
+      "id": "scan-at-half",
+      "rule": "exactly half letters is enough",
+      "file": "filing_sentiment.py",
+      "old": "* 2 < len(stripped.replace(' ', ''))",
+      "new": "* 2 <= len(stripped.replace(' ', ''))",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_text_quality_limits"
+      ]
+    },
+    {
+      "id": "case-kept",
+      "rule": "case does not matter",
+      "file": "filing_sentiment.py",
+      "old": "m.group().lower()",
+      "new": "m.group()",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_labels",
+        "test_fifth_fault_batch.Sentiment.test_terms",
+        "test_fifth_fault_batch.Sentiment.test_the_negation_window_is_three_words",
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation"
+      ]
+    },
+    {
+      "id": "shortest-first",
+      "rule": "the longest term wins",
+      "file": "filing_sentiment.py",
+      "old": "range(min(longest, len(tokens) - i), 0, -1)",
+      "new": "range(1, min(longest, len(tokens) - i) + 1)",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_terms"
+      ]
+    },
+    {
+      "id": "term-counted-twice",
+      "rule": "a found term is used up",
+      "file": "filing_sentiment.py",
+      "old": "                i += n\n                break",
+      "new": "                i += 1\n                break",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_terms"
+      ]
+    },
+    {
+      "id": "negation-ignored",
+      "rule": "a negation flips a positive term",
+      "file": "filing_sentiment.py",
+      "old": "negated = cat == 'positive' and any(",
+      "new": "negated = False and any(",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_the_negation_window_is_three_words",
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation",
+        "test_filing_sentiment.FilingSentimentTests.test_previous_filing_excludes_future_and_other_issuers"
+      ]
+    },
+    {
+      "id": "negation-of-negative",
+      "rule": "only positive terms flip",
+      "file": "filing_sentiment.py",
+      "old": "negated = cat == 'positive' and any(",
+      "new": "negated = any(",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation",
+        "test_filing_sentiment.FilingSentimentTests.test_previous_filing_excludes_future_and_other_issuers"
+      ]
+    },
+    {
+      "id": "negation-window-short",
+      "rule": "the window has its full length",
+      "file": "filing_sentiment.py",
+      "old": "tokens[max(0, i - window):i]",
+      "new": "tokens[max(0, i - window + 1):i]",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_the_negation_window_is_three_words"
+      ]
+    },
+    {
+      "id": "negation-window-long",
+      "rule": "the window has its full length",
+      "file": "filing_sentiment.py",
+      "old": "tokens[max(0, i - window):i]",
+      "new": "tokens[max(0, i - window - 1):i]",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_the_negation_window_is_three_words"
+      ]
+    },
+    {
+      "id": "sentence-lead",
+      "rule": "a quote has no leading space",
+      "file": "filing_sentiment.py",
+      "old": "start, end = m.start() + lead, m.end()",
+      "new": "start, end = m.start(), m.end()",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation"
+      ]
+    },
+    {
+      "id": "sentence-tail",
+      "rule": "a quote has no trailing space",
+      "file": "filing_sentiment.py",
+      "old": "            end -= 1\n",
+      "new": "            break\n",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_labels"
+      ]
+    },
+    {
+      "id": "term-from-next-sentence",
+      "rule": "a term belongs to its sentence",
+      "file": "filing_sentiment.py",
+      "old": "if start <= h['start'] and h['end'] <= end]",
+      "new": "if start <= h['start']]",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation",
+        "test_filing_sentiment.FilingSentimentTests.test_negation_window_zero_keeps_positive"
+      ]
+    },
+    {
+      "id": "term-from-earlier-sentence",
+      "rule": "a term belongs to its sentence",
+      "file": "filing_sentiment.py",
+      "old": "if start <= h['start'] and h['end'] <= end]",
+      "new": "if h['end'] <= end]",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation"
+      ]
+    },
+    {
+      "id": "tie-is-positive",
+      "rule": "equal counts have no tone",
+      "file": "filing_sentiment.py",
+      "old": "if count['positive'] > count['negative']:",
+      "new": "if count['positive'] >= count['negative'] and count['positive']:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_labels"
+      ]
+    },
+    {
+      "id": "litigious-not-risk",
+      "rule": "legal terms are a risk",
+      "file": "filing_sentiment.py",
+      "old": "if count['uncertainty'] or count['litigious']:",
+      "new": "if count['uncertainty']:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_labels"
+      ]
+    },
+    {
+      "id": "uncertainty-not-risk",
+      "rule": "uncertain terms are a risk",
+      "file": "filing_sentiment.py",
+      "old": "if count['uncertainty'] or count['litigious']:",
+      "new": "if count['litigious']:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_labels"
+      ]
+    },
+    {
+      "id": "forward-label",
+      "rule": "forward-looking terms are labelled",
+      "file": "filing_sentiment.py",
+      "old": "            labels.append('forward_looking')\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation"
+      ]
+    },
+    {
+      "id": "duplicate-section",
+      "rule": "a section appears once",
+      "file": "filing_sentiment.py",
+      "old": "        seen.add(s['id'])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "section-length",
+      "rule": "at most 2,000,000 characters",
+      "file": "filing_sentiment.py",
+      "old": "len(s['text']) > 2_000_000",
+      "new": "len(s['text']) > 2_000_001",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_lexicon_and_text_are_checked"
+      ]
+    },
+    {
+      "id": "other-language",
+      "rule": "another language is not measured",
+      "file": "filing_sentiment.py",
+      "old": "'UNSUPPORTED_LANGUAGE' if f['language'] != language else quality(",
+      "new": "quality(",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_scanned_malformed_empty_and_language_abstain"
+      ]
+    },
+    {
+      "id": "abstained-covered",
+      "rule": "a skipped section lowers the coverage",
+      "file": "filing_sentiment.py",
+      "old": "        total += len(s['text'])\n        reason",
+      "new": "        reason",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation",
+        "test_filing_sentiment.FilingSentimentTests.test_partial_abstention_reports_coverage"
+      ]
+    },
+    {
+      "id": "coverage-by-words",
+      "rule": "coverage counts characters",
+      "file": "filing_sentiment.py",
+      "old": "        covered += len(s['text'])\n",
+      "new": "        covered += n\n",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation",
+        "test_filing_sentiment.FilingSentimentTests.test_partial_abstention_reports_coverage"
+      ]
+    },
+    {
+      "id": "tone-sign",
+      "rule": "tone is positive less negative",
+      "file": "filing_sentiment.py",
+      "old": "'netTone': text(F(counts['positive'] - counts['negative'], tone))",
+      "new": "'netTone': text(F(counts['negative'] - counts['positive'], tone))",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_hand_spans_offsets_and_negation"
+      ]
+    },
+    {
+      "id": "per-hundred",
+      "rule": "rates are per thousand words",
+      "file": "filing_sentiment.py",
+      "old": "F(1000 * v, words)",
+      "new": "F(100 * v, words)",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_terms"
+      ]
+    },
+    {
+      "id": "other-issuer",
+      "rule": "an earlier filing is from the same issuer",
+      "file": "filing_sentiment.py",
+      "old": "            excluded['otherIssuer'] += 1\n        elif",
+      "new": "            excluded['otherIssuer'] += 1\n            candidates.append((when, p['version'], i, p))\n        elif",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_which_earlier_filing_is_compared"
+      ]
+    },
+    {
+      "id": "future-filing",
+      "rule": "a later filing is not compared",
+      "file": "filing_sentiment.py",
+      "old": "elif when >= published:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_which_earlier_filing_is_compared",
+        "test_filing_sentiment.FilingSentimentTests.test_previous_filing_excludes_future_and_other_issuers"
+      ]
+    },
+    {
+      "id": "same-time-filing",
+      "rule": "a filing of the same moment is not earlier",
+      "file": "filing_sentiment.py",
+      "old": "elif when >= published:",
+      "new": "elif when > published:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_which_earlier_filing_is_compared"
+      ]
+    },
+    {
+      "id": "oldest-prior",
+      "rule": "the latest earlier filing is compared",
+      "file": "filing_sentiment.py",
+      "old": "_, _, _, prior = max(candidates)",
+      "new": "_, _, _, prior = min(candidates)",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Sentiment.test_which_earlier_filing_is_compared"
+      ]
+    },
+    {
+      "id": "change-sign",
+      "rule": "a change is new less old",
+      "file": "filing_sentiment.py",
+      "old": "a['termCounts'][k] - b['termCounts'][k]",
+      "new": "b['termCounts'][k] - a['termCounts'][k]",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_previous_filing_excludes_future_and_other_issuers"
+      ]
+    },
+    {
+      "id": "tone-change-sign",
+      "rule": "a change is new less old",
+      "file": "filing_sentiment.py",
+      "old": "text(result['tone'] - before['tone'])",
+      "new": "text(before['tone'] - result['tone'])",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_previous_filing_excludes_future_and_other_issuers"
+      ]
+    },
+    {
+      "id": "amendment-label",
+      "rule": "the same filing id is an amendment",
+      "file": "filing_sentiment.py",
+      "old": "'amendment' if prior['id'] == f['id'] else 'prior_filing'",
+      "new": "'prior_filing'",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingSentimentTests.test_amendment_relation"
+      ]
+    },
+    {
+      "id": "f1-half",
+      "rule": "F1 counts matches twice",
+      "file": "filing_sentiment.py",
+      "old": "F(2 * tp, 2 * tp + fp + fn)",
+      "new": "F(tp, tp + fp + fn)",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.SpanEvaluation.test_a_skipped_document_predicts_nothing",
+        "test_filing_sentiment.FilingEvaluationTests.test_hand_span_metrics",
+        "test_filing_sentiment_evaluation_cutoff.FilingEvaluationCutoffTests.test_cutoff_is_inclusive_for_training_and_exclusive_for_holdout",
+        "test_filing_sentiment_evaluation_cutoff.FilingEvaluationCutoffTests.test_holdout_at_or_before_cutoff_is_refused_even_when_newer_than_training",
+        "test_filing_sentiment_evaluation_cutoff.FilingEvaluationCutoffTests.test_training_after_cutoff_is_refused_even_when_older_than_holdout"
+      ]
+    },
+    {
+      "id": "offset-past-end",
+      "rule": "a span ends inside its section",
+      "file": "filing_sentiment.py",
+      "old": "0 <= s['start'] < s['end'] <= length",
+      "new": "0 <= s['start'] < s['end']",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingEvaluationTests.test_leakage_offsets_and_registration",
+        "test_filing_sentiment_evaluation_cutoff.FilingEvaluationCutoffTests.test_issuer_separation_registration_and_offset_checks_remain_enforced"
+      ]
+    },
+    {
+      "id": "offset-empty",
+      "rule": "a span is not empty",
+      "file": "filing_sentiment.py",
+      "old": "0 <= s['start'] < s['end'] <= length",
+      "new": "0 <= s['start'] <= s['end'] <= length",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingEvaluationTests.test_leakage_offsets_and_registration"
+      ]
+    },
+    {
+      "id": "issuer-leak",
+      "rule": "an issuer is in one part",
+      "file": "filing_sentiment.py",
+      "old": "raise NumericalError('ISSUER_LEAKAGE', 'documents.issuerId')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_filing_sentiment.FilingEvaluationTests.test_leakage_offsets_and_registration",
+        "test_filing_sentiment_evaluation_cutoff.FilingEvaluationCutoffTests.test_issuer_separation_registration_and_offset_checks_remain_enforced"
+      ]
+    },
+    {
+      "id": "time-leak",
+      "rule": "training filings are older",
+      "file": "filing_sentiment.py",
+      "old": "raise NumericalError('FUTURE_FILING_IN_TRAINING', 'documents.publishedAt')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.SpanEvaluation.test_training_filings_are_older",
+        "test_filing_sentiment.FilingEvaluationTests.test_leakage_offsets_and_registration"
+      ]
+    },
+    {
+      "id": "time-leak-same-moment",
+      "rule": "training filings are older",
+      "file": "filing_sentiment.py",
+      "old": "if max(w for w, _ in train) >= min(",
+      "new": "if max(w for w, _ in train) > min(",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.SpanEvaluation.test_training_filings_are_older"
+      ]
+    },
+    {
+      "id": "abstained-predictions",
+      "rule": "a skipped document predicts nothing",
+      "file": "filing_sentiment.py",
+      "old": "            pred = set()\n",
+      "new": "            pred = {(s['sectionId'], s['start'], s['end'], s['label']) for s in d['predicted']}\n",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.SpanEvaluation.test_a_skipped_document_predicts_nothing"
+      ]
+    },
+    {
+      "id": "abstained-gold-dropped",
+      "rule": "a skipped document still has misses",
+      "file": "filing_sentiment.py",
+      "old": "        gold = {(s['sectionId'], s['start'], s['end'], s['label']) for s in d['gold']}",
+      "new": "        gold = set() if d['abstained'] else {(s['sectionId'], s['start'], s['end'], s['label']) for s in d['gold']}",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.SpanEvaluation.test_a_skipped_document_predicts_nothing",
+        "test_filing_sentiment.FilingEvaluationTests.test_hand_span_metrics",
+        "test_filing_sentiment_evaluation_cutoff.FilingEvaluationCutoffTests.test_cutoff_is_inclusive_for_training_and_exclusive_for_holdout",
+        "test_filing_sentiment_evaluation_cutoff.FilingEvaluationCutoffTests.test_holdout_at_or_before_cutoff_is_refused_even_when_newer_than_training",
+        "test_filing_sentiment_evaluation_cutoff.FilingEvaluationCutoffTests.test_training_after_cutoff_is_refused_even_when_older_than_holdout"
+      ]
+    },
+    {
+      "id": "match-without-section",
+      "rule": "a match is in the same section",
+      "file": "filing_sentiment.py",
+      "old": "pred = {(s['sectionId'], s['start'], s['end'], s['label']) for s in d['predicted']}\n        gold = {(s['sectionId'], s['start']",
+      "new": "pred = {('x', s['start'], s['end'], s['label']) for s in d['predicted']}\n        gold = {('x', s['start']",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.SpanEvaluation.test_a_match_is_in_the_same_section"
+      ]
+    },
+    {
+      "id": "macro-absent-zero",
+      "rule": "a label without cases is left out",
+      "file": "filing_sentiment.py",
+      "old": "sum(present, F(0)) / len(present)",
+      "new": "sum(present, F(0)) / len(scores)",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.SpanEvaluation.test_a_label_without_cases_is_left_out_of_the_average"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "term-spaces",
+    "categories",
+    "malformed-limit",
+    "malformed-at-limit",
+    "tabs-are-bad",
+    "scan-any-format",
+    "scan-limit",
+    "scan-at-half",
+    "shortest-first",
+    "term-counted-twice",
+    "negation-window-short",
+    "negation-window-long",
+    "sentence-tail",
+    "tie-is-positive",
+    "litigious-not-risk",
+    "uncertainty-not-risk",
+    "section-length",
+    "per-hundred",
+    "other-issuer",
+    "same-time-filing",
+    "oldest-prior",
+    "time-leak-same-moment",
+    "abstained-predictions",
+    "match-without-section",
+    "macro-absent-zero"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fifth_fault_batch",
+      "test_filing_sentiment",
+      "test_filing_sentiment_evaluation_cutoff"
+    ]
+  }
+}
