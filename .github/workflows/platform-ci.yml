@@ -60,6 +60,8 @@ jobs:
           python-version: "3.12.14"
       - name: Frozen install
         run: pnpm install --frozen-lockfile
+      - name: PostgreSQL test image by digest, from Docker Hub or its AWS mirror
+        run: ci/fetch-postgres-image.sh
       - name: Build PostgreSQL integration backends from this candidate
         env:
           ACCOUNTANT_PYTHON: ${{ steps.accountant-python.outputs.python-path }}
