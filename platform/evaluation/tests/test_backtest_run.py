@@ -33,7 +33,7 @@ def config(moves=None, **change):
     bars = {"AAA": feed(moves or trending(60))}
     given = {"schemaVersion": "gefi.backtest-input.v1", "feed": {"id": "feed-1", "vintage": "2027-04-01", "currency": "USD", "classification": "synthetic"},
              "strategy": {"rule": "time_series_momentum", "fastBars": 1, "slowBars": 2, "quantity": "10", "holdBars": 2, "shortAllowed": True},
-             "plan": {"informationCutoff": "2027-12-31T00:00:00Z", "benchmarks": ["cash"], "openingCash": "100000", "maxParticipation": "0.1", "blockLength": 3,
+             "plan": {"informationCutoff": "2027-12-31T00:00:00Z", "benchmarks": ["cash"], "openingCash": "100000", "maxParticipation": "0.1", "blockLength": 2,
                       "costs": {"id": "declared", "feeBps": "1", "halfSpreadBps": "2", "impactBpsPerParticipation": "10", "latencyBars": 1, "fundingBpsAnnual": "300", "borrowBpsAnnual": "500"}},
              "bars": bars, "universe": {name: [path[0]["date"], path[-1]["date"]] for name, path in bars.items()}, "maxOrders": 100}
     for path, value in change.items():
@@ -130,11 +130,34 @@ class RunTests(Case):
                  "AFTER_CUTOFF": lambda: output(config(plan__informationCutoff="2027-01-31T00:00:00Z")),
                  "BENCHMARK_REQUIRED": lambda: output(config(plan__benchmarks=[])),
                  "INPUT_FIELDS": lambda: output(config() | {"code": "print()"}),
+                 "PLAN_INVALID": lambda: output(config(plan__informationCutoff="31 December 2020")),
+                 "NUMBER_INVALID": lambda: output(config(plan__costs=config()["plan"]["costs"] | {"feeBps": "1e30000000"})),
                  "BAR_INVALID": lambda: output(config(bars={"AAA": [row | {"mid": "0"} for row in feed(trending(60))]})),
                  "INPUT_TOO_LARGE": lambda: output(config(trending(2_001)))}
         for code, work in cases.items():
             with self.subTest(code=code):
                 self.refuses(code, work)
+
+    def test_every_malformed_entry_is_refused_with_a_reason(self):
+        costs = config()["plan"]["costs"]
+        cases = [{"plan__costs": costs | {name: bad}} for name in costs if name != "id" for bad in ("", "1,5", "-1", None, "NaN")]
+        cases += [{f"plan__{name}": bad} for name in ("openingCash", "maxParticipation", "blockLength") for bad in ("", "-1", None)]
+        cases += [{f"strategy__{name}": bad} for name in ("quantity", "holdBars", "fastBars", "slowBars") for bad in ("", "-1", None)] + [{"maxOrders": None}, {"plan__costs": {}}, {"plan__costs": None}]
+        for change in cases:
+            with self.subTest(change=change), self.assertRaises((Refused, NumericalError)):
+                preview(config(**change))
+
+    def test_preview_says_the_same_whatever_the_opening_cash(self):
+        # A trade's result could otherwise be found by moving the opening cash until a later order stops being funded.
+        shown = [preview(config(plan__openingCash=cash)) for cash in ("1", "1010", "1049.5", "100000")]
+        self.assertEqual(shown, [shown[0]] * 4)
+        self.assertNotIn("not_funded", shown[0]["states"])
+        self.assertIn("not_funded", {row["state"] for row in output(config(plan__openingCash="1010"))["slots"]})
+
+    def test_preview_says_when_a_study_is_too_short_to_decide(self):
+        shown = preview(config(plan__blockLength=5))
+        self.assertEqual((shown["blocks"], shown["blocksNeeded"]), (shown["states"]["fillable"] // 5, 20))
+        self.assertEqual(output(config(plan__blockLength=5))["result"]["status"], "inconclusive")
 
     def test_preview_counts_exclusions_and_says_nothing_about_performance(self):
         given = config(strategy__quantity="20000")
@@ -168,7 +191,28 @@ class CompareTests(Case):
             self.assertLess(abs(F(row["difference"]) - expected), F(1, 10**11))
             self.assertEqual((row["matchedSlots"], set(row["leftOut"])), (len(matched), {x["id"] for x in a["slots"]} - matched))
             low, high = row["meanDifferenceInterval"]["lower"], row["meanDifferenceInterval"]["upper"]
+            self.assertIsNone(row["undecided"])
             self.assertEqual(row["leader"], None if low <= 0 <= high else row["runs"][low > 0])
+
+    def test_a_long_block_names_no_leader_and_shows_no_interval(self):
+        # One block as long as the run repeats a single mean, which used to exclude zero every time.
+        runs = [{"key": row["key"], "output": output(config(moves, feed__id="steady", plan__blockLength=60, **build))} for row, moves, build in
+                (({"key": "a"}, trending(120), {}), ({"key": "b"}, trending(120), {"strategy__rule": "channel_breakout", "strategy__slowBars": 6}))]
+        row, = compare(runs)["feeds"]
+        self.assertEqual((row["meanDifferenceInterval"], row["leader"]), (None, None))
+        self.assertIn("at least 20 blocks", row["undecided"])
+        for run_ in runs:
+            self.assertEqual((run_["output"]["result"]["status"], run_["output"]["result"]["benchmarks"]["cash"]["uncertainty"]["interval"]), ("inconclusive", None))
+
+    def test_order_reverses_only_between_two_named_leaders(self):
+        runs = self.grid()
+        self.assertTrue(compare(runs)["directionChanges"])
+        # The same totals on too few blocks still differ in sign, and no longer count as a reversal.
+        for row in runs:
+            row["output"]["setup"]["plan"] = row["output"]["setup"]["plan"] | {"blockLength": 20}
+        result = compare(runs)
+        self.assertEqual(len({F(row["difference"]) > 0 for row in result["feeds"]}), 2)
+        self.assertFalse(result["directionChanges"])
 
     def test_the_same_result_twice_has_no_leader(self):
         base = output(config())

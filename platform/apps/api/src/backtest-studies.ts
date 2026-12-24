@@ -5,16 +5,31 @@ import { bytesDigest, canonical, Id } from "@gefi/schemas/domain/common";
 import type { ModelDefinitionBody } from "@gefi/schemas/domain/model-definition-body";
 import { z } from "zod";
 import { ABANDONED_AFTER_SECONDS, createApprovedRuns } from "./approved-runs.js";
-import { BACKTEST_INPUT, BACKTEST_VERSION, type BacktestProducer } from "./backtest-producer.js";
+import { BACKTEST_BUSY, BACKTEST_INPUT, BACKTEST_VERSION, type BacktestProducer } from "./backtest-producer.js";
 import type { VerifiedDomainPrincipal } from "./domain-access.js";
 import { approvalNow, createModelDefinitions, DefinitionError } from "./model-definition-versions.js";
 import { projectTransactions, type ProjectWork } from "./project-transactions.js";
 
 const refuse = (code: string, detail?: unknown): never => { throw new DefinitionError(code, detail); };
+/** Reasons that are about this service and not about what was asked. */
+const FAILURES: Record<string, string> = { producer_failed: "backtest_unavailable", [BACKTEST_BUSY]: BACKTEST_BUSY };
 const TEMPLATE = "strategy-backtest", MAX_INPUT_BYTES = 224 * 1024;
 const Version = z.number().int().positive();
-const Input = z.looseObject({ feed: z.looseObject({ id: Id, currency: z.string().regex(/^[A-Z]{3}$/) }) }).and(z.record(z.string(), z.json()));
-const Save = z.strictObject({ name: z.string().trim().min(1).max(200), input: Input, changeReason: z.string(), headVersion: Version.nullable(), derivedFrom: Version.nullable() });
+// The shape and size of an input. What its values mean is checked by `backtest_run.py`, which reads the same limits.
+const Decimal = z.string().regex(/^(0|[1-9]\d{0,14})(\.\d{1,12})?$/), Day = z.string().regex(/^\d{4}-\d\d-\d\d$/), Text = z.string().min(1).max(200);
+const Whole = z.number().int().min(0).max(2_000).refine(value => !Object.is(value, -0));
+const Input = z.strictObject({ schemaVersion: Text, maxOrders: Whole,
+  feed: z.strictObject({ id: Id, vintage: Text, currency: z.string().regex(/^[A-Z]{3}$/), classification: Text }),
+  strategy: z.strictObject({ rule: Text, fastBars: Whole, slowBars: Whole, quantity: Decimal, holdBars: Whole, shortAllowed: z.boolean() }),
+  plan: z.strictObject({ informationCutoff: Text, benchmarks: z.array(Text).max(20), openingCash: Decimal, maxParticipation: Decimal, blockLength: Whole,
+    costs: z.strictObject({ id: Text, feeBps: Decimal, halfSpreadBps: Decimal, impactBpsPerParticipation: Decimal, latencyBars: Whole, fundingBpsAnnual: Decimal, borrowBpsAnnual: Decimal }) }),
+  bars: z.record(Id, z.array(z.strictObject({ date: Day, mid: Decimal, volume: Decimal })).max(2_000)), universe: z.record(Id, z.tuple([Day, Day])) });
+/** The first entry that has the wrong shape, by its place in the input. */
+const checked = (raw: unknown): z.infer<typeof Input> => {
+  const parsed = Input.safeParse(raw);
+  return parsed.success ? parsed.data : refuse("input_refused", { code: "FIELD_INVALID", field: parsed.error.issues[0]!.path.join(".") });
+};
+const Save = z.strictObject({ name: z.string().trim().min(1).max(200), input: z.unknown(), changeReason: z.string(), headVersion: Version.nullable(), derivedFrom: Version.nullable() });
 
 /** What the study reports, in the closed vocabulary of a definition. Everything that decides the figures is in the pinned input. */
 function definitionBody(name: string, currency: string, sha256: string): ModelDefinitionBody {
@@ -31,7 +46,7 @@ function definitionBody(name: string, currency: string, sha256: string): ModelDe
 export function createBacktestStudies(client: TenantClient, principal: VerifiedDomainPrincipal, producer: BacktestProducer) {
   const transaction = projectTransactions(client, principal, refuse);
   const definitions = createModelDefinitions(client, principal), runs = createApprovedRuns(client, principal, producer.approved);
-  const settled = <T>(outcome: { output: T } | { reason: string }): T => "output" in outcome ? outcome.output : refuse(outcome.reason === "producer_failed" ? "backtest_unavailable" : "input_refused", { code: outcome.reason });
+  const settled = <T>(outcome: { output: T } | { reason: string }): T => "output" in outcome ? outcome.output : refuse(FAILURES[outcome.reason] ?? "input_refused", { code: outcome.reason });
 
   /** The stored input of one study version, checked against its digest. Any other kind of definition is not found here. */
   async function stored({ sql, organizationId, projectId }: ProjectWork, definitionId: string, version: number) {
@@ -58,24 +73,23 @@ export function createBacktestStudies(client: TenantClient, principal: VerifiedD
   return {
     /** Counts, exclusions and spend of an input that is not saved yet. Never a result, so a scope cannot be tuned on it. */
     async preview(projectId: string, raw: unknown) {
-      const input = Input.safeParse(raw);
-      if (!input.success) return refuse("request_invalid");
       await transaction(projectId, "models:write", async () => {});
-      return settled(await producer.preview(input.data));
+      return settled(await producer.preview(checked(raw)));
     },
 
     /** Saves a new version. A changed input is a changed dependency, so the earlier approval does not reach it. */
     async save(projectId: string, definitionId: string, raw: unknown) {
       const parsed = Save.safeParse(raw);
       if (!parsed.success || !Id.safeParse(definitionId).success) return refuse("request_invalid");
-      const { name, input, ...rest } = parsed.data, text = canonical(input);
-      if (Buffer.byteLength(text) > MAX_INPUT_BYTES) return refuse("input_refused", { code: "INPUT_TOO_LARGE" });
+      const { name, input: given, ...rest } = parsed.data;
       await transaction(projectId, "models:write", async ({ sql, organizationId }) => {
         // A study cannot be started on the name of another kind of definition.
         const [other] = await sql`select 1 as found from domain_model_definition_versions where organization_id = ${organizationId} and project_id = ${projectId}
           and definition_id = ${definitionId} and body::jsonb ->> 'templateId' <> ${TEMPLATE} limit 1`;
         if (other) refuse("definition_of_another_kind");
       });
+      const input = checked(given), text = canonical(input);
+      if (Buffer.byteLength(text) > MAX_INPUT_BYTES) return refuse("input_refused", { code: "INPUT_TOO_LARGE" });
       const preview = settled(await producer.preview(input)), inputSha256 = await bytesDigest(new TextEncoder().encode(text));
       await transaction(projectId, "models:write", ({ sql, organizationId, actorId }) => sql`insert into domain_backtest_inputs
         ${sql({ organization_id: organizationId, project_id: projectId, input_sha256: inputSha256, input: text, actor_id: actorId })} on conflict do nothing`);
@@ -137,7 +151,7 @@ export function createBacktestStudies(client: TenantClient, principal: VerifiedD
       const [first] = chosen;
       if (chosen.some(({ done }) => done.producerSha256 !== first!.done.producerSha256 || done.environmentSha256 !== first!.done.environmentSha256)) return refuse("comparison_refused", { code: "RUNTIME_DIFFERS" });
       const outcome = await producer.compare(chosen.map(({ key, done }) => ({ key, output: done.result })));
-      if ("reason" in outcome) return refuse(outcome.reason === "producer_failed" ? "backtest_unavailable" : "comparison_refused", { code: outcome.reason });
+      if ("reason" in outcome) return refuse(FAILURES[outcome.reason] ?? "comparison_refused", { code: outcome.reason });
       return { comparison: outcome.output, runs: chosen.map(({ key, done }) => ({ key, definitionId: done.definitionId, version: done.version, resultSha256: done.resultSha256, approvalNow: done.approvalNow })),
         producerSha256: first!.done.producerSha256, environmentSha256: first!.done.environmentSha256 };
     },

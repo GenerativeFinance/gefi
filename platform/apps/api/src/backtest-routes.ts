@@ -2,7 +2,7 @@ import type { Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Repository, TenantClient } from "@gefi/db";
 import { z } from "zod";
-import type { BacktestProducer } from "./backtest-producer.js";
+import { BACKTEST_BUSY, type BacktestProducer } from "./backtest-producer.js";
 import { createBacktestStudies } from "./backtest-studies.js";
 import type { AppEnv } from "./index.js";
 import { DefinitionError } from "./model-definition-versions.js";
@@ -25,10 +25,17 @@ export function registerBacktestRoutes(app: Hono<AppEnv>, repository: Repository
       if (!(error instanceof DefinitionError)) return c.json({ error: "backtests_unavailable" }, 503);
       const { code, detail } = error;
       if (code === "not_found") return c.json({ error: code }, 404);
-      return c.json({ error: code, ...(detail === undefined ? {} : { detail }) } as object, INTEGRITY.has(code) ? 503 : CONFLICTS.has(code) ? 409 : 400);
+      return c.json({ error: code, ...(detail === undefined ? {} : { detail }) } as object, code === BACKTEST_BUSY ? 429 : INTEGRITY.has(code) ? 503 : CONFLICTS.has(code) ? 409 : 400);
     }
   };
-  const body = (c: Context<AppEnv>) => c.req.json().catch(() => undefined) as Promise<unknown>;
+  // PostgreSQL cannot read back a stored NUL or half a surrogate pair, and saved versions cannot be edited out.
+  const unstorable = /(?<!\\)(?:\\\\)*\\u(?:0000|d[89a-f])/;
+  const body = async (c: Context<AppEnv>): Promise<unknown> => {
+    try {
+      const given: unknown = await c.req.json();
+      return unstorable.test(JSON.stringify(given)) ? undefined : given;
+    } catch { return undefined; }
+  };
   const version = (c: Context<AppEnv>) => { const given = c.req.param("version") ?? ""; return /^[1-9][0-9]{0,8}$/.test(given) ? Number(given) : 0; };
   const study = (c: Context<AppEnv>) => [c.req.param("studyId")!, version(c)] as const;
   const Compare = z.strictObject({ runs: z.array(z.string()).max(8) });
