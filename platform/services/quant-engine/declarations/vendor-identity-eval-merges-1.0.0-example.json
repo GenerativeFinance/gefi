@@ -1,0 +1,523 @@
+{
+  "input": {
+    "vendors": [
+      {
+        "id": "N1",
+        "legalName": "Northwind Paper Ltd",
+        "taxId": "GB-100",
+        "country": "GB",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "N2",
+        "legalName": "NORTHWIND PAPER",
+        "taxId": null,
+        "country": "GB",
+        "category": "it",
+        "approvalStatus": "pending",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "O1",
+        "legalName": "Orchid Foods",
+        "taxId": "FR 200",
+        "country": "FR",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "O2",
+        "legalName": "Orchid Catering",
+        "taxId": "fr-200",
+        "country": "FR",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "P1",
+        "legalName": "Pine Tools",
+        "taxId": "ES9",
+        "country": "ES",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "P2",
+        "legalName": "pine-tools",
+        "taxId": "PT8",
+        "country": "PT",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "Q1",
+        "legalName": "Quartz Inc",
+        "taxId": "US1",
+        "country": "US",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "Q2",
+        "legalName": "Quartz LLC",
+        "taxId": "US2",
+        "country": "US",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "R1",
+        "legalName": "River Media",
+        "taxId": "IT3",
+        "country": "IT",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "R2",
+        "legalName": "River Publishing",
+        "taxId": null,
+        "country": "IT",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "S1",
+        "legalName": "Sable Data",
+        "taxId": null,
+        "country": "NL",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      },
+      {
+        "id": "S2",
+        "legalName": "SABLE DATA",
+        "taxId": null,
+        "country": "BE",
+        "category": "it",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "1000"
+      }
+    ],
+    "labelledPairs": [
+      {
+        "id": "L1",
+        "vendorIds": [
+          "N1",
+          "N2"
+        ],
+        "label": "same_supplier"
+      },
+      {
+        "id": "L2",
+        "vendorIds": [
+          "O1",
+          "O2"
+        ],
+        "label": "same_supplier"
+      },
+      {
+        "id": "L3",
+        "vendorIds": [
+          "P1",
+          "P2"
+        ],
+        "label": "different_supplier"
+      },
+      {
+        "id": "L4",
+        "vendorIds": [
+          "Q1",
+          "Q2"
+        ],
+        "label": "different_supplier"
+      },
+      {
+        "id": "L5",
+        "vendorIds": [
+          "R1",
+          "R2"
+        ],
+        "label": "same_supplier"
+      },
+      {
+        "id": "L6",
+        "vendorIds": [
+          "S1",
+          "S2"
+        ],
+        "label": "same_supplier"
+      },
+      {
+        "id": "L7",
+        "vendorIds": [
+          "N1",
+          "O1"
+        ],
+        "label": "different_supplier"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M09",
+    "modelVersion": "vendor-identity-eval-1.0.0",
+    "configurationSha256": "979b47dea4bf915917a4d6f2d5b4bb697074e8a4e3461855eec37f742bbc01ea",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "counts": "integers (labelled pairs or incidents)",
+      "rates": "exact ratios in [0,1]",
+      "leadDays": "calendar days (slice-1 replay)"
+    },
+    "rules": {
+      "labels": "caller-labelled unordered vendor-record pairs: same_supplier or different_supplier; a different_supplier pair inside a connected component of same_supplier pairs is rejected (INCONSISTENT_LABELS)",
+      "slice1Prediction": "a pair is predicted same iff both records lie in one vendor-risk-1.0.0 merge-candidate group (normalised taxId, or normalised legal name + country); conflict-flagged groups still count and the conflict is reported",
+      "baselinePrediction": "a pair is predicted same iff lowercase-alphanumeric legal names are equal and non-empty (no suffix stripping, country or taxId)",
+      "evaluatedPairs": "only labelled pairs are scored; unlabelled candidate pairs are neither rewarded nor penalised",
+      "confusion": "truePositive = labelled same and predicted; falseMerge = labelled different and predicted; missedMerge = labelled same and not predicted; trueNegative = labelled different and not predicted",
+      "precision": "truePositive / (truePositive + falseMerge); null when nothing is predicted",
+      "recall": "truePositive / labelled same; null when no pair is labelled same",
+      "falseMergeRate": "falseMerge / labelled different; null when no pair is labelled different",
+      "mergeAction": "none applied: every predicted pair is manual_review_no_auto_merge; spend is never combined",
+      "aliasScenario": "counterfactual only: incidents are re-attributed to the canonical record of their same-supplier cluster; clusters are connected components of the scenario's confirmed pairs; evidence, spend and approval stay on the recorded record",
+      "confirmedPairs": "as_recorded: none; confirmed_<policy>_merges: that policy's true positives (a reviewer is assumed to confirm exactly the labelled-same candidates and reject false merges); all_labelled_merges: every labelled-same pair (reference)",
+      "canonical": "smallest approved vendor id in the cluster; if none is approved, the smallest id (its incidents then stay outside the slice-1 replay, which scores approved vendors only)",
+      "replay": "each scenario runs vendor-risk-1.0.0 replay_incidents unchanged on the re-attributed incidents",
+      "missedMergeEffect": "per policy: material incidents detected before occurrence by the slice-1 model under all_labelled_merges but missed or not evaluated under confirmed_<policy>_merges"
+    },
+    "mergesApplied": "none: candidate pairs are reported for manual review; records and spend are never merged",
+    "thresholdSelection": "none: both predictors are fixed declared rules; no threshold is tuned on labels",
+    "utilityClaim": "none: synthetic-fixture arithmetic only",
+    "sliceOneVersion": "vendor-risk-1.0.0",
+    "labelledPairs": 7,
+    "labelCounts": {
+      "same_supplier": 4,
+      "different_supplier": 3
+    },
+    "policies": {
+      "slice1_candidate_groups": {
+        "truePositives": 2,
+        "falseMerges": 1,
+        "missedMerges": 2,
+        "trueNegatives": 2,
+        "precision": {
+          "numerator": "2",
+          "denominator": "3"
+        },
+        "recall": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "falseMergeRate": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "falseMergeList": [
+          {
+            "pairId": "L4",
+            "vendorIds": [
+              "Q1",
+              "Q2"
+            ],
+            "label": "different_supplier",
+            "matchedOn": [
+              "nameCountry"
+            ],
+            "conflicts": [
+              "conflicting_tax_ids"
+            ],
+            "keys": {
+              "Q1": {
+                "taxKey": "US1",
+                "nameCountryKey": "quartz|US",
+                "baselineNameKey": "quartzinc"
+              },
+              "Q2": {
+                "taxKey": "US2",
+                "nameCountryKey": "quartz|US",
+                "baselineNameKey": "quartzllc"
+              }
+            }
+          }
+        ],
+        "missedMergeList": [
+          {
+            "pairId": "L5",
+            "vendorIds": [
+              "R1",
+              "R2"
+            ],
+            "label": "same_supplier",
+            "keys": {
+              "R1": {
+                "taxKey": "IT3",
+                "nameCountryKey": "rivermedia|IT",
+                "baselineNameKey": "rivermedia"
+              },
+              "R2": {
+                "taxKey": null,
+                "nameCountryKey": "riverpublishing|IT",
+                "baselineNameKey": "riverpublishing"
+              }
+            }
+          },
+          {
+            "pairId": "L6",
+            "vendorIds": [
+              "S1",
+              "S2"
+            ],
+            "label": "same_supplier",
+            "keys": {
+              "S1": {
+                "taxKey": null,
+                "nameCountryKey": "sabledata|NL",
+                "baselineNameKey": "sabledata"
+              },
+              "S2": {
+                "taxKey": null,
+                "nameCountryKey": "sabledata|BE",
+                "baselineNameKey": "sabledata"
+              }
+            }
+          }
+        ],
+        "truePositivePairIds": [
+          "L1",
+          "L2"
+        ],
+        "mergeAction": "manual_review_no_auto_merge"
+      },
+      "exact_normalised_name_baseline": {
+        "truePositives": 1,
+        "falseMerges": 1,
+        "missedMerges": 3,
+        "trueNegatives": 2,
+        "precision": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "recall": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "falseMergeRate": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "falseMergeList": [
+          {
+            "pairId": "L3",
+            "vendorIds": [
+              "P1",
+              "P2"
+            ],
+            "label": "different_supplier",
+            "matchedOn": [],
+            "conflicts": [],
+            "keys": {
+              "P1": {
+                "taxKey": "ES9",
+                "nameCountryKey": "pinetools|ES",
+                "baselineNameKey": "pinetools"
+              },
+              "P2": {
+                "taxKey": "PT8",
+                "nameCountryKey": "pinetools|PT",
+                "baselineNameKey": "pinetools"
+              }
+            }
+          }
+        ],
+        "missedMergeList": [
+          {
+            "pairId": "L1",
+            "vendorIds": [
+              "N1",
+              "N2"
+            ],
+            "label": "same_supplier",
+            "keys": {
+              "N1": {
+                "taxKey": "GB100",
+                "nameCountryKey": "northwindpaper|GB",
+                "baselineNameKey": "northwindpaperltd"
+              },
+              "N2": {
+                "taxKey": null,
+                "nameCountryKey": "northwindpaper|GB",
+                "baselineNameKey": "northwindpaper"
+              }
+            }
+          },
+          {
+            "pairId": "L2",
+            "vendorIds": [
+              "O1",
+              "O2"
+            ],
+            "label": "same_supplier",
+            "keys": {
+              "O1": {
+                "taxKey": "FR200",
+                "nameCountryKey": "orchidfoods|FR",
+                "baselineNameKey": "orchidfoods"
+              },
+              "O2": {
+                "taxKey": "FR200",
+                "nameCountryKey": "orchidcatering|FR",
+                "baselineNameKey": "orchidcatering"
+              }
+            }
+          },
+          {
+            "pairId": "L5",
+            "vendorIds": [
+              "R1",
+              "R2"
+            ],
+            "label": "same_supplier",
+            "keys": {
+              "R1": {
+                "taxKey": "IT3",
+                "nameCountryKey": "rivermedia|IT",
+                "baselineNameKey": "rivermedia"
+              },
+              "R2": {
+                "taxKey": null,
+                "nameCountryKey": "riverpublishing|IT",
+                "baselineNameKey": "riverpublishing"
+              }
+            }
+          }
+        ],
+        "truePositivePairIds": [
+          "L6"
+        ],
+        "mergeAction": "manual_review_no_auto_merge"
+      }
+    },
+    "pairs": [
+      {
+        "pairId": "L1",
+        "vendorIds": [
+          "N1",
+          "N2"
+        ],
+        "label": "same_supplier",
+        "predicted": {
+          "slice1_candidate_groups": true,
+          "exact_normalised_name_baseline": false
+        },
+        "matchedOn": [
+          "nameCountry"
+        ],
+        "conflicts": []
+      },
+      {
+        "pairId": "L2",
+        "vendorIds": [
+          "O1",
+          "O2"
+        ],
+        "label": "same_supplier",
+        "predicted": {
+          "slice1_candidate_groups": true,
+          "exact_normalised_name_baseline": false
+        },
+        "matchedOn": [
+          "taxId"
+        ],
+        "conflicts": []
+      },
+      {
+        "pairId": "L3",
+        "vendorIds": [
+          "P1",
+          "P2"
+        ],
+        "label": "different_supplier",
+        "predicted": {
+          "slice1_candidate_groups": false,
+          "exact_normalised_name_baseline": true
+        },
+        "matchedOn": [],
+        "conflicts": []
+      },
+      {
+        "pairId": "L4",
+        "vendorIds": [
+          "Q1",
+          "Q2"
+        ],
+        "label": "different_supplier",
+        "predicted": {
+          "slice1_candidate_groups": true,
+          "exact_normalised_name_baseline": false
+        },
+        "matchedOn": [
+          "nameCountry"
+        ],
+        "conflicts": [
+          "conflicting_tax_ids"
+        ]
+      },
+      {
+        "pairId": "L5",
+        "vendorIds": [
+          "R1",
+          "R2"
+        ],
+        "label": "same_supplier",
+        "predicted": {
+          "slice1_candidate_groups": false,
+          "exact_normalised_name_baseline": false
+        },
+        "matchedOn": [],
+        "conflicts": []
+      },
+      {
+        "pairId": "L6",
+        "vendorIds": [
+          "S1",
+          "S2"
+        ],
+        "label": "same_supplier",
+        "predicted": {
+          "slice1_candidate_groups": false,
+          "exact_normalised_name_baseline": true
+        },
+        "matchedOn": [],
+        "conflicts": []
+      },
+      {
+        "pairId": "L7",
+        "vendorIds": [
+          "N1",
+          "O1"
+        ],
+        "label": "different_supplier",
+        "predicted": {
+          "slice1_candidate_groups": false,
+          "exact_normalised_name_baseline": false
+        },
+        "matchedOn": [],
+        "conflicts": []
+      }
+    ]
+  }
+}

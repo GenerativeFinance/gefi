@@ -108,7 +108,8 @@ class CitingSurfaceTests(unittest.TestCase):
         declarations = [p for p in sorted(DECLARATIONS.glob('*.json'))
                         if not p.name.endswith('-example.json') and json.loads(p.read_bytes()).get('experimentId') == 'GF-M09']
         self.assertEqual({p.name for p in declarations},
-                         {'vendor-risk-1.0.0.json', 'vendor-identity-review-1.0.0.json', 'vendor-dependencies-1.0.0.json'})
+                         {'vendor-risk-1.0.0.json', 'vendor-identity-review-1.0.0.json', 'vendor-dependencies-1.0.0.json',
+                          'vendor-identity-eval-merges-1.0.0.json', 'vendor-identity-eval-alias-replay-1.0.0.json'})
         cited = set()
         for p in declarations:
             for trail, ref in citations(json.loads(p.read_bytes())):

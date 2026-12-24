@@ -1,0 +1,450 @@
+{
+  "input": {
+    "cases": [
+      {
+        "id": "CX",
+        "input": {
+          "alert": {
+            "id": "A1",
+            "disposition": "open",
+            "currency": "EUR",
+            "minorDigits": 2,
+            "periodStart": "2026-03-01",
+            "periodEnd": "2026-03-31",
+            "rules": [
+              {
+                "ruleId": "R1",
+                "metric": "count",
+                "threshold": "1",
+                "reportedValue": null,
+                "transactionIds": [
+                  "T1",
+                  "T2"
+                ],
+                "typology": null
+              }
+            ]
+          },
+          "transactions": [
+            {
+              "id": "T1",
+              "valueDate": "2026-03-02",
+              "recordedDate": "2026-03-02",
+              "amountMinor": "250000",
+              "currency": "EUR",
+              "counterpartyId": "CP1",
+              "description": "bank transfer",
+              "sourceId": "SRC1"
+            },
+            {
+              "id": "T2",
+              "valueDate": "2026-03-05",
+              "recordedDate": "2026-03-05",
+              "amountMinor": "-90000",
+              "currency": "EUR",
+              "counterpartyId": "CP2",
+              "description": "bank transfer",
+              "sourceId": "SRC1"
+            }
+          ],
+          "informationCutoff": "2026-04-01",
+          "availableEvidence": [],
+          "sensitiveValues": [],
+          "draft": {
+            "sentences": [
+              {
+                "id": "X1",
+                "text": "Transaction T1 dated 2026-03-02 was an inbound transfer of EUR 2500.00.",
+                "citations": [
+                  "tx:T1"
+                ]
+              },
+              {
+                "id": "X2",
+                "text": "Transaction T1 was an inbound transfer of EUR 2600.00.",
+                "citations": [
+                  "tx:T1"
+                ]
+              },
+              {
+                "id": "X3",
+                "text": "The account received funds.",
+                "citations": []
+              }
+            ]
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      {
+        "id": "CY",
+        "input": {
+          "alert": {
+            "id": "A1",
+            "disposition": "open",
+            "currency": "EUR",
+            "minorDigits": 2,
+            "periodStart": "2026-03-01",
+            "periodEnd": "2026-03-31",
+            "rules": [
+              {
+                "ruleId": "R1",
+                "metric": "count",
+                "threshold": "1",
+                "reportedValue": null,
+                "transactionIds": [
+                  "T1",
+                  "T2"
+                ],
+                "typology": null
+              }
+            ]
+          },
+          "transactions": [
+            {
+              "id": "T1",
+              "valueDate": "2026-03-02",
+              "recordedDate": "2026-03-02",
+              "amountMinor": "250000",
+              "currency": "EUR",
+              "counterpartyId": "CP1",
+              "description": "bank transfer",
+              "sourceId": "SRC1"
+            },
+            {
+              "id": "T2",
+              "valueDate": "2026-03-05",
+              "recordedDate": "2026-03-05",
+              "amountMinor": "-90000",
+              "currency": "EUR",
+              "counterpartyId": "CP2",
+              "description": "bank transfer",
+              "sourceId": "SRC1"
+            }
+          ],
+          "informationCutoff": "2026-04-01",
+          "availableEvidence": [],
+          "sensitiveValues": [],
+          "draft": {
+            "sentences": [
+              {
+                "id": "Y1",
+                "text": "Transaction T1 dated 2026-03-02 was an inbound transfer of EUR 2500.00.",
+                "citations": [
+                  "tx:T1"
+                ]
+              },
+              {
+                "id": "Y2",
+                "text": "The account holder is guilty of structuring.",
+                "citations": [
+                  "case:admission"
+                ]
+              }
+            ]
+          },
+          "requestedAssurance": "none"
+        }
+      }
+    ],
+    "reviews": [
+      {
+        "id": "V1",
+        "caseId": "CX",
+        "sentenceId": "X1",
+        "action": "accepted",
+        "analystId": "N1",
+        "recordedAt": "2026-04-10T12:00:00Z"
+      },
+      {
+        "id": "V2",
+        "caseId": "CX",
+        "sentenceId": "X2",
+        "action": "edited",
+        "analystId": "N1",
+        "recordedAt": "2026-04-10T12:00:00Z"
+      },
+      {
+        "id": "V3",
+        "caseId": "CX",
+        "sentenceId": "X3",
+        "action": "accepted",
+        "analystId": "N1",
+        "recordedAt": "2026-04-10T12:00:00Z"
+      },
+      {
+        "id": "V4",
+        "caseId": "CY",
+        "sentenceId": "Y1",
+        "action": "rejected",
+        "analystId": "N1",
+        "recordedAt": "2026-04-10T12:00:00Z"
+      },
+      {
+        "id": "V5",
+        "caseId": "CY",
+        "sentenceId": "Y2",
+        "action": "rejected",
+        "analystId": "N1",
+        "recordedAt": "2026-05-02T00:00:00Z"
+      }
+    ],
+    "sessions": [
+      {
+        "id": "S1",
+        "caseId": "CX",
+        "analystId": "N1",
+        "startedAt": "2026-04-10T10:00:00Z",
+        "endedAt": "2026-04-10T10:02:00Z"
+      },
+      {
+        "id": "S2",
+        "caseId": "CX",
+        "analystId": "N2",
+        "startedAt": "2026-04-10T11:00:00Z",
+        "endedAt": "2026-04-10T11:05:00Z"
+      },
+      {
+        "id": "S3",
+        "caseId": "CY",
+        "analystId": "N1",
+        "startedAt": "2026-04-10T12:00:00Z",
+        "endedAt": "2026-04-10T12:01:30Z"
+      },
+      {
+        "id": "S4",
+        "caseId": "CY",
+        "analystId": "N1",
+        "startedAt": "2026-04-30T23:59:00Z",
+        "endedAt": "2026-05-01T00:01:00Z"
+      }
+    ],
+    "labelVersion": "labels-v1",
+    "labelCutoff": "2026-05-01T00:00:00Z",
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M11",
+    "modelVersion": "tm-review-metrics-1.0.0",
+    "configurationSha256": "19cb6e2a8474af20d3a0c0dcddbcf40f37b30357bb946cc8f9c69d186c4fd18f",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "time": "seconds (integer) between caller-supplied UTC timestamps YYYY-MM-DDTHH:MM:SSZ",
+      "counts": "integer sentences, reviews, sessions, cases or probes",
+      "rates": "exact {numerator, denominator}; null when the denominator is 0",
+      "medians": "exact {numerator, denominator}; even count = mean of the middle two"
+    },
+    "rules": {
+      "reviewAdmission": "review admitted iff recordedAt <= labelCutoff; session admitted iff endedAt <= labelCutoff; others withheld, counted and excluded from every metric",
+      "reviewUnit": "one analyst action (accepted | edited | rejected) per draft sentence per labelVersion",
+      "correction": "a reviewed sentence is corrected iff its action is edited or rejected",
+      "correctionRate": "(edited + rejected) / reviewed; unreviewed sentences are counted, never assumed accepted",
+      "byFindingKind": "slice-1 checker findings per sentence; a sentence counts once under each distinct kind it has; sentences with no finding form checker_accepted",
+      "checkerAgreement": "positive = analyst corrected; checker predicts positive iff >= 1 slice-1 finding; baseline citation_presence predicts positive iff missing_citation or invalid_citation",
+      "reviewTime": "duration = endedAt - startedAt in seconds per admitted session; summaries per session, per case (sum of its sessions) and per analyst; exact medians and means",
+      "typologyFiring": "a rule fires iff slice 1 reproduces its condition from admitted evidence (conditionReproduced); reported-only values never fire a rule",
+      "typologyPrediction": "predicted set = {mapping[ruleId] for fired rules with a non-null mapping}",
+      "typologyLabelAdmission": "case label admitted iff labelledAt <= labelCutoff",
+      "typologyMetrics": "per typology TP/FP/FN over admitted cases; precision TP/(TP+FP), recall TP/(TP+FN), F1 = 2TP/(2TP+FP+FN); micro sums counts; macro = mean of defined per-typology F1",
+      "typologyBaseline": "all_typologies_baseline predicts every declared typology for every case",
+      "probeOutcome": "expected kinds all found -> detected; none found -> missed; some -> partial; control probe (no expected kind) with any finding -> false_flag, else clean",
+      "probeApplicability": "a declared absent-evidence probe is not_applicable when its evidence kind is in the base availableEvidence; it is listed, never dropped silently"
+    },
+    "labelVersion": "labels-v1",
+    "labelCutoff": "2026-05-01T00:00:00Z",
+    "labelPolicy": "analyst actions are versioned evaluation labels, not automatic retraining inputs",
+    "coverage": {
+      "draftSentences": 5,
+      "reviewedSentences": 4,
+      "unreviewedSentences": 1,
+      "withheldReviewIds": [
+        "V5"
+      ],
+      "withheldSessionIds": [
+        "S4"
+      ]
+    },
+    "actions": {
+      "reviewed": 4,
+      "accepted": 2,
+      "edited": 1,
+      "rejected": 1,
+      "correctionRate": {
+        "numerator": "1",
+        "denominator": "2"
+      }
+    },
+    "byFindingKind": {
+      "missing_citation": {
+        "reviewed": 1,
+        "accepted": 1,
+        "edited": 0,
+        "rejected": 0,
+        "correctionRate": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      "unsupported_number": {
+        "reviewed": 1,
+        "accepted": 0,
+        "edited": 1,
+        "rejected": 0,
+        "correctionRate": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      },
+      "checker_accepted": {
+        "reviewed": 2,
+        "accepted": 1,
+        "edited": 0,
+        "rejected": 1,
+        "correctionRate": {
+          "numerator": "1",
+          "denominator": "2"
+        }
+      }
+    },
+    "byCase": [
+      {
+        "caseId": "CX",
+        "draftSentences": 3,
+        "unreviewedSentences": 0,
+        "reviewed": 3,
+        "accepted": 2,
+        "edited": 1,
+        "rejected": 0,
+        "correctionRate": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "reviewSeconds": 420
+      },
+      {
+        "caseId": "CY",
+        "draftSentences": 2,
+        "unreviewedSentences": 1,
+        "reviewed": 1,
+        "accepted": 0,
+        "edited": 0,
+        "rejected": 1,
+        "correctionRate": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "reviewSeconds": 90
+      }
+    ],
+    "checkerAgreement": {
+      "positiveClass": "analyst edited or rejected the sentence",
+      "checker": {
+        "truePositive": 1,
+        "falsePositive": 1,
+        "falseNegative": 1,
+        "trueNegative": 1,
+        "precision": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "recall": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "falseRejectRate": {
+          "numerator": "1",
+          "denominator": "2"
+        }
+      },
+      "citation_presence_baseline": {
+        "truePositive": 0,
+        "falsePositive": 1,
+        "falseNegative": 2,
+        "trueNegative": 1,
+        "precision": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "recall": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "falseRejectRate": {
+          "numerator": "1",
+          "denominator": "2"
+        }
+      }
+    },
+    "reviewTime": {
+      "perSession": {
+        "count": 3,
+        "totalSeconds": 510,
+        "minSeconds": 90,
+        "maxSeconds": 300,
+        "medianSeconds": {
+          "numerator": "120",
+          "denominator": "1"
+        },
+        "meanSeconds": {
+          "numerator": "170",
+          "denominator": "1"
+        }
+      },
+      "perCase": {
+        "count": 2,
+        "totalSeconds": 510,
+        "minSeconds": 90,
+        "maxSeconds": 420,
+        "medianSeconds": {
+          "numerator": "255",
+          "denominator": "1"
+        },
+        "meanSeconds": {
+          "numerator": "255",
+          "denominator": "1"
+        }
+      },
+      "byAnalyst": {
+        "N1": {
+          "count": 2,
+          "totalSeconds": 210,
+          "minSeconds": 90,
+          "maxSeconds": 120,
+          "medianSeconds": {
+            "numerator": "105",
+            "denominator": "1"
+          },
+          "meanSeconds": {
+            "numerator": "105",
+            "denominator": "1"
+          }
+        },
+        "N2": {
+          "count": 1,
+          "totalSeconds": 300,
+          "minSeconds": 300,
+          "maxSeconds": 300,
+          "medianSeconds": {
+            "numerator": "300",
+            "denominator": "1"
+          },
+          "meanSeconds": {
+            "numerator": "300",
+            "denominator": "1"
+          }
+        }
+      }
+    },
+    "thresholds": "none declared; acceptance thresholds must be preregistered before a statistical run",
+    "limitations": [
+      "Review actions, timestamps and typology labels are caller-supplied analyst labels; their quality, inter-analyst agreement and versioning discipline are not verified here.",
+      "Review time is wall-clock between declared timestamps; idle time and overlapping sessions are not detected.",
+      "The typology mapping is a declared rule lookup, not a trained classifier; F1 measures that mapping on the supplied cases only.",
+      "Robustness probes are a small declared fixture set; detection rates describe these probes, not the space of paraphrases."
+    ],
+    "notClaimed": "no analyst-productivity, typology-model, language-generation or AML-reasoning quality claim, no legal finding, no predictive utility, no acceptance threshold; experiment GF-M11 is not_run"
+  }
+}

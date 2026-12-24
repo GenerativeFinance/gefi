@@ -69,3 +69,12 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declarations (#124)
+
+Version `tm-review-metrics-1.0.0` has one declaration per entry, and the producer is unchanged:
+- `declarations/tm-review-metrics-review-log-1.0.0.json` declares `evaluate_review_log`.
+- `declarations/tm-review-metrics-typology-1.0.0.json` declares `evaluate_typology`.
+- `declarations/tm-review-metrics-checker-robustness-1.0.0.json` declares `evaluate_checker_robustness`.
+
+`evaluation/tests/test_evaluator_declarations_a.py` replays the examples, checks the hand-worked values and every refusal code, and sends seeded random inputs through the schemas. The examples are synthetic, and no registered study covers these entries. The version string `tm-explainer-1.2.0` has covered more than one set of bytes, so compare results only under the checker digest pinned in the declaration.
