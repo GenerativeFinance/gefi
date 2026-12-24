@@ -1,0 +1,468 @@
+{
+  "input": {
+    "records": [
+      {
+        "id": "A",
+        "claimId": "CA",
+        "claimantId": "PA",
+        "deviceId": "DA",
+        "perceptualHash": "000000000000000f",
+        "partition": "test",
+        "score": "0.9",
+        "label": true,
+        "labelledAt": "2026-06-01T00:00:00Z",
+        "imageQuality": "high",
+        "captureSource": "mobile"
+      },
+      {
+        "id": "B",
+        "claimId": "CB",
+        "claimantId": "PB",
+        "deviceId": "DB",
+        "perceptualHash": "00000000000000f0",
+        "partition": "test",
+        "score": "0.6",
+        "label": false,
+        "labelledAt": "2026-06-01T00:00:00Z",
+        "imageQuality": "high",
+        "captureSource": "scanner"
+      },
+      {
+        "id": "C",
+        "claimId": "CC",
+        "claimantId": "PC",
+        "deviceId": "DC",
+        "perceptualHash": "0000000000000f00",
+        "partition": "test",
+        "score": "0.6",
+        "label": true,
+        "labelledAt": "2026-06-01T00:00:00Z",
+        "imageQuality": "low",
+        "captureSource": "mobile"
+      },
+      {
+        "id": "D",
+        "claimId": "CD",
+        "claimantId": "PD",
+        "deviceId": "DD",
+        "perceptualHash": "000000000000f000",
+        "partition": "test",
+        "score": "0.2",
+        "label": false,
+        "labelledAt": "2026-06-01T00:00:00Z",
+        "imageQuality": "low",
+        "captureSource": "mobile"
+      },
+      {
+        "id": "E",
+        "claimId": "CE",
+        "claimantId": "PE",
+        "deviceId": "DE",
+        "perceptualHash": "00000000000f0000",
+        "partition": "test",
+        "score": null,
+        "label": true,
+        "labelledAt": "2026-06-01T00:00:00Z",
+        "imageQuality": "high",
+        "captureSource": "mobile"
+      },
+      {
+        "id": "F",
+        "claimId": "CF",
+        "claimantId": "PF",
+        "deviceId": "DF",
+        "perceptualHash": "0000000000f00000",
+        "partition": "test",
+        "score": "0.8",
+        "label": false,
+        "labelledAt": "2026-08-01T00:00:00Z",
+        "imageQuality": "high",
+        "captureSource": "mobile"
+      },
+      {
+        "id": "T1",
+        "claimId": "CT1",
+        "claimantId": "PT1",
+        "deviceId": "DT1",
+        "perceptualHash": "000000000f000000",
+        "partition": "train",
+        "score": "0.7",
+        "label": true,
+        "labelledAt": "2026-06-01T00:00:00Z",
+        "imageQuality": "high",
+        "captureSource": "mobile"
+      },
+      {
+        "id": "T2",
+        "claimId": "CT2",
+        "claimantId": "PT2",
+        "deviceId": "DT2",
+        "perceptualHash": "00000000f0000000",
+        "partition": "train",
+        "score": null,
+        "label": false,
+        "labelledAt": "2026-06-01T00:00:00Z",
+        "imageQuality": "high",
+        "captureSource": "mobile"
+      },
+      {
+        "id": "T3",
+        "claimId": "CT3",
+        "claimantId": "PT3",
+        "deviceId": "DT3",
+        "perceptualHash": "0000000f00000000",
+        "partition": "train",
+        "score": "0.1",
+        "label": false,
+        "labelledAt": "2026-06-01T00:00:00Z",
+        "imageQuality": "high",
+        "captureSource": "mobile"
+      },
+      {
+        "id": "T4",
+        "claimId": "CT4",
+        "claimantId": "PT4",
+        "deviceId": "DT4",
+        "perceptualHash": "000000f000000000",
+        "partition": "train",
+        "score": "0.3",
+        "label": false,
+        "labelledAt": "2026-06-01T00:00:00Z",
+        "imageQuality": "high",
+        "captureSource": "mobile"
+      }
+    ],
+    "scoreSource": {
+      "modelId": "external-image-model",
+      "modelVersion": "v1"
+    },
+    "asOf": "2026-07-01T00:00:00Z",
+    "hashBits": 64,
+    "nearDuplicateThreshold": 4,
+    "imageQualityBuckets": [
+      "high",
+      "low"
+    ],
+    "captureSourceBuckets": [
+      "mobile",
+      "scanner"
+    ],
+    "reliabilityBins": 2,
+    "referralBudgets": [
+      1,
+      2
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M12",
+    "modelVersion": "claim-score-eval-1.1.0",
+    "configurationSha256": "f55b1a0b1acabc7eed8e67ce8594c8417a22eb9db420575e4f03f668cde437cf",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "scores": "caller-supplied decimals in [0, 1], higher = more suspicious; not verified as probabilities",
+      "labels": "boolean investigator labels (true = confirmed anomaly worth review), admitted by labelledAt",
+      "timestamps": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ",
+      "budgets": "integer number of referred test records",
+      "rates": "exact {numerator, denominator}; null when undefined",
+      "brier": "mean squared error of score against label in [0, 1] (exact ratio)"
+    },
+    "rules": {
+      "splitCheck": "slice-1 check_split_leakage over all records (claimant, non-null device, train/test hash distance <= nearDuplicateThreshold); leakage_detected -> no metrics are computed (evaluationStatus blocked_split_leakage); unverified_missing_metadata -> metrics computed and marked splitVerified false",
+      "labelAdmission": "label admitted iff label is not null and labelledAt <= asOf; later or missing labels are counted and excluded",
+      "evaluationSet": "test partition records with an admitted label and a non-null score; null test scores are abstentions, counted and excluded (exclusion can bias metrics)",
+      "averagePrecision": "distinct scores descending as thresholds (ties form one step); AP = sum over thresholds of (recall_k - recall_{k-1}) * precision_k; null if no positive",
+      "prCurve": "one point per distinct score threshold: refer iff score >= threshold",
+      "brier": "mean of (score - label)^2 over the evaluation set",
+      "reliability": "B equal-width bins on [0, 1]; bin = min(floor(score*B), B-1); per bin count, mean score, observed positive rate, gap = observed - mean score; ECE = sum count/n * |gap|",
+      "referralBudget": "refer the top k by score descending, ties broken by record id ascending (tiesAtCut reported); k clipped to the evaluation-set size; precision, recall and false-investigation rate FP/(FP+TN)",
+      "baseline": "train_prevalence_baseline: constant score = positive rate of admitted train labels (no test label used); its AP equals test prevalence and its Brier is mean (p - label)^2",
+      "strata": "evaluation set split by declared imageQuality and captureSource buckets; per bucket count, positives, AP and Brier; empty buckets are listed",
+      "claimHoldout": "a claim with records in both partitions is leakage; its ids are listed in splitCheck.sharedClaimIds"
+    },
+    "scoreSource": {
+      "modelId": "external-image-model",
+      "modelVersion": "v1",
+      "status": "external_scores_taken_as_supplied_not_run_here"
+    },
+    "decisionAuthority": "human_investigator",
+    "asOf": "2026-07-01T00:00:00Z",
+    "splitCheck": {
+      "status": "clean",
+      "trainImages": 4,
+      "testImages": 6,
+      "nearDuplicatePairs": [],
+      "sharedClaimantIds": [],
+      "sharedDeviceIds": [],
+      "imagesMissingHash": [],
+      "imagesMissingDevice": [],
+      "guardVersion": "claim-anomaly-1.0.0",
+      "sharedClaimIds": []
+    },
+    "counts": {
+      "testRecords": 6,
+      "testLabelsWithheldOrMissing": 1,
+      "testAbstentions": 1,
+      "evaluated": 4
+    },
+    "thresholds": "none declared; acceptance thresholds must be preregistered before a statistical run",
+    "limitations": [
+      "Scores come from an external model that is not run, versioned or verified here; only the declared source identity is echoed.",
+      "Image-quality and capture-source buckets are caller-declared; no image is decoded or graded.",
+      "Labels are investigator outcomes and may be incomplete or biased toward previously referred claims.",
+      "Abstentions (null test scores) are excluded, which can bias every metric."
+    ],
+    "notClaimed": "no model training, recalibration or threshold selection, no fraud determination, no localisation quality, no predictive utility beyond the supplied holdout; experiment GF-M12 is not_run",
+    "evaluationStatus": "evaluated",
+    "splitVerified": true,
+    "metrics": {
+      "count": 4,
+      "positives": 2,
+      "prevalence": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "averagePrecision": {
+        "numerator": "5",
+        "denominator": "6"
+      },
+      "prCurve": [
+        {
+          "threshold": {
+            "numerator": "9",
+            "denominator": "10"
+          },
+          "truePositive": 1,
+          "falsePositive": 0,
+          "precision": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "recall": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        {
+          "threshold": {
+            "numerator": "3",
+            "denominator": "5"
+          },
+          "truePositive": 2,
+          "falsePositive": 1,
+          "precision": {
+            "numerator": "2",
+            "denominator": "3"
+          },
+          "recall": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "threshold": {
+            "numerator": "1",
+            "denominator": "5"
+          },
+          "truePositive": 2,
+          "falsePositive": 2,
+          "precision": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "recall": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "brier": {
+        "numerator": "57",
+        "denominator": "400"
+      },
+      "reliability": {
+        "bins": 2,
+        "table": [
+          {
+            "bin": 0,
+            "lower": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "count": 1,
+            "meanScore": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "observedRate": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "gap": {
+              "numerator": "-1",
+              "denominator": "5"
+            }
+          },
+          {
+            "bin": 1,
+            "lower": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "upper": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "count": 3,
+            "meanScore": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "observedRate": {
+              "numerator": "2",
+              "denominator": "3"
+            },
+            "gap": {
+              "numerator": "-1",
+              "denominator": "30"
+            }
+          }
+        ],
+        "expectedCalibrationError": {
+          "numerator": "3",
+          "denominator": "40"
+        }
+      },
+      "referralBudgets": [
+        {
+          "budget": 1,
+          "effectiveBudget": 1,
+          "truePositive": 1,
+          "falsePositive": 0,
+          "precision": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "recall": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "falseInvestigationRate": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tiesAtCut": 0
+        },
+        {
+          "budget": 2,
+          "effectiveBudget": 2,
+          "truePositive": 1,
+          "falsePositive": 1,
+          "precision": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "recall": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "falseInvestigationRate": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "tiesAtCut": 1
+        }
+      ]
+    },
+    "baseline": {
+      "rule": "train_prevalence_baseline",
+      "trainLabelledRecords": 4,
+      "constantScore": {
+        "numerator": "1",
+        "denominator": "4"
+      },
+      "averagePrecision": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "brier": {
+        "numerator": "5",
+        "denominator": "16"
+      }
+    },
+    "robustnessStrata": {
+      "imageQuality": {
+        "high": {
+          "count": 2,
+          "positives": 1,
+          "prevalence": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "averagePrecision": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "brier": {
+            "numerator": "37",
+            "denominator": "200"
+          }
+        },
+        "low": {
+          "count": 2,
+          "positives": 1,
+          "prevalence": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "averagePrecision": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "brier": {
+            "numerator": "1",
+            "denominator": "10"
+          }
+        }
+      },
+      "captureSource": {
+        "mobile": {
+          "count": 3,
+          "positives": 2,
+          "prevalence": {
+            "numerator": "2",
+            "denominator": "3"
+          },
+          "averagePrecision": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "brier": {
+            "numerator": "7",
+            "denominator": "100"
+          }
+        },
+        "scanner": {
+          "count": 1,
+          "positives": 0,
+          "prevalence": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "averagePrecision": null,
+          "brier": {
+            "numerator": "9",
+            "denominator": "25"
+          }
+        }
+      }
+    }
+  }
+}
