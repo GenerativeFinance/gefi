@@ -1,0 +1,272 @@
+{
+  "model": "GF-M02",
+  "module": "gefi_quant/portfolio_optimiser.py",
+  "producerVersion": "portfolio-optimiser-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "portfolio_optimiser.py",
+      "old": "c['objective'] not in ('minimum_variance', 'mean_variance') or ",
+      "new": "c['objective'] not in ('minimum_variance', 'mean_variance') or ",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "objective-not-checked",
+      "rule": "two objectives are supported",
+      "file": "portfolio_optimiser.py",
+      "old": "c['objective'] not in ('minimum_variance', 'mean_variance') or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_objective"
+      ]
+    },
+    {
+      "id": "zero-risk-aversion",
+      "rule": "risk aversion is positive",
+      "file": "portfolio_optimiser.py",
+      "old": "or risk <= 0:",
+      "new": "or risk < 0:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_objective"
+      ]
+    },
+    {
+      "id": "aversion-ignored",
+      "rule": "risk aversion counts",
+      "file": "portfolio_optimiser.py",
+      "old": "alpha = F(2) if c['objective'] == 'minimum_variance' else risk",
+      "new": "alpha = F(2)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_objective"
+      ]
+    },
+    {
+      "id": "returns-ignored",
+      "rule": "returns count for mean variance",
+      "file": "portfolio_optimiser.py",
+      "old": "linear = [F(0)] * n if c['objective'] == 'minimum_variance' else mu",
+      "new": "linear = [F(0)] * n",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_objective",
+        "test_fourth_fault_batch.Portfolio.test_two_limits_can_bind_at_once",
+        "test_portfolio_optimiser.PortfolioTests.test_independent_two_asset_minimum_and_mean_variance",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references"
+      ]
+    },
+    {
+      "id": "no-vertices",
+      "rule": "corners are candidates",
+      "file": "portfolio_optimiser.py",
+      "old": "for size in range(n):",
+      "new": "for size in range(max(1, n - 1)):",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_two_limits_can_bind_at_once",
+        "test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover",
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change"
+      ]
+    },
+    {
+      "id": "faces-only-one",
+      "rule": "faces with several limits are candidates",
+      "file": "portfolio_optimiser.py",
+      "old": "for size in range(n):",
+      "new": "for size in range(min(n, 2)):",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_two_limits_can_bind_at_once"
+      ]
+    },
+    {
+      "id": "ridge-not-used",
+      "rule": "the ridge changes the solution",
+      "file": "portfolio_optimiser.py",
+      "old": "alpha * effective[i][j]",
+      "new": "alpha * q[i][j]",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_the_ridge_is_reported_separately",
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization"
+      ]
+    },
+    {
+      "id": "limits-ignored",
+      "rule": "a candidate meets every limit",
+      "file": "portfolio_optimiser.py",
+      "old": "if sum(w) != 1 or any(dot(row, w) > bound for row, bound, _ in rows):",
+      "new": "if sum(w) != 1:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_two_limits_can_bind_at_once",
+        "test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover",
+        "test_portfolio_optimiser.PortfolioTests.test_infeasibility_is_preserved",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change"
+      ]
+    },
+    {
+      "id": "binding-refused",
+      "rule": "a weight may be at its limit",
+      "file": "portfolio_optimiser.py",
+      "old": "dot(row, w) > bound",
+      "new": "dot(row, w) >= bound",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_two_limits_can_bind_at_once",
+        "test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover",
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change"
+      ]
+    },
+    {
+      "id": "objective-half",
+      "rule": "the objective is half the variance",
+      "file": "portfolio_optimiser.py",
+      "old": "objective = alpha / 2 * variance",
+      "new": "objective = alpha * variance",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_independent_two_asset_minimum_and_mean_variance",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references"
+      ]
+    },
+    {
+      "id": "objective-raw-variance",
+      "rule": "the objective uses the ridge",
+      "file": "portfolio_optimiser.py",
+      "old": "variance(w, effective) - dot(linear, w)",
+      "new": "variance(w, q) - dot(linear, w)",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization"
+      ]
+    },
+    {
+      "id": "worst-kept",
+      "rule": "the best candidate wins",
+      "file": "portfolio_optimiser.py",
+      "old": "candidate < best",
+      "new": "candidate > best",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_objective",
+        "test_fourth_fault_batch.Portfolio.test_the_ridge_is_reported_separately",
+        "test_fourth_fault_batch.Portfolio.test_two_limits_can_bind_at_once",
+        "test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover",
+        "test_portfolio_optimiser.PortfolioTests.test_diagonal_three_asset_and_permutation_identity",
+        "test_portfolio_optimiser.PortfolioTests.test_four_asset_scope_zero_capital_proof_and_immutability",
+        "test_portfolio_optimiser.PortfolioTests.test_independent_two_asset_minimum_and_mean_variance",
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_unconstrained_move_reports_its_turnover_and_no_current_reports_none"
+      ]
+    },
+    {
+      "id": "first-kept",
+      "rule": "the best candidate wins",
+      "file": "portfolio_optimiser.py",
+      "old": "if best is None or candidate < best:",
+      "new": "if best is None:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_two_limits_can_bind_at_once",
+        "test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change"
+      ]
+    },
+    {
+      "id": "tie-last",
+      "rule": "ties take the smallest weights",
+      "file": "portfolio_optimiser.py",
+      "old": "candidate < best:",
+      "new": "(objective, tuple(-x for x in w)) < (best[0], tuple(-x for x in best[1])):",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references"
+      ]
+    },
+    {
+      "id": "variance-with-ridge",
+      "rule": "the reported variance has no ridge",
+      "file": "portfolio_optimiser.py",
+      "old": "var = variance(w, q)",
+      "new": "var = variance(w, effective)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_the_ridge_is_reported_separately",
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization"
+      ]
+    },
+    {
+      "id": "effective-without-ridge",
+      "rule": "the effective variance has the ridge",
+      "file": "portfolio_optimiser.py",
+      "old": "'effectiveVariance': ratio(variance(w, effective))",
+      "new": "'effectiveVariance': ratio(variance(w, q))",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_the_ridge_is_reported_separately"
+      ]
+    },
+    {
+      "id": "volatility-is-variance",
+      "rule": "volatility is the square root",
+      "file": "portfolio_optimiser.py",
+      "old": "math.sqrt(float(var))",
+      "new": "float(var)",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references"
+      ]
+    },
+    {
+      "id": "turnover-two-way",
+      "rule": "reported turnover is one way",
+      "file": "portfolio_optimiser.py",
+      "old": "zip(w, current)) / 2)",
+      "new": "zip(w, current)))",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_unconstrained_move_reports_its_turnover_and_no_current_reports_none"
+      ]
+    },
+    {
+      "id": "exposure-not-scaled",
+      "rule": "exposure is weight times capital",
+      "file": "portfolio_optimiser.py",
+      "old": "ratio(capital * v)",
+      "new": "ratio(v)",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_four_asset_scope_zero_capital_proof_and_immutability",
+        "test_portfolio_optimiser.PortfolioTests.test_independent_two_asset_minimum_and_mean_variance",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_exposures_are_capital_times_weight_in_minor_units",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change"
+      ]
+    },
+    {
+      "id": "infeasible-status",
+      "rule": "no candidate is infeasible",
+      "file": "portfolio_optimiser.py",
+      "old": "'computationStatus': 'infeasible'",
+      "new": "'computationStatus': 'optimal'",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_infeasibility_is_preserved",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "objective-not-checked",
+    "zero-risk-aversion",
+    "aversion-ignored",
+    "faces-only-one",
+    "effective-without-ridge"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fourth_fault_batch",
+      "test_portfolio_optimiser",
+      "test_portfolio_turnover_units"
+    ]
+  }
+}

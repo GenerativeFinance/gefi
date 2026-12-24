@@ -1,0 +1,722 @@
+{
+  "model": "GF-M45",
+  "module": "gefi_quant/re_development.py",
+  "producerVersion": "re-development-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "re_development.py",
+      "old": "raise NumericalError(\"DEVELOPMENT_SALES_POLICY\", \"salesPolicy\")",
+      "new": "raise NumericalError(\"DEVELOPMENT_SALES_POLICY\", \"salesPolicy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "sales-policy",
+      "rule": "only sales of completed units are supported",
+      "file": "re_development.py",
+      "old": "raise NumericalError(\"DEVELOPMENT_SALES_POLICY\", \"salesPolicy\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "no-phases",
+      "rule": "at least one phase",
+      "file": "re_development.py",
+      "old": "not 1 <= len(phases) <= 100",
+      "new": "not 0 <= len(phases) <= 100",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "phase-limit",
+      "rule": "at most 100 phases",
+      "file": "re_development.py",
+      "old": "not 1 <= len(phases) <= 100",
+      "new": "not 1 <= len(phases) <= 101",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "month-count",
+      "rule": "one detail row per month",
+      "file": "re_development.py",
+      "old": "        or len(details) != len(debt[\"periods\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "month-limit",
+      "rule": "at most 120 months",
+      "file": "re_development.py",
+      "old": "not 1 <= len(details) <= 120",
+      "new": "not 1 <= len(details) <= 121",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "opening-cash",
+      "rule": "a project starts without cash",
+      "file": "re_development.py",
+      "old": "debt.get(\"openingCashMinor\") != \"0\" or any(",
+      "new": "any(",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "opening-principal",
+      "rule": "a project starts without debt",
+      "file": "re_development.py",
+      "old": "        f[\"openingPrincipalMinor\"] != \"0\"\n        or ",
+      "new": "        ",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "opening-interest",
+      "rule": "a project starts without unpaid interest",
+      "file": "re_development.py",
+      "old": "        or f[\"openingUnpaidInterestMinor\"] != \"0\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "opening-fees",
+      "rule": "a project starts without unpaid fees",
+      "file": "re_development.py",
+      "old": "        or f[\"openingUnpaidFeesMinor\"] != \"0\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "duplicate-phase",
+      "rule": "a phase appears once",
+      "file": "re_development.py",
+      "old": "if identity in state or not units:",
+      "new": "if not units:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "empty-phase",
+      "rule": "a phase has units",
+      "file": "re_development.py",
+      "old": "if identity in state or not units:",
+      "new": "if identity in state:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_shape_and_opening_position"
+      ]
+    },
+    {
+      "id": "mid-month-start",
+      "rule": "a month starts on its first day",
+      "file": "re_development.py",
+      "old": "            a.day != 1\n            or b.day != 1\n",
+      "new": "            b.day != 1\n",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month"
+      ]
+    },
+    {
+      "id": "mid-month-end",
+      "rule": "a month ends on the first of the next",
+      "file": "re_development.py",
+      "old": "            or b.day != 1\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month"
+      ]
+    },
+    {
+      "id": "two-months",
+      "rule": "a period is one month",
+      "file": "re_development.py",
+      "old": "b.month - a.month != 1",
+      "new": "b.month - a.month < 1",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month"
+      ]
+    },
+    {
+      "id": "year-ignored",
+      "rule": "December to January is one month",
+      "file": "re_development.py",
+      "old": "(b.year - a.year) * 12 + b.month",
+      "new": "(b.year - a.year) * 11 + b.month",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month"
+      ]
+    },
+    {
+      "id": "cash-supplied",
+      "rule": "operating cash is calculated, not supplied",
+      "file": "re_development.py",
+      "old": "            or period[\"operatingCashFlowMinor\"] != \"0\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month"
+      ]
+    },
+    {
+      "id": "phase-cost-missing",
+      "rule": "each phase has a cost row",
+      "file": "re_development.py",
+      "old": "            or len(costs) != len(state)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "phase-cost-twice",
+      "rule": "a phase has one cost row",
+      "file": "re_development.py",
+      "old": "                or identity in seen\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "sales-limit",
+      "rule": "at most 1000 contracts a month",
+      "file": "re_development.py",
+      "old": "or len(sales) > 1000",
+      "new": "or len(sales) > 1001",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "receipt-limit",
+      "rule": "at most 1000 receipts a month",
+      "file": "re_development.py",
+      "old": "or len(receipts) > 1000",
+      "new": "or len(receipts) > 1001",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "spent-last-month",
+      "rule": "spending adds up",
+      "file": "re_development.py",
+      "old": "checked(state[identity][\"spent\"] + value)",
+      "new": "checked(value)",
+      "expectedFailingTests": [
+        "test_re_development.DevelopmentTests.test_overrun_and_early_funding_gap_not_hidden_by_later_sales",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "build-last-phase",
+      "rule": "every phase cost is paid",
+      "file": "re_development.py",
+      "old": "build = checked(build + value)",
+      "new": "build = checked(value)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month",
+        "test_fourth_fault_batch.Development.test_no_multiple_without_equity",
+        "test_fourth_fault_batch.Development.test_reserve_and_fees",
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed",
+        "test_m45_re_development_appraisal.AppraisalTests.test_reference_cases",
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_slow_sale_completing_later_carries_the_extra_cost",
+        "test_re_development.DevelopmentTests.test_hand_phases_sales_collections_unsold",
+        "test_re_development.DevelopmentTests.test_overrun_and_early_funding_gap_not_hidden_by_later_sales",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_half_even_rounding_is_conserved_across_months",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_independent_cost_funding_delayed_cash_and_unit_reconciliation"
+      ]
+    },
+    {
+      "id": "contract-reused",
+      "rule": "a contract appears once",
+      "file": "re_development.py",
+      "old": "                identity in contracts\n                or not isinstance(phase, str)",
+      "new": "                not isinstance(phase, str)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "contract-no-units",
+      "rule": "a contract has units",
+      "file": "re_development.py",
+      "old": "                or not units\n                or not price\n",
+      "new": "                or not price\n",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "contract-no-price",
+      "rule": "a contract has a price",
+      "file": "re_development.py",
+      "old": "                or not units\n                or not price\n",
+      "new": "                or not units\n",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "sale-before-completion",
+      "rule": "units are sold after completion",
+      "file": "re_development.py",
+      "old": "if s[\"completion\"] > a or s[\"sold\"]",
+      "new": "if s[\"sold\"]",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records",
+        "test_re_development.DevelopmentTests.test_delayed_availability_oversales_and_overcollection",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "sale-in-completion-month",
+      "rule": "completion in the month is too late for that month",
+      "file": "re_development.py",
+      "old": "s[\"completion\"] > a or",
+      "new": "s[\"completion\"] >= b or",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "oversell",
+      "rule": "a phase cannot sell more units than it has",
+      "file": "re_development.py",
+      "old": "s[\"sold\"] + units > s[\"units\"]",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_oversell_is_checked_cumulatively_across_months",
+        "test_re_development.DevelopmentTests.test_delayed_availability_oversales_and_overcollection"
+      ]
+    },
+    {
+      "id": "sell-all-refused",
+      "rule": "a phase may sell every unit",
+      "file": "re_development.py",
+      "old": "s[\"sold\"] + units > s[\"units\"]",
+      "new": "s[\"sold\"] + units >= s[\"units\"]",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_a_contract_is_units_times_price",
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month",
+        "test_fourth_fault_batch.Development.test_monthly_records",
+        "test_fourth_fault_batch.Development.test_no_multiple_without_equity",
+        "test_fourth_fault_batch.Development.test_reserve_and_fees",
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed",
+        "test_m45_re_development_appraisal.AppraisalTests.test_realised_metrics_unchanged",
+        "test_m45_re_development_appraisal.AppraisalTests.test_reference_cases",
+        "test_m45_re_development_appraisal.AppraisalTests.test_validation",
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_slow_sale_completing_later_carries_the_extra_cost",
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_unrepaid_development_loan_leaves_the_result_incomplete",
+        "test_re_development.DevelopmentTests.test_hand_phases_sales_collections_unsold",
+        "test_re_development.DevelopmentTests.test_overrun_and_early_funding_gap_not_hidden_by_later_sales",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_half_even_rounding_is_conserved_across_months",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_independent_cost_funding_delayed_cash_and_unit_reconciliation",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_invalid_phase_duplicate_identity_and_proof_refusal",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_partial_in_horizon_move_leaves_only_later_contract_pending"
+      ]
+    },
+    {
+      "id": "contract-value-unit-price",
+      "rule": "a contract is units times price",
+      "file": "re_development.py",
+      "old": "checked(units * price)",
+      "new": "checked(price)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_a_contract_is_units_times_price"
+      ]
+    },
+    {
+      "id": "receipt-reused",
+      "rule": "a receipt appears once",
+      "file": "re_development.py",
+      "old": "                identity in receiptids\n                or not isinstance(contract, str)",
+      "new": "                not isinstance(contract, str)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "receipt-unknown-contract",
+      "rule": "a receipt names a contract",
+      "file": "re_development.py",
+      "old": "raise NumericalError(\"RECEIPT_ID_CONTRACT\", \"receipt\")",
+      "new": "continue",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "over-collection",
+      "rule": "receipts stay within the contract",
+      "file": "re_development.py",
+      "old": "if record[\"collected\"] + value > record[\"value\"]:",
+      "new": "if value > record[\"value\"]:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_monthly_records"
+      ]
+    },
+    {
+      "id": "collected-last",
+      "rule": "collections add up",
+      "file": "re_development.py",
+      "old": "record[\"collected\"] += value",
+      "new": "record[\"collected\"] = value",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month",
+        "test_fourth_fault_batch.Development.test_no_multiple_without_equity",
+        "test_fourth_fault_batch.Development.test_reserve_and_fees",
+        "test_m45_re_development_appraisal.AppraisalTests.test_reference_cases",
+        "test_re_development.DevelopmentTests.test_hand_phases_sales_collections_unsold"
+      ]
+    },
+    {
+      "id": "received-last",
+      "rule": "receipts add up",
+      "file": "re_development.py",
+      "old": "received = checked(received + value)",
+      "new": "received = checked(value)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month",
+        "test_fourth_fault_batch.Development.test_no_multiple_without_equity",
+        "test_fourth_fault_batch.Development.test_reserve_and_fees",
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed",
+        "test_m45_re_development_appraisal.AppraisalTests.test_reference_cases",
+        "test_re_development.DevelopmentTests.test_hand_phases_sales_collections_unsold",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_independent_cost_funding_delayed_cash_and_unit_reconciliation",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_partial_in_horizon_move_leaves_only_later_contract_pending"
+      ]
+    },
+    {
+      "id": "land-not-paid",
+      "rule": "land is a cost",
+      "file": "re_development.py",
+      "old": "cost = checked(land + other + build)",
+      "new": "cost = checked(other + build)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month",
+        "test_fourth_fault_batch.Development.test_no_multiple_without_equity",
+        "test_fourth_fault_batch.Development.test_reserve_and_fees",
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed",
+        "test_m45_re_development_appraisal.AppraisalTests.test_reference_cases",
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_slow_sale_completing_later_carries_the_extra_cost",
+        "test_re_development.DevelopmentTests.test_hand_phases_sales_collections_unsold",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_half_even_rounding_is_conserved_across_months",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_independent_cost_funding_delayed_cash_and_unit_reconciliation"
+      ]
+    },
+    {
+      "id": "other-not-paid",
+      "rule": "other costs count",
+      "file": "re_development.py",
+      "old": "cost = checked(land + other + build)",
+      "new": "cost = checked(land + build)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed",
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_slow_sale_completing_later_carries_the_extra_cost",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_half_even_rounding_is_conserved_across_months",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_independent_cost_funding_delayed_cash_and_unit_reconciliation"
+      ]
+    },
+    {
+      "id": "equity-not-received",
+      "rule": "equity is cash",
+      "file": "re_development.py",
+      "old": "checked(received - cost + equity)",
+      "new": "checked(received - cost)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_each_period_is_one_calendar_month",
+        "test_fourth_fault_batch.Development.test_reserve_and_fees",
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed",
+        "test_m45_re_development_appraisal.AppraisalTests.test_reference_cases",
+        "test_m45_re_development_appraisal.AppraisalTests.test_validation",
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_slow_sale_completing_later_carries_the_extra_cost",
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_unrepaid_development_loan_leaves_the_result_incomplete",
+        "test_re_development.DevelopmentTests.test_hand_phases_sales_collections_unsold",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_independent_cost_funding_delayed_cash_and_unit_reconciliation"
+      ]
+    },
+    {
+      "id": "equity-at-end",
+      "rule": "equity is paid at the month start",
+      "file": "re_development.py",
+      "old": "cashflows[a] = checked(cashflows.get(a, 0) - equity)",
+      "new": "cashflows[b] = checked(cashflows.get(b, 0) - equity)",
+      "expectedFailingTests": [
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "completed-late",
+      "rule": "a phase completed on the month end counts",
+      "file": "re_development.py",
+      "old": "s[\"completion\"] <= b else 0",
+      "new": "s[\"completion\"] < b else 0",
+      "expectedFailingTests": [
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "completed-early",
+      "rule": "an unfinished phase has no completed units",
+      "file": "re_development.py",
+      "old": "s[\"units\"] if s[\"completion\"] <= b else 0",
+      "new": "s[\"units\"]",
+      "expectedFailingTests": [
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "tail-principal-only",
+      "rule": "unpaid interest is owed",
+      "file": "re_development.py",
+      "old": "        + int(z[\"unpaidInterestMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed"
+      ]
+    },
+    {
+      "id": "tail-no-fees",
+      "rule": "unpaid fees are owed",
+      "file": "re_development.py",
+      "old": "        + int(z[\"unpaidFeesMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed"
+      ]
+    },
+    {
+      "id": "complete-with-debt",
+      "rule": "debt left means not complete",
+      "file": "re_development.py",
+      "old": "        and tail == 0\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_unrepaid_development_loan_leaves_the_result_incomplete"
+      ]
+    },
+    {
+      "id": "complete-with-unsold",
+      "rule": "unsold units mean not complete",
+      "file": "re_development.py",
+      "old": "        and not unsold\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m45_re_development_appraisal.AppraisalTests.test_reference_cases",
+        "test_re_development.DevelopmentTests.test_hand_phases_sales_collections_unsold",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "complete-with-receivable",
+      "rule": "uncollected contracts mean not complete",
+      "file": "re_development.py",
+      "old": "        and not uncollected\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "complete-unfunded",
+      "rule": "an unfunded run is not complete",
+      "file": "re_development.py",
+      "old": "        result[\"fundingStatus\"] == \"covered\"\n        and len(",
+      "new": "        len(",
+      "expectedFailingTests": [
+        "test_re_development.DevelopmentTests.test_overrun_and_early_funding_gap_not_hidden_by_later_sales"
+      ]
+    },
+    {
+      "id": "reserve-ignored",
+      "rule": "the reserve is not distributed",
+      "file": "re_development.py",
+      "old": "int(last[\"closingCashMinor\"]) - int(debt[\"reserveCashMinor\"]))\n        if",
+      "new": "int(last[\"closingCashMinor\"]))\n        if",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_reserve_and_fees"
+      ]
+    },
+    {
+      "id": "financing-interest-only",
+      "rule": "fees are a financing cost",
+      "file": "re_development.py",
+      "old": "int(z[\"interestPaidMinor\"]) + int(z[\"feesPaidMinor\"])",
+      "new": "int(z[\"interestPaidMinor\"])",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_reserve_and_fees"
+      ]
+    },
+    {
+      "id": "financing-fees-only",
+      "rule": "interest is a financing cost",
+      "file": "re_development.py",
+      "old": "int(z[\"interestPaidMinor\"]) + int(z[\"feesPaidMinor\"])",
+      "new": "int(z[\"feesPaidMinor\"])",
+      "expectedFailingTests": [
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_slow_sale_completing_later_carries_the_extra_cost",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_independent_cost_funding_delayed_cash_and_unit_reconciliation"
+      ]
+    },
+    {
+      "id": "peak-ignores-unpaid",
+      "rule": "a missed payment is a need",
+      "file": "re_development.py",
+      "old": "            + int(actual[\"unpaidMandatoryMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed"
+      ]
+    },
+    {
+      "id": "peak-ignores-reserve",
+      "rule": "the reserve is a need",
+      "file": "re_development.py",
+      "old": "            + int(debt[\"reserveCashMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_reserve_and_fees"
+      ]
+    },
+    {
+      "id": "peak-ignores-cash",
+      "rule": "cash held lowers the need",
+      "file": "re_development.py",
+      "old": "            - int(actual[\"closingCashMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_reserve_and_fees",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "status-computed",
+      "rule": "an unfunded run is blocked",
+      "file": "re_development.py",
+      "old": "\"computed\" if result[\"fundingStatus\"] == \"covered\" else \"blocked_funding\"",
+      "new": "\"computed\"",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed",
+        "test_re_development.DevelopmentTests.test_overrun_and_early_funding_gap_not_hidden_by_later_sales",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_independent_cost_funding_delayed_cash_and_unit_reconciliation"
+      ]
+    },
+    {
+      "id": "variance-sign",
+      "rule": "a positive variance is an overrun",
+      "file": "re_development.py",
+      "old": "str(s[\"spent\"] - s[\"budget\"])",
+      "new": "str(s[\"budget\"] - s[\"spent\"])",
+      "expectedFailingTests": [
+        "test_re_development.DevelopmentTests.test_overrun_and_early_funding_gap_not_hidden_by_later_sales",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "coverage-partial",
+      "rule": "a stopped run covers part of the path",
+      "file": "re_development.py",
+      "old": "if len(result[\"periods\"]) == len(rows)\n            else \"partial",
+      "new": "if True\n            else \"partial",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_unpaid_amounts_are_still_owed"
+      ]
+    },
+    {
+      "id": "profit-without-financing",
+      "rule": "profit is after financing",
+      "file": "re_development.py",
+      "old": "checked(totalreceipts - totalcost - financing)",
+      "new": "checked(totalreceipts - totalcost)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_reserve_and_fees",
+        "test_project_family_gaps.DevelopmentInventoryAndSales.test_slow_sale_completing_later_carries_the_extra_cost",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_re_development_phase_stress.RealEstateDevelopmentPhaseStressTests.test_independent_cost_funding_delayed_cash_and_unit_reconciliation"
+      ]
+    },
+    {
+      "id": "moic-without-equity",
+      "rule": "no multiple without equity",
+      "file": "re_development.py",
+      "old": "if complete and totalequity else None",
+      "new": "if complete else None",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Development.test_no_multiple_without_equity"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "sales-policy",
+    "no-phases",
+    "phase-limit",
+    "month-count",
+    "month-limit",
+    "opening-cash",
+    "opening-principal",
+    "opening-interest",
+    "opening-fees",
+    "duplicate-phase",
+    "empty-phase",
+    "mid-month-start",
+    "mid-month-end",
+    "two-months",
+    "year-ignored",
+    "cash-supplied",
+    "phase-cost-missing",
+    "phase-cost-twice",
+    "sales-limit",
+    "receipt-limit",
+    "contract-reused",
+    "contract-no-units",
+    "contract-no-price",
+    "sale-in-completion-month",
+    "contract-value-unit-price",
+    "receipt-reused",
+    "receipt-unknown-contract",
+    "over-collection",
+    "tail-principal-only",
+    "tail-no-fees",
+    "reserve-ignored",
+    "financing-interest-only",
+    "peak-ignores-unpaid",
+    "peak-ignores-reserve",
+    "coverage-partial",
+    "moic-without-equity"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fourth_fault_batch",
+      "test_re_development",
+      "test_m45_re_development_appraisal",
+      "test_re_development_phase_stress",
+      "test_project_family_gaps"
+    ]
+  }
+}

@@ -1,0 +1,501 @@
+{
+  "model": "GF-M02",
+  "module": "gefi_quant/portfolio_math.py",
+  "producerVersion": "portfolio-optimiser-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "portfolio_math.py",
+      "old": "not when <= day(",
+      "new": "not when <= day(",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "period-before-date",
+      "rule": "the period starts on or after the date",
+      "file": "portfolio_math.py",
+      "old": "not when <= day(",
+      "new": "not day(c[\"period\"][\"start\"], \"x\") <= day(",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "period-on-date-refused",
+      "rule": "the period may start on the date",
+      "file": "portfolio_math.py",
+      "old": "not when <= day(",
+      "new": "not when < day(",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals",
+        "test_fourth_fault_batch.Portfolio.test_market_refusals",
+        "test_fourth_fault_batch.Portfolio.test_objective",
+        "test_fourth_fault_batch.Portfolio.test_the_ridge_is_reported_separately",
+        "test_fourth_fault_batch.Portfolio.test_two_limits_can_bind_at_once",
+        "test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover",
+        "test_portfolio_optimiser.PortfolioTests.test_diagonal_three_asset_and_permutation_identity",
+        "test_portfolio_optimiser.PortfolioTests.test_four_asset_scope_zero_capital_proof_and_immutability",
+        "test_portfolio_optimiser.PortfolioTests.test_independent_two_asset_minimum_and_mean_variance",
+        "test_portfolio_optimiser.PortfolioTests.test_infeasibility_is_preserved",
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_exposures_are_capital_times_weight_in_minor_units",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_unconstrained_move_reports_its_turnover_and_no_current_reports_none",
+        "test_risk_parity.RiskParityTests.test_binding_limit_and_infeasible_risk_budget",
+        "test_risk_parity.RiskParityTests.test_diagonal_equal_and_unequal_budget_references",
+        "test_risk_parity.RiskParityTests.test_equal_volatility_symmetry_and_high_correlation",
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_invalid_configuration_zero_capital_and_immutability",
+        "test_risk_parity.RiskParityTests.test_scaling_retains_borrowing_and_exact_funding_identity",
+        "test_risk_parity.RiskParityTests.test_zero_singular_failure_and_regularization",
+        "test_risk_parity_costs.RiskParityCostsTests.test_base_allocation_is_passed_through_unchanged",
+        "test_risk_parity_costs.RiskParityCostsTests.test_borrowing_without_terms_stays_unavailable",
+        "test_risk_parity_costs.RiskParityCostsTests.test_financing_cost_hand_reference",
+        "test_risk_parity_costs.RiskParityCostsTests.test_infeasible_base_infers_nothing",
+        "test_risk_parity_costs.RiskParityCostsTests.test_invalid_terms_and_stress_inputs",
+        "test_risk_parity_costs.RiskParityCostsTests.test_no_borrowing_has_zero_financing",
+        "test_risk_parity_costs.RiskParityCostsTests.test_proof_required_blocked_and_input_immutable",
+        "test_risk_parity_costs.RiskParityCostsTests.test_stress_concentration_hand_reference_and_baselines",
+        "test_risk_parity_costs.RiskParityCostsTests.test_turnover_cost_charged_once_and_total",
+        "test_risk_parity_costs.RiskParityCostsTests.test_turnover_requires_current_weights_and_rate",
+        "test_risk_parity_costs.RiskParityCostsTests.test_zero_stress_variance_is_unavailable"
+      ]
+    },
+    {
+      "id": "period-empty",
+      "rule": "the period is not empty",
+      "file": "portfolio_math.py",
+      "old": "< day(c['period']['endExclusive']",
+      "new": "<= day(c['period']['endExclusive']",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "log-returns",
+      "rule": "returns are simple",
+      "file": "portfolio_math.py",
+      "old": "c['period']['returnType'] != 'simple' or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "covariance-period",
+      "rule": "the covariance covers the same period",
+      "file": "portfolio_math.py",
+      "old": " or c['covariancePeriod'] != c['period']:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "future-covariance",
+      "rule": "the covariance is known on the date",
+      "file": "portfolio_math.py",
+      "old": "raise NumericalError('FUTURE_COVARIANCE', 'covarianceAsOfDate')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "covariance-same-day-refused",
+      "rule": "a covariance of the same day is known",
+      "file": "portfolio_math.py",
+      "old": "'covarianceAsOfDate') > when:",
+      "new": "'covarianceAsOfDate') >= when:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "return-unit",
+      "rule": "returns are decimals",
+      "file": "portfolio_math.py",
+      "old": "c['returnUnit'] != 'decimal_return' or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "covariance-unit",
+      "rule": "covariances are squared decimals",
+      "file": "portfolio_math.py",
+      "old": " or c['covarianceUnit'] != 'decimal_return_squared':",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "asset-limit",
+      "rule": "at most four assets",
+      "file": "portfolio_math.py",
+      "old": "not 1 <= len(ids) <= 4",
+      "new": "not 1 <= len(ids) <= 5",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "duplicate-asset",
+      "rule": "an asset appears once",
+      "file": "portfolio_math.py",
+      "old": "len(set(ids)) != n or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "covariance-order",
+      "rule": "the covariance has the same order",
+      "file": "portfolio_math.py",
+      "old": " or c['covarianceAssetIds'] != ids:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "asset-currency",
+      "rule": "every asset has the portfolio currency",
+      "file": "portfolio_math.py",
+      "old": "raise NumericalError('CURRENCY_MISMATCH', 'assetCurrencies')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "returns-length",
+      "rule": "one return per asset",
+      "file": "portfolio_math.py",
+      "old": " or len(c['expectedReturns']) != n:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "return-below-total-loss",
+      "rule": "a simple return is at least -1",
+      "file": "portfolio_math.py",
+      "old": "if min(mu) < -1:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "total-loss-refused",
+      "rule": "a return of -1 is possible",
+      "file": "portfolio_math.py",
+      "old": "if min(mu) < -1:",
+      "new": "if min(mu) <= -1:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "asymmetric",
+      "rule": "a covariance is symmetric",
+      "file": "portfolio_math.py",
+      "old": "raise NumericalError('COVARIANCE_ASYMMETRIC', 'covariance')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "psd-diagonal-only",
+      "rule": "every principal minor is checked",
+      "file": "portfolio_math.py",
+      "old": "for k in range(1, n + 1):",
+      "new": "for k in range(1, 2):",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals",
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "psd-leading-only",
+      "rule": "every principal minor is checked",
+      "file": "portfolio_math.py",
+      "old": "for subset in combinations(range(n), k):",
+      "new": "for subset in [tuple(range(k))]:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "psd-singular-refused",
+      "rule": "a singular covariance is allowed",
+      "file": "portfolio_math.py",
+      "old": "for i in subset]) < 0:",
+      "new": "for i in subset]) <= 0:",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_zero_singular_failure_and_regularization"
+      ]
+    },
+    {
+      "id": "negative-ridge",
+      "rule": "the ridge is not negative",
+      "file": "portfolio_math.py",
+      "old": "if ridge < 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "ridge-everywhere",
+      "rule": "the ridge is on the diagonal",
+      "file": "portfolio_math.py",
+      "old": "(ridge if i == j else 0)",
+      "new": "ridge",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_the_ridge_is_reported_separately",
+        "test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization",
+        "test_risk_parity.RiskParityTests.test_zero_singular_failure_and_regularization"
+      ]
+    },
+    {
+      "id": "swap-sign",
+      "rule": "a row swap changes the sign",
+      "file": "portfolio_math.py",
+      "old": "            result = -result\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_market_refusals"
+      ]
+    },
+    {
+      "id": "bounds-length",
+      "rule": "one bound per asset",
+      "file": "portfolio_math.py",
+      "old": " or len(c[key]) != n:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "weight-range",
+      "rule": "a bound is between 0 and 1",
+      "file": "portfolio_math.py",
+      "old": "            if not 0 <= v <= 1:\n                raise NumericalError('WEIGHT_RANGE', key)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "lower-ignored",
+      "rule": "lower bounds count",
+      "file": "portfolio_math.py",
+      "old": "('lower', -1), ",
+      "new": "('lower', 0), ",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_two_limits_can_bind_at_once",
+        "test_portfolio_optimiser.PortfolioTests.test_infeasibility_is_preserved",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "group-limit",
+      "rule": "at most two groups",
+      "file": "portfolio_math.py",
+      "old": "len(c['groups']) > 2",
+      "new": "len(c['groups']) > 3",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "duplicate-group",
+      "rule": "a group appears once",
+      "file": "portfolio_math.py",
+      "old": "name in seen or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "empty-group",
+      "rule": "a group has assets",
+      "file": "portfolio_math.py",
+      "old": " or not g['assetIds']:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "group-unknown-asset",
+      "rule": "a group holds known assets",
+      "file": "portfolio_math.py",
+      "old": "any(not isinstance(x, str) or x not in ids for x in",
+      "new": "any(not isinstance(x, str) for x in",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "group-asset-twice",
+      "rule": "a group lists an asset once",
+      "file": "portfolio_math.py",
+      "old": " or len(set(g['assetIds'])) != len(g['assetIds']):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "group-cap-range",
+      "rule": "a group limit is between 0 and 1",
+      "file": "portfolio_math.py",
+      "old": "        if not 0 <= cap <= 1:\n            raise NumericalError('WEIGHT_RANGE', 'maxWeight')\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "current-length",
+      "rule": "one current weight per asset",
+      "file": "portfolio_math.py",
+      "old": " or len(current) != n:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "current-negative",
+      "rule": "current weights are not negative",
+      "file": "portfolio_math.py",
+      "old": "min(current) < 0 or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "current-budget",
+      "rule": "current weights sum to one",
+      "file": "portfolio_math.py",
+      "old": " or sum(current) != 1:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "turnover-without-current",
+      "rule": "a turnover limit needs current weights",
+      "file": "portfolio_math.py",
+      "old": "if current is None or not 0 <= cap <= 1:\n            raise NumericalError('TURNOVER_CONTEXT'",
+      "new": "if not 0 <= cap <= 1:\n            raise NumericalError('TURNOVER_CONTEXT'",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "turnover-range",
+      "rule": "a turnover limit is between 0 and 1",
+      "file": "portfolio_math.py",
+      "old": "if current is None or not 0 <= cap <= 1:",
+      "new": "if current is None:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Portfolio.test_limit_refusals"
+      ]
+    },
+    {
+      "id": "turnover-two-way",
+      "rule": "the limit is one way",
+      "file": "portfolio_math.py",
+      "old": "2 * cap + dot(signs, current)",
+      "new": "cap + dot(signs, current)",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change"
+      ]
+    },
+    {
+      "id": "turnover-from-zero",
+      "rule": "turnover starts at the current weights",
+      "file": "portfolio_math.py",
+      "old": "2 * cap + dot(signs, current)",
+      "new": "2 * cap",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_portfolio_turnover_units.PortfolioTurnoverUnitTests.test_one_way_turnover_is_half_the_absolute_weight_change"
+      ]
+    },
+    {
+      "id": "slack-sign",
+      "rule": "slack is limit less use",
+      "file": "portfolio_math.py",
+      "old": "'slack': ratio(b - dot(a, w))",
+      "new": "'slack': ratio(dot(a, w) - b)",
+      "expectedFailingTests": [
+        "test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover",
+        "test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references",
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "period-before-date",
+    "period-empty",
+    "log-returns",
+    "covariance-same-day-refused",
+    "asset-limit",
+    "duplicate-asset",
+    "returns-length",
+    "total-loss-refused",
+    "psd-leading-only",
+    "swap-sign",
+    "bounds-length",
+    "weight-range",
+    "group-limit",
+    "duplicate-group",
+    "empty-group",
+    "group-unknown-asset",
+    "group-asset-twice",
+    "group-cap-range",
+    "current-length",
+    "current-negative",
+    "turnover-without-current",
+    "turnover-range"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fourth_fault_batch",
+      "test_portfolio_optimiser",
+      "test_portfolio_turnover_units",
+      "test_risk_parity",
+      "test_risk_parity_costs",
+      "test_alt_data",
+      "test_strategy_outcomes"
+    ]
+  }
+}
