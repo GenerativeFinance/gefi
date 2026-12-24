@@ -220,10 +220,11 @@ function RunAgain({ record, view, reload }: { record: RecordState; view: Subject
   const may = (permission: string) => view?.viewer.permissions.includes(permission) ?? false;
   const blockedRun = !model ? "Only valuation runs can be run again from this page." : !run.input
     ? "This run stored a digest of its dataset inputs, not the inputs, so they must be entered again on the model page."
+    : view?.viewer.role === "reviewer" ? "Reviewers can replay a run, but they cannot start a new one."
     : !may("runs:write") ? "You need permission to run models in this project." : null;
   const blockedReplay = !model ? "Only valuation runs can be replayed from this page." : !run.input
     ? "This run stored a digest of its dataset inputs, not the inputs, so a replay needs them entered again."
-    : !may("replay:run") ? "You need permission to replay runs in this project." : null;
+    : !["replay:run", "replay:read", "runs:write"].every(may) ? "You need permission to replay runs in this project." : null;
 
   async function press(name: "run" | "replay", send: (key: string) => Promise<Answer | { retry: string }>) {
     setBusy(true);

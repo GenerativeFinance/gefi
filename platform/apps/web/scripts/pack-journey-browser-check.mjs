@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { base, checkLayout, openBrowser, output, pressKey, WIDTHS } from "./pack-browser.mjs";
 import { cashForm, roundForm } from "../src/lib/m8/round-pack-inputs.ts";
-import { ids, northwind, people, startFromEnvironment } from "./round-pack-fixture.mjs";
+import { ids, northwind, people, PILOT_REVIEWER, startFromEnvironment } from "./round-pack-fixture.mjs";
 
 const platform = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const evidence = (experiment) => join(process.env.GEFI_PACK_ADMISSIONS, `${experiment}.json`);
@@ -125,14 +125,25 @@ try {
     assert.match(await page.locator(`[data-cell="${multiple}x1"]`).innerText(), new RegExp(`^USD ${(Number(known.impliedPreMoneyMinor) / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}`));
   }
 
-  // 5. Another person decides. Two results are approved and one is refused; the owner of the runs cannot decide.
-  await grant("partner", ["models:read", "runs:read", "evidence:read", "results:review"]);
+  // 5. Another person decides. They replay a result first, without becoming its maker. Two results are approved and one is
+  // refused; the owner of the runs cannot decide.
+  await grant("partner", PILOT_REVIEWER);
   await page.reload();
   await page.getByTestId("request-review").getByLabel("Synthetic partner").check();
   await page.getByLabel("What should they check?").fill("Check the units, the exit multiple and the cash floor");
   await button(page, "Ask for a review").click();
   await page.locator('[data-review-of="Runway"][data-state="review-pending"]').waitFor();
   const shared = page.url(), reviewer = await person("partner");
+  /** Replays the first run the analyst calculated. The reference runs that admitted a version have short ids. */
+  const replayed = async (versionId) => {
+    const [{ run_id: runId }] = await api.sql`select r.run_id from domain_run_attempts r join domain_run_manifests m on m.id=r.manifest_id
+      where r.project_id=${project} and r.parent_attempt_id is null and r.run_id ~ '^[0-9a-f]{64}$' and m.manifest->'body'->>'modelVersionId'=${versionId} order by r.created_at limit 1`;
+    await reviewer.page.goto(`${base}/workspace/runs?project=${project}&run=${runId}`);
+    await button(reviewer.page, "Replay exactly").click();
+    await reviewer.page.getByText("The replay produced exactly the same output bytes.").waitFor();
+    return runId;
+  };
+  const valuationRun = await replayed("vc-valuation-1_0_0");
   for (const [name, press, decided] of [["valuation", "Approve for numbers", "approved"], ["runway", "Approve for numbers", "approved"], ["customer plan", "Reject", "rejected"]]) {
     await reviewer.page.goto(shared);
     await reviewer.page.getByRole("link", { name: `Open the review of the ${name}` }).click();
@@ -141,6 +152,15 @@ try {
     await button(reviewer.page, press).click();
     await reviewer.page.locator(`[data-scope="numerical_validation"][data-state="review-${decided}"]`).waitFor();
   }
+
+  // A replay after the decision leaves the approval standing. The reviewer cannot start a run of their own.
+  const runwayRun = await replayed("runway-1_0_0"), reviews = `/v1/projects/${project}/evidence-reviews`;
+  const states = async (runId) => (await (await api.call("analyst", `${reviews}?kind=valuation_run&id=${runId}`)).json()).states;
+  for (const runId of [valuationRun, runwayRun]) assert.equal((await states(runId)).numerical_validation, "approved", runId);
+  await reviewer.page.getByText("Reviewers can replay a run, but they cannot start a new one.").waitFor();
+  assert.equal(await button(reviewer.page, "Ask the owner to run again").isDisabled(), true);
+  const started = await api.call("partner", `/v1/projects/${project}/model-registry/vc-valuation-1_0_0/runs`, { method: "POST", headers: { "Idempotency-Key": "own-run" }, body: "{}" });
+  assert.deepEqual([started.status, await started.json()], [403, { error: "permission_denied" }]);
 
   // 6. Export both approved results, then verify and reproduce each file with the network blocked.
   await page.goto(shared);
