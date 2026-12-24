@@ -1,0 +1,587 @@
+{
+  "model": "GF-M90",
+  "module": "gefi_quant/lp_treasury.py",
+  "producerVersion": "lp-treasury-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "lp_treasury.py",
+      "old": "if any(scheduled[key] > value",
+      "new": "if any(scheduled[key] > value",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "calls-equal-commitment",
+      "rule": "calls may use the whole commitment",
+      "file": "lp_treasury.py",
+      "old": "if any(scheduled[key] > value",
+      "new": "if any(scheduled[key] >= value > 0",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_all_scenarios_required_and_weights_are_not_probabilities",
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury.TreasuryTests.test_infeasible_floor_and_clustered_calls",
+        "test_lp_treasury.TreasuryTests.test_outage_keeps_matured_claim_and_liability",
+        "test_lp_treasury.TreasuryTests.test_unforecast_call_reserve_and_settlement_outage",
+        "test_lp_treasury.TreasuryTests.test_work_bound_and_unsupported_assurance",
+        "test_lp_treasury_rules.TreasuryRules.test_a_call_on_the_first_day_is_paid_that_day",
+        "test_lp_treasury_rules.TreasuryRules.test_a_call_on_the_horizon_end_is_reserved_and_reduces_available_cash",
+        "test_lp_treasury_rules.TreasuryRules.test_a_surplus_account_does_not_hide_a_gap_in_another",
+        "test_lp_treasury_rules.TreasuryRules.test_an_outage_ends_on_its_end_date_and_the_late_payment_is_marked",
+        "test_lp_treasury_rules.TreasuryRules.test_inputs_that_contradict_the_calendar_or_policy_are_refused",
+        "test_lp_treasury_rules.TreasuryRules.test_the_first_missed_call_and_the_highest_arrears_are_reported",
+        "test_lp_treasury_rules.TreasuryRules.test_the_scenario_reduces_distributions",
+        "test_lp_treasury_rules.TreasuryRules.test_unpaid_calls_reduce_available_cash"
+      ]
+    },
+    {
+      "id": "flow-on-start",
+      "rule": "a flow on the first day is accepted",
+      "file": "lp_treasury.py",
+      "old": "            if when < start:\n                raise NumericalError(\"FLOW_BEFORE_START\"",
+      "new": "            if when <= start:\n                raise NumericalError(\"FLOW_BEFORE_START\"",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_call_on_the_first_day_is_paid_that_day"
+      ]
+    },
+    {
+      "id": "matured-opening-position",
+      "rule": "a position already matured is refused",
+      "file": "lp_treasury.py",
+      "old": "if instruments[row[\"instrumentId\"]][\"maturity\"] < start:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_inputs_that_contradict_the_calendar_or_policy_are_refused"
+      ]
+    },
+    {
+      "id": "unknown-counterparty",
+      "rule": "an account names a known counterparty",
+      "file": "lp_treasury.py",
+      "old": "if identity(row[\"counterpartyId\"], \"counterpartyId\") not in cps:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_invalid_configuration_dates_ids_and_immutability"
+      ]
+    },
+    {
+      "id": "duplicate-floor-date",
+      "rule": "one floor per date",
+      "file": "lp_treasury.py",
+      "old": "if not start <= when < end or any(when == prior[0] for prior in floors):",
+      "new": "if not start <= when < end:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_inputs_that_contradict_the_calendar_or_policy_are_refused"
+      ]
+    },
+    {
+      "id": "opening-floor",
+      "rule": "a floor applies from the first day",
+      "file": "lp_treasury.py",
+      "old": "if not floors or floors[0][0] != start:",
+      "new": "if not floors:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_inputs_that_contradict_the_calendar_or_policy_are_refused"
+      ]
+    },
+    {
+      "id": "scenario-weights",
+      "rule": "scenario weights sum to one",
+      "file": "lp_treasury.py",
+      "old": "if not scenarios or total_weight != 1:",
+      "new": "if not scenarios or total_weight > 1:",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_invalid_configuration_dates_ids_and_immutability"
+      ]
+    },
+    {
+      "id": "distribution-uplift",
+      "rule": "a scenario cannot raise distributions",
+      "file": "lp_treasury.py",
+      "old": "if not 0 <= weight <= 1 or not 0 <= multiplier <= 1:",
+      "new": "if not 0 <= weight <= 1 or not 0 <= multiplier:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_inputs_that_contradict_the_calendar_or_policy_are_refused"
+      ]
+    },
+    {
+      "id": "override-before-start",
+      "rule": "a call cannot be moved into the past",
+      "file": "lp_treasury.py",
+      "old": " or when < start:\n                raise NumericalError(\"CALL_OVERRIDE\"",
+      "new": ":\n                raise NumericalError(\"CALL_OVERRIDE\"",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_inputs_that_contradict_the_calendar_or_policy_are_refused"
+      ]
+    },
+    {
+      "id": "override-twice",
+      "rule": "a call is moved once per scenario",
+      "file": "lp_treasury.py",
+      "old": "if call_id in overrides or call_id not in",
+      "new": "if call_id not in",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_inputs_that_contradict_the_calendar_or_policy_are_refused"
+      ]
+    },
+    {
+      "id": "overlapping-outages",
+      "rule": "outages of one counterparty do not overlap",
+      "file": "lp_treasury.py",
+      "old": " or any(cp == old_cp and left < old_right and old_left < right for old_cp, old_left, old_right in outages)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_inputs_that_contradict_the_calendar_or_policy_are_refused"
+      ]
+    },
+    {
+      "id": "reserve-dropped",
+      "rule": "commitments not called in the horizon are reserved",
+      "file": "lp_treasury.py",
+      "old": "reserve = checked(sum(ctx[\"commitments\"].values()) - due_within)",
+      "new": "reserve = 0",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury.TreasuryTests.test_unforecast_call_reserve_and_settlement_outage",
+        "test_lp_treasury_rules.TreasuryRules.test_a_call_on_the_horizon_end_is_reserved_and_reduces_available_cash"
+      ]
+    },
+    {
+      "id": "reserve-horizon-day",
+      "rule": "a call on the horizon end is reserved",
+      "file": "lp_treasury.py",
+      "old": "if call[\"when\"] < ctx[\"end\"]))\n    reserve",
+      "new": "if call[\"when\"] <= ctx[\"end\"]))\n    reserve",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_call_on_the_horizon_end_is_reserved_and_reduces_available_cash"
+      ]
+    },
+    {
+      "id": "distribution-shock-ignored",
+      "rule": "the scenario reduces distributions",
+      "file": "lp_treasury.py",
+      "old": "posted(row[\"amount\"] * scenario[\"multiplier\"])",
+      "new": "posted(row[\"amount\"] * Fraction(1))",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_the_scenario_reduces_distributions"
+      ]
+    },
+    {
+      "id": "distribution-delay-ignored",
+      "rule": "the scenario delays distributions",
+      "file": "lp_treasury.py",
+      "old": "_shift(row[\"when\"], scenario[\"delay\"], \"distributionDelayDays\")",
+      "new": "_shift(row[\"when\"], 0, \"distributionDelayDays\")",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards"
+      ]
+    },
+    {
+      "id": "outage-last-day",
+      "rule": "an outage ends before its end date",
+      "file": "lp_treasury.py",
+      "old": "left <= when < right for key, left, right",
+      "new": "left <= when <= right for key, left, right",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_failed_bank_receives_nothing_until_it_recovers",
+        "test_lp_treasury_rules.TreasuryRules.test_an_outage_ends_on_its_end_date_and_the_late_payment_is_marked",
+        "test_lp_treasury_rules.TreasuryRules.test_cash_at_a_failed_bank_does_not_meet_the_floor"
+      ]
+    },
+    {
+      "id": "outage-first-day",
+      "rule": "an outage includes its first day",
+      "file": "lp_treasury.py",
+      "old": "left <= when < right for key, left, right",
+      "new": "left < when < right for key, left, right",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_all_scenarios_required_and_weights_are_not_probabilities",
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury.TreasuryTests.test_outage_keeps_matured_claim_and_liability",
+        "test_lp_treasury.TreasuryTests.test_unforecast_call_reserve_and_settlement_outage",
+        "test_lp_treasury_rules.TreasuryRules.test_a_failed_bank_receives_nothing_until_it_recovers",
+        "test_lp_treasury_rules.TreasuryRules.test_a_subscription_needs_a_working_bank_when_traded_and_when_settled",
+        "test_lp_treasury_rules.TreasuryRules.test_an_outage_ends_on_its_end_date_and_the_late_payment_is_marked",
+        "test_lp_treasury_rules.TreasuryRules.test_cash_at_a_failed_bank_does_not_meet_the_floor",
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_counts_restricted_reserved_and_matured_claims"
+      ]
+    },
+    {
+      "id": "outage-cash-available",
+      "rule": "cash at a failed bank is not available",
+      "file": "lp_treasury.py",
+      "old": "for a in accounts.values() if not unavailable(a[\"cp\"], when)))",
+      "new": "for a in accounts.values()))",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_an_outage_ends_on_its_end_date_and_the_late_payment_is_marked",
+        "test_lp_treasury_rules.TreasuryRules.test_cash_at_a_failed_bank_does_not_meet_the_floor"
+      ]
+    },
+    {
+      "id": "unpaid-calls-ignored",
+      "rule": "unpaid calls reduce available cash",
+      "file": "lp_treasury.py",
+      "old": "net = checked(available - reserve - unpaid)",
+      "new": "net = checked(available - reserve)",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_unpaid_calls_reduce_available_cash"
+      ]
+    },
+    {
+      "id": "reserve-not-deducted",
+      "rule": "the reserve reduces available cash",
+      "file": "lp_treasury.py",
+      "old": "net = checked(available - reserve - unpaid)",
+      "new": "net = checked(available - unpaid)",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_call_on_the_horizon_end_is_reserved_and_reduces_available_cash"
+      ]
+    },
+    {
+      "id": "restricted-exposure",
+      "rule": "restricted cash counts as exposure",
+      "file": "lp_treasury.py",
+      "old": "exposures[a[\"cp\"]] + a[\"free\"] + a[\"restricted\"] + a[\"reserved\"]",
+      "new": "exposures[a[\"cp\"]] + a[\"free\"] + a[\"reserved\"]",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_counts_restricted_reserved_and_matured_claims"
+      ]
+    },
+    {
+      "id": "reserved-exposure",
+      "rule": "reserved cash counts as exposure",
+      "file": "lp_treasury.py",
+      "old": "exposures[a[\"cp\"]] + a[\"free\"] + a[\"restricted\"] + a[\"reserved\"]",
+      "new": "exposures[a[\"cp\"]] + a[\"free\"] + a[\"restricted\"]",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_counts_restricted_reserved_and_matured_claims"
+      ]
+    },
+    {
+      "id": "position-exposure",
+      "rule": "positions count as exposure",
+      "file": "lp_treasury.py",
+      "old": "exposures[cp] = checked(exposures[cp] + p[\"principal\"])",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_counts_restricted_reserved_and_matured_claims"
+      ]
+    },
+    {
+      "id": "receivable-exposure",
+      "rule": "matured claims count as exposure",
+      "file": "lp_treasury.py",
+      "old": "exposures[p[\"cp\"]] = checked(exposures[p[\"cp\"]] + p[\"proceeds\"])",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_counts_restricted_reserved_and_matured_claims"
+      ]
+    },
+    {
+      "id": "exposure-at-limit",
+      "rule": "exposure equal to the limit is allowed",
+      "file": "lp_treasury.py",
+      "old": "if exposure > ctx[\"cps\"][cp]:",
+      "new": "if exposure >= ctx[\"cps\"][cp]:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_may_reach_its_limit_but_not_pass_it"
+      ]
+    },
+    {
+      "id": "floor-one-day-late",
+      "rule": "a new floor applies on its date",
+      "file": "lp_treasury.py",
+      "old": "ctx[\"floors\"][floor_index + 1][0] <= when",
+      "new": "ctx[\"floors\"][floor_index + 1][0] < when",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_new_floor_applies_on_its_date"
+      ]
+    },
+    {
+      "id": "maturity-one-day-late",
+      "rule": "a position matures on its date",
+      "file": "lp_treasury.py",
+      "old": "if instrument[\"maturity\"] <= when:",
+      "new": "if instrument[\"maturity\"] < when:",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_counts_restricted_reserved_and_matured_claims"
+      ]
+    },
+    {
+      "id": "maturity-at-par",
+      "rule": "the maturity multiplier applies",
+      "file": "lp_treasury.py",
+      "old": "raw = p[\"principal\"] * instrument[\"multiplier\"]",
+      "new": "raw = Fraction(p[\"principal\"])",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_half_even_payoffs_and_rounding_diagnostics",
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury_rules.TreasuryRules.test_a_failed_bank_receives_nothing_until_it_recovers",
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_counts_restricted_reserved_and_matured_claims"
+      ]
+    },
+    {
+      "id": "maturity-issuer-outage",
+      "rule": "a failed issuer does not pay",
+      "file": "lp_treasury.py",
+      "old": "if not unavailable(p[\"cp\"], when) and not unavailable(account[\"cp\"], when):",
+      "new": "if not unavailable(account[\"cp\"], when):",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_outage_keeps_matured_claim_and_liability",
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_counts_restricted_reserved_and_matured_claims"
+      ]
+    },
+    {
+      "id": "maturity-bank-outage",
+      "rule": "a failed bank does not receive",
+      "file": "lp_treasury.py",
+      "old": "if not unavailable(p[\"cp\"], when) and not unavailable(account[\"cp\"], when):",
+      "new": "if not unavailable(p[\"cp\"], when):",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_failed_bank_receives_nothing_until_it_recovers"
+      ]
+    },
+    {
+      "id": "distribution-bank-outage",
+      "rule": "a failed bank does not receive distributions",
+      "file": "lp_treasury.py",
+      "old": "row[\"when\"] <= when and not unavailable(account[\"cp\"], when):",
+      "new": "row[\"when\"] <= when:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_failed_bank_receives_nothing_until_it_recovers"
+      ]
+    },
+    {
+      "id": "call-exact-cash",
+      "rule": "a call equal to the free cash is paid",
+      "file": "lp_treasury.py",
+      "old": "if call[\"remaining\"] <= available:",
+      "new": "if call[\"remaining\"] < available:",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury_rules.TreasuryRules.test_the_first_missed_call_and_the_highest_arrears_are_reported"
+      ]
+    },
+    {
+      "id": "call-from-failed-bank",
+      "rule": "a call is not paid from a failed bank",
+      "file": "lp_treasury.py",
+      "old": "                available = 0 if unavailable(account[\"cp\"], when) else account[\"free\"]\n                if call",
+      "new": "                available = account[\"free\"]\n                if call",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury_rules.TreasuryRules.test_an_outage_ends_on_its_end_date_and_the_late_payment_is_marked"
+      ]
+    },
+    {
+      "id": "gap-ignores-cash",
+      "rule": "the call gap is net of cash held",
+      "file": "lp_treasury.py",
+      "old": "gap = call[\"remaining\"] - available",
+      "new": "gap = call[\"remaining\"]",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury.TreasuryTests.test_infeasible_floor_and_clustered_calls",
+        "test_lp_treasury_rules.TreasuryRules.test_the_first_missed_call_and_the_highest_arrears_are_reported"
+      ]
+    },
+    {
+      "id": "last-unmet-reported",
+      "rule": "the first unmet call is reported",
+      "file": "lp_treasury.py",
+      "old": "if first_unmet is None:",
+      "new": "if True:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_the_first_missed_call_and_the_highest_arrears_are_reported"
+      ]
+    },
+    {
+      "id": "peak-unpaid-last",
+      "rule": "peak unpaid calls is a maximum",
+      "file": "lp_treasury.py",
+      "old": "peak_unpaid = max(peak_unpaid, checked(sum(x[\"remaining\"] for x in arrears.values())))",
+      "new": "peak_unpaid = checked(sum(x[\"remaining\"] for x in arrears.values()))",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_the_first_missed_call_and_the_highest_arrears_are_reported"
+      ]
+    },
+    {
+      "id": "gap-pooled-accounts",
+      "rule": "a surplus account does not fund another",
+      "file": "lp_treasury.py",
+      "old": "funding_gap = checked(funding_gap + max(0, owed - available))",
+      "new": "funding_gap = checked(funding_gap + owed - available)",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_surplus_account_does_not_hide_a_gap_in_another"
+      ]
+    },
+    {
+      "id": "subscription-all-cash",
+      "rule": "a subscription may use all free cash",
+      "file": "lp_treasury.py",
+      "old": "or value > account[\"free\"]:",
+      "new": "or value >= account[\"free\"]:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_subscription_may_use_all_free_cash_and_its_exact_size_limits"
+      ]
+    },
+    {
+      "id": "subscription-failed-bank",
+      "rule": "a subscription is not paid from a failed bank",
+      "file": "lp_treasury.py",
+      "old": "if unavailable(account[\"cp\"], when) or value > account[\"free\"]:",
+      "new": "if value > account[\"free\"]:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_subscription_needs_a_working_bank_when_traded_and_when_settled"
+      ]
+    },
+    {
+      "id": "lag-ignored-simulation",
+      "rule": "a subscription settles after its lag",
+      "file": "lp_treasury.py",
+      "old": "if _shift(proposal[\"trade\"], instrument[\"lag\"], \"settlementLagDays\") == when:",
+      "new": "if proposal[\"trade\"] == when:",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards",
+        "test_lp_treasury.TreasuryTests.test_unforecast_call_reserve_and_settlement_outage",
+        "test_lp_treasury_rules.TreasuryRules.test_a_subscription_needs_a_working_bank_when_traded_and_when_settled",
+        "test_lp_treasury_rules.TreasuryRules.test_exposure_counts_restricted_reserved_and_matured_claims"
+      ]
+    },
+    {
+      "id": "settlement-bank-outage",
+      "rule": "settlement needs the bank",
+      "file": "lp_treasury.py",
+      "old": "if unavailable(account[\"cp\"], when) or unavailable(instrument[\"counterpartyId\"], when):",
+      "new": "if unavailable(instrument[\"counterpartyId\"], when):",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_subscription_needs_a_working_bank_when_traded_and_when_settled"
+      ]
+    },
+    {
+      "id": "settlement-issuer-outage",
+      "rule": "settlement needs the issuer",
+      "file": "lp_treasury.py",
+      "old": "if unavailable(account[\"cp\"], when) or unavailable(instrument[\"counterpartyId\"], when):",
+      "new": "if unavailable(account[\"cp\"], when):",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_unforecast_call_reserve_and_settlement_outage"
+      ]
+    },
+    {
+      "id": "settlement-order-swapped",
+      "rule": "the stated settlement order is used",
+      "file": "lp_treasury.py",
+      "old": "if ctx[\"order\"] == \"inflows_before_outflows\" else",
+      "new": "if ctx[\"order\"] != \"inflows_before_outflows\" else",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards"
+      ]
+    },
+    {
+      "id": "ineligible-accepted",
+      "rule": "an ineligible instrument is refused",
+      "file": "lp_treasury.py",
+      "old": "if not instrument[\"eligible\"]:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards"
+      ]
+    },
+    {
+      "id": "minimum-size",
+      "rule": "the minimum subscription is allowed",
+      "file": "lp_treasury.py",
+      "old": "instrument[\"minimum\"] <= proposal[\"amount\"] <=",
+      "new": "instrument[\"minimum\"] < proposal[\"amount\"] <=",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_subscription_may_use_all_free_cash_and_its_exact_size_limits"
+      ]
+    },
+    {
+      "id": "maximum-size",
+      "rule": "the maximum subscription is a limit",
+      "file": "lp_treasury.py",
+      "old": "instrument[\"minimum\"] <= proposal[\"amount\"] <= instrument[\"maximum\"]",
+      "new": "instrument[\"minimum\"] <= proposal[\"amount\"]",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_subscription_may_use_all_free_cash_and_its_exact_size_limits"
+      ]
+    },
+    {
+      "id": "maturity-at-horizon",
+      "rule": "a proposal matures before the horizon end",
+      "file": "lp_treasury.py",
+      "old": "< instrument[\"maturity\"] < ctx[\"end\"]:",
+      "new": "< instrument[\"maturity\"] <= ctx[\"end\"]:",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_proposal_settles_before_maturity_and_matures_inside_the_horizon"
+      ]
+    },
+    {
+      "id": "settles-at-maturity",
+      "rule": "a proposal settles before maturity",
+      "file": "lp_treasury.py",
+      "old": "<= settlement < instrument[\"maturity\"]",
+      "new": "<= settlement <= instrument[\"maturity\"]",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_proposal_settles_before_maturity_and_matures_inside_the_horizon"
+      ]
+    },
+    {
+      "id": "proposals-independent",
+      "rule": "each proposal is tested with those already accepted",
+      "file": "lp_treasury.py",
+      "old": "[*accepted, proposal])",
+      "new": "[proposal])",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_each_proposal_competes_with_those_already_accepted"
+      ]
+    },
+    {
+      "id": "any-scenario",
+      "rule": "every scenario must pass",
+      "file": "lp_treasury.py",
+      "old": "for result in trial if not result[\"feasible\"]]",
+      "new": "for result in trial if all(not r[\"feasible\"] for r in trial)]",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_all_scenarios_required_and_weights_are_not_probabilities"
+      ]
+    },
+    {
+      "id": "shortfall-share-all",
+      "rule": "the shortfall share counts only shortfalls",
+      "file": "lp_treasury.py",
+      "old": "int(result[\"maximumCashFloorGapMinor\"]) > 0), Fraction(0))",
+      "new": "int(result[\"maximumCashFloorGapMinor\"]) >= 0), Fraction(0))",
+      "expectedFailingTests": [
+        "test_lp_treasury.TreasuryTests.test_all_scenarios_required_and_weights_are_not_probabilities",
+        "test_lp_treasury.TreasuryTests.test_independent_references_and_exact_rollforwards"
+      ]
+    },
+    {
+      "id": "late-flag",
+      "rule": "a call paid after its date is marked late",
+      "file": "lp_treasury.py",
+      "old": "\"late\": call[\"when\"] < when",
+      "new": "\"late\": False",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_an_outage_ends_on_its_end_date_and_the_late_payment_is_marked"
+      ]
+    },
+    {
+      "id": "after-horizon-total",
+      "rule": "calls after the horizon are reported",
+      "file": "lp_treasury.py",
+      "old": "x[\"when\"] >= ctx[\"end\"]))),",
+      "new": "x[\"when\"] > ctx[\"end\"]))),",
+      "expectedFailingTests": [
+        "test_lp_treasury_rules.TreasuryRules.test_a_call_on_the_horizon_end_is_reserved_and_reduces_available_cash"
+      ]
+    }
+  ]
+}

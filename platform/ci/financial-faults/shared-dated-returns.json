@@ -1,0 +1,305 @@
+{
+  "model": "shared (12 models)",
+  "module": "gefi_quant/dated_returns.py",
+  "producerVersion": "unversioned; its bytes are pinned by the declarations that use it",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "dated_returns.py",
+      "old": ".days) / 365,",
+      "new": ".days) / 365,",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "day-count-360",
+      "rule": "ACT/365F: a year is 365 days",
+      "file": "dated_returns.py",
+      "old": ".days) / 365,",
+      "new": ".days) / 360,",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_large_amounts_meet_the_stated_residual",
+        "test_dated_returns.DatedReturnTests.test_one_payment_back_has_a_closed_form",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_pme.FundPmeTests.test_direct_alpha_one_and_two_year_closed_forms",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_reconciliation.Rates.test_agrees_with_the_solver_it_checks",
+        "test_growth_equity_break_even_irr.BreakEvenIrr.test_frozen_value_is_kept_and_reproduced_by_the_pinned_solver",
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_securitization.SecuritizationTests.test_realised_yield_closed_form_outstanding_and_bad_prices"
+      ]
+    },
+    {
+      "id": "zero-flow-kept",
+      "rule": "zero cash flows are not sign changes",
+      "file": "dated_returns.py",
+      "old": "for d, c in cash_by_date.items() if c)",
+      "new": "for d, c in cash_by_date.items())",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_cash_without_a_single_rate_says_why",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_securitization.SecuritizationTests.test_hand_solvable_deals"
+      ]
+    },
+    {
+      "id": "two-sign-changes-solved",
+      "rule": "two sign changes may have several rates and are not solved",
+      "file": "dated_returns.py",
+      "old": "if changes > 1:",
+      "new": "if changes > 2:",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_cash_without_a_single_rate_says_why",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_pme.FundPmeTests.test_multiple_sign_changes_are_not_a_unique_direct_alpha",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_reconciliation.Rates.test_missing_or_ambiguous_rate_is_never_zero"
+      ]
+    },
+    {
+      "id": "unsorted-dates",
+      "rule": "flows are ordered by date",
+      "file": "dated_returns.py",
+      "old": "rows = sorted((d, c) for d, c in cash_by_date.items() if c)",
+      "new": "rows = [(d, c) for d, c in cash_by_date.items() if c]",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_dates_are_ordered_and_a_zero_flow_changes_nothing",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances"
+      ]
+    },
+    {
+      "id": "bisection-side",
+      "rule": "the bracket keeps the sign change",
+      "file": "dated_returns.py",
+      "old": "if left * residual <= 0:",
+      "new": "if left * residual >= 0:",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_large_amounts_meet_the_stated_residual",
+        "test_dated_returns.DatedReturnTests.test_one_payment_back_has_a_closed_form",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_pme.FundPmeTests.test_direct_alpha_one_and_two_year_closed_forms",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_reconciliation.Rates.test_agrees_with_the_solver_it_checks",
+        "test_fund_reconciliation.Rates.test_exported_rate_must_satisfy_its_own_cash_flows",
+        "test_fund_reconciliation.Rates.test_facility_raises_the_rate_and_lowers_the_gain",
+        "test_fund_reconciliation.Rates.test_missing_or_ambiguous_rate_is_never_zero",
+        "test_growth_equity_break_even_irr.BreakEvenIrr.test_frozen_value_is_kept_and_reproduced_by_the_pinned_solver",
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_securitization.SecuritizationTests.test_hand_solvable_deals",
+        "test_securitization.SecuritizationTests.test_realised_yield_closed_form_outstanding_and_bad_prices"
+      ]
+    },
+    {
+      "id": "no-negative-rates",
+      "rule": "losses have a negative rate",
+      "file": "dated_returns.py",
+      "old": "lo, hi = Decimal(-32), Decimal(32)",
+      "new": "lo, hi = Decimal(0), Decimal(32)",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_one_payment_back_has_a_closed_form",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_growth_equity_break_even_irr.BreakEvenIrr.test_frozen_value_is_kept_and_reproduced_by_the_pinned_solver",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "no-rates-above-e-1",
+      "rule": "very high rates are inside the declared bounds",
+      "file": "dated_returns.py",
+      "old": "lo, hi = Decimal(-32), Decimal(32)",
+      "new": "lo, hi = Decimal(-32), Decimal(1)",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_one_payment_back_has_a_closed_form",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_growth_equity_break_even_irr.BreakEvenIrr.test_frozen_value_is_kept_and_reproduced_by_the_pinned_solver",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "log-rate-returned",
+      "rule": "the annual rate is exp(r) - 1, not the log rate",
+      "file": "dated_returns.py",
+      "old": "\"annualRate\": float(mid.exp() - 1)",
+      "new": "\"annualRate\": float(mid)",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_one_payment_back_has_a_closed_form",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_pme.FundPmeTests.test_direct_alpha_one_and_two_year_closed_forms",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_reconciliation.Rates.test_agrees_with_the_solver_it_checks",
+        "test_growth_equity_break_even_irr.BreakEvenIrr.test_frozen_value_is_kept_and_reproduced_by_the_pinned_solver",
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_securitization.SecuritizationTests.test_realised_yield_closed_form_outstanding_and_bad_prices"
+      ]
+    },
+    {
+      "id": "loose-rate-tolerance",
+      "rule": "the rate is found to 1e-12",
+      "file": "dated_returns.py",
+      "old": "if upper - lower <= Decimal(\"1e-12\")",
+      "new": "if upper - lower <= Decimal(\"1e-3\")",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_one_payment_back_has_a_closed_form",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_pme.FundPmeTests.test_direct_alpha_one_and_two_year_closed_forms",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_growth_equity_break_even_irr.BreakEvenIrr.test_frozen_value_is_kept_and_reproduced_by_the_pinned_solver",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_securitization.SecuritizationTests.test_realised_yield_closed_form_outstanding_and_bad_prices"
+      ]
+    },
+    {
+      "id": "no-residual-check",
+      "rule": "the NPV residual must be at most 1e-8 minor units",
+      "file": "dated_returns.py",
+      "old": " and abs(residual) <= Decimal(\"1e-8\")",
+      "new": "",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_large_amounts_meet_the_stated_residual",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances"
+      ]
+    },
+    {
+      "id": "low-precision",
+      "rule": "the solver works at 70 digits",
+      "file": "dated_returns.py",
+      "old": "context.prec = 70",
+      "new": "context.prec = 16",
+      "expectedFailingTests": [
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_growth_equity_break_even_irr.BreakEvenIrr.test_frozen_value_is_kept_and_reproduced_by_the_pinned_solver",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "zero-flows-as-one-sided",
+      "rule": "no cash is reported differently from one-sided cash",
+      "file": "dated_returns.py",
+      "old": "if not rows:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_cash_without_a_single_rate_says_why",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances"
+      ]
+    },
+    {
+      "id": "one-sided-as-many",
+      "rule": "one-sided cash has no rate",
+      "file": "dated_returns.py",
+      "old": "if not changes:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_cash_without_a_single_rate_says_why",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_pme.FundPmeTests.test_zero_contributions_unavailable",
+        "test_fund_reconciliation.Rates.test_missing_or_ambiguous_rate_is_never_zero",
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "out-of-bounds-solved",
+      "rule": "a rate outside the declared bounds is reported as inconclusive",
+      "file": "dated_returns.py",
+      "old": "if left * right > 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_cash_without_a_single_rate_says_why",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances"
+      ]
+    },
+    {
+      "id": "few-iterations",
+      "rule": "the solver has enough iterations",
+      "file": "dated_returns.py",
+      "old": "range(256)",
+      "new": "range(40)",
+      "expectedFailingTests": [
+        "test_dated_returns.DatedReturnTests.test_large_amounts_meet_the_stated_residual",
+        "test_dated_returns.DatedReturnTests.test_one_payment_back_has_a_closed_form",
+        "test_fund_performance.ExportedAnnualRateTests.test_documented_gap_bounds",
+        "test_fund_performance.ExportedAnnualRateTests.test_exported_float_against_independent_90_digit_checks",
+        "test_fund_performance.ExportedAnnualRateTests.test_solver_fields_meet_their_own_tolerances",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_pme.FundPmeTests.test_direct_alpha_one_and_two_year_closed_forms",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_reconciliation.Rates.test_agrees_with_the_solver_it_checks",
+        "test_fund_reconciliation.Rates.test_exported_rate_must_satisfy_its_own_cash_flows",
+        "test_fund_reconciliation.Rates.test_facility_raises_the_rate_and_lowers_the_gain",
+        "test_fund_reconciliation.Rates.test_missing_or_ambiguous_rate_is_never_zero",
+        "test_growth_equity_break_even_irr.BreakEvenIrr.test_frozen_value_is_kept_and_reproduced_by_the_pinned_solver",
+        "test_lbo.LBOTests.test_hand_sweep_exit_and_insolvency",
+        "test_project_finance.ProjectFinanceTests.test_versioned_reference_study_replays",
+        "test_re_development.DevelopmentTests.test_versioned_reference_study_replays",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_securitization.SecuritizationTests.test_hand_solvable_deals",
+        "test_securitization.SecuritizationTests.test_realised_yield_closed_form_outstanding_and_bad_prices"
+      ]
+    }
+  ]
+}
