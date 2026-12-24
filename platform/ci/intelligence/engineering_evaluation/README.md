@@ -23,6 +23,13 @@ It reports namespace startup only. Production isolation requires a qualified
 executor, filesystem and network isolation checks, and an authenticated broker.
 The reference never falls back to execution on the host when the probe fails.
 
+`isolated.run` executes one Python file with none of the host's files, network, processes, environment or privileges. It
+uses the kernel's namespaces through `unshare` and does not need Bubblewrap. If a setup step fails, the program does not
+start. `isolated.escape_check` makes 19 fixed attempts to get out, and repeats 10 of them outside as controls. The tests
+also remove six protections one at a time, and the check must notice each. The kernel is still shared, no system-call
+filter is applied, the number of processes is not limited, and `/usr` can be read. A qualified executor has to close
+those gaps before untrusted code runs in production.
+
 The fixture store keeps prompt and solution views separate. Public reads return
 the prompt and its digest only. Solutions require a separately assigned evaluator
 and the specific scoring purpose. A custodian cannot be an evaluator for a
@@ -69,6 +76,8 @@ Run from the repository root.
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -m unittest discover -s platform/ci/tests -p 'test_intelligence_engineering_evaluation*.py' -v
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -m intelligence.engineering_evaluation.probe \
   --source-revision "$(git rev-parse HEAD)" --output /workspace/int11-namespace-probe.json
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -m intelligence.engineering_evaluation.isolated \
+  --source-revision "$(git rev-parse HEAD)" --output /workspace/int11-escape-check.json
 ```
 
 The package is standalone. Reverting it removes these references and tests
