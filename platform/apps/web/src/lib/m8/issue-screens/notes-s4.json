@@ -1,1 +1,709 @@
-[]
+[
+ {
+  "n": 1549,
+  "title": "Model-to-evaluation backtest setup, comparison and reopen",
+  "line": "/evaluation · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "On which data feed does build b13 of MDL-0007 v1.3 beat the challenger CR-ALT 2.1, with the software setup held the same, and is the study fit to save for review?",
+     "For: R. Lindqvist, who sets up and runs studies. M. Haddad reviews, A. Okafor approves spending and J. Park can only read."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab to Data feed and press Enter. The sentence above the chart is announced for that feed.",
+     "Tab to a fold in the chart, or to its button in the table, and press Enter. Focus moves to the evidence heading.",
+     "Escape or Close shuts the evidence and returns focus to the fold you came from, or to its bar in the chart if the table row is hidden.",
+     "Choose another model version and press Enter. The page changes to that version, and focus moves to what it can be checked for.",
+     "Table headings are buttons. Enter sorts, and the order is announced. A fold with no result stays last.",
+     "Change any set-up field after asking or approval. “Scope changed” is announced and focus stays on the field.",
+     "Ask for approval with a faulty field moves focus to that field.",
+     "When a run is cancelled, interrupted or finished, focus moves to its state.",
+     "Tab to Download what you may see and press Enter. The file name is announced.",
+     "Run the paid study can be reached and says why it is unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: cards sit side by side where they fit.",
+     "390: tables become cards with labelled values. The chart turns into one bar per row.",
+     "320: one column. Sorting uses two lists instead of the table headings.",
+     "200% zoom: the page reflows with no sideways scrolling. The chart sentence stays above the chart."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The chart has a sentence with the main figures, and the table gives every fold.",
+     "Each bar, table row and evidence panel uses the same fold number.",
+     "No result is written in words and never drawn as zero.",
+     "Only the field at fault is marked, with its message beside it.",
+     "When access ends or the organisation changes, content and the activity list are cleared, and old links are blocked.",
+     "Every control has a visible focus ring and is at least 44 pixels high."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Run the paid study: Paid compute is not switched on. An approval on this screen is simulated and starts nothing. No decision that allows paid runs is recorded.",
+     "Comparing studies with different cutoffs, months, error measures or cost rules: Refused by the check on this screen, which is simulated. No single check in the product covers all four yet.",
+     "One rank across both feeds: Withheld because the better build changes with the feed. The averages over both feeds appear only to show why they mislead."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Begins after the #103 result design and the project evaluation contract (#1548) are available. All the issues below are still open. Work on #1548 is on a branch, and no project route runs a study yet."
+    ],
+    "items": [
+     "#1548 reproducible evaluations through the project API (branch only)",
+     "#103 result design",
+     "#1529 workspace task resume",
+     "#1530 result-bound metrics and comparison policy",
+     "#82 model workspace APIs",
+     "#1259 / #1260 status labels and run record",
+     "#1292 run record in the workspace",
+     "#1230 browser checks in CI"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Made-up data only, following #1250. The free example has no paid route.",
+     "Spending is an estimate with demo prices. Nothing on this screen creates a charge.",
+     "One demo software setup only. ADR-0002 is a draft that permits no runtime yet, and this screen claims no completed trial.",
+     "No rank across both feeds, and no recommendation to act on a model."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link to the implementation revision that shows each screen state, with the sources for average error, folds, months left out and months missing.",
+     "Steps to repeat reload and reopen for queued, running, interrupted, cancelled, blocked and completed studies, with observed and expected results.",
+     "A browser and keyboard-only check of the comparison and the download, with a named reviewer role. This board does not prove that a run succeeded.",
+     "The limits that remain: F10 counts 2 of 3 months, F11 has no result, and the final test months were already seen. Also open: the interval method, the least number of months and prices. Keep private evidence outside GitHub. #1287 governs any customer data."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1550,
+  "title": "Reconciled 13-week cash review by entity",
+  "line": "/scenarios · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which company runs short, on what day, and by how much, although the group total looks fine?",
+     "For: R. Lindqvist, who prepares the review, M. Haddad, who traces it, and A. Okafor, who decides on funding outside GeFi"
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab to Forecast used on this screen. Changing it announces the new answer.",
+     "Tab to Payroll first, Receipt first or Order not known and press Enter. “Need USD 0 to 45,000” is announced for an unknown order.",
+     "Type the funding in place before payroll. What is still missing is announced; an error is tied to its field.",
+     "Choose the day the transfer leaves and arrives. A Sunday, or an arrival before departure, is refused beside the field.",
+     "Tab to Group, Parent, US Operations, Europe or UK and press Enter. The week-end table and its heading change.",
+     "Choose a week, then press Enter on an entry to open its record.",
+     "Keep this version, a review and an answer move focus to the result. A refusal does too, or goes to the field to correct. “Open the next entry” moves to that entry.",
+     "The held buttons can be reached and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the US Operations and Europe cards sit side by side.",
+     "390: every table row becomes a card with labelled values. The original and revised forecasts stay together in each card.",
+     "320: one column. The four main figures stack.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The chart has a text version with the opening, minimum, lowest balance, date and need. Choosing All 13 puts every week-end balance in the table.",
+     "Negative amounts have a minus sign, and being below the minimum is written in words.",
+     "A difference of USD 0.01 from the plan is announced and never rounded away.",
+     "Withheld figures say Withheld and why.",
+     "Entries that open say whether they are open, and every control is at least 44 px high."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Payment approval and release: GeFi does not approve, release or settle payments, move money between companies or draw funding. The approvals and settlements shown are demo records.",
+     "Forecast accuracy claim: Not assessed: these 13 weeks have not happened yet. A new study with new companies has not started, and it must be followed by forecasts checked against real outcomes.",
+     "Third forecast, storing or sending a review: No dated company forecast can be built from new records, stored or sent today. A version is kept in this page only. Trying other values does not change it; only R. Lindqvist can keep a new one."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Begins when #1255 selects cash review as an expansion after the #1250 review. It has not been selected, so this screen is a proposal."
+    ],
+    "items": [
+     "#1255 expansion decision",
+     "#1250 pilot review",
+     "#1548",
+     "#113 / #144 / #161 models",
+     "#1266 / #1279 run input origin and frozen-input reproduction",
+     "#1239 closed on 22 Dec 2026",
+     "Group rules: open pull request #1881, not on main"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Fictional companies, balances, rates and records only",
+     "No payment, transfer, funding or approval is carried out; the approvals shown are demo records",
+     "Accuracy stays not assessed because the 13 weeks have not happened. The failed study stays on record: its shortfall test failed, its receipts and payments tests passed",
+     "The review is not stored, sent or shared. J. Park sees no amounts and no company names; access by company is proposed"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Implementation revision with field sources for need, day close, range, group total and unresolved balance.",
+     "Test output for the 125,000 / 40,000 / 120,000 / 10,000 case (need 45,000) and for the transfer from Friday to Tuesday (need EUR 60,000), observed against expected.",
+     "Accessible browser check and named reviewer role; a mockup cannot prove reconciliation or saving succeeded.",
+     "Held-out company cohort: due-date vs challenger schedules on timely and 24-hour-delayed feeds at horizons 1–13, with misses, false alarms, absolute gap error, defined loss and paired uncertainty; not started.",
+     "List unresolved limits (accuracy not assessed; group rules not on main; bank holidays not known; USD 25,000 of invoice INV-204 unresolved on 14 Dec 2026) and keep private evidence outside GitHub; synthetic fixtures only, #1287 for any customer data."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1559,
+  "title": "Forecast revision comparison with linked review",
+  "line": "/scenarios · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Is this revision new information, a correction, a scenario or an executed action, and may it replace the signed forecast after an independent review? How much comes from new information and how much from judgement?",
+     "For: R. Lindqvist editing a forecast assumption; M. Haddad as independent approver. The approval policy is proposed, not decided"
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The answer comes first, then what new information changed and what judgement changed. Tab moves to the choice of change to compare.",
+     "Choose who you are acting as. A step for someone else is refused and says who can do it.",
+     "Submit for review with fields missing shows every missing field and moves focus to the first one.",
+     "After a submission, focus moves to the result. If the draft is out of date, focus moves to the comparison with its two choices.",
+     "Approve and Reject need a reason. Focus moves to the reason if it is missing, and to the result after the decision.",
+     "Tab through the history and press Enter to open an entry, such as ACT-0003.",
+     "The unavailable button for drawing or sending can be reached, and it says why."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the change and the review sit side by side.",
+     "390: the change comes before the review, and tables become cards with labelled values.",
+     "320: one column. The chart stays, and Show as a table gives every week.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The forecast lines differ in width, dash and colour, and each is named.",
+     "The chart has a text version with the same figures, and a table.",
+     "Each error sits beside its field and is read out.",
+     "A figure that cannot be shown says why in the card, the table and the chart text.",
+     "The draw is written in words in the chart text, the history and its own card."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Facility draw or payment: GeFi does not move money. The treasurer acts outside GeFi, then a draw is recorded.",
+     "Approving your own change: Proposed rule: someone other than the author must decide."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Needed before analysts can change a forecast or record an action on a cash review. All five items below were open and blocked on 23 December 2026."
+    ],
+    "items": [
+     "#1550 cash across companies and currencies",
+     "#1551 review decisions",
+     "#99 the Scenarios page",
+     "#1264 review of one exact set of evidence",
+     "#1275 record of who did what"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Fictional forecast only. The facility draw is a demo entry and GeFi did not make it",
+     "Approval on this screen is simulated. It signs nothing in the product",
+     "No claim that the draw changed the outcome, which has not been observed"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The implementation, showing the four kinds of change, a sign-off for each exact result, and a refused out-of-date change that keeps its draft.",
+     "Test results that compare edited and rerun forecasts on the same cases, with the draw not counted as a false alert. The cases here are invented, and no real result exists.",
+     "An accessibility check in a browser, and the reviewer’s role: independent treasury reviewer. A mockup cannot prove a submission or an approval.",
+     "Bias, missed gaps, alerts, review time and a likely range by company, with every left-out case and its reason. REV-0002 stays a scenario even if the actual later matches it.",
+     "Open limits: one company and currency, three cash events, no cost of the draw, no holiday calendar, approval policy not decided, ACT-0003 outcome not observed. Keep private evidence outside GitHub. Any customer data follows #1287."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1560,
+  "title": "Project financing gap view with draft funding handoff",
+  "line": "/scenarios · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Is the 31 Mar 2027 payment covered, and by what? The page gives the amount needed and its date, how much can be drawn, and why, before it shows the ratio.",
+     "For: A. Okafor (treasurer and owner) and R. Lindqvist (analyst), preparing a fictional financing review of PRJ-014. M. Haddad reviews the draft and cannot change its entries."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card heading: the unpaid amount and date come first, then whether borrowing can cover it. The first Tab stop in that card is the certificate list.",
+     "Choose CERT-22, or change the days. The answer is announced as it changes, and focus stays on the control.",
+     "Preview the draft brief moves focus to the amount needed in the brief.",
+     "In Terms of each loan, Enter opens or closes a loan. The buttons under TL-07 show that repaying it never makes money available.",
+     "In Smallest amount, each schedule and kind of money is a button. It opens on the March payment. The other two results are announced as test schedules, for example USD 154,896.91 for the growing gap.",
+     "Prepare this draft and Record the review move focus to the result, or to the entry that is missing. If M. Haddad tries to change an entry, focus stays there and the refusal is announced.",
+     "Request a draw, Pay a distribution, Open in the funding page and Send to a lender can be reached with Tab and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the four summary figures stay in one row, with the first unpaid amount before the ratio.",
+     "390: tables become cards with labelled values, and charts keep their amounts in text.",
+     "320: one column. The first unpaid amount stays on top.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The first unpaid amount and date come before the ratio in reading order.",
+     "Both charts have a text description and a table with the same figures.",
+     "A refusal says what is wrong and what to do next. A withheld figure says why. Test cash is called a test wherever it is counted.",
+     "Met, breach, unpaid and on hold are written in words, not shown by colour alone.",
+     "An error marks only the field that needs fixing."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Requesting a draw: Borrowing is not part of the pilot.",
+     "Sending the brief, or opening it in /funding: Sending is not part of the pilot. /funding takes only bounty and sponsorship briefs today; passing it a financing brief is proposed.",
+     "Paying a distribution: The page only calculates. While debt is unpaid the distribution on 31 Mar 2027 is 0 and on hold. Later periods are not calculated until default terms exist, so none is released in them."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Begins when the project finance workflow is selected for a synthetic financing review."
+    ],
+    "items": [
+     "#1550 cash review, open",
+     "#154, #155 and #156 project finance models, open",
+     "#160 debt schedule, open",
+     "#1246 capital-budgeting fix, closed",
+     "Pull request #1865, open: sizes the borrowing and drafts the brief. Everything taken from it is marked proposed"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "The draft brief is a preview on this page. It is not saved, not passed to /funding and not sent",
+     "No borrowing, draw request or distribution takes place",
+     "Opportunities, introductions and test cash typed on this page add no settled cash",
+     "Fictional loans only"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The code revision, with the source of what can be drawn, the first unpaid amount and the ratio.",
+     "Test output for 800,000 at 70%, less 60,000 and 400,000; for 125,000 less 35,000 against 100,000; and for the smallest amount and one cent below it. The main branch covers the lending limit, the ratio with 10,000 unpaid, and the peak gap. Sizing with fee, interest and delay is only in #1865.",
+     "An accessible browser check and a named reviewer. Neither exists yet. This page cannot prove that a brief was saved.",
+     "Test output for the repaid term loan (0 available while the unused limit rises), and for one 60,000 gap open at three dates against a gap that grows to 150,000. Known limits: one certificate for each loan, no default terms, no check of pledges held elsewhere. Keep private evidence outside GitHub (#1287)."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1561,
+  "title": "Credit validation by cohort, exit and recovery date",
+  "line": "/evaluation · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Does the model’s predicted default rate stand up for this cohort and period: contradicted, not contradicted or inconclusive, and why?",
+     "For: R. Lindqvist, who prepares EVAL-1561 (demo), and M. Haddad, who reviews it"
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab to the three choices: loans, time allowed and what counts as default. Each change announces the new answer.",
+     "Evaluate again moves focus to the new answer.",
+     "Show evidence, beside each cohort, moves focus to that cohort’s evidence.",
+     "Check this file moves focus to the result. Load corrected predictions appears only after a refusal.",
+     "Propose for review moves focus to the proposal. A review without a reason moves focus to the reason.",
+     "Rows, dates, other loans and the simulation open and close with Enter.",
+     "Changing a recovery date announces the difference in loss and in cash separately.",
+     "Unavailable actions can be reached and read out why."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the paired cards, such as loss and cash, stay side by side.",
+     "390: each table row becomes a card with labelled values.",
+     "320: one column. The word Hypothetical stays in the same box as its rate and its assumption.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Every result is written in words: contradicted, not contradicted or inconclusive.",
+     "The chart shows its figures as text beside each bar, and Exact figures gives them as a table.",
+     "The loan outcome bar has a sentence and a table with the same counts.",
+     "A refused file, a missing reason and a refused action are announced, and focus moves to them."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Automated lending decisions: Research only. It cannot decide a loan.",
+     "Regulatory filings: GeFi prepares and sends no regulatory filing.",
+     "Arrange funding and share: GeFi moves no money. Evidence stays in this project.",
+     "Proposed, not in the product: The comparison of predicted and observed default (open pull request #1867), the cash rule, charge-offs as a second definition, and the review steps. The product has the row, outcome, recovery and portfolio loss calculations as code only. None has a screen."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Must be done before a credit model is proposed for institutional evaluation. A proposal here only asks M. Haddad to review the evidence."
+    ],
+    "items": [
+     "#1548",
+     "#119",
+     "#121",
+     "#193",
+     "#1258"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Invented loans only. This research is separate from automated lending decisions.",
+     "No regulatory filing, funding or sharing from this screen",
+     "The simulation uses one fixed seed and limits set in advance. A run outside them stays listed."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Implementation revision with field sources for observed rate, hypothetical rate, predicted rate, expected loss and cash needed.",
+     "Test output for the 100-loan case (20% observed, 40% hypothetical), 1.2% expected loss and the delayed recovery (loss of 50,000, then 55,000), observed against expected.",
+     "Accessible browser check and a named independent reviewer. None has been appointed; M. Haddad is a demo name. A mockup cannot prove a result is valid.",
+     "List unresolved limits: at 24 months, March 2024 (until its 6 late outcomes are included), June 2024 and March 2025 are inconclusive; loan L-091 is still open, and so is L-093 on the 30 Nov 2026 data date; borrowers with several loans are not handled; nothing checks that predictions and outcomes share a default definition. Keep private evidence outside GitHub; synthetic loans only, with #1287 governing any customer data."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1562,
+  "title": "Paper-only replay panel with funded quantities",
+  "line": "/portfolio · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Can this replay result be used? Not yet, when the demo opens: two of four windows have a result, W-3 was rejected and W-4 is empty.",
+     "For: R. Lindqvist, testing one buy in a separate paper account. The link to study STU-0120 in /evaluation is proposed; that page exists, but not for this study."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read the first card: what the replay earned after costs comes before the first Tab stop.",
+     "Open W-3 moves focus to that window and opens its reason, quote times and parent study.",
+     "Change the order fields. The windows are worked out again. A mistake is announced beside the field at fault, and the earnings and windows are withheld until it is corrected.",
+     "Enter or Space opens and closes a window. Focus stays on it.",
+     "Try to drop W-3 and W-4, or Attach this quote to W-3: focus moves to the outcome or to why it was refused.",
+     "Supply window values, Open /evaluation, Place order, Fund account, Save to study and Share can be reached and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the chart and the three measures stay side by side while there is room, then stack.",
+     "390: tables become cards with labelled values. The answer comes before the chart.",
+     "320: one column. The four main figures stack and long reasons wrap.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Counted, rejected, empty and stopped are written in words, not only in colour.",
+     "The chart has a text equivalent and a table with the same figures. It names windows without a result.",
+     "A withheld figure always says why. It is never shown as zero.",
+     "A refusal says who can do the step and that nothing changed.",
+     "Unavailable buttons can be focused and give their reason."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Live trading and order routing: Held. The pilot is on paper only.",
+     "Custody: Not authorized. Funding and sharing are unavailable too. Saving a replay is proposed; nothing is stored."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Begins when a paper strategy or valuation replay is selected under #1258."
+    ],
+    "items": [
+     "#1548",
+     "#115",
+     "#163",
+     "#168",
+     "#174",
+     "#176",
+     "#1237",
+     "#1258",
+     "#1513",
+     "#1250 and #1287, for sequencing and customer data",
+     "#1248 is closed; its zero-equity and timing rules are reused",
+     "#1868 is an open change. Spread, borrowing, turnover and roll costs depend on it"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Simulation only, in a separate paper account. PF-01 is not changed. No live trading, orders or custody",
+     "Synthetic quotes only",
+     "A result is withheld when a check it depends on fails"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Code revision with field sources for shares funded, cash left and the combined result.",
+     "Test output, expected against observed: 999 of 1,000 shares with 0.10 left, the repeated W-1, the 501 ms quote, costs that match cash, the stop at zero and the 5.02524949% two-year rate.",
+     "Accessible browser check, and sign-off by the market research reviewer, not yet given. A mockup cannot prove a replay ran.",
+     "Test output for options: prices taken together stay on one side of the split, prices seen are counted apart from volatilities found, and a spread above its limit is rejected (10.00 against 9.50).",
+     "Unresolved limits: W-3 and W-4 have no result, GBP 635.20 left over in the currency example has no value, cost code awaits review, and no screen or stored run exists. Keep private evidence outside GitHub; synthetic quotes only, #1287 for any customer data."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1563,
+  "title": "Fund review with waterfall and valuation roll-forward",
+  "line": "/reports · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Who receives what from the distribution, and do event order, note conversion, value and rates agree, so that a draft report input can be created?",
+     "For: M. Haddad, reviewing figures prepared by R. Lindqvist. These roles are proposed."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first card reads who receives what, then whether the records agree.",
+     "Tab through the four trace buttons. Enter moves focus to that step’s answer.",
+     "In the checks, each See button moves focus to that check. Enter opens or closes each entry form and test.",
+     "Create draft report input is always reachable. While a check is open it is refused, and focus moves to the list of open checks.",
+     "Recording an order, request, value or rate moves focus to the result, or to the field that needs fixing.",
+     "Tab reaches Share with investors and Release distribution, and reads why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: event order and note conversion sit side by side while there is room.",
+     "390: every table row becomes a card with labelled values.",
+     "320: one column, with who receives what first.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The value bars have a text version and a table with the same figures.",
+     "Withheld, open and refused are written in words, never shown by colour alone.",
+     "A withheld amount says why. A missing rate is never shown as 0.",
+     "An error is announced and marks only the field that needs fixing."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Distributions and payouts: GeFi makes no payments. No approval on this screen releases money.",
+     "Publishing or sending reports: Unavailable even when all four checks agree. The draft itself is simulated."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Not met: the fund workflow is not confirmed. The other two conditions are done: #775 is merged and #1247 is closed. Status at 23 Dec 2026:"
+    ],
+    "items": [
+     "#1548: open",
+     "#147, #148 and #149: closed",
+     "#151: open. #152: closed",
+     "#775: merged",
+     "#1242: closed. The rounding rule is kept. How to pay a negative change is undecided",
+     "#1243: open",
+     "#1247: closed. Its performance check has no route or screen",
+     "#1250 sequencing: open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Synthetic funds FND-02 and FND-01 (demo) only",
+     "No payout is made. Planned payouts are shown apart from cash received",
+     "Creating a draft is proposed and simulated here. Sharing, export, sending and publishing are unavailable"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Implementation revision with field sources for value left, multiple and conversion right. Reference checks are merged in #1837; no screen or route uses them.",
+     "Test output for same-day ordering, 100,000 note conversion and 1.00× vs blocked 1.20× fixtures.",
+     "Accessible browser check and a named reviewer role (proposed: fund accounting reviewer). A mockup cannot prove that a draft was created.",
+     "Test output showing each payment step and payout adds up with 0.00 left over, and the leftover check on both rates; list unresolved limits and keep private evidence outside GitHub (#1287 for customer data)."
+    ],
+    "ordered": false
+   }
+  ]
+ }
+]
