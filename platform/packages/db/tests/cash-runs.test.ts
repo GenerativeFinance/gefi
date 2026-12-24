@@ -24,6 +24,7 @@ import { createRegistryModelVersions } from "../../../apps/api/src/registry-mode
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
+import { cashRunDenials } from "./cash-run-denials.js";
 import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
 import { admitJourneyVersion, journey, scenarioInput, scenarioInputs, seedJourneyModel } from "./cash-journey-fixture.js";
 import { adoptAdmissionBundle } from "../../../apps/api/src/admission-bundle-adoption.js";
@@ -32,7 +33,6 @@ import { evaluateActivation } from "../../../apps/api/src/model-activations.js";
 import { scopedDomainId } from "../../../apps/api/src/domain-access.js";
 import { ModelDefinition, ModelVersion, validateRegistry } from "../../schemas/src/domain/models.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
-import { cashRunDenials } from "./cash-run-denials.js";
 import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const url = process.env.TEST_CASH_DATABASE_URL;
