@@ -180,6 +180,12 @@ def parse_envelope(raw: bytes) -> dict:
     return envelope
 
 
+def insert_nonce(db, project: str, nonce: str, key_id: str, expires_at: int) -> None:
+    """Consume a nonce in the caller's open transaction. A used nonce raises `sqlite3.IntegrityError`."""
+    db.execute("INSERT INTO ingest_nonces (project, nonce, key_id, expires_at) VALUES (?, ?, ?, ?)",
+               (project, nonce, key_id, expires_at))
+
+
 class NonceStore:
     """Single-use nonces in SQLite (the same engine as the D1 database named in the isolation spec, #1667).
 
@@ -213,8 +219,7 @@ class NonceStore:
         try:
             db.execute("BEGIN IMMEDIATE")
             try:
-                db.execute("INSERT INTO ingest_nonces (project, nonce, key_id, expires_at) VALUES (?, ?, ?, ?)",
-                           (project, nonce, key_id, expires_at))
+                insert_nonce(db, project, nonce, key_id, expires_at)
             except sqlite3.IntegrityError:
                 db.execute("ROLLBACK")
                 return False
@@ -256,6 +261,15 @@ class Verifier:
     def verify(self, raw_envelope: bytes, payload: bytes, now: int, expected_revision: str | None = None) -> dict:
         """Return the verified attribution (`project`, `repository`, `revision`, `run_id`, `payload_digest`,
         `key_id`, `nonce`); raise `IngestRefused` otherwise. See the module docstring for the order of checks."""
+        verified, expires = self.authenticate(raw_envelope, payload, now, expected_revision)
+        if not self.store.consume(verified["project"], verified["nonce"], verified["key_id"], expires):
+            raise IngestRefused("replay")
+        return verified
+
+    def authenticate(self, raw_envelope: bytes, payload: bytes, now: int,
+                     expected_revision: str | None = None) -> tuple[dict, int]:
+        """Checks 1 to 7 only: `(attribution, expires_at)`. The nonce is NOT consumed, so this alone does not stop a
+        replay. `intake.Intake` consumes it in the transaction that queues the payload."""
         envelope = parse_envelope(raw_envelope)
         if type(now) is not int or not 0 < now < 2**53:
             raise IngestRefused("clock_invalid")
@@ -292,7 +306,5 @@ class Verifier:
             raise IngestRefused("payload_modified")
         if expected_revision is not None and expected_revision != envelope["revision"]:
             raise IngestRefused("revision_mismatch")
-        if not self.store.consume(envelope["project"], envelope["nonce"], envelope["key_id"], expires):
-            raise IngestRefused("replay")
-        return {name: envelope[name] for name in
-                ("project", "repository", "revision", "run_id", "payload_digest", "key_id", "nonce")}
+        return ({name: envelope[name] for name in
+                 ("project", "repository", "revision", "run_id", "payload_digest", "key_id", "nonce")}, expires)
