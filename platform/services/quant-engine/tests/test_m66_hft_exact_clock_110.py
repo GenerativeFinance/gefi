@@ -168,6 +168,21 @@ class LateSnapshotTests(unittest.TestCase):
                                      (squared / used, zero / used))
         self.assertGreater(late, 50)
 
+    def test_crossed_one_sided_and_coverage_states_after_a_late_snapshot(self):
+        late = [snapshot(2, 0), snapshot(1, 1), snapshot(3, 10)]
+        crossed = request([*late, level(4, 20, "101")], [10, 20], horizon=10)
+        rows = samples(hft_exact_clock(crossed))
+        self.assertEqual((rows[0]["status"], rows[0]["labelStatus"]), ("emitted", "unavailable_book_at_label_horizon"))
+        self.assertEqual(rows[1]["status"], "crossed_book_suppressed")
+        self.assertTrue(hft_exact_clock(crossed)["replayDiagnostics"]["finalBookCrossed"])
+        one_sided = request([*late, level(4, 20, "99", 0)], [10, 20], horizon=10)
+        rows = samples(hft_exact_clock(one_sided))
+        self.assertEqual((rows[0]["status"], rows[0]["labelStatus"]), ("emitted", "unavailable_book_at_label_horizon"))
+        self.assertEqual(rows[1]["status"], "one_sided_book")
+        # A horizon that ends exactly at the declared coverage is still inside it.
+        states = [r["labelStatus"] for r in samples(hft_exact_clock(request(late, [10, 11], horizon=10, coverage=20)))]
+        self.assertEqual(states, ["observed_horizon_inside_declared_coverage", "unavailable_declared_coverage_end"])
+
     def test_second_replay_is_counted_and_refused_before_any_work(self):
         c = request([snapshot(1, 0), level(3, 10), snapshot(2, 20)], [30])
         self.assertEqual(hft_exact_clock(c)["workBound"]["estimatedUnits"], 2 * historical(c)["workBound"]["estimatedUnits"])
