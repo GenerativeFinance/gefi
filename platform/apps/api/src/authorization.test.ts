@@ -36,6 +36,15 @@ describe("route policy",()=>{
    expect(()=>authorizeRoute({...principal,role:"analyst"},"POST","/v1/models")).not.toThrow();
    expect(()=>authorizeRoute({...principal,role:"analyst"},"POST","/v1/federation/rounds/round/aggregate")).toThrow("permission_denied");
  });
+ it("lets analysts work on backtests, reviewers review them, readers read, and no one reach a neighbouring path",()=>{
+   const may=(role:string,method:string,path:string)=>{try{authorizeRoute({...principal,role} as Principal,method,`/v1/projects/p1/backtests${path}`);return true;}catch{return false;}};
+   const work=["/previews","/studies/s/versions","/studies/s/versions/1/runs"],review="/studies/s/versions/1/reviews";
+   expect(work.map(path=>may("analyst","POST",path))).toEqual([true,true,true]);
+   expect([...work,review].map(path=>may("viewer","POST",path))).toEqual([false,false,false,false]);
+   expect([...work,review].map(path=>may("reviewer","POST",path))).toEqual([false,false,false,true]);
+   for(const path of ["","/runs/k","/studies/s/versions/1"])expect([may("viewer","GET",path),may("support","GET",path)]).toEqual([true,false]);
+   for(const [method,path] of [["DELETE",""],["PUT","/runs/k"],["POST","/runs/k"],["POST","/studies/s/versions/1"],["GET","/studies/s"],["GET","s"]] as const)expect(may("owner",method,path),`${method} ${path}`).toBe(false);
+ });
 });
 
 describe("private binding adapter",()=>{

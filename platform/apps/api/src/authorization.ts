@@ -103,6 +103,15 @@ export function isBrowserSessionCreateRoute(method: string, path: string) {
   return method === "POST" && path === "/v1/browser-sessions";
 }
 
+/** #1548: the project backtest routes. Project permissions decide the rest inside each transaction. */
+export function isBacktestRoute(method: string, path: string) {
+  const under = /^\/v1\/projects\/[^/]+\/backtests(\/.*)?$/.exec(path);
+  if (!under) return false;
+  const rest = under[1] ?? "";
+  return method === "GET" ? /^(?:|\/runs\/[^/]+|\/studies\/[^/]+\/versions\/[^/]+)$/.test(rest)
+    : method === "POST" && /^\/(?:previews|comparisons|studies\/[^/]+\/versions(?:\/[^/]+\/(?:reviews|runs))?)$/.test(rest);
+}
+
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
   // #1273: every member opens and ends their own browser session; owners and admins end another member's.
@@ -123,6 +132,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     const decision = method === "POST" && path.endsWith("/decisions");
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isBacktestRoute(method, path)) {
+    const reads = method === "GET" || path.endsWith("/comparisons"), reviews = path.endsWith("/reviews");
+    if (principal.role !== "support" && (reads || ["owner", "admin", "analyst", "developer"].includes(principal.role) || reviews && principal.role === "reviewer")) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isModelActivationRoute(method, path) || isEvidenceAdoptionRoute(method, path)) {

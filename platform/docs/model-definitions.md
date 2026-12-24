@@ -1,6 +1,6 @@
 # Saved model definitions (#1542)
 
-`createModelDefinitions` (`apps/api/src/model-definition-versions.ts`) saves versions of a model definition for one project, on migration `0042`. No route or screen uses it yet.
+`createModelDefinitions` (`apps/api/src/model-definition-versions.ts`) saves versions of a model definition for one project, on migration `0042`. The project backtest routes use it (`project-backtests.md`).
 
 **What a definition says.** Typed inputs (currency and minor units or a rate, sign, timing, range, uncertainty, source), formulas from a closed list of operations, constraints, outputs and pinned dependencies. There is no field for code, a script or a file. A formula uses inputs and earlier formulas only, so it cannot loop, and it cannot mix currencies or scales.
 
@@ -31,8 +31,8 @@ Run the tests with `bash scripts/test-approved-runs.sh`.
 
 - `approvedInput` hands out a request without recording anything, and a request already handed out is not recalled. Saved runs do not use it: they build their own.
 - Withdrawing an approval does not stop a calculation that has already started. Its result is saved and shown as `approvalNow: "withdrawn"`.
-- The request is not signed. Code that can call the Python function directly could make one up. No HTTP route starts a saved run yet.
-- Only the venture sensitivity calculation can be run and saved this way.
+- The request is not signed. Code that can call the Python function directly could make one up. The only HTTP route that starts a saved run is for project backtests (`project-backtests.md`).
+- Only the venture sensitivity calculation and project backtests can be run and saved this way.
 - The definition's own formulas are not checked against the pinned model's input.
 - Six operations over single values: no time series, tables or solver. The three-statement reference is separate Python code.
 - The existing `/models/builder` screen and `domain_model_versions` are unchanged.

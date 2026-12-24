@@ -109,6 +109,10 @@ POSTGRES_FIXTURES = {
     "test-approved-runs.sh": {
         "postgres-approved-runs": "tests/approved-runs.test.ts",
     },
+    # #1548: project backtests over HTTP: stored input, approval, saved attempts, comparison and a server crash.
+    "test-backtest-studies.sh": {
+        "postgres-backtest-studies": "tests/backtest-studies.test.ts",
+    },
     # #1279: the venture round pack through the project API, each run reproduced from its stored bundle.
     "test-venture-round-pack.sh": {
         "postgres-venture-round-pack": "tests/venture-round-pack.test.ts",
@@ -134,6 +138,15 @@ POSTGRES_EXTRA_PHASES = {
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
 POSTGRES_LIVE_CASES = {
+    "postgres-backtest-studies": tuple(f"project backtests over HTTP {title}" for title in (
+        "previews, saves, approves, runs and reopens one study without calculating twice",
+        "a changed scope needs a new approval, and a caller cannot supply an input to a run",
+        "refuses unusable inputs with the model's reason and saves nothing",
+        "compares two builds on two feeds, shows the reversal and refuses what cannot be compared",
+        "a missing permission, another project and another tenant learn nothing",
+        "the database keeps inputs as stored and refuses a digest that is not theirs",
+        "a crashed server and a lost attempt change no saved result",
+    )),
     "postgres-approved-runs": tuple(f"saved runs on approved definitions {title}" for title in (
         "runs the real calculation once per request and saves what it was approved on",
         "a caller cannot supply the approved request, another input or another version",
