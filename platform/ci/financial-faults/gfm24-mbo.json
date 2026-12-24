@@ -1,0 +1,199 @@
+{
+ "model": "GF-M24",
+ "module": "gefi_quant/mbo.py",
+ "producerVersion": "mbo-1.0.0 / mbo-1.1.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Faults were written from the producer and its documented rules before its tests were read.",
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "mbo.py",
+   "old": "\"\"\"GF-M24 equal-price common rollover and explicit vested profit incentive.\"\"\"\n",
+   "new": "\"\"\"GF-M24 equal-price common rollover and explicit vested profit incentive.\"\"\"\n",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "comment-only",
+   "rule": "none: a comment changes the bytes, so a failure here would be a digest pin",
+   "file": "mbo.py",
+   "old": "\"\"\"GF-M24 equal-price common rollover and explicit vested profit incentive.\"\"\"\n",
+   "new": "\"\"\"GF-M24 equal-price common rollover and explicit vested profit incentive.\"\"\"\n# comment-only control\n",
+   "expectedFailingTests": [],
+   "acceptedEscape": "comment only: no rule changes"
+  },
+  {
+   "id": "incentive-ignores-vesting",
+   "rule": "only the vested part of the pool is paid",
+   "file": "mbo.py",
+   "old": "Fraction(max(0, value - hurdle) * pool * vest, 1000000**2)",
+   "new": "Fraction(max(0, value - hurdle) * pool, 1000000)",
+   "expectedFailingTests": [
+    "test_corporate_owner_acceptance.DatedManagementIncentiveTests.test_cliff_on_exit_counts_and_later_award_remains_unvested",
+    "test_mbo.MBOTests.test_hand_rollover_vesting_and_conservation",
+    "test_mbo_exact_allocation.MBOExactAllocationTests.test_fractional_incentive_rate_posted_by_largest_remainder",
+    "test_mbo_fault_regressions.MBOFaultRegressions.test_vesting_stops_at_the_modelled_exit_not_the_last_debt_period",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "incentive-on-total-value",
+   "rule": "the incentive shares only the excess over the hurdle",
+   "file": "mbo.py",
+   "old": "Fraction(max(0, value - hurdle) * pool * vest, 1000000**2)",
+   "new": "Fraction((value if value > hurdle else 0) * pool * vest, 1000000**2)",
+   "expectedFailingTests": [
+    "test_corporate_owner_acceptance.DatedManagementIncentiveTests.test_cliff_on_exit_counts_and_later_award_remains_unvested",
+    "test_mbo.MBOTests.test_hand_rollover_vesting_and_conservation",
+    "test_mbo.MBOTests.test_threshold_neighbors_and_unvested",
+    "test_mbo_exact_allocation.MBOExactAllocationTests.test_fractional_incentive_rate_posted_by_largest_remainder",
+    "test_mbo_fault_regressions.MBOFaultRegressions.test_an_award_dated_on_the_opening_date_is_vested",
+    "test_mbo_fault_regressions.MBOFaultRegressions.test_vesting_stops_at_the_modelled_exit_not_the_last_debt_period",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "incentive-rounded-early",
+   "rule": "the incentive is exact until the single final rounding",
+   "file": "mbo.py",
+   "old": "    common = value - incentive\n",
+   "new": "    incentive = Fraction(round(incentive))\n    common = value - incentive\n",
+   "expectedFailingTests": [
+    "test_mbo.MBOTests.test_threshold_neighbors_and_unvested",
+    "test_mbo_exact_allocation.MBOExactAllocationTests.test_fractional_incentive_rate_posted_by_largest_remainder",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "vest-on-exit-excluded",
+   "rule": "an award vesting on the exit date is earned",
+   "file": "mbo.py",
+   "old": "earned = date <= exit_date",
+   "new": "earned = date < exit_date",
+   "expectedFailingTests": [
+    "test_corporate_owner_acceptance.DatedManagementIncentiveTests.test_cliff_on_exit_counts_and_later_award_remains_unvested"
+   ]
+  },
+  {
+   "id": "vest-on-opening-refused",
+   "rule": "an award dated on the opening date is allowed",
+   "file": "mbo.py",
+   "old": "if date < opening or date in seen:",
+   "new": "if date <= opening or date in seen:",
+   "expectedFailingTests": [
+    "test_mbo_fault_regressions.MBOFaultRegressions.test_an_award_dated_on_the_opening_date_is_vested"
+   ]
+  },
+  {
+   "id": "rollover-not-owned",
+   "rule": "rollover buys common equity at the cash price",
+   "file": "mbo.py",
+   "old": "\"managementCommon\": common * Fraction(cash + roll, total),",
+   "new": "\"managementCommon\": common * Fraction(cash, total),",
+   "expectedFailingTests": [
+    "test_corporate_owner_acceptance.DatedManagementIncentiveTests.test_cliff_on_exit_counts_and_later_award_remains_unvested",
+    "test_mbo.MBOTests.test_hand_rollover_vesting_and_conservation",
+    "test_mbo.MBOTests.test_threshold_neighbors_and_unvested",
+    "test_mbo_exact_allocation.MBOExactAllocationTests.test_int64_exit_ranks_remainders_exactly",
+    "test_mbo_fault_regressions.MBOFaultRegressions.test_an_award_dated_on_the_opening_date_is_vested",
+    "test_mbo_fault_regressions.MBOFaultRegressions.test_vesting_stops_at_the_modelled_exit_not_the_last_debt_period",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "sponsor-gets-rollover-share",
+   "rule": "sponsor payout follows the sponsor's own equity",
+   "file": "mbo.py",
+   "old": "\"sponsor\": common * Fraction(sponsor, total),\n        \"managementCommon\": common * Fraction(cash + roll, total),",
+   "new": "\"sponsor\": common * Fraction(sponsor + roll, total),\n        \"managementCommon\": common * Fraction(cash, total),",
+   "expectedFailingTests": [
+    "test_corporate_owner_acceptance.DatedManagementIncentiveTests.test_cliff_on_exit_counts_and_later_award_remains_unvested",
+    "test_mbo.MBOTests.test_hand_rollover_vesting_and_conservation",
+    "test_mbo.MBOTests.test_threshold_neighbors_and_unvested",
+    "test_mbo_exact_allocation.MBOExactAllocationTests.test_int64_exit_ranks_remainders_exactly",
+    "test_mbo_fault_regressions.MBOFaultRegressions.test_vesting_stops_at_the_modelled_exit_not_the_last_debt_period",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "rollover-in-new-cash",
+   "rule": "rollover is not new cash equity",
+   "file": "mbo.py",
+   "old": "\"newCashEquityMinor\": str(sponsor + cash),",
+   "new": "\"newCashEquityMinor\": str(sponsor + cash + roll),",
+   "expectedFailingTests": [
+    "test_mbo.MBOTests.test_hand_rollover_vesting_and_conservation",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "seller-cash-gross-of-rollover",
+   "rule": "cash consideration is net of rollover",
+   "file": "mbo.py",
+   "old": "int(c[\"transaction\"][\"entryEnterpriseValueMinor\"]) - roll\n        ),",
+   "new": "int(c[\"transaction\"][\"entryEnterpriseValueMinor\"])\n        ),",
+   "expectedFailingTests": [
+    "test_mbo.MBOTests.test_hand_rollover_vesting_and_conservation",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "exit-at-last-period",
+   "rule": "vesting is measured at the modelled exit, not the last period",
+   "file": "mbo.py",
+   "old": "periods[transaction[\"exitPeriodCount\"] - 1][\"endExclusive\"]",
+   "new": "periods[-1][\"endExclusive\"]",
+   "expectedFailingTests": [
+    "test_mbo_fault_regressions.MBOFaultRegressions.test_vesting_stops_at_the_modelled_exit_not_the_last_debt_period"
+   ]
+  },
+  {
+   "id": "management-return-excludes-incentive",
+   "rule": "management return includes the incentive",
+   "file": "mbo.py",
+   "old": "management = posted[\"managementCommon\"] + posted[\"managementIncentive\"]",
+   "new": "management = posted[\"managementCommon\"]",
+   "expectedFailingTests": [
+    "test_mbo_exact_allocation.MBOExactAllocationTests.test_fractional_incentive_rate_posted_by_largest_remainder",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "reconciliation-dropped",
+   "rule": "supplied equity must equal the transaction equity",
+   "file": "mbo.py",
+   "old": "total != int(c[\"transaction\"][\"equityInvestmentMinor\"])",
+   "new": "False",
+   "expectedFailingTests": [
+    "test_mbo.MBOTests.test_unfunded_invalid_and_insolvent",
+    "test_s02_mbo_reference_study.MboReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  }
+ ],
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "vest-on-opening-refused",
+   "exit-at-last-period"
+  ],
+  "caughtOnlyByEvaluationTests": [
+   "vest-on-opening-refused"
+  ]
+ },
+ "measured": "22 Dec 2026, Python 3.13, local. Before: whole quant-engine discovery (2,240 tests) on main e4ecc3ca. After, and the expected ids: every quant-engine test file that executes the module or starts a process, with this change present; the comment-only control found no digest pin."
+}
