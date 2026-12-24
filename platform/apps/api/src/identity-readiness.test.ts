@@ -18,7 +18,7 @@ const fixture = vi.hoisted(() => ({ serve: vi.fn(), closeRepository: vi.fn(), cl
 vi.mock("@hono/node-server", () => ({ serve: fixture.serve }));
 vi.mock("./runtime.js", () => ({ createRuntime: () => ({
   app: { fetch: vi.fn() }, config: { mode: "demo", port: 8787 }, tenantId: null,
-  repository: { kind: "memory", close: fixture.closeRepository }, readiness: { close: fixture.closeReadiness },
+  repository: { kind: "memory", close: fixture.closeRepository }, readiness: { close: fixture.closeReadiness }, closeBacktests: async () => {},
 }) }));
 
 const workerSource = fileURLToPath(new URL("../../../../infrastructure/cloudflare/workers/auth/src/index.ts", import.meta.url));
