@@ -1,7 +1,4 @@
-/**
- * @param {Record<string, string | undefined>} env
- * @returns {{ mode: "demo" | "staging" | "production", apiUrl: string, apiHeaders?: Record<string, string> }}
- */
+/** @param {Record<string, string | undefined>} env */
 export function readWebConfig(env) {
   // staging (#1293) is the pilot deployment: like production it needs an explicit, non-loopback API address.
   if (env.GEFI_MODE !== "demo" && env.GEFI_MODE !== "staging" && env.GEFI_MODE !== "production") {
