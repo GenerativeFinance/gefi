@@ -4,14 +4,14 @@ Every base image in `platform/infra/docker/` is written as `name:tag@sha256:<dig
 the digest; the tag is there for readers. `platform/ci/tests/test_image_pins.py` fails on any tag-only `FROM`
 or compose `image:`. It is collected by the existing `python-ci-tests` suite, so no CI file changes.
 
-## Pins (resolved 14 December 2026)
+## Pins (resolved 14 December 2026; Debian and Python on 24 December)
 
 | File | Tag | Digest (OCI image index) |
 |---|---|---|
-| `Dockerfile.api`, `Dockerfile.web` | `node:24.22.3-bookworm-slim` | `sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530` |
-| `Dockerfile.quant` | `python:3.12-slim-bookworm` | `sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64` |
+| `Dockerfile.api`, `Dockerfile.web` (build) | `node:24.22.3-bookworm-slim` | `sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530` |
+| `Dockerfile.quant` | `python:3.12-slim-bookworm` | `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2` |
 | `Dockerfile.verifier` (builder) | `rust:1.91.1-bookworm` | `sha256:c1e5f19e773b7878c3f7a805dd00a495e747acbdc76fb2337a4ebf0418896b33` |
-| `Dockerfile.verifier` (runtime) | `debian:bookworm-slim` | `sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e` |
+| `Dockerfile.api`, `Dockerfile.web`, `Dockerfile.verifier` (runtime) | `debian:bookworm-slim` | `sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c` |
 | `docker-compose.yml` | `postgres:16-alpine` | `sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6` |
 
 **The verifier builder.** It moves from the floating `rust:1-bookworm` to `rust:1.91.1-bookworm`. That is the version
@@ -110,6 +110,29 @@ accepted for a limited time. No finding has been accepted yet, so all four image
 The first hosted run, on 24 December ([job](https://github.com/GenerativeFinance/gefi/actions/runs/51464237156/job/159037027614)), gave
 the same counts for api and quant. The verifier, there with its `apt-get` step, had 1 critical and 108 high. The web image was not
 inventoried, because the runner saves layers uncompressed and one of 912 MB was over the size limit, which has since been raised.
+
+### After the updates of 24 December 2026
+
+Every finding with a fix came from one of three places, and each is gone:
+
+- **Older builds of the base images.** The Debian and Python digests are now the current ones. The current official Node image still
+  has the old Debian packages, so the api and web images take only the `node` executable from it and run on the Debian image.
+- **npm and pnpm.** They are needed to build and not to run, so the api and web images no longer hold them.
+- **Development packages in the api image.** It installs production dependencies only. `tsx` starts the API, so it is now a
+  production dependency.
+
+The verifier no longer installs `curl`, which brought most of its findings; its health check uses bash. Same scanner and database
+as above, on images built locally:
+
+| Image | Critical | High | Severity not stated | Critical or high, with a fix |
+|---|---|---|---|---|
+| api | 1 | 11 | 10 | 0 |
+| web | 1 | 11 | 10 | 0 |
+| quant | 2 | 87 | 21 | 0 |
+| verifier | 1 | 11 | 10 | 0 |
+
+What is left has no fix from Debian, so it needs the owner's time-limited acceptance or a different base image. In quant, 68 of the
+high findings are Kerberos libraries that the Python image brings.
 
 The Debian and Python packages in each SBOM were compared with the scanner's own list and are the same. For Node, the scanner also
 lists GeFi's own workspace packages, which the SBOM holds as first-party components. The SBOM does not list what is compiled into a

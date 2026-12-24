@@ -37,7 +37,8 @@ services:
       GEFI_MODE: demo
       ZK_VERIFIER_BIND: 0.0.0.0:8092
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--max-time", "2", "http://127.0.0.1:8092/ready"]
+      # bash alone, because curl and its libraries would be most of this image's vulnerability findings.
+      test: ["CMD", "timeout", "2", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8092 && printf 'GET /ready HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r _ status _ <&3 && [[ $$status == 200 ]]"]
       interval: 3s
       timeout: 3s
       retries: 20

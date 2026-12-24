@@ -152,6 +152,8 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/api/layout --o
 
 ### Fifth image: `verifier/` (shaped like `infra/docker/Dockerfile.verifier`)
 
+The real image no longer installs `curl`; the fixture keeps that layer to cover installed packages.
+
 `build_layout.py ... verifier` writes three layers: a `debian:bookworm-slim`-like base; `apt-get install curl
 ca-certificates` with the apt lists removed; and a `COPY` of `usr/local/bin/gefi-zk-verifier` (synthetic bytes, not
 built from source).

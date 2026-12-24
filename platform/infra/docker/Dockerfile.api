@@ -1,11 +1,17 @@
-FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS build
 WORKDIR /app
 RUN npm install --global pnpm@10.33.3
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages ./packages
 COPY contracts ./contracts
 COPY apps/api ./apps/api
-RUN pnpm install --frozen-lockfile --filter @gefi/api...
+RUN pnpm install --frozen-lockfile --prod --filter @gefi/api...
+
+# The runtime: the same Node.js binary on a current Debian, without npm, pnpm or any other installer.
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
+RUN groupadd --gid 1000 node && useradd --uid 1000 --gid node --create-home node
+COPY --from=build /app /app
 ENV NODE_ENV=production
 USER node
 WORKDIR /app/apps/api

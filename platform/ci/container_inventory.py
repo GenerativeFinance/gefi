@@ -40,7 +40,8 @@ producer finding, ``required_notice_unavailable``.
 
 First-party files are split out of the image component when the build context is given (``--context``, the
 directory the Dockerfile's ``COPY`` instructions read, e.g. ``platform``, checked out at the source revision).
-The final build stage's ``COPY`` instructions from the context (no ``--from``) are parsed, with ``WORKDIR``, into
+The final build stage's ``COPY`` instructions from the context are parsed, with ``WORKDIR``, and so are an earlier
+stage's when the final stage takes the directory that holds them (``COPY --from=build /app /app``), into
 rules that map an image path back to a context path. A file no package owns is first-party only if a rule
 maps it, the context path is not excluded by the context's ``.dockerignore``, is not vendored third-party
 source (``vendor/`` or ``node_modules/``), stays inside the context, and holds exactly the image file's bytes.
@@ -452,14 +453,48 @@ def dockerfile_lines(text):
     return lines + ([current] if current.strip() else [])
 
 
+def follow_stage(stage, args, workdir, line):
+    """The context copies of an earlier stage that `COPY --from` brings along, moved to their new place.
+
+    Only a copied path that holds whole context copies is followed. A path below one (a compiled binary in a source
+    tree) is a build output and is not. Anything about a followed stage or copy that is not modelled is unsupported."""
+    copies, unsupported = stage
+    *sources, target = args if len(args) > 1 else ["", ""]
+    into = target.endswith("/")
+    sources = [posixpath.normpath("/" + s).lstrip("/") for s in sources]
+    held = [(source, copy) for source in sources for copy in copies
+            if source == "" or copy[1] == source or copy[1].startswith(source + "/")]
+    if not held:
+        return [], []
+    if unsupported or len(sources) > 1 or any(c in " ".join(args) for c in "$*?[<") or not (target.startswith("/") or workdir):
+        return [], [line]
+    target = posixpath.normpath(posixpath.join(workdir or "/", target)).lstrip("/")
+    followed = []
+    for source, (origins, destination, directory) in held:
+        if destination == source and into and not directory:
+            return [], [line]  # whether that path is a file or a directory decides where it lands
+        below = destination[len(source):].lstrip("/")
+        followed.append((origins, posixpath.normpath(posixpath.join(target, below)) if target or below else "", directory))
+    return followed, []
+
+
 def dockerfile_copies(text):
-    """(sources, destination, into_directory) for each final-stage COPY from the build context, in order."""
+    """(sources, destination, into_directory) for each context COPY that reaches the final stage, in order.
+
+    A final stage that takes a directory from an earlier stage (`COPY --from=build /app /app`) also takes what that
+    stage copied from the context into that directory, so those copies are followed, at their final place."""
     copies, unsupported, workdir = [], [], None
+    stages, number = {}, -1
     for line in dockerfile_lines(text):
         instruction, _, rest = line.partition(" ")
         instruction, rest = instruction.upper(), rest.strip()
         if instruction == "FROM":
             copies, unsupported, workdir = [], [], None
+            words = rest.split()
+            named = words[-1].lower() if len(words) >= 3 and words[-2].upper() == "AS" else None
+            number += 1
+            for name in {str(number), named} - {None}:
+                stages[name] = (copies, unsupported)
         elif instruction == "WORKDIR":
             if "$" in rest or not rest:
                 unsupported.append(line)
@@ -471,8 +506,13 @@ def dockerfile_copies(text):
             words = rest.split()
             flags = [w for w in words if w.startswith("--")]
             args = [w for w in words if not w.startswith("--")]
-            if any(w.startswith("--from=") for w in flags):
-                continue  # a build stage's output, not the context
+            origin = next((w[len("--from="):].lower() for w in flags if w.startswith("--from=")), None)
+            if origin is not None:
+                if origin in stages:
+                    followed = follow_stage(stages[origin], args, workdir, line)
+                    copies.extend(followed[0])
+                    unsupported.extend(followed[1])
+                continue  # anything else from another stage or image is a build output, not the context
             if (any(not COPY_FLAGS.fullmatch(w) for w in flags) or len(args) < 2 or rest.startswith("[") or "<<" in rest
                     or any(c in rest for c in "$*?[")):
                 unsupported.append(line)

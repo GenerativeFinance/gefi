@@ -764,7 +764,7 @@ class FirstPartySplit(unittest.TestCase):
     def test_the_dockerfile_parser_models_only_what_it_can_and_refuses_the_rest(self):
         parsed = inventory.dockerfile_copies("FROM a AS build\nCOPY src /s\nFROM b\n# note\nWORKDIR /app\nCOPY --from=build /s /x\n"
                                              "COPY --chown=1:1 --link one \\\n  two lib/\nWORKDIR sub\nCOPY three .\nCOPY four /abs/file\n")
-        self.assertEqual(parsed, [(["one", "two"], "app/lib", True), (["three"], "app/sub", True), (["four"], "abs/file", False)])
+        self.assertEqual(parsed, [(["src"], "x", False), (["one", "two"], "app/lib", True), (["three"], "app/sub", True), (["four"], "abs/file", False)])
         for text in ("FROM a\nCOPY x y", "FROM a\nWORKDIR /w\nADD x y", "FROM a\nWORKDIR /w\nCOPY *.json ./",
                      "FROM a\nWORKDIR /w\nCOPY --parents a ./", "FROM a\nWORKDIR /w\nCOPY [\"a\", \"b\"]",
                      "FROM a\nWORKDIR /w\nCOPY $SRC ./", "FROM a\nWORKDIR /w\nCOPY ../a ./", "FROM a\nWORKDIR $HOME\nCOPY a b"):
@@ -773,6 +773,35 @@ class FirstPartySplit(unittest.TestCase):
             self.assertEqual(caught.exception.reason, "dockerfile_unsupported")
         self.assertEqual(inventory.dockerfile_copies("FROM a\nADD x y\nFROM b\nWORKDIR /w\nCOPY a b"), [(["a"], "w/b", False)])
         self.assertEqual(inventory.dockerfile_copies((DOCKER/"Dockerfile.verifier").read_text()), [])
+
+    def test_a_directory_taken_from_a_build_stage_keeps_the_context_sources_it_holds(self):
+        build = "FROM a AS build\nWORKDIR /app\nCOPY lock ./\nCOPY api ./apps/api\nCOPY tool /opt/tool\nRUN make\n"
+        whole = [(["lock"], "app", True), (["api"], "app/apps/api", False)]
+        self.assertEqual(inventory.dockerfile_copies(build + "FROM b\nCOPY --from=build --chown=1:1 /app /app"), whole)
+        self.assertEqual(inventory.dockerfile_copies(build + "FROM b\nCOPY --from=0 /app /app"), whole)
+        self.assertEqual(inventory.dockerfile_copies(build + "FROM b\nCOPY --from=build / /"), whole + [(["tool"], "opt/tool", False)])
+        self.assertEqual(inventory.dockerfile_copies(build + "FROM b\nWORKDIR /srv\nCOPY --from=build /app ./"),
+                         [(["lock"], "srv", True), (["api"], "srv/apps/api", False)])
+        # A chain of stages is followed to its end.
+        self.assertEqual(inventory.dockerfile_copies(build + "FROM b AS mid\nCOPY --from=build /app/apps /m\nFROM c\nCOPY --from=mid /m /z"),
+                         [(["api"], "z/api", False)])
+        # A build output, a path below a copied one, and another image bring no context copy.
+        for source in ("--from=build /out /app", "--from=build /app/apps/api/dist/x /x", "--from=other/image:1 /app /app"):
+            self.assertEqual(inventory.dockerfile_copies(build + f"FROM b\nCOPY {source}"), [])
+        # What cannot be followed exactly is refused, not left out.
+        for text in (build + "FROM b\nCOPY --from=build /app /opt/tool /x/", build + "FROM b\nCOPY --from=build /app $X",
+                     build + "FROM b\nCOPY --from=build /app rel", build + "FROM b\nCOPY --from=build /opt/tool /x/",
+                     "FROM a AS build\nADD x /app/x\nCOPY y /app/y\nFROM b\nCOPY --from=build /app /app"):
+            with self.subTest(text=text), self.assertRaises(inventory.InventoryRefused) as caught:
+                inventory.dockerfile_copies(text)
+            self.assertEqual(caught.exception.reason, "dockerfile_unsupported")
+
+    def test_the_node_images_state_every_context_source_their_build_stage_copies(self):
+        for name, expected in (("api", "apps/api"), ("web", "apps/web")):
+            text = (DOCKER/f"Dockerfile.{name}").read_text()
+            stage = text[:text.index("\nFROM ", 1)]
+            self.assertEqual(inventory.dockerfile_copies(text), inventory.dockerfile_copies(stage))
+            self.assertIn(([expected], f"app/{expected}", False), inventory.dockerfile_copies(text))
 
     def test_a_real_image_needs_a_context_on_the_command_line(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1005,7 +1034,7 @@ def dockerfile_facts(text):
     contents |= {"first_party_source"} if inventory.dockerfile_copies(text) else set()
     contents |= {"rust_binary"} if re.search(r"\bcargo build\b", body) else set()
     contents |= {"python_runtime"} if runtime.startswith("python:") else set()
-    contents |= {"node_runtime"} if runtime.startswith("node:") else set()
+    contents |= {"node_runtime"} if runtime.startswith("node:") or re.search(r"^COPY --from=\S+ /usr/local/bin/node ", body, re.M) else set()
     return {"bases": bases, "digestPinnedBases": all("@sha256:" in base for base in bases), "contents": sorted(contents),
             "copiesRustToolchain": "rust-toolchain.toml" in body}
 

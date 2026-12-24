@@ -96,7 +96,10 @@ def main() -> int:
         assert ready["productionReady"] is False
         assert all(value == "ready" for value in ready["dependencies"].values())
         assert wait_ready(web)["service"] == "gefi-web"
-        command("runtime-versions", compose + ["exec", "-T", "api", "sh", "-c", "node --version && pnpm --version"])
+        command("runtime-versions", compose + ["exec", "-T", "api", "sh", "-c", "node --version"])
+        for service in ("api", "web"):
+            command(f"no-package-manager-{service}", compose + ["exec", "-T", service, "sh", "-c",
+                    "for tool in npm npx pnpm yarn corepack; do ! command -v $tool || exit 1; done; test ! -e /usr/local/lib/node_modules"])
         command("container-dns-and-quant", compose + ["exec", "-T", "api", "node", "-e", """
           (async()=>{
             const q=await fetch('http://quant:8090/v1/models/demo/calculations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({modelId:'demo',scenarioId:'base',assumptions:[{key:'cash_on_hand',value:1000000,unit:'currency'},{key:'monthly_burn',value:100000,unit:'currency'},{key:'monthly_revenue',value:50000,unit:'currency'}]})});
