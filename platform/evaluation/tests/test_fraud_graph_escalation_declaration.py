@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 
 from gefi_quant import fraud_graph_escalation as fe
 
-DECLARATIONS = Path(__file__).resolve().parents[1] / "declarations"
+DECLARATIONS = Path(__file__).resolve().parents[2] / "services/quant-engine/declarations"
 DECLARATION = json.loads((DECLARATIONS / f"{fe.VERSION}.json").read_text())
 EXAMPLE = json.loads((DECLARATIONS / f"{fe.VERSION}-example.json").read_text())
 INPUT, OUTPUT = (Draft202012Validator(DECLARATION[k]) for k in ("inputSchema", "outputSchema"))
