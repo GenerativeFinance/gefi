@@ -1,0 +1,606 @@
+{
+  "model": "GF-M01",
+  "module": "gefi_quant/macro_nowcast.py",
+  "producerVersion": "macro-nowcast-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. File-digest tests are not among them. This is a new list; the counts in the issue came from an earlier list that was not kept as data.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "macro_nowcast.py",
+      "old": "'gdp_growth': {'qoq_saar': (4,",
+      "new": "'gdp_growth': {'qoq_saar': (4,",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "gdp-annual",
+      "rule": "quarterly annualised growth uses 4",
+      "file": "macro_nowcast.py",
+      "old": "'gdp_growth': {'qoq_saar': (4,",
+      "new": "'gdp_growth': {'qoq_saar': (1,",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_hand_bridge_regression_on_frozen_vintages",
+        "test_macro_nowcast.MacroNowcastTests.test_inconsistent_annualisation_and_transform_rejected",
+        "test_macro_nowcast.MacroNowcastTests.test_news_decomposition_is_an_exact_identity",
+        "test_macro_nowcast.MacroNowcastTests.test_no_current_quarter_data_is_unavailable_not_extrapolated",
+        "test_macro_nowcast.MacroNowcastTests.test_revised_training_vintage_changes_estimate_only_after_publication",
+        "test_macro_nowcast.MacroNowcastTests.test_vintage_validation_and_training_rules",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together",
+        "test_macro_nowcast.NowcastBoundaryTests.test_two_vintages_of_the_same_observation_require_distinct_times",
+        "test_macro_nowcast_boundaries.NowcastBenchmarkTests.test_last_release_benchmark_excludes_the_target_quarter_once_released",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_a_training_quarter_with_two_months_is_left_out_and_named",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_periods_and_vintages",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_target_and_series_declarations"
+      ]
+    },
+    {
+      "id": "quarter-range",
+      "rule": "quarters are 1 to 4",
+      "file": "macro_nowcast.py",
+      "old": "r'[0-9]{4}Q[1-4]'",
+      "new": "r'[0-9]{4}Q[1-9]'",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_periods_and_vintages"
+      ]
+    },
+    {
+      "id": "month-range",
+      "rule": "months are 1 to 12",
+      "file": "macro_nowcast.py",
+      "old": "(0[1-9]|1[0-2])",
+      "new": "([0-9]{2})",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_periods_and_vintages"
+      ]
+    },
+    {
+      "id": "months",
+      "rule": "a quarter holds its own months",
+      "file": "macro_nowcast.py",
+      "old": "3 * (n - 1) + i",
+      "new": "3 * n + i",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_hand_bridge_regression_on_frozen_vintages",
+        "test_macro_nowcast.MacroNowcastTests.test_news_decomposition_is_an_exact_identity",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together",
+        "test_macro_nowcast_boundaries.NowcastBenchmarkTests.test_last_release_benchmark_excludes_the_target_quarter_once_released",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_a_training_quarter_with_two_months_is_left_out_and_named",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range"
+      ]
+    },
+    {
+      "id": "transform",
+      "rule": "a transform fits its target",
+      "file": "macro_nowcast.py",
+      "old": "if t['transform'] not in TRANSFORMS[kind]:",
+      "new": "if t['transform'] is None:",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_inconsistent_annualisation_and_transform_rejected"
+      ]
+    },
+    {
+      "id": "annualisation",
+      "rule": "the factor fits the transform",
+      "file": "macro_nowcast.py",
+      "old": "if (t['annualisationFactor'], t['compounding']) !=",
+      "new": "if (t['annualisationFactor'], TRANSFORMS[kind][t['transform']][1]) !=",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_target_and_series_declarations"
+      ]
+    },
+    {
+      "id": "unit",
+      "rule": "the unit fits the target",
+      "file": "macro_nowcast.py",
+      "old": "if t['unit'] != UNITS[kind]:",
+      "new": "if not t['unit']:",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_inconsistent_annualisation_and_transform_rejected"
+      ]
+    },
+    {
+      "id": "undeclared",
+      "rule": "a series must be declared",
+      "file": "macro_nowcast.py",
+      "old": "        if sid not in series_kind:\n            raise NumericalError",
+      "new": "        if sid not in series_kind:\n            continue\n            raise NumericalError",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_vintage_validation_and_training_rules"
+      ]
+    },
+    {
+      "id": "vintage-min",
+      "rule": "vintages start at 1",
+      "file": "macro_nowcast.py",
+      "old": "or r['vintage'] < 1:",
+      "new": "or r['vintage'] < 0:",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_periods_and_vintages"
+      ]
+    },
+    {
+      "id": "vintage-type",
+      "rule": "a vintage is an integer",
+      "file": "macro_nowcast.py",
+      "old": "type(r['vintage']) is not int",
+      "new": "not isinstance(r['vintage'], int)",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_periods_and_vintages"
+      ]
+    },
+    {
+      "id": "duplicate-vintage",
+      "rule": "a vintage appears once",
+      "file": "macro_nowcast.py",
+      "old": "        if key in seen:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_vintage_validation_and_training_rules"
+      ]
+    },
+    {
+      "id": "value-range",
+      "rule": "values stay within 1000",
+      "file": "macro_nowcast.py",
+      "old": "-1000, 1000)",
+      "new": "-10000, 10000)",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_periods_and_vintages"
+      ]
+    },
+    {
+      "id": "vintage-order",
+      "rule": "later vintages are published later",
+      "file": "macro_nowcast.py",
+      "old": "if any(a[1] >= b[1]",
+      "new": "if any(a[1] > b[1]",
+      "expectedFailingTests": [
+        "test_macro_nowcast.NowcastBoundaryTests.test_two_vintages_of_the_same_observation_require_distinct_times"
+      ]
+    },
+    {
+      "id": "vintage-order-off",
+      "rule": "later vintages are published later",
+      "file": "macro_nowcast.py",
+      "old": "if any(a[1] >= b[1]",
+      "new": "if any(False and a[1] >= b[1]",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_vintage_validation_and_training_rules",
+        "test_macro_nowcast.NowcastBoundaryTests.test_two_vintages_of_the_same_observation_require_distinct_times"
+      ]
+    },
+    {
+      "id": "leak-future",
+      "rule": "later releases are not visible",
+      "file": "macro_nowcast.py",
+      "old": "if v[1] <= origin]",
+      "new": "if True]",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_hand_bridge_regression_on_frozen_vintages",
+        "test_macro_nowcast.MacroNowcastTests.test_news_decomposition_is_an_exact_identity",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_a_training_quarter_with_two_months_is_left_out_and_named",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range"
+      ]
+    },
+    {
+      "id": "at-origin",
+      "rule": "a release at the origin is visible",
+      "file": "macro_nowcast.py",
+      "old": "if v[1] <= origin]",
+      "new": "if v[1] < origin]",
+      "expectedFailingTests": [
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together"
+      ]
+    },
+    {
+      "id": "first-vintage",
+      "rule": "the latest visible vintage is used",
+      "file": "macro_nowcast.py",
+      "old": "frozen[key] = visible[-1]",
+      "new": "frozen[key] = visible[0]",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_revised_training_vintage_changes_estimate_only_after_publication",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together",
+        "test_macro_nowcast_boundaries.NowcastBenchmarkTests.test_last_release_benchmark_excludes_the_target_quarter_once_released"
+      ]
+    },
+    {
+      "id": "ignored",
+      "rule": "later releases are counted",
+      "file": "macro_nowcast.py",
+      "old": "ignored += len(versions) - len(visible)",
+      "new": "ignored += 0",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_hand_bridge_regression_on_frozen_vintages",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together"
+      ]
+    },
+    {
+      "id": "partial-training",
+      "rule": "a training quarter needs 3 months",
+      "file": "macro_nowcast.py",
+      "old": "(not partial and len(values) < 3)",
+      "new": "(not partial and len(values) < 2)",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_a_training_quarter_with_two_months_is_left_out_and_named"
+      ]
+    },
+    {
+      "id": "partial-off",
+      "rule": "a partial target quarter is allowed",
+      "file": "macro_nowcast.py",
+      "old": "(not partial and len(values) < 3)",
+      "new": "(len(values) < 3)",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_hand_bridge_regression_on_frozen_vintages",
+        "test_macro_nowcast.MacroNowcastTests.test_news_decomposition_is_an_exact_identity",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_a_training_quarter_with_two_months_is_left_out_and_named",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range"
+      ]
+    },
+    {
+      "id": "average",
+      "rule": "the average uses the months present",
+      "file": "macro_nowcast.py",
+      "old": "sum(values, F(0)) / len(values), len(values)",
+      "new": "sum(values, F(0)) / 3, len(values)",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_hand_bridge_regression_on_frozen_vintages",
+        "test_macro_nowcast.MacroNowcastTests.test_news_decomposition_is_an_exact_identity",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_a_training_quarter_with_two_months_is_left_out_and_named",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range"
+      ]
+    },
+    {
+      "id": "exclude-label",
+      "rule": "excluded quarters are named",
+      "file": "macro_nowcast.py",
+      "old": "            excluded.append('%dQ%d' % q)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_a_training_quarter_with_two_months_is_left_out_and_named"
+      ]
+    },
+    {
+      "id": "min-rows",
+      "rule": "at least 2 more rows than indicators",
+      "file": "macro_nowcast.py",
+      "old": "if len(ys) < len(ids) + 2:",
+      "new": "if len(ys) < len(ids) + 1:",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_vintage_validation_and_training_rules",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator"
+      ]
+    },
+    {
+      "id": "min-rows-high",
+      "rule": "2 more rows than indicators is enough",
+      "file": "macro_nowcast.py",
+      "old": "if len(ys) < len(ids) + 2:",
+      "new": "if len(ys) < len(ids) + 3:",
+      "expectedFailingTests": [
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_a_training_quarter_with_two_months_is_left_out_and_named"
+      ]
+    },
+    {
+      "id": "residual-abs",
+      "rule": "residuals are absolute",
+      "file": "macro_nowcast.py",
+      "old": "sorted(abs(y - beta[0]",
+      "new": "sorted((y - beta[0]",
+      "expectedFailingTests": [
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range"
+      ]
+    },
+    {
+      "id": "intercept",
+      "rule": "the estimate has an intercept",
+      "file": "macro_nowcast.py",
+      "old": "estimate = beta[0] + sum",
+      "new": "estimate = sum",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_hand_bridge_regression_on_frozen_vintages",
+        "test_macro_nowcast.MacroNowcastTests.test_news_decomposition_is_an_exact_identity",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_a_training_quarter_with_two_months_is_left_out_and_named",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range"
+      ]
+    },
+    {
+      "id": "benchmark-quarter",
+      "rule": "the benchmark is before the target",
+      "file": "macro_nowcast.py",
+      "old": "and p < target_q]",
+      "new": "and p <= target_q]",
+      "expectedFailingTests": [
+        "test_macro_nowcast_boundaries.NowcastBenchmarkTests.test_last_release_benchmark_excludes_the_target_quarter_once_released"
+      ]
+    },
+    {
+      "id": "benchmark-latest",
+      "rule": "the benchmark is the latest",
+      "file": "macro_nowcast.py",
+      "old": "benchmark = max(earlier)",
+      "new": "benchmark = min(earlier)",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_hand_bridge_regression_on_frozen_vintages",
+        "test_macro_nowcast.MacroNowcastTests.test_revised_training_vintage_changes_estimate_only_after_publication",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together",
+        "test_macro_nowcast_boundaries.NowcastBenchmarkTests.test_last_release_benchmark_excludes_the_target_quarter_once_released"
+      ]
+    },
+    {
+      "id": "released",
+      "rule": "a published target is flagged",
+      "file": "macro_nowcast.py",
+      "old": "(target['id'], target_q) in frozen",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_macro_nowcast_boundaries.NowcastBenchmarkTests.test_last_release_benchmark_excludes_the_target_quarter_once_released"
+      ]
+    },
+    {
+      "id": "geography",
+      "rule": "indicators share the geography",
+      "file": "macro_nowcast.py",
+      "old": "if x['geography'] != target['geography']:",
+      "new": "if not x['geography']:",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_vintage_validation_and_training_rules"
+      ]
+    },
+    {
+      "id": "indicator-duplicate",
+      "rule": "a series is declared once",
+      "file": "macro_nowcast.py",
+      "old": "in series_kind:\n            raise NumericalError('DUPLICATE_SERIES'",
+      "new": "is None:\n            raise NumericalError('DUPLICATE_SERIES'",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_target_and_series_declarations"
+      ]
+    },
+    {
+      "id": "training-duplicate",
+      "rule": "training quarters are unique",
+      "file": "macro_nowcast.py",
+      "old": "if len(set(training)) != len(training) or any",
+      "new": "if any",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_target_and_series_declarations"
+      ]
+    },
+    {
+      "id": "training-after",
+      "rule": "training is before the target",
+      "file": "macro_nowcast.py",
+      "old": "any(q >= target_q for q in training)",
+      "new": "any(q > target_q for q in training)",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_vintage_validation_and_training_rules"
+      ]
+    },
+    {
+      "id": "level-range",
+      "rule": "the level is 50% to 99%",
+      "file": "macro_nowcast.py",
+      "old": "F(1, 2), F(99, 100))",
+      "new": "F(0), F(1))",
+      "expectedFailingTests": [
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range"
+      ]
+    },
+    {
+      "id": "rank-ceil",
+      "rule": "the rank is rounded up",
+      "file": "macro_nowcast.py",
+      "old": "math.ceil(level * (n + 1))",
+      "new": "math.floor(level * (n + 1))",
+      "expectedFailingTests": [
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range"
+      ]
+    },
+    {
+      "id": "rank-n",
+      "rule": "the rank uses n + 1",
+      "file": "macro_nowcast.py",
+      "old": "math.ceil(level * (n + 1))",
+      "new": "math.ceil(level * n)",
+      "expectedFailingTests": [
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator",
+        "test_macro_nowcast_escaped_faults.NowcastRules.test_interval_level_range"
+      ]
+    },
+    {
+      "id": "rank-over",
+      "rule": "too few residuals give no interval",
+      "file": "macro_nowcast.py",
+      "old": "if rank <= n else None",
+      "new": "if rank <= n else now['residuals'][-1]",
+      "expectedFailingTests": [
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator"
+      ]
+    },
+    {
+      "id": "origin-order",
+      "rule": "the earlier origin is earlier",
+      "file": "macro_nowcast.py",
+      "old": "if previous_origin >= origin:",
+      "new": "if previous_origin > origin:",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_vintage_validation_and_training_rules"
+      ]
+    },
+    {
+      "id": "news-old-beta",
+      "rule": "news uses the new coefficients",
+      "file": "macro_nowcast.py",
+      "old": "now['beta'][1:], now['x'], before['x']",
+      "new": "before['beta'][1:], now['x'], before['x']",
+      "expectedFailingTests": [
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together"
+      ]
+    },
+    {
+      "id": "news-sign",
+      "rule": "the revision is new less old",
+      "file": "macro_nowcast.py",
+      "old": "total = est - before['estimate']",
+      "new": "total = before['estimate'] - est",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_news_decomposition_is_an_exact_identity",
+        "test_macro_nowcast.NowcastBoundaryTests.test_training_and_indicator_revisions_arrive_together"
+      ]
+    },
+    {
+      "id": "lower",
+      "rule": "the lower bound is below",
+      "file": "macro_nowcast.py",
+      "old": "'lower': text(est - width)",
+      "new": "'lower': text(est)",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroNowcastTests.test_hand_bridge_regression_on_frozen_vintages",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_order_statistic_uses_n_plus_one_exact_level_and_absolute_residuals",
+        "test_macro_nowcast_boundaries.NowcastIntervalRankTests.test_three_training_rows_are_enough_for_one_indicator"
+      ]
+    },
+    {
+      "id": "leak-actual",
+      "rule": "the outcome is after the forecast",
+      "file": "macro_nowcast.py",
+      "old": "if published <= origin:",
+      "new": "if published < origin:",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroEvaluationTests.test_leakage_and_post_hoc_thresholds_rejected"
+      ]
+    },
+    {
+      "id": "interval-order",
+      "rule": "the forecast is inside its interval",
+      "file": "macro_nowcast.py",
+      "old": "if not lo <= f_ <= hi:",
+      "new": "if not lo <= hi:",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroEvaluationTests.test_leakage_and_post_hoc_thresholds_rejected"
+      ]
+    },
+    {
+      "id": "cutoff",
+      "rule": "forecasts are after the cutoff",
+      "file": "macro_nowcast.py",
+      "old": "p['origin'] <= reg['cutoff']",
+      "new": "p['origin'] < reg['cutoff']",
+      "expectedFailingTests": [
+        "test_macro_nowcast.NowcastBoundaryTests.test_cutoff_origin_and_registration_must_strictly_precede_eligible_data"
+      ]
+    },
+    {
+      "id": "revision-abs",
+      "rule": "revisions are absolute",
+      "file": "macro_nowcast.py",
+      "old": "revisions = [abs(p['f'] - p['p'])",
+      "new": "revisions = [(p['f'] - p['p'])",
+      "expectedFailingTests": [
+        "test_macro_nowcast_boundaries.NowcastEvaluationBoundaryTests.test_mean_absolute_revision_ignores_direction"
+      ]
+    },
+    {
+      "id": "coverage-edge",
+      "rule": "an outcome on a bound is covered",
+      "file": "macro_nowcast.py",
+      "old": "if p['lo'] <= p['a'] <= p['hi'])",
+      "new": "if p['lo'] < p['a'] < p['hi'])",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroEvaluationTests.test_hand_metrics_by_geography_and_horizon",
+        "test_nowcast_slices.NowcastSliceTests.test_metrics_are_local_to_each_group_and_invariant_to_row_order"
+      ]
+    },
+    {
+      "id": "revision-count",
+      "rule": "the mean is over known revisions",
+      "file": "macro_nowcast.py",
+      "old": "/ len(revisions)) if revisions",
+      "new": "/ len(group)) if revisions",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroEvaluationTests.test_hand_metrics_by_geography_and_horizon",
+        "test_nowcast_slices.NowcastSliceTests.test_metrics_are_local_to_each_group_and_invariant_to_row_order"
+      ]
+    },
+    {
+      "id": "relative",
+      "rule": "relative error is model over base",
+      "file": "macro_nowcast.py",
+      "old": "text(model_mae / base_mae)}",
+      "new": "text(base_mae / model_mae)}",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroEvaluationTests.test_hand_metrics_by_geography_and_horizon",
+        "test_nowcast_slices.NowcastSliceTests.test_metrics_are_local_to_each_group_and_invariant_to_row_order"
+      ]
+    },
+    {
+      "id": "pool-geography",
+      "rule": "each geography is scored alone",
+      "file": "macro_nowcast.py",
+      "old": "if p['g'] == g])",
+      "new": "])",
+      "expectedFailingTests": [
+        "test_macro_nowcast.MacroEvaluationTests.test_hand_metrics_by_geography_and_horizon",
+        "test_macro_nowcast_boundaries.NowcastEvaluationBoundaryTests.test_mean_absolute_revision_ignores_direction",
+        "test_nowcast_slices.NowcastSliceTests.test_metrics_are_local_to_each_group_and_invariant_to_row_order"
+      ]
+    },
+    {
+      "id": "pool-horizon",
+      "rule": "each horizon is scored alone",
+      "file": "macro_nowcast.py",
+      "old": "if p['h'] == h])",
+      "new": "])",
+      "expectedFailingTests": [
+        "test_nowcast_slices.NowcastSliceTests.test_metrics_are_local_to_each_group_and_invariant_to_row_order"
+      ]
+    },
+    {
+      "id": "criterion-edge",
+      "rule": "the limit itself passes",
+      "file": "macro_nowcast.py",
+      "old": "model_mae / base_mae <= limit",
+      "new": "model_mae / base_mae < limit",
+      "expectedFailingTests": [
+        "test_macro_nowcast.NowcastBoundaryTests.test_exact_relative_error_controls_the_threshold"
+      ]
+    },
+    {
+      "id": "criterion-none",
+      "rule": "no limit gives no verdict",
+      "file": "macro_nowcast.py",
+      "old": "None if limit is None or base_mae == 0 else",
+      "new": "False if limit is None or base_mae == 0 else",
+      "expectedFailingTests": [
+        "test_nowcast_slices.NowcastSliceTests.test_perfect_baseline_leaves_the_relative_decision_undefined"
+      ]
+    }
+  ]
+}
