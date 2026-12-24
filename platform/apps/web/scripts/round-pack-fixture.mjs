@@ -74,6 +74,11 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
   await sql`insert into domain_projects(organization_id,id) values (${org},${project})`;
   for (const [name, permissions] of Object.entries(GRANTS))
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values (${org},${project},${ids[name]},${permissions})`;
+  const call = async (who, path, init = {}) => app.request(path, { ...init,
+    headers: { authorization: people[who].authorization, "content-type": "application/json", ...(init.headers ?? {}) } });
+  const definitions = validateRegistry(catalogue);
+  const registry = createRegistryModelVersions(repository, { organizationId: org, subject: people.analyst.subject }, {
+    resolveGrants: resolveProjectGrants, resolveDefinition: (id) => definitions.find((row) => row.id === id), approveImplementation: () => false });
   /** The operator's part, for which no route exists: one saved model and the three admitted versions, on one project. */
   const equip = async (project, model) => {
     const content = '{"fixture":"Northwind Series A"}', createdAt = new Date(), artifact = randomUUID();
@@ -83,11 +88,6 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
         mediaType: "application/json", createdBy: ids.analyst, createdAt });
       state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: hash(content), artifactUri: `/v1/artifacts/${artifact}`, createdAt });
     });
-    const call = async (who, path, init = {}) => app.request(path, { ...init,
-      headers: { authorization: people[who].authorization, "content-type": "application/json", ...(init.headers ?? {}) } });
-    const definitions = validateRegistry(catalogue);
-    const registry = createRegistryModelVersions(repository, { organizationId: org, subject: people.analyst.subject }, {
-      resolveGrants: resolveProjectGrants, resolveDefinition: (id) => definitions.find((row) => row.id === id), approveImplementation: () => false });
     for (const [experiment, versionId] of VERSIONS) {
       const bytes = readFileSync(resolve(admissions, `${experiment}.json`));
       const adoption = await call("analyst", `/v1/projects/${project}/model-evidence/admission-bundles`, { method: "POST",
