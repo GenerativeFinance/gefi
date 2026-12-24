@@ -28,6 +28,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 <h2 className="b" id="h-eval-references" style={{fontSize: "16px"}}>Recorded evaluation references</h2>
 <p><Link className="btn p" href={`/evaluation/evidence${value("run") ? `?run=${encodeURIComponent(value("run")!)}` : ""}`}>Evidence and checks for the selected run</Link></p>
 <p><Link className="btn" href="/evaluation/debt-maturities">Inspect recorded debt maturities</Link></p>
+<p><Link className="btn" href="/workspace/backtests">Configure and run project backtests</Link></p>
 <p><Link className="btn" href="/evaluation/ranking-backtest">Read the retained ranking backtest</Link></p>
 <p><Link className="btn" href="/evaluation/runway-reference">Inspect recorded GF-M38 numerical cases</Link></p>
 <p><Link className="btn" href="/evaluation/project-finance-reference">Inspect retained project timing and covenant inputs</Link></p>

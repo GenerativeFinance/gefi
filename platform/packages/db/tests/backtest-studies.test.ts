@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ApiSecurity } from "../../../apps/api/src/authorization";
 import { type BacktestProducer, backtestProducer } from "../../../apps/api/src/backtest-producer";
 import { createApp } from "../../../apps/api/src/index";
+import { Attempts, Compared, Preview, Studies, Study } from "../../../apps/web/src/lib/m8/project-backtests";
 import { postgresRepository, type Repository } from "../src/repository";
 import { postgresTenantClient, type TenantClient } from "../src/tenant-client";
 
@@ -127,6 +128,13 @@ if (url) describe("project backtests over HTTP", () => {
     const [steady, delayed] = body.comparison.feeds.map((row: any) => Math.sign(Number(row.difference)));
     expect(steady * delayed).toBe(-1);
     expect(body.runs.map((row: any) => row.approvalNow)).toEqual(Array(4).fill("approved"));
+    // #1549: the page accepts exactly these answers.
+    const asked = (path: string, sent?: unknown) => call(AUTHOR, sent ? "POST" : "GET", path, sent).then(answer => answer.body);
+    expect(Compared.safeParse(body).error).toBeUndefined();
+    expect(Preview.safeParse(await asked("/previews", inputs["steady-momentum"])).error).toBeUndefined();
+    expect(Studies.safeParse(await asked("")).error).toBeUndefined();
+    expect(Study.safeParse(await asked("/studies/steady-momentum/versions/1")).error).toBeUndefined();
+    expect(Attempts.safeParse(await asked("/runs/grid-steady-momentum")).error).toBeUndefined();
 
     const costly = structuredClone(inputs["steady-breakout"]); costly.plan.costs.feeBps = "9";
     await approved("costly", costly); await run("costly", "grid-costly");

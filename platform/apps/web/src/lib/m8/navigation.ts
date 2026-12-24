@@ -53,6 +53,8 @@ export const SEARCH_ONLY: (NavItem & { section: string; after: string })[] = [
     aliases: ["connection", "reconnect", "credential", "expired", "provider", "supplier", "vendor"] },
   { key: "authorized-models", icon: "cube", label: "Authorized models", href: "/workspace/models", section: "Models", after: "registry",
     aliases: ["project", "models", "versions", "permitted"] },
+  { key: "project-backtests", icon: "flask", label: "Project backtests", href: "/workspace/backtests", section: "Evaluation", after: "eval",
+    aliases: ["backtest", "strategy", "study", "compare", "benchmark"] },
   { key: "authorized-cash", icon: "eye", label: "Authorized cash review", href: "/reviews/cash", section: "Governance", after: "review",
     aliases: ["cash", "runs", "review", "permitted"] },
   { key: "activity", icon: "doc", label: "Activity", href: "/admin/activity", section: "More", after: "admin",

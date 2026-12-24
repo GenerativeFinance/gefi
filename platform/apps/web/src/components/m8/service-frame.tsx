@@ -23,6 +23,7 @@ const PAGES: Record<string, string> = {
   "/workspace/access": "Authorized workspace",
   "/workspace/access/sign-in": "Sign in through your organization",
   "/workspace/models": "Authorized models",
+  "/workspace/backtests": "Project backtests",
 };
 
 /** Provenance of the service pages: records come from the owner API, never from the demo fixtures. */
@@ -106,7 +107,7 @@ function ServiceShell({ pathname, label, children }: { pathname: string; label: 
     <ServiceSessionContext.Provider value={publish}>
       <Suspense fallback={null}><QueryReader onQuery={setQuery} /></Suspense>
       <Shell active="projects" serviceScope crumbs={crumbs} session={header}
-        role={header.identity === "Signed out" ? "Signed-out visitor" : "Project member"} axes={SERVICE_AXES}>{children}</Shell>
+        role={header.identity === "Signed out" ? "Signed-out visitor" : "Project member"} axes={SERVICE_AXES.map(axis => axis.label === "Compute" && pathname === "/workspace/backtests" ? { ...axis, value: "Backtests on the owner API" } : axis)}>{children}</Shell>
     </ServiceSessionContext.Provider>
   );
 }
