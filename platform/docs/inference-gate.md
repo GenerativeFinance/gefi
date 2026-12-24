@@ -18,7 +18,7 @@ Data classes stop at `synthetic` and `public`, the widest default in #1257 row 5
 
 - A value must match the cited fact in digits, unit, currency, period and basis. 4.5 is not accepted for 4.48.
 - A comparison is recalculated from both facts as exact decimals, so 4.48% is below a 4.49% minimum and nothing else is accepted.
-- Prose may carry a figure only as a `{{sourceId/factId}}` placeholder. Loose digits, number words, links and hidden characters are refused.
+- Prose may carry a figure only as a `{{sourceId/factId}}` placeholder. Loose digits, number words, links and hidden characters are refused. So is a sign, bracket, operator or scale beside a placeholder, such as `-{{…}}` or `{{…}} bn`. A forecast or scenario figure is labelled as one.
 - A missing figure, disagreeing sources or a source replaced during the call are refused. One bad claim refuses the whole answer.
 
 Every answer is a draft that needs a person's review.
