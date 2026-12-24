@@ -152,7 +152,7 @@ function derivable(known: readonly bigint[][], target: readonly bigint[]): boole
   return reduce(target).every(v => v === 0n);
 }
 
-export type CopyResult = { status: "prepared"; projection: Projection; package: ReportPackage; copyDigest: string; policy: DisclosurePolicy } | { status: "refused"; reason: string };
+export type CopyResult = { status: "prepared"; projection: Projection; package: ReportPackage; copyDigest: string; policy: DisclosurePolicy } | { status: "refused"; reason: string; /** For the preparer, who may see every figure: what the shown ones would give away. */ figureIds?: string[] };
 
 /** A new projection for one recipient. Withheld rows leave only a count; their labels, runs and caveats are not in it. */
 export async function prepareCopy(source: Projection, figureInput: unknown, policyInput: unknown, now: string): Promise<CopyResult> {
@@ -176,7 +176,8 @@ export async function prepareCopy(source: Projection, figureInput: unknown, poli
   const vector = (id: string) => { const parts = figures.get(id)!.components; const own = new Set(parts.length ? parts : [id]); return leaves.map(leaf => own.has(leaf) ? 1n : 0n); };
   const shown = present.filter(id => allowed(id) && figures.get(id)!.minor !== null).map(vector);
   // Every figure the recipient may not see counts, including one the report never listed.
-  if ([...figures.keys()].filter(id => !allowed(id)).some(id => derivable(shown, vector(id)))) return { status: "refused", reason: "withheld_value_derivable" };
+  const revealed = [...figures.keys()].filter(id => !allowed(id) && derivable(shown, vector(id)));
+  if (revealed.length) return { status: "refused", reason: "withheld_value_derivable", figureIds: revealed };
   // The definition lists figure ids too, so it is rebuilt from what is shown.
   const definition = { ...source.definition, sections: source.definition.sections.map((s, i) => ({ ...s, figureIds: sections[i]!.rows.map(r => r.figureId) })) };
   const projection = immutable({ ...source, definition, sections }) as Projection;

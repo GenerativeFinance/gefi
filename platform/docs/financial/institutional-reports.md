@@ -1,0 +1,39 @@
+# Stored institutional reports
+
+Issues: #1551 (review and dissent), #1552 (board, committee and risk reports), #1553 (disclosure to named readers) and #1556 (errors and corrections).
+Synthetic data only. Counsel review of the data policy is still outstanding (#1257).
+
+## What it does
+
+1. A project member builds a report from one approved cash run. The request names the run and the panel, never a figure.
+2. At least two people who prepared neither the report nor the run decide on that exact version. Dissent, conditions and changed decisions stay with it.
+3. A member prepares a copy for one named reader. A panel reviewer who is neither its preparer nor its reader approves the exact copy.
+4. The reader opens it without gaining access to the project. Each opening is recorded, and so is each refusal.
+5. A person who can review results may record an error in a run. Every report, copy and funding application that uses it stops at once. Someone else must lift the hold.
+6. A corrected version keeps the earlier one, lists exact differences, ends the earlier copies and asks each reader who opened one to confirm the notice.
+
+Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0046_report_records.sql`.
+
+## What is checked on every use
+
+The run's bytes and digest, every figure, the run's own approval, dataset rights, the panel's current access, holds, withdrawal, the copy's approval, expiry,
+the reader's membership and purpose. The stored history is hashed again before anything is shown.
+
+Calculating with a dataset does not allow passing the result on. A copy needs the dataset policy to permit `marketplace_redistribution` of
+`aggregate_metrics`, the same right that publishing a result's evidence needs. Without it the report stays inside its project.
+
+A copy is refused when the shown figures would reveal a withheld one. The preparer is told which.
+
+## Limits
+
+- Only cash runs feed a report, for at most 24 months. Valuation, portfolio and risk-model results have no path yet.
+- Nothing is emailed or scheduled. Recurring delivery (#1554) is not stored yet.
+- A file that was opened cannot be recalled. The notice records only that its reader confirmed it.
+- A database restored from before a withdrawal does not know about that withdrawal. Recorded deletions and withdrawals must be applied again before it serves anyone (#1539).
+- Conditional approvals and error holds are available through the API and have no form on the page yet.
+- Audit events are written directly until the chained writer (#1864) is merged.
+
+## Run the checks
+
+`scripts/test-institutional-reports.sh` starts and removes its own PostgreSQL. It needs the server binaries and an absolute `TEST_REPORT_PYTHON`.
+`apps/web/scripts/institutional-reports-browser-check.mjs` runs the same journey in a browser.

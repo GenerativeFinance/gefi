@@ -84,6 +84,11 @@ POSTGRES_FIXTURES = {
         "postgres-funding-records": "tests/funding-records.test.ts",
         "postgres-funding-records-restart": "tests/funding-records-restart.test.ts",
     },
+    # #1551-#1553, #1556: stored institutional reports from real cash runs, then a dump restored into a new database.
+    "test-institutional-reports.sh": {
+        "postgres-institutional-reports": "tests/institutional-reports.test.ts",
+        "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
+    },
     "test-deposit-evidence.sh": {
         "postgres-deposit-evidence": "tests/deposit-retention-evidence.test.ts",
         "postgres-deposit-readback-restart": "tests/deposit-readback-restart.test.ts",
@@ -139,6 +144,23 @@ POSTGRES_LIVE_CASES = {
     )),
     "postgres-funding-records-restart": (
         "funding records after a PostgreSQL restart keeps the award, its obligations and the digests of deleted content",),
+    "postgres-institutional-reports": tuple("institutional reports on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "releases a report only after the panel approves, with every figure taken from the stored run",
+        "keeps dissent, conditions and a changed decision with the report",
+        "refuses a report from an unapproved run, another project's run, a small panel or the preparer's own review",
+        "gives one named reader only the approved figures, and tells nobody else that the copy exists",
+        "lets a project use a calculation internally without letting its report leave the project",
+        "answers in the shapes the web page reads",
+        "records one opening for a retried request across two processes, and refuses a reused key",
+        "stops at download time for a lapsed reviewer, a former member, a revoked copy and a withdrawn report",
+        "holds everything that uses a wrong run, then corrects it with exact differences and a read notice",
+        "refuses a direct writer who skips the rules, edits history or reaches another organization",
+        "stops when a stored figure was changed behind its back",
+        "stops every delivery when the data provider withdraws its permission, and hands the result to the restore test",
+    )),
+    "postgres-institutional-reports-restore": (
+        "institutional reports after a database restore reads the same history and still refuses the withdrawn data",),
     "postgres-venture-round-pack": tuple(
         f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
         for experiment in ("GF-M31", "GF-M32", "GF-M38")),

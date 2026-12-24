@@ -8,6 +8,7 @@ import { Application, exportApplication, previewApplication, recordSubmission, s
 import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import { createDomainAccess, type VerifiedDomainPrincipal } from "./domain-access.js";
+import { heldRunDigests } from "./institutional-reports.js";
 import { resolveProjectGrants } from "./project-admission.js";
 
 const text = z.string().trim().min(1).max(4000);
@@ -40,9 +41,11 @@ function mayReview(state: MemoryStore, organizationId: string, projectId: string
   return projectIds.includes(projectId) && REVIEW.every(permission => permissions.includes(permission));
 }
 
-/** Digests of this project's cash results that are approved now. A later rejection or a lost reviewer grant removes one. */
+/** Digests of this project's cash results that are approved now. A later rejection or a lost reviewer grant removes one, and so does
+ * an error recorded against the run (#1556). */
 export function approvedCashDigests(state: MemoryStore, organizationId: string, projectId: string): string[] {
-  return state.cashReviews.filter(review => review.organizationId === organizationId && review.projectId === projectId).filter(review => {
+  const held = heldRunDigests(state, organizationId, projectId);
+  return state.cashReviews.filter(review => !held.has(review.artifactSha256)).filter(review => review.organizationId === organizationId && review.projectId === projectId).filter(review => {
     const counted = state.cashReviewDecisions.filter(decision => decision.reviewId === review.id && mayReview(state, organizationId, projectId, decision.actorId));
     return !counted.some(decision => decision.decision === "reject") &&
       review.reviewerIds.every(id => counted.some(decision => decision.actorId === id && decision.decision === "approve"));

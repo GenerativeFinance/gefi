@@ -1,3 +1,4 @@
+import type { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { randomUUID } from "node:crypto";
 import type { CashReviewDecisionRow, CashReviewRow, CashRunRow, MemoryStore } from "@gefi/db";
 import { digest, type Admission, type Scope } from "@gefi/schemas/domain/common";
@@ -16,7 +17,7 @@ export type CashReviewCore = {
 
 type CashRunRecord = {
   runId: string; evidenceId: string; receipt: { id: string; artifact: { id: string; sha256: string; bytes: number; mediaType: string } } | null;
-  manifest: { manifestId: string }; attempt: { id: string }; wire: { status: string };
+  manifest: { manifestId: string; body: { parameters: Record<string, unknown>; datasets: Parameters<typeof matchesCurrentDatasetBindings>[2] } }; attempt: { id: string; createdAt: string }; wire: { status: string }; limitations: string[];
 };
 
 const reason = z.string().trim().min(1).max(2048);
@@ -35,7 +36,7 @@ export function cashReviewMethods(core: CashReviewCore) {
   const scopeOf = (row: CashRunRow) => ({ tenantId: tenant, projectId: row.projectId });
 
   /** Current authority of one assigned member, read from durable rows so every viewer computes the same status. */
-  function canReview(state: MemoryStore, userId: string, row: CashRunRow) {
+  function canReview(state: MemoryStore, userId: string, row: Pick<CashRunRow, "projectId">) {
     const user = state.users.find(candidate => candidate.id === userId && !candidate.disabledAt);
     const member = user && state.memberships.find(m => m.userId === userId && m.organizationId === tenant);
     if (!member || !REVIEW_ROLES.includes(member.role)) return false;
@@ -97,6 +98,8 @@ export function cashReviewMethods(core: CashReviewCore) {
   }
 
   return {
+    /** For the report service: the same status and reviewer rules, read inside the caller's transaction. */
+    authority: { canReview, view, findReview },
     async requestReview(principal: Principal, runId: string, key: string, raw: unknown) {
       if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
       const input = CashReviewRequest.parse(raw);
