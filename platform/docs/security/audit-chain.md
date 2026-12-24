@@ -14,7 +14,9 @@ Work item [#1275](https://github.com/GenerativeFinance/gefi/issues/1275). Each o
 
 Migration `0038_audit_chain` does not update them. Their chain columns stay empty. For each organisation that had events, it adds one `audit.chain.sealed` event with sequence 1 that holds their count and digest. Events without an organisation get their own seal and belong to no chain.
 
-Stop every API process before this migration and start the new version after it. An older process would write events outside the chain, and the verifier reports those as `unchained_event` or `sealed_history_changed`.
+Stop every API process before this migration and start the new version after it.
+
+**Rolling back the API.** The version before this migration can still read, but PostgreSQL refuses its audit events (constraint `audit_events_chained`), and with them every change that records one. So a rolled-back API is read-only in practice and the chain stays intact. Return to the new version with a forward fix, or restore the database copy taken before the migration. Do not drop the constraint to make the old version write: its events could never be added to the chain, and the verifier would report that organisation as broken from then on.
 
 ## Verify
 
