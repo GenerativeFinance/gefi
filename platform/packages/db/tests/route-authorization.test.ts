@@ -50,7 +50,7 @@ const TENANT = [
   "POST /v1/projects/:projectId/reports/:reportId/copies", "GET /v1/projects/:projectId/reports/:reportId/copies/:copyId",
   "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/decisions", "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/revocation",
   "GET /v1/projects/:projectId/run-impacts/:runId", "POST /v1/projects/:projectId/run-impacts/:runId/holds", "POST /v1/projects/:projectId/run-impacts/:runId/releases",
-  "GET /v1/report-copies", "POST /v1/report-copies/:copyId/openings", "POST /v1/report-copies/:copyId/acknowledgment",
+  "POST /v1/projects/:projectId/reports/:reportId/questions", "GET /v1/report-questions", "GET /v1/report-copies", "POST /v1/report-copies/:copyId/openings", "POST /v1/report-copies/:copyId/acknowledgment",
   "GET /v1/financial/cash-runs/:id/historical", "POST /v1/financial/cash-runs/:id/replays",
   "GET /v1/financial/cash-runs/:id/replays/:replayId",
   "GET /v1/projects", "GET /v1/projects/:projectId/:resource/:resourceId/:view?",

@@ -155,6 +155,7 @@ POSTGRES_LIVE_CASES = {
         "records one opening for a retried request across two processes, and refuses a reused key",
         "stops at download time for a lapsed reviewer, a former member, a revoked copy and a withdrawn report",
         "holds everything that uses a wrong run, then corrects it with exact differences and a read notice",
+        "stops a report while an important question is open, and asks it again of a corrected version",
         "refuses a direct writer who skips the rules, edits history or reaches another organization",
         "stops when a stored figure was changed behind its back",
         "stops every delivery when the data provider withdraws its permission, and hands the result to the restore test",

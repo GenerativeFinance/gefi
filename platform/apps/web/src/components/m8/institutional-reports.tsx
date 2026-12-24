@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { z } from "zod";
 import { cashCall, formatMinor, projectsResponse } from "@/lib/m8/authorized-cash";
-import { acknowledgedResponse, AUDIENCE, copyResponse, explain, idList, inboxResponse, openedResponse, reportResponse, reportsResponse, type InboxCopy, type Projection, type Report } from "@/lib/m8/institutional-reports";
+import { acknowledgedResponse, AUDIENCE, copyResponse, explain, idList, impactResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse, type InboxCopy, type Projection, type Report } from "@/lib/m8/institutional-reports";
 import { StatePanel } from "./state-panel";
 
 const day = (iso: string) => iso.slice(0, 10);
@@ -35,8 +35,8 @@ export function InstitutionalReports() {
   const base = `/v1/projects/${encodeURIComponent(projectId)}/reports`;
 
   useEffect(() => { void cashCall("/v1/financial/cash-projects", projectsResponse).then(result => { if (result.ok) setProjects(result.data.projectIds); else { setProjects([]); if (result.status !== 403) setError(result.error); } }); }, []);
-  /** A refused read clears what was shown: the reader may no longer be allowed to see it. */
-  const refuse = (code: string, status: number) => { setError(code); setMessage(""); if ([401, 403, 404, 410, 503].includes(status) && !code.endsWith("_required")) { setReport(null); setPreview(null); } };
+  /** A refused read clears what was shown: the reader may no longer be allowed to see it. A refused action does not. */
+  const refuse = (code: string, status: number) => { setError(code); setMessage(""); if ([401, 404, 410, 503].includes(status)) { setReport(null); setPreview(null); } };
 
   async function choose(id: string) {
     const epoch = ++selection.current;
@@ -46,10 +46,10 @@ export function InstitutionalReports() {
     if (selection.current !== epoch) return;
     if (result.ok) setReports(result.data.reports); else refuse(result.error, result.status);
   }
-  async function open(reportId: string) {
+  async function open(reportId: string, project = projectId) {
     const epoch = ++selection.current;
     setError(""); setMessage(""); setPreview(null); setReport(null);
-    const result = await cashCall(`${base}/${reportId}`, reportResponse);
+    const result = await cashCall(`/v1/projects/${encodeURIComponent(project)}/reports/${reportId}`, reportResponse);
     if (selection.current !== epoch) return;
     if (result.ok) setReport(result.data); else refuse(result.error, result.status);
   }
@@ -66,6 +66,23 @@ export function InstitutionalReports() {
   }
   const submit = (work: (form: FormData) => Promise<void>) => (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); void work(new FormData(event.currentTarget)); };
   const request = (form: FormData, audience: string) => ({ audience, runId: field(form, "runId"), cashReviewId: field(form, "cashReviewId"), reviewerIds: idList(field(form, "reviewers")), approvalsRequired: Number(field(form, "approvals")), dissent: field(form, "dissent") });
+  /** Record or clear an error in the run behind this report, then read the report again. */
+  async function mark(kind: "holds" | "releases", body: unknown) {
+    const epoch = selection.current, id = report!.reportId;
+    setBusy(true); setError(""); setMessage("");
+    const result = await post(`/v1/projects/${encodeURIComponent(projectId)}/run-impacts/${report!.source.runId}/${kind}`, impactResponse, body);
+    setBusy(false);
+    if (selection.current !== epoch) return;
+    if (!result.ok) return setError(result.error);
+    await open(id);
+    const { held, reports: affected, fundingApplicationIds } = result.data;
+    setMessage(held ? `Error recorded. It affects ${affected.length} ${affected.length === 1 ? "report" : "reports"} and ${fundingApplicationIds.length} funding ${fundingApplicationIds.length === 1 ? "application" : "applications"}.` : "Error cleared.");
+  }
+  function decision(form: FormData) {
+    const chosen = field(form, "decision"), conditional = chosen === "approve_with_conditions";
+    return { kind: "decide", subjectDigest: report!.subjectDigest, decision: chosen, rationale: field(form, "rationale"), conditions: conditional ? [{ id: "condition-1", statement: field(form, "condition"), dueAt: `${field(form, "conditionDue")}T23:59:59Z`,
+      amount: { currency: report!.projection.definition.currency, minor: toMinor(field(form, "conditionAmount"), report!.projection.definition.minorDigits) } }] : [] };
+  }
   async function previewCopy(copyId: string) {
     const epoch = selection.current, result = await cashCall(`${base}/${report!.reportId}/copies/${copyId}`, copyResponse);
     if (selection.current !== epoch) return;
@@ -74,6 +91,7 @@ export function InstitutionalReports() {
 
   return <div className="col" style={{ gap: 16, minWidth: 0 }}>
     <RecipientCopies />
+    <MyQuestions onOpen={(project, id) => void choose(project).then(() => open(id, project))} />
     <section className="card col" aria-labelledby="project-reports">
       <h2 className="b" id="project-reports">Reports in a project</h2>
       <label className="col sm">Project
@@ -108,12 +126,43 @@ export function InstitutionalReports() {
         <p className="sm">{report.review.approvals.length} of {report.review.approvalsRequired} required approvals. {report.review.dissentRule === "blocks" ? "One disagreement stops the report." : "A disagreement is recorded and shown with the report."}</p>
         {report.review.decisions.length ? <ul className="sm" aria-label="Decisions">{report.review.decisions.map((d, i) => <li key={i}><code>{d.reviewerId}</code> · {words(d.decision)}{d.counted ? "" : " (reviewer no longer has access)"} · {d.rationale}</li>)}</ul> : <p className="sm mu">No decision yet.</p>}
         {report.review.conditions.length > 0 && <ul className="sm" aria-label="Conditions">{report.review.conditions.map(c => <li key={c.id}>{c.statement} · due {day(c.dueAt)} · {words(c.state)}</li>)}</ul>}
-        <form className="col" onSubmit={submit(form => change(`${base}/${report.reportId}/decisions`, { kind: "decide", subjectDigest: report.subjectDigest, decision: field(form, "decision"), rationale: field(form, "rationale"), conditions: [] }, "Decision recorded."))}>
+        <form className="col" onSubmit={submit(form => change(`${base}/${report.reportId}/decisions`, decision(form), "Decision recorded."))}>
           <label className="col sm">Your decision on version {report.revision}
-            <select className="btn" name="decision" required defaultValue=""><option value="" disabled>Choose</option><option value="approve">Approve</option><option value="request_changes">Ask for changes</option><option value="reject">Reject</option></select></label>
+            <select className="btn" name="decision" required defaultValue=""><option value="" disabled>Choose</option><option value="approve">Approve</option><option value="approve_with_conditions">Approve with a condition</option><option value="request_changes">Ask for changes</option><option value="reject">Reject</option></select></label>
           <label className="col sm">Reason<input className="btn" name="rationale" required maxLength={2000} /></label>
+          <details><summary className="sm">Condition, if you chose one</summary>
+            <label className="col sm">What has to happen<input className="btn" name="condition" maxLength={500} /></label>
+            <label className="col sm">Amount in {report.projection.definition.currency}<input className="btn" name="conditionAmount" inputMode="decimal" /></label>
+            <label className="col sm">Last day<input className="btn" type="date" name="conditionDue" /></label></details>
           <button className="btn wrap" disabled={busy}>Record decision</button>
         </form>
+      </section>
+      <section className="card col" aria-labelledby="report-questions">
+        <h2 className="b" id="report-questions">Questions</h2>
+        {report.questions.length ? <ul className="sm col" aria-label="Questions">{report.questions.map(q => <li key={q.threadId}>
+          <b>{q.question}</b> · asked of version {q.askedOfRevision}{q.figureId && <> about {report.projection.sections.flatMap(s => s.rows).find(r => r.figureId === q.figureId)?.label ?? q.figureId}</>} · for <code>{q.assigneeId}</code> · due {day(q.dueAt)} · {q.state === "open" ? "Open" : "Answered"}
+          {q.blocks && <b> {q.blocks === "asked_of_older_revision" ? "Asked of an earlier version, so it has to be asked again." : q.blocks === "assignee_left" ? "The person asked has left. Reassign it." : "Stops this report until it is answered."}</b>}
+          {q.comments.map((c, i) => <p key={i} className="sm mu"><code>{c.actorId}</code> · version {c.artifactRevision} · {c.body}</p>)}
+          {q.blocks === "asked_of_older_revision" ? <button type="button" className="btn s" disabled={busy} onClick={() => void change(`${base}/${report.reportId}/questions`, { kind: "carry_forward", threadId: q.threadId, revision: q.revision }, "Question asked again of this version.")}>Ask it of this version</button>
+            : q.state === "open" && <details><summary className="sm">Reply, answer or reassign</summary>
+              <form className="col" onSubmit={submit(form => change(`${base}/${report.reportId}/questions`, { threadId: q.threadId, revision: q.revision, ...reply(form) }, "Recorded."))}>
+                <label className="col sm">What do you want to do<select className="btn" name="kind"><option value="comment">Comment</option><option value="resolve">Answer and close</option><option value="reassign">Give it to someone else</option></select></label>
+                <label className="col sm">Text<input className="btn" name="text" required maxLength={2000} /></label>
+                <label className="col sm">SHA-256 of the evidence, to close it<input className="btn" name="evidence" pattern="[0-9a-f]{64}" /></label>
+                <label className="col sm">New person&apos;s member ID, to reassign it<input className="btn" name="assignee" /></label>
+                <button className="btn wrap" disabled={busy}>Send</button>
+              </form></details>}
+        </li>)}</ul> : <p className="sm mu">No questions.</p>}
+        <details><summary className="sm b">Ask a question</summary>
+          <form className="col" onSubmit={submit(form => change(`${base}/${report.reportId}/questions`, { kind: "open", figureId: field(form, "figureId") || null, question: field(form, "question"), material: form.has("material"), assigneeId: field(form, "assigneeId"), role: field(form, "role"), dueAt: `${field(form, "due")}T23:59:59Z` }, "Question sent."))}>
+            <label className="col sm">Question<input className="btn" name="question" required maxLength={2000} /></label>
+            <label className="col sm">About<select className="btn" name="figureId"><option value="">The whole report</option>{figureOptions(report).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+            <label className="col sm">Member ID of the person to answer<input className="btn" name="assigneeId" required /></label>
+            <label className="col sm">They answer as<select className="btn" name="role"><option value="preparer">Someone who prepares reports</option><option value="reviewer">A reviewer</option></select></label>
+            <label className="col sm">Due<input className="btn" type="date" name="due" required /></label>
+            <label className="row sm"><input type="checkbox" name="material" /> Important: stop the report until it is answered</label>
+            <button className="btn wrap" disabled={busy}>Send question</button>
+          </form></details>
       </section>
       <section className="card col" aria-labelledby="report-copies">
         <h2 className="b" id="report-copies">Copies for named readers</h2>
@@ -133,7 +182,7 @@ export function InstitutionalReports() {
             <label className="col sm">Purpose (letters, digits and hyphens)<input className="btn" name="purpose" required pattern="[A-Za-z0-9_\-]{1,128}" /></label>
             <label className="col sm">Last day it can be opened<input className="btn" type="date" name="expires" required /></label>
             <fieldset className="col sm"><legend>Figures to include</legend>
-              {[...new Map(report.projection.sections.flatMap(s => s.rows.map(r => [r.figureId, r.label] as const)))].map(([id, label]) => <label key={id} className="row"><input type="checkbox" name="figure" value={id} /> {label}</label>)}
+              {figureOptions(report).map(([id, label]) => <label key={id} className="row"><input type="checkbox" name="figure" value={id} /> {label}</label>)}
             </fieldset>
             <button className="btn wrap" disabled={busy}>Prepare copy</button>
           </form></details>}
@@ -149,6 +198,18 @@ export function InstitutionalReports() {
             <SourceFields /><label className="col sm">What was wrong<input className="btn" name="reason" required maxLength={2000} /></label>
             <button className="btn wrap" disabled={busy}>Prepare corrected version</button>
           </form></details>
+        {report.blocked.includes("source_held") ? <details><summary className="sm b">Clear the recorded error</summary>
+          <form className="col" onSubmit={submit(form => mark("releases", { reason: field(form, "reason") }))}>
+            <label className="col sm">Why the run is right<input className="btn" name="reason" required maxLength={2000} /></label>
+            <button className="btn wrap" disabled={busy}>Clear error</button>
+          </form></details> : <details><summary className="sm b">Record an error in the run</summary>
+          <form className="col" onSubmit={submit(form => mark("holds", { cause: field(form, "cause"), materiality: field(form, "materiality"), reason: field(form, "reason") }))}>
+            <p className="sm">Every report, copy and funding application that uses this run stops at once.</p>
+            <label className="col sm">Cause<select className="btn" name="cause"><option value="source_error">Wrong source data</option><option value="arithmetic_defect">Wrong calculation</option></select></label>
+            <label className="col sm">Does it matter<select className="btn" name="materiality"><option value="undetermined">Not known yet</option><option value="material">Yes</option><option value="not_material">No</option></select></label>
+            <label className="col sm">What is wrong<input className="btn" name="reason" required maxLength={2000} /></label>
+            <button className="btn wrap" disabled={busy}>Record error</button>
+          </form></details>}
         <details><summary className="sm b">Withdraw this report</summary>
           <form className="col" onSubmit={submit(form => change(`${base}/${report.reportId}/withdrawal`, { reason: field(form, "reason") }, "Report withdrawn."))}>
             <label className="col sm">Reason<input className="btn" name="reason" required maxLength={2000} /></label>
@@ -157,6 +218,17 @@ export function InstitutionalReports() {
       </section>
     </article>}
   </div>;
+}
+
+const figureOptions = (report: Report) => [...new Map(report.projection.sections.flatMap(s => s.rows.map(r => [r.figureId, r.label] as const)))];
+/** "1,250.5" with 2 digits is "125050". Anything else is sent as typed, and the owner refuses it. */
+function toMinor(text: string, digits: number) {
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(text.replaceAll(",", ""));
+  return match && (match[2] ?? "").length <= digits ? BigInt(match[1] + (match[2] ?? "").padEnd(digits, "0")).toString() : text;
+}
+function reply(form: FormData) {
+  const kind = field(form, "kind"), said = field(form, "text");
+  return kind === "resolve" ? { kind, rationale: said, evidenceSha256: field(form, "evidence") } : kind === "reassign" ? { kind, reason: said, assigneeId: field(form, "assignee") } : { kind, body: said, mentions: [] };
 }
 
 function SourceFields() {
@@ -184,6 +256,18 @@ function Figures({ projection }: { projection: Projection }) {
       {section.rows.length > 0 && <Table label={section.title} head={["Figure", "Amount"]} rows={section.rows.map(r => [<>{r.label}{r.caveats.map(c => <span key={c} className="xs mu" style={{ display: "block" }}>{c}</span>)}</>, r.minor === null ? r.omission ?? "Not available" : formatMinor(r.minor, definition.minorDigits, definition.currency)])} />}
       {section.withheld > 0 && <p className="sm">{section.withheld} {section.withheld === 1 ? "figure is" : "figures are"} withheld.</p>}
     </div>)}</div>;
+}
+
+/** Open questions for the signed-in person, by due date. The list carries no question text or amount. */
+function MyQuestions({ onOpen }: { onOpen: (projectId: string, reportId: string) => void }) {
+  const [items, setItems] = useState<z.infer<typeof questionsResponse>["items"]>([]);
+  useEffect(() => { void cashCall("/v1/report-questions", questionsResponse).then(result => { if (result.ok) setItems(result.data.items); }); }, []);
+  if (!items.length) return null;
+  return <section className="card col" aria-labelledby="my-questions">
+    <h2 className="b" id="my-questions">Waiting for your answer</h2>
+    <ul className="sm" aria-label="Questions for you">{items.map(item => <li key={item.reportId + item.threadId}>
+      <button type="button" className="btn s wrap" onClick={() => onOpen(item.projectId, item.reportId)}>{item.projectId} · due {day(item.dueAt)}</button>{item.overdue && <b> Overdue</b>}</li>)}</ul>
+  </section>;
 }
 
 /** Copies addressed to the signed-in person, who needs no access to the project. */

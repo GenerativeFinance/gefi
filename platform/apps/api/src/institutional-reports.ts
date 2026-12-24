@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import type { CashReviewDecisionRow, CashReviewRow, CashRunRow, MemoryStore, ReportRecordRow } from "@gefi/db";
 import { canonical, digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
+import { approvalBlockers, emptyHandoffs, HandoffEvent, inbox, recordHandoff, type HandoffLog, type InboxItem, type Visibility } from "@gefi/schemas/domain/project-handoffs";
 import { downstreamUse, openReview, recordReview, ReviewEvent, type ReviewRecord } from "@gefi/schemas/domain/review-decisions";
 import { buildProjection, DisclosurePolicy, prepareCopy, renderPackage, type Figure, type Projection, type ReportDefinition, type ReportPackage } from "@gefi/schemas/domain/reviewed-reports";
 import { CashFlowArtifactV1 } from "@gefi/schemas/financial-cash-v1";
@@ -16,6 +17,7 @@ const text = z.string().trim().min(1).max(2000);
 const Key = z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/);
 const READ = ["runs:read", "evidence:read", "models:read"] as const;
 const WRITE = [...READ, "evidence:write"] as const;
+const AUTHORS = ["owner", "admin", "analyst", "developer"];
 const REVIEW = [...READ, "results:review"] as const;
 
 export const ReportRequest = z.strictObject({
@@ -32,6 +34,15 @@ export const ReportDecision = z.discriminatedUnion("kind", [
 ]);
 export const CopyRequest = z.strictObject({ recipientId: z.uuid(), purpose: Id, expiresAt: Timestamp, allowedFigureIds: z.array(Id).min(1).max(200), minimumContributors: z.number().int().min(2).max(1000) });
 export const CopyDecision = z.strictObject({ copyDigest: Digest, decision: z.enum(["approve", "reject"]), rationale: text });
+/** A question about the current version (#1558). `role` is who has to answer; `target` names one figure of the report. */
+export const ReportQuestion = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("open"), figureId: Id.nullable(), question: text, material: z.boolean(), assigneeId: z.uuid(), role: z.enum(["reviewer", "preparer"]), dueAt: Timestamp }),
+  z.strictObject({ kind: z.literal("comment"), threadId: Id, revision: z.number().int().positive(), body: text, mentions: z.array(z.uuid()).max(20) }),
+  z.strictObject({ kind: z.literal("edit"), threadId: Id, revision: z.number().int().positive(), question: text }),
+  z.strictObject({ kind: z.literal("reassign"), threadId: Id, revision: z.number().int().positive(), assigneeId: z.uuid(), reason: text }),
+  z.strictObject({ kind: z.literal("resolve"), threadId: Id, revision: z.number().int().positive(), rationale: text, evidenceSha256: Digest }),
+  z.strictObject({ kind: z.literal("carry_forward"), threadId: Id, revision: z.number().int().positive() }),
+]);
 const Reason = z.strictObject({ reason: text });
 export const RunHold = z.strictObject({ cause: z.enum(["source_error", "arithmetic_defect"]), materiality: z.enum(["material", "not_material", "undetermined"]), reason: text });
 
@@ -58,6 +69,8 @@ export type ReportCore = {
   tenant: string;
   tx<T>(principal: Principal, work: (state: MemoryStore, actor: Principal, accessFor: AccessFor) => Promise<T>): Promise<T>;
   canReview(state: MemoryStore, userId: string, scope: { projectId: string }): boolean;
+  /** Whether a member with one of these roles holds every permission in the project now. */
+  holds(state: MemoryStore, userId: string, projectId: string, permissions: readonly string[], roles: readonly string[]): boolean;
   source(state: MemoryStore, projectId: string, runId: string, reviewId: string): Promise<ReportSourceResult>;
 };
 
@@ -216,6 +229,19 @@ export function institutionalReportMethods(core: ReportCore) {
     return record;
   }
 
+  /** Who may answer in this project now: people who can review results, and people who can prepare reports. */
+  const visibilityIn = (state: MemoryStore, projectId: string): Visibility => state.memberships.filter(m => m.organizationId === tenant).map(m => ({ subjectId: m.userId, projectId,
+    roles: [...(core.canReview(state, m.userId, { projectId }) ? ["reviewer"] : []), ...(core.holds(state, m.userId, projectId, WRITE, AUTHORS) ? ["preparer"] : [])] })).filter(v => v.roles.length);
+  /** The stored questions. Each was checked against the access of its own time, so replaying them needs none. */
+  function questionsOf(rows: readonly ReportRecordRow[]): HandoffLog {
+    let log = emptyHandoffs;
+    const events = rowsOf<HandoffEvent>(rows, "question").map(e => e.record), people = [...new Set(events.flatMap(e => [e.actorId, ...("assigneeId" in e ? [e.assigneeId] : []), ...(e.kind === "comment" ? e.mentions : [])]))];
+    const everyone: Visibility = rows.length ? people.map(subjectId => ({ subjectId, projectId: rows[0]!.projectId, roles: ["reviewer", "preparer"] })) : [];
+    for (const event of events) { const next = recordHandoff(log, event, everyone); if (next.result !== "recorded") throw new Error("report_history_changed"); log = next.log; }
+    return log;
+  }
+  const artifactOf = (issue: Stored<IssueRecord>) => ({ projectId: issue.row.projectId, artifactId: issue.row.reportId, revision: issue.record.revision, sha256: issue.row.subjectDigest! });
+
   /** Whether the latest revision may be used now, and why not. Rights, review, holds and figures are all checked again. */
   async function evaluate(tx: { state: MemoryStore; now: Date }, rows: readonly ReportRecordRow[]) {
     const issues = rowsOf<IssueRecord>(rows, "issue"), issue = issues.at(-1)!, { row, record } = issue;
@@ -228,7 +254,9 @@ export function institutionalReportMethods(core: ReportCore) {
     const withdrawn = rowsOf<z.infer<typeof Reason>>(rows, "withdrawal").at(-1);
     if (withdrawn) blocked.push("report_withdrawn");
     if (!use.allowed) blocked.push(`report_${use.status}`);
-    return { issues, issue, use, blocked: blocked.sort(), withdrawn, shareable: source.ok && source.shareable };
+    const questions = questionsOf(rows), blockers = approvalBlockers(questions, artifactOf(issue), visibilityIn(tx.state, row.projectId));
+    if (blockers.length) blocked.push("report_question_open");
+    return { issues, issue, use, blocked: blocked.sort(), questions, blockers, withdrawn, shareable: source.ok && source.shareable };
   }
   type Evaluation = Awaited<ReturnType<typeof evaluate>>;
 
@@ -269,6 +297,9 @@ export function institutionalReportMethods(core: ReportCore) {
       review: { reviewerIds: issue.record.reviewerIds, approvalsRequired: issue.record.approvalsRequired, dissentRule: issue.record.dissent, status: use.status, approvals: use.approvals, conditions: use.conditions.map(c => ({ ...c, ...stated(c.id, c.setBy) })), outstanding: use.outstanding,
         dissent: use.dissent.map(d => ({ reviewerId: d.reviewerId, decision: d.decision, rationale: rationale(d.rationaleRef) })),
         decisions: everyone.events.filter(e => e.kind === "decide").map(e => ({ reviewerId: e.actorId, decision: e.decision, rationale: rationale(e.id), at: e.at, counted: core.canReview(tx.state, e.actorId, { projectId }) })) },
+      /** An answer or a comment never changes a figure or counts as an approval. */
+      questions: now.questions.threads.map(({ id, artifact, target, comments, ...thread }) => ({ threadId: id, askedOfRevision: artifact.revision, figureId: target?.id ?? null, ...thread, comments,
+        blocks: now.blockers.find(b => b.threadId === id)?.reason ?? null })).sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt)),
       projection: issue.record.projection, figureIds: issue.record.figures.map(f => f.id),
       revisions: issues.map(({ row, record }) => ({ revision: record.revision, subjectDigest: row.subjectDigest!, runId: record.runId, reason: record.reason, changes: record.changes, at: row.createdAt.toISOString() })),
       withdrawal: now.withdrawn ? { reason: now.withdrawn.record.reason, at: now.withdrawn.row.createdAt.toISOString() } : null, copies,
@@ -323,9 +354,42 @@ export function institutionalReportMethods(core: ReportCore) {
         const { result } = recordReview(await panelReview(tx.state, issue, rows, true), event);
         if (result === "grant_unknown" || result === "self_review") throw new AccessError(403, "assigned_independent_reviewer_required");
         if (result !== "recorded") throw new Error(`report_${result}`);
+        if (event.kind === "decide" && event.decision.startsWith("approve") && (await evaluate(tx, rows)).blockers.length) throw new Error("report_question_open");
         await save({ kind: "review", record: { event, rationale }, subjectDigest: issue.row.subjectDigest! });
       });
     },
+    /** Ask, discuss, reassign or settle a question. It gives its assignee no access and changes no figure or approval. */
+    askAboutReport(principal: Principal, projectId: string, reportId: string, key: string, raw: unknown) {
+      const input = ReportQuestion.parse(raw);
+      return change(principal, projectId, reportId, key, READ, input, async (tx, rows, save) => {
+        requireOpen(rows);
+        const visibility = visibilityIn(tx.state, projectId);
+        if (!visibility.some(v => v.subjectId === tx.actor.userId)) throw new AccessError(403, "permission_denied");
+        const issue = rowsOf<IssueRecord>(rows, "issue").at(-1)!, common = { id: `event-${rows.length + 1}`, at: tx.now.toISOString(), actorId: tx.actor.userId };
+        if (input.kind === "open" && input.figureId !== null && !issue.record.figures.some(f => f.id === input.figureId)) throw new Error("report_figure_unknown");
+        const { figureId, ...opened } = input.kind === "open" ? input : { ...input, figureId: null };
+        const event = HandoffEvent.parse({ ...opened, ...common, ...(input.kind === "open" ? { threadId: `question-${rows.length + 1}`, artifact: artifactOf(issue), target: figureId === null ? null : { type: "metric", id: figureId } } : {}),
+          ...(input.kind === "carry_forward" ? { artifact: artifactOf(issue) } : {}) });
+        const { result } = recordHandoff(questionsOf(rows), event, visibility);
+        if (result === "not_found") throw new AccessError(404, "report_question_not_found");
+        if (result === "resolver_not_permitted") throw new AccessError(403, "report_question_not_yours");
+        if (result !== "recorded") throw new Error(`report_${result}`);
+        await save({ kind: "question", record: event });
+      });
+    },
+    /** Open questions for the caller across projects, by due date. No question text, figure or project the caller cannot see. */
+    myReportQuestions: (principal: Principal) => core.tx(principal, async (state, actor) => {
+      const items: (InboxItem & { reportId: string; projectId: string })[] = [], now = new Date().toISOString();
+      const mine = state.reportRecords.filter(row => row.organizationId === tenant && row.kind === "question" && (row.record as { assigneeId?: string } | null)?.assigneeId === actor.userId);
+      for (const reportId of new Set(mine.map(row => row.reportId))) {
+        const { projectId } = mine.find(row => row.reportId === reportId)!, visibility = visibilityIn(state, projectId);
+        if (!visibility.some(v => v.subjectId === actor.userId)) continue;
+        const rows = await verified(state, projectId, reportId);
+        if (!rows.some(row => row.kind === "withdrawal")) items.push(...inbox(questionsOf(rows), actor.userId, visibility, now).items.map(item => ({ ...item, reportId, projectId })));
+      }
+      items.sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt) || (a.reportId + a.threadId < b.reportId + b.threadId ? -1 : 1));
+      return { unread: items.length, items };
+    }),
     reviseReport(principal: Principal, projectId: string, reportId: string, key: string, raw: unknown) {
       const input = ReportRevision.parse(raw);
       return change(principal, projectId, reportId, key, WRITE, input, async (tx, rows, save) => {

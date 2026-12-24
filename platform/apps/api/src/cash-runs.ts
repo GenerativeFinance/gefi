@@ -354,7 +354,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
 
   return {
     ...reviews,
-    reports: institutionalReportMethods({ tenant, tx, canReview: authority.canReview, source: reportSource }),
+    reports: institutionalReportMethods({ tenant, tx, canReview: authority.canReview, holds: authority.holds, source: reportSource }),
     async execute(principal: Principal, key: string, raw: unknown) {
       if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
       const input = CashRunInput.parse(raw);

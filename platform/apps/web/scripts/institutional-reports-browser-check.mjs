@@ -41,6 +41,17 @@ async function decide(person, decision = "approve") {
   return page;
 }
 
+async function answerAs(finance) {
+  await finance.reload({ waitUntil: "networkidle" });
+  await finance.getByRole("list", { name: "Questions for you" }).getByRole("button").click();
+  await finance.getByText("Reply, answer or reassign", { exact: true }).click();
+  await finance.getByRole("combobox", { name: "What do you want to do" }).selectOption("resolve");
+  await finance.getByLabel("Text", { exact: true }).fill("Signed copy read");
+  await finance.getByLabel(/^SHA-256 of the evidence/).fill("a".repeat(64));
+  await finance.getByRole("button", { name: "Send", exact: true }).click();
+  await finance.getByText("Recorded.", { exact: true }).waitFor();
+}
+
 try {
   const finance = await as("finance");
   await finance.getByRole("combobox", { name: "Project", exact: true }).selectOption(facts.project);
@@ -56,6 +67,23 @@ try {
   await finance.getByText("Report prepared. Its reviewers can now decide.").waitFor();
   assert.equal(await status(finance).innerText(), "Not released");
   await finance.getByText("8,200.00 USD").first().waitFor(); // 10,000 + 6 x (1,200 - 1,500)
+
+  // An important question stops the approval until the person asked has answered it.
+  const chair = await as("chair");
+  await openReport(chair);
+  await chair.getByText("Ask a question", { exact: true }).click();
+  await chair.getByLabel("Question", { exact: true }).fill("Is the June receipt signed?");
+  await chair.getByLabel("Member ID of the person to answer").fill(facts.people.finance);
+  await chair.getByLabel("Due", { exact: true }).fill("2098-01-01");
+  await chair.getByRole("checkbox", { name: /^Important/ }).check();
+  await chair.getByRole("button", { name: "Send question" }).click();
+  await chair.getByText("Stops this report until it is answered.").waitFor();
+  await chair.getByRole("combobox", { name: /^Your decision/ }).selectOption("approve");
+  await chair.getByLabel("Reason", { exact: true }).first().fill("Looks right");
+  await chair.getByRole("button", { name: "Record decision" }).click();
+  await chair.getByRole("alert").getByText("An important question about this report is still open.").waitFor();
+  assert.equal(await status(chair).innerText(), "Not released", "a refused action keeps the report on screen");
+  await answerAs(finance);
 
   const first = await decide("chair");
   assert.equal(await status(first).innerText(), "Not released");
@@ -105,9 +133,39 @@ try {
   assert.equal(await board.getByRole("button", { name: "Open (recorded)" }).count(), 0);
   await board.getByRole("button", { name: "I have read this" }).click();
   await board.getByText("Do not rely on the copy you opened.").waitFor({ state: "detached" });
+
+  // A conditional approval of the corrected version, then an error in its run.
+  await chair.reload({ waitUntil: "networkidle" });
+  await openReport(chair);
+  await chair.getByRole("heading", { name: "Board report · version 2" }).waitFor();
+  // The question belonged to version 1, so version 2 waits until it is asked and answered again.
+  await chair.getByRole("button", { name: "Ask it of this version" }).click();
+  await chair.getByText("Question asked again of this version.").waitFor();
+  await answerAs(finance);
+  await chair.reload({ waitUntil: "networkidle" });
+  await openReport(chair);
+  await chair.getByRole("combobox", { name: /^Your decision/ }).selectOption("approve_with_conditions");
+  await chair.getByLabel("Reason", { exact: true }).first().fill("Once the deposit arrives");
+  await chair.getByText("Condition, if you chose one", { exact: true }).click();
+  await chair.getByLabel("What has to happen").fill("Deposit received");
+  await chair.getByLabel("Amount in USD").fill("500.00");
+  await chair.getByLabel("Last day", { exact: true }).fill("2098-01-01");
+  await chair.getByRole("button", { name: "Record decision" }).click();
+  await chair.getByText("Decision recorded.").waitFor();
+  assert.match(await chair.getByRole("list", { name: "Conditions" }).innerText(), /Deposit received · due 2098-01-01 · open/);
+  await chair.getByText("Record an error in the run", { exact: true }).click();
+  await chair.getByLabel("What is wrong", { exact: true }).fill("Receipts were entered in thousands");
+  await chair.getByRole("button", { name: "Record error" }).click();
+  await chair.getByText("Error recorded. It affects 1 report and 0 funding applications.").waitFor();
+  await chair.getByText("An error was recorded in the calculation behind this report.").waitFor();
+  await chair.screenshot({ path: `${output}/held-report.png`, fullPage: true });
   assert.deepEqual(errors, []);
   console.log("institutional reports browser check passed");
 } catch (error) {
-  for (const context of browser.contexts()) for (const page of context.pages()) console.error("alerts:", await page.getByRole("alert").allInnerTexts());
+  console.error("page errors:", errors);
+  for (const [i, page] of browser.contexts().flatMap(context => context.pages()).entries()) {
+    console.error("alerts:", await page.getByRole("alert").allInnerTexts());
+    await page.screenshot({ path: `${output}/failed-${i}.png`, fullPage: true });
+  }
   throw error;
 } finally { await browser.close(); }

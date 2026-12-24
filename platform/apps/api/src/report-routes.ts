@@ -38,6 +38,7 @@ export function registerReportRoutes(app: Hono<AppEnv>, repo: Repository, tenant
   app.get(report, c => run(c, async (s, who) => c.json(await s.readReport(who, p(c, "projectId"), uuid(c, "reportId")))));
   app.get(`${report}/files`, c => run(c, async (s, who) => c.json(await s.readReportFiles(who, p(c, "projectId"), uuid(c, "reportId")))));
   app.post(`${report}/decisions`, limit, c => run(c, async (s, who) => c.json(await s.decideReport(who, p(c, "projectId"), uuid(c, "reportId"), key(c), await c.req.json()))));
+  app.post(`${report}/questions`, limit, c => run(c, async (s, who) => c.json(await s.askAboutReport(who, p(c, "projectId"), uuid(c, "reportId"), key(c), await c.req.json()))));
   app.post(`${report}/revisions`, limit, c => run(c, async (s, who) => c.json(await s.reviseReport(who, p(c, "projectId"), uuid(c, "reportId"), key(c), await c.req.json()), 201)));
   app.post(`${report}/withdrawal`, limit, c => run(c, async (s, who) => c.json(await s.withdrawReport(who, p(c, "projectId"), uuid(c, "reportId"), key(c), await c.req.json()))));
   app.post(`${report}/copies`, limit, c => run(c, async (s, who) => c.json(await s.prepareReportCopy(who, p(c, "projectId"), uuid(c, "reportId"), key(c), await c.req.json()), 201)));
@@ -48,6 +49,7 @@ export function registerReportRoutes(app: Hono<AppEnv>, repo: Repository, tenant
   app.post(`${project}/run-impacts/:runId/holds`, limit, c => run(c, async (s, who) => c.json(await s.holdRun(who, p(c, "projectId"), p(c, "runId"), key(c), await c.req.json()))));
   app.post(`${project}/run-impacts/:runId/releases`, limit, c => run(c, async (s, who) => c.json(await s.releaseRun(who, p(c, "projectId"), p(c, "runId"), key(c), await c.req.json()))));
 
+  app.get("/v1/report-questions", c => run(c, async (s, who) => c.json(await s.myReportQuestions(who))));
   app.get("/v1/report-copies", c => run(c, async (s, who) => c.json(await s.myReportCopies(who))));
   // An opening is recorded, so it is a POST. A refusal names its reason and carries no content.
   app.post("/v1/report-copies/:copyId/openings", limit, c => run(c, async (s, who) => { const opened = await s.openReportCopy(who, uuid(c, "copyId"), key(c), await c.req.json()); return c.json(opened, opened.files ? 200 : 409); }));

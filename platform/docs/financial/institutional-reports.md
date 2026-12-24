@@ -1,6 +1,6 @@
 # Stored institutional reports
 
-Issues: #1551 (review and dissent), #1552 (board, committee and risk reports), #1553 (disclosure to named readers) and #1556 (errors and corrections).
+Issues: #1551 (review and dissent), #1552 (board, committee and risk reports), #1553 (disclosure to named readers), #1556 (errors and corrections) and #1558 (questions).
 Synthetic data only. Counsel review of the data policy is still outstanding (#1257).
 
 ## What it does
@@ -11,6 +11,8 @@ Synthetic data only. Counsel review of the data policy is still outstanding (#12
 4. The reader opens it without gaining access to the project. Each opening is recorded, and so is each refusal.
 5. A person who can review results may record an error in a run. Every report, copy and funding application that uses it stops at once. Someone else must lift the hold.
 6. A corrected version keeps the earlier one, lists exact differences, ends the earlier copies and asks each reader who opened one to confirm the notice.
+7. Anyone who prepares or reviews reports can ask a question about a version or one figure. An important question stops approval and release
+   until the person asked, who cannot be the one who asked it, answers it with evidence. A corrected version asks it again.
 
 Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0046_report_records.sql`.
 
@@ -30,7 +32,8 @@ A copy is refused when the shown figures would reveal a withheld one. The prepar
 - Nothing is emailed or scheduled. Recurring delivery (#1554) is not stored yet.
 - A file that was opened cannot be recalled. The notice records only that its reader confirmed it.
 - A database restored from before a withdrawal does not know about that withdrawal. Recorded deletions and withdrawals must be applied again before it serves anyone (#1539).
-- Conditional approvals and error holds are available through the API and have no form on the page yet.
+- A question can only be asked about a report. Other work in a project has no question list yet.
+- Nobody is notified outside the page. The list of open questions carries no question text or amount.
 - Audit events are written directly until the chained writer (#1864) is merged.
 
 ## Run the checks

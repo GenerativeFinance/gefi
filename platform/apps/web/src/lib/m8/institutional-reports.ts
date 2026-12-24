@@ -13,6 +13,8 @@ export const reportResponse = z.object({
   review: z.object({ reviewerIds: z.array(z.string()), approvalsRequired: z.number().int(), approvals: z.array(z.string()), dissentRule: z.string(),
     conditions: z.array(z.object({ id: z.string(), statement: z.string(), dueAt: z.string(), state: z.string() })),
     decisions: z.array(z.object({ reviewerId: z.string(), decision: z.string(), rationale: z.string(), at: z.string(), counted: z.boolean() })) }),
+  questions: z.array(z.object({ threadId: z.string(), askedOfRevision: z.number().int(), figureId: z.string().nullable(), question: z.string(), material: z.boolean(), askedBy: z.string(), assigneeId: z.string(), role: z.string(), dueAt: z.string(),
+    revision: z.number().int(), state: z.enum(["open", "resolved"]), blocks: z.string().nullable(), comments: z.array(z.object({ at: z.string(), actorId: z.string(), artifactRevision: z.number().int(), body: z.string() })) })),
   projection,
   revisions: z.array(z.object({ revision: z.number().int(), reason: z.string().nullable(), at: z.string(),
     changes: z.array(z.object({ figureId: z.string(), label: z.string(), currency: z.string(), originalMinor: minor.nullable(), revisedMinor: minor.nullable() })) })),
@@ -22,6 +24,8 @@ export const reportResponse = z.object({
 });
 export const reportsResponse = z.object({ reports: z.array(z.object({ reportId: z.string(), audience: z.string(), revision: z.number().int(), status: z.string(), blocked: z.array(z.string()), preparedAt: z.string() })) });
 export const inboxResponse = z.object({ copies: z.array(z.object({ copyId: z.string(), audience: z.string(), periodFrom: z.string(), periodTo: z.string(), purpose: z.string(), expiresAt: z.string(), state: z.string(), opened: z.boolean(), noticeWaiting: z.boolean() })) });
+export const questionsResponse = z.object({ unread: z.number().int(), items: z.array(z.object({ threadId: z.string(), reportId: z.string(), projectId: z.string(), dueAt: z.string(), evidence: z.string(), overdue: z.boolean() })) });
+export const impactResponse = z.object({ held: z.boolean(), reports: z.array(z.object({ reportId: z.string(), status: z.string() })), fundingApplicationIds: z.array(z.string()) });
 export const openedResponse = z.object({ copyId: z.string(), outcome: z.literal("served"), files: z.array(z.object({ path: z.string(), text: z.string() })) });
 export const copyResponse = z.object({ copyId: z.string(), copyDigest: z.string(), projection });
 export const acknowledgedResponse = z.object({ copyId: z.string(), noticeWaiting: z.boolean() });
@@ -35,6 +39,10 @@ export const AUDIENCE: Record<string, string> = { board: "Board report", investm
 const REASONS: Record<string, string> = {
   report_pending: "The reviewers have not all approved yet.", report_changes_requested: "A reviewer asked for changes.", report_rejected: "The review ended in a rejection.", report_dissent_blocks: "A reviewer disagrees, and this panel's rule is that one disagreement stops the report.",
   report_conditions_open: "An approval has a condition that is still open.", report_condition_expired: "A condition of the approval was missed.", report_reassessment_required: "The evidence does not meet a condition, so the reviewer has to look again.",
+  report_question_open: "An important question about this report is still open.", report_question_not_found: "That question is not one you can act on.", report_question_not_yours: "Only the person asked, who did not ask it, can answer. Only the person who asked can reword it.",
+  report_assignee_not_permitted: "That person cannot take this question in this project now.", report_mention_not_permitted: "One of the people named cannot see this project.", report_edit_conflict: "Someone changed this question after you opened it. Read it again first.",
+  report_already_resolved: "This question is already answered.", report_artifact_not_newer: "The question already belongs to this version.", report_due_in_past: "The due date has passed.",
+  report_source_not_held: "No error is recorded for this run.", independent_release_required: "Someone other than the person who recorded the error has to clear it.",
   report_withdrawn: "This report was withdrawn.", source_rights_lapsed: "The data provider's permission for the data behind this report has ended.", source_approval_lapsed: "The cash result behind this report no longer has a current approval.",
   source_held: "An error was recorded in the calculation behind this report.", source_changed: "The stored calculation no longer matches this report.", source_unavailable: "The cash result behind this report cannot be read.",
   source_integrity_failed: "The stored calculation failed its integrity check.", source_rejected: "The cash result behind this report was rejected.", source_stale: "The cash result behind this report changed after it was approved.",

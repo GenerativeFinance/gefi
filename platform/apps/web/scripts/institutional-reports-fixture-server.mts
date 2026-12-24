@@ -23,7 +23,7 @@ await migrate(drizzle(admin), { migrationsFolder: fileURLToPath(new URL('../../.
 const repository = postgresRepository(url), { app, call, producer } = await openApp(repository);
 await provision(admin, repository, producer);
 const facts = { project: PROJECT, base: await approvedRun(call, 'base', 'browser-base'), downside: await approvedRun(call, 'downside', 'browser-downside'),
-  people: { chair: id('chair'), risk: id('risk'), board: id('board') } };
+  people: { finance: id('finance'), chair: id('chair'), risk: id('risk'), board: id('board') } };
 
 createServer(async (request, response) => {
   if (request.url === '/__fixture/facts') { response.writeHead(200, { 'content-type': 'application/json' }); response.end(JSON.stringify(facts)); return; }

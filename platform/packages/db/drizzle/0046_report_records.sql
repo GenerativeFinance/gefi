@@ -24,7 +24,7 @@ CREATE TABLE "domain_report_records" (
 		"sequence" > 0 AND "report_id" ~ '^[A-Za-z0-9_-]{1,128}$' AND "idempotency_key" ~ '^[A-Za-z0-9:_-]{1,128}$'
 		AND "record_digest" ~ '^[0-9a-f]{64}$' AND "input_hash" ~ '^[0-9a-f]{64}$'
 		AND ("previous_digest" IS NULL) = ("sequence" = 1) AND ("previous_digest" IS NULL OR "previous_digest" ~ '^[0-9a-f]{64}$')
-		AND "kind" IN ('issue','review','withdrawal','copy','copy_review','revocation','opening','acknowledgment','hold','release')
+		AND "kind" IN ('issue','review','withdrawal','copy','copy_review','revocation','opening','acknowledgment','question','hold','release')
 		AND ("subject_digest" IS NULL OR "subject_digest" ~ '^[0-9a-f]{64}$')
 		AND ("kind" IN ('issue','review','copy','copy_review','opening','hold','release')) = ("subject_digest" IS NOT NULL)
 		AND ("kind" IN ('copy','copy_review','revocation','opening','acknowledgment')) = ("copy_id" IS NOT NULL)
@@ -66,9 +66,15 @@ BEGIN
   END IF;
   SELECT * INTO issue FROM domain_report_records WHERE organization_id = NEW.organization_id
     AND report_id = NEW.report_id AND kind = 'issue' ORDER BY sequence DESC LIMIT 1;
-  IF NEW.kind IN ('issue','review','withdrawal','copy') AND EXISTS (SELECT 1 FROM domain_report_records w
+  IF NEW.kind IN ('issue','review','withdrawal','copy','question') AND EXISTS (SELECT 1 FROM domain_report_records w
       WHERE w.organization_id = NEW.organization_id AND w.report_id = NEW.report_id AND w.kind = 'withdrawal') THEN
     RAISE EXCEPTION 'the report was withdrawn' USING ERRCODE = '23514';
+  END IF;
+  -- #1558: whoever asked a question cannot be the one who settles it.
+  IF NEW.kind = 'question' AND NEW.record->>'kind' = 'resolve' AND NOT EXISTS (SELECT 1 FROM domain_report_records asked
+      WHERE asked.organization_id = NEW.organization_id AND asked.report_id = NEW.report_id AND asked.kind = 'question'
+      AND asked.record->>'kind' = 'open' AND asked.record->>'threadId' = NEW.record->>'threadId' AND asked.actor_id <> NEW.actor_id) THEN
+    RAISE EXCEPTION 'a question is settled by another person' USING ERRCODE = '23514';
   END IF;
   IF NEW.kind = 'review' AND NEW.subject_digest IS DISTINCT FROM issue.subject_digest THEN
     RAISE EXCEPTION 'a review names the current revision' USING ERRCODE = '23514';

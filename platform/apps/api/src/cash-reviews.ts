@@ -36,15 +36,17 @@ export function cashReviewMethods(core: CashReviewCore) {
   const scopeOf = (row: CashRunRow) => ({ tenantId: tenant, projectId: row.projectId });
 
   /** Current authority of one assigned member, read from durable rows so every viewer computes the same status. */
-  function canReview(state: MemoryStore, userId: string, row: Pick<CashRunRow, "projectId">) {
+  const canReview = (state: MemoryStore, userId: string, row: Pick<CashRunRow, "projectId">) => holds(state, userId, row.projectId, REVIEW, REVIEW_ROLES);
+  /** Whether a current member with one of these roles holds every permission in an open project now. */
+  function holds(state: MemoryStore, userId: string, projectId: string, permissions: readonly string[], roles: readonly string[]) {
     const user = state.users.find(candidate => candidate.id === userId && !candidate.disabledAt);
     const member = user && state.memberships.find(m => m.userId === userId && m.organizationId === tenant);
-    if (!member || !REVIEW_ROLES.includes(member.role)) return false;
+    if (!member || !roles.includes(member.role)) return false;
     const now = new Date();
-    const grant = state.projectGrants.find(g => g.organizationId === tenant && g.projectId === row.projectId && g.userId === userId &&
+    const grant = state.projectGrants.find(g => g.organizationId === tenant && g.projectId === projectId && g.userId === userId &&
       g.revokedAt === null && (g.expiresAt === null || g.expiresAt > now));
-    const project = state.domainProjects.some(p => p.organizationId === tenant && p.id === row.projectId && p.archivedAt === null);
-    return !!grant && project && REVIEW.every(permission => grant.permissions.includes(permission));
+    const project = state.domainProjects.some(p => p.organizationId === tenant && p.id === projectId && p.archivedAt === null);
+    return !!grant && project && permissions.every(permission => grant.permissions.includes(permission));
   }
 
   async function bindingOf(record: CashRunRecord, row: CashRunRow) {
@@ -99,7 +101,7 @@ export function cashReviewMethods(core: CashReviewCore) {
 
   return {
     /** For the report service: the same status and reviewer rules, read inside the caller's transaction. */
-    authority: { canReview, view, findReview },
+    authority: { canReview, holds, view, findReview },
     async requestReview(principal: Principal, runId: string, key: string, raw: unknown) {
       if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
       const input = CashReviewRequest.parse(raw);

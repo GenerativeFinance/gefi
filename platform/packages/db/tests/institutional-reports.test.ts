@@ -9,7 +9,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { approvedCashDigests } from "../../../apps/api/src/funding-records.js";
-import { copyResponse, inboxResponse, openedResponse, reportResponse, reportsResponse } from "../../../apps/web/src/lib/m8/institutional-reports.js";
+import { copyResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse } from "../../../apps/web/src/lib/m8/institutional-reports.js";
 import { verifyPackage } from "../../schemas/src/domain/reviewed-reports.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
@@ -161,7 +161,8 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     const opened = (await open("board", copy.copyId)).body;
     await call("finance", "POST", `${reports}/${reportId}/revisions`, { report: request(downside, { dissent: "recorded" }), reason: "Corrected" });
     await decide("risk", reportId, approve((await read(reportId)).subjectDigest, { decision: "approve_with_conditions", conditions: [{ id: "c", statement: "Paid", dueAt: "2098-01-01T00:00:00Z", amount: { currency: "USD", minor: "1" } }] }));
-    for (const [schema, body] of [[reportResponse, await read(reportId)], [reportsResponse, await get("reader", reports)], [inboxResponse, await get("board", "/v1/report-copies")], [openedResponse, opened],
+    await call("chair", "POST", `${reports}/${reportId}/questions`, { kind: "open", figureId: "closing", question: "Why?", material: false, assigneeId: id("finance"), role: "preparer", dueAt: "2098-01-01T00:00:00Z" });
+    for (const [schema, body] of [[reportResponse, await read(reportId)], [reportsResponse, await get("reader", reports)], [inboxResponse, await get("board", "/v1/report-copies")], [openedResponse, opened], [questionsResponse, await get("finance", "/v1/report-questions")],
       [copyResponse, await get("reader", `${reports}/${reportId}/copies/${copy.copyId}`)]] as const) expect(schema.safeParse(body).error?.issues ?? []).toEqual([]);
   });
 
@@ -228,6 +229,41 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect((await read(reportId)).copies[0].notice).toMatchObject({ state: "acknowledged" });
   });
 
+  it("stops a report while an important question is open, and asks it again of a corrected version", async () => {
+    const report = await create(base), { reportId } = report, dueAt = "2098-01-01T00:00:00Z";
+    const say = (person: Person, body: object, key?: string) => call(person, "POST", `${reports}/${reportId}/questions`, body, key);
+    const ask = { kind: "open", figureId: "receipts", question: "Is the June receipt signed?", material: true, assigneeId: id("finance"), role: "preparer", dueAt };
+    expect((await say("reader", ask)).status).toBe(403);
+    expect((await say("chair", { ...ask, assigneeId: id("board") })).body).toEqual({ error: "report_assignee_not_permitted" });
+    expect((await say("chair", { ...ask, figureId: "payroll" })).body).toEqual({ error: "report_figure_unknown" });
+    const asked = await say("chair", ask, "one-question");
+    expect((await say("chair", ask, "one-question")).body.questions).toHaveLength(1);
+    const { threadId } = asked.body.questions[0], inboxOf = async (person: Person) => (await call(person, "GET", "/v1/report-questions")).body.items.filter((i: { reportId: string }) => i.reportId === reportId);
+    expect(await inboxOf("finance")).toEqual([{ threadId, reportId, projectId: PROJECT, dueAt, ownerId: id("finance"), role: "preparer", evidence: "missing", overdue: false }]);
+    expect(JSON.stringify(await inboxOf("finance"))).not.toContain("June");
+    expect((await decide("risk", reportId, approve(report.subjectDigest))).body).toEqual({ error: "report_question_open" });
+    expect((await say("risk", { kind: "comment", threadId, revision: 1, body: "I read the contract", mentions: [id("board")] })).body).toEqual({ error: "report_mention_not_permitted" });
+    expect((await say("risk", { kind: "comment", threadId, revision: 1, body: "I read the contract", mentions: [id("chair")] })).status).toBe(200);
+    expect((await say("finance", { kind: "comment", threadId, revision: 1, body: "Late", mentions: [] })).body).toEqual({ error: "report_edit_conflict" });
+    const answer = { kind: "resolve", threadId, rationale: "Signed copy read", evidenceSha256: sha("contract") };
+    expect((await say("chair", { ...answer, revision: 2 })).body).toEqual({ error: "report_question_not_yours" });
+    // Losing project access empties the list without saying what was in it, and the question can move to somebody else.
+    await admin`update domain_project_grants set revoked_at = now() where user_id = ${id("finance")} and project_id = ${PROJECT}`;
+    expect(await inboxOf("finance")).toEqual([]);
+    expect((await read(reportId)).questions[0].blocks).toBe("assignee_left");
+    await admin`update domain_project_grants set revoked_at = null where user_id = ${id("finance")} and project_id = ${PROJECT}`;
+    expect((await say("finance", { ...answer, revision: 2 })).body).toMatchObject({ questions: [{ state: "resolved", blocks: null }], blocked: ["report_pending"] });
+    // A comment or an answer is not an approval, and a new version asks the question again.
+    const revised = await call("finance", "POST", `${reports}/${reportId}/revisions`, { report: request(downside), reason: "Receipts corrected" });
+    expect(revised.body).toMatchObject({ blocked: ["report_pending", "report_question_open"], questions: [{ blocks: "asked_of_older_revision", comments: [{ artifactRevision: 1 }] }] });
+    await say("chair", { kind: "carry_forward", threadId, revision: 3 });
+    await say("finance", { kind: "reassign", threadId, revision: 4, assigneeId: id("audit"), reason: "Audit holds the file" });
+    expect((await inboxOf("audit")).length).toBe(1);
+    expect((await say("audit", { ...answer, revision: 5 })).body).toMatchObject({ questions: [{ state: "resolved", askedOfRevision: 2 }] });
+    for (const person of ["chair", "risk"] as const) await decide(person, reportId, approve(revised.body.subjectDigest));
+    expect((await read(reportId)).status).toBe("released");
+  });
+
   it("refuses a direct writer who skips the rules, edits history or reaches another organization", async () => {
     const { reportId } = await released(base), copy = await shared(reportId);
     const [last] = await admin`select * from domain_report_records where report_id = ${reportId} order by sequence desc limit 1`;
@@ -243,6 +279,11 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect(await write({ ...opening, created_at: new Date("2099-01-01") })).toBe("23514");
     expect(await write({ ...opening, subject_digest: sha("other") })).toBe("23514");
     expect(await write({ kind: "review", subject_digest: (await read(reportId)).subjectDigest, actor_id: id("finance") })).toBe("23514");
+    await call("chair", "POST", `${reports}/${reportId}/questions`, { kind: "open", figureId: null, question: "Why?", material: false, assigneeId: id("finance"), role: "preparer", dueAt: "2098-01-01T00:00:00Z" });
+    Object.assign(last!, (await admin`select * from domain_report_records where report_id = ${reportId} order by sequence desc limit 1`)[0]);
+    const settle = { kind: "question", record: admin.json({ kind: "resolve", threadId: (last!.record as { threadId: string }).threadId }) };
+    expect(await write({ ...settle, actor_id: id("chair") })).toBe("23514");
+    expect(await write({ ...settle, actor_id: id("finance") })).toBe("accepted");
     expect(await write({ kind: "review", subject_digest: sha("old"), actor_id: id("chair") })).toBe("23514");
     expect(await write({ kind: "copy_review", copy_id: copy.copyId, subject_digest: copy.copyDigest, outcome: "approve", actor_id: id("board") })).toBe("23514");
     expect(await write({ kind: "withdrawal", sequence: last!.sequence + 2 })).toBe("23505");
