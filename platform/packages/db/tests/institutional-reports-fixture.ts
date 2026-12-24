@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import type postgres from "postgres";
 import { createApp } from "../../../apps/api/src/index.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { createFundingRecords } from "../../../apps/api/src/funding-records.js";
 import { cashOptionsFromEnvironment, createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import type { Repository } from "../src/index.js";
@@ -40,6 +41,9 @@ export async function openApp(repository: Repository) {
   return { app, producer: cash.producer, call };
 }
 export type Call = Awaited<ReturnType<typeof openApp>>["call"];
+
+/** Funding has no route yet (#1254), so the test calls its service as the same people. */
+export const fundingAs = (repository: Repository, person: Person) => createFundingRecords(repository, { organizationId: ORG, subject: subject(person) });
 
 export async function provision(admin: postgres.Sql, repository: Repository, producer: Awaited<ReturnType<typeof openApp>>["producer"]) {
   await admin`insert into organizations(id, name, slug) values (${ORG}, 'Report fixture', 'report-fixture'), (${OTHER}, 'Other fixture', 'other-fixture')`;

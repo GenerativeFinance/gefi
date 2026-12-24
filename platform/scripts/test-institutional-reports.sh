@@ -37,3 +37,13 @@ run_suite postgres-institutional-reports tests/institutional-reports.test.ts
 "$pg_bin/pg_restore" -d gefi_reports_restored --exit-on-error "$fixture/reports.dump"
 TEST_REPORT_RESTORED_URL=postgresql:///gefi_reports_restored \
   run_suite postgres-institutional-reports-restore tests/institutional-reports-restore.test.ts
+
+"$pg_bin/createdb" gefi_journey
+export TEST_JOURNEY_DATABASE_URL=postgresql:///gefi_journey
+export TEST_JOURNEY_HANDOFF="$fixture/journey.json"
+run_suite postgres-institutional-journey tests/institutional-journey.test.ts
+"$pg_bin/pg_dump" -Fc -d gefi_journey > "$fixture/journey.dump"
+"$pg_bin/createdb" gefi_journey_restored
+"$pg_bin/pg_restore" -d gefi_journey_restored --exit-on-error "$fixture/journey.dump"
+TEST_JOURNEY_RESTORED_URL=postgresql:///gefi_journey_restored \
+  run_suite postgres-institutional-journey-restore tests/institutional-journey-restore.test.ts

@@ -88,6 +88,8 @@ POSTGRES_FIXTURES = {
     "test-institutional-reports.sh": {
         "postgres-institutional-reports": "tests/institutional-reports.test.ts",
         "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
+        "postgres-institutional-journey": "tests/institutional-journey.test.ts",
+        "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
     },
     "test-deposit-evidence.sh": {
         "postgres-deposit-evidence": "tests/deposit-retention-evidence.test.ts",
@@ -162,6 +164,18 @@ POSTGRES_LIVE_CASES = {
     )),
     "postgres-institutional-reports-restore": (
         "institutional reports after a database restore reads the same history and still refuses the withdrawn data",),
+    "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (
+        "calculates on authorized data, and a report waits for its reviewers",
+        "carries the same run into a funding application that a second person approves",
+        "does not let permission to calculate become permission to send a result out",
+        "stops the application when the call closes, its deadline passes or a reviewer leaves",
+        "records an opening once when the server dies before it answers and the request is sent again",
+        "stops the report, the copy and the application on one recorded error, and carries the correction through",
+        "exports once for a person to submit, and records what the funder said without changing cash",
+        "stops new deliveries when the data provider withdraws, keeps the history, and hands it to the restore test",
+    )),
+    "postgres-institutional-journey-restore": (
+        "the institution's case after a database restore keeps the report, the application, the award and the audit events, and still refuses both deliveries",),
     "postgres-venture-round-pack": tuple(
         f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
         for experiment in ("GF-M31", "GF-M32", "GF-M38")),
