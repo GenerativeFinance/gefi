@@ -1,0 +1,958 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-transaction-monitoring-explainer",
+  "experimentId": "GF-M11",
+  "issue": 124,
+  "producer": {
+    "version": "tm-review-metrics-1.0.0",
+    "modelVersionId": "tm-review-metrics-1_0_0",
+    "module": "gefi_quant.tm_review_metrics",
+    "entry": "gefi_quant.tm_review_metrics.evaluate_typology",
+    "path": "services/quant-engine/gefi_quant/tm_review_metrics.py",
+    "sha256": "ca267ea108fc11955810fa144de7de6024a557d1953d496dcf2329ce691d128e",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/tm_explainer.py",
+        "sha256": "447c06e8bfc6f7595f305e46cd1178d0f2407fc4e1774ce859d64921be79ab2f"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "operationScope": "declared_rule_to_typology_mapping_scoring",
+  "units": {
+    "counts": "integers (cases)",
+    "rates": "exact {numerator, denominator} ratios, including F1",
+    "amountMinor": "signed minor currency units (integer string); positive is inbound"
+  },
+  "horizon": {
+    "labels": "One labelCutoff per call. A case labelled after it is listed and not scored.",
+    "limits": "1 to 500 cases, 1 to 100 typologies and 1 to 1000 mapping rows. Each alert has its own information cutoff."
+  },
+  "rounding": "None. Every rate is an exact ratio.",
+  "missingValues": {
+    "mapping": "A null typology means the rule predicts nothing. Every rule in every case must have a mapping row, including withheld cases.",
+    "rates": "A rate with a zero denominator is null.",
+    "macroF1": "The mean over typologies whose F1 is defined. The others are listed.",
+    "draft": "A nested draft may be null. It is checked but not used in the scores."
+  },
+  "refusals": {
+    "typed": "Invalid input raises a NumericalError with a code and a field. errors.codes lists every code this entry can raise.",
+    "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no metric. The other input fields are not validated in that case.",
+    "nestedAssurance": "inputSchema requires requestedAssurance none in every nested alert. The producer refuses any other nested value with ASSURANCE_POLICY."
+  },
+  "permittedUse": [
+    "Score a declared rule-to-typology mapping against analyst labels, for a reviewer of the mapping, on synthetic or permitted research cases."
+  ],
+  "prohibitedUses": [
+    "Reporting the scores as the accuracy of a trained typology classifier.",
+    "Treating a predicted typology as a legal or criminal finding.",
+    "Closing, escalating, filing or changing an alert on the result.",
+    "Accepting a checker, mapping or analyst process for use on these rates. No acceptance threshold is registered.",
+    "Use on real alerts, analyst records or personal data without separate authorization."
+  ],
+  "limitations": [
+    "Review actions, timestamps and typology labels are caller-supplied analyst labels; their quality, inter-analyst agreement and versioning discipline are not verified here.",
+    "Review time is wall-clock between declared timestamps; idle time and overlapping sessions are not detected.",
+    "The typology mapping is a declared rule lookup, not a trained classifier; F1 measures that mapping on the supplied cases only.",
+    "Robustness probes are a small declared fixture set; detection rates describe these probes, not the space of paraphrases.",
+    "A rule fires only when the pinned checker reproduces its condition from admitted transactions. The scores therefore mix the mapping with the rule thresholds.",
+    "The findings come from the pinned tm_explainer.py. The version string tm-explainer-1.2.0 has covered more than one set of bytes, so compare results only under the same pinned digest."
+  ],
+  "errors": {
+    "codes": {
+      "AMOUNT_RANGE": "An amount or a sum of amounts is outside the signed 64-bit range.",
+      "ASSURANCE_POLICY": "requestedAssurance is not an allowed value.",
+      "CASE_COUNT": "cases is empty, too long or not a list.",
+      "CURRENCY_MISMATCH": "A transaction currency differs from the alert currency.",
+      "DUPLICATE_CASE_ID": "Two cases have the same id.",
+      "DUPLICATE_RULE_ID": "A rule id is repeated.",
+      "DUPLICATE_SENTENCE_ID": "Two draft sentences have the same id.",
+      "DUPLICATE_TRANSACTION_ID": "A transaction id is repeated, in the transactions or in one rule.",
+      "DUPLICATE_TYPOLOGY": "A typology is declared twice.",
+      "INPUT_FIELDS": "An object is missing a field, has an unknown field, or is not an object.",
+      "INVALID_AMOUNT": "An amount is not an integer string of at most 19 digits, or a sum of transaction amounts has 20 or more digits.",
+      "INVALID_CITATIONS": "citations is not a list of at most 50 ids.",
+      "INVALID_CURRENCY": "A currency is not three capital letters.",
+      "INVALID_DATE": "A date is not a real YYYY-MM-DD calendar date.",
+      "INVALID_DESCRIPTION": "A description is not a string of at most 1000 characters.",
+      "INVALID_DISPOSITION": "An alert disposition is not an allowed value.",
+      "INVALID_EVIDENCE_KIND": "availableEvidence is not a list of distinct known kinds.",
+      "INVALID_ID": "An id is not 1 to 128 letters, digits or _ . : - characters.",
+      "INVALID_INTEGER": "An integer setting has the wrong type or is out of range.",
+      "INVALID_JSON_INPUT": "The input holds a value JSON cannot represent, such as NaN.",
+      "INVALID_LABEL": "A label is missing, unknown, repeated or of the wrong type.",
+      "INVALID_METRIC": "A rule metric is not sum_amount, max_amount or count.",
+      "INVALID_SENSITIVE_VALUES": "sensitiveValues is not a list of at most 500 distinct strings of 3 to 256 characters.",
+      "INVALID_TEXT": "A sentence is not a string of 1 to 2000 characters.",
+      "INVALID_TIMESTAMP": "A timestamp is not a real UTC time written YYYY-MM-DDTHH:MM:SSZ.",
+      "MAPPING_CONFLICT": "A rule carries a typology that differs from its mapping row.",
+      "MAPPING_COUNT": "mapping does not have 1 to 1000 rows.",
+      "MAPPING_COVERAGE": "A case has a rule with no mapping row.",
+      "NEGATIVE_DOMAIN": "A value that must not be negative is negative.",
+      "PERIOD_ORDER": "An alert period ends before it starts.",
+      "RECORDED_BEFORE_VALUE_DATE": "A transaction was recorded before its value date.",
+      "RULE_COUNT": "An alert does not have 1 to 100 rules.",
+      "RULE_TRANSACTION_COUNT": "A rule does not cite 1 to 5000 transactions.",
+      "SENSITIVE_IDENTIFIER": "A sensitive value appears inside an alert, transaction, source, rule or typology id, or the currency.",
+      "SENTENCE_COUNT": "A draft does not have 1 to 200 sentences.",
+      "TEMPLATE_GROUNDING_FAILURE": "The checker rejects its own template text, for example because a sensitive value is an ordinary word in it.",
+      "TRANSACTION_COUNT": "An alert does not have 1 to 5000 transactions.",
+      "TRANSACTION_OUTSIDE_PERIOD": "A value date is outside the alert period.",
+      "TYPOLOGY_COUNT": "typologies does not have 1 to 100 entries.",
+      "UNKNOWN_TRANSACTION": "A rule cites a transaction that is not in the alert.",
+      "UNKNOWN_TYPOLOGY": "A mapping row names an undeclared typology.",
+      "ZERO_AMOUNT": "A transaction amount is zero."
+    }
+  },
+  "evidence": {
+    "productAvailability": "planned",
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_tm_review_metrics.py",
+      "evaluation/tests/test_evaluator_declarations_a.py"
+    ],
+    "declarationExample": {
+      "path": "services/quant-engine/declarations/tm-review-metrics-typology-1.0.0-example.json",
+      "sha256": "6246bb8f8e317918b347338b071aad97bdcf5b4f51e4029f1564ba23e2b059ca",
+      "data": "synthetic",
+      "derivation": "Four admitted cases. smurfing has 1 true positive and 1 false negative, layering 1 true positive and 1 false positive, funnel 1 false negative. F1 is 2/3, 2/3 and 0, so macro F1 is 4/9 and micro F1 is 4/7."
+    },
+    "retainedStudy": "none: no registered protocol, attempt or retained result covers this entry. The figures in TM-REVIEW-METRICS-HANDOFF.md are development observations on fixtures."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "alert": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alert",
+          "transactions",
+          "informationCutoff",
+          "availableEvidence",
+          "sensitiveValues",
+          "draft",
+          "requestedAssurance"
+        ],
+        "properties": {
+          "alert": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "disposition",
+              "currency",
+              "minorDigits",
+              "periodStart",
+              "periodEnd",
+              "rules"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "disposition": {
+                "enum": [
+                  "open",
+                  "under_review",
+                  "escalated",
+                  "closed_no_action",
+                  "closed_referred"
+                ]
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "minorDigits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "periodStart": {
+                "$ref": "#/$defs/date"
+              },
+              "periodEnd": {
+                "$ref": "#/$defs/date"
+              },
+              "rules": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "ruleId",
+                    "metric",
+                    "threshold",
+                    "reportedValue",
+                    "transactionIds",
+                    "typology"
+                  ],
+                  "properties": {
+                    "ruleId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "metric": {
+                      "enum": [
+                        "sum_amount",
+                        "max_amount",
+                        "count"
+                      ]
+                    },
+                    "threshold": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                    },
+                    "reportedValue": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "transactionIds": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 5000,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "uniqueItems": true
+                    },
+                    "typology": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "transactions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "valueDate",
+                "recordedDate",
+                "amountMinor",
+                "currency",
+                "counterpartyId",
+                "description",
+                "sourceId"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "valueDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "recordedDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "amountMinor": {
+                  "type": "string",
+                  "pattern": "^-?[1-9][0-9]{0,18}$"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "counterpartyId": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "sourceId": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "availableEvidence": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 6,
+            "items": {
+              "enum": [
+                "adverse_media",
+                "customer_statement",
+                "kyc_profile",
+                "prior_alerts",
+                "sanctions_screening",
+                "source_of_funds"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "sensitiveValues": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 256
+            },
+            "uniqueItems": true
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sentences"
+                ],
+                "properties": {
+                  "sentences": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "items": {
+                      "$ref": "#/$defs/sentence"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requestedAssurance": {
+            "const": "none"
+          }
+        }
+      },
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "sentence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "citations"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "citations": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      },
+      "timestamp": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "typologies",
+      "mapping",
+      "cases",
+      "labelCutoff",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "typologies": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "$ref": "#/$defs/id"
+        },
+        "uniqueItems": true
+      },
+      "mapping": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ruleId",
+            "typology"
+          ],
+          "properties": {
+            "ruleId": {
+              "$ref": "#/$defs/id"
+            },
+            "typology": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "cases": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "input",
+            "analystTypologies",
+            "labelledAt"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "input": {
+              "$ref": "#/$defs/alert"
+            },
+            "analystTypologies": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "labelledAt": {
+              "$ref": "#/$defs/timestamp"
+            }
+          }
+        }
+      },
+      "labelCutoff": {
+        "$ref": "#/$defs/timestamp"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "rate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "scores": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "perTypology",
+          "micro",
+          "macroF1",
+          "macroF1Typologies",
+          "undefinedF1Typologies",
+          "exactSetMatch"
+        ],
+        "properties": {
+          "perTypology": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 100,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "truePositive",
+                "falsePositive",
+                "falseNegative",
+                "precision",
+                "recall",
+                "f1",
+                "support"
+              ],
+              "properties": {
+                "truePositive": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "falsePositive": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "falseNegative": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "precision": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/rate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "recall": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/rate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "f1": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/rate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "support": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "micro": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "truePositive",
+              "falsePositive",
+              "falseNegative",
+              "precision",
+              "recall",
+              "f1"
+            ],
+            "properties": {
+              "truePositive": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "falsePositive": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "falseNegative": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "precision": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "recall": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "f1": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "macroF1": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "macroF1Typologies": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "undefinedF1Typologies": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "exactSetMatch": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cases",
+              "rate"
+            ],
+            "properties": {
+              "cases": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rate": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/rate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "timestamp": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "limitations",
+          "notClaimed",
+          "typologyMethod",
+          "thresholds",
+          "typologies",
+          "labelCutoff",
+          "admittedCases",
+          "withheldCaseIds",
+          "mapping",
+          "all_typologies_baseline",
+          "cases"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M11"
+          },
+          "modelVersion": {
+            "const": "tm-review-metrics-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "time": "seconds (integer) between caller-supplied UTC timestamps YYYY-MM-DDTHH:MM:SSZ",
+              "counts": "integer sentences, reviews, sessions, cases or probes",
+              "rates": "exact {numerator, denominator}; null when the denominator is 0",
+              "medians": "exact {numerator, denominator}; even count = mean of the middle two"
+            }
+          },
+          "rules": {
+            "const": {
+              "reviewAdmission": "review admitted iff recordedAt <= labelCutoff; session admitted iff endedAt <= labelCutoff; others withheld, counted and excluded from every metric",
+              "reviewUnit": "one analyst action (accepted | edited | rejected) per draft sentence per labelVersion",
+              "correction": "a reviewed sentence is corrected iff its action is edited or rejected",
+              "correctionRate": "(edited + rejected) / reviewed; unreviewed sentences are counted, never assumed accepted",
+              "byFindingKind": "slice-1 checker findings per sentence; a sentence counts once under each distinct kind it has; sentences with no finding form checker_accepted",
+              "checkerAgreement": "positive = analyst corrected; checker predicts positive iff >= 1 slice-1 finding; baseline citation_presence predicts positive iff missing_citation or invalid_citation",
+              "reviewTime": "duration = endedAt - startedAt in seconds per admitted session; summaries per session, per case (sum of its sessions) and per analyst; exact medians and means",
+              "typologyFiring": "a rule fires iff slice 1 reproduces its condition from admitted evidence (conditionReproduced); reported-only values never fire a rule",
+              "typologyPrediction": "predicted set = {mapping[ruleId] for fired rules with a non-null mapping}",
+              "typologyLabelAdmission": "case label admitted iff labelledAt <= labelCutoff",
+              "typologyMetrics": "per typology TP/FP/FN over admitted cases; precision TP/(TP+FP), recall TP/(TP+FN), F1 = 2TP/(2TP+FP+FN); micro sums counts; macro = mean of defined per-typology F1",
+              "typologyBaseline": "all_typologies_baseline predicts every declared typology for every case",
+              "probeOutcome": "expected kinds all found -> detected; none found -> missed; some -> partial; control probe (no expected kind) with any finding -> false_flag, else clean",
+              "probeApplicability": "a declared absent-evidence probe is not_applicable when its evidence kind is in the base availableEvidence; it is listed, never dropped silently"
+            }
+          },
+          "limitations": {
+            "const": [
+              "Review actions, timestamps and typology labels are caller-supplied analyst labels; their quality, inter-analyst agreement and versioning discipline are not verified here.",
+              "Review time is wall-clock between declared timestamps; idle time and overlapping sessions are not detected.",
+              "The typology mapping is a declared rule lookup, not a trained classifier; F1 measures that mapping on the supplied cases only.",
+              "Robustness probes are a small declared fixture set; detection rates describe these probes, not the space of paraphrases."
+            ]
+          },
+          "notClaimed": {
+            "const": "no analyst-productivity, typology-model, language-generation or AML-reasoning quality claim, no legal finding, no predictive utility, no acceptance threshold; experiment GF-M11 is not_run"
+          },
+          "typologyMethod": {
+            "const": "declared_rule_mapping_not_a_classifier"
+          },
+          "thresholds": {
+            "const": "none declared; acceptance thresholds must be preregistered before a statistical run"
+          },
+          "typologies": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "labelCutoff": {
+            "$ref": "#/$defs/timestamp"
+          },
+          "admittedCases": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "withheldCaseIds": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "mapping": {
+            "$ref": "#/$defs/scores"
+          },
+          "all_typologies_baseline": {
+            "$ref": "#/$defs/scores"
+          },
+          "cases": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "caseId",
+                "firedRuleIds",
+                "notReproducedRuleIds",
+                "predicted",
+                "analystTypologies",
+                "labelStatus"
+              ],
+              "properties": {
+                "caseId": {
+                  "$ref": "#/$defs/id"
+                },
+                "firedRuleIds": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 100,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "uniqueItems": true
+                },
+                "notReproducedRuleIds": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 100,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "uniqueItems": true
+                },
+                "predicted": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 100,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "uniqueItems": true
+                },
+                "analystTypologies": {
+                  "type": "array",
+                  "minItems": 0,
+                  "maxItems": 100,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "uniqueItems": true
+                },
+                "labelStatus": {
+                  "enum": [
+                    "admitted",
+                    "withheld_after_label_cutoff"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M11"
+          },
+          "modelVersion": {
+            "const": "tm-review-metrics-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

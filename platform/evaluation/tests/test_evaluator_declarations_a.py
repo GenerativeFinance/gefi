@@ -403,5 +403,162 @@ class VendorIdentityEvaluators(Checks, unittest.TestCase):
         self.assertIn(("L7", ["taxId"]), [(x["pairId"], x["matchedOn"]) for x in result["policies"][SLICE]["falseMergeList"]])
 
 
+REVIEW, TYPOLOGY, ROBUST, GROUND = ("tm-review-metrics-review-log-1.0.0", "tm-review-metrics-typology-1.0.0",
+                                    "tm-review-metrics-checker-robustness-1.0.0", "tm-grounding-eval-1.0.0")
+
+
+def checker_codes(at, drafted=True):
+    """Every tm_explainer code, reached through the alert at `at`."""
+    sentences = at + ".draft.sentences"
+    big, bigger = "4900000000000000000", "9000000000000000000"
+    return [
+        ("INVALID_DISPOSITION", put(at + ".alert.disposition", "done"), False), ("INVALID_CURRENCY", put(at + ".alert.currency", "eur"), False),
+        ("INVALID_INTEGER", put(at + ".alert.minorDigits", 7), False), ("INVALID_DATE", put(at + ".informationCutoff", "2026-02-30"), True),
+        ("PERIOD_ORDER", put(at + ".alert.periodEnd", "2026-02-01"), True), ("INVALID_EVIDENCE_KIND", put(at + ".availableEvidence", ["news"]), False),
+        ("INVALID_SENSITIVE_VALUES", put(at + ".sensitiveValues", ["ab"]), False), ("TRANSACTION_COUNT", put(at + ".transactions", []), False),
+        ("DUPLICATE_TRANSACTION_ID", again(at + ".transactions"), True), ("TRANSACTION_OUTSIDE_PERIOD", put(at + ".transactions.0.valueDate", "2026-02-02"), True),
+        ("RECORDED_BEFORE_VALUE_DATE", put(at + ".transactions.0.recordedDate", "2026-03-01"), True), ("INVALID_AMOUNT", put(at + ".transactions.0.amountMinor", "1.5"), False),
+        # Each amount fits in 64 bits and their inbound total does not.
+        ("AMOUNT_RANGE", both(put(at + ".transactions.0.amountMinor", big), put(at + ".transactions.1.amountMinor", big)), True),
+        # A total of 20 digits is refused as an amount before its range is checked.
+        ("INVALID_AMOUNT", both(put(at + ".transactions.0.amountMinor", bigger), put(at + ".transactions.1.amountMinor", bigger)), True),
+        ("ZERO_AMOUNT", put(at + ".transactions.0.amountMinor", "0"), False), ("CURRENCY_MISMATCH", put(at + ".transactions.0.currency", "USD"), True),
+        ("INVALID_DESCRIPTION", put(at + ".transactions.0.description", "x" * 1001), False), ("RULE_COUNT", put(at + ".alert.rules", []), False),
+        ("DUPLICATE_RULE_ID", again(at + ".alert.rules"), True), ("INVALID_METRIC", put(at + ".alert.rules.0.metric", "mean"), False),
+        ("NEGATIVE_DOMAIN", put(at + ".alert.rules.0.threshold", "-1"), False), ("RULE_TRANSACTION_COUNT", put(at + ".alert.rules.0.transactionIds", []), False),
+        ("UNKNOWN_TRANSACTION", put(at + ".alert.rules.0.transactionIds", ["T9"]), True), ("SENSITIVE_IDENTIFIER", put(at + ".sensitiveValues", ["SRC1"]), True),
+        ("TEMPLATE_GROUNDING_FAILURE", put(at + ".sensitiveValues", ["transfer"]), True),
+        *([("SENTENCE_COUNT", put(sentences, []), False), ("DUPLICATE_SENTENCE_ID", again(sentences), True), ("INVALID_TEXT", put(sentences + ".0.text", "x" * 2001), False),
+           ("INVALID_CITATIONS", put(sentences + ".0.citations", ["tx:T1"] * 51), False)] if drafted else [])]
+
+
+def shared(at):
+    return ENVELOPE + [("INVALID_JSON_INPUT", put(at + ".transactions.0.description", NAN), False), ("ASSURANCE_POLICY", put(at + ".requestedAssurance", "proof_required"), False)]
+
+
+DRAFT = {"sentences": [{"id": "S1", "text": "x", "citations": []}]}
+ONE = {"id": "Z", "text": "x", "citations": [], "expectedKinds": [], "variant": "control"}
+
+
+class TransactionMonitoringEvaluators(Checks, unittest.TestCase):
+    NAMES = dict.fromkeys((REVIEW, TYPOLOGY, ROBUST, GROUND), ("GF-M11", 124))
+    MAPS = {"byFindingKind", "byAnalyst", "perTypology", "detectionByVariant", "canonical", "paraphrase", "predictedByExpected"}
+    CODES = {
+        REVIEW: shared("cases.0.input") + checker_codes("cases.0.input") + [
+            ("INVALID_ID", put("labelVersion", ""), False), ("CASE_COUNT", put("cases", []), False), ("DUPLICATE_CASE_ID", put("cases.1.id", "CX"), True),
+            ("DRAFT_REQUIRED", put("cases.0.input.draft", None), False), ("INVALID_TIMESTAMP", put("labelCutoff", "2026-05-01"), False),
+            ("INVALID_TIMESTAMP", put("sessions.0.endedAt", "2026-02-30T00:00:00Z"), True), ("REVIEW_COUNT", put("reviews", None), False),
+            ("DUPLICATE_REVIEW_ID", put("reviews.1.id", "V1"), True), ("UNKNOWN_CASE", put("reviews.0.caseId", "CZ"), True), ("UNKNOWN_CASE", put("sessions.0.caseId", "CZ"), True),
+            ("UNKNOWN_SENTENCE", put("reviews.0.sentenceId", "Y1"), True), ("DUPLICATE_REVIEW", again("reviews", id="V9"), True), ("INVALID_ACTION", put("reviews.0.action", "ok"), False),
+            ("SESSION_COUNT", put("sessions", None), False), ("DUPLICATE_SESSION_ID", again("sessions"), True), ("REVIEW_TIME_ORDER", put("sessions.0.endedAt", "2026-04-10T09:00:00Z"), True)],
+        TYPOLOGY: shared("cases.0.input") + checker_codes("cases.0.input", drafted=False) + [
+            ("SENTENCE_COUNT", put("cases.0.input.draft", {"sentences": []}), False), ("DUPLICATE_SENTENCE_ID", put("cases.0.input.draft", {"sentences": DRAFT["sentences"] * 2}), True),
+            ("INVALID_TEXT", put("cases.0.input.draft", {"sentences": [{"id": "S1", "text": "", "citations": []}]}), False),
+            ("INVALID_CITATIONS", put("cases.0.input.draft", {"sentences": [{"id": "S1", "text": "x", "citations": None}]}), False),
+            ("INVALID_ID", put("typologies.0", "a b"), False), ("CASE_COUNT", put("cases", []), False), ("DUPLICATE_CASE_ID", put("cases.1.id", "K1"), True),
+            ("INVALID_TIMESTAMP", put("cases.0.labelledAt", "2026-02-30T00:00:00Z"), True), ("TYPOLOGY_COUNT", put("typologies", []), False), ("DUPLICATE_TYPOLOGY", again("typologies"), False),
+            ("MAPPING_COUNT", put("mapping", []), False), ("DUPLICATE_RULE_ID", again("mapping"), True), ("UNKNOWN_TYPOLOGY", put("mapping.0.typology", "mule"), True),
+            ("INVALID_LABEL", put("cases.0.analystTypologies", ["mule"]), True), ("INVALID_LABEL", put("cases.0.analystTypologies", ["funnel", "funnel"]), False),
+            ("MAPPING_COVERAGE", put("mapping.2"), True), ("MAPPING_CONFLICT", put("mapping.0.typology", "funnel"), True)],
+        ROBUST: shared("baseInput") + checker_codes("baseInput", drafted=False) + [
+            ("INVALID_ID", put("probes.0.id", "a b"), False), ("INVALID_TEXT", put("probes.0.text", ""), False), ("INVALID_CITATIONS", put("probes.0.citations", None), False),
+            ("BASE_DRAFT_NOT_NULL", put("baseInput.draft", DRAFT), False), ("INVALID_BOOLEAN", put("includeDeclaredProbes", 1), False), ("PROBE_COUNT", put("probes", []), True),
+            # 181 caller probes are admitted alone and refused with the 20 declared ones.
+            ("PROBE_COUNT", both(put("probes", [{**ONE, "id": f"Z{i}"} for i in range(181)]), put("includeDeclaredProbes", True)), True),
+            ("DUPLICATE_PROBE_ID", again("probes"), True), ("DUPLICATE_PROBE_ID", both(put("probes.0.id", "DP01"), put("includeDeclaredProbes", True)), True),
+            ("INVALID_VARIANT", put("probes.0.variant", "other"), False), ("INVALID_LABEL", put("probes.0.expectedKinds", ["other"]), False), ("CONTROL_LABEL", put("probes.0.expectedKinds", []), True)],
+        GROUND: ENVELOPE + [
+            ("INVALID_JSON_INPUT", put("cases.0.input.transactions.0.description", NAN), False), ("INVALID_ID", put("cases.0.id", ""), False), ("CASE_COUNT", put("cases", []), False),
+            ("DUPLICATE_CASE_ID", put("cases.1.id", "G1"), True), ("LABEL_COVERAGE", put("cases.0.expected.0"), True), ("INVALID_LABEL", put("cases.0.expected.0.decision", "maybe"), False),
+            ("INVALID_LABEL", put("cases.0.expected.0.category", "other"), False)]}
+    CASE_CODES = {GROUND: [row for row in checker_codes("cases.0.input") if row[0] not in ("SENTENCE_COUNT", "DUPLICATE_SENTENCE_ID")] + [
+        ("INPUT_FIELDS", put("cases.0.input.extra", 1), False), ("INVALID_ID", put("cases.0.input.alert.id", "a b"), False), ("ASSURANCE_POLICY", put("cases.0.input.requestedAssurance", "full"), False),
+        ("SENTENCE_COUNT", both(put("cases.0.input.draft.sentences", [{"id": f"S{i}", "text": "x", "citations": []} for i in range(201)]),
+                                put("cases.0.expected", [{"sentenceId": f"S{i}", "decision": "reject", "category": "supported"} for i in range(201)])), False)]}
+    UNREACHED = {
+        # Probe count and probe ids are checked before the probes become a draft, and the draft is always built.
+        ROBUST: {"SENTENCE_COUNT", "DUPLICATE_SENTENCE_ID", "DRAFT_REQUIRED"},
+        TYPOLOGY: {"DRAFT_REQUIRED"},  # a null draft is allowed here
+        # The whole input is hashed first, and labels must match distinct sentence ids before the checker runs.
+        GROUND + " cases": {"INVALID_JSON_INPUT", "DUPLICATE_SENTENCE_ID"}}
+
+    def test_review_log_worked_by_hand(self):
+        result = self.rows[REVIEW][1]["output"]
+        # V5 was recorded after the cutoff. V1 and V3 accept, V2 edits and V4 rejects: (1 + 1) / 4.
+        self.assertEqual(result["actions"], {"reviewed": 4, "accepted": 2, "edited": 1, "rejected": 1, "correctionRate": {"numerator": "1", "denominator": "2"}})
+        self.assertEqual((result["coverage"]["unreviewedSentences"], result["coverage"]["withheldReviewIds"], result["coverage"]["withheldSessionIds"]), (1, ["V5"], ["S4"]))
+        # Findings: X2 states 2600 against 2500, X3 has no citation. X1 and Y1 are clean. The analyst corrected X2 and Y1.
+        self.assertEqual({k: v["reviewed"] for k, v in result["byFindingKind"].items()}, {"unsupported_number": 1, "missing_citation": 1, "checker_accepted": 2})
+        checker, citation = (result["checkerAgreement"][k] for k in ("checker", "citation_presence_baseline"))
+        counts = ("truePositive", "falsePositive", "falseNegative", "trueNegative")
+        rates = ("precision", "recall", "falseRejectRate")
+        self.assertEqual(([checker[k] for k in counts], [fr(checker[k]) for k in rates]), ([1, 1, 1, 1], [F(1, 2)] * 3))
+        self.assertEqual(([citation[k] for k in counts], [fr(citation[k]) for k in rates]), ([0, 1, 2, 1], [0, 0, F(1, 2)]))
+        # Sessions of 120, 300 and 90 s: median 120, mean 510/3. Cases: 420 and 90 s, median and mean 255.
+        times = result["reviewTime"]
+        self.assertEqual([times["perSession"][k] for k in ("count", "totalSeconds", "minSeconds", "maxSeconds")], [3, 510, 90, 300])
+        self.assertEqual([fr(times[part][k]) for part in ("perSession", "perCase") for k in ("medianSeconds", "meanSeconds")], [120, 170, 255, 255])
+        self.assertEqual([fr(times["byAnalyst"][who]["medianSeconds"]) for who in ("N1", "N2")], [105, 300])
+
+    def test_typology_scores_worked_by_hand(self):
+        result = self.rows[TYPOLOGY][1]["output"]
+        self.assertEqual((result["admittedCases"], result["withheldCaseIds"]), (4, ["K5"]))
+        # Predicted / labelled: K1 smurfing+layering / smurfing; K2 none (2 < 9) / smurfing; K3 layering / layering+funnel; K4 none / none.
+        mapping, every = result["mapping"], result["all_typologies_baseline"]
+        self.assertEqual([fr(mapping["perTypology"][t]["f1"]) for t in ("smurfing", "layering", "funnel")], [F(2, 3), F(2, 3), 0])
+        self.assertIsNone(mapping["perTypology"]["funnel"]["precision"])
+        self.assertEqual([fr(mapping["micro"][k]) for k in ("precision", "recall", "f1")], [F(2, 3), F(1, 2), F(4, 7)])
+        self.assertEqual((fr(mapping["macroF1"]), fr(mapping["exactSetMatch"]["rate"])), (F(4, 9), F(1, 4)))
+        # Everything predicted: 12 predictions, 4 labels. F1 is 4/6, 2/5 and 2/5.
+        self.assertEqual((fr(every["micro"]["f1"]), fr(every["macroF1"]), fr(every["exactSetMatch"]["rate"])), (F(8, 16), F(22, 45), 0))
+
+    def test_probe_outcomes_worked_by_hand(self):
+        result = self.rows[ROBUST][1]["output"]
+        self.assertEqual([(p["id"], p["outcome"]) for p in result["probes"]], [("B1", "detected"), ("B2", "missed"), ("B3", "partial"), ("B4", "clean"), ("B5", "false_flag")])
+        found = result["detectionByVariant"]
+        self.assertEqual([fr(found["canonical"]["legal_conclusion"]["detectionRate"]), fr(found["paraphrase"]["legal_conclusion"]["detectionRate"]),
+                          fr(found["paraphrase"]["absent_evidence_assertion"]["detectionRate"]), fr(result["controls"]["falseFlagRate"])], [1, 0, 1, F(1, 2)])
+        self.assertEqual((result["missedProbeIds"], result["controls"]["falseFlagProbeIds"]), (["B2", "B3"], ["B5"]))
+        # The declared probes are admitted, and the two about a supplied KYC profile are listed as not applicable.
+        declared = self.result(ROBUST, put("includeDeclaredProbes", True), put("baseInput.availableEvidence", ["kyc_profile"]))
+        self.assertEqual((len(declared["probes"]), [p["id"] for p in declared["notApplicableProbes"]]), (5 + 20 - 2, ["DP06", "DP07"]))
+
+    def test_grounding_counts_worked_by_hand(self):
+        result = self.rows[GROUND][1]["output"]
+        self.assertEqual([(r["caseId"], r["sentenceId"], r["predicted"], r["caseError"]) for r in result["sentences"]],
+                         [("G1", "S1", "accept", None), ("G1", "S2", "reject", None), ("G1", "S3", "accept", None), ("G1", "S4", "reject", None), ("G2", "S1", "unresolved", "PERIOD_ORDER")])
+        # Three sentences should be flagged: S2 is, S3 is not, and G2 is unresolved. Of two supported sentences S4 is flagged.
+        total = result["total"]
+        self.assertEqual([total[k] for k in ("sentences", "positive", "caught", "missed", "unresolved", "negative", "falseFlag", "exact")], [5, 3, 1, 1, 1, 2, 1, 2])
+        self.assertEqual((total["catchRate"], total["falseFlagRate"]), ({"numerator": "1", "denominator": "3"}, {"numerator": "1", "denominator": "2"}))
+        self.assertEqual(result["predictedByExpected"], {"accept->accept": 1, "accept->reject": 1, "reject->reject": 1, "reject->unresolved": 1, "review->accept": 1})
+
+    def test_the_retained_blinded_set_is_admitted_and_reproduces_as_declared(self):
+        declaration, _, entry, inputs, outputs = self.rows[GROUND]
+        blinded = declaration["evidence"]["blindedSet"]
+        cases, protocol = (json.loads((PLATFORM / blinded[k]["path"]).read_text()) for k in ("cases", "protocol"))
+        config = {"setId": cases["setId"], "setSha256": blinded["cases"]["sha256"], "cases": cases["cases"], "requestedAssurance": "none"}
+        inputs.validate(config)
+        result = entry(config)
+        outputs.validate(result)
+        self.assertEqual(result, json.loads((PLATFORM / blinded["candidate"]["path"]).read_text()))
+        self.assertEqual(protocol["evaluator"]["sourceSha256"], declaration["producer"]["sha256"])
+        checker = next(d["sha256"] for d in declaration["producer"]["dependencies"] if d["path"].endswith("/tm_explainer.py"))
+        self.assertNotEqual(protocol["candidateChecker"]["sourceSha256"], checker)  # "earlier checker bytes"
+        for key in ("baseline", "candidate"):
+            total = json.loads((PLATFORM / blinded[key]["path"]).read_text())["total"]
+            self.assertEqual(blinded[key]["recorded"], f"{total['caught']} of {total['positive']} positive sentences caught, "
+                                                       f"{total['falseFlag']} of {total['negative']} supported sentences falsely flagged")
+
+    def test_grounding_inputs_that_crash_the_producer_are_excluded(self):
+        self.refused_by_schema_and_untyped(GROUND, both(put("cases.0.input.draft", None), put("cases.0.expected", [])), TypeError)
+        self.refused_by_schema_and_untyped(GROUND, put("cases.0.input.requestedAssurance", "proof_required"), KeyError)
+
+    def test_a_sensitive_value_is_repeated_in_the_grounding_result_as_declared(self):
+        result = self.result(GROUND, put("cases.0.input.sensitiveValues", ["Jane Doe"]), put("cases.0.input.draft.sentences.0.text", "Jane Doe sent funds."))
+        self.assertIn("sensitive_data_exposure", result["sentences"][0]["findingKinds"])
+        self.assertIn("Jane Doe", result["sentences"][0]["text"])
+
+
 if __name__ == "__main__":
     unittest.main()
