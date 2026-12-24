@@ -128,7 +128,7 @@
    "label": "Exit enterprise value",
    "kind": "Calculated",
    "text": "USD 150,000,000.00",
-   "path": "results.valuation.base.output.exitEnterpriseValueExactMinor.numerator",
+   "path": "results.valuation.base.output.exitEnterpriseValueExactMinor",
    "hint": "Exit metric × exit multiple"
   },
   {
@@ -136,7 +136,7 @@
    "label": "Exit equity value",
    "kind": "Calculated",
    "text": "USD 148,500,000.00",
-   "path": "results.valuation.base.output.exitEquityValueExactMinor.numerator",
+   "path": "results.valuation.base.output.exitEquityValueExactMinor",
    "hint": "Enterprise value less net debt, not below zero"
   },
   {
@@ -625,7 +625,7 @@
   {
    "id": "G11-S24.beyond",
    "name": "Round after the projection",
-   "condition": "next round on or after the projection's end",
+   "condition": "no zero-cash date, and the next round on or after the projection's end",
    "message": "The projection ends before the next round, so it cannot say whether cash lasts.",
    "action": "Lengthen the projection"
   },
