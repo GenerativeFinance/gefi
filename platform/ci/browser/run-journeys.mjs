@@ -71,7 +71,7 @@ async function freePort() {
 
 export function firstFailure(output) {
   const lines = output.split("\n").map((line) => line.trim()).filter(Boolean);
-  const named = lines.find((line) => /^(AssertionError|Error|TypeError|TimeoutError|locator\.|page\.)/.test(line)
+  const named = lines.find((line) => /^(AssertionError|Error|TypeError|TimeoutError|(locator|page|browser\w*|frame\w*)\.\w+:)/.test(line)
     || /\bError\b.*:/.test(line));
   return (named ?? lines.at(-1) ?? "no output").slice(0, 400);
 }
@@ -244,7 +244,7 @@ export async function main(argv = process.argv.slice(2)) {
   writeFileSync(join(evidence, "summary.json"), JSON.stringify(summary, null, 2));
   writeFileSync(join(evidence, "summary.md"), markdown(summary));
   if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, markdown(summary), { flag: "a" });
-  console.log(JSON.stringify({ passed: summary.passed, coverage, journeys: journeys.map(({ journey, state, assertions }) => ({ journey, state, assertions })), leaks: leaks.length }));
+  console.log(JSON.stringify({ passed: summary.passed, coverage, journeys: journeys.map(({ journey, state, assertions, detail }) => ({ journey, state, assertions, ...(state === "failed" && { detail }) })), leaks: leaks.length }));
   return summary.passed ? 0 : 1;
 }
 

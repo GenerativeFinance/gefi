@@ -33,8 +33,9 @@ jobs:
     timeout-minutes: 25
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      # The runner image's own Chrome. Nothing is downloaded (#1230, owner decision 3).
-      CHROMIUM_EXECUTABLE_PATH: /usr/bin/google-chrome
+      # The runner image's own Chromium. Nothing is downloaded (#1230, owner decision 3). Not its Google Chrome: since
+      # version 137 that ignores --load-extension, which the 200% zoom check needs.
+      CHROMIUM_EXECUTABLE_PATH: /usr/bin/chromium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

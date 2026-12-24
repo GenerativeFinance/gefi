@@ -7,9 +7,9 @@ informational.** None of it gates a merge, holds a credential, or runs in `pages
 `Platform / Required` stays blocked: it is the owner's decision, and comes only after a 30-PR informational pilot
 through #966.
 
-The workflow builds once and uses that build for both steps. It uses the Chrome already in GitHub's `ubuntu-24.04`
-image, so it downloads no browser. It does not yet run the browser checks a pull request edits, which `selection.py pr`
-can name.
+The workflow builds once and uses that build for both steps. It uses the Chromium already in GitHub's `ubuntu-24.04`
+image, so it downloads no browser. Google Chrome does not work: it no longer loads the extension that the 200% zoom check
+uses. It does not yet run the browser checks a pull request edits, which `selection.py pr` can name.
 
 | File | What it does |
 |---|---|

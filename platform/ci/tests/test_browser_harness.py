@@ -128,7 +128,8 @@ const exclusions = {
   both: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json" }, () => true),
   other: exclusion("comparison-outcome", {}),
 };
-console.log(JSON.stringify({ cases, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded") }));
+console.log(JSON.stringify({ cases, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded"),
+  event: firstFailure("a\\nbrowserContext.waitForEvent: Timeout 30000ms exceeded\\nNode.js v24.0.0") }));
 """
 
 
@@ -176,6 +177,7 @@ class JourneyRunnerTests(unittest.TestCase):
         self.assertTrue(all("gho_" not in json.dumps(leak) and "fixture-private" not in json.dumps(leak) for leak in result["leaks"]))
         self.assertEqual(result["journeys"], ["runway-workspace", "workspace-access", "cash-export-scope", "comparison-outcome", "a11y-structure"])
         self.assertEqual(result["first"], "locator.click: Timeout 5000ms exceeded")
+        self.assertEqual(result["event"], "browserContext.waitForEvent: Timeout 30000ms exceeded")
 
     def test_forcing_an_excluded_journey_is_refused_before_anything_runs(self):
         env = {"PATH": "/usr/bin:/bin"}
@@ -234,7 +236,7 @@ class ShapeTests(unittest.TestCase):
                 self.assertNotIn(secret, text, name)
 
     def test_only_the_informational_workflow_runs_the_harness_and_it_holds_no_credential(self):
-        # #1230 owner decisions 2 and 3 as wired: pull requests that reach the web app, and the runner's own Chrome.
+        # #1230 owner decisions 2 and 3 as wired: pull requests that reach the web app, and the runner's own Chromium.
         callers = [p.name for p in (ROOT / ".github" / "workflows").glob("*.y*ml")
                    if "ci/browser/" in "".join(line for line in p.read_text().splitlines(True) if " run:" in line or "node " in line)]
         self.assertEqual(callers, ["browser-ci.yml"])
