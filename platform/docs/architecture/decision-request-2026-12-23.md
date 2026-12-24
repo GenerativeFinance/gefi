@@ -1,6 +1,6 @@
 # Decision request · 23 December 2026
 
-This page asks for every answer still missing on #1254 to #1258: 18 open questions, and one where a
+This page asks for every answer still missing on #1254 to #1258: 12 open questions, and one where a
 default already applies. It decides nothing. Status is kept only in [`decisions.md`](decisions.md),
 and the options with their consequences are in [`decision-cards/`](decision-cards/).
 
@@ -23,19 +23,13 @@ decided". That is not approval, and it cannot sign a contract, spend money or au
 
 | Row | Question | Proposed default | Default from |
 |---|---|---|---|
-| 1254-1 | Contracting entity | None until the first paid design partner; register before any payment, customer data, data contract or creator payout | 29 Dec 2026 |
-| 1254-2 | Jurisdictions for paid users and stored data | Home jurisdiction only | 29 Dec 2026 |
-| 1254-3 | Regulated-activity stance | Research and technology provider only | 29 Dec 2026 |
-| 1254-4 | Certification wording | "Not certified" on every row | 29 Dec 2026 |
-| 1254-5 | GF-M77 to GF-M80 narrative outputs | Drafts for qualified review | 29 Dec 2026 |
-| 1254-6 | Counsel review | The pilot template before any signature; public legal texts before the first paid user | 29 Dec 2026 |
 | 1256-5 | Region | One region in the 1254-2 jurisdiction | 28 Jan 2027 |
 | 1257-3 | First public source | ECB, only when a chosen workflow needs it | 28 Jan 2027 |
 | 1257-4 | Source terms | Counsel reviews each source | 28 Jan 2027 |
 | 1257-5 | Language models | At most one provider, for public and synthetic data only | 28 Jan 2027 |
 | 1257-6 | Federation and privacy claims | Deferred until a buyer-backed consortium exists | 28 Jan 2027 |
 
-An answer to 1254-2 settles most of 1256-5 and of the open #1257 rows.
+The owner chose the home jurisdiction only (1254-2). Naming it, with counsel, settles most of 1256-5.
 
 ## 3. Financial commitments: need the owner's explicit approval to spend or charge
 
@@ -49,8 +43,9 @@ An answer to 1254-2 settles most of 1256-5 and of the open #1257 rows.
 
 ## 4. Decided by the owner, still waiting for a person
 
-| Row | What the owner decided on 23 December 2026 | What is still needed |
+| Row | What the owner decided on 23 and 24 December 2026 | What is still needed |
 |---|---|---|
+| 1254-1 to 1254-6 | The proposed defaults for the entity, jurisdictions, regulated activity, certification wording, narrative outputs and the timing of counsel review | Counsel's review of all six; which jurisdiction is "home"; the pilot template's review before any signature |
 | 1257-1, 1257-2 | Synthetic, fictional or public data only before "go"; afterwards, project life plus 90 days, or an earlier deletion request | Counsel's review of both, and of the retention table (#1253) |
 | 1256-1 | Web on Pages; API, workers and PostgreSQL in one managed region | A provider, its cost and an explicit approval to spend; the region (1256-5) |
 | 1258-7 | The founder and an external security reviewer approve the gate | The reviewer's name |

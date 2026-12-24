@@ -7,13 +7,14 @@ files that do). Session 01 maintains this file; other sessions submit updates to
 than starting another register.
 
 Snapshot: 24 December 2026 (day 10 of the plan), `main` at `a81d2693`; issue comments read on
-24 December (evidence keys in section 1). **Twenty-five of the 44 questions in #1254 to #1258 have an
-owner answer**: all of #1255 parts 1 and 3 (1255-1a to 1255-1g, 1255-3a to 1255-3c), hosting,
-identity provider, token verifier and session issuer (1256-1 to 1256-4), data held before the gate and retention after it (1257-1,
-1257-2), and the whole evidence and gate policy (1258-1 to 1258-9). Counsel has not reviewed the two
-#1257 answers. One default applies, since 15 December 2026: the partner-results store (1255-2d),
-recorded as "default applied, not decided". The other 18 questions are open, and their default dates
-are all in the future: 29 December 2026 and 28 January 2027.
+24 December (evidence keys in section 1). **Thirty-one of the 44 questions in #1254 to #1258 have an
+owner answer**: all of #1254 (1254-1 to 1254-6), all of #1255 parts 1 and 3 (1255-1a to 1255-1g,
+1255-3a to 1255-3c), hosting, identity provider, token verifier and session issuer (1256-1 to
+1256-4), data held before the gate and retention after it (1257-1, 1257-2), and the whole evidence
+and gate policy (1258-1 to 1258-9). Counsel has not reviewed the six #1254 answers or the two #1257
+answers. One default applies, since 15 December 2026: the partner-results store (1255-2d),
+recorded as "default applied, not decided". The other 12 questions are open, and their default date
+is 28 January 2027.
 [`decision-request-2026-12-23.md`](decision-request-2026-12-23.md) asks for them in one place.
 
 ## How to read and update a row
@@ -47,7 +48,8 @@ are all in the future: 29 December 2026 and 28 January 2027.
 
 | Key | What was read | Result |
 |---|---|---|
-| E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 24 Dec 2026 | No owner answer on #1254. #1254 has one comment, a work claim. #1255, #1256 and #1257 each have an answer to some of their rows (E-1255A, E-1255B, E-1255C, E-1255D, E-1256A, E-1256B, E-1257A); their other rows have none. All nine rows of #1258 are answered (E-1258A, E-1258B). [An input on a Cloudflare option](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7746283434) on #1256 is not an answer. |
+| E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 24 Dec 2026 | All six rows of #1254 are answered (E-1254A); its other comment is a work claim. #1255, #1256 and #1257 each have an answer to some of their rows (E-1255A, E-1255B, E-1255C, E-1255D, E-1256A, E-1256B, E-1257A); their other rows have none. All nine rows of #1258 are answered (E-1258A, E-1258B). [An input on a Cloudflare option](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7746283434) on #1256 is not an answer. |
+| E-1254A | [#1254 comment 8034925639](https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639), 24 Dec 2026 | The owner's answer to all six rows, given in their Session S01 chat and recorded by that session: the proposed defaults, accepted. It says counsel has not reviewed them and that which jurisdiction is "home" was not asked. It registers nothing and approves no spending. |
 | E-1255A | [#1255 comment 7973674981](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-7973674981), 23 Dec 2026 | The repository owner's answer to the first row of part 1, given in their Session 06 chat and recorded by that session on their behalf. The comment says the other six rows and parts 2 and 3 were not asked; the catalogue row was answered later (E-1255B). |
 | E-1255B | [#1255 comment 8008717545](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8008717545), 23 Dec 2026 | The owner's answer to the catalogue row, given in their Session 10 chat and recorded by that session. The other open rows were not asked. |
 | E-1256A | [#1256 comment 7973674579](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579), 23 Dec 2026 | The owner's answer to three day-15 rows, recorded the same way. Hosting was answered later (E-1256B). It changes no configuration, and the test sign-in it depends on has not been run. |
@@ -63,7 +65,7 @@ are all in the future: 29 December 2026 and 28 January 2027.
 | E-ADR3 | `ADR-0003-bias-control-layer.md` | Drafted 22 December 2026 as a proposal; accepted for rows 1258-5 and 1258-6 on the owner's answer of 23 December 2026 (E-1258B). |
 | E-775 | PR #775; #1247; `platform/docs/financial/model-evidence-register.json` | #775 merged on 20 December 2026, so GF-M39 has a routed version. #1247 (GF-M40) is open and GF-M40 has none. |
 | E-92 | [#92 comment 7604590565](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7604590565) (10 Dec 2026 23:55 UTC) and [7605470495](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7605470495) (11 Dec 2026 00:35 UTC) | Both exist and record the owner decisions in rows 92-1 to 92-3. |
-| E-1265 | [#1265 comment 8029922792](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8029922792), 24 Dec 2026 | The owner's answer to who may reproduce a stored run by its ID, given in their Session 02 chat and recorded by that session. |
+| E-1265 | [#1265 comment 8029922792](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8029922792) and [comment 8033948499](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8033948499), 24 Dec 2026 | The owner's answers to who may reproduce a stored run by its ID and whether reviewers may replay, given in their Session 02 chat and recorded by that session. |
 | E-90 | `gh api repos/GenerativeFinance/gefi/issues/90/comments` | 24 comments; the newest (15 Dec 2026 14:03 UTC) is a work claim. No owner answer on rewards. |
 | E-INV | `platform/apps/web/src/lib/site/inventory.ts` L78-L83 at `49803a89` | Unchanged since `7ea8ec55` (no commit touches the file in `7ea8ec55..49803a89`). |
 | E-D | `migration-tasks.md` L23-L32 at `7ea8ec55` (moved here by #1349); issues #58, #61, #62, #79, #81 | No owner answer recorded for D-01 to D-06; ADR-0002 is only `Proposed` (E-ADR2). |
@@ -82,12 +84,12 @@ counsel. Answer by and default from: 29 Dec 2026 (day 15).
 
 | Row | Question | Decider | Default from | Proposed default (decided only where the status says answered) | Status | Evidence | Downstream |
 |---|---|---|---|---|---|---|---|
-| [1254-1](https://github.com/GenerativeFinance/gefi/issues/1254) | Contracting entity | Owner with counsel | 29 Dec 2026 | None until the first paid design partner; register before any payment, customer data, data-provider contract or creator payout | open | E-1254 | #1251 template, #1257, #1256 region |
-| [1254-2](https://github.com/GenerativeFinance/gefi/issues/1254) | Jurisdictions for paid users and stored data | Owner with counsel | 29 Dec 2026 | Home jurisdiction only; EU or UK only on counsel's advice | open | E-1254 | #1256 region, #1257 |
-| [1254-3](https://github.com/GenerativeFinance/gefi/issues/1254) | Regulated-activity stance | Owner with counsel | 29 Dec 2026 | Research and technology provider only | open | E-1254 | #1288, #1291 |
-| [1254-4](https://github.com/GenerativeFinance/gefi/issues/1254) | Certification wording | Owner with counsel | 29 Dec 2026 | "Not certified" on every row; self-assessment row removed until a counsel-reviewed record is linked | open | E-1254 | #1288, #1291 PR 2 |
-| [1254-5](https://github.com/GenerativeFinance/gefi/issues/1254) | GF-M77 to GF-M80 narrative outputs | Owner with counsel | 29 Dec 2026 | Drafts for qualified review | open | E-1254 | #1251 template, #328 |
-| [1254-6](https://github.com/GenerativeFinance/gefi/issues/1254) | Counsel review | Owner with counsel | 29 Dec 2026 | The #1251 pilot template before any signature; public legal texts before the first paid user | open | E-1254 | #1251 |
+| [1254-1](https://github.com/GenerativeFinance/gefi/issues/1254) | Contracting entity | Owner with counsel | 29 Dec 2026 | None until the first paid design partner; register before any payment, customer data, data-provider contract or creator payout | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639) by the owner. **Counsel review is outstanding** | E-1254A | #1251 template, #1257, #1256 region |
+| [1254-2](https://github.com/GenerativeFinance/gefi/issues/1254) | Jurisdictions for paid users and stored data | Owner with counsel | 29 Dec 2026 | Home jurisdiction only; EU or UK only on counsel's advice | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639) by the owner; which jurisdiction is "home" is not recorded. **Counsel review is outstanding** | E-1254A | #1256 region, #1257 |
+| [1254-3](https://github.com/GenerativeFinance/gefi/issues/1254) | Regulated-activity stance | Owner with counsel | 29 Dec 2026 | Research and technology provider only | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639) by the owner; counsel's view of the perimeter is needed before the first paid user. **Counsel review is outstanding** | E-1254A | #1288, #1291 |
+| [1254-4](https://github.com/GenerativeFinance/gefi/issues/1254) | Certification wording | Owner with counsel | 29 Dec 2026 | "Not certified" on every row; self-assessment row removed until a counsel-reviewed record is linked | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639) by the owner; no audit engagement is recorded. **Counsel review is outstanding** | E-1254A | #1288, #1291 PR 2 |
+| [1254-5](https://github.com/GenerativeFinance/gefi/issues/1254) | GF-M77 to GF-M80 narrative outputs | Owner with counsel | 29 Dec 2026 | Drafts for qualified review | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639) by the owner. **Counsel review is outstanding** | E-1254A | #1251 template, #328 |
+| [1254-6](https://github.com/GenerativeFinance/gefi/issues/1254) | Counsel review | Owner with counsel | 29 Dec 2026 | The #1251 pilot template before any signature; public legal texts before the first paid user | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639) by the owner; the template review is `not_run`. **Counsel review is outstanding** | E-1254A | #1251 |
 
 ### #1255 · First paid workflow and design-programme rules
 
@@ -213,7 +215,8 @@ Source: <https://github.com/GenerativeFinance/gefi/issues/1265>. Decider: owner.
 
 | Row | Decision | Decider | Effective | Status | Evidence | Source and implementation |
 |---|---|---|---|---|---|---|
-| 1265-1 | `pnpm evidence:reproduce <run-id>` reproduces approved runs only ([option A](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8014194844)). Replay inside GeFi is unchanged. Whether reviewers get `replay:run` was not asked and is open | Owner | 24 Dec 2026 | answered | E-1265 | [#1265 comment 8029922792](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8029922792); built in #1919 and #1932, not yet merged |
+| 1265-1 | `pnpm evidence:reproduce <run-id>` reproduces approved runs only ([option A](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8014194844)). Replay inside GeFi is unchanged | Owner | 24 Dec 2026 | answered | E-1265 | [#1265 comment 8029922792](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8029922792); built in #1919 and #1932, not yet merged |
+| 1265-2 | Pilot reviewers may replay a stored valuation run inside GeFi before they decide, with a grant per project. The `reviewer` role still cannot start a new run | Owner | 24 Dec 2026 | answered | E-1265 | [#1265 comment 8033948499](https://github.com/GenerativeFinance/gefi/issues/1265#issuecomment-8033948499); built in #2074, not yet merged |
 
 ### #90 · Contribution reward policy (open)
 
@@ -277,5 +280,6 @@ outside this file, and on PR #1350's branch. Details: `doc-corrections-2026-12-1
 | 23 Dec 2026 | Eight owner answers recorded: 1255-1a, 1256-2 to 1256-4 and 1258-1 to 1258-4, each linked to its comment. ADR-0002 marked accepted for its three answered rows. `decision-request-2026-12-23.md` added for the 35 open rows and 1255-2d. No default applied. | Refs #1255, #1256, #1258 |
 | 23 Dec 2026, 23:30 UTC | Nine more owner answers recorded: 1255-1e, 1256-1, 1257-1, 1257-2 and 1258-5 to 1258-9, each linked to its comment. ADR-0003 accepted; ADR-0002 marked accepted for hosting too. The decision request now asks for the 26 open rows. 1257-1 and 1257-2 still need counsel. No default applied. | Refs #1255, #1256, #1257, #1258 |
 | 24 Dec 2026 | The five remaining rows of #1255 part 1 recorded as answered: 1255-1b, 1255-1c, 1255-1d, 1255-1f and 1255-1g. The decision request now asks for the 21 open rows. No default applied. | Refs #1255, #1278, #1289 |
-| 24 Dec 2026 | Row 1265-1 added: only an approved run may be reproduced by its ID. No default applied. | Refs #1265 |
+| 24 Dec 2026 | Rows 1265-1 and 1265-2 added: only an approved run may be reproduced by its ID, and pilot reviewers may replay inside GeFi. No default applied. | Refs #1265 |
 | 24 Dec 2026 | The three rows of #1255 part 3 recorded as answered: 1255-3a, 1255-3b and 1255-3c. The decision request now asks for the 18 open rows. No default applied. | Refs #1255, #1259, #1291, #1295 |
+| 24 Dec 2026 | All six rows of #1254 recorded as answered by the owner: 1254-1 to 1254-6. Counsel has not reviewed them, and the home jurisdiction is not recorded. The decision request now asks for the 12 open rows. No default applied. | Refs #1254, #1251, #1257, #1288, #1291 |
