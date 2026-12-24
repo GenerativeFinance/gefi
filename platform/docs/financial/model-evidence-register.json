@@ -19,7 +19,7 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 110,
+    "declaredVersions": 121,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 18,
     "studiesNoResults": 3,
@@ -768,6 +768,34 @@
       "referencePlans": [],
       "declaredVersions": [
         {
+          "version": "payment-calendar-1.0.0",
+          "file": "payment-calendar-arrivals-1.0.0.json",
+          "sha256": "c28eea0e2bcc0f7ad23638433fb3aa5ebc4a519aa831e18ffef9906450f57399",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "payment-calendar-1.0.0",
+          "file": "payment-calendar-schedule-1.0.0.json",
+          "sha256": "755ee96a7f8b6f55a0457e7d10951679d5b4acb3fe131f2015665a462b16b673",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "payment-route-eval-1.0.0",
+          "file": "payment-route-eval-availability-1.0.0.json",
+          "sha256": "b006063ba3e5bb71f3c7d5e4bc34fbbdc93c1c94ecd4f5bcbf9d6aee134ecbed",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "payment-route-eval-1.0.0",
+          "file": "payment-route-eval-settlement-1.0.0.json",
+          "sha256": "bd80441230e453f7f7a9e1bacb76670581b7615074f52f0fdbfd75d794f50aa4",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "payment-router-1.0.0",
           "file": "payment-router-1.0.0.json",
           "sha256": "83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518",
@@ -822,6 +850,41 @@
           "version": "kyb-graph-1.0.0",
           "file": "kyb-graph-1.0.0.json",
           "sha256": "504e672f0ca5176591841d81b9ca8af5c95977b6ed7b9995a3c9221c664083aa",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-review-metrics-1.0.0",
+          "file": "kyb-review-metrics-control-1.0.0.json",
+          "sha256": "2603d179570c4e5f52b573daa568ee50f866cc656c6fa3991e8ed4de705d78e8",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-review-metrics-1.0.0",
+          "file": "kyb-review-metrics-paths-1.0.0.json",
+          "sha256": "dbcb2831515fa699098b45030f8bff7940c8225f93e2ce4111f6a15f74d73c92",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-review-metrics-1.0.0",
+          "file": "kyb-review-metrics-reviewers-1.0.0.json",
+          "sha256": "0add423edf26da950240a1fadd248ae58614c2947e858419236b3a92c208faf0",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-source-freshness-1.0.0",
+          "file": "kyb-source-freshness-assessment-1.0.0.json",
+          "sha256": "b8c048864c9a222209a89f1185793e4d663f400a043e80f391469196161eda06",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-source-freshness-1.0.0",
+          "file": "kyb-source-freshness-cases-1.0.0.json",
+          "sha256": "53cd7f3eb33519824a04ceeb0c6b1e3de24423d61bd5a80f129222ce1ad2ac44",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -1983,6 +2046,20 @@
           "version": "fund-cash-model-1.0.0",
           "file": "fund-cash-model-1.0.0.json",
           "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "fund-cash-scenarios-1.0.0",
+          "file": "fund-cash-scenarios-forecast-error-1.0.0.json",
+          "sha256": "c306365701f2892e6613b289f18db0ce5ae8f09e0dca177887763284ed0c0b82",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "fund-cash-stress-1.0.0",
+          "file": "fund-cash-stress-reconciliation-1.0.0.json",
+          "sha256": "bd395c84fc77ba710f179aeacaa73db6921c3804349ccd63fb4319295f047c6b",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
