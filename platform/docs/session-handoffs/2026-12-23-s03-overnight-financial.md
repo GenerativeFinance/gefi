@@ -13,7 +13,7 @@ Passing tests show that the arithmetic and the refusals work as specified, on sy
 1. **Merge #1970.** It combines 17 PRs, and #2005, which fixes defects in seven of them, is now part of it. Most declaration PRs below wait for it.
 2. **Merge the other fix PRs into the branches they correct** (table below).
 3. **Merge `main` into #1865, #1867, #1891 and #1923.** When reviewed, their only failures were three page-template tests that #1842 corrected.
-4. **Fix the total-loss crash in #2036 before it merges.** Its new GF-M52 version still has it. See the comment there.
+4. **Start the cancelled "Platform / Python" job of #1970 again.** It reached its 15-minute limit; no test had failed. #2082 makes three slow test files faster.
 5. **Decide the questions in "Owner decisions".**
 
 ## Fix PRs
@@ -61,6 +61,22 @@ Each targets the branch of the PR it corrects, except #1988, #1990 and #2011. Th
 | #2062 | #1564 | Reference for the shared accounting schedule and the inflation index lag |
 | #2069 | #1236 | Seeded faults for 28 producers of 27 models, and tests for the ones missed |
 | #2071 | #1236 | The same for GF-M81, GF-M82, GF-M83, GF-M84 and GF-M91 |
+| #2078 | #1236 | The same for GF-M20, GF-M40, GF-M65, GF-M88 and GF-M92 |
+| #2079 | #1236 | The same for GF-M77 to GF-M80 |
+| #2083 | #1236 | The same for nine signal, execution and deal models |
+| #2087 | #1236 | The same for five fund and digital asset models |
+| #2090 | #1236 | The same for GF-M17, GF-M18, GF-M59, GF-M60, GF-M69, GF-M70 and GF-M89 |
+| #2092 | #1236 | The same for GF-M57, GF-M58, GF-M71, GF-M72 and GF-M74 |
+| #2093 | #1236 | The same for the extensions of GF-M21, GF-M22, GF-M33, GF-M34, GF-M36, GF-M37 and GF-M69 |
+| #2095 | #1236 | The same for GF-M53, GF-M54, GF-M56 and GF-M61 |
+| #2081 | #1236 | GF-M67: equal factor values score zero, `multifactor-ranking-1.1.0` |
+| #2085 | #1236 | GF-M67: no t-statistic for a constant rank correlation, `multifactor-walk-forward-1.1.0`. Based on #2081 |
+| #2086 | #1236 | GF-M87: known findings stay in the overall risk tier, `defi-protocol-risk-1.1.0` |
+| #2088 | #1236 | GF-M17 and GF-M18: repeated rule changes are reported, repeated unit conversions refused, 1.1.0 of both |
+| #2089 | #1238, #1236 | GF-M69: old prices are marked stale, and a loss of all capital ends the cumulative returns, `value-low-vol-1.1.0` |
+| #2091 | #1236 | GF-M74: a loss of all capital ends the compounding, and overlapping periods are not compounded, `alt-data-panel-1.1.0` |
+| #2094 | #166 | GF-M54: a bar whose outcome is not known yet is no longer scored as wrong, `reversal-detector-1.1.0` |
+| #2082 | none | Three slow evaluation test files run faster, with the same tests |
 
 ## Reviews
 
@@ -89,9 +105,9 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 | #1232 | Example replay inventory held by Session 02 | Owner sets the scope |
 | #1233 | Blocked. No component both allocates compute and meters it | Owner names the component; #1933 now offers one |
 | #1234 | #1848 with #1988 is the reference | Policy for publishing |
-| #1236 | #1845 merged; #1950, #1955, #1991, #2042, #2055, #2069, #2071 | 45 models have no fault list yet, and about 20 of those have no declared producer. The merge-blocking check (a CI change, agreed with Session 01); acceptance of the seven other equivalent faults below; where the records live |
+| #1236 | #1845 merged; #1950, #1955, #1991, #2042, #2055, #2069, #2071, #2078, #2079, #2083, #2087, #2090, #2092, #2093, #2095 | Fault lists for GF-M51, GF-M52, GF-M55, GF-M62 and GF-M63, which wait for their new versions in #2036, and for GF-M68 1.1.0 there. GF-M76 (Copilot) has no financial calculation. The other 86 models have at least one list. The merge-blocking check (a CI change, agreed with Session 01); acceptance of the 31 other equivalent faults below; where the records live |
 | #1237 | Leakage fixtures held by Session 02 | Remaining entry points |
-| #1238 | #1846 with #1990; #2053 for GF-M01; #2070 for GF-M53 | GF-M51 and GF-M63 still use old data without marking it. #2036 is adding new versions of both |
+| #1238 | #1846 with #1990; #2053 for GF-M01; #2070 for GF-M53 | GF-M51 and GF-M63 still use old data without marking it. #2036 is adding new versions of both; #2089 for GF-M69 |
 | #1240 | #1847 with #1989; #2001 | None found beyond review |
 | #1241 | The owner said on 24 December that the archives do not exist | Owner decides whether to close it as not planned |
 | #1243 | Items 1 to 3 are on `main`; #1845, #1950. Claimed by another session | Rounding policy (#1242) |
@@ -99,7 +115,7 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 
 ### Seeded faults
 
-PRs #2042, #2055, #2069 and #2071 record 1,915 one-line faults. The quant-engine tests missed 765 of them, and evaluation tests caught 131 of those. Every one is now caught except 12 that cannot change a result, which the owner has accepted. The faults are chosen, not exhaustive.
+PRs #2042, #2055, #2069, #2071, #2078, #2079, #2083, #2087, #2090, #2092, #2093 and #2095 record 4,151 one-line faults. The quant-engine tests missed 1,846 of them, and evaluation tests caught 218 of those. Every one is now caught except 36 that cannot change a result, as far as this session can show. The owner has accepted 12 of the 36. The faults are chosen, not exhaustive.
 
 An earlier count in this session said that no test noticed the missed faults. It covered only the quant-engine tests.
 
@@ -112,8 +128,15 @@ An earlier count in this session said that no test noticed the missed faults. It
 | GF-M25 statements | 1 | Equivalent | The last balance check repeats an earlier one |
 | GF-M16, GF-M27, GF-M31, GF-M42, GF-M43, GF-M44, GF-M46 | 10 | Equivalent | By argument, given in each record in #2069 |
 | GF-M81, GF-M82 | 2 | Equivalent | By argument, given in each record in #2071 |
+| GF-M65, GF-M92 | 3 | Equivalent | By argument, given in each record in #2078 |
+| GF-M36, GF-M67, GF-M68, GF-M73 | 4 | Equivalent | By argument, given in each record in #2083 |
+| GF-M59, GF-M89 | 3 | Equivalent | By argument, given in each record in #2090 |
+| GF-M70 | 1 | Probably equivalent | No difference in about 4,000 random inputs (#2090). This is bounded evidence, not a proof |
+| GF-M57, GF-M58 | 3 | Equivalent | By argument, given in each record in #2092 |
+| GF-M21, GF-M33, GF-M34, GF-M36 | 9 | Equivalent | By argument, given in each record in #2093 |
+| GF-M56 | 1 | Equivalent | By argument, given in the record in #2095 |
 
-On 24 December 2026 the owner accepted the 12 in #2069 and #2071. The seven for GF-M35, GF-M23 and GF-M25 are not accepted yet.
+On 24 December 2026 the owner accepted the 12 in #2069 and #2071. The other 31 are not accepted yet.
 
 ## Defects in versions already on `main`
 
@@ -121,7 +144,7 @@ These versions cannot be edited, so each needs a new version. #2001 pins each of
 
 | Version | Defect | Fix |
 |---|---|---|
-| `cross-sectional-reversion-1.0.0` | A return of `-1` (total loss) causes `ValueError` | none yet; ordinary data can contain it. `1.1.0` in #2036 has the same crash |
+| `cross-sectional-reversion-1.0.0` | A return of `-1` (total loss) causes `ValueError` | `1.1.0` in #2036 |
 | `credit-oracle-1.0.0` | Decimal overflow | #1477 |
 | `credit-oracle-missing-1.0.0` | The same | none yet |
 | `trade-document-review-1.0.0` | `TypeError` for a list in place of a name | #1977 |
@@ -131,6 +154,14 @@ These versions cannot be edited, so each needs a new version. #2001 pins each of
 | `carry-trade-1.0.0`, `carry-trade-1.1.0` | A quote dated in year 1 gives a result outside the schema | none yet |
 | `tm-explainer-1.2.0` | `TypeError` when a rule's `metric` or an `availableEvidence` item is a list | none yet; the declared input schema refuses the same input first |
 | `vol-arb-black76-residual-1.0.0`, `vol-arb-black76-residual-1.1.0` | `TypeError` when `calibrationQuoteIds` contains a list or an object | none yet; #2055 records it |
+| `alt-data-panel-1.0.0` | Compounds after a loss of all capital, so two such losses can show as a small one. Compounds overlapping periods | #2091 |
+| `value-low-vol-1.0.0` | Compounds after a loss of all capital: -100.1% then -100% gives -99.9999%. Uses prices of any age | #2089 |
+| `reversal-detector-1.0.0` | Scores a bar as wrong when its outcome window runs past the end of the prices | #2094 |
+| `breakout-sensitivity-1.0.0` | `TypeError` when `volatilityRegimeUpperBounds` is not a list | none yet |
+| `defi-protocol-risk-1.0.0` | Known findings can drop out of the overall risk tier | #2086 |
+| `multifactor-ranking-1.0.0`, `multifactor-walk-forward-1.0.0` | Rounding gives equal factor values a score, and a constant rank correlation a very large t-statistic | #2081, #2085 |
+| `regulatory-change-1.0.0` | A change that happens again is dropped as a duplicate | #2088 |
+| `esg-materiality-1.0.0` | Accepts the same unit conversion twice | #2088 |
 | `tax-residency-1.0.0` | One stay ending in the year 9998 takes 7 seconds | #2002 |
 
 Found while declaring existing evaluators (#2008, #2017). The declarations state each one as a limit.
@@ -206,7 +237,7 @@ Answered by the repository owner on 24 December 2026. Each is recorded on its is
 | #1759: when is a survey value known? | From its publication date | Recorded there for its author |
 | #1867: correct the 5% level for many cohorts? | Show both; the corrected one decides | Done in #1981 |
 | #1236: does an uncaught fault block a merge? | Yes, unless the owner accepts a written reason | Needs a CI change, agreed with Session 01 |
-| #1238: what happens to old observations? | The caller sets a maximum age; older data is calculated and marked stale | Done for GF-M01 in #2053 and GF-M53 in #2070; GF-M51 and GF-M63 remain |
+| #1238: what happens to old observations? | The caller sets a maximum age; older data is calculated and marked stale | Done for GF-M01 in #2053 and GF-M53 in #2070; for GF-M69 in #2089; GF-M51 and GF-M63 remain |
 | GF-M39: may a policy end before it starts? | No. The model already refused it | Test added in #1991 |
 | #1241: are the original archives available? | No | Studies that need them are to be recorded as not reproducible |
 | #2019: order of curtailment? | After degradation | Already so |
@@ -217,7 +248,7 @@ Still open:
 | Issue | Question |
 |---|---|
 | #1233 | Which component allocates and meters compute. Suggested: the durable job coordinator with the approved cap from #1933 (merged into #1864, not yet on `main`), one job as the billable unit, and the job id as the retry key. Also: what a customer pays after a cancellation or a late invoice, and whether data usage shares the ledger |
-| #1236 | Accept the seven equivalent faults for GF-M35, GF-M23 and GF-M25; keep the records in `platform/ci/financial-faults/` |
+| #1236 | Accept the 31 other equivalent faults listed above; keep the records in `platform/ci/financial-faults/` |
 | #1229 | Sign off the inventory and turn on enforcement |
 | #1227 | Should a disagreement between references block activation |
 | #1225, #1226 | Which older result layouts count as attempts |
@@ -227,7 +258,7 @@ Still open:
 ## Merge order
 
 1. #1970 into `main`. Then close #1977 and #1992, which it already contains.
-2. #2008, then #2022 and #2024. #2017, then #2018 and #2031.
+2. #2008, then #2022 and #2024. #2017, then #2018 and #2031. #2081, then #2085.
 3. The rest in any order.
 
 #2017 and #1970 change the same list of GF-M09 declarations in `test_gfm09_attempt_state_reconciliation.py`. Keep both sets of names.
