@@ -1,0 +1,174 @@
+{
+  "input": {
+    "requestedAssurance": "none",
+    "forecast": {
+      "kind": "plan_config",
+      "value": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "investmentPeriodEndExclusive": "2027-01-01",
+        "recyclingEndExclusive": "2027-01-01",
+        "recyclingLimitMinor": "0",
+        "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+        "openingPolicy": "new_fund_zero_prior_activity",
+        "lps": [
+          {
+            "id": "lp-a",
+            "commitmentMinor": "600",
+            "callFulfillmentPpm": 1000000
+          },
+          {
+            "id": "lp-b",
+            "commitmentMinor": "400",
+            "callFulfillmentPpm": 1000000
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-04-01",
+            "ordinaryCallMinor": "100",
+            "recallCallMinor": "0",
+            "investmentsMinor": "50",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          },
+          {
+            "startDate": "2026-04-01",
+            "endExclusive": "2026-07-01",
+            "ordinaryCallMinor": "50",
+            "recallCallMinor": "0",
+            "investmentsMinor": "0",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "30",
+            "lpDistributionsMinor": "30",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          },
+          {
+            "startDate": "2026-07-01",
+            "endExclusive": "2026-10-01",
+            "ordinaryCallMinor": "0",
+            "recallCallMinor": "0",
+            "investmentsMinor": "0",
+            "recycledInvestmentMinor": "0",
+            "feesMinor": "0",
+            "expensesMinor": "0",
+            "portfolioDistributionsMinor": "0",
+            "lpDistributionsMinor": "0",
+            "recallableLpDistributionsMinor": "0",
+            "retainedForRecyclingMinor": "0"
+          }
+        ]
+      }
+    },
+    "currency": "USD",
+    "minorDigits": 2,
+    "observationCutoffExclusive": "2026-07-01",
+    "observations": [
+      {
+        "period": "2026-01-01",
+        "calledMinor": "90",
+        "distributedMinor": "0",
+        "sourceRef": "statement-2026-01-01"
+      },
+      {
+        "period": "2026-04-01",
+        "calledMinor": "60",
+        "distributedMinor": "20",
+        "sourceRef": "statement-2026-04-01"
+      },
+      {
+        "period": "2025-12-01",
+        "calledMinor": "5",
+        "distributedMinor": "0",
+        "sourceRef": "statement-2025-12-01"
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M39",
+    "modelVersion": "fund-cash-forecast-error-1.1.0",
+    "configurationSha256": "90a6deacdd01c6e6eb25047915f97b6cd8cce8ae16d2fc4687de9ea15eac624a",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "forecastSource": "recomputed_from_plan_config",
+    "forecastModelVersion": "fund-cash-1.0.0",
+    "callNotices": "not_issued_forecast_only",
+    "currency": "USD",
+    "minorDigits": 2,
+    "units": {
+      "money": "integer minor units as decimal strings",
+      "mae": "exact ratio of minor units per matched period",
+      "error": "realised minus forecast"
+    },
+    "matchingRule": "observation.period equals forecast period startDate; forecast called = ordinary + recall requested calls; forecast distributed = LP distributions",
+    "observationCutoffExclusive": "2026-07-01",
+    "matchedPeriodCount": 2,
+    "periods": [
+      {
+        "period": "2026-01-01",
+        "endExclusive": "2026-04-01",
+        "sourceRef": "statement-2026-01-01",
+        "forecastCalledMinor": "100",
+        "realisedCalledMinor": "90",
+        "calledErrorMinor": "-10",
+        "cumulativeCalledErrorMinor": "-10",
+        "forecastDistributedMinor": "0",
+        "realisedDistributedMinor": "0",
+        "distributedErrorMinor": "0",
+        "cumulativeDistributedErrorMinor": "0"
+      },
+      {
+        "period": "2026-04-01",
+        "endExclusive": "2026-07-01",
+        "sourceRef": "statement-2026-04-01",
+        "forecastCalledMinor": "50",
+        "realisedCalledMinor": "60",
+        "calledErrorMinor": "10",
+        "cumulativeCalledErrorMinor": "0",
+        "forecastDistributedMinor": "30",
+        "realisedDistributedMinor": "20",
+        "distributedErrorMinor": "-10",
+        "cumulativeDistributedErrorMinor": "-10"
+      }
+    ],
+    "meanAbsoluteError": {
+      "calledMinor": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "distributedMinor": {
+        "numerator": "5",
+        "denominator": "1"
+      }
+    },
+    "cumulativeError": {
+      "calledMinor": "0",
+      "distributedMinor": "-10"
+    },
+    "unmatchedForecastPeriods": [
+      {
+        "period": "2026-07-01",
+        "reason": "not_observable_before_cutoff"
+      }
+    ],
+    "unmatchedRealisedPeriods": [
+      {
+        "period": "2025-12-01",
+        "sourceRef": "statement-2025-12-01",
+        "reason": "no_forecast_period_start"
+      }
+    ]
+  }
+}
