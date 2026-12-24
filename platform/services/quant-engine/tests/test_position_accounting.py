@@ -213,7 +213,7 @@ class ReversionTests(unittest.TestCase):
         self.assertEqual(clean['halfLife'], {**reversion_100(c)['halfLife'], 'excludedAfterTotalLoss': []})
         gone = c['panel'][8]['assets'][0]
         gone['returnSincePrior'] = '-1'
-        with self.assertRaisesRegex(ValueError, 'math'):
+        with self.assertRaisesRegex(ValueError, 'math domain|positive input'):  # the wording depends on the Python version
             reversion_100(c)
         result = cross_sectional_reversion(c)
         self.assertEqual(result['halfLife']['excludedAfterTotalLoss'], [gone['id']])
