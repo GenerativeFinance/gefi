@@ -217,6 +217,17 @@ class Attribution(Base):
                 self.assertIsNotNone(b.validate_descriptor(item, BINDING))
         self.assertIsNone(b.validate_descriptor(descriptor(1, run_attempt=1000), BINDING))
 
+    def test_identifiers_do_not_accept_a_trailing_newline(self):
+        item = descriptor(1)
+        for field in ("run_id", "sha", "created_at", "artifact_digest"):
+            with self.subTest(field=field):
+                self.assertEqual(b.validate_descriptor(dict(item, **{field: item[field] + "\n"}), BINDING), f"{field}_invalid")
+        for number in range(3):
+            args = [REPO, INGESTER, BINDING.process_contract]
+            args[number] += "\n"
+            with self.subTest(binding=number), self.assertRaisesRegex(ValueError, "^binding_invalid$"):
+                b.Binding(*args)
+
     def test_descriptor_agrees_with_the_manifest_attribution(self):
         from intelligence import manifest
         item = descriptor(1)
