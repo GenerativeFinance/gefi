@@ -1,0 +1,397 @@
+{
+  "model": "GF-M74",
+  "module": "gefi_quant/alt_data_panel.py",
+  "producerVersion": "alt-data-panel-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "alt_data_panel.py",
+      "old": "if not 0 <= result <= 1:",
+      "new": "if not 0 <= result <= 1:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "limit-one",
+      "rule": "a limit can be everything",
+      "file": "alt_data_panel.py",
+      "old": "if not 0 <= result <= 1:",
+      "new": "if not 0 <= result < 1:",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PanelLimits.test_a_threshold_of_one"
+      ]
+    },
+    {
+      "id": "jaccard-min",
+      "rule": "the shared part is over both sets",
+      "file": "alt_data_panel.py",
+      "old": "F(len(a & b), len(union))",
+      "new": "F(len(a & b), min(len(a), len(b)) or 1)",
+      "expectedFailingTests": [
+        "test_alt_data_panel.AltDataPanelValidationTests.test_reference_study_inputs_execute",
+        "test_alt_data_panel.PanelDriftTests.test_coverage_drop_equal_to_limit_is_not_a_break",
+        "test_alt_data_panel.PanelDriftTests.test_entries_exits_jaccard_coverage_and_breaks"
+      ]
+    },
+    {
+      "id": "order",
+      "rule": "snapshots follow their dates",
+      "file": "alt_data_panel.py",
+      "old": "key=lambda s: (s['collectedAt'], s['snapshotId']))",
+      "new": "key=lambda s: s['snapshotId'])",
+      "expectedFailingTests": [
+        "test_alt_data_panel.AltDataPanelValidationTests.test_reference_study_inputs_execute",
+        "test_alt_data_panel.PanelDriftTests.test_coverage_drop_equal_to_limit_is_not_a_break",
+        "test_alt_data_panel.PanelDriftTests.test_entries_exits_jaccard_coverage_and_breaks"
+      ]
+    },
+    {
+      "id": "order-name",
+      "rule": "snapshots of one day follow their names",
+      "file": "alt_data_panel.py",
+      "old": "key=lambda s: (s['collectedAt'], s['snapshotId']))",
+      "new": "key=lambda s: s['collectedAt'])",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PanelLimits.test_snapshots_of_one_day_follow_their_names"
+      ]
+    },
+    {
+      "id": "decision-day",
+      "rule": "a snapshot of the decision day is known",
+      "file": "alt_data_panel.py",
+      "old": "        if collected > decision:",
+      "new": "        if collected >= decision:",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PanelLimits.test_a_snapshot_of_the_decision_day"
+      ]
+    },
+    {
+      "id": "other-source",
+      "rule": "only one source is compared",
+      "file": "alt_data_panel.py",
+      "old": "if s['sourceId'] == source), key",
+      "new": "if True), key",
+      "expectedFailingTests": [
+        "test_alt_data_panel.AltDataPanelValidationTests.test_reference_study_inputs_execute",
+        "test_alt_data_panel.PanelDriftTests.test_coverage_drop_equal_to_limit_is_not_a_break",
+        "test_alt_data_panel.PanelDriftTests.test_entries_exits_jaccard_coverage_and_breaks"
+      ]
+    },
+    {
+      "id": "null-entity",
+      "rule": "an asset needs a value",
+      "file": "alt_data_panel.py",
+      "old": "if o['entityKey'] in mapping and o['value'] is not None}",
+      "new": "if o['entityKey'] in mapping}",
+      "expectedFailingTests": [
+        "test_alt_data_panel.AltDataPanelValidationTests.test_reference_study_inputs_execute",
+        "test_alt_data_panel.PanelDriftTests.test_coverage_drop_equal_to_limit_is_not_a_break",
+        "test_alt_data_panel.PanelDriftTests.test_empty_entity_sets_and_fewer_than_two_vintages",
+        "test_alt_data_panel.PanelDriftTests.test_entries_exits_jaccard_coverage_and_breaks"
+      ]
+    },
+    {
+      "id": "coverage-all",
+      "rule": "coverage counts the declared assets",
+      "file": "alt_data_panel.py",
+      "old": "F(len(entities & universe), len(universe))",
+      "new": "F(len(entities), len(universe))",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PanelLimits.test_other_assets_do_not_count_as_coverage"
+      ]
+    },
+    {
+      "id": "outside",
+      "rule": "other assets are listed",
+      "file": "alt_data_panel.py",
+      "old": "'outOfUniverse': sorted(entities - universe)",
+      "new": "'outOfUniverse': []",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PanelLimits.test_other_assets_do_not_count_as_coverage"
+      ]
+    },
+    {
+      "id": "stale-boundary",
+      "rule": "the age limit itself is fresh",
+      "file": "alt_data_panel.py",
+      "old": "else since > max_gap}}",
+      "new": "else since >= max_gap}}",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PanelLimits.test_the_age_limit"
+      ]
+    },
+    {
+      "id": "gap-boundary",
+      "rule": "the test starts after the gap",
+      "file": "alt_data_panel.py",
+      "old": "if (test_start - train_end).days <= embargo:",
+      "new": "if (test_start - train_end).days < embargo:",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.VendorLimits.test_dates_and_names"
+      ]
+    },
+    {
+      "id": "feature-first",
+      "rule": "the constant keeps its name",
+      "file": "alt_data_panel.py",
+      "old": "if feature in base or 'intercept' in base + [feature]:",
+      "new": "if feature in base:",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.VendorLimits.test_dates_and_names"
+      ]
+    },
+    {
+      "id": "train-last",
+      "rule": "the last training day counts",
+      "file": "alt_data_panel.py",
+      "old": "train_all = [r for r in rows if r['date'] <= train_end]",
+      "new": "train_all = [r for r in rows if r['date'] < train_end]",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.VendorLimits.test_the_last_training_day"
+      ]
+    },
+    {
+      "id": "vendor-any",
+      "rule": "every vendor has a value",
+      "file": "alt_data_panel.py",
+      "old": "complete = lambda r: all(",
+      "new": "complete = lambda r: any(",
+      "expectedFailingTests": [
+        "test_alt_data_panel.VendorHoldoutTests.test_common_complete_case_population"
+      ]
+    },
+    {
+      "id": "gap-within",
+      "rule": "the second gap uses the test vendor",
+      "file": "alt_data_panel.py",
+      "old": "_gap(fit, fits[(b, b)]) if cross",
+      "new": "_gap(fit, fits[(a, a)]) if cross",
+      "expectedFailingTests": [
+        "test_alt_data_panel.VendorHoldoutTests.test_singular_vendor_retained_other_directions_computed"
+      ]
+    },
+    {
+      "id": "partly",
+      "rule": "some directions are reported as partly",
+      "file": "alt_data_panel.py",
+      "old": "'partially_computed_provisional' if computed else",
+      "new": "'computed_provisional' if computed else",
+      "expectedFailingTests": [
+        "test_alt_data_panel.VendorHoldoutTests.test_singular_vendor_retained_other_directions_computed"
+      ]
+    },
+    {
+      "id": "same-day",
+      "rule": "a return comes after the signal",
+      "file": "alt_data_panel.py",
+      "old": "if realised <= signal:",
+      "new": "if realised < signal:",
+      "expectedFailingTests": [
+        "test_alt_data_panel.AltDataPanelValidationTests.test_invalid_inputs_proof_required_and_immutability"
+      ]
+    },
+    {
+      "id": "total-loss",
+      "rule": "losing everything is possible",
+      "file": "alt_data_panel.py",
+      "old": "if any(v < -1 for v in values.values()):",
+      "new": "if any(v <= -1 for v in values.values()):",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_returns"
+      ]
+    },
+    {
+      "id": "below-total",
+      "rule": "a loss is at most everything",
+      "file": "alt_data_panel.py",
+      "old": "            raise NumericalError('RETURN_RANGE', 'assetReturns')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_returns"
+      ]
+    },
+    {
+      "id": "short-up",
+      "rule": "the number is rounded down",
+      "file": "alt_data_panel.py",
+      "old": "math.floor(long_f * n), math.floor(short_f * n)",
+      "new": "math.floor(long_f * n), math.ceil(short_f * n)",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_the_number_of_positions_is_rounded_down",
+        "test_alt_data_panel_limits.PortfolioLimits.test_too_few_assets_give_no_positions"
+      ]
+    },
+    {
+      "id": "sides-swapped",
+      "rule": "the best scores are bought",
+      "file": "alt_data_panel.py",
+      "old": "weights = {a: F(-1, k_short) for _, a in ranked[:k_short]}",
+      "new": "weights = {a: F(1, k_short) for _, a in ranked[:k_short]}",
+      "expectedFailingTests": [
+        "test_alt_data_panel.SignalPortfolioTests.test_failed_and_partial_sources_retained",
+        "test_alt_data_panel.SignalPortfolioTests.test_turnover_costs_and_net_returns",
+        "test_alt_data_panel_limits.PortfolioLimits.test_a_tie_at_the_short_side",
+        "test_alt_data_panel_limits.PortfolioLimits.test_fractions",
+        "test_alt_data_panel_limits.PortfolioLimits.test_returns",
+        "test_alt_data_panel_limits.PortfolioLimits.test_the_number_of_positions_is_rounded_down"
+      ]
+    },
+    {
+      "id": "tie-short",
+      "rule": "a tie at the short side is reported",
+      "file": "alt_data_panel.py",
+      "old": "        ties.append('short')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_a_tie_at_the_short_side"
+      ]
+    },
+    {
+      "id": "trade-old",
+      "rule": "closed positions count as trades",
+      "file": "alt_data_panel.py",
+      "old": "for a in set(weights) | set(prev))",
+      "new": "for a in set(weights))",
+      "expectedFailingTests": [
+        "test_alt_data_panel.SignalPortfolioTests.test_turnover_costs_and_net_returns"
+      ]
+    },
+    {
+      "id": "missing-zero",
+      "rule": "a missing return is not zero",
+      "file": "alt_data_panel.py",
+      "old": "            if missing:",
+      "new": "            if False and missing:",
+      "expectedFailingTests": [
+        "test_alt_data_panel.SignalPortfolioTests.test_fraction_floor_ties_missing_scores_and_asset_returns",
+        "test_alt_data_panel_limits.PortfolioLimits.test_the_number_of_positions_is_rounded_down"
+      ]
+    },
+    {
+      "id": "no-positions",
+      "rule": "no positions have their own status",
+      "file": "alt_data_panel.py",
+      "old": "'computed_provisional' if weights else 'computed_no_positions'",
+      "new": "'computed_provisional'",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_too_few_assets_give_no_positions"
+      ]
+    },
+    {
+      "id": "carry-missing",
+      "rule": "positions change without returns",
+      "file": "alt_data_panel.py",
+      "old": "        dates.append(item)\n        prev = weights",
+      "new": "        dates.append(item)\n        prev = weights if period else prev",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_positions_change_without_returns"
+      ]
+    },
+    {
+      "id": "compound-part",
+      "rule": "a missing date gives no total",
+      "file": "alt_data_panel.py",
+      "old": "    if len(net_all) == len(dates):",
+      "new": "    if net_all:",
+      "expectedFailingTests": [
+        "test_alt_data_panel.SignalPortfolioTests.test_failed_and_partial_sources_retained"
+      ]
+    },
+    {
+      "id": "fraction-boundary",
+      "rule": "both sides can use every asset",
+      "file": "alt_data_panel.py",
+      "old": "if long_f + short_f > 1 or",
+      "new": "if long_f + short_f >= 1 or",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_fractions"
+      ]
+    },
+    {
+      "id": "fraction-zero",
+      "rule": "one side needs assets",
+      "file": "alt_data_panel.py",
+      "old": " or long_f + short_f == 0:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_fractions"
+      ]
+    },
+    {
+      "id": "source-twice",
+      "rule": "a source appears once",
+      "file": "alt_data_panel.py",
+      "old": "            raise NumericalError('DUPLICATE_ID', 'sourceId')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_source_declarations"
+      ]
+    },
+    {
+      "id": "score-kind",
+      "rule": "score kinds are known",
+      "file": "alt_data_panel.py",
+      "old": "            raise NumericalError('INVALID_SCORE_KIND', 'scoreKind')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_source_declarations"
+      ]
+    },
+    {
+      "id": "no-scores",
+      "rule": "no scores have their own status",
+      "file": "alt_data_panel.py",
+      "old": "        if not scores:\n            report.append({**item, 'status': 'unavailable_no_scores', 'reason': None})\n            continue\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_without_scores"
+      ]
+    },
+    {
+      "id": "no-net",
+      "rule": "no returns have their own status",
+      "file": "alt_data_panel.py",
+      "old": "'computed_with_unavailable_dates' if net_all else 'unavailable_no_net_returns')",
+      "new": "'computed_with_unavailable_dates')",
+      "expectedFailingTests": [
+        "test_alt_data_panel_limits.PortfolioLimits.test_without_any_returns"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "limit-one",
+      "order-name",
+      "decision-day",
+      "coverage-all",
+      "outside",
+      "stale-boundary",
+      "gap-boundary",
+      "feature-first",
+      "train-last",
+      "total-loss",
+      "below-total",
+      "short-up",
+      "tie-short",
+      "no-positions",
+      "carry-missing",
+      "fraction-boundary",
+      "fraction-zero",
+      "source-twice",
+      "score-kind",
+      "no-scores",
+      "no-net"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_alt_data_panel",
+      "test_alt_data_panel_limits"
+    ]
+  }
+}

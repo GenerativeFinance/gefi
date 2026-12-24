@@ -1,0 +1,522 @@
+{
+  "model": "GF-M58",
+  "module": "gefi_quant/pairs_trading.py",
+  "producerVersion": "pairs-trading-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "pairs_trading.py",
+      "old": "ys, xs = y[t - lookback:t], x[t - lookback:t]",
+      "new": "ys, xs = y[t - lookback:t], x[t - lookback:t]",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "fit-today",
+      "rule": "the fit leaves out the current close",
+      "file": "pairs_trading.py",
+      "old": "ys, xs = y[t - lookback:t], x[t - lookback:t]",
+      "new": "ys, xs = y[t - lookback + 1:t + 1], x[t - lookback + 1:t + 1]",
+      "expectedFailingTests": [
+        "test_pairs_limits.FitRules.test_spread_of_the_residuals",
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_longer_delay_misses_reversion",
+        "test_pairs_trading.PairsTradingTests.test_rolling_fit_matches_exact_ols_on_strictly_prior_bars",
+        "test_pairs_trading.PairsTradingTests.test_spike_trade_with_delayed_fill_and_reconciled_costs"
+      ]
+    },
+    {
+      "id": "fit-freedom",
+      "rule": "two values are fitted",
+      "file": "pairs_trading.py",
+      "old": "/ (lookback - 2)) if",
+      "new": "/ lookback) if",
+      "expectedFailingTests": [
+        "test_pairs_limits.FitRules.test_spread_of_the_residuals"
+      ]
+    },
+    {
+      "id": "perfect-fit",
+      "rule": "a perfect fit gives no score",
+      "file": "pairs_trading.py",
+      "old": "    if sd <= 1e-12:\n        return None\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_pairs_limits.FitRules.test_a_perfect_fit_has_no_score"
+      ]
+    },
+    {
+      "id": "score-intercept",
+      "rule": "the score uses the intercept",
+      "file": "pairs_trading.py",
+      "old": "(y[t] - fit['intercept'] - fit['beta'] * x[t])",
+      "new": "(y[t] - fit['beta'] * x[t])",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_current_entry_and_recall_availability_recovery_against_real_signal",
+        "test_pairs_limits.FinancingRules.test_slippage_and_refused_trades",
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_longer_delay_misses_reversion",
+        "test_pairs_trading.PairsTradingTests.test_spike_trade_with_delayed_fill_and_reconciled_costs"
+      ]
+    },
+    {
+      "id": "df-freedom",
+      "rule": "one value is fitted",
+      "file": "pairs_trading.py",
+      "old": "for a, b in zip(lag, diff)) / (len(lag) - 1)",
+      "new": "for a, b in zip(lag, diff)) / len(lag)",
+      "expectedFailingTests": [
+        "test_pairs_limits.FitRules.test_three_steps_give_a_statistic",
+        "test_pairs_trading.PairsTradingTests.test_dickey_fuller_hand_reference",
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "df-short",
+      "rule": "three steps are enough",
+      "file": "pairs_trading.py",
+      "old": "if len(lag) < 3 or",
+      "new": "if len(lag) < 4 or",
+      "expectedFailingTests": [
+        "test_pairs_limits.FitRules.test_three_steps_give_a_statistic"
+      ]
+    },
+    {
+      "id": "df-perfect",
+      "rule": "no error gives no statistic",
+      "file": "pairs_trading.py",
+      "old": "    if s2 <= 0:\n        return None\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_dickey_fuller_hand_reference"
+      ]
+    },
+    {
+      "id": "hedge-now",
+      "rule": "the hedge keeps its first ratio",
+      "file": "pairs_trading.py",
+      "old": "(y[t] - y[t - 1]) - locked * (x[t] - x[t - 1])",
+      "new": "(y[t] - y[t - 1]) - (x[t] - x[t - 1])",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.DelistingIsRefusedNotModelled.test_smallest_positive_close_is_accepted",
+        "test_pairs_financing.PairsFinancingTests.test_bar_trade_identities_input_immutability_and_unsupported_proof",
+        "test_pairs_financing.PairsFinancingTests.test_current_entry_and_recall_availability_recovery_against_real_signal",
+        "test_pairs_financing.PairsFinancingTests.test_future_prices_do_not_change_earlier_rows_and_delay_is_preserved",
+        "test_pairs_financing.PairsFinancingTests.test_zero_terms_reproduce_existing_accepted_schedule_and_net_pnl",
+        "test_pairs_limits.FinancingRules.test_slippage_and_refused_trades",
+        "test_pairs_limits.RequestLimits.test_share_of_controls_rejected",
+        "test_pairs_limits.RequestLimits.test_signal",
+        "test_pairs_trading.PairsTradingTests.test_false_discovery_controls_and_stability",
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_invalid_inputs_proof_and_immutability",
+        "test_pairs_trading.PairsTradingTests.test_longer_delay_misses_reversion",
+        "test_pairs_trading.PairsTradingTests.test_spike_trade_with_delayed_fill_and_reconciled_costs"
+      ]
+    },
+    {
+      "id": "mark-entry",
+      "rule": "a trade earns nothing on the bar it opens",
+      "file": "pairs_trading.py",
+      "old": "entry_fill is not None and t > entry_fill:",
+      "new": "entry_fill is not None:",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: results are added before the orders of a bar are filled, so an open position always comes from an earlier bar. Acceptance is the owner's decision"
+    },
+    {
+      "id": "exit-free",
+      "rule": "closing costs something",
+      "file": "pairs_trading.py",
+      "old": "                bar_pnl[t - start] -= cost * gross\n                position, locked = 0, None",
+      "new": "                position, locked = 0, None",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.DelistingIsRefusedNotModelled.test_smallest_positive_close_is_accepted",
+        "test_pairs_financing.PairsFinancingTests.test_bar_trade_identities_input_immutability_and_unsupported_proof",
+        "test_pairs_financing.PairsFinancingTests.test_current_entry_and_recall_availability_recovery_against_real_signal",
+        "test_pairs_financing.PairsFinancingTests.test_future_prices_do_not_change_earlier_rows_and_delay_is_preserved",
+        "test_pairs_financing.PairsFinancingTests.test_zero_terms_reproduce_existing_accepted_schedule_and_net_pnl",
+        "test_pairs_limits.FinancingRules.test_slippage_and_refused_trades",
+        "test_pairs_limits.RequestLimits.test_share_of_controls_rejected",
+        "test_pairs_limits.RequestLimits.test_signal",
+        "test_pairs_trading.PairsTradingTests.test_false_discovery_controls_and_stability",
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_invalid_inputs_proof_and_immutability",
+        "test_pairs_trading.PairsTradingTests.test_longer_delay_misses_reversion",
+        "test_pairs_trading.PairsTradingTests.test_spike_trade_with_delayed_fill_and_reconciled_costs"
+      ]
+    },
+    {
+      "id": "decide-late",
+      "rule": "a decision needs time to fill",
+      "file": "pairs_trading.py",
+      "old": "if t >= end - delay or",
+      "new": "if t >= end or",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "decide-last",
+      "rule": "the last decision that can fill counts",
+      "file": "pairs_trading.py",
+      "old": "if t >= end - delay or",
+      "new": "if t >= end - delay - 1 or",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "decide-pending",
+      "rule": "one order at a time",
+      "file": "pairs_trading.py",
+      "old": " or any(True for _ in pending):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_one_order_at_a_time"
+      ]
+    },
+    {
+      "id": "stop-reenter",
+      "rule": "after a stop the spread must settle",
+      "file": "pairs_trading.py",
+      "old": "            if stopped and abs(z) >= entry:\n                continue\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_stop_and_return"
+      ]
+    },
+    {
+      "id": "stop-forever",
+      "rule": "after it settles trading goes on",
+      "file": "pairs_trading.py",
+      "old": "            stopped = False\n            if z",
+      "new": "            if z",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_stop_and_return"
+      ]
+    },
+    {
+      "id": "entry-beyond-stop",
+      "rule": "no entry beyond the stop",
+      "file": "pairs_trading.py",
+      "old": "if z >= entry and abs(z) < stop:",
+      "new": "if z >= entry:",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_no_entry_beyond_the_stop"
+      ]
+    },
+    {
+      "id": "entry-low-beyond",
+      "rule": "no low entry beyond the stop",
+      "file": "pairs_trading.py",
+      "old": "elif z <= -entry and abs(z) < stop:",
+      "new": "elif z <= -entry:",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_no_entry_beyond_the_stop"
+      ]
+    },
+    {
+      "id": "direction",
+      "rule": "a high spread is sold",
+      "file": "pairs_trading.py",
+      "old": "pending.append((t + delay, -1, fit['beta'], 'entry'))",
+      "new": "pending.append((t + delay, 1, fit['beta'], 'entry'))",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_one_order_at_a_time",
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_longer_delay_misses_reversion",
+        "test_pairs_trading.PairsTradingTests.test_spike_trade_with_delayed_fill_and_reconciled_costs"
+      ]
+    },
+    {
+      "id": "low-direction",
+      "rule": "a low spread is bought",
+      "file": "pairs_trading.py",
+      "old": "pending.append((t + delay, 1, fit['beta'], 'entry'))",
+      "new": "pending.append((t + delay, -1, fit['beta'], 'entry'))",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_forced_close_costs_something",
+        "test_pairs_limits.ReplayRules.test_stop_and_return"
+      ]
+    },
+    {
+      "id": "no-stop",
+      "rule": "a stop closes the trade",
+      "file": "pairs_trading.py",
+      "old": "elif abs(z) >= stop:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_stop_and_return"
+      ]
+    },
+    {
+      "id": "exit-cross",
+      "rule": "an exit looks at both sides",
+      "file": "pairs_trading.py",
+      "old": "elif abs(z) <= exit_:",
+      "new": "elif z <= exit_:",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_spike_trade_with_delayed_fill_and_reconciled_costs"
+      ]
+    },
+    {
+      "id": "forced-free",
+      "rule": "the last close costs something",
+      "file": "pairs_trading.py",
+      "old": "        bar_pnl[-1] -= cost * gross\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_forced_close_costs_something"
+      ]
+    },
+    {
+      "id": "forced-cost",
+      "rule": "the last close is charged to the trade",
+      "file": "pairs_trading.py",
+      "old": "exitReason='forced_end_of_evaluation', exitCost=cost * gross)",
+      "new": "exitReason='forced_end_of_evaluation', exitCost=0.0)",
+      "expectedFailingTests": [
+        "test_pairs_limits.ReplayRules.test_forced_close_costs_something"
+      ]
+    },
+    {
+      "id": "return-exit",
+      "rule": "returns use the money at entry",
+      "file": "pairs_trading.py",
+      "old": "tr['netPnl'] / tr['entryGrossNotional']",
+      "new": "tr['netPnl'] / (abs(y[hi]) + abs(tr['hedgeRatio'] * x[hi]))",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "lengths",
+      "rule": "both prices have one length",
+      "file": "pairs_trading.py",
+      "old": "    if len(x) != n:\n        raise NumericalError('SERIES_DIMENSION', 'x')\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.DelistingIsRefusedNotModelled.test_truncated_series_is_a_dimension_refusal_not_an_early_exit",
+        "test_pairs_trading.PairsTradingTests.test_invalid_inputs_proof_and_immutability"
+      ]
+    },
+    {
+      "id": "overlap",
+      "rule": "trading starts after the formation",
+      "file": "pairs_trading.py",
+      "old": "    if e0 < f1:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_invalid_inputs_proof_and_immutability"
+      ]
+    },
+    {
+      "id": "touching",
+      "rule": "trading can start right after",
+      "file": "pairs_trading.py",
+      "old": "    if e0 < f1:",
+      "new": "    if e0 <= f1:",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.DelistingIsRefusedNotModelled.test_smallest_positive_close_is_accepted",
+        "test_pairs_financing.PairsFinancingTests.test_bar_trade_identities_input_immutability_and_unsupported_proof",
+        "test_pairs_financing.PairsFinancingTests.test_current_entry_and_recall_availability_recovery_against_real_signal",
+        "test_pairs_financing.PairsFinancingTests.test_future_prices_do_not_change_earlier_rows_and_delay_is_preserved",
+        "test_pairs_financing.PairsFinancingTests.test_zero_terms_reproduce_existing_accepted_schedule_and_net_pnl",
+        "test_pairs_limits.FinancingRules.test_slippage_and_refused_trades",
+        "test_pairs_limits.RequestLimits.test_share_of_controls_rejected",
+        "test_pairs_limits.RequestLimits.test_shortest_history_and_period",
+        "test_pairs_limits.RequestLimits.test_signal",
+        "test_pairs_trading.PairsTradingTests.test_false_discovery_controls_and_stability",
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_invalid_inputs_proof_and_immutability",
+        "test_pairs_trading.PairsTradingTests.test_longer_delay_misses_reversion",
+        "test_pairs_trading.PairsTradingTests.test_spike_trade_with_delayed_fill_and_reconciled_costs"
+      ]
+    },
+    {
+      "id": "history",
+      "rule": "the first fit has its history",
+      "file": "pairs_trading.py",
+      "old": "    if e0 < lookback:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_invalid_inputs_proof_and_immutability"
+      ]
+    },
+    {
+      "id": "history-boundary",
+      "rule": "history can be exactly enough",
+      "file": "pairs_trading.py",
+      "old": "    if e0 < lookback:",
+      "new": "    if e0 <= lookback:",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_shortest_history_and_period"
+      ]
+    },
+    {
+      "id": "order-exit",
+      "rule": "the exit is inside the entry",
+      "file": "pairs_trading.py",
+      "old": "if not exit_ < entry < stop:",
+      "new": "if not entry < stop:",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_invalid_inputs_proof_and_immutability"
+      ]
+    },
+    {
+      "id": "order-stop",
+      "rule": "the stop is outside the entry",
+      "file": "pairs_trading.py",
+      "old": "if not exit_ < entry < stop:",
+      "new": "if not exit_ < entry:",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_signal"
+      ]
+    },
+    {
+      "id": "too-short",
+      "rule": "trading needs time for a fill",
+      "file": "pairs_trading.py",
+      "old": "    if e1 - e0 <= delay + 1:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_signal"
+      ]
+    },
+    {
+      "id": "too-short-boundary",
+      "rule": "the shortest period works",
+      "file": "pairs_trading.py",
+      "old": "    if e1 - e0 <= delay + 1:",
+      "new": "    if e1 - e0 <= delay + 2:",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_shortest_history_and_period"
+      ]
+    },
+    {
+      "id": "formation-all",
+      "rule": "the formation uses its own bars",
+      "file": "pairs_trading.py",
+      "old": "engle_granger(y, x, f0, f1)",
+      "new": "engle_granger(y, x, 0, n)",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "control-count",
+      "rule": "at most 100 controls",
+      "file": "pairs_trading.py",
+      "old": "        raise NumericalError('CONTROL_COUNT', 'controlPairs')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_signal"
+      ]
+    },
+    {
+      "id": "control-lengths",
+      "rule": "both control prices have one length",
+      "file": "pairs_trading.py",
+      "old": "            raise NumericalError('SERIES_DIMENSION', 'controlPairs')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_signal"
+      ]
+    },
+    {
+      "id": "control-side",
+      "rule": "a rejection is below the critical value",
+      "file": "pairs_trading.py",
+      "old": "'rejectsUnitRoot': stat is not None and stat < critical})",
+      "new": "'rejectsUnitRoot': stat is not None and stat > critical})",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_share_of_controls_rejected",
+        "test_pairs_trading.PairsTradingTests.test_false_discovery_controls_and_stability",
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "formation-side",
+      "rule": "the formation rejects below the critical value",
+      "file": "pairs_trading.py",
+      "old": "'rejectsUnitRoot': adf is not None and adf < critical,",
+      "new": "'rejectsUnitRoot': adf is not None and adf > critical,",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_spike_trade_with_delayed_fill_and_reconciled_costs"
+      ]
+    },
+    {
+      "id": "rate-found",
+      "rule": "the rate is over all controls",
+      "file": "pairs_trading.py",
+      "old": "/ len(controls) if controls else None}",
+      "new": "if controls else None}",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_share_of_controls_rejected"
+      ]
+    },
+    {
+      "id": "ratio-spread",
+      "rule": "the spread of ratios is not a standard error",
+      "file": "pairs_trading.py",
+      "old": "beta_stats['standardError'] * math.sqrt(len(betas))",
+      "new": "beta_stats['standardError']",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "time-held",
+      "rule": "time in a trade is a share",
+      "file": "pairs_trading.py",
+      "old": "'timeInPosition': held / (e1 - e0)",
+      "new": "'timeInPosition': held",
+      "expectedFailingTests": [
+        "test_pairs_trading.PairsTradingTests.test_independent_versioned_reference_outputs",
+        "test_pairs_trading.PairsTradingTests.test_spike_trade_with_delayed_fill_and_reconciled_costs"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "fit-freedom",
+      "perfect-fit",
+      "df-short",
+      "mark-entry",
+      "decide-pending",
+      "stop-reenter",
+      "stop-forever",
+      "entry-beyond-stop",
+      "entry-low-beyond",
+      "low-direction",
+      "no-stop",
+      "forced-free",
+      "forced-cost",
+      "history-boundary",
+      "order-stop",
+      "too-short",
+      "too-short-boundary",
+      "control-count",
+      "control-lengths",
+      "rate-found"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "fit-freedom",
+      "no-stop"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_pairs_limits",
+      "test_pairs_trading",
+      "test_pairs_financing",
+      "test_pairs_delisting_and_borrow_boundaries"
+    ]
+  }
+}

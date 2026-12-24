@@ -1,0 +1,441 @@
+{
+  "model": "GF-M74",
+  "module": "gefi_quant/alt_data.py",
+  "producerVersion": "alt-data-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "alt_data.py",
+      "old": "    if len(set(result)) != len(result):\n        raise NumericalError('DUPLICATE_ID', field)\n",
+      "new": "    if len(set(result)) != len(result):\n        raise NumericalError('DUPLICATE_ID', field)\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "id-twice",
+      "rule": "a name appears once in a list",
+      "file": "alt_data.py",
+      "old": "    if len(set(result)) != len(result):\n        raise NumericalError('DUPLICATE_ID', field)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_names_appear_once"
+      ]
+    },
+    {
+      "id": "licence-twice",
+      "rule": "a licence appears once",
+      "file": "alt_data.py",
+      "old": "            raise NumericalError('DUPLICATE_ID', 'licenceId')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_names_appear_once"
+      ]
+    },
+    {
+      "id": "cover-day",
+      "rule": "a licence can cover one day",
+      "file": "alt_data.py",
+      "old": "        if start > end:",
+      "new": "        if start >= end:",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_covered_days"
+      ]
+    },
+    {
+      "id": "entity-twice",
+      "rule": "an entity key appears once",
+      "file": "alt_data.py",
+      "old": "            raise NumericalError('DUPLICATE_ENTITY_KEY', 'entityKey')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_names_appear_once"
+      ]
+    },
+    {
+      "id": "snapshot-twice",
+      "rule": "a snapshot appears once",
+      "file": "alt_data.py",
+      "old": "            raise NumericalError('DUPLICATE_ID', 'snapshotId')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_names_appear_once"
+      ]
+    },
+    {
+      "id": "collected-day",
+      "rule": "a value of the collection day counts",
+      "file": "alt_data.py",
+      "old": "if published > collected:",
+      "new": "if published >= collected:",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_a_value_published_on_the_collection_day"
+      ]
+    },
+    {
+      "id": "value-limit",
+      "rule": "the number of values has a limit",
+      "file": "alt_data.py",
+      "old": "        if total > 20000:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_the_number_of_values"
+      ]
+    },
+    {
+      "id": "cover-first",
+      "rule": "the first covered day counts",
+      "file": "alt_data.py",
+      "old": "if not licence['start'] <= snapshot['collectedAt'] <=",
+      "new": "if not licence['start'] < snapshot['collectedAt'] <=",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_covered_days"
+      ]
+    },
+    {
+      "id": "cover-last",
+      "rule": "the last covered day counts",
+      "file": "alt_data.py",
+      "old": "<= snapshot['collectedAt'] <= licence['end']:",
+      "new": "<= snapshot['collectedAt'] < licence['end']:",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_covered_days"
+      ]
+    },
+    {
+      "id": "expiry-day",
+      "rule": "a licence works on its last day",
+      "file": "alt_data.py",
+      "old": "if licence['expiresOn'] < decision:",
+      "new": "if licence['expiresOn'] <= decision:",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_a_licence_works_on_its_last_day"
+      ]
+    },
+    {
+      "id": "outcome-day",
+      "rule": "the outcome can fall on the decision day",
+      "file": "alt_data.py",
+      "old": "if outcome is not None and outcome < decision:",
+      "new": "if outcome is not None and outcome <= decision:",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_decision_and_outcome_days"
+      ]
+    },
+    {
+      "id": "rejected-used",
+      "rule": "rejected data is not used",
+      "file": "alt_data.py",
+      "old": "        if reasons:\n            continue",
+      "new": "        if False:\n            continue",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataAdmissionTests.test_licence_rejection_reasons_retained_and_unused",
+        "test_alt_data_panel.AltDataPanelValidationTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "after-outcome-day",
+      "rule": "a value of the outcome day is not after it",
+      "file": "alt_data.py",
+      "old": "obs['published'] > outcome:",
+      "new": "obs['published'] >= outcome:",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_decision_and_outcome_days"
+      ]
+    },
+    {
+      "id": "after-decision-day",
+      "rule": "a value of the decision day is known",
+      "file": "alt_data.py",
+      "old": "elif obs['published'] > decision:",
+      "new": "elif obs['published'] >= decision:",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_decision_and_outcome_days"
+      ]
+    },
+    {
+      "id": "after-decision",
+      "rule": "later values are not used",
+      "file": "alt_data.py",
+      "old": "elif obs['published'] > decision:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataAdmissionTests.test_vintage_selection_and_post_outcome_flag",
+        "test_alt_data_limits.AdmissionLimits.test_decision_and_outcome_days",
+        "test_alt_data_panel.AltDataPanelValidationTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "oldest",
+      "rule": "the newest value is used",
+      "file": "alt_data.py",
+      "old": "latest = max(r[0] for r in revisions)",
+      "new": "latest = min(r[0] for r in revisions)",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataAdmissionTests.test_vintage_selection_and_post_outcome_flag",
+        "test_alt_data_panel.AltDataPanelValidationTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "conflict",
+      "rule": "two values on one day conflict",
+      "file": "alt_data.py",
+      "old": "value = next(iter(values)) if len(values) == 1 else None",
+      "new": "value = sorted(values, key=str)[0]",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataAdmissionTests.test_coverage_missingness_unmapped_and_conflicts"
+      ]
+    },
+    {
+      "id": "superseded",
+      "rule": "replaced values are counted",
+      "file": "alt_data.py",
+      "old": "counts['supersededRevisions'] += len(revisions) - len(chosen)",
+      "new": "counts['supersededRevisions'] += len(chosen) - 1",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataAdmissionTests.test_vintage_selection_and_post_outcome_flag",
+        "test_alt_data_panel.AltDataPanelValidationTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "coverage-outside",
+      "rule": "coverage counts the declared assets",
+      "file": "alt_data.py",
+      "old": "with_value = [p for p in cells if p['inUniverse'] and p['value'] is not None]",
+      "new": "with_value = [p for p in cells if p['value'] is not None]",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_other_assets_do_not_count_as_coverage"
+      ]
+    },
+    {
+      "id": "outside-listed",
+      "rule": "other assets are listed",
+      "file": "alt_data.py",
+      "old": "sorted({p['assetId'] for p in cells if not p['inUniverse']})",
+      "new": "[]",
+      "expectedFailingTests": [
+        "test_alt_data_limits.AdmissionLimits.test_other_assets_do_not_count_as_coverage"
+      ]
+    },
+    {
+      "id": "row-twice",
+      "rule": "a row appears once",
+      "file": "alt_data.py",
+      "old": "            raise NumericalError('DUPLICATE_ROW', 'rows')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataEvaluationTests.test_invalid_inputs_proof_required_and_immutability"
+      ]
+    },
+    {
+      "id": "available-day",
+      "rule": "a value of the row date is known",
+      "file": "alt_data.py",
+      "old": "at <= row['date'] - timedelta(days=lag)",
+      "new": "at < row['date'] - timedelta(days=lag)",
+      "expectedFailingTests": [
+        "test_alt_data_limits.EvaluationLimits.test_a_value_of_the_row_date_is_known"
+      ]
+    },
+    {
+      "id": "no-date",
+      "rule": "a value without a date is not used",
+      "file": "alt_data.py",
+      "old": "at is not None and at <= row['date'] - timedelta(days=lag)",
+      "new": "(at is None or at <= row['date'] - timedelta(days=lag))",
+      "expectedFailingTests": [
+        "test_alt_data_limits.EvaluationLimits.test_a_value_of_the_row_date_is_known"
+      ]
+    },
+    {
+      "id": "ties",
+      "rule": "equal values share a rank",
+      "file": "alt_data.py",
+      "old": "ranks[k] = F(i + j + 2, 2)",
+      "new": "ranks[k] = F(order.index(k) + 1)",
+      "expectedFailingTests": [
+        "test_alt_data_limits.EvaluationLimits.test_constant_predictions_have_no_correlation",
+        "test_alt_data_limits.EvaluationLimits.test_equal_predictions_share_a_rank"
+      ]
+    },
+    {
+      "id": "train-error",
+      "rule": "the training error uses the training",
+      "file": "alt_data.py",
+      "old": "for r in train) / len(train)\n    out",
+      "new": "for r in test) / max(1, len(test))\n    out",
+      "expectedFailingTests": [
+        "test_alt_data_limits.EvaluationLimits.test_the_training_error"
+      ]
+    },
+    {
+      "id": "empty-test",
+      "rule": "without a test there is no error",
+      "file": "alt_data.py",
+      "old": "    if not test:\n        return {**out",
+      "new": "    if False:\n        return {**out",
+      "expectedFailingTests": [
+        "test_alt_data_limits.EvaluationLimits.test_without_test_rows"
+      ]
+    },
+    {
+      "id": "constant",
+      "rule": "equal predictions have no correlation",
+      "file": "alt_data.py",
+      "old": "math.sqrt(float(va * vb)) if va and vb else None",
+      "new": "math.sqrt(float(va * vb) or 1.0)",
+      "expectedFailingTests": [
+        "test_alt_data_limits.EvaluationLimits.test_constant_predictions_have_no_correlation"
+      ]
+    },
+    {
+      "id": "loss-sign",
+      "rule": "a gain is the error without less with",
+      "file": "alt_data.py",
+      "old": "_difference(baseline, alone)",
+      "new": "_difference(alone, baseline)",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataEvaluationTests.test_common_complete_case_population_counts",
+        "test_alt_data.AltDataEvaluationTests.test_lag_stress_drops_late_observations",
+        "test_alt_data.AltDataEvaluationTests.test_singular_source_retained_and_others_computed",
+        "test_alt_data.AltDataEvaluationTests.test_source_with_exact_information_reduces_holdout_mse_to_zero"
+      ]
+    },
+    {
+      "id": "ablation-sign",
+      "rule": "an ablation loss is without less with",
+      "file": "alt_data.py",
+      "old": "_difference(without, every)",
+      "new": "_difference(every, without)",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataEvaluationTests.test_source_with_exact_information_reduces_holdout_mse_to_zero"
+      ]
+    },
+    {
+      "id": "own-rows",
+      "rule": "all fits use the same rows",
+      "file": "alt_data.py",
+      "old": "complete = lambda r: all(_usable(r, s, lag) for s in sources)",
+      "new": "complete = lambda r: any(_usable(r, s, lag) for s in sources) and all(r[\"s\"][s] is not None for s in sources)",
+      "expectedFailingTests": [
+        "test_alt_data_limits.EvaluationLimits.test_every_fit_uses_the_rows_complete_for_all_sources"
+      ]
+    },
+    {
+      "id": "without-none",
+      "rule": "an ablation leaves one source out",
+      "file": "alt_data.py",
+      "old": "[o for o in sources if o != s])",
+      "new": "list(sources))",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataEvaluationTests.test_source_with_exact_information_reduces_holdout_mse_to_zero"
+      ]
+    },
+    {
+      "id": "gap-boundary",
+      "rule": "the test starts after the gap",
+      "file": "alt_data.py",
+      "old": "if test_start <= train_end + timedelta(days=embargo):",
+      "new": "if test_start < train_end + timedelta(days=embargo):",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataEvaluationTests.test_invalid_inputs_proof_required_and_immutability"
+      ]
+    },
+    {
+      "id": "train-last",
+      "rule": "the last training day counts",
+      "file": "alt_data.py",
+      "old": "train = [r for r in rows if r['date'] <= train_end]",
+      "new": "train = [r for r in rows if r['date'] < train_end]",
+      "expectedFailingTests": [
+        "test_alt_data_limits.EvaluationLimits.test_the_last_training_day"
+      ]
+    },
+    {
+      "id": "test-first",
+      "rule": "the first test day counts",
+      "file": "alt_data.py",
+      "old": "test = [r for r in rows if r['date'] >= test_start]",
+      "new": "test = [r for r in rows if r['date'] > test_start]",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataEvaluationTests.test_common_complete_case_population_counts",
+        "test_alt_data.AltDataEvaluationTests.test_exact_line_coefficients_and_zero_mse",
+        "test_alt_data.AltDataEvaluationTests.test_lag_stress_drops_late_observations",
+        "test_alt_data.AltDataEvaluationTests.test_singular_source_retained_and_others_computed",
+        "test_alt_data.AltDataEvaluationTests.test_source_with_exact_information_reduces_holdout_mse_to_zero",
+        "test_alt_data_limits.EvaluationLimits.test_all_rows_less_complete_rows",
+        "test_alt_data_limits.EvaluationLimits.test_equal_predictions_share_a_rank"
+      ]
+    },
+    {
+      "id": "lag-ignored",
+      "rule": "the delay is used",
+      "file": "alt_data.py",
+      "old": "lag_population = _evaluate(train, test, base, sources, lag)",
+      "new": "lag_population = _evaluate(train, test, base, sources, 0)",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataEvaluationTests.test_lag_stress_drops_late_observations"
+      ]
+    },
+    {
+      "id": "all-rows",
+      "rule": "the second comparison uses all rows",
+      "file": "alt_data.py",
+      "old": "full_baseline = _fit(train, test, base, [])",
+      "new": "full_baseline = baseline",
+      "expectedFailingTests": [
+        "test_alt_data.AltDataEvaluationTests.test_common_complete_case_population_counts",
+        "test_alt_data_limits.EvaluationLimits.test_all_rows_less_complete_rows"
+      ]
+    },
+    {
+      "id": "difference-sign",
+      "rule": "the change is all rows less complete rows",
+      "file": "alt_data.py",
+      "old": "_difference(full_baseline, baseline)",
+      "new": "_difference(baseline, full_baseline)",
+      "expectedFailingTests": [
+        "test_alt_data_limits.EvaluationLimits.test_all_rows_less_complete_rows"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "id-twice",
+      "licence-twice",
+      "cover-day",
+      "entity-twice",
+      "snapshot-twice",
+      "collected-day",
+      "value-limit",
+      "cover-first",
+      "cover-last",
+      "expiry-day",
+      "outcome-day",
+      "after-outcome-day",
+      "after-decision-day",
+      "coverage-outside",
+      "outside-listed",
+      "available-day",
+      "no-date",
+      "ties",
+      "train-error",
+      "empty-test",
+      "constant",
+      "own-rows",
+      "train-last",
+      "difference-sign"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_alt_data",
+      "test_alt_data_panel",
+      "test_alt_data_limits"
+    ]
+  }
+}
