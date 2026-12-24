@@ -1,0 +1,17 @@
+{
+  "schema": "gefi.ci-intel.oracle-collision-replay.v1",
+  "repository": "GenerativeFinance/gefi",
+  "before": "bb87270db1d8e66db414032ea48efa245faf4567",
+  "proposal": "28c7fc31d9e5483cd8eec70ff54cdbd81eb42446",
+  "merge": "d2b9ec1e097cf94b8db9b87b7d554645a36fd5fc",
+  "pull_request": 1701,
+  "timeout_seconds": 10,
+  "tests": [
+    "tests.test_oracle_federation.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte",
+    "tests.test_oracle_report_reproducibility.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte",
+    "tests.test_oracle_report_reproducibility.Outcomes.test_every_status_other_than_passed_is_refused_for_every_evidence_item"
+  ],
+  "order": ["listed", "reversed"],
+  "expected": {"before": ["failed", "failed"], "merge": ["passed", "passed"]},
+  "negative_approach": "reverse_test_discovery_order_without_repair"
+}
