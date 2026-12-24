@@ -60,6 +60,7 @@ Each targets the branch of the PR it corrects, except #1988, #1990 and #2011. Th
 | #2056 | #1559 | Reference for forecast edits, approval and scoring: no storage, routes or screens |
 | #2062 | #1564 | Reference for the shared accounting schedule and the inflation index lag |
 | #2069 | #1236 | Seeded faults for 28 producers of 27 models, and tests for the ones missed |
+| #2071 | #1236 | The same for GF-M81, GF-M82, GF-M83, GF-M84 and GF-M91 |
 
 ## Reviews
 
@@ -88,7 +89,7 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 | #1232 | Example replay inventory held by Session 02 | Owner sets the scope |
 | #1233 | Blocked. No component both allocates compute and meters it | Owner names the component; #1933 now offers one |
 | #1234 | #1848 with #1988 is the reference | Policy for publishing |
-| #1236 | #1845 merged; #1950, #1955, #1991, #2042, #2055, #2069 | The merge-blocking check (a CI change, agreed with Session 01); acceptance of the equivalent faults below; where the records live |
+| #1236 | #1845 merged; #1950, #1955, #1991, #2042, #2055, #2069, #2071 | 45 models have no fault list yet, and about 20 of those have no declared producer. The merge-blocking check (a CI change, agreed with Session 01); acceptance of the equivalent faults below; where the records live |
 | #1237 | Leakage fixtures held by Session 02 | Remaining entry points |
 | #1238 | #1846 with #1990; #2053 for GF-M01; #2070 for GF-M53 | GF-M51 and GF-M63 still use old data without marking it. #2036 is adding new versions of both |
 | #1240 | #1847 with #1989; #2001 | None found beyond review |
@@ -98,7 +99,7 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 
 ### Seeded faults
 
-PRs #2042, #2055 and #2069 record 1,652 one-line faults. The quant-engine tests missed 640 of them, and evaluation tests caught 120 of those. Every one is now caught except the 10 marked below as equivalent. The faults are chosen, not exhaustive.
+PRs #2042, #2055, #2069 and #2071 record 1,915 one-line faults. The quant-engine tests missed 765 of them, and evaluation tests caught 131 of those. Every one is now caught except the 12 marked below as equivalent. The faults are chosen, not exhaustive.
 
 An earlier count in this session said that no test noticed the missed faults. It covered only the quant-engine tests.
 
@@ -110,6 +111,7 @@ An earlier count in this session said that no test noticed the missed faults. It
 | GF-M23 | 2 | Equivalent | By argument: the changed branch cannot be reached |
 | GF-M25 statements | 1 | Equivalent | The last balance check repeats an earlier one |
 | GF-M16, GF-M27, GF-M31, GF-M42, GF-M43, GF-M44, GF-M46 | 10 | Equivalent | By argument, given in each record in #2069 |
+| GF-M81, GF-M82 | 2 | Equivalent | By argument, given in each record in #2071 |
 
 The owner has not accepted any of these yet.
 
@@ -127,6 +129,7 @@ These versions cannot be edited, so each needs a new version. #2001 pins each of
 | `project-finance-sensitivity-1.0.0`, `re-development-appraisal-1.0.0` | Results longer than the schema's 19 digits. The values are correct, and it takes amounts near 10^18 minor units | none; widen the limit in the next version made for another reason |
 | `claim-anomaly-1.0.0`, `claim-anomaly-1.1.0`, `payment-router-1.0.0` | Years before 1000 written without leading zeros | none yet |
 | `carry-trade-1.0.0`, `carry-trade-1.1.0` | A quote dated in year 1 gives a result outside the schema | none yet |
+| `tm-explainer-1.2.0` | `TypeError` when a rule's `metric` or an `availableEvidence` item is a list | none yet; the declared input schema refuses the same input first |
 | `vol-arb-black76-residual-1.0.0`, `vol-arb-black76-residual-1.1.0` | `TypeError` when `calibrationQuoteIds` contains a list or an object | none yet; #2055 records it |
 | `tax-residency-1.0.0` | One stay ending in the year 9998 takes 7 seconds | #2002 |
 
