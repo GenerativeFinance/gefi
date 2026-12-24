@@ -68,8 +68,9 @@ No TypeScript/UI integration is included.
 
 `gefi_quant.vendor_risk_coverage.assess_vendors_with_coverage` keeps the 1.0.0 scoring rules and changes three input meanings:
 
-- Operational risk is current only when a declared incident feed covers the lookback window and is recent enough. Otherwise it is a gap, and incidents already known still raise the lower bound.
-- Evidence is admitted by `receivedOn`, not `observedOn`.
+- Operational risk is current only when a declared incident feed covers the lookback window and is recent enough. Otherwise it is a gap, and incidents already known still raise the lower bound. When the mean of the remaining components would fall below that bound, `compositeScore` is null: the prior is held with a `composite_not_computable` case, or nothing is published when there is no prior.
+- Evidence is admitted by `receivedOn`, not `observedOn`. A row received after `asOf` is counted and cannot change the assessment through the same-date conflict check.
 - A prior score may be the exact ratio an earlier assessment published.
+- Vendors are paired only on a usable identity. In 1.0.0 the tax ids `-` and `.` match each other, and names written in a non-Latin script all match within a country. Here a tax id needs a letter or digit, and names keep the letters of every script. One company written in two scripts is not paired by name.
 
 With full coverage and same-day receipt every score equals 1.0.0. The version is declared, not dispatched. The retained GF-M09 outcomes (replay inconclusive, reviewer case failed) are unchanged, and 1.1.0 was not studied.

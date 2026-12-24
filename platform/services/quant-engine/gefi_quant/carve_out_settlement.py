@@ -76,6 +76,10 @@ def carve_out_settlement_path(c):
         status = "blocked_separation_funding"
     elif any(path["maximumFundingGapMinor"] != "0" for path in paths):
         status = "blocked_funding"
+    elif bridge["bridgeStatus"] == "blocked_missing_balance":
+        status = "blocked_missing_balance"  # the months after the missing balance were never tested
+    elif original["unresolvedDependencyIds"]:
+        status = "computed_with_diligence_gaps"
     else:
-        status = "computed_with_diligence_gaps" if original["unresolvedDependencyIds"] else "computed"
+        status = "computed_with_unresolved_intercompany" if result["unresolvedBalanceIds"] else "computed"
     return {**result, "computationStatus": status, "separationDate": when, "accrualBasis": accrual}

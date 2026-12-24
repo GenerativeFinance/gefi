@@ -42,6 +42,54 @@ class CounterpartyReviewTests(unittest.TestCase):
         self.assertEqual((check["status"], check["rejectedSentences"], check["manualClaimReviewCount"]), ("rejected", 3, 3))
         self.assertEqual({k: v for k, v in check["findingsByKind"].items() if v}, {MISMATCH: 2, REVIEW: 1})
 
+    def test_quoted_described_and_beneficiary_names_are_checked(self):
+        # The recorded party of T1 is CP1.
+        for text in ['Transaction T1 was sent to "Zeta9".', "Transaction T1 came from \u201cZeta Holdings\u201d.",
+                     "T1 was paid by (Zeta9).", 'The counterparty of T1 was "Zeta9".', '"Zeta9" sent T1.',
+                     "Transaction T1 came from the shell company Zeta9.", "T1 came from shell company Zeta9.",
+                     "T1 was paid by an offshore entity called Zeta9.",
+                     "The counterparty of T1 was the shell company Zeta9.",
+                     "T1 was received from CP1 on behalf of Zeta9.",
+                     "T1 was executed on behalf of the holding company Zeta9."]:
+            self.outcome(text, ["tx:T1"], [MISMATCH])
+        for text in ['Transaction T1 was received from "CP1".', "T1 came from the shell company CP1.", '"CP1" sent T1.',
+                     "The counterparty of T1 was the shell company CP1.", "T1 was received on behalf of CP1."]:
+            self.outcome(text, ["tx:T1"], [])
+
+    def test_an_identifier_in_another_letter_case_is_never_accepted(self):
+        self.outcome("T1 was with cp2.", ["tx:T1"], [MISMATCH])
+        self.outcome("cp2 sent T1.", ["tx:T1"], [MISMATCH])
+        self.outcome("T1 is linked to CP1, then cp2.", ["tx:T1"], [MISMATCH])
+        self.outcome("T1 is linked to CP1, then Cp2.", ["tx:T1"], [MISMATCH])
+        self.outcome("T1 was received from cp1.", ["tx:T1"], [REVIEW])
+        self.outcome("T1 was received from Cp1.", ["tx:T1"], [REVIEW])
+        # Two recorded parties that differ only in case are two parties.
+        c = case(("T1 was received from cp1.", ["tx:T1"]))
+        c["transactions"][-1]["counterpartyId"] = "cp1"
+        self.assertEqual(kinds(explain_alert_with_counterparty_review(c), "D1"), [MISMATCH])
+        # A letters-only identifier is an ordinary word outside a party position.
+        for text, expected in [("T1 was received from smith.", [REVIEW]), ("T1 was received from SMITH.", []),
+                               ("The smith trade is not relevant; T1 is inbound.", [])]:
+            c = case((text, ["tx:T1"]))
+            c["transactions"][0]["counterpartyId"] = "SMITH"
+            with self.subTest(text=text):
+                self.assertEqual(kinds(explain_alert_with_counterparty_review(c), "D1"), expected)
+
+    def test_descriptions_without_a_name_stay_accepted(self):
+        for text in ["Transaction T1 was transferred to the monitored account in USD.",
+                     "T1 was received by a SEPA transfer.", "T1 was received by the account after KYC review.",
+                     "T1 was received from the customer in March.", "T1 was executed on behalf of the customer.",
+                     "T1 was received (USD 4000.00) by the monitored account under Rule R1."]:
+            self.outcome(text, ["tx:T1"], [])
+
+    def test_the_declared_gaps_are_still_gaps(self):
+        # Wrong parties this version does not see. The declaration lists them; this test fails when one is closed.
+        for text in ["T1 came from zeta holdings.", "Zeta sent T1.", "T1 came via Zeta9.", "T1 was received for Zeta9.",
+                     "T1 came from the account of Zeta9.", "T1 came from CP1 and Zeta9.", "T1 came from CP1 (Zeta9).",
+                     "T1 came from CP1 Holdings.", "T1 came from CP1.Holdings.", "T1 is Zeta9's payment.",
+                     "Counterparty: Zeta9, for T1."]:
+            self.outcome(text, ["tx:T1"], [])
+
     def test_correct_claims_stay_accepted(self):
         for text, citations in [
                 ("Transaction T1 of USD 4000.00 was received from CP1.", ["tx:T1"]),

@@ -69,6 +69,22 @@ class SpinOffFundingDeclaration(unittest.TestCase):
             change(forged)
             self.assertFalse(self.outputs.is_valid(forged))
 
+    def test_an_unmapped_balance_reaches_the_top_level_status(self):
+        c = deepcopy(self.example["input"])
+        c["separation"]["spinOpeningCashMinor"] = "0"
+        c["balanceSheet"]["lines"][0].update(method="unmapped", basis=None, parentDriver=None, spinDriver=None, parentMinor=None, spinMinor=None)
+        self.inputs.validate(c)
+        output = spin_off_separation_funding(c)
+        self.outputs.validate(output)
+        self.assertEqual(output["computationStatus"], "blocked_unmapped_balance")
+        self.assertFalse(self.outputs.is_valid({**output, "computationStatus": "computed"}))
+        # The status needs an unmapped line behind it.
+        c["balanceSheet"] = None
+        output = spin_off_separation_funding(c)
+        self.outputs.validate(output)
+        self.assertEqual(output["computationStatus"], "computed")
+        self.assertFalse(self.outputs.is_valid({**output, "computationStatus": "blocked_unmapped_balance"}))
+
 
 if __name__ == "__main__":
     unittest.main()

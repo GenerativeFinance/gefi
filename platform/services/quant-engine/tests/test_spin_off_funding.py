@@ -86,6 +86,21 @@ class SpinOffFundingTests(unittest.TestCase):
             self.assertEqual(r["separationFunding"]["openingCashBasis"], "supplied_not_reconciled")
             self.assertEqual(r["computationStatus"], "blocked_separation_funding")
 
+    def test_an_unmapped_balance_blocks_unless_a_funding_gap_already_does(self):
+        c = case()
+        self.assertEqual(spin_off_separation_funding(c)["computationStatus"], "computed")
+        c["balanceSheet"]["lines"][2]["method"] = "unmapped"
+        r = spin_off_separation_funding(c)
+        self.assertEqual((r["spinOffPerimeter"]["perimeterStatus"], r["spinOffPerimeter"]["spinOff"]["computationStatus"]),
+                         ("blocked_unmapped_balance", "computed"))
+        self.assertEqual(r["separationFunding"]["spin"]["maximumFundingGapMinor"], "0")
+        self.assertEqual(r["computationStatus"], "blocked_unmapped_balance")
+        # A shortfall at a later close is a cash block, and it keeps its own name.
+        c["separation"]["periods"][0]["spinNewCostMinor"] = "100000"
+        r = spin_off_separation_funding(c)
+        self.assertEqual(r["separationFunding"]["spin"]["openingFundingGapMinor"], "0")
+        self.assertEqual((r["spinOffPerimeter"]["perimeterStatus"], r["computationStatus"]), ("blocked_unmapped_balance", "blocked_funding"))
+
     def test_frozen_cases_carry_the_1_1_0_output_and_refusals_unchanged(self):
         self.assertEqual(len(INPUTS["cases"]), 6)
         for record in INPUTS["cases"]:

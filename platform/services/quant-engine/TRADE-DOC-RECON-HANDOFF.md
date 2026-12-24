@@ -77,3 +77,11 @@ No TypeScript/UI integration is included.
 Known defect: a list or object in place of a field name or check type raises an untyped `TypeError` instead of a typed refusal. The declared input schema rejects those inputs. A fix needs a new version, because `trade-doc-ocr-recovery-1.0.0` and `trade-document-review-1.0.0` pin this file.
 
 `evaluate_extraction`, the second entry of this version, is not declared. No study is registered for this version.
+
+## Version 1.1.0 and the evaluator (#126)
+
+`gefi_quant.trade_doc_110` holds `trade-doc-recon-1.1.0` (`reconcile_documents`) and `trade-doc-extraction-evaluation-1.0.0` (`evaluate_extraction`). The 1.0.0 producer is unchanged, because retained results and `trade-document-review-1.0.0` pin its bytes.
+
+A list or object in place of a check type or field name is now refused with the code for an unknown name in that place: `INVALID_CHECK_TYPE` or `UNKNOWN_FIELD`. In the evaluator, a malformed label gets `LABEL_UNKNOWN_DOCUMENT`, `UNKNOWN_FIELD` or `LABEL_UNKNOWN_RULE`. Every other result and refusal is the 1.0.0 one.
+
+The evaluator's worked example is the two-case set worked by hand in `tests/test_trade_doc_recon.py`: precision 35/36, recall 35/38. These are arithmetic checks on synthetic labels. They say nothing about extraction accuracy.

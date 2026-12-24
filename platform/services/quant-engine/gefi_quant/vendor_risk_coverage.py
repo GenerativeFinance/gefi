@@ -1,41 +1,53 @@
 """GF-M09 vendor-risk-1.1.0: an absent incident feed is a gap, not a clean record.
 
-The scoring rules are those of vendor-risk-1.0.0. Three input meanings change:
+The scoring rules are those of vendor-risk-1.0.0. Three input meanings and the identity match change:
 
 - operational risk is current only when a declared incident feed covers the whole lookback window and is recent
   enough. 1.0.0 scores a vendor with no feed 0, the same as a vendor with a complete feed and no incidents;
 - evidence is admitted by the date it was received, not the date it describes, so a late report is not used early;
-- a prior score may be the exact ratio a previous assessment published.
+- a prior score may be the exact ratio a previous assessment published;
+- vendors are paired only on a usable identity. 1.0.0 reads the tax ids "-" and "." as the same empty id, and drops
+  every letter outside a-z, so unrelated companies with Cyrillic or Chinese names in one country are paired.
 
 Incidents already known under an incomplete feed still count: they raise the lower bound, and a lower bound at the
-threshold sends the vendor to risk review. With full coverage and same-day receipt every score equals 1.0.0.
+threshold sends the vendor to risk review. A composite that would fall below that bound is not computable, so the
+mean of the remaining components is never published as if those incidents had not happened. With full coverage and
+same-day receipt every score equals 1.0.0.
 """
 from datetime import timedelta
 from fractions import Fraction as F
 from hashlib import sha256
 import re
+from unicodedata import category, normalize
 
 from .cash import day, format_money
 from .reference_common import NumericalError, blocked, fields, identity, integer, metadata, ratio
-from .vendor_risk import (ASSURANCE_STATEMENT, COMPONENTS, EVIDENCE_COMPONENTS, MAX_RECORDS, MAX_VENDORS, RULES, UNITS,
-                          _assess, _evidence, _incidents, _list, _merge_candidates, _rules, _unit, _vendors)
+from .vendor_risk import (ASSURANCE_STATEMENT, COMPONENTS, EVIDENCE_COMPONENTS, MAX_RECORDS, MAX_VENDORS, NAME_SUFFIXES,
+                          RULES, UNITS, _assess, _evidence, _incidents, _list, _merge_candidates, _rules, _unit, _vendors)
 
 VERSION = "vendor-risk-1.1.0"
 RULES_1_1 = {
     **RULES,
     "pointInTime": "evidence with receivedOn > asOf and incidents with reportedOn > asOf are withheld and counted",
     "evidenceSelection": "latest observedOn per (vendor, component) among evidence with receivedOn <= asOf; "
-                         "same-date duplicates rejected",
+                         "same-date duplicates among that evidence rejected",
     "operational": "min(1, material*incidentPoints.material + minor*incidentPoints.minor) over incidents with occurredOn "
                    "in (asOf - incidentLookbackDays, asOf] and reportedOn <= asOf, used only when incidentCoverage is "
                    "current",
     "incidentCoverage": "current iff coveredFrom <= asOf - incidentLookbackDays + 1 day and (asOf - coveredThrough).days "
                         "<= evidenceMaxAgeDays.operational; expired if only recency fails; incomplete if the window start "
                         "is not covered; missing if no feed is declared",
+    "composite": "sum(w_i*s_i over current components) / sum(w_i over current); null if none current or if that mean is "
+                 "below compositeBounds.lower",
+    "decomposition": "contribution_i = w_i*s_i / sum(w_current); contributions sum exactly to composite; null when "
+                     "composite is null",
     "compositeBounds": "lower: non-current components at 0, except operational at the score of the incidents already "
                        "known; upper: at 1; both over all weights",
     "actions": "risk_review iff composite >= reviewThreshold or the lower bound >= reviewThreshold; evidence_refresh per "
                "non-current component; identity_review iff in a merge-candidate group; monitor iff no other action",
+    "identityMerge": "group vendors by normalized taxId, or by normalized legal name + country; a taxId without a letter or "
+                     "digit counts as absent; letters of every script are kept in a name, and a name without any letter or "
+                     "digit matches nothing; never auto-merged; spend is never combined in scoring",
 }
 
 
@@ -48,17 +60,23 @@ def _rule_set(r):
     return _rules({**r, "evidenceMaxAgeDays": {k: ages[k] for k in EVIDENCE_COMPONENTS}}), feed_age
 
 
-def _received(records, vendors):
-    """Validated 1.0.0 evidence rows plus the date each was received."""
-    received = []
+def _received(records, vendors, as_of):
+    """Validated 1.0.0 evidence rows received by asOf, and those received later. A later row cannot conflict with one."""
+    admitted, late, ids = [], [], set()
     for e in _list(records, "evidence", MAX_RECORDS):
         fields(e, "id vendorId component observedOn receivedOn riskScore source", "evidence")
-        received.append(day(e["receivedOn"], "evidence.receivedOn"))
-    parsed = _evidence([{k: v for k, v in e.items() if k != "receivedOn"} for e in records], vendors)
-    for e, on in zip(parsed, received, strict=True):
-        if on < e["on"]:
+        on, row = day(e["receivedOn"], "evidence.receivedOn"), {k: v for k, v in e.items() if k != "receivedOn"}
+        parsed = _evidence([row], vendors)[0]
+        if parsed["id"] in ids:
+            raise NumericalError("DUPLICATE_EVIDENCE_ID", "evidence.id")
+        ids.add(parsed["id"])
+        if on < parsed["on"]:
             raise NumericalError("RECEIVED_BEFORE_OBSERVED", "evidence.receivedOn")
-    return parsed, received
+        if on <= as_of:
+            admitted.append(row)
+        else:
+            late.append(parsed)
+    return _evidence(admitted, vendors), late
 
 
 def _coverage(records, vendors, as_of, lookback, max_age):
@@ -115,6 +133,28 @@ def _priors(records, vendors, as_of):
     return out
 
 
+def _name_key(name):
+    """1.0.0 key for an ASCII name; for any other name the same rule with the letters, marks and digits of every script."""
+    text = "".join(ch if category(ch)[0] in "LMN" else " " for ch in normalize("NFKC", name).casefold())
+    tokens = text.split()
+    while len(tokens) > 1 and tokens[-1] in NAME_SUFFIXES:
+        tokens.pop()
+    return "".join(tokens)
+
+
+def _identity_groups(vendors):
+    """1.0.0 merge candidates over usable identities. A stand-in name is longer than any real key, so it matches no other."""
+    usable, shown = {}, {}
+    for vid, v in vendors.items():
+        key, name = _name_key(v["legalName"]), v["legalName"]
+        if not (key and name.isascii()):
+            name = "x" * 1000 + ("k" + key if key else "v" + vid).encode().hex()
+            shown[name + "|" + v["country"]] = key + "|" + v["country"]
+        tax = v["taxId"] if v["taxId"] is not None and re.search("[A-Za-z0-9]", v["taxId"]) else None
+        usable[vid] = {**v, "legalName": name, "taxId": tax}
+    return [{**m, "normalizedKey": shown.get(m["normalizedKey"], m["normalizedKey"])} for m in _merge_candidates(usable)]
+
+
 def _score(row, coverage, rules, in_merge_group):
     """Rebuild the composite of one 1.0.0 row once the operational component has a freshness status."""
     w, known, feed = rules["weights"], row["_comp"], coverage["status"]
@@ -126,6 +166,8 @@ def _score(row, coverage, rules, in_merge_group):
     composite = weighted / wc if wc else None
     floor = weighted if feed == "current" else weighted + w["operational"] * known["operational"]
     lower, upper = floor / wall, (weighted + wall - wc) / wall
+    if composite is not None and composite < lower:
+        composite = None
     gaps = [k for k in COMPONENTS if score[k] is None]
     review = lower >= rules["threshold"] or (composite is not None and composite >= rules["threshold"])
     actions = ["risk_review"] if review else []
@@ -134,7 +176,7 @@ def _score(row, coverage, rules, in_merge_group):
         **{k: v for k, v in row.items() if not k.startswith("_")},
         "components": {k: {"status": status[k], "score": None if score[k] is None else ratio(score[k]),
                            "weight": ratio(w[k]),
-                           "contribution": ratio(w[k] * score[k] / wc) if score[k] is not None and wc else None}
+                           "contribution": None if score[k] is None or composite is None else ratio(w[k] * score[k] / wc)}
                        for k in COMPONENTS},
         "incidentCoverage": coverage, "knownIncidentScore": ratio(known["operational"]),
         "compositeScore": None if composite is None else ratio(composite), "weightCoverage": ratio(wc / wall),
@@ -153,14 +195,17 @@ def assess_vendors_with_coverage(c):
     format_money("0", c["currency"], c["minorDigits"])
     vendors = _vendors(c["vendors"])
     rules, feed_age = _rule_set(c["ruleSet"])
-    evidence, received = _received(c["evidence"], vendors)
+    try:
+        as_of - timedelta(days=rules["lookback"])
+    except OverflowError as error:
+        raise NumericalError("DATE_RANGE", "asOf") from error
+    admitted, received_later = _received(c["evidence"], vendors, as_of)
     incidents = _incidents(c["incidents"], vendors)
     coverage = _coverage(c["incidentCoverage"], vendors, as_of, rules["lookback"], feed_age)
     priors = _priors(c["priorAssessments"], vendors, as_of)
-    merges = _merge_candidates(vendors)
+    merges = _identity_groups(vendors)
     merge_ids = {i for m in merges for i in m["vendorIds"]}
-    admitted = [e for e, on in zip(evidence, received, strict=True) if on <= as_of]
-    late = sum(on > as_of and vendors[e["vendorId"]]["approved"] for e, on in zip(evidence, received, strict=True))
+    late = sum(vendors[e["vendorId"]]["approved"] for e in received_later)
     scored, withheld, total, hhi = _assess(rules, vendors, admitted, incidents, as_of)
     rows, cases = [], []
     for vid, base in scored.items():

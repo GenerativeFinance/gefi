@@ -9,7 +9,7 @@
   "module": "gefi_quant.recapitalization_before_after",
   "entry": "gefi_quant.recapitalization_before_after.recapitalization_before_after",
   "path": "services/quant-engine/gefi_quant/recapitalization_before_after.py",
-  "sha256": "a4eff3e9c7b24d1bf0b17bc2552f22ce74e7c8fd80474c77de13b893a87231ed",
+  "sha256": "911b837faa00f25195fc1db7546b08ff4b6906c255435cbbea5b48bca41f0614",
   "dependencies": [
    {
     "path": "services/quant-engine/gefi_quant/__init__.py",
@@ -48,11 +48,11 @@
   "money": "Canonical signed or nonnegative strings within signed 64-bit minor-unit range in the one supplied currency. The exponent describes display and no FX is performed.",
   "rates": "Nonnegative or signed integer parts per million as declared. Maximum net leverage is a canonical nonnegative integer string in ppm. Leverage, covenant headroom and annualized accrual cost use exact ratios.",
   "changes": "After minus before, in minor units or exact ratios.",
-  "coverage": "Operating cash flow divided by amounts due in the period. It is not a covenant definition."
+  "coverage": "Operating cash flow divided by amounts due in the period, excluding interest and fees already owed at opening. Those opening arrears are reported separately, because refinancing pays them at closing. It is not a covenant definition."
  },
  "horizon": "Refinancing at the opening date linked to 1–120 contiguous calendar debt periods of 1–366 days, with explicit rate, day-count and maturity terms. Both sides use the same periods and operating cash flows. Costs after the last period are not compared.",
  "rounding": "Round total interest per facility-period and fees half-even after exact rational accrual; posted balances and shortfalls are exact minor-unit strings.",
- "missingValues": "Coverage is null when nothing is due. If either side has a funding shortfall, the comparison is null and the side is named. If the refinancing does not close, the after side is null.",
+ "missingValues": "Coverage is null when nothing except opening arrears is due. If either side has a funding shortfall, the comparison is null and the side is named. If the refinancing does not close, the after side is null.",
  "refusals": {
   "typed": "NumericalError codes added to recapitalization-1.1.0 and debt-1.0.0: KEPT_DEBT_CONTEXT, KEPT_DEBT_PERIODS, KEPT_DEBT_FACILITIES.",
   "assurance": "proof_required returns a blocked result."
@@ -1400,6 +1400,7 @@
         "accruedInterestMinor",
         "accruedFeesMinor",
         "scheduledDebtServiceMinor",
+        "openingArrearsDueMinor",
         "interestAndFeeCoverage",
         "debtServiceCoverage",
         "closingPrincipalMinor",
@@ -1426,6 +1427,10 @@
          "pattern": "^(?:0|[1-9][0-9]*)$"
         },
         "scheduledDebtServiceMinor": {
+         "type": "string",
+         "pattern": "^(?:0|[1-9][0-9]*)$"
+        },
+        "openingArrearsDueMinor": {
          "type": "string",
          "pattern": "^(?:0|[1-9][0-9]*)$"
         },
@@ -1607,7 +1612,7 @@
       "$ref": "#/$defs/side"
      },
      "coverageDefinition": {
-      "const": "operating_cash_flow_over_amounts_due_not_a_covenant_definition"
+      "const": "operating_cash_flow_over_amounts_due_excluding_opening_arrears_not_a_covenant_definition"
      },
      "after": {
       "$ref": "#/$defs/side"
@@ -1628,6 +1633,7 @@
        "recurringFeeChangeMinor",
        "oneTimeCostsMinor",
        "financingCostChangeMinor",
+       "openingArrearsPaidMinor",
        "lowestDebtServiceCoverageChange",
        "netDebtBridge"
       ],
@@ -1650,6 +1656,10 @@
        "financingCostChangeMinor": {
         "type": "string",
         "pattern": "^(?:0|-?[1-9][0-9]*)$"
+       },
+       "openingArrearsPaidMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
        },
        "lowestDebtServiceCoverageChange": {
         "anyOf": [
@@ -1769,7 +1779,7 @@
       "$ref": "#/$defs/side"
      },
      "coverageDefinition": {
-      "const": "operating_cash_flow_over_amounts_due_not_a_covenant_definition"
+      "const": "operating_cash_flow_over_amounts_due_excluding_opening_arrears_not_a_covenant_definition"
      },
      "after": {
       "anyOf": [

@@ -9,6 +9,7 @@ import unittest
 
 from jsonschema import Draft202012Validator, FormatChecker
 
+from gefi_quant.cash import NumericalError
 from gefi_quant.payment_tier_eval import evaluate_tier_routes
 
 PLATFORM = Path(__file__).resolve().parents[2]
@@ -61,6 +62,15 @@ class PaymentTierEvaluationDeclaration(unittest.TestCase):
             forged = deepcopy(self.example["output"])
             change(forged)
             self.assertFalse(self.outputs.is_valid(forged))
+
+    def test_a_schema_valid_late_request_is_a_typed_refusal(self):
+        late = deepcopy(self.example["input"])
+        late["cases"][0]["router"]["payment"].update(requestTime="9999-12-31T23:59:59Z", deadline=None)
+        self.inputs.validate(late)
+        with self.assertRaises(NumericalError) as caught:
+            evaluate_tier_routes(late)
+        self.assertEqual(caught.exception.code, "DATE_RANGE")
+        self.assertIn("DATE_RANGE", self.declaration["refusals"]["typed"])
 
     def test_the_example_keeps_complete_and_truncated_cases_apart(self):
         group = self.example["output"]["byDestinationCurrency"]["JPY"]

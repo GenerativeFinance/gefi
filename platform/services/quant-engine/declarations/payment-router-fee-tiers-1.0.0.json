@@ -47,11 +47,11 @@
   "feeTiers": "tier bounds are inclusive minor units of the hop fromCurrency; percentageFee is a decimal fraction of amountIn in [0, 1)"
  },
  "horizon": {
-  "requestTime": "One UTC requestTime per call. Quotes with quotedAt > requestTime are withheld and counted (quote_withheld_after_request); never used.",
+  "requestTime": "One UTC requestTime per call. Quotes with quotedAt > requestTime are withheld and counted (quote_withheld_after_request); never used. Its year is 1000 to 9998, so the longest route (6 hops of 43200 minutes, 180 days) still arrives by 9999-12-31; deadline and quote times start at year 1000.",
   "quoteValidity": "A quote is usable on a hop iff the hop start time < expiresAt; hop start = previous arrival (requestTime first). expiresAt must be after quotedAt.",
   "cutoffs": "A hop starting after its HH:MM UTC cut-off on that UTC day is rejected (missed_cutoff); no next-day rollover and no holiday calendar.",
   "deadline": "Optional; final arrival after it rejects the route (misses_deadline). Must not precede requestTime.",
-  "limits": "1..50 currencies, 1..500 hops, maxHops 1..6, maxPaths 1..10000 (searchExhaustive=false if more existed), settlement 0..43200 minutes per hop, amounts within signed 64-bit minor units. At most 32 contiguous tiers per schedule, starting at 1.",
+  "limits": "1..50 currencies, 1..500 hops, maxHops 1..6, maxPaths 1..10000 (searchExhaustive=false if more existed), settlement 0..43200 minutes per hop, declared input amounts within signed 64-bit minor units; converted amounts and fees are exact integers with no such bound. At most 32 contiguous tiers per schedule, starting at 1.",
   "feeSchedule": "A schedule applies when the hop start is in [effectiveFrom, effectiveTo)."
  },
  "rounding": {
@@ -70,7 +70,9 @@
  },
  "refusals": {
   "typed": "The payment-router-1.0.0 refusals, plus SCHEDULE_WINDOW, TIER_COUNT, TIER_CONTIGUITY and TIER_BOUNDS.",
-  "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no routes."
+  "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no routes.",
+  "inputSchemaOnly": "The input schema refuses these; the producer does not. A requestTime in year 9999 can put an arrival after 9999-12-31, which raises an untyped OverflowError. A requestTime, deadline or quote time before year 1000 is printed without its leading zeros. A caller that skips the schema meets both.",
+  "notRefused": "Conversion multiplies amounts by caller-declared rates on up to 6 hops, and no per-field input bound keeps the product within 64 bits. amountInMinor, amountOutMinor, landedAmountMinor, feeMinor and feesByCurrency can therefore exceed 9223372036854775807 (amountMinor 9223372036854775807 at rate 1.5 without a fee lands 13835058055282163710) and are returned exactly, not refused. Check the range before storing one as a 64-bit integer."
  },
  "permittedUse": [
   "Research and private decision support on caller-declared quotes, fees, cut-offs and eligibility flags: a ranked route recommendation with rejection reasons for a human operator.",
@@ -140,14 +142,14 @@
      },
      "requestTime": {
       "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      "pattern": "^([1-8][0-9]{3}|9[0-8][0-9]{2}|99[0-8][0-9]|999[0-8])-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
      },
      "deadline": {
       "type": [
        "string",
        "null"
       ],
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      "pattern": "^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
      }
     },
     "required": [
@@ -230,11 +232,11 @@
           },
           "quotedAt": {
            "type": "string",
-           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+           "pattern": "^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
           },
           "expiresAt": {
            "type": "string",
-           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+           "pattern": "^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
           }
          },
          "required": [
@@ -680,14 +682,14 @@
               "string",
               "null"
              ],
-             "pattern": "^(0|[1-9][0-9]{0,18})$"
+             "pattern": "^(0|[1-9][0-9]*)$"
             },
             "feeMinor": {
              "type": [
               "string",
               "null"
              ],
-             "pattern": "^(0|[1-9][0-9]{0,18})$"
+             "pattern": "^(0|[1-9][0-9]*)$"
             },
             "netMinor": {
              "type": [
@@ -701,7 +703,7 @@
               "string",
               "null"
              ],
-             "pattern": "^(0|[1-9][0-9]{0,18})$"
+             "pattern": "^(0|[1-9][0-9]*)$"
             },
             "fxRoundingResidualMinor": {
              "oneOf": [
@@ -945,7 +947,7 @@
          },
          "landedAmountMinor": {
           "type": "string",
-          "pattern": "^(0|[1-9][0-9]{0,18})$"
+          "pattern": "^(0|[1-9][0-9]*)$"
          },
          "referenceLandedMinor": {
           "type": "object",
@@ -987,7 +989,7 @@
           "type": "object",
           "additionalProperties": {
            "type": "string",
-           "pattern": "^(0|[1-9][0-9]{0,18})$"
+           "pattern": "^(0|[1-9][0-9]*)$"
           }
          },
          "quoteExpiries": {
@@ -1101,14 +1103,14 @@
              "string",
              "null"
             ],
-            "pattern": "^(0|[1-9][0-9]{0,18})$"
+            "pattern": "^(0|[1-9][0-9]*)$"
            },
            "feeMinor": {
             "type": [
              "string",
              "null"
             ],
-            "pattern": "^(0|[1-9][0-9]{0,18})$"
+            "pattern": "^(0|[1-9][0-9]*)$"
            },
            "netMinor": {
             "type": [
@@ -1122,7 +1124,7 @@
              "string",
              "null"
             ],
-            "pattern": "^(0|[1-9][0-9]{0,18})$"
+            "pattern": "^(0|[1-9][0-9]*)$"
            },
            "fxRoundingResidualMinor": {
             "oneOf": [
@@ -1366,7 +1368,7 @@
         },
         "landedAmountMinor": {
          "type": "string",
-         "pattern": "^(0|[1-9][0-9]{0,18})$"
+         "pattern": "^(0|[1-9][0-9]*)$"
         },
         "referenceLandedMinor": {
          "type": "object",
@@ -1408,7 +1410,7 @@
          "type": "object",
          "additionalProperties": {
           "type": "string",
-          "pattern": "^(0|[1-9][0-9]{0,18})$"
+          "pattern": "^(0|[1-9][0-9]*)$"
          }
         },
         "quoteExpiries": {
@@ -1518,14 +1520,14 @@
              "string",
              "null"
             ],
-            "pattern": "^(0|[1-9][0-9]{0,18})$"
+            "pattern": "^(0|[1-9][0-9]*)$"
            },
            "feeMinor": {
             "type": [
              "string",
              "null"
             ],
-            "pattern": "^(0|[1-9][0-9]{0,18})$"
+            "pattern": "^(0|[1-9][0-9]*)$"
            },
            "netMinor": {
             "type": [
@@ -1539,7 +1541,7 @@
              "string",
              "null"
             ],
-            "pattern": "^(0|[1-9][0-9]{0,18})$"
+            "pattern": "^(0|[1-9][0-9]*)$"
            },
            "fxRoundingResidualMinor": {
             "oneOf": [

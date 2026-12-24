@@ -9,7 +9,7 @@
   "module": "gefi_quant.vendor_risk_coverage",
   "entry": "gefi_quant.vendor_risk_coverage.assess_vendors_with_coverage",
   "path": "services/quant-engine/gefi_quant/vendor_risk_coverage.py",
-  "sha256": "e6290d1229ce08060adb2760e39507cf641b72db5421d5143a7c7322ab807361",
+  "sha256": "063353176d911e5ec7f0d2e176a9c67538a1374de25aeed3e7ca941cc7322e1a",
   "dependencies": [
    {
     "path": "services/quant-engine/gefi_quant/__init__.py",
@@ -45,8 +45,8 @@
   "dates": "ISO calendar dates without time or zone; asOf, observedOn, occurredOn and reportedOn are compared as days"
  },
  "horizon": {
-  "asOf": "One as-of date per call. Evidence received after asOf and incidents reported after asOf are withheld and counted, never used.",
-  "lookback": "Operational component counts incidents with occurredOn in (asOf - incidentLookbackDays, asOf] and reportedOn <= asOf; incidentLookbackDays in [1, 3660].",
+  "asOf": "One as-of date per call. Evidence received after asOf and incidents reported after asOf are withheld and counted, never used. Evidence received after asOf is still validated but cannot conflict with evidence received by asOf.",
+  "lookback": "Operational component counts incidents with occurredOn in (asOf - incidentLookbackDays, asOf] and reportedOn <= asOf; incidentLookbackDays in [1, 3660]. asOf minus incidentLookbackDays must not fall before 0001-01-01.",
   "freshness": "Financial and cyber evidence is current iff (asOf - observedOn) <= evidenceMaxAgeDays[component] (0..3660 days). The incident feed is current iff it covers the lookback window start and (asOf - coveredThrough) <= evidenceMaxAgeDays.operational.",
   "limits": "1..2000 vendors; at most 20000 evidence records and 20000 incidents; at most 2000 prior assessments, each dated before asOf; at most one incident-coverage row per vendor."
  },
@@ -56,14 +56,14 @@
  },
  "missingValues": {
   "evidence": "No admitted evidence for a component -> status missing; admitted but older than its max age -> expired. Missing and expired scores are never imputed: the composite is the weighted mean over current components only, the bounds set them to 0 and 1, and evidence_refresh:<component> is queued.",
-  "composite": "Null when no component is current. With a prior assessment this opens a case (composite_not_computable) and the published score stays at the prior.",
-  "incidents": "With a current feed, no admitted incident scores operational 0. Without one the operational score is missing, expired or incomplete and is never imputed; known incidents still raise the lower bound and knownIncidentScore.",
+  "composite": "Null when no component is current, or when the mean over the current components is below compositeBounds.lower, which happens only when the incident feed is not current and incidents are already known. Contributions are then null too. With a prior assessment this opens a case (composite_not_computable) and the published score stays at the prior, which may itself be below the new lower bound; without one the published score is null. The bounds, the known incidents and a risk_review from the lower bound are still reported.",
+  "incidents": "With a current feed, no admitted incident scores operational 0. Without one the operational score is missing, expired or incomplete and is never imputed; known incidents still raise the lower bound and knownIncidentScore. A composite below that bound is not published.",
   "concentration": "Missing when approved spend totals 0.",
   "notApproved": "Pending and rejected vendors are not scored and do not enter the spend denominator; they are listed and still appear in merge candidates.",
   "prior": "A prior score is a decimal string or the exact ratio an earlier assessment published."
  },
  "refusals": {
-  "typed": "Invalid input raises a typed NumericalError (code, field). Added here: RECEIVED_BEFORE_OBSERVED, DUPLICATE_COVERAGE, COVERAGE_ORDER, COVERAGE_AFTER_ASOF, INVALID_RATIO.",
+  "typed": "Invalid input raises a typed NumericalError (code, field). Added here: RECEIVED_BEFORE_OBSERVED, DUPLICATE_COVERAGE, COVERAGE_ORDER, COVERAGE_AFTER_ASOF, INVALID_RATIO, and DATE_RANGE when asOf minus incidentLookbackDays falls before 0001-01-01.",
   "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no scores."
  },
  "permittedUse": [
@@ -80,6 +80,7 @@
   "Feed coverage and receipt dates are caller-declared; nothing checks that a feed is complete.",
   "Evidence riskScores, incident feeds and vendor identities are caller-supplied; their accuracy and source rights are not verified.",
   "Merge candidates are never merged and spend is never combined in scoring; identity resolution is a manual review.",
+  "Names are compared as written. One company written in two scripts, or with and without accents, is not paired by name.",
   "The GF-M09 replay study of 1.0.0 is inconclusive and its reviewer-case fixture failed (35/36). This version was not studied; replay_incidents keeps the 1.0.0 evidence dates.",
   "No configured API route or worker runs this producer; authorized source ingestion and durable case adoption remain service-owner requirements."
  ],
@@ -547,7 +548,7 @@
         "const": "evidence with receivedOn > asOf and incidents with reportedOn > asOf are withheld and counted"
        },
        "evidenceSelection": {
-        "const": "latest observedOn per (vendor, component) among evidence with receivedOn <= asOf; same-date duplicates rejected"
+        "const": "latest observedOn per (vendor, component) among evidence with receivedOn <= asOf; same-date duplicates among that evidence rejected"
        },
        "freshness": {
         "const": "current iff (asOf - observedOn).days <= evidenceMaxAgeDays[component]; otherwise expired; none admitted -> missing. Expired/missing scores are never used and never imputed"
@@ -565,10 +566,10 @@
         "const": "vendor annual spend / sum of approved annual spend; missing when that sum is 0"
        },
        "composite": {
-        "const": "sum(w_i*s_i over current components) / sum(w_i over current); null if none current"
+        "const": "sum(w_i*s_i over current components) / sum(w_i over current); null if none current or if that mean is below compositeBounds.lower"
        },
        "decomposition": {
-        "const": "contribution_i = w_i*s_i / sum(w_current); contributions sum exactly to composite"
+        "const": "contribution_i = w_i*s_i / sum(w_current); contributions sum exactly to composite; null when composite is null"
        },
        "compositeBounds": {
         "const": "lower: non-current components at 0, except operational at the score of the incidents already known; upper: at 1; both over all weights"
@@ -580,7 +581,7 @@
         "const": "with a prior assessment: case opened iff composite is null, |proposed - prior| >= materialChangeDelta, or ruleVersion differs; the published score stays at prior"
        },
        "identityMerge": {
-        "const": "group vendors by normalized taxId, or by normalized legal name + country; never auto-merged; spend is never combined in scoring"
+        "const": "group vendors by normalized taxId, or by normalized legal name + country; a taxId without a letter or digit counts as absent; letters of every script are kept in a name, and a name without any letter or digit matches nothing; never auto-merged; spend is never combined in scoring"
        },
        "incidentCoverage": {
         "const": "current iff coveredFrom <= asOf - incidentLookbackDays + 1 day and (asOf - coveredThrough).days <= evidenceMaxAgeDays.operational; expired if only recency fails; incomplete if the window start is not covered; missing if no feed is declared"

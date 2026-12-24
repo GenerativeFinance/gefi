@@ -71,6 +71,24 @@ class MacroNowcastEvaluationTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.refuse(c, code, field)
 
+    def test_a_period_has_one_spelling(self):
+        # The same quarter under a second name: once accepted as a second forecast with a contradictory actual.
+        c = request()
+        c["rows"].append(dict(c["rows"][0], targetPeriod="2024-Q1", actual="9"))
+        self.refuse(c, "INVALID_PERIOD", "rows.2.targetPeriod")
+        for period in ("2024Q0", "2024Q5", "2024q1", "Q1-2024", "2024Q01", "2024-00", "2024-13", "2024-3", "202403",
+                       "2024-03-31", "2024", "24Q1", "x2024Q1"):
+            c = request()
+            c["rows"][1]["targetPeriod"] = period
+            with self.subTest(period=period):
+                self.refuse(c, "INVALID_PERIOD", "rows.1.targetPeriod")
+        for period in ("2024Q1", "2024Q4", "2024-01", "2024-09", "2024-10", "2024-12"):
+            c = request()
+            for row in c["rows"]:
+                row["targetPeriod"] = period
+            with self.subTest(period=period):
+                self.assertEqual(evaluate_nowcasts(c)["byTarget"]["gdp"]["forecasts"], 2)
+
     def test_1_0_0_refusals_keep_their_row_index(self):
         c = request()
         c["rows"][1]["lower"] = "2.5"

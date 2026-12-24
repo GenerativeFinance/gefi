@@ -9,7 +9,7 @@
   "module": "gefi_quant.tm_counterparty_review",
   "entry": "gefi_quant.tm_counterparty_review.explain_alert_with_counterparty_review",
   "path": "services/quant-engine/gefi_quant/tm_counterparty_review.py",
-  "sha256": "6ba15b492cd74179d69d2497c77e179dd1582fc796feb91735774334cabd5a2b",
+  "sha256": "e8548b5838b474e5ce2bfa05834f818baa12b2ded3d1ad9388ef5c49cc20e71f",
   "dependencies": [
    {
     "path": "services/quant-engine/gefi_quant/__init__.py",
@@ -71,7 +71,8 @@
  ],
  "limitations": [
   "Adds two findings to claim review 1.0.0. counterparty_mismatch: the named party is not the recorded party of any transaction the clause is about. counterparty_claim_requires_review: the evidence cannot decide it. Every 1.0.0 finding is kept.",
-  "Parties are found by recorded identifier, or by position: after the word counterparty, after from/to/by/with in a clause about a movement, or as the subject of a payment verb. A new name written only in lower case, a single capitalised word that opens the sentence, and phrasings outside these positions are not detected.",
+  "Parties are found by recorded identifier, or by position: after the word counterparty, after from/to/by/with in a clause about a movement, after \"on behalf of\", or as the subject of a payment verb. An opening quote or bracket before the name is skipped, and so are up to six lower-case words (after an article, or directly after from, to and on behalf of), as in \"from the shell company Zeta9\". The recorded party written in another letter case goes to review; another party's identifier in any case is a mismatch. An identifier made only of letters is matched in another case only in a party position.",
+  "Not detected, so a wrong party written this way is accepted: a new name only in lower case; a single capitalised word that opens the sentence; a name after another preposition (via, for, through, \"the account of X\"); a second name after a recorded one (\"CP1 and X\", \"CP1 (X)\", \"CP1 Holdings\", \"CP1.X\"); a possessive (\"X's payment\"); and a name after a colon (\"Counterparty: X\").",
   "Negated, multi-party and uncited clauses go to review even when they are true. The added rejections have not been measured on analyst drafts.",
   "Deterministic template and small English pattern grammar, not a language model, classifier, AML conclusion, regulatory filing or disposition decision.",
   "Manual claim-review flags reject the draft pending human action; they are not an evaluated three-class abstention classifier.",

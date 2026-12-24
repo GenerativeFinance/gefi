@@ -81,12 +81,20 @@ class CarveOutSettlementDeclaration(unittest.TestCase):
                        lambda c: c.update(intercompany=None),
                        lambda c: c["separation"].update(spinOpeningCashMinor="1"),
                        lambda c: c.update(dependencies=[]),
+                       lambda c: c.update(intercompany={**self.example["input"]["intercompany"], "balances": [
+                           {**self.example["input"]["intercompany"]["balances"][0], "treatment": "unresolved"}]}),
+                       lambda c: c["monthlyBridge"]["periods"][1]["closingBalances"].update(inventoryMinor=None),
                        lambda c: c.update(monthlyBridge=None),
                        lambda c: c["ledgerLines"][0].update(perimeter="unmapped")):
             change(value)
             self.inputs.validate(value)
             result = carve_out_settlement_path(deepcopy(value))
             self.outputs.validate(result)
+            if result["computationStatus"] in ("blocked_missing_balance", "computed_with_unresolved_intercompany"):
+                self.assertFalse(self.outputs.is_valid({**result, "computationStatus": "computed"}))
+            else:
+                for status in ("blocked_missing_balance", "computed_with_unresolved_intercompany"):
+                    self.assertFalse(self.outputs.is_valid({**result, "computationStatus": status}))
             seen.add(result["computationStatus"])
         self.assertEqual(seen, set(self.declaration["outputSchema"]["properties"]["computationStatus"]["enum"]))
 

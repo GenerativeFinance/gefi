@@ -1,0 +1,1379 @@
+{
+  "input": {
+    "bundleId": "bundle-1",
+    "informationCutoff": "2026-03-20",
+    "minConfidence": "0.9",
+    "currencyMinorDigits": {
+      "USD": 2,
+      "EUR": 2,
+      "JPY": 0
+    },
+    "quantityUnits": {
+      "KG": "1",
+      "MT": "1000",
+      "LB": "0.45359237"
+    },
+    "partySuffixes": [
+      "LTD",
+      "LIMITED",
+      "GMBH",
+      "INC",
+      "CO"
+    ],
+    "requiredDocuments": {
+      "ruleId": "REQ-DOCS",
+      "documentTypes": [
+        "commercial_invoice",
+        "bill_of_lading",
+        "letter_of_credit"
+      ]
+    },
+    "ruleSet": {
+      "ruleSetId": "LC-RULES",
+      "version": "v1",
+      "checks": [
+        {
+          "ruleId": "INV-LC-AMT",
+          "type": "within_tolerance",
+          "left": {
+            "documentType": "commercial_invoice",
+            "field": "amount"
+          },
+          "right": {
+            "documentType": "letter_of_credit",
+            "field": "amount"
+          },
+          "tolerance": {
+            "lower": "0.05",
+            "upper": "0.05"
+          }
+        },
+        {
+          "ruleId": "INV-LC-BEN",
+          "type": "equal",
+          "left": {
+            "documentType": "commercial_invoice",
+            "field": "beneficiary"
+          },
+          "right": {
+            "documentType": "letter_of_credit",
+            "field": "beneficiary"
+          },
+          "tolerance": null
+        },
+        {
+          "ruleId": "INV-LC-APP",
+          "type": "equal",
+          "left": {
+            "documentType": "commercial_invoice",
+            "field": "applicant"
+          },
+          "right": {
+            "documentType": "letter_of_credit",
+            "field": "applicant"
+          },
+          "tolerance": null
+        },
+        {
+          "ruleId": "BL-LC-SHIPDATE",
+          "type": "not_after",
+          "left": {
+            "documentType": "bill_of_lading",
+            "field": "shipmentDate"
+          },
+          "right": {
+            "documentType": "letter_of_credit",
+            "field": "latestShipmentDate"
+          },
+          "tolerance": {
+            "days": 0
+          }
+        },
+        {
+          "ruleId": "INV-BL-QTY",
+          "type": "within_tolerance",
+          "left": {
+            "documentType": "commercial_invoice",
+            "field": "quantity"
+          },
+          "right": {
+            "documentType": "bill_of_lading",
+            "field": "quantity"
+          },
+          "tolerance": {
+            "lower": "0",
+            "upper": "0"
+          }
+        },
+        {
+          "ruleId": "BL-LC-POL",
+          "type": "equal",
+          "left": {
+            "documentType": "bill_of_lading",
+            "field": "portOfLoading"
+          },
+          "right": {
+            "documentType": "letter_of_credit",
+            "field": "portOfLoading"
+          },
+          "tolerance": null
+        },
+        {
+          "ruleId": "BL-LC-REF",
+          "type": "equal",
+          "left": {
+            "documentType": "bill_of_lading",
+            "field": "lcNumber"
+          },
+          "right": {
+            "documentType": "letter_of_credit",
+            "field": "lcNumber"
+          },
+          "tolerance": null
+        }
+      ]
+    },
+    "documents": [
+      {
+        "documentId": "inv-1",
+        "documentType": "commercial_invoice",
+        "receivedDate": "2026-03-12",
+        "pageCount": 2,
+        "fields": [
+          {
+            "field": "amount",
+            "rawValue": "USD 106,000.00",
+            "confidence": "0.99",
+            "source": {
+              "page": 2,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "beneficiary",
+            "rawValue": "Acme Exports Ltd",
+            "confidence": "0.85",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "applicant",
+            "rawValue": "Bravo Imports",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "quantity",
+            "rawValue": "100,000 KG",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "invoiceDate",
+            "rawValue": "05 MAR 2026",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "lcNumber",
+            "rawValue": "lc-2026-001",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "documentId": "bl-1",
+        "documentType": "bill_of_lading",
+        "receivedDate": "2026-03-12",
+        "pageCount": 2,
+        "fields": [
+          {
+            "field": "shipper",
+            "rawValue": "Acme Exports Ltd",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "shipmentDate",
+            "rawValue": "20260310",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "quantity",
+            "rawValue": "100 MT",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "portOfLoading",
+            "rawValue": "CN SHA",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "lcNumber",
+            "rawValue": "LC-2026-001",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "receivedDate": "2026-02-01",
+        "pageCount": 2,
+        "fields": [
+          {
+            "field": "amount",
+            "rawValue": "USD 100,000.00",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "beneficiary",
+            "rawValue": "Acme Exports Ltd.",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "applicant",
+            "rawValue": "Bravo Imports GmbH",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "latestShipmentDate",
+            "rawValue": "2026-03-15",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "expiryDate",
+            "rawValue": "2026-04-10",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "quantity",
+            "rawValue": "100 MT",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "portOfLoading",
+            "rawValue": "CNSHA",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          },
+          {
+            "field": "lcNumber",
+            "rawValue": "LC-2026-001",
+            "confidence": "0.99",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.1",
+                "0.2",
+                "0.4",
+                "0.25"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M13",
+    "modelVersion": "trade-doc-recon-1.1.0",
+    "configurationSha256": "a563d945fe478f3e4170cad947fac9c68e1606bbfa55f3460ef5b649d11add66",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "amount": "integer minor units of the stated ISO currency (no FX applied)",
+      "quantity": "exact decimal in the declared base unit (rawQuantity * declared unit factor)",
+      "date": "ISO calendar date YYYY-MM-DD",
+      "confidence": "caller-supplied extraction confidence in [0,1]",
+      "bbox": "normalised page coordinates [x0,y0,x1,y1] in [0,1], x0<x1, y0<y1",
+      "tolerance": "fraction of the right-hand (reference) value, exact ratio",
+      "deviation": "(left - right) / right, exact ratio; null when right = 0",
+      "rates": "exact {numerator, denominator} ratios"
+    },
+    "rules": {
+      "pointInTime": "documents with receivedDate > informationCutoff are withheld, counted and treated as absent",
+      "reviewRouting": "a field is accepted only if it normalises and confidence >= minConfidence; otherwise it is routed to review with every applicable reason and never used in a check",
+      "dateNormalisation": "accepted: YYYY-MM-DD, YYYYMMDD, D[D] MON YYYY (space or hyphen); numeric slash/dot forms are ambiguous_date_format; invalid calendar dates are unparseable",
+      "moneyNormalisation": "CCC amount or amount CCC; comma thousands groups must be exact; decimals beyond declared minor digits are excess_precision (never rounded); undeclared currency is routed to review; result in integer minor units",
+      "quantityNormalisation": "number followed by a declared unit token; base quantity = number * unit factor (exact)",
+      "partyNormalisation": "NFKD, combining marks removed, uppercase, non-alphanumerics to single spaces, trailing declared legal-form suffix tokens removed; remaining non-ASCII is unsupported_characters (no transliteration)",
+      "codeNormalisation": "uppercase, whitespace removed, must match [A-Z0-9][A-Z0-9/.-]{0,63}",
+      "equal": "canonical normalised values identical (money: same currency and minor amount)",
+      "within_tolerance": "same currency (money) and right*(1-lower) <= left <= right*(1+upper)",
+      "not_after": "left date <= right date + declared days",
+      "checkPreconditions": "missing document, missing field or field under review -> review_required (not consistent)",
+      "requiredDocuments": "each declared required type absent at cutoff is a discrepancy cited to the declared rule id",
+      "bundleStatus": "discrepancies_found if any discrepancy; else review_required if any review item; else no_discrepancy_detected",
+      "ordering": "documents by declared type order; fields by name; checks in declared order; discrepancies by (ruleId, documentType)"
+    },
+    "complianceDetermination": "not_made_rule_ids_are_declared_configuration",
+    "exportStatus": "requires_reviewer_approval",
+    "extraction": "caller_supplied_not_performed",
+    "bundleId": "bundle-1",
+    "ruleSet": {
+      "ruleSetId": "LC-RULES",
+      "version": "v1"
+    },
+    "informationCutoff": "2026-03-20",
+    "minConfidence": {
+      "numerator": "9",
+      "denominator": "10"
+    },
+    "withheldAfterCutoff": {
+      "count": 0,
+      "documentIds": []
+    },
+    "documents": [
+      {
+        "documentId": "inv-1",
+        "documentType": "commercial_invoice",
+        "pageCount": 2,
+        "receivedDate": "2026-03-12"
+      },
+      {
+        "documentId": "bl-1",
+        "documentType": "bill_of_lading",
+        "pageCount": 2,
+        "receivedDate": "2026-03-12"
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "pageCount": 2,
+        "receivedDate": "2026-02-01"
+      }
+    ],
+    "missingDocuments": [],
+    "fields": [
+      {
+        "documentId": "inv-1",
+        "documentType": "commercial_invoice",
+        "field": "amount",
+        "kind": "money",
+        "rawValue": "USD 106,000.00",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 2,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "currency": "USD",
+          "amountMinor": "10600000",
+          "display": "USD 106000.00"
+        },
+        "canonical": "USD:10600000"
+      },
+      {
+        "documentId": "inv-1",
+        "documentType": "commercial_invoice",
+        "field": "applicant",
+        "kind": "party",
+        "rawValue": "Bravo Imports",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "name": "BRAVO IMPORTS"
+        },
+        "canonical": "BRAVO IMPORTS"
+      },
+      {
+        "documentId": "inv-1",
+        "documentType": "commercial_invoice",
+        "field": "beneficiary",
+        "kind": "party",
+        "rawValue": "Acme Exports Ltd",
+        "confidence": {
+          "numerator": "17",
+          "denominator": "20"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "review",
+        "reviewReasons": [
+          "low_confidence"
+        ],
+        "normalised": {
+          "name": "ACME EXPORTS"
+        },
+        "canonical": "ACME EXPORTS"
+      },
+      {
+        "documentId": "inv-1",
+        "documentType": "commercial_invoice",
+        "field": "invoiceDate",
+        "kind": "date",
+        "rawValue": "05 MAR 2026",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "date": "2026-03-05"
+        },
+        "canonical": "2026-03-05"
+      },
+      {
+        "documentId": "inv-1",
+        "documentType": "commercial_invoice",
+        "field": "lcNumber",
+        "kind": "code",
+        "rawValue": "lc-2026-001",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "code": "LC-2026-001"
+        },
+        "canonical": "LC-2026-001"
+      },
+      {
+        "documentId": "inv-1",
+        "documentType": "commercial_invoice",
+        "field": "quantity",
+        "kind": "quantity",
+        "rawValue": "100,000 KG",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "unit": "KG",
+          "baseQuantity": "100000"
+        },
+        "canonical": "100000"
+      },
+      {
+        "documentId": "bl-1",
+        "documentType": "bill_of_lading",
+        "field": "lcNumber",
+        "kind": "code",
+        "rawValue": "LC-2026-001",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "code": "LC-2026-001"
+        },
+        "canonical": "LC-2026-001"
+      },
+      {
+        "documentId": "bl-1",
+        "documentType": "bill_of_lading",
+        "field": "portOfLoading",
+        "kind": "code",
+        "rawValue": "CN SHA",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "code": "CNSHA"
+        },
+        "canonical": "CNSHA"
+      },
+      {
+        "documentId": "bl-1",
+        "documentType": "bill_of_lading",
+        "field": "quantity",
+        "kind": "quantity",
+        "rawValue": "100 MT",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "unit": "MT",
+          "baseQuantity": "100000"
+        },
+        "canonical": "100000"
+      },
+      {
+        "documentId": "bl-1",
+        "documentType": "bill_of_lading",
+        "field": "shipmentDate",
+        "kind": "date",
+        "rawValue": "20260310",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "date": "2026-03-10"
+        },
+        "canonical": "2026-03-10"
+      },
+      {
+        "documentId": "bl-1",
+        "documentType": "bill_of_lading",
+        "field": "shipper",
+        "kind": "party",
+        "rawValue": "Acme Exports Ltd",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "name": "ACME EXPORTS"
+        },
+        "canonical": "ACME EXPORTS"
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "field": "amount",
+        "kind": "money",
+        "rawValue": "USD 100,000.00",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "currency": "USD",
+          "amountMinor": "10000000",
+          "display": "USD 100000.00"
+        },
+        "canonical": "USD:10000000"
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "field": "applicant",
+        "kind": "party",
+        "rawValue": "Bravo Imports GmbH",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "name": "BRAVO IMPORTS"
+        },
+        "canonical": "BRAVO IMPORTS"
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "field": "beneficiary",
+        "kind": "party",
+        "rawValue": "Acme Exports Ltd.",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "name": "ACME EXPORTS"
+        },
+        "canonical": "ACME EXPORTS"
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "field": "expiryDate",
+        "kind": "date",
+        "rawValue": "2026-04-10",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "date": "2026-04-10"
+        },
+        "canonical": "2026-04-10"
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "field": "latestShipmentDate",
+        "kind": "date",
+        "rawValue": "2026-03-15",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "date": "2026-03-15"
+        },
+        "canonical": "2026-03-15"
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "field": "lcNumber",
+        "kind": "code",
+        "rawValue": "LC-2026-001",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "code": "LC-2026-001"
+        },
+        "canonical": "LC-2026-001"
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "field": "portOfLoading",
+        "kind": "code",
+        "rawValue": "CNSHA",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "code": "CNSHA"
+        },
+        "canonical": "CNSHA"
+      },
+      {
+        "documentId": "lc-1",
+        "documentType": "letter_of_credit",
+        "field": "quantity",
+        "kind": "quantity",
+        "rawValue": "100 MT",
+        "confidence": {
+          "numerator": "99",
+          "denominator": "100"
+        },
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        },
+        "status": "accepted",
+        "reviewReasons": [],
+        "normalised": {
+          "unit": "MT",
+          "baseQuantity": "100000"
+        },
+        "canonical": "100000"
+      }
+    ],
+    "checks": [
+      {
+        "ruleId": "INV-LC-AMT",
+        "citation": "LC-RULES@v1#INV-LC-AMT",
+        "type": "within_tolerance",
+        "left": {
+          "documentId": "inv-1",
+          "field": "amount",
+          "canonical": "USD:10600000",
+          "source": {
+            "page": 2,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "right": {
+          "documentId": "lc-1",
+          "field": "amount",
+          "canonical": "USD:10000000",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "reasons": [
+          "above_tolerance"
+        ],
+        "deviation": {
+          "numerator": "3",
+          "denominator": "50"
+        },
+        "bounds": {
+          "lower": {
+            "numerator": "9500000",
+            "denominator": "1"
+          },
+          "upper": {
+            "numerator": "10500000",
+            "denominator": "1"
+          }
+        },
+        "status": "discrepancy"
+      },
+      {
+        "ruleId": "INV-LC-BEN",
+        "citation": "LC-RULES@v1#INV-LC-BEN",
+        "type": "equal",
+        "left": {
+          "documentId": "inv-1",
+          "field": "beneficiary",
+          "canonical": "ACME EXPORTS",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "right": {
+          "documentId": "lc-1",
+          "field": "beneficiary",
+          "canonical": "ACME EXPORTS",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "reasons": [
+          "field_under_review:commercial_invoice.beneficiary"
+        ],
+        "deviation": null,
+        "status": "review_required"
+      },
+      {
+        "ruleId": "INV-LC-APP",
+        "citation": "LC-RULES@v1#INV-LC-APP",
+        "type": "equal",
+        "left": {
+          "documentId": "inv-1",
+          "field": "applicant",
+          "canonical": "BRAVO IMPORTS",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "right": {
+          "documentId": "lc-1",
+          "field": "applicant",
+          "canonical": "BRAVO IMPORTS",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "reasons": [],
+        "deviation": null,
+        "status": "consistent"
+      },
+      {
+        "ruleId": "BL-LC-SHIPDATE",
+        "citation": "LC-RULES@v1#BL-LC-SHIPDATE",
+        "type": "not_after",
+        "left": {
+          "documentId": "bl-1",
+          "field": "shipmentDate",
+          "canonical": "2026-03-10",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "right": {
+          "documentId": "lc-1",
+          "field": "latestShipmentDate",
+          "canonical": "2026-03-15",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "reasons": [],
+        "deviation": null,
+        "daysAfter": -5,
+        "status": "consistent"
+      },
+      {
+        "ruleId": "INV-BL-QTY",
+        "citation": "LC-RULES@v1#INV-BL-QTY",
+        "type": "within_tolerance",
+        "left": {
+          "documentId": "inv-1",
+          "field": "quantity",
+          "canonical": "100000",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "right": {
+          "documentId": "bl-1",
+          "field": "quantity",
+          "canonical": "100000",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "reasons": [],
+        "deviation": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "bounds": {
+          "lower": {
+            "numerator": "100000",
+            "denominator": "1"
+          },
+          "upper": {
+            "numerator": "100000",
+            "denominator": "1"
+          }
+        },
+        "status": "consistent"
+      },
+      {
+        "ruleId": "BL-LC-POL",
+        "citation": "LC-RULES@v1#BL-LC-POL",
+        "type": "equal",
+        "left": {
+          "documentId": "bl-1",
+          "field": "portOfLoading",
+          "canonical": "CNSHA",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "right": {
+          "documentId": "lc-1",
+          "field": "portOfLoading",
+          "canonical": "CNSHA",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "reasons": [],
+        "deviation": null,
+        "status": "consistent"
+      },
+      {
+        "ruleId": "BL-LC-REF",
+        "citation": "LC-RULES@v1#BL-LC-REF",
+        "type": "equal",
+        "left": {
+          "documentId": "bl-1",
+          "field": "lcNumber",
+          "canonical": "LC-2026-001",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "right": {
+          "documentId": "lc-1",
+          "field": "lcNumber",
+          "canonical": "LC-2026-001",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "reasons": [],
+        "deviation": null,
+        "status": "consistent"
+      }
+    ],
+    "discrepancies": [
+      {
+        "ruleId": "INV-LC-AMT",
+        "citation": "LC-RULES@v1#INV-LC-AMT",
+        "kind": "within_tolerance",
+        "documentType": null,
+        "reasons": [
+          "above_tolerance"
+        ],
+        "left": {
+          "documentId": "inv-1",
+          "field": "amount",
+          "canonical": "USD:10600000",
+          "source": {
+            "page": 2,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "right": {
+          "documentId": "lc-1",
+          "field": "amount",
+          "canonical": "USD:10000000",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.1",
+              "0.2",
+              "0.4",
+              "0.25"
+            ]
+          }
+        },
+        "deviation": {
+          "numerator": "3",
+          "denominator": "50"
+        }
+      }
+    ],
+    "reviewQueue": [
+      {
+        "item": "field",
+        "documentId": "inv-1",
+        "field": "beneficiary",
+        "reasons": [
+          "low_confidence"
+        ],
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.1",
+            "0.2",
+            "0.4",
+            "0.25"
+          ]
+        }
+      },
+      {
+        "item": "check",
+        "ruleId": "INV-LC-BEN",
+        "reasons": [
+          "field_under_review:commercial_invoice.beneficiary"
+        ]
+      }
+    ],
+    "counts": {
+      "fields": 19,
+      "accepted": 18,
+      "review": 1,
+      "checks": 7,
+      "consistent": 5,
+      "discrepancies": 1,
+      "reviewItems": 2
+    },
+    "bundleStatus": "discrepancies_found",
+    "limitations": [
+      "No OCR or document understanding is run; extraction quality is entirely caller-supplied.",
+      "Rule ids are declared configuration; no UCP 600 / ISBP / legal compliance determination is made.",
+      "No sanctions screening, goods classification or transliteration; non-Latin names go to review.",
+      "Money is never converted between currencies; a currency mismatch is a discrepancy.",
+      "A reviewer must resolve every review item before any export enters an operational workflow."
+    ]
+  }
+}
