@@ -103,12 +103,14 @@ class FutureDataTests(unittest.TestCase):
                 stochastic.market_making_stochastic(config)
             return seen
         before = quoted(prices)
-        # The inventory column carries the fills, so an equal prefix means equal fills as well as equal quotes.
+        # The inventory column carries the fills, so row `cut` must also start from the same inventory: it shows the last fill
+        # decided before the changed price was known.
         self.assertGreater(len({row[1] for row in before}), 1)
         for cut in range(1, steps):
             after = quoted(prices[:cut] + ["150"] * (steps + 1 - cut))
             with self.subTest(cut=cut):
                 self.assertEqual(before[:cut], after[:cut])
+                self.assertEqual(before[cut][1], after[cut][1])
                 self.assertNotEqual(before[cut], after[cut])
 
 
