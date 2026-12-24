@@ -89,7 +89,7 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 | #1232 | Example replay inventory held by Session 02 | Owner sets the scope |
 | #1233 | Blocked. No component both allocates compute and meters it | Owner names the component; #1933 now offers one |
 | #1234 | #1848 with #1988 is the reference | Policy for publishing |
-| #1236 | #1845 merged; #1950, #1955, #1991, #2042, #2055, #2069, #2071 | 45 models have no fault list yet, and about 20 of those have no declared producer. The merge-blocking check (a CI change, agreed with Session 01); acceptance of the equivalent faults below; where the records live |
+| #1236 | #1845 merged; #1950, #1955, #1991, #2042, #2055, #2069, #2071 | 45 models have no fault list yet, and about 20 of those have no declared producer. The merge-blocking check (a CI change, agreed with Session 01); acceptance of the seven other equivalent faults below; where the records live |
 | #1237 | Leakage fixtures held by Session 02 | Remaining entry points |
 | #1238 | #1846 with #1990; #2053 for GF-M01; #2070 for GF-M53 | GF-M51 and GF-M63 still use old data without marking it. #2036 is adding new versions of both |
 | #1240 | #1847 with #1989; #2001 | None found beyond review |
@@ -99,7 +99,7 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 
 ### Seeded faults
 
-PRs #2042, #2055, #2069 and #2071 record 1,915 one-line faults. The quant-engine tests missed 765 of them, and evaluation tests caught 131 of those. Every one is now caught except the 12 marked below as equivalent. The faults are chosen, not exhaustive.
+PRs #2042, #2055, #2069 and #2071 record 1,915 one-line faults. The quant-engine tests missed 765 of them, and evaluation tests caught 131 of those. Every one is now caught except 12 that cannot change a result, which the owner has accepted. The faults are chosen, not exhaustive.
 
 An earlier count in this session said that no test noticed the missed faults. It covered only the quant-engine tests.
 
@@ -113,7 +113,7 @@ An earlier count in this session said that no test noticed the missed faults. It
 | GF-M16, GF-M27, GF-M31, GF-M42, GF-M43, GF-M44, GF-M46 | 10 | Equivalent | By argument, given in each record in #2069 |
 | GF-M81, GF-M82 | 2 | Equivalent | By argument, given in each record in #2071 |
 
-The owner has not accepted any of these yet.
+On 24 December 2026 the owner accepted the 12 in #2069 and #2071. The seven for GF-M35, GF-M23 and GF-M25 are not accepted yet.
 
 ## Defects in versions already on `main`
 
@@ -217,7 +217,7 @@ Still open:
 | Issue | Question |
 |---|---|
 | #1233 | Which component allocates and meters compute. Suggested: the durable job coordinator with the approved cap from #1933 (merged into #1864, not yet on `main`), one job as the billable unit, and the job id as the retry key. Also: what a customer pays after a cancellation or a late invoice, and whether data usage shares the ledger |
-| #1236 | Accept the equivalent faults; keep the records in `platform/ci/financial-faults/` |
+| #1236 | Accept the seven equivalent faults for GF-M35, GF-M23 and GF-M25; keep the records in `platform/ci/financial-faults/` |
 | #1229 | Sign off the inventory and turn on enforcement |
 | #1227 | Should a disagreement between references block activation |
 | #1225, #1226 | Which older result layouts count as attempts |
