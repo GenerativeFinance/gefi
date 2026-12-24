@@ -205,6 +205,24 @@ class Rebalance(unittest.TestCase):
                 self.assertEqual((result['status'], result['reason'], result['differences'], result['liveOrderCount']), ('blocked', 'LEDGER_NOT_VALUED', [{'item': item, 'reason': reason}], 0))
                 self.assertNotIn('positions', result)
 
+    def test_any_difference_from_the_custodian_blocks_the_rebalance(self):
+        def statement(shares, cash):
+            return lambda config: config.update(statement=dict(
+                statementId='s1', holdings=[dict(assetId='sale', shares=shares)], settledCash=[dict(currency='USD', amountMinor=cash)]))
+        proposal = proposal_config()
+        for shares, cash in (('4', '100'), ('5', '99')):
+            with self.subTest(shares=shares, cash=cash):
+                ledger = self.ledger(statement(shares, cash))
+                self.assertEqual(ledger['status'], 'valued_paper')
+                result = check_rebalance(ledger, proposal, review(proposal))
+                self.assertEqual((result['status'], result['reason'], result['liveOrderCount']), ('blocked', 'CUSTODIAN_STATEMENT_DIFFERS', 0))
+                self.assertEqual(result['differences'], ledger['reconciliation']['differences'])
+                self.assertEqual(len(result['differences']), 1)
+                self.assertNotIn('positions', result)
+        agreed = check_rebalance(self.ledger(statement('5', '100')), proposal, review(proposal))
+        self.assertEqual((agreed['status'], agreed['custodianStatement']), ('funded_paper_readback', 'agrees'))
+        self.assertEqual(check_rebalance(self.ledger(), proposal, review(proposal))['custodianStatement'], 'no_statement')
+
     def test_the_result_names_the_ledger_date(self):
         proposal = proposal_config()
         self.assertEqual(check_rebalance(self.ledger(), proposal, review(proposal))['ledgerAsOf'], '2026-02-04')

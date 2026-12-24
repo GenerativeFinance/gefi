@@ -193,7 +193,7 @@ def read_portfolio(config):
 
 
 def check_rebalance(ledger_result, proposal, review):
-    """The paper rebalance, accepted only if this ledger could be valued and the proposal starts from its holdings and spendable cash."""
+    """The paper rebalance, accepted only if this ledger could be valued, the custodian does not disagree, and the proposal starts from its holdings and spendable cash."""
     result = replay_funded_paper(proposal, review)
     if result['status'] != 'funded_paper_readback':
         return result
@@ -205,6 +205,9 @@ def check_rebalance(ledger_result, proposal, review):
     # Without every price and rate, the exposure being changed and its limits are unknown.
     if ledger_result['status'] != 'valued_paper':
         return blocked('LEDGER_NOT_VALUED', ledger_result['reasons'])
+    # A book the custodian disputes may not hold what the proposal would trade (owner decision, 24 December 2026).
+    if ledger_result['reconciliation']['status'] == 'differences':
+        return blocked('CUSTODIAN_STATEMENT_DIFFERS', ledger_result['reconciliation']['differences'])
     cash = {row['currency']: row for row in ledger_result['cash']}
     held = {row['assetId']: row for row in ledger_result['holdings']}
     row, found = cash.get(proposal['currency']), []
@@ -218,4 +221,4 @@ def check_rebalance(ledger_result, proposal, review):
             found.append({'item': order['assetId'], 'reason': 'OPENING_SHARES_DIFFER'})
     if found:
         return blocked('PROPOSAL_DOES_NOT_MATCH_LEDGER', found)
-    return result | {'ledgerAsOf': ledger_result['asOf']}
+    return result | {'ledgerAsOf': ledger_result['asOf'], 'custodianStatement': ledger_result['reconciliation']['status']}
