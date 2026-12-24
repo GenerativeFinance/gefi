@@ -1,4 +1,4 @@
-"""Rules of GF-M08, GF-M27, GF-M31 and GF-M42 that no test checked before (#1236).
+"""Rules of GF-M08, GF-M27, GF-M31 and GF-M42 that no quant-engine test checked before (#1236).
 
 The faults are in ci/financial-faults, in the file for each model. Amounts are in minor units and worked out by hand.
 """

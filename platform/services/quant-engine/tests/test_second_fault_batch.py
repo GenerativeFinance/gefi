@@ -1,4 +1,4 @@
-"""Rules of eight models that no test checked before (#1236). Amounts are in minor units and worked out by hand.
+"""Rules of eight models that no quant-engine test checked before (#1236). Amounts are in minor units and worked out by hand.
 
 The faults are in ci/financial-faults, in the files for GF-M07, GF-M26, GF-M28, GF-M29, GF-M30, GF-M43, GF-M44 and GF-M47.
 """

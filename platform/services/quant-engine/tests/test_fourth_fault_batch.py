@@ -1,4 +1,4 @@
-"""Rules of GF-M02, GF-M06, GF-M45 and GF-M46 that no test checked before (#1236).
+"""Rules of GF-M02, GF-M06, GF-M45 and GF-M46 that no quant-engine test checked before (#1236).
 
 The faults are in ci/financial-faults, in the file for each producer. Amounts are in minor units and worked out by hand.
 """

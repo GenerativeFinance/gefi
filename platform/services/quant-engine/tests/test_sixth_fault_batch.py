@@ -1,4 +1,4 @@
-"""Rules of GF-M10 and GF-M14 that no test checked before (#1236).
+"""Rules of GF-M10 and GF-M14 that no quant-engine test checked before (#1236).
 
 The faults are in ci/financial-faults, in the file for each model. Expected values are worked out by hand.
 """
