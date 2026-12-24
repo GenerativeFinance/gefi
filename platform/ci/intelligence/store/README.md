@@ -118,8 +118,10 @@ decider. Every decision is appended to `rights_history`, which cannot be edited,
 
 - Identical bytes are already one artifact, through content addressing.
 - The same canonical URL at a different revision gives two artifacts. Each has an `artifact_sources` row, and a
-  `same_url_new_revision` candidate pairs them. Canonicalization changes only the case of scheme and host, default
-  ports, fragments, tracking parameters, query order and trailing slashes. Path case is kept.
+  `same_url_new_revision` candidate pairs them. Canonicalization folds scheme and host case, removes explicit
+  default ports and treats an empty path as `/`. The remaining path, query order, encoding and fragment stay
+  exact because they may refer to distinct revisions or citations. This can leave equivalent locators for
+  semantic or human review. Existing stored identities are kept as recorded.
 - Word 3-shingle Jaccard similarity at or above the threshold (default 0.8) gives a `similar_content` candidate.
 - A candidate resolves only by a named person's decision: `same_work`, `distinct` or `newer_revision`. The decision
   is final, and both artifacts remain.
@@ -140,20 +142,25 @@ zone where they exist. It produces:
   operator log. Then a party that can rewrite the archive cannot also rewrite what it is checked against.
 
 A snapshot is refused when a referenced blob is missing (`source_blob_missing`) or does not match its digest
-(`source_blob_corrupt`).
+(`source_blob_corrupt`). Active artifacts need their exact project and storage zone. Offline verification also
+reconciles the archive's blob index against the artifact rows, including the zone and byte count.
 
 **Verify and restore** (`backup.verify`, `backup.restore`) check in this order: the manifest identity, the sealed
 digest and length, authenticated decryption, the payload digest, each table's count and digest, and each blob's
 digest. Only then do they write. Restore:
 
-1. Writes only into an empty database and an empty bucket (`target_not_empty`).
+1. Requires an empty, isolated database and bucket. It checks every destination key for collisions before
+   writing and uses a create-only write for each object (`target_not_empty`).
 2. Requires the code revision whose migrations match the manifest (`schema_version_mismatch`).
 3. Inserts every row in foreign-key order in one transaction. The append-only and history triggers are dropped and
    re-created inside that transaction, so history isn't duplicated and the store is never visible without them.
-4. Re-derives each table digest, the schema digest and the foreign-key check, and reads every blob back.
+4. Re-derives each table digest, the schema digest and the foreign-key check, and reads every blob back
+   before committing the database transaction.
 5. Returns a drill record with row counts, blob count and `recovery_seconds`.
 
-On any failure the database transaction rolls back and no row remains.
+On failure the database transaction rolls back the schema and rows. The blob interface has no shared transaction
+with the database. If a failure occurs after a blob write, discard that isolated bucket before retrying or switching
+traffic. Keep a successful drill record before any operator promotes the restore target.
 
 **Isolated restore procedure (operator):**
 
@@ -210,6 +217,9 @@ The single-ID, historical-ID and reference paths are still in the importer, driv
 `historical_ids_field` and `reference`. Tests exercise them with
 `platform/ci/tests/fixtures/intelligence_register_synthetic_contract.json`. Every report carries `contract_status`.
 
+A contract whose `status` is neither `headers_confirmed` nor `synthetic_fixture` is refused with
+`contract_unconfirmed` before anything is written, even when the submitted headers match it.
+
 | Situation | Result |
 |---|---|
 | Header row differs (renamed, reordered, missing, extra column) | `header_mismatch`; nothing written |
@@ -231,6 +241,9 @@ The single-ID, historical-ID and reference paths are still in the importer, driv
   resolves to the same record. `register.resolve(store, tab, id)` accepts a current or a historical ID.
 - **Staged rows are kept verbatim** in `register_staging`, formula text included. Anything that exports them back
   to a spreadsheet must escape them again.
+- **Reconciliation.** The importer resolves stored IDs under the batch's write transaction. It compares the
+  stored fields and their digest, the retained version, the evidence or crosswalk target, and every staged row.
+  A licence or rights status copied from a row describes that historical source. It grants no use rights.
 - **Limits:** 50,000 rows per tab and 50,000 characters per cell (the contract's values).
 - **Register records are a separate table from `artifacts`.** A register resource is a citation, not stored bytes.
   Linking a resource to a fetched artifact belongs to the collector slices.
