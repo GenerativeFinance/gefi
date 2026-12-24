@@ -27,7 +27,7 @@ The code is `control-register.ts`, `audit-export.ts` and `project-handoffs.ts` i
 
 ## Not done
 
-- No storage, route, UI, notification or monitoring connection.
+- No route, UI, notification or monitoring connection. Only the control register is stored, as described below.
 - The audit export expects an actor role and result on each event. The current event schema has neither.
 - Caller-supplied times, grants and memberships are trusted here. A service must supply them.
 
