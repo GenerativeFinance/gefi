@@ -7,7 +7,7 @@ digest="sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57"
 for wait in 0 5 20; do
   sleep "${POSTGRES_IMAGE_WAIT:-$wait}"
   for source in docker.io/library/postgres public.ecr.aws/docker/library/postgres; do
-    if docker pull --quiet "$source@$digest"; then
+    if timeout 300 docker pull --quiet "$source@$digest"; then
       docker tag "$source@$digest" postgres:17
       echo "postgres:17 is $digest from $source"
       exit 0
