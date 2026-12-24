@@ -58,6 +58,53 @@ class VendorCoverageTests(unittest.TestCase):
             c["priorAssessments"] = [{"vendorId": "V1", "ruleVersion": "r1", "asOf": "2026-11-01", "compositeScore": "0.4"}]
             self.assert_equals_1_0_0(c)
 
+    def groups(self, *rows, ids=None):
+        """Merge candidates in 1.0.0 and 1.1.0 for (name, tax id, country) rows named V0, V1, ..."""
+        old = config()
+        old["vendors"] = [vendor(ids[i] if ids else f"V{i}", name, tax, country, "cloud", "approved", "100") for i, (name, tax, country) in enumerate(rows)]
+        old["evidence"], old["incidents"], old["priorAssessments"] = [], [], []
+        return [[(m["vendorIds"], m["matchedOn"], m["normalizedKey"], m["conflict"]) for m in out["mergeCandidates"]]
+                for out in (assess_vendors(old), assess_vendors_with_coverage(successor(old)))]
+
+    def test_an_empty_tax_id_is_not_an_identity(self):
+        old, new = self.groups(("Alpha", "-", "US"), ("Beta", ".", "FR"))
+        self.assertEqual((old, new), ([(["V0", "V1"], "taxId", "", "conflicting_countries")], []))
+        old, new = self.groups(("Alpha", "-", "US"), ("Alpha", "12-3", "US"))
+        self.assertEqual(old, [(["V0", "V1"], "nameCountry", "alpha|US", "conflicting_tax_ids")])
+        self.assertEqual(new, [(["V0", "V1"], "nameCountry", "alpha|US", None)])
+        self.assertEqual(self.groups(("Alpha", "a-b", "US"), ("Beta", "AB", "US"))[1], [(["V0", "V1"], "taxId", "AB", None)])
+
+    def test_names_in_other_scripts_are_compared_in_full(self):
+        old, new = self.groups(("Завод 5", None, "KZ"), ("Фабрика 5", None, "KZ"), ("ЗАВОД-5", None, "KZ"), ("Завод 5", None, "UA"))
+        self.assertEqual(old, [(["V0", "V1", "V2"], "nameCountry", "5|KZ", None)])
+        self.assertEqual(new, [(["V0", "V2"], "nameCountry", "завод5|KZ", None)])
+        old, new = self.groups(("東京電機", None, "JP"), ("大阪商事", None, "JP"), ("कि", None, "JP"), ("का", None, "JP"))
+        self.assertEqual((len(old), new), (1, []))
+        self.assertEqual(self.groups(("Müller GmbH", None, "DE"), ("MÜLLER", None, "DE"), ("Mller", None, "DE"))[1],
+                         [(["V0", "V1"], "nameCountry", "müller|DE", None)])
+        self.assertEqual(self.groups(("ＡＢＣ商事", None, "JP"), ("ABC商事", None, "JP"))[1],
+                         [(["V0", "V1"], "nameCountry", "abc商事|JP", None)])
+        self.assertEqual(self.groups(("ＩＮＣ", None, "US"), ("ｉｎｃ", None, "US"))[1], [(["V0", "V1"], "nameCountry", "inc|US", None)])
+
+    def test_a_name_without_letters_matches_nothing(self):
+        self.assertEqual(self.groups(("---", None, "US"), ("***", None, "US"), ("———", None, "US")),
+                         [[(["V0", "V1", "V2"], "nameCountry", "|US", None)], []])
+
+    def test_a_stand_in_key_never_matches_another_vendor(self):
+        # Without its long prefix the stand-in for "я" would be the hex text below.
+        self.assertEqual(self.groups(("я", None, "US"), ("6bd18f", None, "US"))[1], [])
+        for ids in (("k1", "b"), ("1", "b")):
+            for name in ("１", "ｖ１", "ｋ１"):
+                self.assertEqual(self.groups(("---", None, "US"), (name, None, "US"), ids=ids)[1], [])
+
+    def test_ascii_names_are_grouped_as_in_1_0_0(self):
+        rng = random.Random(9)
+        for _ in range(300):
+            rows = [("".join(rng.choice("aB1 .-&_") for _ in range(4)) + "a" + rng.choice(["", " Inc", " Ltd.", " inc llc"]),
+                     rng.choice([None, "1-2", "12", "a 1"]), rng.choice(["US", "FR"])) for _ in range(12)]
+            old, new = self.groups(*rows)
+            self.assertEqual(old, new)
+
     def test_an_absent_feed_is_a_gap_and_a_clean_feed_is_a_zero(self):
         old = config()
         old["incidents"] = []

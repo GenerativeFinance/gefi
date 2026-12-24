@@ -9,7 +9,7 @@
   "module": "gefi_quant.vendor_risk_coverage",
   "entry": "gefi_quant.vendor_risk_coverage.assess_vendors_with_coverage",
   "path": "services/quant-engine/gefi_quant/vendor_risk_coverage.py",
-  "sha256": "88daa2fe613d4677517861496bec96b13920afec3b9e7d7909333a342b9f0b47",
+  "sha256": "063353176d911e5ec7f0d2e176a9c67538a1374de25aeed3e7ca941cc7322e1a",
   "dependencies": [
    {
     "path": "services/quant-engine/gefi_quant/__init__.py",
@@ -80,6 +80,7 @@
   "Feed coverage and receipt dates are caller-declared; nothing checks that a feed is complete.",
   "Evidence riskScores, incident feeds and vendor identities are caller-supplied; their accuracy and source rights are not verified.",
   "Merge candidates are never merged and spend is never combined in scoring; identity resolution is a manual review.",
+  "Names are compared as written. One company written in two scripts, or with and without accents, is not paired by name.",
   "The GF-M09 replay study of 1.0.0 is inconclusive and its reviewer-case fixture failed (35/36). This version was not studied; replay_incidents keeps the 1.0.0 evidence dates.",
   "No configured API route or worker runs this producer; authorized source ingestion and durable case adoption remain service-owner requirements."
  ],
@@ -580,7 +581,7 @@
         "const": "with a prior assessment: case opened iff composite is null, |proposed - prior| >= materialChangeDelta, or ruleVersion differs; the published score stays at prior"
        },
        "identityMerge": {
-        "const": "group vendors by normalized taxId, or by normalized legal name + country; never auto-merged; spend is never combined in scoring"
+        "const": "group vendors by normalized taxId, or by normalized legal name + country; a taxId without a letter or digit counts as absent; letters of every script are kept in a name, and a name without any letter or digit matches nothing; never auto-merged; spend is never combined in scoring"
        },
        "incidentCoverage": {
         "const": "current iff coveredFrom <= asOf - incidentLookbackDays + 1 day and (asOf - coveredThrough).days <= evidenceMaxAgeDays.operational; expired if only recency fails; incomplete if the window start is not covered; missing if no feed is declared"

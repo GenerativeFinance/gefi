@@ -1,11 +1,13 @@
 """GF-M09 vendor-risk-1.1.0: an absent incident feed is a gap, not a clean record.
 
-The scoring rules are those of vendor-risk-1.0.0. Three input meanings change:
+The scoring rules are those of vendor-risk-1.0.0. Three input meanings and the identity match change:
 
 - operational risk is current only when a declared incident feed covers the whole lookback window and is recent
   enough. 1.0.0 scores a vendor with no feed 0, the same as a vendor with a complete feed and no incidents;
 - evidence is admitted by the date it was received, not the date it describes, so a late report is not used early;
-- a prior score may be the exact ratio a previous assessment published.
+- a prior score may be the exact ratio a previous assessment published;
+- vendors are paired only on a usable identity. 1.0.0 reads the tax ids "-" and "." as the same empty id, and drops
+  every letter outside a-z, so unrelated companies with Cyrillic or Chinese names in one country are paired.
 
 Incidents already known under an incomplete feed still count: they raise the lower bound, and a lower bound at the
 threshold sends the vendor to risk review. A composite that would fall below that bound is not computable, so the
@@ -16,11 +18,12 @@ from datetime import timedelta
 from fractions import Fraction as F
 from hashlib import sha256
 import re
+from unicodedata import category, normalize
 
 from .cash import day, format_money
 from .reference_common import NumericalError, blocked, fields, identity, integer, metadata, ratio
-from .vendor_risk import (ASSURANCE_STATEMENT, COMPONENTS, EVIDENCE_COMPONENTS, MAX_RECORDS, MAX_VENDORS, RULES, UNITS,
-                          _assess, _evidence, _incidents, _list, _merge_candidates, _rules, _unit, _vendors)
+from .vendor_risk import (ASSURANCE_STATEMENT, COMPONENTS, EVIDENCE_COMPONENTS, MAX_RECORDS, MAX_VENDORS, NAME_SUFFIXES,
+                          RULES, UNITS, _assess, _evidence, _incidents, _list, _merge_candidates, _rules, _unit, _vendors)
 
 VERSION = "vendor-risk-1.1.0"
 RULES_1_1 = {
@@ -42,6 +45,9 @@ RULES_1_1 = {
                        "known; upper: at 1; both over all weights",
     "actions": "risk_review iff composite >= reviewThreshold or the lower bound >= reviewThreshold; evidence_refresh per "
                "non-current component; identity_review iff in a merge-candidate group; monitor iff no other action",
+    "identityMerge": "group vendors by normalized taxId, or by normalized legal name + country; a taxId without a letter or "
+                     "digit counts as absent; letters of every script are kept in a name, and a name without any letter or "
+                     "digit matches nothing; never auto-merged; spend is never combined in scoring",
 }
 
 
@@ -127,6 +133,28 @@ def _priors(records, vendors, as_of):
     return out
 
 
+def _name_key(name):
+    """1.0.0 key for an ASCII name; for any other name the same rule with the letters, marks and digits of every script."""
+    text = "".join(ch if category(ch)[0] in "LMN" else " " for ch in normalize("NFKC", name).casefold())
+    tokens = text.split()
+    while len(tokens) > 1 and tokens[-1] in NAME_SUFFIXES:
+        tokens.pop()
+    return "".join(tokens)
+
+
+def _identity_groups(vendors):
+    """1.0.0 merge candidates over usable identities. A stand-in name is longer than any real key, so it matches no other."""
+    usable, shown = {}, {}
+    for vid, v in vendors.items():
+        key, name = _name_key(v["legalName"]), v["legalName"]
+        if not (key and name.isascii()):
+            name = "x" * 1000 + ("k" + key if key else "v" + vid).encode().hex()
+            shown[name + "|" + v["country"]] = key + "|" + v["country"]
+        tax = v["taxId"] if v["taxId"] is not None and re.search("[A-Za-z0-9]", v["taxId"]) else None
+        usable[vid] = {**v, "legalName": name, "taxId": tax}
+    return [{**m, "normalizedKey": shown.get(m["normalizedKey"], m["normalizedKey"])} for m in _merge_candidates(usable)]
+
+
 def _score(row, coverage, rules, in_merge_group):
     """Rebuild the composite of one 1.0.0 row once the operational component has a freshness status."""
     w, known, feed = rules["weights"], row["_comp"], coverage["status"]
@@ -175,7 +203,7 @@ def assess_vendors_with_coverage(c):
     incidents = _incidents(c["incidents"], vendors)
     coverage = _coverage(c["incidentCoverage"], vendors, as_of, rules["lookback"], feed_age)
     priors = _priors(c["priorAssessments"], vendors, as_of)
-    merges = _merge_candidates(vendors)
+    merges = _identity_groups(vendors)
     merge_ids = {i for m in merges for i in m["vendorIds"]}
     late = sum(vendors[e["vendorId"]]["approved"] for e in received_later)
     scored, withheld, total, hhi = _assess(rules, vendors, admitted, incidents, as_of)

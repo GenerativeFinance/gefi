@@ -203,7 +203,7 @@
    "compositeBounds": "lower: non-current components at 0, except operational at the score of the incidents already known; upper: at 1; both over all weights",
    "actions": "risk_review iff composite >= reviewThreshold or the lower bound >= reviewThreshold; evidence_refresh per non-current component; identity_review iff in a merge-candidate group; monitor iff no other action",
    "materialChange": "with a prior assessment: case opened iff composite is null, |proposed - prior| >= materialChangeDelta, or ruleVersion differs; the published score stays at prior",
-   "identityMerge": "group vendors by normalized taxId, or by normalized legal name + country; never auto-merged; spend is never combined in scoring",
+   "identityMerge": "group vendors by normalized taxId, or by normalized legal name + country; a taxId without a letter or digit counts as absent; letters of every script are kept in a name, and a name without any letter or digit matches nothing; never auto-merged; spend is never combined in scoring",
    "incidentCoverage": "current iff coveredFrom <= asOf - incidentLookbackDays + 1 day and (asOf - coveredThrough).days <= evidenceMaxAgeDays.operational; expired if only recency fails; incomplete if the window start is not covered; missing if no feed is declared"
   },
   "assuranceStatements": "none_generated: expired or missing evidence is reported as such and never as assurance",
