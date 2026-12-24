@@ -263,6 +263,18 @@ Still open:
 
 #2017 and #1970 change the same list of GF-M09 declarations in `test_gfm09_attempt_state_reconciliation.py`. Keep both sets of names.
 
+### All of them merged together, tested on 24 December
+
+I merged #1970, #2036 and 42 Session 03 pull requests locally on `main` at `a81d26931`. That branch was not pushed. All tests passed: 122 TypeScript and 3,345 Python tests in the financial lane, 2,535 evaluation tests, 2,049 CI tests and 54 declaration tests. The stacks on Session 01 and Session 06 branches and the evidence review stack were not part of it.
+
+Three files need care when these merge:
+
+- `model-evidence-register.json` conflicts almost every time. Regenerate it with the financial lane; do not merge it by hand.
+- `SPIN-OFF-HANDOFF.md` conflicts between #1970 and #1998. Keep both sections.
+- `test_gfm09_attempt_state_reconciliation.py` conflicts between #1970 and #2017. Keep every file name of both lists.
+
+**CI limit:** with all of them merged, "Platform / Python" would take about 17 minutes, and its limit is 15. The measurements and a suggestion are with Session 01, on #1877. This needs a fix before the last of these pull requests can pass.
+
 ## To resume
 
 1. Check the live state of the PRs above.
