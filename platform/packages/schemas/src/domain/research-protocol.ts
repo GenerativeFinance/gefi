@@ -107,6 +107,9 @@ export const ResearchProtocol = z.object({
   if (duplicates(p.data.sources.map(s => s.name))) reject(["data", "sources"], "duplicate source name");
   if (duplicates(p.metrics.map(m => m.id))) reject(["metrics"], "duplicate metric id");
   if (duplicates(p.baselines.map(b => b.id))) reject(["baselines"], "duplicate baseline id");
+  if (p.environment.randomness.kind === "seeded") for (const key of ["seeds", "streams"] as const) {
+    if (duplicates((p.environment.randomness[key] ?? []).map(String))) reject(["environment", "randomness", key], `a repeated value in ${key}`);
+  }
   if (duplicates(p.criteria.map(c => c.id))) reject(["criteria"], "duplicate criterion id");
   p.criteria.forEach((criterion, i) => {
     const metric = p.metrics.find(m => m.id === criterion.metricId);

@@ -49,6 +49,7 @@ class ProtocolRevisionTests(unittest.TestCase):
             return original(run, data, *args, **kwargs)
         with patch.object(gfm.Runner, '__call__', record):
             versions.run_experiment('GF-M88')
+        # Named, not drawn: 11 of the 47 are invalid inputs that the model refuses before it uses its generator.
         self.assertEqual({pair: drawn.count(pair) for pair in drawn},
                          {('42', '54'): 47, ('7', '54'): 5, ('2026', '54'): 5, ('42', '55'): 1})
 
@@ -84,6 +85,12 @@ class ProtocolRevisionTests(unittest.TestCase):
             ('GF-M88', lambda d: d['environment']['randomness'].pop('streams'), 'declared randomness differs'),
             ('GF-M88', lambda d: d['environment'].update(randomness={'kind': 'deterministic'}), 'declared randomness differs'),
             ('GF-M90', lambda d: d['environment'].update(randomness={'kind': 'seeded', 'seeds': [1], 'generator': PCG32}), 'declared randomness differs'),
+            ('GF-M88', randomness(streams=[54, 55, 55]), 'repeats a value'),
+            ('GF-M88', randomness(seeds=[42, 42, 7, 2026]), 'repeats a value'),
+            ('GF-M88', randomness(seeds=['42', '7', '2026']), 'malformed'),
+            ('GF-M88', randomness(note='x'), 'malformed'),
+            ('GF-M90', randomness(streams=[54]), 'malformed'),
+            ('GF-M88', lambda d: d['data']['priorAccess'].update(kind='not_viewed'), 'already executed'),
             ('GF-M88', lambda d: d['criteria'][0].update(threshold=26), 'changes the criteria'),
             ('GF-M88', lambda d: d['metrics'].pop(), 'changes the criteria or metrics'),
             ('GF-M88', lambda d: d.update(version='v3'), 'does not supersede'),
@@ -92,6 +99,14 @@ class ProtocolRevisionTests(unittest.TestCase):
         for experiment, edit, message in cases:
             with self.edited(experiment, edit), self.assertRaisesRegex(RuntimeError, message):
                 versions.load_protocol(experiment)
+
+    def test_a_gap_in_the_versions_and_an_empty_selection_are_refused(self):
+        with self.edited('GF-M88', lambda d: None):
+            (versions.PROTOCOLS / 'v4.GF-M88.json').write_text('{}')
+            with self.assertRaisesRegex(RuntimeError, 'version is missing'):
+                versions.load_protocol('GF-M88')
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(RuntimeError, 'no registered protocol'):
+            versions.main([folder, 'GF-M65@'])
 
     def test_a_seed_generator_or_stream_used_at_execution_but_not_declared_is_refused(self):
         """The registered grid agrees here; only the inputs handed to the model do not."""

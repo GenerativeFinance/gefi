@@ -71,6 +71,8 @@ describe("research protocol schema (#1268)", () => {
     expect(edited(p => { p.environment.randomness = { kind: "deterministic", generator: "pcg32" }; })).toBe("environment.randomness.generator");
     expect(revised(p => { p.environment.randomness.streams = [54, 55]; })).toBeNull();
     expect(revised(p => { p.environment.randomness.streams = []; })).toBe("environment.randomness.streams");
+    expect(revised(p => { p.environment.randomness.streams = [54, 55, 55]; })).toBe("environment.randomness.streams");
+    expect(edited(p => { p.environment.randomness.seeds = [42, 7, 42]; })).toBe("environment.randomness.seeds");
     expect(revised(p => { p.environment.randomness.streams = [-1]; })).toBe("environment.randomness.streams.0");
     expect(edited(p => { p.environment.randomness = { kind: "deterministic", streams: [54] }; })).toBe("environment.randomness.streams");
     expect(revised(p => { p.catalogueRevision.population = {}; })).toBe("catalogueRevision.population");

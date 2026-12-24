@@ -42,7 +42,12 @@ def randomness_in(value):
 
 def check_randomness(experiment, declared, value):
     """The typed declaration names exactly the seeds, generator and streams in `value`; a deterministic protocol has none."""
-    seeded = declared['kind'] == 'seeded'
+    seeded = declared.get('kind') == 'seeded'
+    lists = [declared[key] for key in ('seeds', 'streams') if key in declared]
+    allowed = {'kind', 'seeds', 'generator', 'streams'} if seeded else {'kind'}
+    if (not seeded and declared.get('kind') != 'deterministic' or set(declared) - allowed or seeded and not {'seeds', 'generator'} <= set(declared)
+            or any(not isinstance(row, list) or not row or any(type(n) is not int or n < 0 for n in row) or len(set(row)) != len(row) for row in lists)):
+        raise RuntimeError(f'{experiment}: declared randomness is malformed or repeats a value')
     expected = ({str(seed) for seed in declared['seeds']}, {declared['generator']},
                 {str(stream) for stream in declared.get('streams', [])}) if seeded else (set(), set(), set())
     if randomness_in(value) != expected:
@@ -61,6 +66,8 @@ def revise(experiment, version, previous, previous_name, previous_sha, document)
     metrics = [(m['metricId'], m['unit']) for m in previous['criteria'] + previous['descriptiveMetrics']]
     if criteria != previous['criteria'] or [(m['id'], m['unit']) for m in document['metrics']] != metrics:
         raise RuntimeError(f'{experiment}: protocol {version} changes the criteria or metrics of {previous["version"]}')
+    if document['data']['priorAccess']['kind'] != 'previously_viewed':
+        raise RuntimeError(f'{experiment}: protocol {version} hides that {previous["version"]} was already executed')
     randomness = document['environment']['randomness']
     check_randomness(experiment, randomness, previous['population'])
     return {**previous, 'version': version, 'registeredAt': document['registeredAt'][:10],
@@ -70,6 +77,9 @@ def revise(experiment, version, previous, previous_name, previous_sha, document)
 def load_protocol(experiment, version=None):
     """The newest registered version, or the one named, and the digest of its own file."""
     path = PROTOCOLS / f'{experiment}.json'
+    later_files = len(list(PROTOCOLS.glob(f'v*.{experiment}.json')))
+    if any(not (PROTOCOLS / f'v{n}.{experiment}.json').is_file() for n in range(2, later_files + 2)):
+        raise RuntimeError(f'{experiment}: a registered protocol version is missing')
     protocol, digest, number = json.loads(path.read_text()), gfm.sha256(path.read_bytes()), 1
     while protocol['version'] != version:
         number += 1
@@ -120,8 +130,8 @@ def main(argv):
     output = Path(argv[0])
     output.mkdir(parents=True, exist_ok=True)
     for selection in argv[1:] or gfm.experiments():
-        experiment, _, version = selection.partition('@')
-        report = run_experiment(experiment, version or None)
+        experiment, at, version = selection.partition('@')
+        report = run_experiment(experiment, version if at else None)
         (output / f'{experiment}.json').write_text(json.dumps(report, indent=2) + '\n')
         print(f"{experiment}: {report['status']} {report['criterionOutcomes']}")
     # A failed or inconclusive outcome is evidence to admit, not a runner error.
