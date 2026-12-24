@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import type postgres from "postgres";
 import { createFundingRecords } from "../../../apps/api/src/funding-records.js";
+import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import type { Repository } from "../src/index.js";
 
 export const gap = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/fixtures/project-funding-gap.expected.json", import.meta.url), "utf8"));
@@ -32,13 +33,21 @@ export async function provision(admin: postgres.Sql) {
   await approveCash(admin, [gap.sources.dated.artifactSha256, gap.sources.monthly.artifactSha256]);
 }
 
-/** Approved cash reviews without the cash runs behind them: foreign keys are off for these rows only. cash-runs.test.ts covers real runs. */
+/** Approved cash reviews with only the run and manifest rows behind them: foreign keys are off for these rows only.
+ * institutional-journey.test.ts covers real runs. */
 export async function approveCash(admin: postgres.Sql, digests: string[]) {
   await admin.begin(async sql => {
     await sql`set local session_replication_role = replica`;
     for (const sha of digests) {
+      const artifact = { id: "engine", sha256: hash("a"), mediaType: "application/octet-stream", bytes: 1 };
+      const manifest = await buildManifest({ schemaVersion: "gefi.domain.v1", scope: { tenantId: ORG, projectId: PROJECT }, modelDefinitionId: "cash", modelVersionId: "cash-1", sourceRevision: "a".repeat(40), sourceDigest: hash("a"), environmentDigest: hash("a"),
+        engine: artifact, datasets: [], transforms: [], numericalSemanticsId: "cashflow-1-0-0", parameters: { result: sha }, policies: [hash("a")], ceilings: { cpuSeconds: 1, memoryBytes: 1, wallSeconds: 1, artifactBytes: 1, gpuCount: 0, spendingMicros: "0" }, requestedAssurance: "none" });
+      const runId = crypto.randomUUID();
+      await sql`insert into domain_run_manifests(id, organization_id, project_id, manifest) values (${manifest.manifestId}, ${ORG}, ${PROJECT}, ${JSON.stringify(manifest)}::text::jsonb)`;
+      await sql`insert into domain_cash_runs(id, organization_id, project_id, model_id, scenario_id, registry_version_id, manifest_id, attempt_id, result_id, receipt_id, idempotency_key, input_hash, created_by, created_at)
+        values (${runId}, ${ORG}, ${PROJECT}, gen_random_uuid(), gen_random_uuid(), 'v', ${manifest.manifestId}, 'a', 'r', 'o', ${`run-${sha}`}, ${hash("c")}, ${personId(ORG, "finance")}, now())`;
       const [row] = await sql`insert into domain_cash_reviews(id, organization_id, project_id, run_id, manifest_id, attempt_id, result_id, receipt_id, artifact_sha256, binding_digest, requested_by, reviewer_ids, reason, idempotency_key, input_hash, created_at)
-        values (gen_random_uuid(), ${ORG}, ${PROJECT}, gen_random_uuid(), 'm', 'a', 'r', 'o', ${sha}, ${hash("b")}, ${personId(ORG, "finance")}, ${[personId(ORG, "cash")]}, 'Synthetic', ${`k-${sha}`}, ${hash("c")}, now()) returning id`;
+        values (gen_random_uuid(), ${ORG}, ${PROJECT}, ${runId}, ${manifest.manifestId}, 'a', 'r', 'o', ${sha}, ${hash("b")}, ${personId(ORG, "finance")}, ${[personId(ORG, "cash")]}, 'Synthetic', ${`k-${sha}`}, ${hash("c")}, now()) returning id`;
       await sql`insert into domain_cash_review_decisions(id, organization_id, project_id, review_id, actor_id, decision, reason, created_at)
         values (gen_random_uuid(), ${ORG}, ${PROJECT}, ${row!.id}, ${personId(ORG, "cash")}, 'approve', 'Synthetic', now())`;
     }

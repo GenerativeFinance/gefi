@@ -6,6 +6,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
 import { approval, external, fundingAs, fundingPackage, gap, hash, notice, ORG, OTHER, personId, PROJECT, provision, type Person } from "./funding-records-fixture.js";
@@ -93,6 +94,14 @@ describe.skipIf(!url)("funding records on PostgreSQL", () => {
     await admin`update domain_project_grants set revoked_at = now() where user_id = ${personId(ORG, "reviewer")}`;
     expect(await reasons("lapsed")).toEqual(["reviewer_grant_inactive"]);
     await admin`update domain_project_grants set revoked_at = null where user_id = ${personId(ORG, "reviewer")}`;
+    // Approval to calculate is not permission to send the result out: a run bound to data nobody may share stops the export.
+    const { runId, artifactSha256 } = gap.sources.dated, [stored] = await admin`select m.id, m.manifest from domain_run_manifests m join domain_cash_reviews r on r.manifest_id = m.id where r.artifact_sha256 = ${artifactSha256}`;
+    const { manifestId, body } = await buildManifest({ ...stored!.manifest.body, datasets: [{ datasetId: "ledger", snapshotId: "snapshot-1", snapshotDigest: hash("a"), schemaDigest: hash("b"), policyDigest: hash("c") }] });
+    const put = (id: string, manifest: unknown) => admin.begin(async sql => { await sql`set local session_replication_role = replica`;
+      await sql`update domain_run_manifests set id = ${id}, manifest = ${JSON.stringify(manifest)}::text::jsonb where id in (${stored!.id}, ${manifestId})`; await sql`update domain_cash_runs set manifest_id = ${id} where manifest_id in (${stored!.id}, ${manifestId})`; });
+    await put(manifestId, { manifestId, body });
+    expect(await reasons("lapsed")).toEqual([`gap_source_not_shareable:${runId}`]);
+    await put(stored!.id, stored!.manifest);
     expect(await reasons("lapsed")).toEqual(["exported"]);
   });
 
