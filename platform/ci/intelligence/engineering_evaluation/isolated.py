@@ -11,6 +11,7 @@ Limits of this runner: the kernel is shared, there is no system-call filter, the
 needs a control group), and files under `/usr` can be read. It is a reference for review, not a qualified executor.
 """
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -197,10 +198,16 @@ print(json.dumps({name: got_through(attempt) for name, attempt in ({**attempts, 
 """
 
 
+def runner_sha256():
+    """Binds a receipt to this file, so a changed runner needs a new one."""
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
 def escape_check(revision):
     """Run the fixed attempts inside and outside. `contained` needs every inside failure and every outside success."""
     identify(revision, SHA)
-    body = {"schema": "gefi.int11.escape-check.v1", "source_revision": revision, "kernel": os.uname().release, "arch": os.uname().machine}
+    body = {"schema": "gefi.int11.escape-check.v1", "source_revision": revision, "runner_sha256": runner_sha256(),
+            "kernel": os.uname().release, "arch": os.uname().machine}
     variable = "GEFI_ESCAPE_CANARY"
     with tempfile.TemporaryDirectory(prefix="gefi-escape-") as folder, socket.socket() as port, \
             socket.socket(socket.AF_UNIX) as abstract, socket.socket(socket.AF_UNIX) as named:
