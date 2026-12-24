@@ -257,6 +257,7 @@ export const auditEvents = pgTable("audit_events", {
   sequence: integer("sequence"),
   previousHash: text("previous_hash"),
   hash: text("hash"),
+  // Constraint audit_events_chained (0038): PostgreSQL refuses a new row without a sequence.
 }, table => [unique("audit_events_sequence_once").on(table.organizationId, table.sequence)]);
 
 /** Immutable round input contract, retained with accepted-state backups. */
