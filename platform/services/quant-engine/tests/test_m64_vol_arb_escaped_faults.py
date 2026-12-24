@@ -1,4 +1,4 @@
-"""GF-M64 rules that no test checked before (#1236). Faults: ci/financial-faults/gfm64-vol-arb.json.
+"""GF-M64 rules that no quant-engine test checked before (#1236). Faults: ci/financial-faults/gfm64-vol-arb.json.
 
 Many cases use a call struck at 50 on a forward of 100 with volatility 0.01. Exercise is then certain to the last bit,
 so the model price is exactly 50 and every edge and cost can be worked out by hand.

@@ -1,4 +1,4 @@
-"""GF-M48 rules that no test checked before (#1236). Faults: ci/financial-faults/gfm48-debt.json. Amounts are USD cents."""
+"""GF-M48 rules that no quant-engine test checked before (#1236). Faults: ci/financial-faults/gfm48-debt.json. Amounts are USD cents."""
 from copy import deepcopy
 import unittest
 

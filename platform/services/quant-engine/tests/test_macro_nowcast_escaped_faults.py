@@ -1,4 +1,4 @@
-"""GF-M01 nowcast rules that no test checked before (#1236). Faults: ci/financial-faults/gfm01-macro-nowcast.json."""
+"""GF-M01 nowcast rules that no quant-engine test checked before (#1236). Faults: ci/financial-faults/gfm01-macro-nowcast.json."""
 import unittest
 
 from gefi_quant.cash import NumericalError

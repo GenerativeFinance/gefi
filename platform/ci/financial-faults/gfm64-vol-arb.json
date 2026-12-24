@@ -3,7 +3,7 @@
   "module": "gefi_quant/vol_arb.py and gefi_quant/vol_arb_width.py",
   "producerVersion": "vol-arb-black76-residual-1.0.0 and 1.1.0",
   "location": "proposed (#1236 owner decision 2): default applied, not decided",
-  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. The registered GF-M64 study is a retained failure; none of these tests reads or changes it.",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. The registered GF-M64 study is a retained failure; none of these tests reads or changes it. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
   "faults": [
     {
       "id": "control",
@@ -1060,5 +1060,58 @@
         "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units"
       ]
     }
-  ]
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "greeks-domain-vol",
+      "greeks-domain-years",
+      "surface-empty",
+      "surface-max",
+      "surface-max-low",
+      "surface-date",
+      "surface-zero",
+      "surface-high",
+      "surface-high-edge",
+      "surface-duplicate",
+      "calibration-id-field",
+      "source-id-field",
+      "objective",
+      "calibration-duplicate",
+      "calibration-list",
+      "quotes-list",
+      "scenario-count",
+      "scenario-count-low",
+      "scenario-list",
+      "scenario-id",
+      "scenario-domain",
+      "excluded-duplicate",
+      "excluded-context",
+      "financing-time",
+      "rich-at-bid",
+      "cheap-at-ask",
+      "survive-zero",
+      "vol-shift",
+      "vol-floor",
+      "put-monotone",
+      "monotone-equal",
+      "butterfly-weight",
+      "butterfly-swap",
+      "butterfly-tolerance",
+      "sort",
+      "variance-time",
+      "variance-equal",
+      "surface-order",
+      "input-copy",
+      "w-zero-mid",
+      "w-zero-label",
+      "w-count-missing",
+      "w-not-priced"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "surface-zero",
+      "objective",
+      "calibration-duplicate",
+      "scenario-domain"
+    ]
+  }
 }
