@@ -104,6 +104,8 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect(await post(request(base, { reviewerIds: [id("chair")], approvalsRequired: 1 }))).toMatchObject({ status: 400 });
     expect(await post(request(base, { reviewerIds: [id("chair"), id("finance")] }))).toEqual({ status: 403, body: { error: "independent_current_reviewers_required" } });
     expect(await post(request(base, { reviewerIds: [id("chair"), id("reader")] }))).toEqual({ status: 403, body: { error: "independent_current_reviewers_required" } });
+    // A preparer who may review results still cannot sit on the panel for their own report.
+    expect(await post(request(base, { reviewerIds: [id("chair"), id("audit")] }), "audit")).toEqual({ status: 403, body: { error: "independent_current_reviewers_required" } });
     expect(await post({ ...request(base), figures: [{ id: "closing", minor: "1" }] })).toMatchObject({ status: 400 });
     expect((await post(request(base), "reader")).status).toBe(403);
     expect((await call("finance", "POST", "/v1/projects/elsewhere/reports", request(base))).status).toBe(404);
@@ -124,6 +126,9 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect((await call("audit", "POST", `${path}/${copy.copyId}/decisions`, decision)).status).toBe(403);
     expect((await call("chair", "POST", `${path}/${copy.copyId}/decisions`, { ...decision, copyDigest: sha("x") })).body).toEqual({ error: "report_copy_changed" });
     expect((await call("chair", "POST", `${path}/${copy.copyId}/decisions`, decision)).body.copies[0]).toMatchObject({ state: "available", openings: 0 });
+    // A panel reviewer who is also the reader cannot approve their own copy.
+    const own = (await call("finance", "POST", path, copyRequest({ recipientId: id("chair") }))).body.copies.at(-1);
+    expect(await call("chair", "POST", `${path}/${own.copyId}/decisions`, { ...decision, copyDigest: own.copyDigest })).toEqual({ status: 403, body: { error: "assigned_independent_reviewer_required" } });
     // The reader has no project access, before or after.
     expect((await call("board", "GET", `${reports}/${reportId}`)).status).toBe(404);
     expect((await call("board", "GET", "/v1/report-copies")).body.copies.filter((c: { copyId: string }) => c.copyId === copy.copyId)).toMatchObject([{ state: "available", opened: false }]);

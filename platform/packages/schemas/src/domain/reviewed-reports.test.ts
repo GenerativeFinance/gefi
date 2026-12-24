@@ -150,11 +150,11 @@ describe("recipient copies", () => {
     const sections = [{ id: "s", title: "S", figureIds: ["quarter", ...weeks.slice(1).map(w => w.id)], showTotal: false }];
     const all = [...weeks.slice(1).map(w => w.id), "quarter"];
     const attempt = (allowedFigureIds: string[], s = sections, list = figures) => prepareCopy(project({ sections: s }, list), list, { ...policy, allowedFigureIds }, now);
-    expect(await attempt(all)).toEqual({ status: "refused", reason: "withheld_value_derivable" });
+    expect(await attempt(all)).toEqual({ status: "refused", reason: "withheld_value_derivable", figureIds: ["week-1"] });
     const pair = fig("pair", String(-100_000 - 100_001), { components: ["week-1", "week-2"] });
     const list = [...figures, pair];
     const two = [{ id: "s", title: "S", figureIds: ["pair", "week-2"], showTotal: false }];
-    expect(await attempt(["pair", "week-2"], two, list)).toEqual({ status: "refused", reason: "withheld_value_derivable" });
+    expect(await attempt(["pair", "week-2"], two, list)).toEqual({ status: "refused", reason: "withheld_value_derivable", figureIds: ["week-1"] });
     expect((await attempt(["pair"], two, list)).status).toBe("prepared");
   });
 
