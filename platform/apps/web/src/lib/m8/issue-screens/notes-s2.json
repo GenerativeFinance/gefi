@@ -1,1 +1,679 @@
-[]
+[
+ {
+  "n": 1529,
+  "title": "Question-first home and exact resume",
+  "line": "/home (and /workspace/access) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which pending task should I resume, and is the exact run it was assigned against still available to me?",
+     "For: Analyst R. Lindqvist returning to PRJ-014 after seven days; reviewer M. Haddad receiving a handoff."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Skip to workspace content moves past the header to the first task.",
+     "Resume RUN-2291 is the first control. Enter opens the exact run and moves focus to its summary.",
+     "Open RUN-2292 separately announces that the run is not assigned to you.",
+     "A project change with unsaved edits moves focus to the question. Esc keeps the edits and returns to the project list.",
+     "Workspace navigation opens the menu with focus on Close navigation. Tab stays inside; Esc closes it and returns focus.",
+     "Hand off without a note moves focus to the note field. After a hand-off, the outcome is read."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the menu is already behind the Workspace navigation button, as it is on main at 1100 px and below.",
+     "390: one column, with the recommended task first.",
+     "320: figures stack one per row and long run names wrap.",
+     "200% zoom: one column. In the pilot, the notice stays above the first task and scrolls with the page."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "No name, run or count is read out before access is checked.",
+     "When access ends, focus moves to the explanation and the old values leave the page.",
+     "The menu button states whether the menu is open.",
+     "Every refusal has its own sentence and its own next step."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Granting access from a perspective switch: Access comes only from recorded grants. No perspective switch exists in the app, and this screen does not add one.",
+     "Notifying M. Haddad outside GeFi: Sending notifications is not authorized in the pilot; the completed handoff appears only in M. Haddad's Review requests."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "After the #1250 review admits a second workflow and the restricted pilot navigation has landed."
+    ],
+    "items": [
+     "#95",
+     "#96 shared components and states",
+     "#112",
+     "#1276",
+     "#1288",
+     "#1293",
+     "#1250 sequencing"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Restricted pilot menu and navigation allowlist stay visible in every state; prototype mode stays separate.",
+     "A perspective switch never grants access; grants are read from authorized membership records only.",
+     "No private project names, query text or financial values in public search or telemetry."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Implementation link and exact revision of navigation.ts and shell.tsx with route-registry test.",
+     "Reproducible steps for seven-day return, revoked grant across tabs and cancelled switch, with observed vs expected outcomes.",
+     "Keyboard-only analyst-to-reviewer handoff check with named reviewer role; a mockup alone cannot demonstrate that resume succeeded.",
+     "Changed states, field sources and accessible browser checks (1440/1024/390/320 px, 200% zoom) linked to the implementation; unresolved limits listed; private evidence kept outside GitHub."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1530,
+  "title": "Bound metrics, drafts and matched comparisons",
+  "line": "/models/builder (with /scenarios and /evaluation) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Is the number I am reading from the saved run or my edited draft, and is this comparison allowed to attribute a difference?",
+     "For: Analyst R. Lindqvist editing opening cash; quantitative reviewer M. Haddad checking comparisons."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab reaches Opening cash. An entry that cannot be read is explained below the field and stays there.",
+     "Recalculate draft moves focus to the outcome, which names the new run.",
+     "Undo to saved value announces “Matches the saved run”.",
+     "Chart and Exact values table are two buttons showing the same figures.",
+     "Compare without an intended difference moves focus to that list.",
+     "A comparison that is refused moves focus to the reason, then to Get a matched pair."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the input and the plain-language answer sit side by side.",
+     "390: the monthly table becomes one labelled card per month.",
+     "320: exact cents wrap rather than being cut off.",
+     "200% zoom: one column, in the order input, answer, months, comparison."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Saved and draft are named in words, and their lines differ in dash pattern.",
+     "The chart has a text equivalent and an exact table.",
+     "A withheld value, an unmeasured value and zero are worded differently.",
+     "A refused comparison explains why in visible text."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Attribution across mismatched horizons: The comparison rule on main requires the same model, version, currency, horizon and period basis.",
+     "Full-sample metrics on 612 of 1,000 paths: Missingness is unknown, so these metrics stay withheld even after the analyst acknowledges the gap."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "When the #1250 review releases the shared result contract beyond the venture pack."
+    ],
+    "items": [
+     "#82",
+     "#96",
+     "#99",
+     "#103",
+     "#1259",
+     "#1260",
+     "#1289",
+     "#1292"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Drafts are SIMULATED until recalculated and saved; nothing is exported to an outside party.",
+     "Comparison attribution is suppressed for mismatched horizon, missing baseline or incompatible metric.",
+     "Conclusions are limited to the observed horizon: Jan–Mar 2027 for RUN-2290, Jan 2027 – Dec 2028 for RUN-2292."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Revision and tests proving 53.15 score, Feb 0.00 vs −0.01 boundary and summary/chart/table/narrative/export parity.",
+     "Reproducible steps for edit, undo, recalculate and mismatched-horizon comparison with observed vs expected results.",
+     "Named quantitative reviewer sign-off; a mockup cannot demonstrate a recalculation or export succeeded.",
+     "Changed states, field sources and accessible browser checks (1440/1024/390/320 px, 200% zoom) linked to the implementation; unresolved limits listed; private evidence kept outside GitHub."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1531,
+  "title": "Decision-accuracy study variants",
+  "line": "/models/builder (G10 study variant; also /reviews/record and /reports) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Can the participant reach the correct decision unassisted, and what is recorded as observed versus automatically checked?",
+     "For: Study participants (analysts and reviewers) and the UX researcher running sessions."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab reaches Chart and Exact values table before the questions.",
+     "Submit with something missing moves focus to a list of what needs attention.",
+     "Each item in that list moves focus to its field. What you typed is kept.",
+     "A complete answer moves focus to the confidence question, which never appears earlier.",
+     "Keys 1 to 5 are ordinary buttons reached with Tab.",
+     "Stop this task is always available and never asks for a reason."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: questions sit side by side below the figures.",
+     "390: every question takes the full width; the figures become labelled cards.",
+     "320: one column. “Task 1 of 4” stays as text above the task.",
+     "200% zoom: the exact values table is the default view, so nothing depends on the chart."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The chart and the table give the same figures.",
+     "The participant view never shows a pass rule, a score or whether an answer was right.",
+     "Errors name the field and what to enter.",
+     "A rate with nothing to divide by is written as “Unavailable”."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Population-wide improvement claims: Formative rounds cannot support them; research lead decides any scoped claim.",
+     "Contacting participants for follow-up: No sending authorized in the pilot; recruitment goes through the approved consent process."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Prepare the protocol with #1251 for the synthetic pilot; run each task only with its fixture, approved consent process and available implementation."
+    ],
+    "items": [
+     "#94",
+     "#96",
+     "#112",
+     "#1230",
+     "#1251",
+     "#1292",
+     "#1295"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "All 24 studies are PROPOSED; no results exist until sessions run.",
+     "Consent stored separately from restricted session notes; no customer data or raw responses published.",
+     "Maximum four tasks per session; scoring key never shown to participants."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Protocol revision mapping all 24 IDs with pass rules, critical errors and decision owners, plus an independent check of the numerical key, accepted run count and generated file.",
+     "Cleared aggregate results with denominators (correct unassisted, false completions, interrupted recoveries, matched files) and a named research lead; consent stored outside GitHub.",
+     "Assistive-technology run records; a mockup cannot show participants decided correctly.",
+     "Changed states, field sources and accessible browser checks (1440/1024/390/320 px, 200% zoom) linked to the implementation; unresolved limits listed; private evidence kept outside GitHub."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1532,
+  "title": "Worked cash-timing lesson and transfer case",
+  "line": "/learn/paths (a public /learning entry is proposed) · Public · light · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Does positive March cash resolve the earlier February deficit?",
+     "For: Analysts and learners practising cash-timing decisions; opened from PRJ-014 or publicly."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Return to your analysis is the first control on the page.",
+     "Choose a prediction, then Show the evidence. Without a prediction, focus returns to the question with a reason.",
+     "The evidence opens with focus on your prediction, followed by the table.",
+     "Check my answer moves focus to the result. An amount that cannot be read returns focus to the amount.",
+     "Show a hint moves focus to the hint and says the attempt is now assisted.",
+     "Try again returns focus to the evidence and keeps earlier attempts."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the four answer parts wrap into rows.",
+     "390: one question per row; tables become labelled cards.",
+     "320: one column, with the return button at full width.",
+     "200% zoom: the same order as on a phone."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The figures are also written as a sentence.",
+     "Results say “Right”, “Not yet” or “Critical mistake” in words.",
+     "The answer is not on the page or in hidden text before you predict.",
+     "The progress panel always says where attempts are kept."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Certificates or badges: No credentials authorized; learning designer and #1250 review decide.",
+     "Paid lab execution: Billing charges are not authorized in the pilot."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "After #1250 permits learning expansion and a reviewer has approved the first synthetic case and answer key."
+    ],
+    "items": [
+     "#111",
+     "#1232",
+     "#1280",
+     "#1530 metric contract",
+     "#1531 study protocol"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Opening an exercise never runs a paid job or contacts a participant.",
+     "Progress saved only under an authorized account and declared retention; session-only otherwise.",
+     "No credentials conferred; outcomes are viewed, assisted or independent."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Revision of learning-library.tsx with cents-verified answer key and reviewer approval record.",
+     "Reproducible steps for prediction, hint, unseen −0.01 case, return to project and changed lesson version.",
+     "Second-scorer reconciliation sample; a mockup cannot show learners completed independently.",
+     "Changed states, field sources and accessible browser checks (1440/1024/390/320 px, 200% zoom) linked to the implementation; unresolved limits listed; private evidence kept outside GitHub."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1533,
+  "title": "Version-aware model guide beside results",
+  "line": "/workspace/models · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which guide revision explains this result, and what does the first negative cash close mean in these units?",
+     "For: Analyst R. Lindqvist reading a historical result; model maintainer checking guide coverage."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Explain this result is the first control in the result. Enter opens the guide with focus on the matching section.",
+     "Tab moves through the section buttons, then the trace list.",
+     "Esc or Close guide returns focus to the button that opened it.",
+     "“Guide closed. Draft unchanged” is announced.",
+     "Find a model announces how many models match.",
+     "A staged change moves focus to the list of affected help."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the guide sits beside the result.",
+     "390: the guide becomes a full reading view with Back to result.",
+     "320: formulas wrap; nothing scrolls sideways.",
+     "200% zoom: the reading view is used, and focus returns to the same button."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The guide is a named region, and its heading receives focus.",
+     "Status words such as “Not runnable” are text, not colour.",
+     "The rounding note explains why shown figures can differ by one dollar.",
+     "Unknown links are written as “Unknown”, never left blank."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Mapping GF-M38 to MDL-0007 v1.3: No verified mapping; model maintainers must confirm.",
+     "Releasing updated instructions: Withheld until the named reviewer reruns the fixture and refusal path."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Once a versioned workflow is eligible for self-service and before its instructions are published."
+    ],
+    "items": [
+     "#111",
+     "#1232",
+     "#1277",
+     "#1278",
+     "#1280",
+     "#1289",
+     "#1530",
+     "#1531"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Incorrect instructions are withheld until the named reviewer reruns the fixture.",
+     "Private inputs never appear in guide links or usage records.",
+     "GF-M38 and MDL-0007 v1.3 stay distinct unless a mapping is verified."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Revision and catalogue map covering 92 IDs with unknown links flagged.",
+     "Results of 12–20 judged queries scoring task completion separately from finding the guide.",
+     "Staged label/unit/default change showing all affected help entries; a mockup cannot show guidance was correct.",
+     "Changed states, field sources and accessible browser checks (1440/1024/390/320 px, 200% zoom) linked to the implementation; unresolved limits listed; private evidence kept outside GitHub."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1534,
+  "title": "Reproducible findings with corrections",
+  "line": "/publications (proposed index, with /resources) · Public · light · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which dated study answers my question, and is it current, corrected or withdrawn?",
+     "For: Public reader or qualified reviewer searching when cash first turns negative."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab to Your question. The number of results is announced as you type.",
+     "Each filter announces how many results fall outside it.",
+     "Open the study moves focus to its revision line, or to the notice if the edition is old or withdrawn.",
+     "See the claim in its table moves focus to the sentence that explains row 21.",
+     "Apply in staging without a reason moves focus to Reason.",
+     "After a staged change, focus moves to “6 of 6 places show the new status”."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: filters sit side by side above the results.",
+     "390: results are cards, and tables become labelled cards.",
+     "320: one column; long figures wrap.",
+     "200% zoom: notices stay in the page and never cover the text."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Current, corrected and withdrawn are written in every place they apply.",
+     "A notice receives focus when an old link opens.",
+     "The claim is a sentence as well as a table row.",
+     "Status, evidence and availability are separate words, never one badge."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Distributing model-performance claims: Not released until #1250 editorial review and independent reconstruction.",
+     "Releasing licensed observations: Licence terms prohibit public artifacts; research editor decides."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "After #1250 releases the editorial work and before distributing any material model-performance claim."
+    ],
+    "items": [
+     "#1232",
+     "#1268",
+     "#1277",
+     "#1290",
+     "#1532",
+     "#1533"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Editorial record separate from any product release; no publishing from this screen.",
+     "Drafts and restricted records excluded from suggestions, snippets and indexing.",
+     "Privileged source files and licensed observations stay out of public artifacts."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Revision with stable publication/revision IDs and staged correction plus withdrawal propagating to every seeded link.",
+     "Independent reconstruction record by a qualified reader with discrepancies noted.",
+     "Search test excluding drafts and restricted records; a mockup cannot show reproducibility.",
+     "Changed states, field sources and accessible browser checks (1440/1024/390/320 px, 200% zoom) linked to the implementation; unresolved limits listed; private evidence kept outside GitHub."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1558,
+  "title": "Evidence questions to approval blockers",
+  "line": "/collaboration (with /reviews) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which open question blocks approval of this result, and who must answer it by when?",
+     "For: Controller A. Okafor asking about a reserve assumption; reviewer T. Weber resolving it."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Ask this question moves focus to the new question, or to the first field that needs attention.",
+     "Open Q-118 moves focus to the question text.",
+     "Carry question to packet 2 moves focus to the outcome.",
+     "An edit from an older copy moves focus to both texts, side by side.",
+     "Resolve without evidence moves focus to Evidence.",
+     "A refused approval moves focus to the reason, which names Q-118."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: reassign and resolve sit side by side.",
+     "390: inbox rows become cards, with the question first and the due date labelled.",
+     "320: packet 1 and packet 2 stack with their names.",
+     "200% zoom: the approval panel follows the question in one column."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Due dates are full dates, and “Overdue” is a word.",
+     "A change of access announces the new count, without naming the project.",
+     "The changed amount shows both values and the difference.",
+     "A hidden question and one that never existed give the same answer."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Sending mention or reminder notifications: No delivery service exists. The product owner has not chosen a channel.",
+     "Approval from a resolved discussion: Approval requires a separate signed review decision by the reviewer role."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "After project grants and version-specific reviews are available."
+    ],
+    "items": [
+     "#1517",
+     "#1551",
+     "#1529",
+     "#109",
+     "#1276",
+     "#1275"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "A comment or annotation cannot change a value or satisfy approval.",
+     "Notification previews carry no financial values; sending is held in the pilot.",
+     "Mentions and assignments checked against current visibility; no wider project access granted."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Revision with tests for visibility-checked mentions, invalidated links and deduplicated retries.",
+     "Reproducible trace from material question to approval blocker to independent resolution and audit history.",
+     "Named reviewer role sign-off; a mockup cannot show an assignment or approval succeeded.",
+     "Changed states, field sources and accessible browser checks (1440/1024/390/320 px, 200% zoom) linked to the implementation; unresolved limits listed; private evidence kept outside GitHub."
+    ],
+    "ordered": false
+   }
+  ]
+ }
+]
