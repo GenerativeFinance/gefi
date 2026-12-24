@@ -3,7 +3,7 @@
   "module": "gefi_quant/vendor_risk.py",
   "producerVersion": "vendor-risk-1.0.0",
   "location": "proposed (#1236 owner decision 2): default applied, not decided",
-  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
   "faults": [
     {
       "id": "control",
@@ -607,29 +607,32 @@
       ]
     }
   ],
-  "escapedBefore": [
-    "negative-weight",
-    "zero-delta",
-    "blank-name",
-    "negative-spend",
-    "duplicate-incident",
-    "suffix-only-name",
-    "country-conflict-hidden",
-    "evidence-today-withheld",
-    "incident-today-withheld",
-    "lookback-inclusive",
-    "operational-uncapped",
-    "duplicate-prior",
-    "delta-exclusive",
-    "fall-ignored",
-    "checkpoint-repeat",
-    "baseline-knows-future",
-    "hit-same-day",
-    "hit-horizon",
-    "window-first-day",
-    "lead-latest",
-    "late-alert-same-day"
-  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "negative-weight",
+      "zero-delta",
+      "blank-name",
+      "negative-spend",
+      "duplicate-incident",
+      "suffix-only-name",
+      "country-conflict-hidden",
+      "evidence-today-withheld",
+      "incident-today-withheld",
+      "lookback-inclusive",
+      "operational-uncapped",
+      "duplicate-prior",
+      "delta-exclusive",
+      "fall-ignored",
+      "checkpoint-repeat",
+      "baseline-knows-future",
+      "hit-same-day",
+      "hit-horizon",
+      "window-first-day",
+      "lead-latest",
+      "late-alert-same-day"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
   "measured": {
     "date": "2026-12-24",
     "baseCommit": "a81d26931",

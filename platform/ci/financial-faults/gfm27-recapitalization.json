@@ -3,7 +3,7 @@
   "module": "gefi_quant/recapitalization.py",
   "producerVersion": "recapitalization-1.0.0 and recapitalization-1.1.0",
   "location": "proposed (#1236 owner decision 2): default applied, not decided",
-  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
   "faults": [
     {
       "id": "control",
@@ -490,23 +490,26 @@
       ]
     }
   ],
-  "escapedBefore": [
-    "facility-limit",
-    "payoff-last-loan",
-    "before-last-loan",
-    "debt-currency",
-    "debt-digits",
-    "debt-start",
-    "debt-opening-cash",
-    "new-interest-arrears",
-    "new-fee-arrears",
-    "new-debt-one-loan",
-    "distribution-with-gap",
-    "leverage-negative-ebitda",
-    "request-not-validated",
-    "v11-withholds-on-gap",
-    "v11-withheld-nothing"
-  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "facility-limit",
+      "payoff-last-loan",
+      "before-last-loan",
+      "debt-currency",
+      "debt-digits",
+      "debt-start",
+      "debt-opening-cash",
+      "new-interest-arrears",
+      "new-fee-arrears",
+      "new-debt-one-loan",
+      "distribution-with-gap",
+      "leverage-negative-ebitda",
+      "request-not-validated",
+      "v11-withholds-on-gap",
+      "v11-withheld-nothing"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
   "measured": {
     "date": "2026-12-24",
     "baseCommit": "a81d26931",

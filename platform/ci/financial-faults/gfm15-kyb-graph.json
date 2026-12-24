@@ -3,7 +3,7 @@
   "module": "gefi_quant/kyb_graph.py",
   "producerVersion": "kyb-graph-1.0.0",
   "location": "proposed (#1236 owner decision 2): default applied, not decided",
-  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
   "faults": [
     {
       "id": "control",
@@ -527,21 +527,26 @@
       ]
     }
   ],
-  "escapedBefore": [
-    "merge-exclusive",
-    "review-exclusive",
-    "names-first",
-    "weak-names-first",
-    "identifiers-forgotten",
-    "zero-share",
-    "edge-today",
-    "policy-today",
-    "control-elsewhere",
-    "label-today",
-    "duplicate-label",
-    "one-record",
-    "baseline-mixes-types"
-  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "merge-exclusive",
+      "review-exclusive",
+      "names-first",
+      "weak-names-first",
+      "identifiers-forgotten",
+      "zero-share",
+      "edge-today",
+      "policy-today",
+      "control-elsewhere",
+      "label-today",
+      "duplicate-label",
+      "one-record",
+      "baseline-mixes-types"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "zero-share"
+    ]
+  },
   "measured": {
     "date": "2026-12-24",
     "baseCommit": "a81d26931",
