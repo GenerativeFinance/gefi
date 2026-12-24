@@ -1898,6 +1898,17 @@
       "last_true_pass": null
     },
     {
+      "script": "venture-round-pack-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "version-comparison-browser-check.mjs",
       "package_script": [],
       "needs": [],
