@@ -36,7 +36,7 @@ class DeclarationTests(unittest.TestCase):
                 self.assertEqual(files, {p: sha256((PLATFORM / p).read_bytes()).hexdigest() for p in files})
                 self.assertEqual({p for p in files if p != producer['path']},
                                  {f'services/quant-engine/{p}' for p in import_closure.closure(ENGINE, PLATFORM / producer['path'])})
-                self.assertEqual(producer['modelVersionId'], name.replace('.', '_'))
+                self.assertEqual(producer['modelVersionId'], producer['version'].replace('.', '_'))
                 accepts, returns = (Draft202012Validator(declared[k], format_checker=FormatChecker()) for k in ('inputSchema', 'outputSchema'))
                 entry = getattr(importlib.import_module(producer['module']), producer['entry'].rsplit('.', 1)[1])
                 accepts.validate(example['input'])
