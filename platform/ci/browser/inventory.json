@@ -542,6 +542,20 @@
       "last_true_pass": null
     },
     {
+      "script": "evidence-review-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "GEFI_PACK_PYTHON",
+        "PATH"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "evidence-routing-browser-check.mjs",
       "package_script": [
         "test:evidence-routing-browser"
