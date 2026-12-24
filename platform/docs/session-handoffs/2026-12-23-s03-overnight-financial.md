@@ -91,7 +91,6 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 | GF-M35 | 4 | Probably equivalent | No difference in 308,109 random capital structures. This is bounded evidence, not a proof |
 | GF-M23 | 2 | Equivalent | By argument: the changed branch cannot be reached |
 | GF-M25 statements | 1 | Equivalent | The last balance check repeats an earlier one |
-| GF-M39 | 1 | Unresolved policy | No document says whether a policy may end before it starts |
 
 ## Defects in versions already on `main`
 
@@ -174,13 +173,20 @@ Branch `claude/zealous-babbage-1kde5c` holds work for #113, #117 and #122 that h
 
 ## Owner decisions
 
-1. **#1759:** does a survey value count as observed on its survey date or its publication date?
-2. **#1867:** should the 5% level be corrected for the number of cohorts tested?
-3. **#1236:** who accepts that a seeded fault is equivalent, and does an uncaught fault block a merge?
-4. **GF-M39:** may a policy end before it starts?
-5. **#1233:** which component allocates and meters compute?
-6. **#1241:** can the original archives be supplied?
-7. **#2019:** is a curtailed-energy version wanted, and does curtailment come before or after degradation?
+Answered by the repository owner on 24 December 2026. Each is recorded on its issue or PR.
+
+| Question | Answer | State |
+|---|---|---|
+| #1759: when is a survey value known? | From its publication date | Recorded there for its author |
+| #1867: correct the 5% level for many cohorts? | Show both; the corrected one decides | Done in #1981 |
+| #1236: does an uncaught fault block a merge? | Yes, unless the owner accepts a written reason | Needs a CI change, agreed with Session 01 |
+| #1238: what happens to old observations? | The caller sets a maximum age; older data is calculated and marked stale | Needs new model versions |
+| GF-M39: may a policy end before it starts? | No. The model already refused it | Test added in #1991 |
+| #1241: are the original archives available? | No | Studies that need them are to be recorded as not reproducible |
+| #2019: order of curtailment? | After degradation | Already so |
+| #1255 part 1, five rows | The proposed defaults, decided | Recorded there; parts 2 and 3 are open |
+
+Still open: **#1233**, which component allocates and meters compute.
 
 ## Merge order
 
