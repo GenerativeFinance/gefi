@@ -1,0 +1,433 @@
+{
+  "model": "GF-M17",
+  "module": "gefi_quant/regulatory_change.py",
+  "producerVersion": "regulatory-change-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "regulatory_change.py",
+      "old": "        raise NumericalError(\"DOCUMENT_STATUS\", name)",
+      "new": "        raise NumericalError(\"DOCUMENT_STATUS\", name)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "status-unknown",
+      "rule": "a document has a known status",
+      "file": "regulatory_change.py",
+      "old": "        raise NumericalError(\"DOCUMENT_STATUS\", name)",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+      ]
+    },
+    {
+      "id": "published-later",
+      "rule": "a document is published before it is read",
+      "file": "regulatory_change.py",
+      "old": "dates[\"publicationDate\"] is None or dates[\"publicationDate\"] > retrieved",
+      "new": "dates[\"publicationDate\"] is None",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+      ]
+    },
+    {
+      "id": "published-today",
+      "rule": "a document can be read on its first day",
+      "file": "regulatory_change.py",
+      "old": "dates[\"publicationDate\"] > retrieved",
+      "new": "dates[\"publicationDate\"] >= retrieved",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
+      ]
+    },
+    {
+      "id": "consultation-adopted",
+      "rule": "a consultation is not adopted",
+      "file": "regulatory_change.py",
+      "old": "        raise NumericalError(\"CONSULTATION_HAS_NO_ADOPTION\", name)",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_date_ordering_and_status_rules"
+      ]
+    },
+    {
+      "id": "adopted-early",
+      "rule": "adoption follows publication",
+      "file": "regulatory_change.py",
+      "old": "        raise NumericalError(\"ADOPTION_BEFORE_PUBLICATION\", name)",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_date_ordering_and_status_rules"
+      ]
+    },
+    {
+      "id": "adopted-same-day",
+      "rule": "adoption can be on the first day",
+      "file": "regulatory_change.py",
+      "old": "dates[\"adoptionDate\"] < dates[\"publicationDate\"]",
+      "new": "dates[\"adoptionDate\"] <= dates[\"publicationDate\"]",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
+      ]
+    },
+    {
+      "id": "effective-same-day",
+      "rule": "a rule can start when adopted",
+      "file": "regulatory_change.py",
+      "old": "dates[\"effectiveDate\"] < dates[\"adoptionDate\"]",
+      "new": "dates[\"effectiveDate\"] <= dates[\"adoptionDate\"]",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
+      ]
+    },
+    {
+      "id": "withdrawn-date",
+      "rule": "a withdrawn rule with a start date is noted",
+      "file": "regulatory_change.py",
+      "old": "        findings.append(\"withdrawn_with_effective_date\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_date_findings"
+      ]
+    },
+    {
+      "id": "no-start-date",
+      "rule": "a final rule without a start date is noted",
+      "file": "regulatory_change.py",
+      "old": "s[\"status\"] in (\"final\", \"superseded\") and",
+      "new": "s[\"status\"] == \"superseded\" and",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_date_findings"
+      ]
+    },
+    {
+      "id": "passage-twice",
+      "rule": "a passage appears once",
+      "file": "regulatory_change.py",
+      "old": "if pid in passages or not",
+      "new": "if not",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_date_ordering_and_status_rules"
+      ]
+    },
+    {
+      "id": "read-later",
+      "rule": "the newest document is read by the date",
+      "file": "regulatory_change.py",
+      "old": "        raise NumericalError(\"SNAPSHOT_AFTER_ASOF\", \"current.retrievedAt\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_date_ordering_and_status_rules",
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "same-snapshot",
+      "rule": "two documents are compared",
+      "file": "regulatory_change.py",
+      "old": " or prev[\"snapshotId\"] == cur[\"snapshotId\"]",
+      "new": "",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+      ]
+    },
+    {
+      "id": "same-day",
+      "rule": "two documents can be read on one day",
+      "file": "regulatory_change.py",
+      "old": "prev[\"retrieved\"] > cur[\"retrieved\"]",
+      "new": "prev[\"retrieved\"] >= cur[\"retrieved\"]",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_a_removed_start_date_is_not_missed",
+        "test_disclosure_limits.RegulatoryChangeLimits.test_dates_that_fall_on_one_day"
+      ]
+    },
+    {
+      "id": "back-to-consultation",
+      "rule": "a withdrawn rule is not consulted on again",
+      "file": "regulatory_change.py",
+      "old": "            raise NumericalError(\"STATUS_REGRESSION\", \"current.status\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused",
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "superseded-back",
+      "rule": "a replaced rule is not consulted on again",
+      "file": "regulatory_change.py",
+      "old": "prev[\"status\"] in (\"withdrawn\", \"superseded\")",
+      "new": "prev[\"status\"] in (\"withdrawn\",)",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+      ]
+    },
+    {
+      "id": "mapping-last",
+      "rule": "every obligation of a passage counts",
+      "file": "regulatory_change.py",
+      "old": "mapping.setdefault(e[\"passageId\"], []).append(e)",
+      "new": "mapping[e[\"passageId\"]] = [e]",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_two_obligations_for_one_passage"
+      ]
+    },
+    {
+      "id": "key-twice",
+      "rule": "an emitted key appears once",
+      "file": "regulatory_change.py",
+      "old": " or len(emitted) != len(c[\"emittedEventKeys\"])",
+      "new": "",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_documents_that_are_refused"
+      ]
+    },
+    {
+      "id": "key-content",
+      "rule": "a key depends on the new content",
+      "file": "regulatory_change.py",
+      "old": "[source, kind, subject, before, after]",
+      "new": "[source, kind, subject, before]",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "key-source",
+      "rule": "a key depends on the source",
+      "file": "regulatory_change.py",
+      "old": "[source, kind, subject, before, after]",
+      "new": "[kind, subject, before, after]",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "renumbered-twice",
+      "rule": "each old passage is renumbered once",
+      "file": "regulatory_change.py",
+      "old": "renumbered[p] = by_text[t].pop(0)",
+      "new": "renumbered[p] = by_text[t][0]",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_two_passages_with_the_same_text"
+      ]
+    },
+    {
+      "id": "renumbered-off",
+      "rule": "the same text under a new number is not new",
+      "file": "regulatory_change.py",
+      "old": "        if by_text.get(t):",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_removed_passage",
+        "test_disclosure_limits.RegulatoryChangeLimits.test_two_passages_with_the_same_text",
+        "test_regulatory_change.RegulatoryChangeTests.test_fixture_cases",
+        "test_regulatory_change.RegulatoryChangeTests.test_summary_scoring_metrics",
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "removed-hidden",
+      "rule": "a removed passage is reported",
+      "file": "regulatory_change.py",
+      "old": "            event(\"passage_removed\", p, text_digest(old[p]), None, passageId=p, beforeText=old[p])",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_removed_passage"
+      ]
+    },
+    {
+      "id": "status-hidden",
+      "rule": "a changed status is reported",
+      "file": "regulatory_change.py",
+      "old": "if prev is not None and prev[\"status\"] != cur[\"status\"]:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_fixture_cases",
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "first-dates",
+      "rule": "a first document has no changed dates",
+      "file": "regulatory_change.py",
+      "old": "if prev is not None and before != cur[k]:",
+      "new": "if before != cur[k]:",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_first_document"
+      ]
+    },
+    {
+      "id": "critical",
+      "rule": "a changed start date is critical",
+      "file": "regulatory_change.py",
+      "old": "critical=k == \"effectiveDate\"",
+      "new": "critical=False",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_fixture_cases",
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "withdrawn-tasks",
+      "rule": "a withdrawn rule gives no tasks",
+      "file": "regulatory_change.py",
+      "old": "        if status == \"withdrawn\":",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_fixture_cases",
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "unmapped",
+      "rule": "a passage without obligations gives a task",
+      "file": "regulatory_change.py",
+      "old": "            tasks.append({\"kind\": \"map_change_to_obligations\"",
+      "new": "            [].append({\"kind\": \"map_change_to_obligations\"",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_fixture_cases",
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "consultation-task",
+      "rule": "a consultation is only followed",
+      "file": "regulatory_change.py",
+      "old": "\"monitor_consultation\" if status == \"consultation\" else \"policy_review\"",
+      "new": "\"policy_review\"",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "days-sign",
+      "rule": "days until the start are counted forward",
+      "file": "regulatory_change.py",
+      "old": "(effective - asof).days",
+      "new": "(asof - effective).days",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_fixture_cases",
+        "test_regulatory_change.RegulatoryChangeTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "claim-limit",
+      "rule": "the number of claims is limited",
+      "file": "regulatory_change.py",
+      "old": "        raise NumericalError(\"CLAIM_LIMIT\", \"claims\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_number_of_claims"
+      ]
+    },
+    {
+      "id": "quote-old",
+      "rule": "a quote is from the current text",
+      "file": "regulatory_change.py",
+      "old": "source = texts.get(pid) if pid in texts else old_texts.get(pid)",
+      "new": "source = old_texts.get(pid) or texts.get(pid)",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_summary_scoring_metrics"
+      ]
+    },
+    {
+      "id": "quote-removed",
+      "rule": "a removed passage can be quoted",
+      "file": "regulatory_change.py",
+      "old": "if pid in texts else old_texts.get(pid)",
+      "new": "if pid in texts else None",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_scores"
+      ]
+    },
+    {
+      "id": "quote-empty",
+      "rule": "an empty quote is not a quote",
+      "file": "regulatory_change.py",
+      "old": " and k[\"quote\"] and source",
+      "new": " and source",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_scores"
+      ]
+    },
+    {
+      "id": "impact-any",
+      "rule": "an effect belongs to its passage",
+      "file": "regulatory_change.py",
+      "old": "if policy not in mapped.get(pid, set()):",
+      "new": "if policy not in set().union(*mapped.values()):",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_scores",
+        "test_regulatory_change.RegulatoryChangeTests.test_summary_scoring_metrics"
+      ]
+    },
+    {
+      "id": "recall-false",
+      "rule": "a claim about nothing does not count",
+      "file": "regulatory_change.py",
+      "old": "len(gold & claimed), len(gold)",
+      "new": "min(len(claimed), len(gold)), len(gold)",
+      "expectedFailingTests": [
+        "test_regulatory_change.RegulatoryChangeTests.test_summary_scoring_metrics"
+      ]
+    },
+    {
+      "id": "impact-rate",
+      "rule": "the rate counts every effect",
+      "file": "regulatory_change.py",
+      "old": "ratio(Fraction(len(unsupported), impacts)) if impacts",
+      "new": "ratio(Fraction(len(unsupported), max(len(cand[\"claims\"]), 1))) if impacts",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_scores"
+      ]
+    },
+    {
+      "id": "removed-date",
+      "rule": "a removed start date cannot be named",
+      "file": "regulatory_change.py",
+      "old": " and e[\"after\"] is not None]",
+      "new": "]",
+      "expectedFailingTests": [
+        "test_disclosure_limits.RegulatoryChangeLimits.test_a_removed_start_date_is_not_missed"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "status-unknown",
+      "published-later",
+      "published-today",
+      "adopted-same-day",
+      "effective-same-day",
+      "withdrawn-date",
+      "no-start-date",
+      "same-snapshot",
+      "same-day",
+      "superseded-back",
+      "mapping-last",
+      "key-twice",
+      "renumbered-twice",
+      "removed-hidden",
+      "first-dates",
+      "claim-limit",
+      "quote-removed",
+      "quote-empty",
+      "impact-rate",
+      "removed-date"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_disclosure_limits",
+      "test_regulatory_change"
+    ]
+  }
+}

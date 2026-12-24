@@ -1,0 +1,350 @@
+{
+  "model": "GF-M70",
+  "module": "gefi_quant/risk_parity.py",
+  "producerVersion": "risk-parity-1.0.1",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "risk_parity.py",
+      "old": "if min(budgets) <= 0 or sum",
+      "new": "if min(budgets) <= 0 or sum",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "budget-zero",
+      "rule": "every risk share is positive",
+      "file": "risk_parity.py",
+      "old": "if min(budgets) <= 0 or sum",
+      "new": "if min(budgets) < 0 or sum",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_invalid_configuration_zero_capital_and_immutability"
+      ]
+    },
+    {
+      "id": "budget-sum",
+      "rule": "risk shares add up to one",
+      "file": "risk_parity.py",
+      "old": " or sum(budgets) != 1:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_invalid_configuration_zero_capital_and_immutability"
+      ]
+    },
+    {
+      "id": "tolerance-range",
+      "rule": "the tolerance stays in its range",
+      "file": "risk_parity.py",
+      "old": "        raise NumericalError('SOLVER_TOLERANCE', 'tolerance')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.AllocationLimits.test_ranges"
+      ]
+    },
+    {
+      "id": "target-negative",
+      "rule": "a target is not negative",
+      "file": "risk_parity.py",
+      "old": "if target is not None and target < 0 or not",
+      "new": "if not",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_invalid_configuration_zero_capital_and_immutability"
+      ]
+    },
+    {
+      "id": "leverage-range",
+      "rule": "leverage is at most four",
+      "file": "risk_parity.py",
+      "old": "not 0 < leverage_cap <= 4",
+      "new": "not 0 < leverage_cap",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.AllocationLimits.test_ranges"
+      ]
+    },
+    {
+      "id": "leverage-four",
+      "rule": "leverage can be four",
+      "file": "risk_parity.py",
+      "old": "not 0 < leverage_cap <= 4",
+      "new": "not 0 < leverage_cap < 4",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.AllocationLimits.test_ranges"
+      ]
+    },
+    {
+      "id": "limit-slack",
+      "rule": "a limit is checked with its tolerance",
+      "file": "risk_parity.py",
+      "old": "<= float(bound) + 10 * tolerance}",
+      "new": "<= float(bound) + 1}",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_binding_limit_and_infeasible_risk_budget",
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity_costs.RiskParityCostsTests.test_infeasible_base_infers_nothing",
+        "test_risk_parity_limits.RealisedLimits.test_no_allocation",
+        "test_risk_parity_realised.RiskParityRealisedTests.test_infeasible_proposal_keeps_baselines",
+        "test_risk_parity_realised.RiskParityRealisedTests.test_versioned_reference_specs_execute"
+      ]
+    },
+    {
+      "id": "singular",
+      "rule": "dependent assets have no answer",
+      "file": "risk_parity.py",
+      "old": "if determinant(effective) <= 0:",
+      "new": "if determinant(effective) < 0:",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_zero_singular_failure_and_regularization"
+      ]
+    },
+    {
+      "id": "zero-as-singular",
+      "rule": "no risk at all has its own status",
+      "file": "risk_parity.py",
+      "old": "'unavailable_zero_risk' if all(v == 0 for row in q for v in row) else 'unavailable_singular_covariance'",
+      "new": "'unavailable_singular_covariance'",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_zero_singular_failure_and_regularization"
+      ]
+    },
+    {
+      "id": "cross-ignored",
+      "rule": "assets move together",
+      "file": "risk_parity.py",
+      "old": "cross = sum(q[i][j] * x[j] for j in range(n) if i != j)",
+      "new": "cross = 0.0",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_equal_volatility_symmetry_and_high_correlation",
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity_limits.AllocationLimits.test_opposite_assets"
+      ]
+    },
+    {
+      "id": "negative-cross",
+      "rule": "opposite assets use the other root",
+      "file": "risk_parity.py",
+      "old": "x[i] = 2 * b[i] / (root + cross) if cross >= 0 else (root - cross) / (2 * q[i][i])",
+      "new": "x[i] = 2 * b[i] / (root + abs(cross))",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.AllocationLimits.test_opposite_assets"
+      ]
+    },
+    {
+      "id": "unconverged",
+      "rule": "an unfinished answer is not used",
+      "file": "risk_parity.py",
+      "old": "    if not converged:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "last-step",
+      "rule": "the last step counts",
+      "file": "risk_parity.py",
+      "old": "range(1, iterations + 1)",
+      "new": "range(1, iterations)",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_zero_singular_failure_and_regularization"
+      ]
+    },
+    {
+      "id": "budget-check",
+      "rule": "the risk shares are checked",
+      "file": "risk_parity.py",
+      "old": "    if max(map(abs, budget_residual)) > 10 * tolerance:",
+      "new": "    if False:",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: once the solver has converged, each risk share is within about five times the tolerance of its budget, and the check refuses only above ten times. About 4,000 random inputs, half with nearly opposite assets, gave at most 1.1 times. Acceptance is the owner's decision"
+    },
+    {
+      "id": "leverage-ridge",
+      "rule": "the target uses the original risk",
+      "file": "risk_parity.py",
+      "old": "(target / original_risk['volatility'] if original_risk['volatility'] else None)",
+      "new": "(target / achieved['volatility'] if original_risk['volatility'] else None)",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.AllocationLimits.test_ridge_sets_the_weights_but_not_the_target"
+      ]
+    },
+    {
+      "id": "limits-ignored",
+      "rule": "limits are enforced",
+      "file": "risk_parity.py",
+      "old": "        state = 'infeasible_exact_risk_budgets_under_limits'\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_binding_limit_and_infeasible_risk_budget",
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity_costs.RiskParityCostsTests.test_infeasible_base_infers_nothing",
+        "test_risk_parity_limits.RealisedLimits.test_no_allocation",
+        "test_risk_parity_realised.RiskParityRealisedTests.test_infeasible_proposal_keeps_baselines",
+        "test_risk_parity_realised.RiskParityRealisedTests.test_versioned_reference_specs_execute"
+      ]
+    },
+    {
+      "id": "leverage-ignored",
+      "rule": "the leverage limit is enforced",
+      "file": "risk_parity.py",
+      "old": "elif required > leverage_cap + 10 * tolerance:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_scaling_retains_borrowing_and_exact_funding_identity"
+      ]
+    },
+    {
+      "id": "leverage-boundary",
+      "rule": "leverage at the limit is allowed",
+      "file": "risk_parity.py",
+      "old": "elif required > leverage_cap + 10 * tolerance:",
+      "new": "elif required >= leverage_cap:",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.AllocationLimits.test_leverage_at_the_limit"
+      ]
+    },
+    {
+      "id": "zero-original",
+      "rule": "no original risk gives no answer",
+      "file": "risk_parity.py",
+      "old": "    if required is None:\n        state = 'unavailable_original_zero_risk'\n    elif required >",
+      "new": "    if required is not None and required >",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_zero_singular_failure_and_regularization"
+      ]
+    },
+    {
+      "id": "zero-target",
+      "rule": "a target of zero has its own status",
+      "file": "risk_parity.py",
+      "old": "    elif required == 0:\n        state = 'unavailable_zero_target_risk_budget'\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.AllocationLimits.test_a_target_of_zero"
+      ]
+    },
+    {
+      "id": "borrow-floor",
+      "rule": "nothing is borrowed below full use",
+      "file": "risk_parity.py",
+      "old": "borrowing = max(F(0), capital * (lev - 1))",
+      "new": "borrowing = capital * (lev - 1)",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity_costs.RiskParityCostsTests.test_no_borrowing_has_zero_financing",
+        "test_risk_parity_realised.RiskParityRealisedTests.test_versioned_reference_specs_execute"
+      ]
+    },
+    {
+      "id": "cash-floor",
+      "rule": "no cash is left when borrowing",
+      "file": "risk_parity.py",
+      "old": "cash = max(F(0), capital * (1 - lev))",
+      "new": "cash = capital * (1 - lev)",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_scaling_retains_borrowing_and_exact_funding_identity"
+      ]
+    },
+    {
+      "id": "exposure-unlevered",
+      "rule": "exposure includes leverage",
+      "file": "risk_parity.py",
+      "old": "exposure = [v * lev * capital for v in composition]",
+      "new": "exposure = [v * capital for v in composition]",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_scaling_retains_borrowing_and_exact_funding_identity"
+      ]
+    },
+    {
+      "id": "turnover-two-way",
+      "rule": "turnover counts one side",
+      "file": "risk_parity.py",
+      "old": "zip(w,current))/2",
+      "new": "zip(w,current))",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.AllocationLimits.test_turnover_counts_one_side"
+      ]
+    },
+    {
+      "id": "weights-refused",
+      "rule": "a refused answer has no weights",
+      "file": "risk_parity.py",
+      "old": "'weights': candidate['grossWeights'] if state == 'computed_provisional' else None",
+      "new": "'weights': candidate['grossWeights']",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_binding_limit_and_infeasible_risk_budget",
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_scaling_retains_borrowing_and_exact_funding_identity",
+        "test_risk_parity_costs.RiskParityCostsTests.test_infeasible_base_infers_nothing",
+        "test_risk_parity_limits.AllocationLimits.test_a_target_of_zero",
+        "test_risk_parity_limits.RealisedLimits.test_no_allocation",
+        "test_risk_parity_realised.RiskParityRealisedTests.test_infeasible_proposal_keeps_baselines",
+        "test_risk_parity_realised.RiskParityRealisedTests.test_versioned_reference_specs_execute"
+      ]
+    },
+    {
+      "id": "weights-unlevered",
+      "rule": "the weights include leverage",
+      "file": "risk_parity.py",
+      "old": "'grossWeights': [{'assetId': i, 'weight': ratio(v * lev)}",
+      "new": "'grossWeights': [{'assetId': i, 'weight': ratio(v)}",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs",
+        "test_risk_parity.RiskParityTests.test_scaling_retains_borrowing_and_exact_funding_identity",
+        "test_risk_parity_limits.CostLimits.test_trades_include_leverage"
+      ]
+    },
+    {
+      "id": "slack-sign",
+      "rule": "the leverage left is the limit less the need",
+      "file": "risk_parity.py",
+      "old": "leverage_cap - required if",
+      "new": "required - leverage_cap if",
+      "expectedFailingTests": [
+        "test_risk_parity.RiskParityTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "equal-ridge",
+      "rule": "equal weights use the original risk",
+      "file": "risk_parity.py",
+      "old": "'risk': assess(equal, oq)",
+      "new": "'risk': assess(equal, q)",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.AllocationLimits.test_ridge_sets_the_weights_but_not_the_target"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "tolerance-range",
+      "leverage-range",
+      "leverage-four",
+      "negative-cross",
+      "budget-check",
+      "leverage-ridge",
+      "leverage-boundary",
+      "zero-target",
+      "turnover-two-way",
+      "equal-ridge"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_risk_parity_limits",
+      "test_risk_parity",
+      "test_risk_parity_costs",
+      "test_risk_parity_realised"
+    ]
+  }
+}

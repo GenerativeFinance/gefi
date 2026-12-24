@@ -1,0 +1,267 @@
+{
+  "model": "GF-M70",
+  "module": "gefi_quant/risk_parity_costs.py",
+  "producerVersion": "risk-parity-costs-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "risk_parity_costs.py",
+      "old": "        raise NumericalError('BORROWING_RATE_RANGE', 'annualRate')",
+      "new": "        raise NumericalError('BORROWING_RATE_RANGE', 'annualRate')",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "rate-range",
+      "rule": "a borrowing rate is at most one",
+      "file": "risk_parity_costs.py",
+      "old": "        raise NumericalError('BORROWING_RATE_RANGE', 'annualRate')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_invalid_terms_and_stress_inputs"
+      ]
+    },
+    {
+      "id": "day-count",
+      "rule": "one day count is supported",
+      "file": "risk_parity_costs.py",
+      "old": "        raise NumericalError('DAY_COUNT_POLICY', 'dayCount')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_invalid_terms_and_stress_inputs"
+      ]
+    },
+    {
+      "id": "period-end",
+      "rule": "costs cover the whole period",
+      "file": "risk_parity_costs.py",
+      "old": "if (terms['start'], terms['endExclusive']) != (period['start'], period['endExclusive']):",
+      "new": "if terms['start'] != period['start']:",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_invalid_terms_and_stress_inputs"
+      ]
+    },
+    {
+      "id": "period-start",
+      "rule": "costs start with the period",
+      "file": "risk_parity_costs.py",
+      "old": "if (terms['start'], terms['endExclusive']) != (period['start'], period['endExclusive']):",
+      "new": "if terms['endExclusive'] != period['endExclusive']:",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.CostLimits.test_borrowing_starts_with_the_period"
+      ]
+    },
+    {
+      "id": "stress-shape",
+      "rule": "the stress matrix covers every asset",
+      "file": "risk_parity_costs.py",
+      "old": "        raise NumericalError('STRESS_COVARIANCE_DIMENSION', 'stressCovariance')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_invalid_terms_and_stress_inputs"
+      ]
+    },
+    {
+      "id": "stress-asymmetric",
+      "rule": "the stress matrix is symmetric",
+      "file": "risk_parity_costs.py",
+      "old": "        raise NumericalError('STRESS_COVARIANCE_ASYMMETRIC', 'stressCovariance')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_invalid_terms_and_stress_inputs"
+      ]
+    },
+    {
+      "id": "stress-impossible",
+      "rule": "the stress matrix is possible",
+      "file": "risk_parity_costs.py",
+      "old": "                raise NumericalError('STRESS_COVARIANCE_NOT_PSD', 'stressCovariance')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_invalid_terms_and_stress_inputs"
+      ]
+    },
+    {
+      "id": "stress-singular",
+      "rule": "dependent assets are allowed",
+      "file": "risk_parity_costs.py",
+      "old": "if determinant([[q[i][j] for j in subset] for i in subset]) < 0:",
+      "new": "if determinant([[q[i][j] for j in subset] for i in subset]) <= 0:",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_zero_stress_variance_is_unavailable"
+      ]
+    },
+    {
+      "id": "contribution-own",
+      "rule": "risk includes the other assets",
+      "file": "risk_parity_costs.py",
+      "old": "w[i] * sum(q[i][j] * w[j] for j in range(len(w)))",
+      "new": "w[i] * q[i][i] * w[i]",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.CostLimits.test_stress_with_related_assets"
+      ]
+    },
+    {
+      "id": "herfindahl",
+      "rule": "concentration squares each share",
+      "file": "risk_parity_costs.py",
+      "old": "ratio(sum(v * v for v in shares))",
+      "new": "ratio(sum(shares))",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_stress_concentration_hand_reference_and_baselines"
+      ]
+    },
+    {
+      "id": "largest",
+      "rule": "the largest share is shown",
+      "file": "risk_parity_costs.py",
+      "old": "'maxRiskShare': ratio(max(shares))",
+      "new": "'maxRiskShare': ratio(shares[0])",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_stress_concentration_hand_reference_and_baselines"
+      ]
+    },
+    {
+      "id": "allocation-proof",
+      "rule": "the allocation asks for no proof",
+      "file": "risk_parity_costs.py",
+      "old": "        raise NumericalError('ALLOCATION_ASSURANCE', 'allocation.requestedAssurance')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_invalid_terms_and_stress_inputs"
+      ]
+    },
+    {
+      "id": "cost-range",
+      "rule": "a cost is at most a tenth",
+      "file": "risk_parity_costs.py",
+      "old": "not 0 <= cost_rate <= F(1, 10)",
+      "new": "not 0 <= cost_rate",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_invalid_terms_and_stress_inputs"
+      ]
+    },
+    {
+      "id": "cost-boundary",
+      "rule": "a cost can be a tenth",
+      "file": "risk_parity_costs.py",
+      "old": "not 0 <= cost_rate <= F(1, 10)",
+      "new": "not 0 <= cost_rate < F(1, 10)",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.CostLimits.test_trades_include_leverage"
+      ]
+    },
+    {
+      "id": "null-weights",
+      "rule": "a refused allocation has no costs",
+      "file": "risk_parity_costs.py",
+      "old": "    if base['weights'] is None:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_infeasible_base_infers_nothing"
+      ]
+    },
+    {
+      "id": "free-borrowing",
+      "rule": "borrowing without terms has no cost figure",
+      "file": "risk_parity_costs.py",
+      "old": "'financingCostMinor': None if borrowed else ratio(0)}",
+      "new": "'financingCostMinor': ratio(0)}",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_borrowing_without_terms_stays_unavailable"
+      ]
+    },
+    {
+      "id": "financing-year",
+      "rule": "costs cover the days of the period",
+      "file": "risk_parity_costs.py",
+      "old": "borrowed * rate * F(days, 365)",
+      "new": "borrowed * rate",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_financing_cost_hand_reference"
+      ]
+    },
+    {
+      "id": "traded-sign",
+      "rule": "sales count as trades",
+      "file": "risk_parity_costs.py",
+      "old": "sum((abs(g - w) * capital for",
+      "new": "sum(((g - w) * capital for",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_turnover_cost_charged_once_and_total",
+        "test_risk_parity_limits.CostLimits.test_trades_include_leverage"
+      ]
+    },
+    {
+      "id": "trades-unlevered",
+      "rule": "trades include leverage",
+      "file": "risk_parity_costs.py",
+      "old": "gross = [_fraction(x['weight']) for x in base['weights']]",
+      "new": "gross = [_fraction(x['weight']) for x in base['candidate']['composition']]",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.CostLimits.test_trades_include_leverage"
+      ]
+    },
+    {
+      "id": "turnover-two-way",
+      "rule": "turnover counts one side",
+      "file": "risk_parity_costs.py",
+      "old": "ratio(traded / capital / 2)",
+      "new": "ratio(traded / capital)",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_turnover_cost_charged_once_and_total"
+      ]
+    },
+    {
+      "id": "zero-capital",
+      "rule": "without capital there is no turnover",
+      "file": "risk_parity_costs.py",
+      "old": "ratio(traded / capital / 2) if capital else None",
+      "new": "ratio(traded / (capital or 1) / 2)",
+      "expectedFailingTests": [
+        "test_risk_parity_limits.CostLimits.test_no_capital"
+      ]
+    },
+    {
+      "id": "total-partial",
+      "rule": "a missing part gives no total",
+      "file": "risk_parity_costs.py",
+      "old": "None if any(p is None for p in parts) else ratio(sum(_fraction(p) for p in parts))",
+      "new": "ratio(sum(_fraction(p) for p in parts if p is not None))",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_borrowing_without_terms_stays_unavailable",
+        "test_risk_parity_costs.RiskParityCostsTests.test_turnover_requires_current_weights_and_rate"
+      ]
+    },
+    {
+      "id": "stress-equal",
+      "rule": "the stress uses the proposed weights",
+      "file": "risk_parity_costs.py",
+      "old": "'stress': stress_report(gross), 'baselines'",
+      "new": "'stress': stress_report(equal), 'baselines'",
+      "expectedFailingTests": [
+        "test_risk_parity_costs.RiskParityCostsTests.test_stress_concentration_hand_reference_and_baselines"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "period-start",
+      "contribution-own",
+      "cost-boundary",
+      "trades-unlevered",
+      "zero-capital"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_risk_parity_limits",
+      "test_risk_parity_costs"
+    ]
+  }
+}

@@ -1,0 +1,477 @@
+{
+  "model": "GF-M59",
+  "module": "gefi_quant/convertible_arb.py",
+  "producerVersion": "convertible-arb-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "convertible_arb.py",
+      "old": "        if remaining <= 1e-12:\n            continue\n",
+      "new": "        if remaining <= 1e-12:\n            continue\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "elapsed-coupon",
+      "rule": "a coupon already paid is left out",
+      "file": "convertible_arb.py",
+      "old": "        if remaining <= 1e-12:\n            continue\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_a_coupon_already_paid",
+        "test_convertible_limits.ConvertibleLimits.test_a_year_with_a_coupon"
+      ]
+    },
+    {
+      "id": "coupon-today",
+      "rule": "a coupon due today is already paid",
+      "file": "convertible_arb.py",
+      "old": "if remaining <= 1e-12:",
+      "new": "if remaining < 0:",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_a_coupon_already_paid",
+        "test_convertible_limits.ConvertibleLimits.test_a_year_with_a_coupon"
+      ]
+    },
+    {
+      "id": "coupon-step",
+      "rule": "a coupon is moved with its discount",
+      "file": "convertible_arb.py",
+      "old": "amount * math.exp(-(rate + spread) * (remaining - k * dt))",
+      "new": "amount",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_zero_conversion_reproduces_straight_bond",
+        "test_convertible_limits.ConvertibleLimits.test_a_year_with_a_coupon",
+        "test_convertible_limits.ConvertibleLimits.test_coupons"
+      ]
+    },
+    {
+      "id": "coupon-overwrites",
+      "rule": "coupons in one step add up",
+      "file": "convertible_arb.py",
+      "old": "pay[k] = pay.get(k, 0.0) + amount",
+      "new": "pay[k] = amount",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_coupons"
+      ]
+    },
+    {
+      "id": "coupon-last",
+      "rule": "a coupon at maturity is paid",
+      "file": "convertible_arb.py",
+      "old": "b = face + pay.get(steps, 0.0)",
+      "new": "b = face",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_zero_conversion_reproduces_straight_bond",
+        "test_convertible_limits.ConvertibleLimits.test_a_year_with_a_coupon",
+        "test_convertible_limits.ConvertibleLimits.test_coupons"
+      ]
+    },
+    {
+      "id": "dividend",
+      "rule": "dividends lower the growth of the share",
+      "file": "convertible_arb.py",
+      "old": "math.exp((rate - dividend) * dt)",
+      "new": "math.exp(rate * dt)",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_conversion",
+        "test_convertible_limits.ConvertibleLimits.test_two_steps_by_hand"
+      ]
+    },
+    {
+      "id": "probability",
+      "rule": "the tree needs a real probability",
+      "file": "convertible_arb.py",
+      "old": "        raise NumericalError('TREE_PROBABILITY', 'steps')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_probability_and_dates"
+      ]
+    },
+    {
+      "id": "debt-riskless",
+      "rule": "the debt part carries the credit spread",
+      "file": "convertible_arb.py",
+      "old": "math.exp(-rate * dt), math.exp(-(rate + spread) * dt)",
+      "new": "math.exp(-rate * dt), math.exp(-rate * dt)",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_zero_conversion_reproduces_straight_bond",
+        "test_convertible_limits.ConvertibleLimits.test_a_year_with_a_coupon",
+        "test_convertible_limits.ConvertibleLimits.test_coupons",
+        "test_convertible_limits.ConvertibleLimits.test_put_dates",
+        "test_convertible_limits.ConvertibleLimits.test_the_slope_limits_can_fail",
+        "test_convertible_limits.ConvertibleLimits.test_two_steps_by_hand"
+      ]
+    },
+    {
+      "id": "equity-risky",
+      "rule": "the share part has no credit spread",
+      "file": "convertible_arb.py",
+      "old": "disc_e, disc_d = math.exp(-rate * dt),",
+      "new": "disc_e, disc_d = math.exp(-(rate + spread) * dt),",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_limits.ConvertibleLimits.test_the_slope_limits_can_fail",
+        "test_convertible_limits.ConvertibleLimits.test_two_steps_by_hand"
+      ]
+    },
+    {
+      "id": "call-early",
+      "rule": "a call starts on its date",
+      "file": "convertible_arb.py",
+      "old": "t_now >= call[1] - 1e-12 and ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_call_dates"
+      ]
+    },
+    {
+      "id": "call-time",
+      "rule": "time already passed counts for a call",
+      "file": "convertible_arb.py",
+      "old": "t_now = elapsed + i * dt",
+      "new": "t_now = i * dt",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_call_dates"
+      ]
+    },
+    {
+      "id": "call-boundary",
+      "rule": "a call can be used on its first day",
+      "file": "convertible_arb.py",
+      "old": "t_now >= call[1] - 1e-12",
+      "new": "t_now > call[1] + 1e-12",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_call_dates"
+      ]
+    },
+    {
+      "id": "put-early",
+      "rule": "a put starts on its date",
+      "file": "convertible_arb.py",
+      "old": "t_now >= put[1] - 1e-12 and ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_put_dates"
+      ]
+    },
+    {
+      "id": "put-boundary",
+      "rule": "a put can be used on its first day",
+      "file": "convertible_arb.py",
+      "old": "t_now >= put[1] - 1e-12",
+      "new": "t_now > put[1] + 1e-12",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_put_dates"
+      ]
+    },
+    {
+      "id": "convert-called",
+      "rule": "a called bond can be converted",
+      "file": "convertible_arb.py",
+      "old": "        if cr * s >= v and cr > 0:\n            e, b = cr * s, 0.0\n        return e, b",
+      "new": "        if cr * s >= v and cr > 0 and not (call is not None and b == call[0]):\n            e, b = cr * s, 0.0\n        return e, b",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_conversion",
+        "test_convertible_limits.ConvertibleLimits.test_the_slope_limits_can_fail"
+      ]
+    },
+    {
+      "id": "no-early",
+      "rule": "a holder can convert early",
+      "file": "convertible_arb.py",
+      "old": "        if cr * s >= v and cr > 0:\n            e, b = cr * s, 0.0\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_limits.ConvertibleLimits.test_conversion",
+        "test_convertible_limits.ConvertibleLimits.test_the_slope_limits_can_fail",
+        "test_convertible_limits.ConvertibleLimits.test_two_steps_by_hand"
+      ]
+    },
+    {
+      "id": "called-as-equity",
+      "rule": "a called bond is debt",
+      "file": "convertible_arb.py",
+      "old": "e, b, v = 0.0, call[0], call[0]",
+      "new": "e, b, v = call[0], 0.0, call[0]",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_call_dates",
+        "test_convertible_limits.ConvertibleLimits.test_the_slope_limits_can_fail"
+      ]
+    },
+    {
+      "id": "put-as-equity",
+      "rule": "a put bond is debt",
+      "file": "convertible_arb.py",
+      "old": "e, b, v = 0.0, put[0], put[0]",
+      "new": "e, b, v = put[0], 0.0, put[0]",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_put_dates"
+      ]
+    },
+    {
+      "id": "gamma-width",
+      "rule": "the curve uses the middle distance",
+      "file": "convertible_arb.py",
+      "old": "(v1 - v0) / (s1 - s0)) / ((s2 - s0) / 2)",
+      "new": "(v1 - v0) / (s1 - s0)) / (s2 - s0)",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_payoff_continuity_and_finite_difference_sensitivities"
+      ]
+    },
+    {
+      "id": "floor-elapsed",
+      "rule": "a coupon already paid is not in the floor",
+      "file": "convertible_arb.py",
+      "old": " if t - elapsed > 1e-12)",
+      "new": ")",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_a_coupon_already_paid"
+      ]
+    },
+    {
+      "id": "floor-riskless",
+      "rule": "the floor carries the credit spread",
+      "file": "convertible_arb.py",
+      "old": "pv = terms['face'] * math.exp(-(rate + spread) * T)",
+      "new": "pv = terms['face'] * math.exp(-rate * T)",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_zero_conversion_reproduces_straight_bond"
+      ]
+    },
+    {
+      "id": "coupon-after",
+      "rule": "a coupon falls before maturity",
+      "file": "convertible_arb.py",
+      "old": "'bond.coupons.timeYears', 0, t['maturity'], open_lower=True)",
+      "new": "'bond.coupons.timeYears', 0, 50, open_lower=True)",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_invalid_inputs_proof_and_immutability"
+      ]
+    },
+    {
+      "id": "call-after",
+      "rule": "a call starts before maturity",
+      "file": "convertible_arb.py",
+      "old": "f'bond.{side}.fromYears', 0, t['maturity'])",
+      "new": "f'bond.{side}.fromYears', 0, 50)",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_probability_and_dates"
+      ]
+    },
+    {
+      "id": "one-tree",
+      "rule": "two trees are averaged",
+      "file": "convertible_arb.py",
+      "old": "(a[k] + b[k]) / 2",
+      "new": "a[k]",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_payoff_continuity_and_finite_difference_sensitivities",
+        "test_convertible_limits.ConvertibleLimits.test_the_slope_limits_can_fail",
+        "test_convertible_limits.ConvertibleLimits.test_two_trees_are_averaged"
+      ]
+    },
+    {
+      "id": "delta-unchecked",
+      "rule": "the two slopes are compared",
+      "file": "convertible_arb.py",
+      "old": "<= tol_d * max(abs(fd_delta), 1e-12)",
+      "new": "<= 1e9",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_checks_can_fail"
+      ]
+    },
+    {
+      "id": "gamma-unchecked",
+      "rule": "the two curves are compared",
+      "file": "convertible_arb.py",
+      "old": "<= tol_g * max(abs(fd_gamma), 1e-12)",
+      "new": "<= 1e9",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_checks_can_fail"
+      ]
+    },
+    {
+      "id": "parity-check",
+      "rule": "the value is at least parity",
+      "file": "convertible_arb.py",
+      "old": "base['value'] >= parity - 1e-9",
+      "new": "True",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: each tree converts at the start whenever that is worth more, so the value is never below parity. 20,104 random cases gave none. Acceptance is the owner's decision"
+    },
+    {
+      "id": "slope-upper",
+      "rule": "the slope has an upper limit",
+      "file": "convertible_arb.py",
+      "old": "max(slopes) <= terms['ratio'] + slack and",
+      "new": "True and",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_the_slope_limits_can_fail"
+      ]
+    },
+    {
+      "id": "slope-lower",
+      "rule": "the slope has a lower limit",
+      "file": "convertible_arb.py",
+      "old": "and min(slopes) >= -slack",
+      "new": "",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_the_slope_limits_can_fail"
+      ]
+    },
+    {
+      "id": "spread-negative",
+      "rule": "a credit spread is not negative",
+      "file": "convertible_arb.py",
+      "old": "            raise NumericalError('VALUE_RANGE', 'scenarios.spreadShiftBps')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_invalid_inputs_proof_and_immutability"
+      ]
+    },
+    {
+      "id": "coupon-boundary",
+      "rule": "a coupon on the last day is received",
+      "file": "convertible_arb.py",
+      "old": "if 0 < t <= el + 1e-12",
+      "new": "if 0 < t < el - 1e-12",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_a_year_with_a_coupon"
+      ]
+    },
+    {
+      "id": "coupon-lost",
+      "rule": "coupons are income",
+      "file": "convertible_arb.py",
+      "old": "hedged = v_end + coupons - base",
+      "new": "hedged = v_end - base",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_a_year_with_a_coupon"
+      ]
+    },
+    {
+      "id": "time-coupon-lost",
+      "rule": "coupons are part of the time effect",
+      "file": "convertible_arb.py",
+      "old": "time = v_time - base['value'] + coupons",
+      "new": "time = v_time - base['value']",
+      "expectedFailingTests": [
+        "test_convertible_limits.ConvertibleLimits.test_a_year_with_a_coupon"
+      ]
+    },
+    {
+      "id": "hedge-sign",
+      "rule": "the hedge is short shares",
+      "file": "convertible_arb.py",
+      "old": "hedged = v_end + coupons - base['value'] - delta",
+      "new": "hedged = v_end + coupons - base['value'] + delta",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_scenario_decomposition_hedge_error_credit_and_costs",
+        "test_convertible_limits.ConvertibleLimits.test_hedge_and_ratio"
+      ]
+    },
+    {
+      "id": "cost-stock",
+      "rule": "the share hedge costs something",
+      "file": "convertible_arb.py",
+      "old": "/ 10000 + abs(delta) * spot * stock_bps / 10000",
+      "new": "/ 10000",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_scenario_decomposition_hedge_error_credit_and_costs"
+      ]
+    },
+    {
+      "id": "cost-added",
+      "rule": "costs lower the result",
+      "file": "convertible_arb.py",
+      "old": "hedged - costs",
+      "new": "hedged + costs",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_scenario_decomposition_hedge_error_credit_and_costs"
+      ]
+    },
+    {
+      "id": "hedge-per-bond",
+      "rule": "the hedge ratio is per share",
+      "file": "convertible_arb.py",
+      "old": "delta / terms['ratio'] if terms['ratio'] else None",
+      "new": "delta",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_limits.ConvertibleLimits.test_hedge_and_ratio"
+      ]
+    },
+    {
+      "id": "residual-sign",
+      "rule": "the residual is market less model",
+      "file": "convertible_arb.py",
+      "old": "market_price - base['value']",
+      "new": "base['value'] - market_price",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_scenario_decomposition_hedge_error_credit_and_costs"
+      ]
+    },
+    {
+      "id": "elapsed-maturity",
+      "rule": "a scenario ends before maturity",
+      "file": "convertible_arb.py",
+      "old": "        raise NumericalError('ELAPSED_BEYOND_MATURITY', 'elapsedYears')",
+      "new": "        return None",
+      "expectedFailingTests": [
+        "test_convertible_arb.ConvertibleArbTests.test_independent_versioned_reference_outputs",
+        "test_convertible_arb.ConvertibleArbTests.test_invalid_inputs_proof_and_immutability",
+        "test_convertible_limits.ConvertibleLimits.test_probability_and_dates"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "elapsed-coupon",
+      "coupon-today",
+      "coupon-overwrites",
+      "dividend",
+      "probability",
+      "call-early",
+      "call-time",
+      "call-boundary",
+      "put-early",
+      "put-boundary",
+      "convert-called",
+      "called-as-equity",
+      "put-as-equity",
+      "floor-elapsed",
+      "call-after",
+      "delta-unchecked",
+      "gamma-unchecked",
+      "parity-check",
+      "slope-upper",
+      "slope-lower",
+      "coupon-boundary",
+      "coupon-lost",
+      "time-coupon-lost"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_convertible_limits",
+      "test_convertible_arb"
+    ]
+  }
+}

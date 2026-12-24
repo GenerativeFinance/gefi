@@ -1,0 +1,516 @@
+{
+  "model": "GF-M60",
+  "module": "gefi_quant/fixed_income_arb.py",
+  "producerVersion": "fixed-income-arb-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "fixed_income_arb.py",
+      "old": "min(anchor_day, calendar.monthrange(y, m + 1)[1])",
+      "new": "min(anchor_day, calendar.monthrange(y, m + 1)[1])",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "month-end",
+      "rule": "a coupon date falls in its month",
+      "file": "fixed_income_arb.py",
+      "old": "min(anchor_day, calendar.monthrange(y, m + 1)[1])",
+      "new": "min(anchor_day, 28)",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_a_bond_that_no_longer_reacts_to_its_yield",
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_annual_coupons",
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_coupons_at_the_end_of_a_month"
+      ]
+    },
+    {
+      "id": "schedule-drift",
+      "rule": "coupon dates are counted from maturity",
+      "file": "fixed_income_arb.py",
+      "old": "add_months(maturity, -step * k, maturity.day)",
+      "new": "add_months(dates[-1], -step, dates[-1].day)",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_coupons_at_the_end_of_a_month"
+      ]
+    },
+    {
+      "id": "day-31-start",
+      "rule": "the 31st counts as the 30th at the start",
+      "file": "fixed_income_arb.py",
+      "old": "d1, d2 = min(a.day, 30), b.day",
+      "new": "d1, d2 = a.day, b.day",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_annual_coupons",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_exact_accrued_interest_hand_references"
+      ]
+    },
+    {
+      "id": "day-31-end",
+      "rule": "the 31st at the end follows the start",
+      "file": "fixed_income_arb.py",
+      "old": "    if d2 == 31 and d1 >= 30:\n        d2 = 30\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_a_bond_that_no_longer_reacts_to_its_yield",
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_annual_coupons",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_exact_accrued_interest_hand_references"
+      ]
+    },
+    {
+      "id": "day-31-always",
+      "rule": "a later 31st is not always the 30th",
+      "file": "fixed_income_arb.py",
+      "old": "if d2 == 31 and d1 >= 30:",
+      "new": "if d2 == 31:",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_exact_accrued_interest_hand_references"
+      ]
+    },
+    {
+      "id": "convention",
+      "rule": "each bond uses its own day count",
+      "file": "fixed_income_arb.py",
+      "old": "if convention == '30/360':",
+      "new": "if True:",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_exact_accrued_interest_hand_references",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "coupon-date",
+      "rule": "no interest has accrued on a coupon date",
+      "file": "fixed_income_arb.py",
+      "old": "if d <= settle)",
+      "new": "if d < settle)",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_a_coupon_on_the_mark_date",
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_annual_coupons",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_exact_accrued_interest_hand_references",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_par_bond_on_coupon_date_and_clean_dirty_identity"
+      ]
+    },
+    {
+      "id": "coupon-frequency",
+      "rule": "a coupon is part of the annual rate",
+      "file": "fixed_income_arb.py",
+      "old": "    coupon = b['couponRate'] / b['frequency'] * 100",
+      "new": "    coupon = b['couponRate'] / 2 * 100",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_annual_coupons"
+      ]
+    },
+    {
+      "id": "first-period",
+      "rule": "the first period is partly over",
+      "file": "fixed_income_arb.py",
+      "old": "w = float(1 - s['accruedFraction'])",
+      "new": "w = 1.0",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_a_bond_that_no_longer_reacts_to_its_yield",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_coupon_crossing_is_continuous_after_coupon_cash",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_paths_convergence_widening_funding_and_margin"
+      ]
+    },
+    {
+      "id": "yield-frequency",
+      "rule": "the yield is compounded per coupon",
+      "file": "fixed_income_arb.py",
+      "old": "base = 1 + y / f\n",
+      "new": "base = 1 + y / 2\n",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_annual_coupons"
+      ]
+    },
+    {
+      "id": "dv01-bump",
+      "rule": "a point value is for one basis point",
+      "file": "fixed_income_arb.py",
+      "old": "y - 0.0001) - dirty_price(b, settle, y + 0.0001)) / 2",
+      "new": "y - 0.0001) - dirty_price(b, settle, y + 0.0001))",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_paths_convergence_widening_funding_and_margin"
+      ]
+    },
+    {
+      "id": "rate-range",
+      "rule": "a coupon rate is limited",
+      "file": "fixed_income_arb.py",
+      "old": "        raise NumericalError('COUPON_RANGE', field + '.couponRate')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "coupon-end",
+      "rule": "a coupon on the mark date is received",
+      "file": "fixed_income_arb.py",
+      "old": "if start < d <= end]",
+      "new": "if start < d < end]",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_a_coupon_on_the_mark_date"
+      ]
+    },
+    {
+      "id": "coupon-start",
+      "rule": "a coupon on the start date is not received twice",
+      "file": "fixed_income_arb.py",
+      "old": "if start < d <= end]",
+      "new": "if start <= d <= end]",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "short-matured",
+      "rule": "the short bond is still running",
+      "file": "fixed_income_arb.py",
+      "old": "if settle >= a['maturity'] or settle >= b['maturity']",
+      "new": "if settle >= a['maturity']",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "settle-on-maturity",
+      "rule": "a trade cannot settle at maturity",
+      "file": "fixed_income_arb.py",
+      "old": "if settle >= a['maturity'] or",
+      "new": "if settle > a['maturity'] or",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "short-haircut",
+      "rule": "the short haircut is below one",
+      "file": "fixed_income_arb.py",
+      "old": "if not (0 <= ha < 1 and 0 <= hb < 1)",
+      "new": "if not (0 <= ha < 1)",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "nonpositive-dv01",
+      "rule": "both bonds react to yields",
+      "file": "fixed_income_arb.py",
+      "old": "        raise NumericalError('NONPOSITIVE_DV01', 'entry')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_a_bond_that_no_longer_reacts_to_its_yield"
+      ]
+    },
+    {
+      "id": "hedge-inverted",
+      "rule": "the hedge follows the two sensitivities",
+      "file": "fixed_income_arb.py",
+      "old": "float(face_a) * da / db",
+      "new": "float(face_a) * db / da",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_dv01_neutral_hedge_units_and_cash_flow_signs",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_paths_convergence_widening_funding_and_margin"
+      ]
+    },
+    {
+      "id": "lot-down",
+      "rule": "the hedge is the nearest lot",
+      "file": "fixed_income_arb.py",
+      "old": "round(exact_face_b / float(lot))",
+      "new": "int(exact_face_b / float(lot))",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_the_hedge_is_the_nearest_lot"
+      ]
+    },
+    {
+      "id": "entry-cost-one",
+      "rule": "both bonds cost something to trade",
+      "file": "fixed_income_arb.py",
+      "old": "entry_cost = (fa * pa + face_b * pb)",
+      "new": "entry_cost = (fa * pa)",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "margin-one",
+      "rule": "both bonds need margin",
+      "file": "fixed_income_arb.py",
+      "old": "margin0 = cash_a * float(ha) + cash_b * float(hb)",
+      "new": "margin0 = cash_a * float(ha)",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "mark-repeat",
+      "rule": "marks move forward",
+      "file": "fixed_income_arb.py",
+      "old": "if d <= prev or d >=",
+      "new": "if d < prev or d >=",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_mark_dates"
+      ]
+    },
+    {
+      "id": "mark-maturity",
+      "rule": "marks stop before the first maturity",
+      "file": "fixed_income_arb.py",
+      "old": "d >= min(a['maturity'], b['maturity'])",
+      "new": "d > min(a['maturity'], b['maturity'])",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_mark_dates"
+      ]
+    },
+    {
+      "id": "mark-max",
+      "rule": "the first maturity counts",
+      "file": "fixed_income_arb.py",
+      "old": "d >= min(a['maturity'], b['maturity'])",
+      "new": "d >= max(a['maturity'], b['maturity'])",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_mark_dates"
+      ]
+    },
+    {
+      "id": "repo-haircut",
+      "rule": "the haircut is not financed",
+      "file": "fixed_income_arb.py",
+      "old": "-cash_a * (1 - float(ha)) * cur_repo",
+      "new": "-cash_a * cur_repo",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "repo-basis",
+      "rule": "financing uses 360 days",
+      "file": "fixed_income_arb.py",
+      "old": "cur_repo * days / 360 +",
+      "new": "cur_repo * days / 365 +",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "reverse-sign",
+      "rule": "cash lent earns interest",
+      "file": "fixed_income_arb.py",
+      "old": "+ cash_b * cur_rrepo",
+      "new": "- cash_b * cur_rrepo",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_lending_rate_and_margin",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_coupon_crossing_is_continuous_after_coupon_cash",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "repo-late",
+      "rule": "a new rate starts at the next interval",
+      "file": "fixed_income_arb.py",
+      "old": "            days = (d - prev).days\n",
+      "new": "            days = (d - prev).days\n            cur_repo = float(decimal(m['repoRate'], 'paths.marks.repoRate'))\n",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_lending_rate_and_margin",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "repo-fixed",
+      "rule": "a new rate is used",
+      "file": "fixed_income_arb.py",
+      "old": "cur_repo, cur_rrepo = float(decimal(m['repoRate'], 'paths.marks.repoRate')), ",
+      "new": "_, cur_rrepo = None, ",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "reverse-fixed",
+      "rule": "a new reverse rate is used",
+      "file": "fixed_income_arb.py",
+      "old": "float(decimal(m['reverseRepoRate'], 'paths.marks.reverseRepoRate'))\n",
+      "new": "cur_rrepo\n",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_lending_rate_and_margin"
+      ]
+    },
+    {
+      "id": "short-coupon",
+      "rule": "the short coupon is paid away",
+      "file": "fixed_income_arb.py",
+      "old": "* len(dates_a) - face_b",
+      "new": "* len(dates_a) + face_b",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_paths_convergence_widening_funding_and_margin"
+      ]
+    },
+    {
+      "id": "coupon-last",
+      "rule": "coupons add up along the path",
+      "file": "fixed_income_arb.py",
+      "old": "carry_total += coupon_cash",
+      "new": "carry_total = coupon_cash",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_coupon_crossing_is_continuous_after_coupon_cash"
+      ]
+    },
+    {
+      "id": "financing-last",
+      "rule": "financing adds up along the path",
+      "file": "fixed_income_arb.py",
+      "old": "financing_total += fin",
+      "new": "financing_total = fin",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_lending_rate_and_margin",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_coupon_crossing_is_continuous_after_coupon_cash",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "mark-haircut",
+      "rule": "a later haircut is below one",
+      "file": "fixed_income_arb.py",
+      "old": "                raise NumericalError('HAIRCUT_RANGE', 'paths.marks')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "margin-old-haircut",
+      "rule": "margin uses the new haircut",
+      "file": "fixed_income_arb.py",
+      "old": "margin = fa * pa1 / 100 * float(m_ha)",
+      "new": "margin = fa * pa1 / 100 * float(ha)",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_paths_convergence_widening_funding_and_margin"
+      ]
+    },
+    {
+      "id": "margin-short-old",
+      "rule": "margin uses the new short haircut",
+      "file": "fixed_income_arb.py",
+      "old": "face_b * pb1 / 100 * float(m_hb)",
+      "new": "face_b * pb1 / 100 * float(hb)",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_lending_rate_and_margin"
+      ]
+    },
+    {
+      "id": "exit-cost-entry",
+      "rule": "exit costs use the last prices",
+      "file": "fixed_income_arb.py",
+      "old": "exit_cost = (fa * last['dirtyLong'] + face_b * last['dirtyShort'])",
+      "new": "exit_cost = (fa * pa + face_b * pb)",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "exit-free",
+      "rule": "leaving costs something",
+      "file": "fixed_income_arb.py",
+      "old": "net = last['cumulativePnl'] - exit_cost",
+      "new": "net = last['cumulativePnl']",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs",
+        "test_fixed_income_arb.FixedIncomeArbTests.test_paths_convergence_widening_funding_and_margin"
+      ]
+    },
+    {
+      "id": "target-boundary",
+      "rule": "reaching the target counts",
+      "file": "fixed_income_arb.py",
+      "old": "if spread1 <= target else",
+      "new": "if spread1 < target else",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_reaching_the_target"
+      ]
+    },
+    {
+      "id": "drawdown-exit",
+      "rule": "the last cost counts in the drawdown",
+      "file": "fixed_income_arb.py",
+      "old": "max_drawdown(pnl_path + [net])",
+      "new": "max_drawdown(pnl_path)",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "drawdown-entry",
+      "rule": "the entry cost counts in the drawdown",
+      "file": "fixed_income_arb.py",
+      "old": "[], [-entry_cost]",
+      "new": "[], []",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.BondSpreadLimits.test_the_entry_cost_is_a_drawdown"
+      ]
+    },
+    {
+      "id": "peak-last",
+      "rule": "the highest margin counts",
+      "file": "fixed_income_arb.py",
+      "old": "max(r['marginDemand'] for r in rows)",
+      "new": "rows[-1]['marginDemand']",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "residual-sign",
+      "rule": "the largest open risk ignores its sign",
+      "file": "fixed_income_arb.py",
+      "old": "max(abs(r['residualDv01']) for r in rows)",
+      "new": "max(r['residualDv01'] for r in rows)",
+      "expectedFailingTests": [
+        "test_fixed_income_arb.FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "month-end",
+      "schedule-drift",
+      "coupon-frequency",
+      "yield-frequency",
+      "rate-range",
+      "coupon-end",
+      "short-matured",
+      "settle-on-maturity",
+      "short-haircut",
+      "nonpositive-dv01",
+      "lot-down",
+      "mark-repeat",
+      "mark-maturity",
+      "mark-max",
+      "reverse-fixed",
+      "mark-haircut",
+      "margin-short-old",
+      "target-boundary",
+      "drawdown-entry"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "mark-repeat",
+      "reverse-fixed"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_bond_and_option_quote_limits",
+      "test_fixed_income_arb"
+    ]
+  }
+}
