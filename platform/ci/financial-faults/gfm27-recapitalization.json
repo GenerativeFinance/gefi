@@ -242,7 +242,7 @@
       "old": "        0\n        if gap\n        else",
       "new": "        0\n        if False\n        else",
       "expectedFailingTests": [],
-      "acceptedEscape": "equivalent: a gap means the sources are below the mandatory uses, so the amount left to distribute is already limited to zero. Acceptance is the owner's decision"
+      "acceptedEscape": "equivalent: a gap means the sources are below the mandatory uses, so the amount left to distribute is already limited to zero. Accepted by the owner on 24 December 2026"
     },
     {
       "id": "distribution-uncapped",
@@ -430,7 +430,7 @@
       "old": "proposed[\"computationStatus\"] == \"blocked_debt_funding\" and",
       "new": "proposed[\"computationStatus\"] != \"computed\" and",
       "expectedFailingTests": [],
-      "acceptedEscape": "equivalent: a gap already sets the proposed distribution to zero, so nothing is left to withhold. Acceptance is the owner's decision"
+      "acceptedEscape": "equivalent: a gap already sets the proposed distribution to zero, so nothing is left to withhold. Accepted by the owner on 24 December 2026"
     },
     {
       "id": "v11-withheld-nothing",

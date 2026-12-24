@@ -61,7 +61,7 @@
       "old": "<= 20:\n        raise NumericalError(\"FACILITY_LIMIT\"",
       "new": "<= 21:\n        raise NumericalError(\"FACILITY_LIMIT\"",
       "expectedFailingTests": [],
-      "acceptedEscape": "equivalent: the debt schedule that this model calls refuses more than 20 loans with the same code. Acceptance is the owner's decision"
+      "acceptedEscape": "equivalent: the debt schedule that this model calls refuses more than 20 loans with the same code. Accepted by the owner on 24 December 2026"
     },
     {
       "id": "assumed-principal",
@@ -319,7 +319,7 @@
       "old": "0 if int(debt[\"unpaidMandatoryMinor\"]) else max(0, cash - reserve)",
       "new": "max(0, cash - reserve)",
       "expectedFailingTests": [],
-      "acceptedEscape": "equivalent: a payment is missed only when no cash is left, so there is nothing to distribute. Acceptance is the owner's decision"
+      "acceptedEscape": "equivalent: a payment is missed only when no cash is left, so there is nothing to distribute. Accepted by the owner on 24 December 2026"
     },
     {
       "id": "distribution-uses-reserve",

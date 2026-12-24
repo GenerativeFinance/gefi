@@ -245,7 +245,7 @@
       "old": "latest = r['departure'] if latest is None else max(latest, r['departure'])",
       "new": "latest = r['departure']",
       "expectedFailingTests": [],
-      "acceptedEscape": "equivalent: a stay is kept only when it arrives on or after the last departure, and it departs on or after its arrival, so its departure is always the latest. Acceptance is the owner's decision"
+      "acceptedEscape": "equivalent: a stay is kept only when it arrives on or after the last departure, and it departs on or after its arrival, so its departure is always the latest. Accepted by the owner on 24 December 2026"
     },
     {
       "id": "fact-id-again",
