@@ -141,10 +141,6 @@ class LevelLedger:
                                   (subject,)).fetchone()[0]
             if newest != assessment:
                 raise Denied("level_assessment_superseded")
-            first = conn.execute("SELECT subject FROM assessments WHERE evidence=? ORDER BY seq LIMIT 1",
-                                 (body.get("evidence_digest"),)).fetchone()
-            if first is not None and first[0] != subject:
-                raise Denied("level_evidence_already_recorded")
             if not self._clean(body, self._revoked(conn)):
                 raise Denied("qualification_evidence_revoked")
             if body["state"] != "criteria_met_for_review" or level > body["highest_meeting_criteria"]:

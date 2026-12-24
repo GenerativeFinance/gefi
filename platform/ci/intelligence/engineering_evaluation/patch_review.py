@@ -232,7 +232,7 @@ class ReviewLedger:
                 raise Denied("separate_publisher_required")
             try:
                 conn.execute("INSERT INTO consumed_candidates (candidate_digest, approval) VALUES (?, ?)",
-                             (digest({k: target[k] for k in ("repository", "target", "base_sha", "head_sha")}), approval))
+                             (digest({k: v for k, v in target.items() if k != "proposer"}), approval))
             except sqlite3.IntegrityError:
                 raise Denied("candidate_already_consumed") from None
             conn.execute("UPDATE reviews SET consumed=1 WHERE id=?", (approval,))
