@@ -128,6 +128,8 @@ export function isBrowserSessionCreateRoute(method: string, path: string) {
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
   // #1273: every member opens and ends their own browser session; owners and admins end another member's.
   if (isBrowserSessionCreateRoute(method, path) || method === "POST" && path === "/v1/browser-sessions/current/revocations") return;
+  // #1293: every member reads their own session and accepts the synthetic-data notice on it.
+  if (method === "GET" && path === "/v1/browser-sessions/current" || method === "POST" && path === "/v1/browser-sessions/current/acknowledgements") return;
   if (method === "POST" && /^\/v1\/users\/[^/]+\/browser-sessions\/revocations$/.test(path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
