@@ -19,6 +19,7 @@ _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _TSC = re.compile(r"^(?:##\[error\])?(?P<file>[^\s()]+\.(?:[cm]?tsx?|[cm]?jsx?))\((?P<line>\d+),(?P<column>\d+)\): error (?P<code>TS\d+): (?P<message>.*)$")
 _TAP_NOT_OK = re.compile(r"^(?P<indent>\s*)not ok \d+ - (?P<name>.*?)(?:\s+#\s.*)?$")
 _TAP_FIELD = re.compile(r"^\s+(?P<key>error|location|failureType):\s*(?P<value>.*)$")
+_YAML_BLOCK = re.compile(r"[|>][-+]?")
 _UNITTEST = re.compile(r"^(?P<kind>FAIL|ERROR): (?P<test>\S+) \((?P<where>[^)]+)\)")
 _LOCATION = re.compile(r"^(?:file://)?(?P<path>.+?):(?P<line>\d+)(?::\d+)?$")
 # unittest -v prints "name (module.Class.name) ... " and the result after the test returns; anything a test prints
@@ -104,6 +105,16 @@ def outer_output(output):
     return output if nested else "\n".join(kept)
 
 
+def _yaml_block(lines, start):
+    """The text of a YAML block whose marker is on `lines[start]`, on one line. Node writes multi-line errors this way."""
+    indent, text = len(lines[start]) - len(lines[start].lstrip()), []
+    for raw in lines[start + 1:start + 40]:
+        if raw.strip() and len(raw) - len(raw.lstrip()) <= indent:
+            break
+        text.append(raw.strip())
+    return " ".join(part for part in text if part)
+
+
 def tap_failure(output):
     """The first `not ok` test in node:test TAP output, with its error and location."""
     lines = outer_output(output).splitlines()
@@ -112,12 +123,13 @@ def tap_failure(output):
         if not match:
             continue
         fields = {}
-        for follow in lines[index + 1:index + 40]:
+        for position, follow in enumerate(lines[index + 1:index + 40], index + 1):
             if _TAP_NOT_OK.match(follow) or re.match(r"^\s*ok \d+ - ", follow):
                 break
             field = _TAP_FIELD.match(follow)
             if field and field["key"] not in fields:
-                fields[field["key"]] = _unquote(field["value"])
+                block = _YAML_BLOCK.fullmatch(field["value"].strip())
+                fields[field["key"]] = _yaml_block(lines, position) if block else _unquote(field["value"])
         file = line = None
         location = _LOCATION.match(fields.get("location", ""))
         if location:

@@ -83,4 +83,26 @@ The change adds new files only, and nothing imports them. To roll back, delete `
 - `done` grows with the history it covers. A real deployment should bound each checkpoint to a time window. There is no compaction yet.
 - One writer per checkpoint file is assumed. There is no file lock, so concurrent backfills need separate files or an external lock.
 - v2 aligned the descriptor with #1609: `head_sha` became `sha`, `run_id` became a decimal string, and `run_attempt` is capped at 1000. A v1 checkpoint is refused with `checkpoint_contract_mismatch`; none was written outside tests.
-- No run against real GitHub history. That would need API access, which this change does not request.
+- The only run against real history is the one below. It wrote to a scratch folder and stored nothing.
+
+## Run against real history (24 December 2026)
+
+A driver outside the repository passed GitHub's artifact listings to `backfill.run`, with `collector.collect` as the
+processor. It sent no credential of its own and read only `platform-intelligence-*` records.
+
+| Set | Listed | Collected and verified | Not reachable |
+|---|---|---|---|
+| Latest 100 records of each lane | 400 | 33 | the rest |
+| Records of the last 70 failed runs | 279 | 52 | 227 |
+
+- "Not reachable" means a storage host that the machine's network policy blocks. The driver did not contact those hosts. The items stayed
+  `failed`, and those tried three times moved to `dead_letter`. The backfill reported `complete: false`.
+- The first set was killed in the middle of an item and resumed. That item counted as `process_lost`. No collected
+  artifact was downloaded again.
+- In 81 of 85 records the manifest names a temporary merge commit and GitHub's metadata names the branch head. A direct
+  comparison refuses them. `built_commit.expected_sha` states the only accepted relation. With it, every manifest was
+  `verified`.
+- 13 of the 52 records from failed runs hold a failure. They have two fingerprints: one test failed in 9 runs and another in 4.
+  Recomputed fingerprints match the published ones.
+- The second one's message was only `|-`, the marker of a multi-line error. `failures.tap_failure` now keeps the text,
+  so multi-line Node errors get a new fingerprint from this change on. Old records keep theirs.
