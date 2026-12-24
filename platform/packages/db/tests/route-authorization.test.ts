@@ -52,6 +52,7 @@ const TENANT = [
   "GET /v1/projects/:projectId/datasets/:datasetId?",
   "POST /v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations",
   "POST /v1/projects/:projectId/model-evidence/admission-bundles",
+  "GET /v1/projects/:projectId/approved-model-versions", "POST /v1/projects/:projectId/model-registry/:versionId",
   "POST /v1/projects/:projectId/model-registry/:versionId/runs",
   "GET /v1/projects/:projectId/model-registry/:versionId/runs",
   "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",

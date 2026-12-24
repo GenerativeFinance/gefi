@@ -10,13 +10,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createApp } from "../../../apps/api/src/index.js";
-import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
-import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { evidenceBundleFile } from "../../../scripts/evidence-reproduce.mjs";
-import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { canonical } from "../../schemas/src/domain/common.js";
-import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { postgresRepository } from "../src/repository.js";
 import frozen from "./fixtures/venture-round-pack.json" with { type: "json" };
 
@@ -57,11 +53,10 @@ function verifyFrozenPack() {
 const org = "e1279000-0000-4000-8000-000000000001";
 const owner = "e1279000-0000-4000-8000-000000000002";
 const model = "e1279000-0000-4000-8000-000000000003";
-const projectId = "venture-round-pack-fixture";
-const scope = { tenantId: org, projectId };
+const analyst = "e1279000-0000-4000-8000-000000000004";
 const token = "Bearer gho_ventureRoundPackOwner", subject = "github|12791";
 const headers = { Authorization: token, "Content-Type": "application/json" };
-const permissions = ["models:read", "models:write", "models:activate", "runs:read", "runs:write", "evidence:read", "evidence:write"];
+const analystHeaders = { ...headers, Authorization: "Bearer gho_ventureRoundPackAnalyst" };
 const database = process.env.TEST_VENTURE_ROUND_PACK_DATABASE_URL;
 
 /** `pnpm evidence:reproduce`, as a second engineer runs it. It exits non-zero for anything but `identical`. */
@@ -81,7 +76,7 @@ if (!database) {
   describe("venture round pack", () => {
     const python = process.env.TEST_VENTURE_ROUND_PACK_PYTHON!, bundles = process.env.TEST_VENTURE_ROUND_PACK_BUNDLES!;
     const sql = postgres(database), repo = postgresRepository(database);
-    let app: ReturnType<typeof createApp>;
+    let app: ReturnType<typeof createApp>, unconfigured: ReturnType<typeof createApp>, projectId: string;
     let producers: NonNullable<Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>>;
     const post = (path: string, key: string, body: unknown, as: Record<string, string> = headers) =>
       app.request(path, { method: "POST", headers: { ...as, "Idempotency-Key": key }, body: JSON.stringify(body) });
@@ -91,20 +86,22 @@ if (!database) {
       producers = (await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: python }))!;
       const security: ApiSecurity = {
         mode: "authenticated", audience: "venture-round-pack-test",
-        verifyIdentity: async req => req.headers.get("authorization") === token
-          ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "venture-round-pack-test",
+        verifyIdentity: async req => [token, analystHeaders.Authorization].includes(req.headers.get("authorization")!)
+          ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: req.headers.get("authorization") === token ? subject : "github|12792", aud: "venture-round-pack-test",
             iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }
           : { active: false },
       };
       const admission = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
       app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, admission, undefined, producers);
-      // The API has no project-create route (#1276), so the project is seeded here.
+      unconfigured = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, admission);
       await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
       await sql`insert into organizations(id,name,slug) values (${org},'Venture round pack','venture-round-pack')`;
       await sql`insert into users(id,email,display_name,identity_subject) values (${owner},'venture-round-pack@example.test','Owner',${subject})`;
-      await sql`insert into memberships(organization_id,user_id,role) values (${org},${owner},'owner')`;
-      await sql`insert into domain_projects(organization_id,id) values (${org},${projectId})`;
-      await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values (${org},${projectId},${owner},${permissions})`;
+      await sql`insert into users(id,email,display_name,identity_subject) values (${analyst},'venture-round-pack-analyst@example.test','Analyst','github|12792')`;
+      await sql`insert into memberships(organization_id,user_id,role) values (${org},${owner},'owner'),(${org},${analyst},'analyst')`;
+      const project = await post("/v1/projects", "venture-round-pack", { name: "Venture round pack" });
+      expect(project.status).toBe(201);
+      ({ projectId } = await project.json());
       await repo.transaction(org, async state => {
         const content = '{"fixture":"venture-round-pack"}', sha = hash(content), artifact = randomUUID(), stamp = new Date();
         state.models.push({ id: model, organizationId: org, projectId, name: "Venture round pack fixture", version: 1, status: "draft",
@@ -118,20 +115,23 @@ if (!database) {
 
     it("pins the frozen inputs and declarations", verifyFrozenPack);
 
-    /** Adopts the admission bundle and activates the version, as the owner of a project does. */
+    /** Adopts the admission bundle, adds the approved version and activates it, as the owner of a project does. */
     async function activate({ experiment, versionId }: Member) {
       const producer = producers.get(versionId)!;
       const admission = read(`ci/fixtures/gfm-admission-${experiment}.json`);
       const adoption = await app.request(`/v1/projects/${projectId}/model-evidence/admission-bundles`, {
         method: "POST", headers: { ...headers, "X-Content-SHA256": hash(admission) }, body: new Uint8Array(admission) });
       expect({ status: adoption.status, body: await adoption.clone().json() }).toMatchObject({ status: 201, body: { version: { id: versionId } } });
-      const { resultId, version } = await adoption.json();
-      const definitions = validateRegistry(catalogue);
-      await createRegistryModelVersions(repo, { organizationId: org, subject }, {
-        resolveGrants: resolveProjectGrants, resolveDefinition: id => definitions.find(row => row.id === id), approveImplementation: () => false,
-      }).append(scope, { schemaVersion: "gefi.domain.v1", id: versionId, definitionId: producer.definitionId, version: producer.tag,
-        engine: producer.engine, configuration: producer.configuration, acceptedEvidenceIds: [resultId], capabilities: ["deterministic"],
-        environment: { id: "venture-round-pack-environment", sha256: version.environmentDigest, bytes: 0, mediaType: "application/json" } });
+      const { resultId } = await adoption.json();
+      const path = `/v1/projects/${projectId}/model-registry/${versionId}`, body = { experimentResultId: resultId };
+      const added = await post(path, "", body);
+      expect({ status: added.status, body: await added.clone().json() }).toMatchObject({ status: 201, body: { id: versionId, engine: producer.engine,
+        configuration: producer.configuration, capabilities: ["deterministic"], acceptedEvidenceIds: [resultId] } });
+      // The same request again changes nothing. Evidence that the project does not hold is refused.
+      expect((await post(path, "", body)).status).toBe(200);
+      expect((await post(path, "", { experimentResultId: "not-adopted" })).status).toBe(409);
+      expect(await sql`select actor_id, payload from audit_events where kind='models.version.added' and subject_id=${`${projectId}:${versionId}`}`)
+        .toEqual([{ actor_id: owner, payload: { projectId, definitionId: producer.definitionId, version: producer.tag, experimentResultId: resultId } }]);
       const activation = await post(`/v1/projects/${projectId}/model-registry/${versionId}/activations`, `${experiment}-activation`, {
         capability: "deterministic", experimentResultId: resultId, permittedUse: ["Reproduce the venture round pack fixture"],
         limitations: ["Synthetic inputs; no forecast-error evidence"], reason: "Registered reference evidence" });
@@ -181,6 +181,31 @@ if (!database) {
       expect(reproduced).toMatchObject({ exitCode: 0, result: { outcome: "identical", bundleDigest: file.bundle.bundleDigest,
         expectedOutput: created.receipt.artifact.sha256, observedOutput: hash(artifact) } });
     }
+    it("lets owners and admins add only the versions this release has approved", async () => {
+      const list = `/v1/projects/${projectId}/approved-model-versions`, add = `/v1/projects/${projectId}/model-registry`;
+      const get = (path: string, as = headers, target = app) => target.request(path, { headers: as });
+      const { items } = await (await get(list)).json();
+      expect(items.map((item: { id: string }) => item.id)).toEqual([...producers.keys()]);
+      expect(items.find((item: { id: string }) => item.id === "runway-1_0_0")).toEqual({ id: "runway-1_0_0", definitionId: "model-startup-runway-tracker",
+        name: "Startup Runway Tracker", version: "runway-1.0.0", inProject: false });
+      const body = { experimentResultId: "any-result" };
+      const refused = async (response: Response) => ({ status: response.status, error: (await response.json()).error });
+      expect(await refused(await post(`${add}/portfolio-optimiser-1_0_0`, "", body))).toEqual({ status: 409, error: "model_version_not_approved" });
+      expect(await refused(await post(`${add}/runway-1_0_0`, "", body))).toEqual({ status: 409, error: "model_version_evidence_unavailable" });
+      // The caller cannot state an engine, a configuration or a capability.
+      expect(await refused(await post(`${add}/runway-1_0_0`, "", { ...body, engine: producers.get("runway-1_0_0")!.engine }))).toEqual({ status: 400, error: "validation_failed" });
+      expect(await refused(await post("/v1/projects/unknown-project/model-registry/runway-1_0_0", "", body))).toEqual({ status: 404, error: "not_found" });
+      expect(await refused(await get(list, headers, unconfigured))).toEqual({ status: 503, error: "valuation_runtime_unavailable" });
+      // An analyst is refused with a full grant, and an owner without models:write as well.
+      const grant = await app.request(`/v1/projects/${projectId}/grants/${analyst}`, { method: "PUT", headers, body: JSON.stringify({ permissions: ["models:read", "models:write"] }) });
+      expect(grant.status).toBe(201);
+      expect(await refused(await get(list, analystHeaders))).toEqual({ status: 403, error: "permission_denied" });
+      expect(await refused(await post(`${add}/runway-1_0_0`, "", body, analystHeaders))).toEqual({ status: 403, error: "permission_denied" });
+      await sql`update memberships set role='admin' where user_id=${analyst}`;
+      await sql`update domain_project_grants set permissions='{models:read}' where user_id=${analyst}`;
+      expect(await refused(await post(`${add}/runway-1_0_0`, "", body, analystHeaders))).toEqual({ status: 403, error: "permission_denied" });
+      expect((await sql`select count(*)::int as n from domain_model_versions`)[0]!.n).toBe(0);
+    });
     // Literal titles: ci/run.py's POSTGRES_LIVE_CASES names them, and the registry checks that they exist here.
     const [startup, venture, runway] = PACK;
     it("GF-M31 runs through the project API and reproduces identically from its stored bundle", () => runAndReproduce(startup), 120_000);
