@@ -92,3 +92,14 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declarations
+
+Two entries share the version `kyb-source-freshness-1.0.0`, so each declaration has its own name:
+
+- `declarations/kyb-source-freshness-assessment-1.0.0.json` declares `assess_source_freshness`.
+- `declarations/kyb-source-freshness-cases-1.0.0.json` declares `evaluate_freshness_cases`.
+
+`evaluation/tests/test_evaluator_declarations_b.py` replays each example, checks its values by hand arithmetic and runs seeded input changes. No accountable owner is recorded yet (#1255). GF-M15 stays `not_run`.
+
+The declarations record one exception to the rule that exclusion only adds unknown exposure. A stale record with a conflicting registry id can block a name match. When it is removed, two fresh records can merge, and coverage can change from incomplete to `complete` with `staleGuardApplied` false. The test file has a worked case. The producer is unchanged.

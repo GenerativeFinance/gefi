@@ -56,3 +56,11 @@ the three Session 03 fixtures; tampered outputs failing named checks; validation
 and the reference-study spec. Inputs only, receipts are left to the integrator:
 `tests/reference_studies/fund-cash-stress-2026-12-04-inputs.json` (8 hand-referenced cases).
 Full quant suite observed (pytest): 961 passed before, 974 after.
+
+## Declarations
+
+`declarations/fund-cash-stress-reconciliation-1.0.0.json` declares `fund_cash_reconciliation`. The version `fund-cash-stress-1.0.0` also covers `fund_cash_stress`, which this declaration does not cover.
+
+`evaluation/tests/test_evaluator_declarations_b.py` replays each example, checks its values by hand arithmetic and runs seeded input changes. No accountable owner is recorded yet (#1255). GF-M39 stays `not_run`. The retained conformance study ran the same nine checks inside `fund_cash_stress`. It did not call this entry.
+
+The declaration records what `passed` leaves out. The audit does not check currency, period end dates, the funding gap, the plan status or the ending totals. It checks calls and distributions in total, not per LP. The producer is unchanged.

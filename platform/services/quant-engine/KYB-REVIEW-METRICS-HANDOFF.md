@@ -85,3 +85,15 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declarations
+
+Three entries share the version `kyb-review-metrics-1.0.0`, so each declaration has its own name:
+
+- `declarations/kyb-review-metrics-control-1.0.0.json` declares `analyse_control_links`.
+- `declarations/kyb-review-metrics-paths-1.0.0.json` declares `evaluate_path_completeness`.
+- `declarations/kyb-review-metrics-reviewers-1.0.0.json` declares `evaluate_reviewer_disagreement`.
+
+`evaluation/tests/test_evaluator_declarations_b.py` replays each example, checks its values by hand arithmetic and runs seeded input changes. No accountable owner is recorded yet (#1255). GF-M15 stays `not_run`.
+
+One limit is recorded for `analyse_control_links`. The path limit counts only control paths that reach the subject. A dense group of controlled entities that never reaches the subject can run for hours. The producer is unchanged.

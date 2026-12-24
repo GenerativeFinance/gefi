@@ -1,0 +1,308 @@
+{
+  "input": {
+    "informationCutoff": "2026-02-15",
+    "matchRules": {
+      "mergeThreshold": "0.9",
+      "reviewThreshold": "0.8",
+      "legalFormTokens": [
+        "ltd"
+      ]
+    },
+    "records": [
+      {
+        "id": "S",
+        "type": "organisation",
+        "name": "Synthetic S",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "H",
+        "type": "organisation",
+        "name": "Synthetic H",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "P",
+        "type": "person",
+        "name": "Synthetic P",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "Q",
+        "type": "person",
+        "name": "Synthetic Q",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "X",
+        "type": "organisation",
+        "name": "Synthetic X",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "B",
+        "type": "organisation",
+        "name": "Synthetic B",
+        "jurisdiction": "SYN",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      }
+    ],
+    "ownershipEdges": [
+      {
+        "id": "e1",
+        "owner": "P",
+        "owned": "H",
+        "kind": "shareholding",
+        "share": "0.5",
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "e2",
+        "owner": "H",
+        "owned": "S",
+        "kind": "shareholding",
+        "share": "0.8",
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      },
+      {
+        "id": "e3",
+        "owner": "Q",
+        "owned": "S",
+        "kind": "shareholding",
+        "share": "0.2",
+        "sourceId": "source-1",
+        "observedDate": "2026-01-15"
+      }
+    ],
+    "subject": "S",
+    "beneficialOwnerPolicy": {
+      "policyId": "bo-policy",
+      "jurisdiction": "SYN",
+      "threshold": "0.25",
+      "effectiveFrom": "2026-01-01"
+    },
+    "expertPaths": [
+      {
+        "id": "x1",
+        "recordPath": [
+          "H",
+          "S"
+        ],
+        "reviewerId": "reviewer-1",
+        "labelledDate": "2026-02-01"
+      },
+      {
+        "id": "x2",
+        "recordPath": [
+          "P",
+          "H",
+          "S"
+        ],
+        "reviewerId": "reviewer-1",
+        "labelledDate": "2026-02-01"
+      },
+      {
+        "id": "x3",
+        "recordPath": [
+          "P",
+          "H",
+          "S"
+        ],
+        "reviewerId": "reviewer-2",
+        "labelledDate": "2026-02-01"
+      },
+      {
+        "id": "x4",
+        "recordPath": [
+          "B",
+          "S"
+        ],
+        "reviewerId": "reviewer-1",
+        "labelledDate": "2026-02-01"
+      },
+      {
+        "id": "x5",
+        "recordPath": [
+          "Q",
+          "S"
+        ],
+        "reviewerId": "reviewer-1",
+        "labelledDate": "2026-02-20"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": {
+      "matchedPathCount": 2,
+      "pathCompleteness": {
+        "numerator": "2",
+        "denominator": "3"
+      },
+      "modelPathCount": 3,
+      "pathPrecision": {
+        "numerator": "2",
+        "denominator": "3"
+      },
+      "expertHopCount": 3,
+      "matchedHopCount": 2,
+      "hopRecall": {
+        "numerator": "2",
+        "denominator": "3"
+      }
+    },
+    "modelVersion": "kyb-review-metrics-1.0.0",
+    "configurationSha256": "c6b1ff8c09d0b5a1a7ad35646e03ac527a406b45693666ce043a3398aff7a871",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "share": "fraction of the owned entity in [0,1] (exact ratio)",
+      "effectiveOwnership": "fraction of the subject (exact ratio)",
+      "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+      "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+      "dates": "ISO calendar dates",
+      "ageDays": "calendar days before informationCutoff",
+      "votingShare": "fraction of the controlled entity's votes in (0,1] (exact ratio)",
+      "boardSeats": "integer seats appointed out of integer total seats",
+      "pathMetrics": "fraction of paths or hops (exact ratio); null when the denominator is 0",
+      "agreement": "fraction of shared items (exact ratio)",
+      "kappa": "Cohen's kappa (exact ratio, may be negative)"
+    },
+    "rules": {
+      "graphReuse": "records, matching, ownership edges and the subject are analysed by kyb-graph-1.0.0 unchanged; control links are mapped to its resolved entities",
+      "pointInTime": "control links, expert paths and reviews dated after informationCutoff are withheld and counted; a link or expert path touching a withheld record is withheld",
+      "linkKinds": "voting_rights (votingShare in (0,1]), board_appointment (seatsAppointed <= seatsTotal), control_agreement (agreementId); fields of other kinds must be null",
+      "linkConsolidation": "per (controller entity, controlled entity, kind): equal values -> one basis keeping every evidence id; different values -> conflicting_evidence; a link that becomes a self-link after entity resolution is listed and ignored",
+      "totals": "consistent voting shares into one entity summing above 1 -> unsupported_total for every voting basis into it; consistent board links into one entity with different seatsTotal -> conflicting_evidence; appointed seats summing above the declared total -> unsupported_total",
+      "basisTest": "voting_rights met when votingShare <comparison> votingThreshold; board_appointment met when seatsAppointed/seatsTotal <comparison> boardThreshold; control_agreement met when declared",
+      "linkStatus": "controls if any basis is met; otherwise undetermined if any basis is conflicting_evidence or unsupported_total; otherwise not_controlling",
+      "controlPaths": "simple paths of controls links from an entity to the subject (control is transitive along a chain and is never multiplied); paths never revisit an entity, so traversal terminates",
+      "ultimateController": "controller of the subject with no incoming controls link",
+      "controlCoverage": "undetermined_links_present when an undetermined link points at the subject or at an entity with a declared control link path to the subject; otherwise determined",
+      "controlVsOwnership": "per entity: ownership_and_control, control_without_economic_ownership, control_with_undetermined_ownership or ownership_without_control; control never enters ownership percentages and ownership never implies control",
+      "pathCompleteness": "expert paths (record ids owner..subject) are mapped to resolved entities; a path that repeats an entity after mapping is excluded (collapsed_by_resolution). completeness = distinct expert paths returned by the model / distinct expert paths; precision = matched / model paths; only computed owners return paths, so cycles and conflicts reduce completeness",
+      "pathBaseline": "direct holdings only: one-hop paths [owner, subject] for every consistent consolidated shareholding edge into the subject",
+      "reviewerAgreement": "per reviewer pair over items both reviewed: agreement = equal labels / shared items; chance agreement pe = sum over categories of pA(k) * pB(k) from each reviewer's labels on the shared items; kappa = (po - pe) / (1 - pe), null when pe = 1",
+      "disagreementCases": "items with at least two reviews and more than one distinct label"
+    },
+    "limitations": "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Control bases and thresholds are caller-declared synthetic policy, not any jurisdiction's definition of control. Expert paths and reviews are caller-supplied labels; agreement statistics describe those labels only.",
+    "slice1Version": "kyb-graph-1.0.0",
+    "informationCutoff": "2026-02-15",
+    "subjectEntityId": "S",
+    "ownershipCoverageStatus": "incomplete_unattributed",
+    "expertPathCount": 3,
+    "withheldExpertPaths": [
+      {
+        "expertPathId": "x5",
+        "reason": "labelled_after_cutoff"
+      }
+    ],
+    "excludedExpertPaths": [],
+    "matchedPaths": [
+      {
+        "entities": [
+          "H",
+          "S"
+        ],
+        "expertPathIds": [
+          "x1"
+        ],
+        "reviewerIds": [
+          "reviewer-1"
+        ]
+      },
+      {
+        "entities": [
+          "P",
+          "H",
+          "S"
+        ],
+        "expertPathIds": [
+          "x2",
+          "x3"
+        ],
+        "reviewerIds": [
+          "reviewer-1",
+          "reviewer-2"
+        ]
+      }
+    ],
+    "missingPaths": [
+      {
+        "entities": [
+          "B",
+          "S"
+        ],
+        "expertPathIds": [
+          "x4"
+        ],
+        "reviewerIds": [
+          "reviewer-1"
+        ],
+        "reason": "hop_not_in_declared_edges",
+        "hop": [
+          "B",
+          "S"
+        ]
+      }
+    ],
+    "unlabelledModelPaths": [
+      [
+        "Q",
+        "S"
+      ]
+    ],
+    "baseline": {
+      "matchedPathCount": 1,
+      "pathCompleteness": {
+        "numerator": "1",
+        "denominator": "3"
+      },
+      "modelPathCount": 2,
+      "pathPrecision": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "rule": "direct holdings only: one-hop paths [owner, subject] for every consistent consolidated shareholding edge into the subject"
+    },
+    "modelMinusBaseline": {
+      "pathCompleteness": {
+        "numerator": "1",
+        "denominator": "3"
+      },
+      "pathPrecision": {
+        "numerator": "1",
+        "denominator": "6"
+      }
+    },
+    "thresholds": "none declared; no pass/fail is inferred",
+    "notClaimed": "agreement with caller-labelled synthetic paths; not evidence of production path recovery"
+  }
+}
