@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { AbsentReason, EVIDENCE_ITEMS } from "@gefi/schemas/domain/evidence-bundle";
+import { AbsentReason, EVIDENCE_ITEMS, Reproduction } from "@gefi/schemas/domain/evidence-bundle";
 import { BOARD, DATA, build, fill, tables } from "../../../scripts/run-record-board.mjs";
 import { RUN_RECORD_ITEMS } from "./run-record.ts";
 
@@ -47,4 +47,11 @@ test("the states the brief names are all listed, with unique ids", () => {
     "G11-S10.noaccess", "G11-S10.signin", "G11-S10.unavailable", "G11-S10.loading", "G11-S14.mismatch", "G11-S14.rerun", "G11-S16.empty", "G11-S16.diff"])
     assert.ok(ids.includes(id), id);
   assert.deepEqual([...new Set([...board.matchAll(/`(G11-S\d+\.[a-z]+)`/g)].map((m) => m[1]))].filter((id) => !ids.includes(id)), []);
+});
+
+test("a state that needs the evidence bundle is not called ready, and a replay word outside the contract is not called a class", () => {
+  for (const id of ["G11-S10.partial", "G11-S10.stalereview", "G11-S16.diff"]) assert.match(data.states.find((s) => s.id === id).support, /^blocked: .*#1264/, id);
+  const word = data.records.find((r) => r.key === "GF-M32").items.reproduction.value.match(/"(\w+)"/)[1];
+  assert.equal(Reproduction.shape.replayClass.safeParse(word).success, false);
+  assert.doesNotMatch(board, /replay class: /);
 });

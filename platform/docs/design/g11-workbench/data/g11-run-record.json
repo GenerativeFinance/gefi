@@ -416,7 +416,7 @@
     },
     "reproduction": {
      "recorded": true,
-     "value": "python ci/run.py financial (from platform/) · recorded replay class: exact_reproduction",
+     "value": "python ci/run.py financial (from platform/) · the register calls its replay \"exact_reproduction\", which is not a replay class of the bundle contract",
      "source": "docs/financial/model-evidence-register.json `regenerate`, `experiment.replay`"
     }
    }
@@ -524,7 +524,7 @@
    "message": "<n> of 12 items recorded. Each missing item says why.",
    "action": "Go to the first missing item",
    "focus": "page heading",
-   "support": "ready"
+   "support": "blocked: no route returns the evidence bundle (#1264)"
   },
   {
    "id": "G11-S10.unsaved",
@@ -560,7 +560,7 @@
    "message": "The evidence changed after the review. A new review is needed.",
    "action": "Ask for a new review",
    "focus": "review item heading",
-   "support": "ready; decisions need #1264"
+   "support": "blocked: no route returns the evidence bundle or a review (#1264)"
   },
   {
    "id": "G11-S10.invalid",
@@ -677,7 +677,7 @@
    "message": "No runs of this model version in this project.",
    "action": "Open the model",
    "focus": "unchanged",
-   "support": "blocked: no run-list read"
+   "support": "ready for valuation runs"
   },
   {
    "id": "G11-S16.diff",
@@ -686,7 +686,7 @@
    "message": "<n> items differ. Each row says same, changed, or recorded in one run only.",
    "action": "Open the other run",
    "focus": "comparison heading",
-   "support": "ready for two known run ids"
+   "support": "blocked: no route returns the evidence bundle (#1264)"
   }
  ]
 }
