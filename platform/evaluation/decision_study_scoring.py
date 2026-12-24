@@ -98,6 +98,12 @@ def measures(rows: list[dict]) -> dict:
     }
 
 
+def balanced(rows: list[dict]) -> bool | None:
+    """Whether variants a and b were used about equally. None when nothing was started."""
+    counts = Counter(r["variant"] for r in rows)
+    return abs(counts["a"] - counts["b"]) <= 1 if rows else None
+
+
 def score(attempts: object) -> dict:
     records = validate(attempts)
     tasks = {}
@@ -106,14 +112,15 @@ def score(attempts: object) -> dict:
         started = [r for r in offered if r["outcome"] != "not_run"]
         # A stop stays in the totals even after a clean retest; the decision owner reads the retest and lifts it.
         errors = Counter(e for r in started for e in r["criticalErrors"])
-        variants = Counter(r["variant"] for r in started)
+        cells = {str(n): {role: [r for r in started if r["round"] == n and r["role"] == role] for role in ROLES} for n in (1, 2)}
         tasks[task] = {
             "status": "stopped" if errors else "tested" if started else "untested",
             "notRun": dict(sorted(Counter(r["reason"].strip() for r in offered if r["outcome"] == "not_run").items())),
             "offered": len(offered),
             "criticalErrors": dict(sorted(errors.items())),
-            "variantsBalanced": abs(variants["a"] - variants["b"]) <= 1 if started else None,
-            "byRound": {str(n): {role: measures([r for r in started if r["round"] == n and r["role"] == role]) for role in ROLES} for n in (1, 2)},
+            # Per round and role, as the rates are: a balanced total can hide one variant per role.
+            "variantsBalanced": {n: {role: balanced(rows) for role, rows in roles.items()} for n, roles in cells.items()},
+            "byRound": {n: {role: measures(rows) for role, rows in roles.items()} for n, roles in cells.items()},
         }
     return {
         "origin": records[0]["origin"] if records else None,

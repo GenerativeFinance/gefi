@@ -73,9 +73,16 @@ class DecisionStudyScoringTest(unittest.TestCase):
         self.assertEqual(measured(rows, role="reviewer")["correctUnassisted"]["numerator"], 0)
         self.assertEqual(measured(rows, round_="2")["correctUnassisted"]["denominator"], 1)
 
-    def test_variant_balance_is_reported(self):
-        self.assertTrue(d.score([attempt(1), attempt(2, variant="b")])["tasks"]["bounded-cash"]["variantsBalanced"])
-        self.assertFalse(d.score([attempt(1), attempt(2)])["tasks"]["bounded-cash"]["variantsBalanced"])
+    def test_variant_balance_is_reported_for_each_round_and_role(self):
+        def balance(*rows):
+            return d.score(list(rows))["tasks"]["bounded-cash"]["variantsBalanced"]
+        nothing = {"analyst": None, "reviewer": None}
+        self.assertEqual(balance(attempt(1), attempt(2, variant="b")), {"1": {"analyst": True, "reviewer": None}, "2": nothing})
+        by_role = [attempt(1), attempt(2), attempt(3, role="reviewer", variant="b"), attempt(4, role="reviewer", variant="b")]
+        self.assertEqual(balance(*by_role)["1"], {"analyst": False, "reviewer": False})
+        by_round = [attempt(1), attempt(2), attempt(3, round=2, variant="b"), attempt(4, round=2, variant="b")]
+        self.assertEqual([balance(*by_round)[n]["analyst"] for n in "12"], [False, False])
+        self.assertEqual(balance(not_run(1)), {"1": nothing, "2": nothing})
 
     def test_session_limits(self):
         four = [attempt(1, task=t) for t in d.TASKS[:4]]
