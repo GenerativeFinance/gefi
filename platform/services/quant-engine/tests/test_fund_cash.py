@@ -41,6 +41,15 @@ class FundCashTests(unittest.TestCase):
         )
         self.assertEqual(result["periods"][1]["cumulativeRecycledInvestmentMinor"], "5")
 
+    def test_policy_ends_must_be_after_the_start(self):
+        # Owner decision, 24 December 2026 (#151): an end on or before the start is an input mistake.
+        start = CASES[0]["input"]["startDate"]
+        for key in ("investmentPeriodEndExclusive", "recyclingEndExclusive"):
+            for end in ("2000-01-01", start):
+                with self.subTest(key=key, end=end), self.assertRaises(NumericalError) as caught:
+                    fund_cash_flow({**copy.deepcopy(CASES[0]["input"]), key: end})
+                self.assertEqual((caught.exception.code, caught.exception.field), ("DATE_ORDER", "policyEnd"))
+
     def test_capacity_recycling_limits_and_dates(self):
         for mutate in [
             lambda c: c.update(recyclingLimitMinor="4"),
