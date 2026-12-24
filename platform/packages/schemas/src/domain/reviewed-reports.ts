@@ -10,8 +10,8 @@ const Text = z.string().min(1).max(500).regex(/^[^\u0000-\u001f\u007f]+$/);
 export const Figure = z.strictObject({
   id: Id, label: Text, runDigest: Digest, assumptionsDigest: Digest, sourceField: Id, formula: Text,
   currency: Currency, minor: z.string().regex(/^(0|-?[1-9][0-9]{0,29})$/).nullable(), omission: Text.nullable(),
-  /** Number of people or parties behind the value. */
-  contributors: z.number().int().positive(),
+  /** Number of people or parties behind the value, or null when it is the entity's own figure and describes nobody else. */
+  contributors: z.number().int().positive().nullable(),
   /** Leaf figures this one adds up. Empty for a leaf. */
   components: z.array(Id), caveats: z.array(Text),
 }).refine(f => (f.minor === null) === (f.omission !== null), "a missing value needs a reason, and only a missing value has one");
@@ -161,7 +161,10 @@ export async function prepareCopy(source: Projection, figureInput: unknown, poli
   if (source.label !== "REVIEWED") return { status: "refused", reason: "source_not_reviewed" };
   if (policy.audience !== source.definition.audience) return { status: "refused", reason: "audience_mismatch" };
   if (Date.parse(Timestamp.parse(now)) >= Date.parse(policy.expiresAt)) return { status: "refused", reason: "policy_expired" };
-  const allowed = (id: string) => policy.allowedFigureIds.includes(id) && figures.get(id)!.contributors >= policy.minimumContributors;
+  const allowed = (id: string) => {
+    const count = figures.get(id)!.contributors;
+    return policy.allowedFigureIds.includes(id) && (count === null || count >= policy.minimumContributors);
+  };
   const present = [...new Set(source.sections.flatMap(s => s.rows.map(r => r.figureId)))];
   if (present.some(id => !figures.has(id))) return { status: "refused", reason: "figure_unknown" };
   const sections = source.sections.map((s): ReportSection => {
