@@ -49,7 +49,7 @@ export function BacktestRun({ project, run, slot, refresh, compare, onLost, onSe
         ...Object.entries(result.summary.costs).map(([name, value]): [string, string] => [COST_LABEL[name] ?? name, money(value, result.feed.currency)]),
         ["Closing cash", money(result.summary.closingCash, result.feed.currency)],
         ["Orders", `${result.result.counts.observed} filled, ${result.result.counts.excluded} excluded of ${result.result.counts.planned}`],
-        ...Object.entries(result.result.benchmarks).map(([name, row]): [string, string] => [`Net per trade, less ${name === "cash" ? "cash" : `holding ${name.slice(5)}`}`, range(row.uncertainty.interval, result.feed.currency)]),
+        ...Object.entries(result.result.benchmarks).map(([name, row]): [string, string] => [`Net per trade, less ${name === "cash" ? "cash" : `holding ${name.slice(5)}`}`, `${range(row.uncertainty.interval, result.feed.currency)} · ${row.status}: ${row.statusReason}`]),
         ["Strategy", describe(result.strategy)], ["Prices", `${result.feed.id} · ${result.setup.from} to ${result.setup.to} · synthetic`],
         ["Result SHA-256", <code key="result" className="break-all">{attempt.resultSha256}</code>], ["Software SHA-256", <code key="software" className="break-all">{attempt.producerSha256}</code>]]} />
       <ul className="list-disc pl-5 text-sm">{result.limitations.map(text => <li key={text}>{text}</li>)}</ul>

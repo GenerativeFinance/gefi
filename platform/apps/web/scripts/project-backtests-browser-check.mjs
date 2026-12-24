@@ -33,7 +33,7 @@ function python(request) {
 const ORG = "10000000-0000-4000-8000-000000000001";
 const users = { "Bearer author": "20000000-0000-4000-8000-000000000001", "Bearer reviewer": "20000000-0000-4000-8000-000000000002" };
 const studies = new Map(), runs = new Map(), calls = [];
-let grants = ["alpha", "beta"], hold = null, lose = false, freeze = false;
+let grants = ["alpha", "beta"], hold = null, lose = false, freeze = false, delay = false;
 const time = () => new Date().toISOString();
 const approval = (study, version) => {
   const { material } = study.versions[version - 1], last = study.reviews.filter(row => study.versions[row.version - 1].material === material).at(-1);
@@ -70,12 +70,12 @@ async function backtests(method, path, body, user, key) {
   }
   if (action === "/runs") {
     if (approval(study, version).status !== "approved") return refused("definition_not_approved", 409);
-    if (runs.has(key)) return [201, attempt(runs.get(key).at(-1))];
+    if (runs.has(key)) return runs.get(key).at(-1).status === "running" ? refused("run_in_progress", 409) : [201, attempt(runs.get(key).at(-1))];
     const inputSha256 = digest(row.input), request = { modelVersion: "backtest-run-1.0.0", input: row.input, inputSha256, projectId: "alpha", definitionId: id, version, materialSha256: row.material, approvedOnVersion: version, reviewerId: "r" };
     const run = { requestKey: key, definitionId: id, version, attempt: 1, status: "running", reason: null, startedAt: time(), finishedAt: null, inputSha256, resultSha256: null, producerSha256: "a".repeat(64), environmentSha256: "b".repeat(64), result: null };
     runs.set(key, [run]);
     const finish = () => { const done = python({ operation: "run", request, changes: {} }); Object.assign(run, { status: "succeeded", result: done.output, resultSha256: digest(done.output), finishedAt: time() }); };
-    if (freeze) { hold = finish; return null; }
+    if (freeze) { hold = finish; while (delay) await wait(20); return null; }
     finish();
     return lose ? null : [201, attempt(run)];
   }
@@ -154,7 +154,9 @@ try {
   const preview = page.getByTestId("backtest-preview");
   await preview.filter({ hasText: "60 of at most 100" }).waitFor();
   assert.match(await preview.innerText(), /61 from 121 prices[\s\S]*Excluded decisions \(2\)/);
+  assert.match(await preview.innerText(), /Possibly: at most 29 blocks of trades, and 20 are needed/);
   assert.doesNotMatch(await preview.innerText(), /net result|569/i);
+  assert.ok(await button("New study").isDisabled(), "a second click cannot wipe the draft");
   await page.screenshot({ path: `${output}/form-1440.png`, fullPage: true });
   await page.getByLabel("Units per trade").fill("11");
   await preview.waitFor({ state: "detached" });
@@ -172,6 +174,11 @@ try {
   const approve = async () => {
     token = "reviewer"; await page.reload(); await approvalLine.waitFor();
     await page.getByLabel("Reason for the decision").fill("Costs and cut-off checked");
+    if (!runs.size) {
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      await page.getByTestId("backtest-access").filter({ hasText: "available to you" }).waitFor(); await approvalLine.waitFor();
+      assert.equal(await page.getByLabel("Reason for the decision").inputValue(), "Costs and cut-off checked");
+    }
     await button("Approve").click(); await approvalLine.filter({ hasText: "Approved: Costs and cut-off checked" }).waitFor();
     token = "author"; await page.reload(); await approvalLine.filter({ hasText: "Approved" }).waitFor();
   };
@@ -179,17 +186,27 @@ try {
 
   // The answer to the run is lost while it is still calculating: the page finds it by its key, also after a reload.
   freeze = true;
+  // The tab is hidden before any answer, so the address has no key yet. Clicking again asks for the same run.
+  const leave = state => page.evaluate(now => { Object.defineProperty(document, "visibilityState", { value: now, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }, state);
+  delay = true;
+  await button("Run approved version").click();
+  while (!runs.size) await wait(20);
+  await leave("hidden"); await leave("visible");
+  await approvalLine.waitFor();
+  assert.equal(param("run"), null);
+  delay = false;
   await button("Run approved version").click();
   await runLine.filter({ hasText: "Running" }).waitFor();
   const first = param("run");
+  assert.deepEqual([...runs.keys()], [first], "a hidden tab and a second click started no second run");
   await page.reload();
   await runLine.filter({ hasText: "Running" }).waitFor();
   hold(); freeze = false;
   await runLine.filter({ hasText: "Completed" }).waitFor();
-  assert.equal(calls.filter(call => call.startsWith("POST") && call.endsWith("/runs")).length, 1, "one run was started");
+  assert.equal(calls.filter(call => call.startsWith("POST") && call.endsWith("/runs")).length, 2, "the reload asked for no run");
   await page.getByRole("list", { name: "Runs of this study" }).filter({ hasText: "Completed" }).waitFor();
   const section = page.getByRole("region", { name: /^Run of/ });
-  assert.match(await section.innerText(), /569\.53 USD[\s\S]*5\.68 to 13\.62 USD \(95%\)[\s\S]*no evidence of future profit/);
+  assert.match(await section.innerText(), /569\.53 USD[\s\S]*5\.34 to 13\.62 USD \(95%\)[\s\S]*no evidence of future profit/);
   assert.equal(await section.getByRole("table", { name: "Decisions" }).locator("tbody tr").count(), 61);
   await page.screenshot({ path: `${output}/run-1440.png`, fullPage: true });
   const [download] = await Promise.all([page.waitForEvent("download"), button("Download this run (JSON)").click()]);
@@ -229,7 +246,7 @@ try {
   const compared = page.getByTestId("backtest-compared");
   await compared.filter({ hasText: "The order reverses between feeds" }).waitFor();
   const cells = await compared.getByRole("table", { name: "Net result by feed" }).locator("tbody tr").allInnerTexts();
-  assert.match(cells[0], /steady[\s\S]*569\.53 USD[\s\S]*359\.07 USD[\s\S]*−210\.45 USD[\s\S]*−5\.19 to −1\.95 USD \(95%\)[\s\S]*Time-series momentum 1\/2/);
+  assert.match(cells[0], /steady[\s\S]*569\.53 USD[\s\S]*359\.07 USD[\s\S]*−210\.45 USD[\s\S]*−5\.51 to −1\.62 USD \(95%\)[\s\S]*Time-series momentum 1\/2/);
   assert.match(cells[1], /delayed[\s\S]*Channel breakout 1\/6/);
   assert.doesNotMatch(await compared.innerText(), /average result|overall winner|total/i);
   await page.screenshot({ path: `${output}/compare-1440.png`, fullPage: true });
@@ -253,12 +270,15 @@ try {
   await button("Save version").click();
   await page.getByTestId("problem-refused").filter({ hasText: "Someone saved a newer version" }).waitFor();
   assert.equal(await page.getByLabel("Fee", { exact: true }).inputValue(), "9");
-  stored.versions.pop();
+  assert.equal(stored.versions.length, 2);
+  await button("Keep my entries after the newest version").click();
+  await page.getByRole("heading", { name: "Edit steady-momentum from version 1, to follow version 2" }).waitFor();
+  assert.equal(await page.getByLabel("Fee", { exact: true }).inputValue(), "9");
   await button("Save version").click();
   await approvalLine.filter({ hasText: "Awaiting review" }).waitFor();
-  assert.equal(param("version"), "2");
+  assert.deepEqual([param("version"), stored.versions[2].input.plan.costs.feeBps], ["3", "9"]);
   assert.ok(await button("Run approved version").isDisabled());
-  report.push("a changed fee needs a new approval; a conflicting save kept the entries");
+  report.push("a changed fee needs a new approval; a conflicting save kept the entries and could follow the newer version");
 
   // A withdrawn approval: the saved result stays readable and says so; a run is refused.
   stored.reviews.push({ version: 1, decision: "withdrawn", reason: "Feed was replaced", reviewerId: "r", createdAt: time() });

@@ -8,16 +8,16 @@ import { APPROVAL_LABEL, describe, lostAccess, openStudy, reviewStudy, RUN_LABEL
 
 const when = (text: string) => <time dateTime={text}>{text.replace("T", " ").replace(/\.\d+Z$|Z$/, " UTC")}</time>;
 
-export function BacktestStudy({ project, study, version, userId, href, refresh, onLost, onChanged, onEdit, onRun }: {
-  project: string; study: string; version: number; userId: string; href: (next: Address) => string; refresh: number;
+export function BacktestStudy({ project, study, version, userId, reason, onReason, href, refresh, onLost, onChanged, onEdit, onRun }: {
+  project: string; study: string; version: number; userId: string; reason: string; onReason: (reason: string) => void; href: (next: Address) => string; refresh: number;
   onLost: () => void; onChanged: () => void; onEdit: (draft: Draft) => void; onRun: (key: string) => void;
 }) {
   const [load, setLoad] = useState<Load<Study>>(null);
-  const [reason, setReason] = useState("");
   const [problem, setProblem] = useState<Problem>();
   const [busy, setBusy] = useState(false);
-  // One key per intended run. It is kept when an answer is lost, so trying again returns the same run and starts no second one.
-  const key = useRef<string>(null), page = useRef<AbortController>(null);
+  // One key per intended run. This tab keeps it until the run is answered, so clicking again after a lost answer, a hidden
+  // tab or a reload returns the same run and starts no second one.
+  const slot = `gefi-backtest-run/${userId}/${project}/${study}/${version}`, page = useRef<AbortController>(null);
   useEffect(() => { page.current = new AbortController(); return () => page.current?.abort(); }, []);
   useEffect(() => {
     const controller = new AbortController();
@@ -42,10 +42,12 @@ export function BacktestStudy({ project, study, version, userId, href, refresh, 
       return answer;
     } catch { /* the page was left */ }
   }
-  const decide = (decision: string) => act(signal => reviewStudy(project, study, version, { decision, reason: reason.trim() }, signal), () => setReason(""));
+  const decide = (decision: string) => act(signal => reviewStudy(project, study, version, { decision, reason: reason.trim() }, signal), () => onReason(""));
   async function run() {
-    const mark = key.current ??= `bt-${crypto.randomUUID()}`;
-    const answer = await act(signal => startRun(project, study, version, mark, signal), () => { key.current = null; onRun(mark); });
+    const held = sessionStorage.getItem(slot), blocked = saved.runs?.some(row => row.requestKey === held && row.status === "failed");
+    const mark = held && !blocked ? held : `bt-${crypto.randomUUID()}`;
+    sessionStorage.setItem(slot, mark);
+    const answer = await act(signal => startRun(project, study, version, mark, signal), () => { sessionStorage.removeItem(slot); onRun(mark); });
     // A lost answer or a run still going is looked up under its key, never started again.
     if (answer?.kind === "unavailable" || answer?.kind === "refused" && answer.code === "run_in_progress") { setProblem(undefined); onRun(mark); }
   }
@@ -55,7 +57,7 @@ export function BacktestStudy({ project, study, version, userId, href, refresh, 
     <p role="status" data-testid="backtest-approval"><strong>{APPROVAL_LABEL[approval.status]}</strong>
       {approval.reason && `: ${approval.reason}`}{approval.onVersion && approval.onVersion !== version && ` (decided on version ${approval.onVersion}, which has the same content)`}</p>
     {newest !== version && <p className="text-sm">A newer version exists. <Link className={link} scroll={false} href={href({ study, version: newest, run: null })}>Open version {newest}</Link></p>}
-    <Facts rows={[["Strategy", `${describe(strategy)} · ${strategy.quantity} units for ${strategy.holdBars} bars · ${strategy.shortAllowed ? "long and short" : "long only"}`],
+    <Facts rows={[["Strategy", `${describe(strategy)} · ${strategy.quantity} units for ${strategy.holdBars} bars`],
       ["Prices", `${input.feed.id} · version ${input.feed.vintage} · ${input.feed.currency} · synthetic`],
       ["Costs in basis points", `Fee ${plan.costs.feeBps} · half spread ${plan.costs.halfSpreadBps} · impact ${plan.costs.impactBpsPerParticipation} · funding ${plan.costs.fundingBpsAnnual} and borrowing ${plan.costs.borrowBpsAnnual} a year`],
       ["Fill delay", `${plan.costs.latencyBars} ${plan.costs.latencyBars === 1 ? "bar" : "bars"}`], ["Information cut-off", plan.informationCutoff],
@@ -71,7 +73,7 @@ export function BacktestStudy({ project, study, version, userId, href, refresh, 
     <h3 className="font-semibold">Review</h3>
     {mine && approval.status !== "approved" && <p className="text-sm">You saved this content, so someone else has to approve it.</p>}
     <label htmlFor="bt-decision" className="block text-sm font-semibold">Reason for the decision</label>
-    <input id="bt-decision" className={field} value={reason} onChange={event => setReason(event.currentTarget.value)} />
+    <input id="bt-decision" className={field} value={reason} onChange={event => onReason(event.currentTarget.value)} />
     <div className="flex flex-wrap gap-3">
       {!mine && approval.status !== "approved" && <button type="button" className={button} disabled={busy || !reason.trim()} onClick={() => void decide("approved")}>Approve</button>}
       {approval.status !== "rejected" && <button type="button" className={button} disabled={busy || !reason.trim()} onClick={() => void decide("rejected")}>Reject</button>}

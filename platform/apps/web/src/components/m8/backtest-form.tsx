@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { button, Facts, field, panel, ProblemNote } from "./project-backtests";
-import { BacktestInput, lostAccess, money, Preview, previewStudy, RULES, sampleInput, saveStudy, stateText, type Problem, type Rule } from "@/lib/m8/project-backtests";
+import { BacktestInput, listStudies, lostAccess, money, Preview, previewStudy, RULES, sampleInput, saveStudy, stateText, type Problem, type Rule } from "@/lib/m8/project-backtests";
 import { isId } from "@/lib/m8/project-model-registry";
 import type { z } from "zod";
 
@@ -56,10 +56,25 @@ export function BacktestForm({ project, draft, onChange, onSaved, onLost, onClos
       else setPreview({ of: input, data: answer.data });
     } catch { /* replaced by a newer request, or the page was left */ }
   }
+  /** After a conflict: save these entries as the version after the newest one, once the analyst has asked for that. */
+  async function rebase() {
+    const controller = new AbortController();
+    request.current?.abort(); request.current = controller; setBusy("save");
+    try {
+      const answer = await listStudies(project, controller.signal);
+      setBusy(undefined);
+      if (lostAccess(answer)) return onLost();
+      if (answer.kind !== "ok") return setProblem(answer);
+      const newest = answer.data.studies.find(row => row.definitionId === draft.study)?.version;
+      if (!newest) return setProblem({ kind: "not_found" });
+      setProblem(undefined); onChange({ ...draft, head: newest });
+    } catch { /* replaced by a newer request, or the page was left */ }
+  }
+  const conflict = problem?.kind === "refused" && problem.code === "version_conflict";
   const incomplete = !isId(draft.study) ? "Give the study an ID of letters, digits, hyphens or underscores." : !draft.name.trim() ? "Name the study." : !draft.reason.trim() ? "Say why you are saving this version." : !current ? "Preview these settings first." : null;
 
   return <section className={panel} aria-labelledby="backtest-form">
-    <h2 ref={heading} tabIndex={-1} id="backtest-form" className="text-xl font-semibold focus:outline-none">{draft.head === null ? "New study" : `Edit ${draft.study} from version ${draft.from}`}</h2>
+    <h2 ref={heading} tabIndex={-1} id="backtest-form" className="text-xl font-semibold focus:outline-none">{draft.head === null ? "New study" : `Edit ${draft.study} from version ${draft.from}${draft.head === draft.from ? "" : `, to follow version ${draft.head}`}`}</h2>
     <form className="space-y-5" onSubmit={event => { event.preventDefault(); void send("preview"); }}>
       <fieldset className="grid min-w-0 gap-3 sm:grid-cols-2"><legend className="mb-2 font-semibold">Study</legend>
         {draft.head === null && text("study", "Study ID", draft.study, study => onChange({ ...draft, study }), "Used in links. Letters, digits, hyphens and underscores.")}
@@ -100,14 +115,18 @@ export function BacktestForm({ project, draft, onChange, onSaved, onLost, onClos
             {name === "cash" ? "Cash" : `Hold ${name.slice(5)}`}</label>)}</fieldset>
       </fieldset>
       {problem && <ProblemNote problem={problem} />}
+      {conflict && (draft.head === null ? <p className="text-sm">That study ID is taken. Choose another one above.</p> : <div className="space-y-2 text-sm">
+        <p>Look at the newest version in the list above in a new tab, then keep your entries as the version after it, or discard them.</p>
+        <button type="button" className={button} disabled={!!busy} onClick={() => void rebase()}>Keep my entries after the newest version</button></div>)}
       <div className="flex flex-wrap gap-3"><button type="submit" className={button} disabled={!!busy}>{busy === "preview" ? "Checking…" : "Preview exclusions and spend"}</button>
         <button type="button" className={button} onClick={onClose}>Discard changes</button></div>
     </form>
     {current && <div className="space-y-3 border-t border-slate-700 pt-3" data-testid="backtest-preview">
       <h3 ref={result} tabIndex={-1} className="text-lg font-semibold focus:outline-none">Before you save</h3>
-      <p className="text-sm">Results are not shown here, so settings cannot be tuned to them.</p>
+      <p className="text-sm">Results are not shown here, so settings cannot be tuned to them. Orders that lack free cash are found only when the study runs, because that depends on earlier results.</p>
       <Facts rows={[["Decisions", `${current.decisions} from ${current.bars} prices`], ...Object.entries(current.states).map(([state, count]): [string, string] => [stateText(state), String(count)]),
-        ["Orders", `${current.orders} of at most ${current.maxOrders}`], ["Spend", `${money(current.spend.amount, current.spend.currency)}: ${current.spend.reason}`]]} />
+        ["Orders", `${current.orders} of at most ${current.maxOrders}`],
+        ["Enough data to decide", `${current.blocks >= current.blocksNeeded ? "Possibly" : "No"}: at most ${current.blocks} blocks of trades, and ${current.blocksNeeded} are needed`], ["Spend", `${money(current.spend.amount, current.spend.currency)}: ${current.spend.reason}`]]} />
       {current.exclusions.length > 0 && <details><summary className="cursor-pointer text-sm">Excluded decisions ({current.exclusions.length})</summary>
         <ul className="list-disc pl-5 text-sm">{current.exclusions.map(row => <li key={row.id}>{row.id} · {stateText(row.reason)}</li>)}</ul></details>}
     </div>}

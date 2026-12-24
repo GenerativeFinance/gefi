@@ -66,6 +66,8 @@ export function ProjectBacktests() {
   const [refresh, setRefresh] = useState(0);
   // The draft is the analyst's own typing. It survives a lost connection, but not a change of project or lost access.
   const [draft, setDraft] = useState<Draft | null>(null);
+  // So does the reason a reviewer is typing, for the version it is about.
+  const [review, setReview] = useState({ of: "", reason: "" });
 
   const href = useCallback((next: Address & { slot?: string }) => {
     const query = new URLSearchParams(), moved = next.project !== undefined && next.project !== project;
@@ -107,7 +109,7 @@ export function ProjectBacktests() {
   }, [granted, refresh, checks]);
   const list = listed?.project === granted ? listed?.answer : undefined;
   const lost = access.kind === "signed_out" || access.kind === "denied" || list !== undefined && lostAccess(list) || access.kind === "ok" && project !== null && !granted;
-  useEffect(() => { if (lost) { setDraft(null); setListed(now => now && lostAccess(now.answer) ? now : undefined); } }, [lost]);
+  useEffect(() => { if (lost) { setDraft(null); setReview({ of: "", reason: "" }); setListed(now => now && lostAccess(now.answer) ? now : undefined); } }, [lost]);
   /** Any part of the page that learns access is gone clears every part. */
   const onLost = useCallback(() => { setListed(undefined); setDraft(null); recheck(); }, [recheck]);
   const changed = () => setRefresh(n => n + 1);
@@ -133,7 +135,7 @@ export function ProjectBacktests() {
     {granted && <section className={panel} aria-labelledby="backtest-studies" aria-busy={!list}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="backtest-studies" className="text-xl font-semibold">Studies</h2>
-        {list?.kind === "ok" && <button type="button" className={button} onClick={() => { setDraft({ study: "", name: "", reason: "First version", head: null, from: null, input: sampleInput("steady") }); }}>New study</button>}
+        {list?.kind === "ok" && <button type="button" className={button} disabled={draft !== null} onClick={() => { setDraft({ study: "", name: "", reason: "First version", head: null, from: null, input: sampleInput("steady") }); }}>New study</button>}
       </div>
       {!list && <p role="status">Loading studies…</p>}
       {list && list.kind !== "ok" && <ProblemNote problem={list} retry={changed} />}
@@ -141,12 +143,14 @@ export function ProjectBacktests() {
         <ul className="space-y-2" aria-label="Saved studies">{list.data.studies.map(row => <li key={row.definitionId} className="text-sm">
           <Link className={link} scroll={false} aria-current={row.definitionId === study ? "true" : undefined} onClick={() => setDraft(null)} href={href({ study: row.definitionId, version: row.version, run: null })}>{row.name}</Link>
           {" "}· version {row.version} · {APPROVAL_LABEL[row.approval]}</li>)}</ul>)}
+      {list?.kind === "ok" && list.data.studies.length >= 200 && <p className="text-sm">Only the first 200 studies, by ID, are listed.</p>}
     </section>}
 
     {granted && list?.kind === "ok" && access.kind === "ok" && <>
       {draft && <BacktestForm key={`${draft.study}/${draft.from}`} project={granted} draft={draft} onChange={setDraft} onLost={onLost} onClose={() => setDraft(null)}
         onSaved={(saved, at) => { setDraft(null); changed(); go({ study: saved, version: at, run: null }); }} />}
       {!draft && study && (isId(study) && version ? <BacktestStudy key={`${study}/${version}/${checks}`} project={granted} study={study} version={version} userId={access.data.userId}
+        reason={review.of === `${granted}/${study}/${version}` ? review.reason : ""} onReason={reason => setReview({ of: `${granted}/${study}/${version}`, reason })}
         href={href} refresh={refresh} onLost={onLost} onChanged={changed} onEdit={setDraft} onRun={key => go({ run: key })} /> : <ProblemNote problem={{ kind: "invalid_identity" }} />)}
       {!draft && run && (isId(run) ? <BacktestRun key={`${run}/${checks}`} project={granted} run={run} slot={slot} refresh={refresh} compare={compare} onLost={onLost} onSettled={changed} onCompare={keys => go({ compare: keys })} />
         : <ProblemNote problem={{ kind: "invalid_identity" }} />)}

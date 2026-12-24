@@ -18,7 +18,7 @@ export type BacktestInput = z.infer<typeof BacktestInput>;
 const Approval = z.enum(["draft", "approved", "rejected", "withdrawn"]);
 const Exclusions = z.array(z.object({ id: z.string(), reason: z.string() }));
 const Interval = z.object({ lower: z.number(), upper: z.number(), level: z.number() }).nullable();
-export const Preview = z.object({ decisions: z.number(), states: z.record(z.string(), z.number()), exclusions: Exclusions, orders: z.number(), maxOrders: z.number(), bars: z.number(),
+export const Preview = z.object({ decisions: z.number(), states: z.record(z.string(), z.number()), exclusions: Exclusions, orders: z.number(), maxOrders: z.number(), bars: z.number(), blocks: z.number(), blocksNeeded: z.number(),
   spend: z.object({ amount: Amount, currency: z.string(), reason: z.string() }) });
 export const Studies = z.object({ studies: z.array(z.object({ definitionId: Id, version: Version, name: z.string(), createdAt: z.string(), approval: Approval })) });
 const RunStatus = z.enum(["succeeded", "failed", "running", "abandoned"]);
@@ -33,7 +33,7 @@ const Result = z.object({ strategy: Strategy, feed: Feed, dataSha256: Sha, limit
   summary: z.object({ gross: Amount, net: Amount, closingCash: Amount, costs: z.record(z.string(), Amount) }),
   setup: z.object({ plan: Plan, from: z.string(), to: z.string() }),
   result: z.object({ status: z.string(), statusReason: z.string(), counts: z.object({ planned: z.number(), observed: z.number(), excluded: z.number() }), exclusions: Exclusions,
-    benchmarks: z.record(z.string(), z.object({ status: z.string(), uncertainty: z.object({ interval: Interval }) })) }) });
+    benchmarks: z.record(z.string(), z.object({ status: z.string(), statusReason: z.string(), uncertainty: z.object({ interval: Interval }) })) }) });
 const Attempt = z.object({ definitionId: Id, version: Version, attempt: z.number(), status: RunStatus, reason: z.string().nullable(), startedAt: z.string(), finishedAt: z.string().nullable(),
   inputSha256: Sha, resultSha256: Sha.nullable(), producerSha256: Sha, environmentSha256: Sha, approvalNow: Approval, result: Result.nullable() })
   .refine(attempt => (attempt.status === "succeeded") === (attempt.result !== null), "a completed attempt has a result and no other does");
@@ -46,7 +46,7 @@ export const Attempts = z.unknown().transform((given, context) => {
   return z.NEVER;
 });
 export const Compared = z.object({ comparison: z.object({ builds: z.array(Strategy).length(2), currency: z.string(), directionChanges: z.boolean(), pooled: z.null(), pooledReason: z.string(),
-  feeds: z.array(z.object({ feed: z.object({ id: Id, vintage: z.string() }), runs: z.array(Id).length(2), net: z.array(Amount).length(2), difference: Amount, meanDifferenceInterval: Interval, leader: Id.nullable(),
+  feeds: z.array(z.object({ feed: z.object({ id: Id, vintage: z.string() }), runs: z.array(Id).length(2), net: z.array(Amount).length(2), difference: Amount, meanDifferenceInterval: Interval, leader: Id.nullable(), undecided: z.string().nullable(),
     matchedSlots: z.number(), matchedDates: z.number(), leftOut: z.array(z.string()), largest: z.array(z.object({ slot: z.string(), difference: Amount, signals: z.array(z.number().nullable()).length(2) })) })) }),
   runs: z.array(z.object({ key: Id, approvalNow: Approval })) });
 export type Compared = z.infer<typeof Compared>;
@@ -60,20 +60,27 @@ export const lostAccess = (answer: { kind: string }) => answer.kind === "signed_
 const REASONS: Record<string, string> = {
   definition_not_approved: "This version is not approved now, so it was not run. A reviewer has to approve it first.",
   independent_reviewer_required: "You saved this content, so someone else has to approve it.",
-  version_conflict: "Someone saved a newer version while you were editing. Your entries are kept. Open the newest version to compare before you save again.",
+  version_conflict: "Someone saved a newer version while you were editing. Your entries are kept.",
   nothing_changed: "Nothing differs from the version you started from.",
   already_decided: "That decision is already recorded.", nothing_to_withdraw: "There is no approval to withdraw.",
   run_in_progress: "This run has already started.", definition_of_another_kind: "That study ID belongs to another kind of model. Choose a different one.",
   request_invalid: "Some entries are missing or have the wrong format.", backtest_request_too_large: "This study has too much price data.",
   INPUT_TOO_LARGE: "This study has too much price data.", DATA_NOT_PERMITTED: "Only synthetic feeds can be used.", COSTS_REQUIRED: "Declare a fee, spread or impact cost. A free backtest is not accepted.",
   SAME_BAR_FILL: "Set the fill delay to at least one bar. A signal cannot be filled at the price that produced it.", AFTER_CUTOFF: "Some prices are later than the information cut-off.",
-  BENCHMARK_REQUIRED: "Choose at least one supported benchmark.", OVERLAP_NOT_COVERED: "Raise the block length. More trades are open at once than it covers.",
+  BENCHMARK_REQUIRED: "Choose at least one supported benchmark.", OVERLAP_NOT_COVERED: "The block length must be at least the number of trades open at once. A longer block needs more trades to decide anything.",
   BUDGET_EXCEEDED: "The strategy would place more orders than you allowed.", FAST_NOT_BELOW_SLOW: "The fast window must be shorter than the slow one.",
-  STRATEGY_INVALID: "Check the quantity and holding period.", PLAN_INVALID: "Check the cut-off, participation and block length.", CALENDAR_MISMATCH: "Every asset needs the same dates, in order.",
+  STRATEGY_INVALID: "Check the quantity and holding period.", PLAN_INVALID: "Check the cut-off (written like 2027-12-31T00:00:00Z), participation and block length.", CALENDAR_MISMATCH: "Every asset needs the same dates, in order.",
   SETUP_DIFFERS: "These runs used different costs, dates, benchmarks or sizes, so their results cannot be compared.", RUNTIME_DIFFERS: "These runs were calculated by different software, so they cannot be compared.",
+  backtest_busy: "Several previews are running already. Try again in a moment.", NUMBER_INVALID: "One of the amounts is not a plain number.",
   COMPARISON_INVALID: "Choose exactly two strategies, and run both on every feed.", RUN_INCOMPLETE: "One of these runs is incomplete.", RUN_NOT_FINISHED: "One of these runs has no result.",
 };
-export const reasonText = (code: string) => REASONS[code] ?? `The request was refused (${code}).`;
+const FIELDS: Record<string, string> = { "strategy.fastBars": "Fast window", "strategy.slowBars": "Slow window", "strategy.quantity": "Units per trade", "strategy.holdBars": "Holding period",
+  "plan.costs.feeBps": "Fee", "plan.costs.halfSpreadBps": "Half spread", "plan.costs.impactBpsPerParticipation": "Impact at 100% of volume", "plan.costs.fundingBpsAnnual": "Funding, yearly",
+  "plan.costs.borrowBpsAnnual": "Borrowing, yearly", "plan.costs.latencyBars": "Fill delay", "plan.informationCutoff": "Information cut-off", "plan.openingCash": "Opening cash",
+  "plan.maxParticipation": "Largest share of a day's volume", "plan.blockLength": "Block length", maxOrders: "Most orders allowed" };
+/** A refusal code in words. A refused entry is named as the form names it. */
+export const reasonText = (code: string, field?: string) => code === "FIELD_INVALID" ? `Check “${FIELDS[field ?? ""] ?? (field || "the input")}”. Use a plain number of zero or more, such as 1.5, with no comma.`
+  : REASONS[code] ?? `The request was refused (${code}).`;
 
 export async function call<T>(projectId: string, path: string, schema: z.ZodType<T>, signal: AbortSignal, send?: { body: unknown; key?: string }, fetcher: typeof fetch = fetch): Promise<Answer<T>> {
   let response: Response;
@@ -87,8 +94,8 @@ export async function call<T>(projectId: string, path: string, schema: z.ZodType
   const body: unknown = await response.json().catch(() => undefined);
   signal.throwIfAborted();
   if (response.ok) { const parsed = schema.safeParse(body); return parsed.success ? { kind: "ok", data: parsed.data } : { kind: "malformed" }; }
-  const refusal = z.object({ error: z.string(), detail: z.object({ code: z.string() }).optional().catch(undefined) }).safeParse(body);
-  if ([400, 409, 413].includes(response.status) && refusal.success) { const code = refusal.data.detail?.code ?? refusal.data.error; return { kind: "refused", code, text: reasonText(code) }; }
+  const refusal = z.object({ error: z.string(), detail: z.object({ code: z.string(), field: z.string().optional() }).optional().catch(undefined) }).safeParse(body);
+  if ([400, 409, 413, 429].includes(response.status) && refusal.success) { const code = refusal.data.detail?.code ?? refusal.data.error; return { kind: "refused", code, text: reasonText(code, refusal.data.detail?.field) }; }
   return { kind: failureFor(response.status) };
 }
 const versionPath = (study: string, version: number) => `/studies/${encodeURIComponent(study)}/versions/${version}`;
@@ -108,10 +115,10 @@ export const compareRuns = (project: string, runs: string[], signal: AbortSignal
 
 export const RUN_LABEL: Record<z.infer<typeof RunStatus>, string> = { succeeded: "Completed", failed: "Blocked", running: "Running", abandoned: "Interrupted" };
 export const APPROVAL_LABEL: Record<z.infer<typeof Approval>, string> = { draft: "Awaiting review", approved: "Approved", rejected: "Rejected", withdrawn: "Approval withdrawn" };
-const STATES: Record<string, string> = { traded: "Traded", flat: "No position", no_signal_yet: "Not enough prices yet", no_eligible_price: "Excluded: no later price to fill at", over_capacity: "Excluded: too large for the day's volume", not_funded: "Excluded: not enough free cash", not_in_universe_at_entry: "Excluded: not in the universe that day" };
+const STATES: Record<string, string> = { traded: "Traded", fillable: "Could be filled, if cash is free", flat: "No position", no_signal_yet: "Not enough prices yet", no_eligible_price: "Excluded: no later price to fill at", over_capacity: "Excluded: too large for the day's volume", not_funded: "Excluded: not enough free cash", not_in_universe_at_entry: "Excluded: not in the universe that day" };
 export const stateText = (state: string) => STATES[state] ?? `Excluded: ${state.replaceAll("_", " ")}`;
 export const COST_LABEL: Record<string, string> = { fees: "Fees", spread_slippage: "Spread and slippage", funding_borrow: "Funding and borrowing", latency: "Cost of fill delay" };
-export const describe = (s: z.infer<typeof Strategy>) => `${RULES[s.rule]} ${s.fastBars}/${s.slowBars}`;
+export const describe = (s: z.infer<typeof Strategy>) => `${RULES[s.rule]} ${s.fastBars}/${s.slowBars}, ${s.shortAllowed ? "long and short" : "long only"}`;
 
 /** An exact decimal or fraction rounded half away from zero to cents, without passing through a float. */
 export function money(value: string, currency: string): string {
@@ -120,7 +127,7 @@ export function money(value: string, currency: string): string {
   const digits = String(cents).padStart(3, "0");
   return `${negative && cents ? "−" : ""}${digits.slice(0, -2).replace(/\B(?=(\d{3})+$)/g, ",")}.${digits.slice(-2)} ${currency}`;
 }
-export const range = (interval: z.infer<typeof Interval>, currency: string) => interval === null ? "Not enough dates for an interval"
+export const range = (interval: z.infer<typeof Interval>, currency: string) => interval === null ? "Not enough data for an interval"
   : `${interval.lower.toFixed(2)} to ${interval.upper.toFixed(2)} ${currency} (${Math.round(interval.level * 100)}%)`.replaceAll("-", "−");
 
 /** The run keys in an address, at most eight and each once. */
@@ -138,7 +145,7 @@ export function sampleInput(kind: "steady" | "delayed"): BacktestInput {
   const bars = samplePath(kind);
   return { schemaVersion: "gefi.backtest-input.v1", feed: { id: kind, vintage: "2027-05-05", currency: "USD", classification: "synthetic" },
     strategy: { rule: "time_series_momentum", fastBars: 1, slowBars: 2, quantity: "10", holdBars: 2, shortAllowed: true },
-    plan: { informationCutoff: "2027-12-31T00:00:00Z", benchmarks: ["cash"], openingCash: "100000", maxParticipation: "0.1", blockLength: 3,
+    plan: { informationCutoff: "2027-12-31T00:00:00Z", benchmarks: ["cash"], openingCash: "100000", maxParticipation: "0.1", blockLength: 2,
       costs: { id: "declared", feeBps: "1", halfSpreadBps: "2", impactBpsPerParticipation: "10", latencyBars: 1, fundingBpsAnnual: "300", borrowBpsAnnual: "500" } },
     bars: { AAA: bars }, universe: { AAA: [bars[0]!.date, bars.at(-1)!.date] }, maxOrders: 100 };
 }
