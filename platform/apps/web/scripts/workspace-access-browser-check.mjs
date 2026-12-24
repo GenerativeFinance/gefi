@@ -139,6 +139,17 @@ for (const stream of [next.stdout, next.stderr])
 
 const extension = await mkdtemp(join(tmpdir(), "gefi-workspace-zoom-"));
 let context;
+// Fail if `promise` takes longer than `ms`. The timer stops once it settles, so it cannot fail a check that has passed.
+const within = async (promise, ms, message) => {
+  const timer = new AbortController();
+  try {
+    await Promise.race([promise, wait(ms, undefined, { signal: timer.signal }).then(() => assert.fail(message), (error) => {
+      if (error.name !== "AbortError") throw error;
+    })]);
+  } finally {
+    timer.abort();
+  }
+};
 try {
   let ready = false;
   for (let i = 0; i < 80 && next.exitCode === null; i++) {
@@ -479,21 +490,13 @@ try {
 
   holdProjects = true;
   await select.selectOption("alpha");
-  await Promise.race([
-    held.promise,
-    wait(4000).then(() =>
-      assert.fail("The older request never reached discovery"),
-    ),
-  ]);
+  await within(held.promise, 4000, "The older request never reached discovery");
   await shown(/Checking workspace access/);
   assert.equal(await page.getByText(organizationA).count(), 0);
   token = "second";
   await refresh.click();
   await shown(/previous project is no longer available/);
-  await Promise.race([
-    disconnected.promise,
-    wait(2000).then(() => assert.fail("The older request was not cancelled")),
-  ]);
+  await within(disconnected.promise, 2000, "The older request was not cancelled");
   release.resolve();
   assert.equal(await page.getByText(organizationA).count(), 0);
   await page.getByText(organizationB).waitFor();

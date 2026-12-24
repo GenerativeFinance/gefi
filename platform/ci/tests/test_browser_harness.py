@@ -13,14 +13,18 @@ Live runs against a built app are recorded on #1230; they need a browser and are
 """
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 BROWSER = ROOT / "platform" / "ci" / "browser"
+sys.path.insert(0, str(BROWSER))
+import selection  # noqa: E402
 NODE = shutil.which("node")
 
 
@@ -229,11 +233,21 @@ class ShapeTests(unittest.TestCase):
             for secret in ("GITHUB_TOKEN", "GH_TOKEN", "CLOUDFLARE_API_TOKEN", "secrets."):
                 self.assertNotIn(secret, text, name)
 
-    def test_no_workflow_runs_the_harness_yet(self):
-        # Wiring is S02's (central CI) and waits on #1230's owner decisions 2 and 3. Replace this guard when it lands.
+    def test_only_the_informational_workflow_runs_the_harness_and_it_holds_no_credential(self):
+        # #1230 owner decisions 2 and 3 as wired: pull requests that reach the web app, and the runner's own Chrome.
         callers = [p.name for p in (ROOT / ".github" / "workflows").glob("*.y*ml")
-                   if "ci/browser/" in p.read_text()]
-        self.assertEqual(callers, [])
+                   if "ci/browser/" in "".join(line for line in p.read_text().splitlines(True) if " run:" in line or "node " in line)]
+        self.assertEqual(callers, ["browser-ci.yml"])
+        text = (ROOT / ".github" / "workflows" / "browser-ci.yml").read_text()
+        self.assertEqual(re.findall(r"^\s+(\S+: (?:read|write|none))$", text, re.M), ["contents: read"])
+        for word in ("secrets.", "GITHUB_TOKEN", "github.token", "pull_request_target", "playwright install", "continue-on-error"):
+            self.assertNotIn(word, text)
+        self.assertIn("persist-credentials: false", text)
+
+    def test_the_workflow_runs_for_exactly_the_paths_the_selection_names(self):
+        text = (ROOT / ".github" / "workflows" / "browser-ci.yml").read_text()
+        paths = text.split("    paths:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertEqual(tuple(re.findall(r'^      - "(.+)"$', paths, re.M)), selection.PR_PATHS)
 
 
 if __name__ == "__main__":
