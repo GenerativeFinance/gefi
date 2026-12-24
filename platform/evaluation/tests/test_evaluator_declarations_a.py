@@ -560,5 +560,96 @@ class TransactionMonitoringEvaluators(Checks, unittest.TestCase):
         self.assertIn("Jane Doe", result["sentences"][0]["text"])
 
 
+SCORES, LOCAL, HASHES = "claim-score-eval-1.0.0", "claim-image-eval-localisation-1.0.0", "claim-image-eval-hash-robustness-1.0.0"
+
+
+class ClaimImageEvaluators(Checks, unittest.TestCase):
+    NAMES = dict.fromkeys((SCORES, LOCAL, HASHES), ("GF-M12", 125))
+    MAPS = {"imageQuality", "captureSource", "byPerturbationType", "byImageQuality", "byTypeAndQuality"}
+    CODES = {
+        SCORES: ENVELOPE + [
+            ("INVALID_JSON_INPUT", put("records.0.score", NAN), False), ("INVALID_ID", put("records.0.claimantId", ""), False), ("INVALID_TIMESTAMP", put("asOf", "2026-07-01"), False),
+            ("INVALID_TIMESTAMP", put("records.0.labelledAt", "2026-02-30T00:00:00Z"), True), ("BUCKET_COUNT", put("imageQualityBuckets", []), False), ("DUPLICATE_BUCKET", again("imageQualityBuckets"), False),
+            ("INVALID_INTEGER", put("reliabilityBins", 101), False), ("INVALID_INTEGER", put("nearDuplicateThreshold", 17), True), ("INVALID_BUDGET", put("referralBudgets", [0]), False),
+            ("INVALID_BUDGET", put("referralBudgets", [2001]), False), ("RECORD_COUNT", put("records", []), False), ("DUPLICATE_RECORD_ID", again("records"), True), ("INVALID_PARTITION", put("records.0.partition", "holdout"), False),
+            ("LABEL_TIME_WITHOUT_LABEL", put("records.0.label", None), True), ("INVALID_LABEL", put("records.0.label", 1), False), ("LABEL_TIME_REQUIRED", put("records.0.labelledAt", None), True),
+            ("UNKNOWN_BUCKET", put("records.0.imageQuality", "blurred"), True), ("INVALID_DECIMAL", put("records.0.score", "9e-1"), False), ("DECIMAL_RANGE", put("records.0.score", "1000001"), False),
+            ("SCORE_RANGE", put("records.0.score", "1.01"), False), ("INVALID_HASH_BITS", put("hashBits", 32), False), ("INVALID_HASH", put("hashBits", 128), True), ("INVALID_HASH", put("records.0.perceptualHash", "F" * 16), False)],
+        LOCAL: ENVELOPE + [
+            ("INVALID_JSON_INPUT", put("iouThreshold", NAN), False), ("INVALID_ID", put("regions.0.imageId", ""), False), ("INVALID_TIMESTAMP", put("asOf", "2026-07-01T24:00:00Z"), False),
+            ("INVALID_DECIMAL", put("regions.0.predicted.0", 0), False), ("DECIMAL_RANGE", put("iouThreshold", "1000001"), False), ("IOU_THRESHOLD_RANGE", put("iouThreshold", "0"), True), ("IOU_THRESHOLD_RANGE", put("iouThreshold", "1.1"), False),
+            ("REGION_COUNT", put("regions", []), False), ("DUPLICATE_REGION_ID", again("regions"), True), ("INVALID_REGION", put("regions.0.predicted.2", "0"), True), ("INVALID_REGION", put("regions.0.predicted.2", "1.5"), False),
+            ("INVALID_REGION", put("regions.0.predicted.3"), False), ("ANNOTATION_TIME_WITHOUT_REFERENCE", put("regions.0.reference", None), True), ("ANNOTATION_TIME_REQUIRED", put("regions.0.referenceAnnotatedAt", None), True)],
+        HASHES: ENVELOPE + [
+            ("INVALID_JSON_INPUT", put("originals.0.perceptualHash", NAN), False), ("INVALID_ID", put("variants.0.id", ""), False), ("INVALID_HASH_BITS", put("hashBits", 65), False), ("INVALID_INTEGER", put("nearDuplicateThreshold", 17), True),
+            ("INVALID_INTEGER", put("nearDuplicateThreshold", 65), False), ("PERTURBATION_COUNT", put("perturbationTypes", []), False), ("DUPLICATE_PERTURBATION", again("perturbationTypes"), True),
+            ("INVALID_PERTURBATION_CATEGORY", put("perturbationTypes.0.category", "rotation"), False), ("BUCKET_COUNT", put("imageQualityBuckets", []), False), ("DUPLICATE_BUCKET", again("imageQualityBuckets"), False),
+            ("ORIGINAL_COUNT", put("originals", []), False), ("DUPLICATE_ORIGINAL_ID", again("originals"), True), ("UNKNOWN_BUCKET", put("originals.0.imageQuality", "blurred"), True), ("INVALID_HASH", put("hashBits", 256), True),
+            ("INVALID_HASH", put("variants.0.perceptualHash", "0" * 15), False), ("VARIANT_COUNT", put("variants", []), False), ("DUPLICATE_VARIANT_ID", again("variants"), True), ("UNKNOWN_ORIGINAL", put("variants.0.originalId", "O9"), True),
+            ("UNKNOWN_PERTURBATION", put("variants.0.perturbationType", "blur"), True)]}
+
+    UNREACHED = {SCORES: {"IMAGE_COUNT", "DUPLICATE_IMAGE_ID"}}  # record count and ids are checked first, with the same limits
+
+    def test_score_metrics_worked_by_hand(self):
+        result = self.rows[SCORES][1]["output"]
+        metrics, baseline = result["metrics"], result["baseline"]
+        # E has no score and F's label is late. Left: A 0.9 true, B 0.6 false, C 0.6 true, D 0.2 false.
+        self.assertEqual(result["counts"], {"testRecords": 6, "testLabelsWithheldOrMissing": 1, "testAbstentions": 1, "evaluated": 4})
+        self.assertEqual([(fr(p["threshold"]), fr(p["precision"]), fr(p["recall"])) for p in metrics["prCurve"]], [(F(9, 10), 1, F(1, 2)), (F(3, 5), F(2, 3), 1), (F(1, 5), F(1, 2), 1)])
+        self.assertEqual(fr(metrics["averagePrecision"]), F(1, 2) * 1 + F(1, 2) * F(2, 3))
+        self.assertEqual(fr(metrics["brier"]), F(1 + 36 + 16 + 4, 400))
+        # Two bins: D alone (0.2 against 0) and A, B, C (mean 0.7 against 2/3).
+        table = metrics["reliability"]["table"]
+        self.assertEqual([(b["count"], fr(b["gap"])) for b in table], [(1, F(-1, 5)), (3, F(2, 3) - F(7, 10))])
+        self.assertEqual(fr(metrics["reliability"]["expectedCalibrationError"]), F(1, 4) * F(1, 5) + F(3, 4) * F(1, 30))
+        # Top 1 is A. Top 2 adds B, which ties with C.
+        self.assertEqual([(fr(b["precision"]), fr(b["recall"]), fr(b["falseInvestigationRate"]), b["tiesAtCut"]) for b in metrics["referralBudgets"]], [(1, F(1, 2), 0, 0), (F(1, 2), F(1, 2), F(1, 2), 1)])
+        # One of four training labels is true. Squared errors: 9/16 twice and 1/16 twice.
+        self.assertEqual([fr(baseline[k]) for k in ("constantScore", "averagePrecision", "brier")], [F(1, 4), F(1, 2), F(5, 16)])
+        strata = result["robustnessStrata"]
+        self.assertEqual([fr(strata["imageQuality"][q]["brier"]) for q in ("high", "low")], [F(37, 200), F(1, 10)])
+        self.assertIsNone(strata["captureSource"]["scanner"]["averagePrecision"])
+
+    def test_a_split_leak_returns_no_metrics(self):
+        for change in (put("records.6.claimantId", "PA"), put("records.6.deviceId", "DA"), put("records.6.perceptualHash", "0" * 15 + "f")):
+            result = self.result(SCORES, change)
+            self.assertEqual((result["evaluationStatus"], result["metrics"], "baseline" in result), ("blocked_split_leakage", None, False))
+        forged = {**result, "metrics": self.rows[SCORES][1]["output"]["metrics"]}
+        self.assertFalse(self.rows[SCORES][4].is_valid(forged))
+        self.assertEqual(self.result(SCORES, put("records.6.deviceId", None))["splitCheck"]["status"], "unverified_missing_metadata")
+
+    def test_one_claim_in_both_partitions_is_not_detected_as_declared(self):
+        result = self.result(SCORES, put("records.6.claimId", "CA"))
+        self.assertEqual((result["splitCheck"]["status"], result["splitVerified"]), ("clean", True))
+
+    def test_localisation_worked_by_hand(self):
+        result = self.rows[LOCAL][1]["output"]
+        # G1 covers half of the full image. G2: 0.2 x 0.5 shared, 0.2 + 0.2 - 0.1 = 0.3 in all. G3 is identical.
+        self.assertEqual([(r["id"], fr(r["iou"]), r["hit"], fr(r["baselineIou"])) for r in result["records"] if r["status"] == "evaluated"],
+                         [("G1", F(1, 2), True, 1), ("G2", F(1, 3), False, F(1, 5)), ("G3", 1, True, F(1, 4))])
+        self.assertEqual((fr(result["metrics"]["meanIou"]), fr(result["metrics"]["hitRate"])), (F(11, 18), F(2, 3)))
+        self.assertEqual((fr(result["baseline"]["meanIou"]), fr(result["baseline"]["hitRate"])), (F(29, 60), F(1, 3)))
+        # Five of six references are admitted. G4 has no prediction and G5 no reference.
+        self.assertEqual((fr(result["abstentionRate"]), result["counts"]["withheldIds"]), (F(2, 5), ["G6"]))
+
+    def test_hash_retention_worked_by_hand(self):
+        result = self.rows[HASHES][1]["output"]
+        self.assertEqual([r.get("hammingDistance") for r in result["variants"]], [0, 2, 8, 4, None, None])
+
+        def group(row):
+            return row["evaluated"], fr(row["retentionRate"]), fr(row["baselineRetentionRate"]), fr(row["meanDistance"])
+        self.assertEqual(group(result["pooled"]), (4, F(3, 4), F(1, 4), F(14, 4)))
+        self.assertEqual(group(result["byPerturbationType"]["jpeg"]), (3, 1, F(1, 3), 2))
+        self.assertEqual(group(result["byCategory"]["crop"]), (1, 0, 0, 8))
+        self.assertEqual(group(result["byCategory"]["legitimate_edit"]), (0, None, None, None))
+        self.assertEqual(group(result["byImageQuality"]["high"]), (3, F(2, 3), F(1, 3), F(10, 3)))
+        self.assertEqual(result["abstentions"], {"original_hash_missing": 1, "variant_hash_missing": 1, "both_hashes_missing": 0})
+
+    def test_names_that_crash_the_producer_are_excluded(self):
+        for field in ("originalId", "perturbationType"):
+            for bad in ([], {}):
+                self.refused_by_schema_and_untyped(HASHES, put(f"variants.0.{field}", bad), TypeError)
+
+
 if __name__ == "__main__":
     unittest.main()
