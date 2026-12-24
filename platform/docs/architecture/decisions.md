@@ -7,14 +7,14 @@ files that do). Session 01 maintains this file; other sessions submit updates to
 than starting another register.
 
 Snapshot: 24 December 2026 (day 10 of the plan), `main` at `a81d2693`; issue comments read on
-24 December (evidence keys in section 1). **Thirty-one of the 44 questions in #1254 to #1258 have an
-owner answer**: all of #1254 (1254-1 to 1254-6), all of #1255 parts 1 and 3 (1255-1a to 1255-1g,
-1255-3a to 1255-3c), hosting, identity provider, token verifier and session issuer (1256-1 to
-1256-4), data held before the gate and retention after it (1257-1, 1257-2), and the whole evidence
-and gate policy (1258-1 to 1258-9). Counsel has not reviewed the six #1254 answers or the two #1257
-answers. One default applies, since 15 December 2026: the partner-results store (1255-2d),
-recorded as "default applied, not decided". The other 12 questions are open, and their default date
-is 28 January 2027.
+24 December (evidence keys in section 1). **Thirty-five of the 44 questions in #1254 to #1258 have an
+owner answer**: all of #1254 (1254-1 to 1254-6), all of #1255 (1255-1a to 1255-3c), hosting,
+identity provider, token verifier and session issuer (1256-1 to 1256-4), data held before the gate
+and retention after it (1257-1, 1257-2), and the whole evidence and gate policy (1258-1 to 1258-9).
+Counsel has not reviewed the six #1254 answers or the two #1257 answers, and legal has not reviewed
+the four answers to #1255 part 2. No default applies: the one that did, for the partner-results
+store (1255-2d) from 15 December 2026, was replaced by the owner's answer on 24 December. The other
+9 questions are open, and their default date is 28 January 2027.
 [`decision-request-2026-12-23.md`](decision-request-2026-12-23.md) asks for them in one place.
 
 ## How to read and update a row
@@ -48,7 +48,7 @@ is 28 January 2027.
 
 | Key | What was read | Result |
 |---|---|---|
-| E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 24 Dec 2026 | All six rows of #1254 are answered (E-1254A); its other comment is a work claim. #1255, #1256 and #1257 each have an answer to some of their rows (E-1255A, E-1255B, E-1255C, E-1255D, E-1256A, E-1256B, E-1257A); their other rows have none. All nine rows of #1258 are answered (E-1258A, E-1258B). [An input on a Cloudflare option](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7746283434) on #1256 is not an answer. |
+| E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 24 Dec 2026 | All six rows of #1254 are answered (E-1254A); its other comment is a work claim. All 14 rows of #1255 are answered (E-1255A to E-1255E). #1256 and #1257 each have an answer to some of their rows (E-1256A, E-1256B, E-1257A); their other rows have none. All nine rows of #1258 are answered (E-1258A, E-1258B). [An input on a Cloudflare option](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7746283434) on #1256 is not an answer. |
 | E-1254A | [#1254 comment 8034925639](https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639), 24 Dec 2026 | The owner's answer to all six rows, given in their Session S01 chat and recorded by that session: the proposed defaults, accepted. It says counsel has not reviewed them and that which jurisdiction is "home" was not asked. It registers nothing and approves no spending. |
 | E-1255A | [#1255 comment 7973674981](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-7973674981), 23 Dec 2026 | The repository owner's answer to the first row of part 1, given in their Session 06 chat and recorded by that session on their behalf. The comment says the other six rows and parts 2 and 3 were not asked; the catalogue row was answered later (E-1255B). |
 | E-1255B | [#1255 comment 8008717545](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8008717545), 23 Dec 2026 | The owner's answer to the catalogue row, given in their Session 10 chat and recorded by that session. The other open rows were not asked. |
@@ -58,8 +58,9 @@ is 28 January 2027.
 | E-1258A | [#1258 comment 7973674200](https://github.com/GenerativeFinance/gefi/issues/1258#issuecomment-7973674200), 23 Dec 2026 | The owner's answer to rows 1 to 4, recorded the same way: the proposed defaults, accepted. Rows 5 to 9 were answered later (E-1258B). |
 | E-1258B | [#1258 comment 8008707435](https://github.com/GenerativeFinance/gefi/issues/1258#issuecomment-8008707435), 23 Dec 2026 | The owner's answer to rows 5 to 9, given in their Session 06 chat and recorded by that session: the proposed defaults, accepted. It names no reviewer, commissions no test and approves no spending. |
 | E-1255C | [#1255 comment 8028505431](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8028505431), 24 Dec 2026 | The owner's answer to the five remaining rows of part 1, given in their Session 03 chat and recorded by that session. It says all five are decided, not defaulted, and that parts 2 and 3 are still open; part 3 was answered later that day (E-1255D). |
-| E-1255D | [#1255 comment 8030643201](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8030643201), 24 Dec 2026 | The owner's answer to all three rows of part 3, given in their Session S01 chat and recorded by that session: the proposed defaults, accepted. It changes nobody's access and archives nothing. Part 2 was not asked. |
-| E-1255P2 | #1255 body, heading "Part 2. Commercial route and partner-results store (founder with legal; answer by 28 January 2027, day 45; the store default applies from day 1)", and its rule "With no answer by a part's date, work proceeds on its default and #1250 records 'default applied, not decided'" | The store row's default applies from day 1, 15 December 2026. The other three part 2 rows default on 28 January 2027. |
+| E-1255D | [#1255 comment 8030643201](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8030643201), 24 Dec 2026 | The owner's answer to all three rows of part 3, given in their Session S01 chat and recorded by that session: the proposed defaults, accepted. It changes nobody's access and archives nothing. Part 2 was answered later that day (E-1255E). |
+| E-1255E | [#1255 comment 8035012582](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8035012582), 24 Dec 2026 | The owner's answer to all four rows of part 2, given in their Session S01 chat and recorded by that session: the proposed defaults, accepted. It says legal has not reviewed them, sets no price and approves no spending. |
+| E-1255P2 | #1255 body, heading "Part 2. Commercial route and partner-results store (founder with legal; answer by 28 January 2027, day 45; the store default applies from day 1)", and its rule "With no answer by a part's date, work proceeds on its default and #1250 records 'default applied, not decided'" | The store row's default applied from day 1, 15 December 2026, until the owner answered on 24 December (E-1255E). The other three part 2 rows were answered before their default date. |
 | E-1250 | `gh api repos/GenerativeFinance/gefi/issues/1250/comments`, 22 Dec 2026, 18:50 UTC | 6 comments. One records an applied default, for 1255-2d (15 Dec 2026): https://github.com/GenerativeFinance/gefi/issues/1250#issuecomment-7740400990. The others are migration numbers, two copies of the #1288 claims sweep, a roadmap handoff and an evidence handoff. None records an answer. |
 | E-ADR2 | `ADR-0002-deployment-and-identity.md` on `main`; PR #1351; PR #1420 | ADR-0002 merged on 15 December 2026 (#1351, merge `fa81f526`) with status "Proposed (draft). Not accepted. No row below is decided." Merging it recorded no answer. #1420, a note saying so, merged on 22 December 2026. |
 | E-ADR3 | `ADR-0003-bias-control-layer.md` | Drafted 22 December 2026 as a proposal; accepted for rows 1258-5 and 1258-6 on the owner's answer of 23 December 2026 (E-1258B). |
@@ -105,27 +106,24 @@ deciders and three dates (E-1255P2).
 | [1255-1e](https://github.com/GenerativeFinance/gefi/issues/1255) | 1 · Catalogue | Founder | 24 Dec 2026 | Closed at GF-M92 for 90 days | **answered** 23 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8008717545); the 308 proposals of #1541 stay outside the catalogue, whose evidenced total stays 92 | E-1255B | all model lanes |
 | [1255-1f](https://github.com/GenerativeFinance/gefi/issues/1255) | 1 · Model owners | Founder | 24 Dec 2026 | One accountable owner per pack model (#1278) | **answered** 24 Dec 2026: [recorded answer](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8028505431): the repository owner, for GF-M31, GF-M32 and GF-M38; every other model stays "unassigned" | E-1255C | #1278 |
 | [1255-1g](https://github.com/GenerativeFinance/gefi/issues/1255) | 1 · Next workflow | Founder | 24 Dec 2026 | Fund (GF-M39 to GF-M40) once #775 merges (merged 20 Dec 2026; GF-M40 still waits on #1247) | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8028505431) | E-1255C, E-775 | #1279 |
-| [1255-2a](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Pilot route | Founder with legal | 28 Jan 2027 (day 45) | Fixed fee invoiced off-platform, after the #1254 entity trigger | open | E-1255 | #1251, #1233 |
-| [1255-2b](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Prices, trials, creator rewards | Founder with legal | 28 Jan 2027 | Private prices, no trials, no creator rewards | open | E-1255 | #1233, #90 |
-| [1255-2c](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Marketplace gate | Founder with legal | 28 Jan 2027 | Closed for 12 months | open | E-1255 | #106 |
-| [1255-2d](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Partner results store | Founder with legal (answer by 28 Jan 2027) | 15 Dec 2026 (day 1) | Private store outside the repository; the repository holds protocol, template and schema; #1250 shows counts | **default applied, not decided** (from 15 Dec 2026) | E-1255, E-1255P2, E-1250 | #1251 |
+| [1255-2a](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Pilot route | Founder with legal | 28 Jan 2027 (day 45) | Fixed fee invoiced off-platform, after the #1254 entity trigger | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8035012582) by the owner; no fee is set. **Legal review is outstanding** | E-1255E | #1251, #1233 |
+| [1255-2b](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Prices, trials, creator rewards | Founder with legal | 28 Jan 2027 | Private prices, no trials, no creator rewards | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8035012582) by the owner; Stripe in test mode only, after a signed pilot. **Legal review is outstanding** | E-1255E | #1233, #90 |
+| [1255-2c](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Marketplace gate | Founder with legal | 28 Jan 2027 | Closed for 12 months | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8035012582) by the owner; the start date is not recorded. **Legal review is outstanding** | E-1255E | #106 |
+| [1255-2d](https://github.com/GenerativeFinance/gefi/issues/1255) | 2 · Partner results store | Founder with legal (answer by 28 Jan 2027) | 15 Dec 2026 (day 1) | Private store outside the repository; the repository holds protocol, template and schema; #1250 shows counts | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8035012582) by the owner, replacing the default that applied from 15 Dec 2026. **Legal review is outstanding** | E-1255E, E-1255P2, E-1250 | #1251 |
 | [1255-3a](https://github.com/GenerativeFinance/gefi/issues/1255) | 3 · Roles and result-origin words | Repository owner | 29 Dec 2026 (day 15) | Roles analyst, reviewer, owner; origins "First-party run", "Reported", "Synthetic fixture", "Demo" | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8030643201); wording for the boards, not a change to access | E-1255D | #1259, #94 |
 | [1255-3b](https://github.com/GenerativeFinance/gefi/issues/1255) | 3 · What closes a design issue | Repository owner | 29 Dec 2026 | Exported board plus a field-to-source table | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8030643201) | E-1255D | #1295, #98, #108 |
 | [1255-3c](https://github.com/GenerativeFinance/gefi/issues/1255) | 3 · August queue, Drive PDFs, legacy model fields | Repository owner | 29 Dec 2026 | Archive queue and PDFs; drop risk, jurisdiction and federated fields from new boards | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8030643201); nothing is archived until #1291 PR 2's other preconditions are met | E-1255D | #1291 PR 2 |
 
-**Row 1255-2d is not an owner answer.** No one decided where partner results are kept.
-#1255 says the store default applies from day 1 if no answer exists, and on 15 December
-2026 none does (E-1255), so from that date work proceeds on the default:
+**Row 1255-2d was a default from 15 to 24 December 2026.** The [#1250 comment of 15 December](https://github.com/GenerativeFinance/gefi/issues/1250#issuecomment-7740400990)
+records that default. The owner then [chose the same rule](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8035012582), so it is now an answer:
 
 - if a design-partner result is ever recorded, it goes only to a private store outside this
   repository, and never into this repository or a public issue;
 - this repository holds only the protocol, the template and the schema (#1251, merged in
   #1348); #1250 shows counts only.
 
-Applying the default creates, names and provisions nothing. On 15 December 2026 no store
-exists, no partner is named and no partner result exists. The founder with legal can still
-answer by 28 January 2027; an answer replaces this row's status, and a different answer
-re-plans #1251. The matching #1250 entry: [#1250 comment, 15 Dec 2026](https://github.com/GenerativeFinance/gefi/issues/1250#issuecomment-7740400990).
+The answer creates, names and provisions nothing. When it was recorded no store existed, no partner
+was named and no partner result existed.
 
 ### #1256 · Hosting, identity, verifier, sessions, region, tenancy, storage (ADR-0002)
 
@@ -225,7 +223,7 @@ Source: <https://github.com/GenerativeFinance/gefi/issues/90>.
 | Row | Decision | Decider | Default from | Status | Evidence | Source |
 |---|---|---|---|---|---|---|
 | 90-1 | Reward payment operation, its approver, dispute handling and rail; no reward cap or payout amount has been decided | Owner | none | open: the issue's comments list these as owner decisions still needed | E-90 | [#90 comment 7570624285](https://github.com/GenerativeFinance/gefi/issues/90#issuecomment-7570624285) |
-| 90-2 | Creator rewards in the first pilot | Founder with legal | 28 Jan 2027 (as 1255-2b) | open; proposed default "no creator rewards" (1255-2b) | E-1255 | #1255 |
+| 90-2 | Creator rewards in the first pilot | Founder with legal | 28 Jan 2027 (as 1255-2b) | **answered** 24 Dec 2026 with 1255-2b: [no creator rewards](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8035012582). **Legal review is outstanding** | E-1255E | #1255 |
 
 ### Public model-status overrides in `inventory.ts` (open)
 
@@ -283,3 +281,4 @@ outside this file, and on PR #1350's branch. Details: `doc-corrections-2026-12-1
 | 24 Dec 2026 | Rows 1265-1 and 1265-2 added: only an approved run may be reproduced by its ID, and pilot reviewers may replay inside GeFi. No default applied. | Refs #1265 |
 | 24 Dec 2026 | The three rows of #1255 part 3 recorded as answered: 1255-3a, 1255-3b and 1255-3c. The decision request now asks for the 18 open rows. No default applied. | Refs #1255, #1259, #1291, #1295 |
 | 24 Dec 2026 | All six rows of #1254 recorded as answered by the owner: 1254-1 to 1254-6. Counsel has not reviewed them, and the home jurisdiction is not recorded. The decision request now asks for the 12 open rows. No default applied. | Refs #1254, #1251, #1257, #1288, #1291 |
+| 24 Dec 2026 | The four rows of #1255 part 2 recorded as answered by the owner: 1255-2a to 1255-2d, and row 90-2 with 1255-2b. The answer to 1255-2d replaces the default applied on 15 Dec 2026. Legal has not reviewed them. The decision request now asks for the 9 open rows. | Refs #1255, #90, #106, #1233, #1251 |
