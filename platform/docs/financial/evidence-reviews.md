@@ -5,7 +5,7 @@ covers cash runs, valuation runs and admitted GF-M experiments. Code: `apps/api/
 
 | Route, under `/v1/projects/:projectId/evidence-reviews` | What it does |
 | --- | --- |
-| `GET ?kind=…&id=…` | The bundle, its reviews, and one state for each scope |
+| `GET ?kind=…&id=…` | The bundle, its reviews, and one state for each scope. `viewer` holds the caller's own id, role and project permissions. `eligibleReviewers` lists who a request could name now, for a caller with `evidence:write`; for anyone else it is `null` |
 | `POST` with an `Idempotency-Key` | Requests a review: `{subject: {kind, id}, scope, reviewerIds, reason}` |
 | `GET /:reviewId` | One review with the current bundle |
 | `POST /:reviewId/decisions` | `{decision: "approve" \| "reject", reason, subjectDigest}`. The digest is the one the reviewer read |
@@ -46,11 +46,12 @@ Other refusals: 409 `evidence_review_stale`, `evidence_review_rejected`, `eviden
 ## In the web app
 
 `apps/web/src/lib/m8/bundle-review.ts` reads, decides and prints these states, and `evidence-pack-download.ts` checks an
-[export](evidence-exports.md) before offering it. No page uses them yet (#1295).
+[export](evidence-exports.md) before offering it. `/reviews/bundle` shows the evidence, takes requests and decisions, and exports (#1295).
 
 - An answer about another project or result, or a bundle whose digests do not recompute, is refused.
 - After a lost or failed answer the page must say the decision may have been recorded. Sending the same decision again is safe.
-- The web proxy does not forward `X-Contents-SHA256`, so a download is checked against its own contents list only.
+- The web proxy forwards `X-Contents-SHA256` for an evidence export only, and only a well-formed digest. A download is checked
+  against it when it arrives; without it, the check covers the pack's own contents list only and says so.
 
 ## Limits
 

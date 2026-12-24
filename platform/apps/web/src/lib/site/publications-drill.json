@@ -1,0 +1,453 @@
+{
+  "$comment": "Invented studies for the #1534 correction and withdrawal drill. Shown only by a build made with GEFI_PUBLICATION_DRILL=1.",
+  "studies": [
+    {
+      "id": "drill-corrected",
+      "revisions": [
+        {
+          "revision": 1,
+          "title": "Drill: late payment moves the date cash runs out",
+          "question": "When does cash first run out, and does the simple runway tell you?",
+          "summary": "Drill study. The first edition named the wrong cause.",
+          "also": "cash turns negative first shortfall burn months of runway",
+          "findings": [
+            "Cash ran out on {zeroNoFunding} because customers paid late."
+          ],
+          "figures": [
+            {
+              "id": "simple",
+              "label": "Simple runway, all three cases",
+              "case": "reference-hires-and-seed",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleDelay",
+              "label": "Simple runway, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleNoFunding",
+              "label": "Simple runway, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "zeroBase",
+              "label": "Cash runs out, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.zeroCashCrossing.status",
+              "show": "text"
+            },
+            {
+              "id": "zeroDelay",
+              "label": "Cash runs out, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "zeroNoFunding",
+              "label": "Cash runs out, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "floorBase",
+              "label": "First day below the floor, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.thresholdCrossing.date",
+              "show": "text"
+            }
+          ],
+          "source": {
+            "file": "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json",
+            "sha256": "212c28d01fde8a447ea897455042f9579c542ed255aa1918a6563f556c6aa1be"
+          },
+          "model": {
+            "versionId": "runway-1_0_0",
+            "catalogueId": "GF-M38",
+            "producer": "gefi_quant.runway.plan_runway"
+          },
+          "codeRevision": "d6d9b104174af863d6c9795eeb544521047fb83c",
+          "method": {
+            "sample": "Three of the seven cases in the reference study. The other four test rounding, stale balances and a refused input, not this question.",
+            "comparator": "The simple runway reported by the same model for the same case.",
+            "exclusions": "No real company. The cases were written to test the calculation, not drawn at random.",
+            "costs": "Not applicable: nothing is bought or sold.",
+            "uncertainty": "None is measured. The cases show that the two answers can differ. They do not show how often.",
+            "tolerance": "Exact: every figure must match, with no rounding allowance."
+          },
+          "limits": [
+            "This is an invented study for rehearsing corrections."
+          ],
+          "materials": {
+            "public": [
+              "The cases, the model code and the recompute command are in the GeFi repository."
+            ],
+            "restricted": [],
+            "unavailable": []
+          },
+          "inputVintage": "Invented on or before 2026-12-04",
+          "dataCutoff": "2026-12-04",
+          "evidenceType": "synthetic_calculation",
+          "reviewType": "internal",
+          "author": "Fictional author",
+          "reviewer": "Fictional reviewer",
+          "reviewedOn": "2026-12-10",
+          "conflicts": "None (drill)",
+          "funding": "None (drill)",
+          "rights": "Drill text, no rights granted"
+        },
+        {
+          "revision": 2,
+          "title": "Drill: late payment moves the date cash runs out",
+          "question": "When does cash first run out, and does the simple runway tell you?",
+          "summary": "Drill study. Late payment moves the date cash runs out.",
+          "also": "cash turns negative first shortfall burn months of runway",
+          "findings": [
+            "Cash ran out on {zeroDelay} when customers paid later. The missing funding is a separate case, with cash out on {zeroNoFunding}."
+          ],
+          "figures": [
+            {
+              "id": "simple",
+              "label": "Simple runway, all three cases",
+              "case": "reference-hires-and-seed",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleDelay",
+              "label": "Simple runway, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleNoFunding",
+              "label": "Simple runway, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "zeroBase",
+              "label": "Cash runs out, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.zeroCashCrossing.status",
+              "show": "text"
+            },
+            {
+              "id": "zeroDelay",
+              "label": "Cash runs out, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "zeroNoFunding",
+              "label": "Cash runs out, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "floorBase",
+              "label": "First day below the floor, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.thresholdCrossing.date",
+              "show": "text"
+            }
+          ],
+          "source": {
+            "file": "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json",
+            "sha256": "212c28d01fde8a447ea897455042f9579c542ed255aa1918a6563f556c6aa1be"
+          },
+          "model": {
+            "versionId": "runway-1_0_0",
+            "catalogueId": "GF-M38",
+            "producer": "gefi_quant.runway.plan_runway"
+          },
+          "codeRevision": "d6d9b104174af863d6c9795eeb544521047fb83c",
+          "method": {
+            "sample": "Three of the seven cases in the reference study. The other four test rounding, stale balances and a refused input, not this question.",
+            "comparator": "The simple runway reported by the same model for the same case.",
+            "exclusions": "No real company. The cases were written to test the calculation, not drawn at random.",
+            "costs": "Not applicable: nothing is bought or sold.",
+            "uncertainty": "None is measured. The cases show that the two answers can differ. They do not show how often.",
+            "tolerance": "Exact: every figure must match, with no rounding allowance."
+          },
+          "limits": [
+            "This is an invented study for rehearsing corrections."
+          ],
+          "materials": {
+            "public": [
+              "The cases, the model code and the recompute command are in the GeFi repository."
+            ],
+            "restricted": [],
+            "unavailable": []
+          },
+          "inputVintage": "Invented on or before 2026-12-04",
+          "dataCutoff": "2026-12-04",
+          "evidenceType": "synthetic_calculation",
+          "reviewType": "internal",
+          "author": "Fictional author",
+          "reviewer": "Fictional reviewer",
+          "reviewedOn": "2026-12-14",
+          "conflicts": "None (drill)",
+          "funding": "None (drill)",
+          "rights": "Drill text, no rights granted"
+        }
+      ],
+      "events": [
+        {
+          "kind": "published",
+          "revision": 1,
+          "on": "2026-12-11",
+          "by": "Fictional editor",
+          "contentSha256": "77222eef76bfcf64e0959ac810bcd90e09d94dd6db61afdfdb84fe95a6b31a37"
+        },
+        {
+          "kind": "corrected",
+          "revision": 2,
+          "on": "2026-12-15",
+          "by": "Fictional editor",
+          "contentSha256": "c193bba6ede182aacaf10c8d1fd56a58dbea5af18126cd3f0696385b34253e9a",
+          "material": true,
+          "reason": "The first edition took the date from the case without funding, not the case with late payment."
+        }
+      ]
+    },
+    {
+      "id": "drill-withdrawn",
+      "revisions": [
+        {
+          "revision": 1,
+          "title": "Drill: a withdrawn study",
+          "question": "When does cash first run out, and does the simple runway tell you?",
+          "summary": "Drill study that was withdrawn.",
+          "also": "cash turns negative first shortfall burn months of runway",
+          "findings": [
+            "Withdrawn claim about {simple}."
+          ],
+          "figures": [
+            {
+              "id": "simple",
+              "label": "Simple runway, all three cases",
+              "case": "reference-hires-and-seed",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleDelay",
+              "label": "Simple runway, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleNoFunding",
+              "label": "Simple runway, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "zeroBase",
+              "label": "Cash runs out, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.zeroCashCrossing.status",
+              "show": "text"
+            },
+            {
+              "id": "zeroDelay",
+              "label": "Cash runs out, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "zeroNoFunding",
+              "label": "Cash runs out, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "floorBase",
+              "label": "First day below the floor, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.thresholdCrossing.date",
+              "show": "text"
+            }
+          ],
+          "source": {
+            "file": "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json",
+            "sha256": "212c28d01fde8a447ea897455042f9579c542ed255aa1918a6563f556c6aa1be"
+          },
+          "model": {
+            "versionId": "runway-1_0_0",
+            "catalogueId": "GF-M38",
+            "producer": "gefi_quant.runway.plan_runway"
+          },
+          "codeRevision": "d6d9b104174af863d6c9795eeb544521047fb83c",
+          "method": {
+            "sample": "Three of the seven cases in the reference study. The other four test rounding, stale balances and a refused input, not this question.",
+            "comparator": "The simple runway reported by the same model for the same case.",
+            "exclusions": "No real company. The cases were written to test the calculation, not drawn at random.",
+            "costs": "Not applicable: nothing is bought or sold.",
+            "uncertainty": "None is measured. The cases show that the two answers can differ. They do not show how often.",
+            "tolerance": "Exact: every figure must match, with no rounding allowance."
+          },
+          "limits": [
+            "This is an invented study for rehearsing corrections."
+          ],
+          "materials": {
+            "public": [
+              "The cases, the model code and the recompute command are in the GeFi repository."
+            ],
+            "restricted": [],
+            "unavailable": []
+          },
+          "inputVintage": "Invented on or before 2026-12-04",
+          "dataCutoff": "2026-12-04",
+          "evidenceType": "synthetic_calculation",
+          "reviewType": "internal",
+          "author": "Fictional author",
+          "reviewer": "Fictional reviewer",
+          "reviewedOn": "2026-12-10",
+          "conflicts": "None (drill)",
+          "funding": "None (drill)",
+          "rights": "Drill text, no rights granted"
+        }
+      ],
+      "events": [
+        {
+          "kind": "published",
+          "revision": 1,
+          "on": "2026-12-11",
+          "by": "Fictional editor",
+          "contentSha256": "e87b932bd68b5e52a115645cbf161d912abe3af5adb98af717a08dfae93d2d1e"
+        },
+        {
+          "kind": "withdrawn",
+          "on": "2026-12-16",
+          "by": "Fictional editor",
+          "reason": "The claim did not follow from the cases."
+        }
+      ]
+    },
+    {
+      "id": "drill-draft",
+      "revisions": [
+        {
+          "revision": 1,
+          "title": "Drill: an unpublished draft",
+          "question": "When does cash first run out, and does the simple runway tell you?",
+          "summary": "Drill draft nobody should find.",
+          "also": "secretdraftword",
+          "findings": [
+            "All three cases have the same opening cash, receipts and payments, so the simple runway is {simple} each time.",
+            "When customers paid 15 days later, cash ran out on {zeroDelay}. When the planned funding did not arrive, it ran out on {zeroNoFunding}.",
+            "With prompt payment and the funding, cash did not run out in the months projected ({zeroBase}), but it was below the chosen floor on {floorBase}.",
+            "The simple runway divides opening cash by monthly payments less receipts. It leaves out hires, funding and late payment, which decided the date here."
+          ],
+          "figures": [
+            {
+              "id": "simple",
+              "label": "Simple runway, all three cases",
+              "case": "reference-hires-and-seed",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleDelay",
+              "label": "Simple runway, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleNoFunding",
+              "label": "Simple runway, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "zeroBase",
+              "label": "Cash runs out, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.zeroCashCrossing.status",
+              "show": "text"
+            },
+            {
+              "id": "zeroDelay",
+              "label": "Cash runs out, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "zeroNoFunding",
+              "label": "Cash runs out, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "floorBase",
+              "label": "First day below the floor, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.thresholdCrossing.date",
+              "show": "text"
+            }
+          ],
+          "source": {
+            "file": "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json",
+            "sha256": "212c28d01fde8a447ea897455042f9579c542ed255aa1918a6563f556c6aa1be"
+          },
+          "model": {
+            "versionId": "runway-1_0_0",
+            "catalogueId": "GF-M38",
+            "producer": "gefi_quant.runway.plan_runway"
+          },
+          "codeRevision": "d6d9b104174af863d6c9795eeb544521047fb83c",
+          "method": {
+            "sample": "Three of the seven cases in the reference study. The other four test rounding, stale balances and a refused input, not this question.",
+            "comparator": "The simple runway reported by the same model for the same case.",
+            "exclusions": "No real company. The cases were written to test the calculation, not drawn at random.",
+            "costs": "Not applicable: nothing is bought or sold.",
+            "uncertainty": "None is measured. The cases show that the two answers can differ. They do not show how often.",
+            "tolerance": "Exact: every figure must match, with no rounding allowance."
+          },
+          "limits": [
+            "This is an invented study for rehearsing corrections."
+          ],
+          "materials": {
+            "public": [
+              "The cases, the model code and the recompute command are in the GeFi repository."
+            ],
+            "restricted": [],
+            "unavailable": []
+          },
+          "inputVintage": "Invented on or before 2026-12-04",
+          "dataCutoff": "2026-12-04",
+          "evidenceType": "synthetic_calculation",
+          "reviewType": "none",
+          "author": "Fictional author",
+          "reviewer": null,
+          "reviewedOn": null,
+          "conflicts": "None (drill)",
+          "funding": "None (drill)",
+          "rights": "Drill text, no rights granted"
+        }
+      ],
+      "events": []
+    }
+  ]
+}

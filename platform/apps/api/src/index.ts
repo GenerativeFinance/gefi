@@ -7,6 +7,8 @@ import { registerProjectRoutes } from "./project-routes.js";
 import { registerProjectGrantRoutes } from "./project-grant-routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
+import type { RuntimeMode } from "./runtime-config.js";
+import { registerPilotNoticeRoutes, requirePilotNotice } from "./pilot-notice.js";
 import { registerCashRoutes } from "./cash-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
@@ -84,15 +86,17 @@ export function createApp(
   bundles?: AdmissionBundleOptions,
   grounded?: GroundedOptions,
   valuations?: ValuationProducers,
+  mode?: RuntimeMode,
 ) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
+  const staging = mode === "staging" || process.env.GEFI_MODE === "staging";
   const demo = security?.mode === "demo" || (!security && repository.kind === "memory");
   if (demo && process.env.NODE_ENV === "production" && (process.env.GEFI_MODE !== "demo" || repository.kind !== "memory")) {
     throw new Error("demo_mode_forbidden_in_production");
   }
-  if (demo && process.env.GEFI_MODE === "staging") throw new Error("demo_mode_forbidden_in_staging");
+  if (demo && staging) throw new Error("demo_mode_forbidden_in_staging");
   const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 
@@ -139,6 +143,7 @@ export function createApp(
         if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
         c.set("principal", principal);
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
+        if (staging) requirePilotNotice(store, c.req);
         c.set("store", store);
         c.set("tenantId", tenantId);
         if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
@@ -188,6 +193,7 @@ export function createApp(
   });
 
   registerBrowserSessionRoutes(app);
+  registerPilotNoticeRoutes(app, staging);
 
   // --- Organizations / models ---
   app.post("/v1/organizations", async (c) => {

@@ -27,7 +27,7 @@ const PUBLIC: Record<string, string> = {
 };
 /** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
 const TENANT = [
-  "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "POST /v1/users/:userId/browser-sessions/revocations",
+  "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "GET /v1/browser-sessions/current", "POST /v1/browser-sessions/current/acknowledgements", "POST /v1/users/:userId/browser-sessions/revocations",
   "GET /v1/auth/me", "POST /v1/organizations", "POST /v1/models", "GET /v1/models",
   "POST /v1/models/:modelId/scenarios", "POST /v1/models/:modelId/calculations", "GET /v1/calculations/:calculationId",
   "POST /v1/models/:modelId/validations", "GET /v1/models/:modelId/privacy-budget", "GET /v1/audit",

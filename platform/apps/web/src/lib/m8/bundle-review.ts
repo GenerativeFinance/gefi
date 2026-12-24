@@ -63,6 +63,23 @@ export function printedRefusal(status: number, code: string): PrintedState {
     : refusal("refused-unrecognised", "Decision refused", `The API refused the decision with "${code}". No decision was recorded.`);
 }
 
+const REQUEST_REFUSALS: Record<string, string> = {
+  reviewer_is_requester: "You cannot name yourself as the reviewer.",
+  reviewer_is_run_creator: "The person who made the run cannot review it.",
+  reviewer_not_a_person: "An AI tool, job or service principal cannot review.",
+  reviewer_not_authorized: "Someone you chose may no longer review in this project. Reload to see who can.",
+  not_found: "The result does not exist in this project, or your access does not cover it.",
+  permission_denied: "You need permission to write evidence in this project.",
+};
+
+/** What to print when a review request was not confirmed. A lost or failed answer never says that nothing was stored. */
+export function printedRequestRefusal(status: number, code: string): PrintedState {
+  if (status < 400 || status === 499 || status >= 500) return refusal("request-unconfirmed", "Request not confirmed",
+    `No usable answer came back (${code}). It may have been recorded. Send it again unchanged; that cannot create a second request.`);
+  return refusal("request-refused", "Request refused", Object.hasOwn(REQUEST_REFUSALS, code) ? REQUEST_REFUSALS[code]!
+    : `The API refused the request with "${code}".`);
+}
+
 export type Decision = "approve" | "reject";
 
 /** A decision is sent only with the reviewer's own reason and the digest they read. The limit is the API's. */
@@ -89,6 +106,10 @@ const SubjectReviews = z.object({
   subject: Subject, subjectDigest: Digest, bundle: z.unknown(), states: z.record(ReviewScope, State), reviews: z.array(Review),
   /** Cash reviews from before scopes existed. They approve nothing here. */
   unscopedReviews: z.array(z.object({ reviewId: z.uuid(), scope: z.null() })), limitations: z.array(z.string()),
+  /** The reader, as the API resolved them now. */
+  viewer: z.object({ userId: z.uuid(), role: z.string(), permissions: z.array(z.string()) }),
+  /** Who a request could name now; null when the reader may not request a review. */
+  eligibleReviewers: z.array(z.object({ userId: z.uuid(), displayName: z.string(), role: z.string() })).nullable(),
 });
 export type SubjectReviews = Omit<z.infer<typeof SubjectReviews>, "bundle"> & { bundle: Awaited<ReturnType<typeof verifyEvidenceBundle>> };
 
@@ -118,6 +139,17 @@ export function readSubjectReviews(projectId: string, subject: ReviewSubject, re
       || view.reviews.some((review) => review.projectId !== projectId || !sameSubject(review.subject, subject))) throw new Error("response_mismatch");
     return { ...view, bundle };
   });
+}
+
+/** Sends one review request. The caller keeps the key and sends it again only to retry the same request. */
+export function requestReview(projectId: string, subject: ReviewSubject, scope: ReviewScope, reviewerIds: string[], reason: string, key: string,
+  request: Send = send): Promise<Answer<BundleReview>> {
+  const body = JSON.stringify({ subject, scope, reviewerIds, reason: reason.trim() });
+  return call(request, reviewsPath(projectId), (answer) => {
+    const stored = Review.parse(answer);
+    if (stored.projectId !== projectId || stored.scope !== scope || !sameSubject(stored.subject, subject)) throw new Error("response_mismatch");
+    return stored;
+  }, { method: "POST", headers: { "content-type": "application/json", "idempotency-key": key }, body });
 }
 
 /** Records one decision and returns the review as the API now holds it. */

@@ -26,7 +26,7 @@ test("each route said to read the owner API mounts the named reader", () => {
   }
   const reads = CAPABILITY_TRUTH.find((r) => r.capability === "Owner API reads");
   assert.deepEqual(reads.routes, OWNER_API_READERS.map((r) => r.route));
-  const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+  const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"];
   assert.equal(reads.status, `${words[OWNER_API_READERS.length]} routes`);
 });
 
