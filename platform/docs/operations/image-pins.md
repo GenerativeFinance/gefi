@@ -65,12 +65,14 @@ inventory is `inventory.json` plus `image-binding.json`, from `container_invento
 ### Scan policy
 
 `platform/ci/image_scan_policy.py` evaluates one `gefi.image-scan/v1` report against
-`platform/security/dispositions.json`. It applies #1286's default until #1281 records another rule:
+`platform/security/dispositions.json`. It applies the owner's rule of 24 December 2026, recorded on #1281:
 
 | Condition | Result |
 |---|---|
-| High or critical finding | fails, whether or not it has a disposition |
-| Expired or incomplete disposition | fails |
+| High or critical finding with a fix | fails, whether or not it has a disposition |
+| High or critical finding that the scanner says has no fix yet | fails, unless a complete disposition accepts it for 90 days or less. The scan shows it as accepted |
+| High or critical finding in a release that no longer gets fixes, or without a stated fix status | fails |
+| Expired, incomplete or longer disposition | fails |
 | Severity unknown | fails |
 | Report for another image digest or commit, or a scanner not pinned by digest | fails |
 | Scanner unavailable or did not complete | `blocked`, never passed |
@@ -103,8 +105,8 @@ server was not reachable. Database of 23 December, 19:14 UTC.
 
 **All four fail the default rule.** Newer base images and packages remove the findings that have a fix. They cannot make the job pass:
 Debian 12 has no fix for the rest, and marks one critical finding, CVE-2023-45853 in `zlib1g`, as one it will not fix. Debian 13 images
-have no critical finding, but about 52 high ones without a fix. So the rule needs an owner's decision on #1281: keep it and move to
-smaller base images, or define how a finding without a fix is accepted.
+have no critical finding, but about 52 high ones without a fix. The owner decided on 24 December that a finding without a fix may be
+accepted for a limited time. No finding has been accepted yet, so all four images still fail.
 
 The first hosted run, on 24 December ([job](https://github.com/GenerativeFinance/gefi/actions/runs/51464237156/job/159037027614)), gave
 the same counts for api and quant. The verifier, there with its `apt-get` step, had 1 critical and 108 high. The web image was not

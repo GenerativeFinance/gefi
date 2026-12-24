@@ -143,17 +143,19 @@ def examine(name, reference, revision, out, cache, database, dispositions):
     for finding in verdict["findings"]:
         counts[finding["severity"]] = counts.get(finding["severity"], 0) + 1
     return {**row, "status": verdict["status"], "imageDigest": binding["manifestDigest"], "reasons": verdict["reasons"], "findings": counts,
+            "accepted": sum(finding["outcome"] == "accepted" for finding in verdict["findings"]),
             "sbom": digest(folder/"sbom.cdx.json"), "scan": digest(folder/"scan.json")}
 
 
 def markdown(summary):
     lines = ["### Image SBOMs and scans", "", f"Trivy {TRIVY}, database of {summary['database'] or 'unavailable'}, commit `{summary['sourceRevision']}`.", "",
-             "| Image | Result | Critical | High | Severity not stated | Digest |", "|---|---|---|---|---|---|"]
+             "| Image | Result | Critical | High | Accepted, no fix | Severity not stated | Digest |", "|---|---|---|---|---|---|---|"]
     for row in summary["images"]:
         counts = row.get("findings", {})
         cells = [counts.get(level, 0) if "findings" in row and row["status"] != "blocked" else "-" for level in ("critical", "high", "unknown")]
-        lines.append(f"| {row['image']} | {row['status']} | {cells[0]} | {cells[1]} | {cells[2]} | `{row['imageDigest']}` |")
-    return "\n".join([*lines, "", "A high or critical finding fails the job, and no disposition waives it (#1286, until #1281 records another rule).", ""])
+        accepted = row["accepted"] if cells[0] != "-" else "-"
+        lines.append(f"| {row['image']} | {row['status']} | {cells[0]} | {cells[1]} | {accepted} | {cells[2]} | `{row['imageDigest']}` |")
+    return "\n".join([*lines, "", "A high or critical finding fails the job, unless it has no fix and an active entry in `platform/security/dispositions.json` accepts it (#1281).", ""])
 
 
 def main(argv=None):

@@ -42,7 +42,7 @@ jobs:
       - name: Clean Docker builds and bounded service/configuration/outage smoke
         run: python3 platform/scripts/docker-smoke.py
       # #1286: an SBOM and a vulnerability scan of each image the smoke just tested, not of a rebuild. A high or critical
-      # finding fails this job. The job is not part of Platform / Required.
+      # finding fails this job, unless it has no fix and is accepted in platform/security/dispositions.json. The job is not part of Platform / Required.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12.14"

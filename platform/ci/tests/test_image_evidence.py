@@ -4,6 +4,7 @@ A stand-in `docker` serves the committed synthetic API image and prepared Trivy 
 inventory, the SBOM, its schema check and the policy are the real ones.
 """
 import contextlib
+from datetime import datetime, timedelta, timezone
 import io
 import json
 import os
@@ -99,6 +100,21 @@ class ImageEvidenceTests(unittest.TestCase):
                 self.assertEqual((code, [row["status"] for row in rows.values()]), (1, ["passed", "passed", "failed", "passed"]))
                 (self.root/"out").rename(Path(other)/"out")
 
+    def test_a_finding_without_a_fix_passes_only_with_a_listed_exception(self):
+        planted = self.report("HIGH")
+        planted["Results"][0]["Vulnerabilities"][0]["Status"] = "will_not_fix"
+        code, rows, _ = self.run_evidence({"api": planted})
+        self.assertEqual((code, rows["api"]["status"], rows["api"]["accepted"]), (1, "failed", 0))
+        (self.root/"out").rename(self.root/"first")
+        listed = {"advisory": "CVE-2026-0", "package": "libfixture1", "owner": "synthetic", "evidence": "synthetic", "releaseConsequence": "synthetic",
+                  "expires": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()}
+        (self.root/"security").mkdir()
+        (self.root/"security"/"dispositions.json").write_text(json.dumps([listed]))
+        with mock.patch.object(subject, "PLATFORM", self.root):
+            code, rows, _ = self.run_evidence({"api": planted})
+        self.assertEqual((code, rows["api"]["status"], rows["api"]["accepted"]), (0, "passed", 1))
+        self.assertIn("| api | passed | 0 | 1 | 1 | 0 |", (self.root/"step.md").read_text())
+
     def test_a_scan_that_did_not_run_or_is_of_something_else_is_blocked_not_passed(self):
         reports = {"api": None, "web": self.report(image="sha256:" + "0" * 64), "quant": self.report(family=""), "verifier": {}}
         code, rows, _ = self.run_evidence(reports)
@@ -115,7 +131,7 @@ class ImageEvidenceTests(unittest.TestCase):
     def test_an_image_the_smoke_did_not_leave_is_blocked(self):
         code, rows, _ = self.run_evidence(missing=["web"])
         self.assertEqual((code, rows["web"]["status"], rows["api"]["status"]), (1, "blocked", "passed"))
-        self.assertIn("| web | blocked | - | - | - |", (self.root/"step.md").read_text())
+        self.assertIn("| web | blocked | - | - | - | - |", (self.root/"step.md").read_text())
 
     def test_an_image_that_cannot_be_inventoried_fails(self):
         with mock.patch.object(subject.container_inventory, "main", return_value=2):

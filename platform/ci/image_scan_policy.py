@@ -1,8 +1,10 @@
 """Image scan policy (#1286): decide passed, failed or blocked for one image's scan report.
 
-The rule is #1286's stated default until #1281 records another one. It matches the JavaScript gate
-(`platform/scripts/audit-dependencies.mjs`):
-- A high or critical finding fails, and no disposition waives it.
+The owner's rule of 24 December 2026 (recorded on #1281). It is for container images only; the JavaScript gate
+(`platform/scripts/audit-dependencies.mjs`) still waives nothing:
+- A high or critical finding with a fix fails, and no disposition waives it.
+- A high or critical finding without a fix fails unless an active disposition accepts it, for at most 90 days at a time.
+  The scanner must say that there is no fix: a finding that does not state it, or an unsupported release, is not accepted.
 - An expired disposition for a finding still present fails.
 - A disposition must carry the existing `platform/security/dispositions.json` fields (advisory, package, owner,
   expires, evidence, releaseConsequence). An incomplete disposition fails.
@@ -12,16 +14,18 @@ The rule is #1286's stated default until #1281 records another one. It matches t
 Scanner unavailable or did not complete: the result is `blocked`, never `passed`. A report that names a
 different image digest or source revision than the build it is attached to fails as `scan_unbound`.
 
-This module only evaluates a report. Running a pinned scanner on each built image, and attaching the result to
-the build evidence, needs `platform-docker.yml`, which waits for #1159 and #970 (#971 order).
+This module only evaluates a report. `image_evidence.py` runs the scanner.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import re
 
 SCAN_SCHEMA = "gefi.image-scan/v1"
 BLOCKING = {"critical", "high"}
 KNOWN = BLOCKING | {"medium", "low", "negligible"}
 DISPOSITION_FIELDS = ("advisory", "package", "owner", "expires", "evidence", "releaseConsequence")
+# Trivy's statuses for an affected package that has no fixed version. "end_of_life" is not one: it will never get a fix.
+UNFIXED = {"affected", "under_investigation", "will_not_fix", "fix_deferred"}
+LONGEST_ACCEPTANCE = timedelta(days=90)
 DIGEST = re.compile(r"^sha256:[a-f0-9]{64}$")
 REVISION = re.compile(r"^[a-f0-9]{40}$")
 
@@ -32,6 +36,10 @@ def _instant(value):
     except ValueError:
         return None
     return parsed if parsed.tzinfo else None
+
+
+def _without_fix(finding):
+    return "fixed" in finding and not finding["fixed"] and finding.get("vendorStatus") in UNFIXED
 
 
 def assess(report, dispositions, image_digest, source_revision, now):
@@ -73,18 +81,22 @@ def assess(report, dispositions, image_digest, source_revision, now):
             outcome = "failed"
             reasons.append(f"severity_unknown:{key[0]}:{key[1]}")
         elif severity in BLOCKING:
-            outcome = "failed"
-            reasons.append(f"{severity}:{key[0]}:{key[1]}" + (":disposition_does_not_waive" if matches else ""))
+            # An active disposition below turns "acceptable" into "accepted"; otherwise the finding fails.
+            outcome = "acceptable" if matches and _without_fix(finding) else "failed"
+            if outcome == "failed":
+                reasons.append(f"{severity}:{key[0]}:{key[1]}" + (":disposition_does_not_waive" if matches else ""))
         for disposition in matches:
             expires = _instant(disposition.get("expires"))
             complete = all(isinstance(disposition.get(field), str) and disposition[field] for field in DISPOSITION_FIELDS) and expires
             state = "incomplete" if not complete else ("expired" if now >= expires else "active")
+            if state == "active" and severity in BLOCKING and expires - now > LONGEST_ACCEPTANCE:
+                state = "too_long"
             applied.append({"advisory": key[0], "package": key[1], "state": state})
             if state != "active":
                 outcome = "failed"
                 reasons.append(f"disposition_{state}:{key[0]}:{key[1]}")
-            elif outcome == "reported":
-                outcome = "disposed"
+            elif outcome in ("reported", "acceptable"):
+                outcome = "disposed" if outcome == "reported" else "accepted"
         evaluated.append({"advisory": key[0], "package": key[1], "severity": severity, "outcome": outcome})
     return {"status": "failed" if reasons else "passed", "reasons": reasons, "findings": evaluated, "dispositions": applied}
 

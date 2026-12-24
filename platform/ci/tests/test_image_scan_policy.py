@@ -17,8 +17,12 @@ def report(*findings, **overrides):
             "imageDigest": IMAGE, "sourceRevision": REVISION, "completed": True, "findings": list(findings), **overrides}
 
 
-def finding(severity, advisory="CVE-2026-0001", package="libfixture1"):
-    return {"advisory": advisory, "package": package, "severity": severity}
+def finding(severity, advisory="CVE-2026-0001", package="libfixture1", **extra):
+    return {"advisory": advisory, "package": package, "severity": severity, **extra}
+
+
+def unfixed(severity="high", **extra):
+    return finding(severity, **{"fixed": None, "vendorStatus": "affected", **extra})
 
 
 def disposition(expires="2027-02-01T00:00:00Z", advisory="CVE-2026-0001", package="libfixture1", **overrides):
@@ -34,7 +38,7 @@ class ImageScanPolicyTests(unittest.TestCase):
     def test_a_clean_bound_completed_scan_passes(self):
         self.assertEqual(assess(report())["status"], "passed")
 
-    def test_planted_high_or_critical_fails_with_or_without_a_disposition(self):
+    def test_planted_high_or_critical_that_does_not_state_its_fix_fails_with_or_without_a_disposition(self):
         for severity in ("high", "critical", "HIGH"):
             with self.subTest(severity=severity):
                 bare = assess(report(finding(severity)))
@@ -43,6 +47,32 @@ class ImageScanPolicyTests(unittest.TestCase):
                 disposed = assess(report(finding(severity)), [disposition()])
                 self.assertEqual(disposed["status"], "failed")
                 self.assertIn(f"{severity.lower()}:CVE-2026-0001:libfixture1:disposition_does_not_waive", disposed["reasons"])
+
+    def test_a_finding_without_a_fix_passes_only_while_an_active_disposition_accepts_it(self):
+        for severity in ("high", "critical"):
+            for status in sorted(policy.UNFIXED):
+                with self.subTest(severity=severity, status=status):
+                    self.assertEqual(assess(report(unfixed(severity, vendorStatus=status)))["reasons"], [f"{severity}:CVE-2026-0001:libfixture1"])
+                    accepted = assess(report(unfixed(severity, vendorStatus=status)), [disposition()])
+                    self.assertEqual((accepted["status"], accepted["reasons"], accepted["findings"][0]["outcome"]), ("passed", [], "accepted"))
+
+    def test_a_disposition_never_accepts_a_fixable_or_unclear_finding(self):
+        for scan in (unfixed(fixed="1.2.3"), unfixed(vendorStatus="fixed"), unfixed(vendorStatus="end_of_life"), unfixed(vendorStatus=None),
+                     finding("high", vendorStatus="affected"), finding("high", fixed=None)):
+            with self.subTest(finding=scan):
+                self.assertEqual(assess(report(scan), [disposition()])["reasons"], ["high:CVE-2026-0001:libfixture1:disposition_does_not_waive"])
+
+    def test_an_acceptance_ends_after_ninety_days_at_most(self):
+        for expires, state in (("2027-04-10T00:00:00Z", "active"), ("2027-04-10T00:00:01Z", "too_long"), ("2027-01-10T00:00:00Z", "expired"),
+                               ("soon", "incomplete")):
+            with self.subTest(expires=expires):
+                result = assess(report(unfixed()), [disposition(expires=expires)])
+                self.assertEqual(result["status"], "passed" if state == "active" else "failed")
+                self.assertEqual(result["dispositions"][0]["state"], state)
+        # One bad entry is not hidden by a good one.
+        self.assertEqual(assess(report(unfixed()), [disposition(), disposition(expires="2027-01-01T00:00:00Z")])["status"], "failed")
+        # The limit is for high and critical findings.
+        self.assertEqual(assess(report(finding("low")), [disposition(expires="2028-01-01T00:00:00Z")])["status"], "passed")
 
     def test_an_expired_or_incomplete_disposition_fails(self):
         expired = assess(report(finding("medium")), [disposition(expires="2027-01-10T00:00:00Z")])
