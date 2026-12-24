@@ -34,6 +34,8 @@ from typing import Any, Iterable, Sequence
 from .metadata import ProjectStore, StoreError, Writer, canonical, sha256
 
 CONTRACT_PATH = Path(__file__).with_name("register_contract.v2.json")
+# Any other status means nobody has checked the headers against the sheet. Tests pass a synthetic contract explicitly.
+IMPORTABLE_STATUSES = ("headers_confirmed", "synthetic_fixture")
 TABS = ("resources", "evidence")
 # A cell starting with one of these is executed as a formula when opened in a spreadsheet (CSV/formula injection).
 FORMULA_LEADS = ("=", "+", "-", "@", "\t", "\r")
@@ -119,7 +121,7 @@ def _check_headers(contract: dict[str, Any], tabs: dict[str, list[list[str]]]) -
         expected = [c["header"] for c in contract["tabs"][tab]["columns"]]
         if not rows:
             raise StoreError("header_mismatch", f"{tab}: no header row")
-        got = [c.strip() for c in rows[0]]
+        got = list(rows[0])
         while got and got[-1] == "":
             got.pop()
         if got != expected:
@@ -322,22 +324,30 @@ def _reconcile(store: ProjectStore, batch_id: str, namespaces: dict[str, str], a
     """Read every written fact back inside the open transaction; any difference aborts the batch."""
     problems = []
     for r in admitted:
+        body = canonical(r.fields).decode("utf-8")
         if r.tab == "resources":
-            got = store.select("SELECT fields_sha256, NULL FROM register_resources WHERE project_id = ? AND "
+            kind = "resource"
+            got = store.select("SELECT fields_json, fields_sha256, NULL FROM register_resources WHERE project_id = ? AND "
                                "resource_id = ?", (r.record_id,))
         else:
-            got = store.select("SELECT fields_sha256, resource_id FROM register_evidence WHERE project_id = ? AND "
+            kind = "evidence"
+            got = store.select("SELECT fields_json, fields_sha256, resource_id FROM register_evidence WHERE project_id = ? AND "
                                "evidence_id = ?", (r.record_id,))
-        if got != [(r.digest, r.resource_id)]:
+        if got != [(body, r.digest, r.resource_id)]:
             problems.append(f"{r.tab}:{r.record_id}")
+        version = store.select("SELECT fields_json FROM register_versions WHERE project_id = ? AND record_kind = ? "
+                               "AND record_id = ? AND fields_sha256 = ?", (kind, r.record_id, r.digest))
+        if version != [(body,)]:
+            problems.append(f"version:{r.record_id}")
         for h in r.historical:
-            mapped = store.select("SELECT record_id FROM register_crosswalk WHERE project_id = ? AND namespace = ? AND "
+            mapped = store.select("SELECT record_kind, record_id FROM register_crosswalk WHERE project_id = ? AND namespace = ? AND "
                                   "historical_id = ?", (namespaces[r.tab], h))
-            if mapped != [(r.record_id,)]:
+            if mapped != [(kind, r.record_id)]:
                 problems.append(f"crosswalk:{h}")
-    stored = Counter(dict(store.select("SELECT reason, count(*) FROM register_staging WHERE project_id = ? AND "
-                                       "batch_id = ? GROUP BY reason", (batch_id,))))
-    if stored != Counter(s.reason for s in staged):
+    stored = store.select("SELECT tab, row_number, reason, detail, raw_json FROM register_staging WHERE project_id = ? "
+                          "AND batch_id = ? ORDER BY tab, row_number", (batch_id,))
+    expected = sorted((s.tab, s.row_number, s.reason, s.detail, json.dumps(s.raw, ensure_ascii=False)) for s in staged)
+    if stored != expected:
         problems.append("staging")
     if problems:
         raise StoreError("reconcile_mismatch", ", ".join(problems[:10]))
@@ -345,7 +355,9 @@ def _reconcile(store: ProjectStore, batch_id: str, namespaces: dict[str, str], a
 
 def import_register(store: ProjectStore, *, resources: Sequence[Sequence[Any]], evidence: Sequence[Sequence[Any]],
                     batch_id: str, source_revision: str, now: str, contract: dict[str, Any] | None = None) -> Report:
-    contract = contract or load_contract()
+    contract = load_contract() if contract is None else contract
+    if contract.get("status") not in IMPORTABLE_STATUSES:
+        raise StoreError("contract_unconfirmed", "verify the two sheet headers before importing")
     tabs = {"resources": [_cells(r) for r in resources], "evidence": [_cells(r) for r in evidence]}
     _check_headers(contract, tabs)
     contract_sha = sha256(canonical(contract))
@@ -363,18 +375,17 @@ def import_register(store: ProjectStore, *, resources: Sequence[Sequence[Any]], 
     for tab in TABS:
         records = _parse_tab(contract, tab, tabs[tab], staged, stats)
         parsed[tab] = _collapse_repeats(records, staged, stats, tab, tabs[tab])
-    resources_ok = _historical_conflicts(store, namespaces["resources"], "register_resources", "resource_id",
-                                         parsed["resources"], staged, tabs["resources"])
-    evidence_ok = _historical_conflicts(store, namespaces["evidence"], "register_evidence", "evidence_id",
-                                        parsed["evidence"], staged, tabs["evidence"])
-    evidence_ok = _resolve_references(store, namespaces["resources"], evidence_ok, resources_ok, staged, stats,
-                                      tabs["evidence"], contract["tabs"]["evidence"]["reference"])
-    staged.sort(key=lambda s: (TABS.index(s.tab), s.row_number))
-
     counts = {tab: Counter() for tab in TABS}
     crosswalk_added = 0
     with store.batch(batch_id, source="master-register", source_revision=source_revision, input_sha256=input_sha,
                      now=now) as writer:
+        resources_ok = _historical_conflicts(store, namespaces["resources"], "register_resources", "resource_id",
+                                              parsed["resources"], staged, tabs["resources"])
+        evidence_ok = _historical_conflicts(store, namespaces["evidence"], "register_evidence", "evidence_id",
+                                             parsed["evidence"], staged, tabs["evidence"])
+        evidence_ok = _resolve_references(store, namespaces["resources"], evidence_ok, resources_ok, staged, stats,
+                                           tabs["evidence"], contract["tabs"]["evidence"]["reference"])
+        staged.sort(key=lambda s: (TABS.index(s.tab), s.row_number))
         for s in staged:
             writer.execute("INSERT INTO register_staging (project_id, batch_id, tab, row_number, reason, detail, "
                            "raw_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
