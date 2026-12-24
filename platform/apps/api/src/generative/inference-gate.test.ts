@@ -81,7 +81,7 @@ describe("inference gate", () => {
     ["approval_not_current", {}, { expiresAt: "2026-12-23T00:00:00Z" }], ["approval_not_current", {}, { licence: { ...approval.licence, reviewedOn: "2026-12-24" } }],
     ["approval_invalid", {}, { licence: undefined }], ["approval_invalid", {}, { dataClasses: ["personal"] }], ["approval_invalid", {}, { retention: { logContent: true, cache: false } }],
     ["approval_invalid", {}, { provider: "another-provider" }], ["release_evidence_missing", {}, { releaseEvidence: "0".repeat(64) }],
-  ])("blocks before reading access or evidence, case %#: %s", async (reason, change, approvalChange) => {
+  ])("blocks before reading access or evidence: %s (case %#)", async (reason, change, approvalChange) => {
     const { use, calls } = setup({ approvals: [{ ...approval, ...approvalChange }] });
     expect(await assist({ ...request, ...change }, use)).toMatchObject({ status: "blocked", reason, manualPath: "available" });
     expect(calls).toEqual([]);
