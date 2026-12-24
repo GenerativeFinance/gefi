@@ -279,6 +279,7 @@ export async function writeReviews(fixture: Fixture) {
     const columns = await sql`select * from domain_evidence_reviews where id=${id}`;
     const insert = (change: Record<string, unknown>) => sql`insert into domain_evidence_reviews ${sql({ ...columns[0], id: none, idempotency_key: "direct", ...change })}`;
     for (const change of [{ scope: "live" }, { reviewer_ids: [idOf("creator")] }, { reviewer_ids: [idOf("requester")] }, { reviewer_ids: [] },
+      { run_created_by: idOf("unassigned") }, { run_created_by: idOf("unassigned"), reviewer_ids: [idOf("creator")] },
       { reviewer_ids: [idOf("reviewer"), idOf("reviewer")] }, { subject_id: "another-run" }, { subject_kind: otherKind }, { project_id: "another-project" },
       { protocol: subject.kind === "gfm_experiment" ? "{}" : "{ }" }, { subject_digest: "short" }]) {
       await expect(insert(change), JSON.stringify(change)).rejects.toMatchObject({ code: "23514" });
@@ -343,9 +344,9 @@ async function checkExport(fixture: Fixture, bundle: { bundleDigest: string }) {
     for (const [change, snapshotId, reason] of [[{ revoked: true }, bound, "rights_expired_revoked_or_incompatible"],
       [{}, null, "current_policy_differs_from_the_run"]] as const) {
       const next = { ...policy!.policy, ...change, id: `${policy!.policy.id}-export`, version: policy!.version + 1 };
-      const row = { ...policy, id: `${project}:${datasetId}:${next.version}`, version: next.version, policy: next, policy_digest: await digest("data-policy", next) };
+      const row: Record<string, unknown> = { ...policy, id: `${project}:${datasetId}:${next.version}`, version: next.version, policy: next, policy_digest: await digest("data-policy", next) };
       const direct = (work: (tx: postgres.TransactionSql) => Promise<unknown>) => sql.begin(async tx => { await tx`set local session_replication_role = replica`; await work(tx); });
-      await direct(tx => tx`insert into domain_dataset_policies ${tx(row as Record<string, never>)}`);
+      await direct(tx => tx`insert into domain_dataset_policies ${tx(row)}`);
       try {
         const held = await download("reader");
         const { contents, files: kept } = await readEvidenceExport(held.bytes);
