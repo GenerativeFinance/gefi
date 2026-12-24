@@ -13,7 +13,7 @@ from unittest.mock import patch
 import run
 from aggregate import BASE_LANES, MEASURED
 from intelligence import manifest
-from intelligence.publish import LANES, publish
+from intelligence.publish import publish
 
 SHA = "1" * 40
 ENV = {
@@ -151,7 +151,11 @@ class FinancialPublication(Publication):
 class WorkflowSidecar(unittest.TestCase):
     def test_base_lanes_upload_sidecars_without_changing_normalized_artifact_paths(self):
         workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
+        from intelligence.publish import LANES
         self.assertEqual(LANES, (*BASE_LANES, "financial"))
+        # Required reads an exact list of artifacts, so a sidecar can never join its input directory.
+        self.assertNotIn("pattern: platform-*", workflow)
+        self.assertIn("pattern: 'platform-{changes,containers,contracts,financial,python,rust,typescript}'\n", workflow)
         for lane in LANES:
             with self.subTest(lane=lane):
                 start = workflow.index(f"  {lane}:\n")
