@@ -1,5 +1,5 @@
-// #1294 with #1276: the venture round pack from nothing. A person creates a project in the browser, the operator adds the
-// model versions (no route does), and the same person calculates a first value there. Run it as run-record-browser-check.mjs
+// #1294 with #1276: the venture round pack from nothing. A person creates a project in the browser, the fixture adds the
+// model versions, and the same person calculates a first value there. Run it as run-record-browser-check.mjs
 // describes. It needs `POST /v1/projects` (#1903). Identity path: fixture bearer tokens, not a login.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -47,15 +47,18 @@ try {
   await page.locator("section", { has: page.locator("#open-project") }).getByRole("link", { name: "Harbour Robotics seed" }).waitFor();
   await page.screenshot({ path: `${output}/pack-start-1440.png`, fullPage: true });
 
-  // The new project opens empty and says why it cannot calculate.
-  await pressKey(page, page.getByRole("link", { name: "Open Harbour Robotics seed" }));
-  await page.waitForURL(/project=prj_/);
+  // The new project leads to its set-up page (pack-journey-browser-check.mjs goes on from there), and its empty pack says why it
+  // cannot calculate.
+  await pressKey(page, page.getByRole("link", { name: "Set up Harbour Robotics seed" }));
+  await page.waitForURL(/setup=1/);
   const project = new URL(page.url()).searchParams.get("project");
+  await state(page, "pack-setup.open").waitFor();
+  await page.goto(`${start}?project=${project}`);
   await page.getByText("Calculating needs a model in this project that you may use.", { exact: false }).first().waitFor();
   const [audit] = await api.sql`select actor_id from audit_events where kind='project.created' and subject_id=${project}`;
   assert.equal(audit.actor_id, ids.analyst);
 
-  // The operator adds the versions; the person who made the project calculates its first value.
+  // The fixture adds the versions; the person who made the project calculates its first value.
   const model = randomUUID();
   await api.equip(project, model);
   await page.goto(`${start}?project=${project}&model=${model}`);
