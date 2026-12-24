@@ -129,7 +129,7 @@ const G07_PR = 1591;
 
 /** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
-  near("(workspace)/reports/institutional/page.tsx", "/reports", 108, 1986, 1551),
+  near("(workspace)/reports/institutional/page.tsx", "/reports", 108, 2048, 1551),
   near("(public)/sign-in/page.tsx", "/", 328, 1205),
   near("(services)/workspace/access/sign-in/page.tsx", "/workspace/access", 95, 1416),
   named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
