@@ -97,6 +97,10 @@ POSTGRES_FIXTURES = {
     "test-model-scenario-idempotency.sh": {
         "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
     },
+    # #1279: the venture round pack through the project API, each run reproduced from its stored bundle.
+    "test-venture-round-pack.sh": {
+        "postgres-venture-round-pack": "tests/venture-round-pack.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -118,6 +122,9 @@ POSTGRES_EXTRA_PHASES = {
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
 POSTGRES_LIVE_CASES = {
+    "postgres-venture-round-pack": tuple(
+        f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
+        for experiment in ("GF-M31", "GF-M32", "GF-M38")),
     "postgres-deposit-evidence": ("GF-M83 retained deposit evidence serves the exact retained cohort, version and "
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
@@ -486,6 +493,7 @@ def postgres_checks():
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         env.setdefault("TEST_RECAP_PYTHON", sys.executable)
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
+        env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
@@ -653,6 +661,9 @@ def python_tests():
          "test_fund_cash_dispersion_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         ("python-lp-treasury-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_lp_treasury_declaration.py", (ROOT / "services/quant-engine",)),
+        # basel-rwa-1.0.1, kyb-graph-1.1.0 and fraud-graph-transaction-1.0.0 declarations held to their builder and producers. They need the CI jsonschema environment and import builders and helpers from tests/.
+        ("python-s11-version-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_s11_version_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),

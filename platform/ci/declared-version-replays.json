@@ -17,6 +17,13 @@
    "test": "services/quant-engine/tests/test_basel_rwa.py::BaselRwaTests.test_versioned_reference_study_replays"
   },
   {
+   "version": "basel-rwa-1.0.1",
+   "entry": "gefi_quant.basel_rwa_101.basel_rwa",
+   "evidence": "services/quant-engine/declarations/basel-rwa-1.0.1-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_s11_version_declarations.py::S11VersionDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
    "version": "basel-rwa-controls-1.0.0",
    "entry": "gefi_quant.basel_rwa_controls.basel_rwa_controls",
    "evidence": "evaluation/results/basel-controls-2026-12-07/references.json",
@@ -199,6 +206,13 @@
    "test": "evaluation/tests/test_fraud_graph_declaration.py::FraudGraphDeclaration.test_features_example_reconciles_with_hand_arithmetic"
   },
   {
+   "version": "fraud-graph-transaction-1.0.0",
+   "entry": "gefi_quant.fraud_graph_transaction.score_transaction",
+   "evidence": "services/quant-engine/declarations/fraud-graph-transaction-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_s11_version_declarations.py::S11VersionDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
    "version": "fund-cash-dispersion-1.0.0",
    "entry": "gefi_quant.fund_cash_dispersion.fund_cash_dispersion",
    "evidence": "services/quant-engine/tests/reference_studies/fund-cash-dispersion-2026-12-04-observed.json",
@@ -302,6 +316,13 @@
    "evidence": "services/quant-engine/declarations/kyb-graph-1.0.0-example.json",
    "kind": "worked-example",
    "test": "evaluation/tests/test_kyb_graph_declaration.py::KybGraphDeclaration.test_example_reconciles_with_hand_arithmetic"
+  },
+  {
+   "version": "kyb-graph-1.1.0",
+   "entry": "gefi_quant.kyb_graph_110.analyse_kyb_graph",
+   "evidence": "services/quant-engine/declarations/kyb-graph-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_s11_version_declarations.py::S11VersionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
    "version": "l2-replay-exact-clock-1.0.0",
