@@ -55,6 +55,8 @@ export const SEARCH_ONLY: (NavItem & { section: string; after: string })[] = [
     aliases: ["project", "models", "versions", "permitted"] },
   { key: "run-record", icon: "doc", label: "Run record", href: "/workspace/runs", section: "Models", after: "authorized-models",
     aliases: ["run", "record", "evidence", "reproduce", "replay"] },
+  { key: "round-pack", icon: "wave", label: "Venture round pack", href: "/venture-round-pack", section: "Models", after: "run-record",
+    aliases: ["venture", "valuation", "pre-money", "runway", "round"] },
   { key: "authorized-cash", icon: "eye", label: "Authorized cash review", href: "/reviews/cash", section: "Governance", after: "review",
     aliases: ["cash", "runs", "review", "permitted"] },
   { key: "evidence-review", icon: "shield", label: "Evidence review", href: "/reviews/bundle", section: "Governance", after: "authorized-cash",
