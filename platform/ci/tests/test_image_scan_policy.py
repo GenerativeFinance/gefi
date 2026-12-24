@@ -49,10 +49,10 @@ class ImageScanPolicyTests(unittest.TestCase):
                 self.assertIn(f"{severity.lower()}:CVE-2026-0001:libfixture1:disposition_does_not_waive", disposed["reasons"])
 
     def test_a_finding_without_a_fix_passes_only_while_an_active_disposition_accepts_it(self):
-        for severity in ("high", "critical"):
+        for severity, label in (("high", "high"), ("critical", "critical"), ("unknown", "severity_unknown"), (None, "severity_unknown")):
             for status in sorted(policy.UNFIXED):
                 with self.subTest(severity=severity, status=status):
-                    self.assertEqual(assess(report(unfixed(severity, vendorStatus=status)))["reasons"], [f"{severity}:CVE-2026-0001:libfixture1"])
+                    self.assertEqual(assess(report(unfixed(severity, vendorStatus=status)))["reasons"], [f"{label}:CVE-2026-0001:libfixture1"])
                     accepted = assess(report(unfixed(severity, vendorStatus=status)), [disposition()])
                     self.assertEqual((accepted["status"], accepted["reasons"], accepted["findings"][0]["outcome"]), ("passed", [], "accepted"))
 

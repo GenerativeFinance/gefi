@@ -108,9 +108,13 @@ class ImageEvidenceTests(unittest.TestCase):
         (self.root/"out").rename(self.root/"first")
         listed = {"advisory": "CVE-2026-0", "package": "libfixture1", "owner": "synthetic", "evidence": "synthetic", "releaseConsequence": "synthetic",
                   "expires": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()}
-        (self.root/"security").mkdir()
-        (self.root/"security"/"dispositions.json").write_text(json.dumps([listed]))
-        with mock.patch.object(subject, "PLATFORM", self.root):
+        tree = self.root/"platform"
+        (tree/"security").mkdir(parents=True)
+        for entry in subject.PLATFORM.iterdir():
+            if entry.name != "security":
+                (tree/entry.name).symlink_to(entry)
+        (tree/"security"/"dispositions.json").write_text(json.dumps([listed]))
+        with mock.patch.object(subject, "PLATFORM", tree):
             code, rows, _ = self.run_evidence({"api": planted})
         self.assertEqual((code, rows["api"]["status"], rows["api"]["accepted"]), (0, "passed", 1))
         self.assertIn("| api | passed | 0 | 1 | 1 | 0 |", (self.root/"step.md").read_text())

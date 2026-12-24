@@ -155,7 +155,7 @@ def markdown(summary):
         cells = [counts.get(level, 0) if "findings" in row and row["status"] != "blocked" else "-" for level in ("critical", "high", "unknown")]
         accepted = row["accepted"] if cells[0] != "-" else "-"
         lines.append(f"| {row['image']} | {row['status']} | {cells[0]} | {cells[1]} | {accepted} | {cells[2]} | `{row['imageDigest']}` |")
-    return "\n".join([*lines, "", "A high or critical finding fails the job, unless it has no fix and an active entry in `platform/security/dispositions.json` accepts it (#1281).", ""])
+    return "\n".join([*lines, "", "A high or critical finding, or one of unstated severity, fails the job, unless it has no fix and an active entry in `platform/security/dispositions.json` accepts it (#1281).", ""])
 
 
 def main(argv=None):

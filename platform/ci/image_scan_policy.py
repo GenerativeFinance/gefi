@@ -8,7 +8,7 @@ The owner's rule of 24 December 2026 (recorded on #1281). It is for container im
 - An expired disposition for a finding still present fails.
 - A disposition must carry the existing `platform/security/dispositions.json` fields (advisory, package, owner,
   expires, evidence, releaseConsequence). An incomplete disposition fails.
-- A finding whose severity the scanner did not state fails: the policy cannot show that it is below high.
+- A finding whose severity the scanner did not state follows the same two rules: the policy cannot show that it is below high.
 - Lower-severity findings without a disposition are reported, as in the JavaScript gate, but do not fail.
 
 Scanner unavailable or did not complete: the result is `blocked`, never `passed`. A report that names a
@@ -77,19 +77,18 @@ def assess(report, dispositions, image_digest, source_revision, now):
         key = (finding["advisory"], finding["package"])
         matches = keyed.get(key, [])
         outcome = "reported"
-        if severity not in KNOWN:
-            outcome = "failed"
-            reasons.append(f"severity_unknown:{key[0]}:{key[1]}")
-        elif severity in BLOCKING:
+        blocking = severity in BLOCKING or severity not in KNOWN
+        if blocking:
+            label = severity if severity in KNOWN else "severity_unknown"
             # An active disposition below turns "acceptable" into "accepted"; otherwise the finding fails.
             outcome = "acceptable" if matches and _without_fix(finding) else "failed"
             if outcome == "failed":
-                reasons.append(f"{severity}:{key[0]}:{key[1]}" + (":disposition_does_not_waive" if matches else ""))
+                reasons.append(f"{label}:{key[0]}:{key[1]}" + (":disposition_does_not_waive" if matches else ""))
         for disposition in matches:
             expires = _instant(disposition.get("expires"))
             complete = all(isinstance(disposition.get(field), str) and disposition[field] for field in DISPOSITION_FIELDS) and expires
             state = "incomplete" if not complete else ("expired" if now >= expires else "active")
-            if state == "active" and severity in BLOCKING and expires - now > LONGEST_ACCEPTANCE:
+            if state == "active" and blocking and expires - now > LONGEST_ACCEPTANCE:
                 state = "too_long"
             applied.append({"advisory": key[0], "package": key[1], "state": state})
             if state != "active":

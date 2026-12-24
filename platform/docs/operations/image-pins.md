@@ -69,11 +69,10 @@ inventory is `inventory.json` plus `image-binding.json`, from `container_invento
 
 | Condition | Result |
 |---|---|
-| High or critical finding with a fix | fails, whether or not it has a disposition |
-| High or critical finding that the scanner says has no fix yet | fails, unless a complete disposition accepts it for 90 days or less. The scan shows it as accepted |
-| High or critical finding in a release that no longer gets fixes, or without a stated fix status | fails |
+| High or critical finding, or one of unstated severity, with a fix | fails, whether or not it has a disposition |
+| The same, but the scanner says there is no fix yet | fails, unless a complete disposition accepts it for 90 days or less. The scan shows it as accepted |
+| The same, in a release that no longer gets fixes, or without a stated fix status | fails |
 | Expired, incomplete or longer disposition | fails |
-| Severity unknown | fails |
 | Report for another image digest or commit, or a scanner not pinned by digest | fails |
 | Scanner unavailable or did not complete | `blocked`, never passed |
 | Medium, low or negligible finding | reported; it does not fail the build, as in the JavaScript gate |
