@@ -53,13 +53,16 @@ import tempfile
 from pathlib import Path
 from typing import Callable, Iterable, Mapping
 
+from .canonical import strict_loads
+from .collector import REASONS as COLLECTOR_REASONS
+
 CONTRACT = "gefi.ci-intel.backfill-checkpoint.v2"
-RUN_ID = re.compile(r"^[1-9][0-9]{0,19}$")
-SHA = re.compile(r"^[0-9a-f]{40}$")
-DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
-REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-CONTRACT_NAME = re.compile(r"^[a-z0-9.-]+\.v\d+$")
-TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+RUN_ID = re.compile(r"^[1-9][0-9]{0,19}\Z")
+SHA = re.compile(r"^[0-9a-f]{40}\Z")
+DIGEST = re.compile(r"^sha256:[0-9a-f]{64}\Z")
+REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
+CONTRACT_NAME = re.compile(r"^[a-z0-9.-]+\.v[0-9]+\Z")
+TIMESTAMP = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z")
 DONE_STATUSES = frozenset({"collected", "duplicate"})
 
 CHECKPOINT_REASONS = frozenset({"checkpoint_not_json", "checkpoint_contract_mismatch", "checkpoint_tampered",
@@ -109,7 +112,7 @@ def validate_descriptor(descriptor, binding: Binding) -> str | None:
         return "run_id_invalid"
     if not _positive_int(descriptor.get("run_attempt")) or descriptor["run_attempt"] > 1000:
         return "run_attempt_invalid"
-    if not isinstance(descriptor.get("sha"), str) or not SHA.match(descriptor["sha"]):
+    if not isinstance(descriptor.get("sha"), str) or not SHA.fullmatch(descriptor["sha"]):
         return "sha_invalid"
     created = descriptor.get("created_at")
     if not isinstance(created, str) or not TIMESTAMP.match(created):
@@ -120,7 +123,7 @@ def validate_descriptor(descriptor, binding: Binding) -> str | None:
         return "created_at_invalid"
     if not _positive_int(descriptor.get("artifact_id")):
         return "artifact_id_invalid"
-    if not isinstance(descriptor.get("artifact_digest"), str) or not DIGEST.match(descriptor["artifact_digest"]):
+    if not isinstance(descriptor.get("artifact_digest"), str) or not DIGEST.fullmatch(descriptor["artifact_digest"]):
         return "artifact_digest_invalid"
     return None
 
@@ -172,13 +175,13 @@ def load(path: Path, binding: Binding) -> dict:
     if not path.exists():
         return new_checkpoint(binding)
     try:
-        value = json.loads(path.read_bytes().decode("utf-8"), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
-    except (UnicodeDecodeError, ValueError):
-        raise CheckpointRefused("checkpoint_not_json")
+        value = strict_loads(path.read_bytes())
+    except (ValueError, RecursionError):
+        raise CheckpointRefused("checkpoint_not_json") from None
     if not isinstance(value, dict) or set(value) != _KEYS:
         raise CheckpointRefused("checkpoint_shape_invalid")
     if value["contract"] != CONTRACT:
-        raise CheckpointRefused("checkpoint_contract_mismatch", str(value["contract"])[:60])
+        raise CheckpointRefused("checkpoint_contract_mismatch")
     if seal(value)["checkpoint_sha256"] != value["checkpoint_sha256"]:
         raise CheckpointRefused("checkpoint_tampered")
     if value["binding"] != binding.as_dict():
@@ -219,13 +222,15 @@ def run(path: Path, binding: Binding, descriptors: Iterable, process: Process, l
     save(path, checkpoint)
     for descriptor in sorted(valid, key=order_key):
         key, digest = item_key(descriptor), descriptor["artifact_digest"]
+        previous = (checkpoint["done"].get(key) or checkpoint["failed"].get(key)
+                    or checkpoint["dead_letter"].get(key))
+        if previous is not None and previous["artifact_digest"] != digest:
+            checkpoint["conflicts"][key] = {"kept": previous["artifact_digest"], "seen": digest}
+            summary["conflict"] += 1
+            save(path, checkpoint)
+            continue
         if key in checkpoint["done"]:
-            if checkpoint["done"][key]["artifact_digest"] == digest:
-                summary["duplicate"] += 1
-            else:
-                checkpoint["conflicts"][key] = {"kept": checkpoint["done"][key]["artifact_digest"], "seen": digest}
-                summary["conflict"] += 1
-                save(path, checkpoint)
+            summary["duplicate"] += 1
             continue
         if key in checkpoint["dead_letter"]:
             summary["dead_letter"] += 1
@@ -237,10 +242,17 @@ def run(path: Path, binding: Binding, descriptors: Iterable, process: Process, l
         try:
             outcome = process(dict(descriptor))
             status = outcome.get("status") if isinstance(outcome, Mapping) else None
-            reason = None if status in DONE_STATUSES else (
-                f"outcome:{status}:{outcome.get('reason')}" if isinstance(status, str) else "outcome_invalid")
-        except Exception as error:  # a processor failure is recorded, never treated as done
-            reason = f"process_error:{type(error).__name__}"
+            if isinstance(status, str) and status in DONE_STATUSES:
+                reason = None
+            elif status in ("refused", "quarantined"):
+                code = outcome.get("reason")
+                if not isinstance(code, str) or code not in COLLECTOR_REASONS:
+                    code = "unspecified"
+                reason = f"outcome:{status}:{code}"
+            else:
+                reason = "outcome_invalid"
+        except Exception:  # a processor failure is recorded with a fixed code
+            reason = "process_error"
         if reason is None:
             checkpoint["done"][key] = {"artifact_digest": digest, "sha": descriptor["sha"],
                                        "created_at": descriptor["created_at"], "status": status}
