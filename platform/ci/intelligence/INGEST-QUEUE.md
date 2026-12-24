@@ -18,6 +18,8 @@ verified envelope (#1618) → redacted payload (#1617) → Queue.enqueue(message
                                            replay_dead_letter(operator, reason) ─► audit (append-only)
 ```
 
+`intake.Intake` ([INTAKE.md](INTAKE.md)) runs these steps with the nonce and the message in one transaction.
+
 The isolation spec proposed in #1667 has a Cloudflare Queue (`gefi-intel-ingest`) with one consumer and a D1 database.
 Cloudflare Queues deliver at least once, so the consumer must be idempotent by itself; that is what this module
 provides. Its tables use only SQLite features D1 also supports (primary keys, `ON CONFLICT`, triggers, transactions).

@@ -441,6 +441,32 @@ class Evidence(unittest.TestCase):
         self.assertEqual(report["result"], "inconclusive")
         self.assertIn("inventory infrastructure/cloudflare/workers/api/wrangler.jsonc", report["source"]["reason"])
 
+    def test_pinned_inventory_rejects_an_incomplete_index_path_set(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, spec, _ = self.repo(tmp)
+            rel = "workers/extra/wrangler.toml"
+            write(root / rel, 'name = "fixture-other-production-service"')
+            def git(*args):
+                return subprocess.run(["git", "-C", tmp, *args], check=True, capture_output=True,
+                                      env=dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull)).stdout
+            git("add", rel)
+            git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "new fixture config")
+            sha = git("rev-parse", "HEAD").decode().strip()
+            self.assertEqual(infra.evidence(spec, root, sha)["result"], "passed")
+            git("rm", "--cached", "-q", rel)
+            report = infra.evidence(spec, root, sha)
+        self.assertEqual(report["result"], "inconclusive")
+        self.assertIn("production inventory path set", report["source"]["reason"])
+
+    def test_tree_hash_does_not_count_as_a_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, spec, _ = self.repo(tmp)
+            tree = subprocess.run(["git", "-C", tmp, "rev-parse", "HEAD^{tree}"],
+                                  check=True, capture_output=True, text=True).stdout.strip()
+            report = infra.evidence(spec, root, tree)
+        self.assertEqual(report["result"], "inconclusive")
+        self.assertIn("is not a commit", report["source"]["reason"])
+
     def test_no_subject_is_never_passed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, spec, sha = self.repo(tmp)
