@@ -92,7 +92,10 @@ export type DraftState = Readonly<{ state: "unchanged" | "changed" | "invalid"; 
 export function sameNumber(text: string): string | null {
   const match = /^([-−]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/.exec(text.trim());
   if (!match) return null;
-  const whole = match[2]!.replaceAll(",", "").replace(/^0+(?=\d)/, ""), decimals = (match[3] ?? "").replace(/0+$/, ""), size = whole + (decimals && `.${decimals}`);
+  const whole = match[2]!.replaceAll(",", "").replace(/^0+(?=\d)/, ""), typed = match[3] ?? "";
+  let end = typed.length; // Counted by hand: a pattern for the last zeros takes far too long on a long run of zeros.
+  while (typed[end - 1] === "0") end -= 1;
+  const size = whole + (end ? `.${typed.slice(0, end)}` : "");
   return match[1] && size !== "0" ? `-${size}` : size;
 }
 /** The draft beside the saved result. The saved result and its review are returned as they were. */

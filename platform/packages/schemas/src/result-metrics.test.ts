@@ -69,6 +69,11 @@ describe("a draft beside its saved result", () => {
     expect(draftState(saved, { opening: "1,2O0", months: "24" })).toMatchObject({ state: "invalid", invalid: ["opening"], text: { opening: "1,2O0" }, saved });
     expect(["1,50", "", "1.", "--1"].map(sameNumber)).toEqual([null, null, null, null]);
     expect(["−1,500.10", "-0.0", "007"].map(sameNumber)).toEqual(["-1500.1", "0", "7"]);
+    expect(["1.000", "1.0500", "0.00", "10"].map(sameNumber)).toEqual(["1", "1.05", "0", "10"]);
+    // The time grows with the length, not its square: the old pattern took seconds here.
+    const long = `1.${"0".repeat(200_000)}1`, start = performance.now();
+    expect(sameNumber(long)).toBe(long);
+    expect(performance.now() - start).toBeLessThan(1000);
   });
   it("exports history under its own run, and a draft only with a calculation of the same inputs", () => {
     const draft = draftState(saved, { opening: "2,000", months: "24" }), calculated = { ...saved, runId: "RUN-B", inputSha256: "b".repeat(64), reviewId: null, inputs: { opening: "2000", months: "24" } };
