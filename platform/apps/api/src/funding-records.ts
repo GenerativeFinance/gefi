@@ -5,8 +5,10 @@ import type { FundingRecordRow, MemoryStore, Repository } from "@gefi/db";
 import { digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
 import { AwardObligation, checkObligations, fundingStage, gapProblems, obligationStates, recordObligation, type ObligationEvent } from "@gefi/schemas/domain/funding-lifecycle";
 import { Application, exportApplication, previewApplication, recordSubmission, submissionView, type SubmissionEvent } from "@gefi/schemas/domain/funding-workflow";
+import { RunManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
+import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { createDomainAccess, type VerifiedDomainPrincipal } from "./domain-access.js";
 import { resolveProjectGrants } from "./project-admission.js";
 
@@ -47,6 +49,27 @@ export function approvedCashDigests(state: MemoryStore, organizationId: string, 
     return !counted.some(decision => decision.decision === "reject") &&
       review.reviewerIds.every(id => counted.some(decision => decision.actorId === id && decision.decision === "approve"));
   }).map(review => review.artifactSha256);
+}
+
+/** The gap's runs whose data may not be shared outside the project now. Permission to calculate is not permission to send a
+ * result to a funder: this needs the same right as publishing evidence or sharing a report. An unknown run may not be shared. */
+async function unshareableSources(state: MemoryStore, organizationId: string, projectId: string, fundingGap: unknown, now: Date): Promise<string[]> {
+  const named = z.object({ sources: z.record(z.string(), z.object({ runId: z.string(), artifactSha256: Digest })) }).safeParse(fundingGap), problems = new Set<string>();
+  for (const { runId, artifactSha256 } of named.success ? Object.values(named.data.sources) : []) {
+    const runs = state.cashReviews.filter(review => review.organizationId === organizationId && review.projectId === projectId && review.artifactSha256 === artifactSha256)
+      .map(review => state.cashRuns.find(row => row.id === review.runId && row.organizationId === organizationId && row.projectId === projectId));
+    let shareable = runs.length > 0;
+    for (const row of runs) {
+      const manifest = await verifyManifest(state.runManifests.find(entry => entry.organizationId === organizationId && entry.id === row?.manifestId)?.manifest).catch(() => null);
+      shareable &&= manifest !== null && mayShare(state, organizationId, projectId, manifest, now);
+    }
+    if (!shareable) problems.add(`gap_source_not_shareable:${runId}`);
+  }
+  return [...problems];
+}
+function mayShare(state: MemoryStore, tenantId: string, projectId: string, manifest: RunManifest, now: Date) {
+  try { return matchesCurrentDatasetBindings(state, { tenantId, projectId }, manifest.body.datasets, "marketplace_redistribution", "aggregate_metrics", now); }
+  catch { return false; }
 }
 
 export function createFundingRecords(repository: Repository, principal: VerifiedDomainPrincipal, clock: () => Date = () => new Date()) {
@@ -110,8 +133,9 @@ export function createFundingRecords(repository: Repository, principal: Verified
     const current = rowsOf<PackageRecord>(rows, "package").at(-1)!, notice = rowsOf<z.infer<typeof NoticeCheck>>(rows, "notice").at(-1);
     const review = rowsOf<ReviewRecord>(rows, "review").filter(entry => entry.row.sequence > current.row.sequence).at(-1);
     const { application, fundingGap } = current.record, currentRunDigests = approvedCashDigests(tx.state, organizationId, projectId);
+    const unshareable = await unshareableSources(tx.state, organizationId, projectId, fundingGap, tx.now);
     if (!notice || !review) {
-      const reasons = [...(await previewApplication(application)).problems, ...await gapProblems(application, fundingGap, currentRunDigests)];
+      const reasons = [...unshareable, ...(await previewApplication(application)).problems, ...await gapProblems(application, fundingGap, currentRunDigests)];
       return { current, result: { exported: false as const, reasons: [...reasons, ...(notice ? [] : ["notice_not_checked"]), ...(review ? [] : ["not_approved"])].sort() } };
     }
     const at = review.row.createdAt.toISOString();
@@ -120,6 +144,7 @@ export function createFundingRecords(repository: Repository, principal: Verified
       // A reviewer whose grant ended, or who left, no longer supports the export.
       grantFrom: at, grantUntil: mayReview(tx.state, organizationId, projectId, review.row.actorId) ? "9999-12-31T00:00:00.000Z" : at,
     }, notice.record.notice, { now: tx.now.toISOString(), readableProjectIds: tx.access.projectIds, fundingGap, currentRunDigests });
+    if (unshareable.length) return { current, result: { exported: false as const, reasons: [...(result.exported ? [] : result.reasons), ...unshareable].sort() } };
     return { current, result };
   }
 
