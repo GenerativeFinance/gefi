@@ -80,7 +80,10 @@ try {
     // A saved link to another module: labelled above its title, with the way back.
     await page.goto(`${staging}/marketplace`);
     await prototype(page).waitFor();
-    assert.ok((await prototype(page).boundingBox()).y < (await page.locator("h1").first().boundingBox()).y);
+    // While the page streams in, its title is first in a hidden block.
+    const title = page.locator("h1").filter({ visible: true });
+    await title.waitFor();
+    assert.ok((await prototype(page).boundingBox()).y < (await title.boundingBox()).y);
     assert.equal(await page.locator('nav[aria-label="Workspace navigation"] [aria-current="page"]').count(), 0);
     await page.screenshot({ path: `${output}/pilot-prototype-${width}.png` });
     await page.getByRole("link", { name: "Back to your projects" }).click();

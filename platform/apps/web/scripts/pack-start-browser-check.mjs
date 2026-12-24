@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { base, checkLayout, openBrowser, output, pressKey, WIDTHS } from "./pack-browser.mjs";
-import { ids, startFromEnvironment } from "./round-pack-fixture.mjs";
+import { roundForm } from "../src/lib/m8/round-pack-inputs.ts";
+import { ids, northwind, startFromEnvironment } from "./round-pack-fixture.mjs";
 
 const api = await startFromEnvironment(), { errors, person, close } = await openBrowser();
 const start = `${base}/venture-round-pack`, state = (page, id) => page.locator(`[data-state="${id}"]`);
@@ -58,10 +59,20 @@ try {
   const model = randomUUID();
   await api.equip(project, model);
   await page.goto(`${start}?project=${project}&model=${model}`);
-  const values = { investment: "4000000", exitDate: "2031-12-31", exitProceeds: "150000000", targetMultiple: "10" };
   await page.locator("#investment").waitFor();
-  console.log(JSON.stringify({ step: "fields", ids: await page.locator("main input").evaluateAll((all) => all.map((input) => [input.id, input.type, input.value])) }));
-  void values;
+  const { rounds, investment, exitMetric, exitMultiple, exitNetDebt, valuationDate, exitDate, target } = roundForm(northwind.results.valuation.base.input), round = { rounds };
+  for (const [id, value] of Object.entries({ investment, exitMetric, exitMultiple, exitNetDebt, valuationDate, exitDate, target })) await page.locator(`#${id}`).fill(value);
+  for (const [index, entry] of round.rounds.entries()) {
+    await pressKey(page, page.locator("#add-round"));
+    await page.locator(`#round-${index + 1}-date`).fill(entry.date);
+    await page.locator(`#round-${index + 1}-dilution`).fill(entry.dilution);
+  }
+  await pressKey(page, page.getByRole("button", { name: "Calculate the valuation", exact: true }));
+  await page.getByTestId("valuation-results").getByText("USD 5,098,000.00").first().waitFor();
+  const [stored] = await api.sql`select count(*)::int as n from domain_run_attempts where project_id=${project}`;
+  assert.ok(stored.n > 3, "the three admissions and this run");
+  await page.reload();
+  await page.getByTestId("valuation-results").getByText("USD 5,098,000.00").first().waitFor();
 
   // Another person cannot create one, does not see this one, and a role that cannot list says so.
   const reader = await person("reader", 390);
