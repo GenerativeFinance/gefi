@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createMemoryStore, memoryRepository } from "@gefi/db";
 import type { Principal } from "../authorization.js";
 import { disclosurePolicyFor, paragraphDigest } from "./disclosure.js";
-import type { GroundingPayload, SourceBundle } from "./grounding.js";
+import { sameQuantity, type GroundingPayload, type SourceBundle } from "./grounding.js";
 import { contradictoryEvidence, groundedDraftService, type GenerateInput } from "./service.js";
 import { payload, period, sourceBundle } from "./test-support.js";
 
@@ -68,6 +68,12 @@ describe.each(CASES)("$capability", testCase => {
     expect(await f.approve()).toMatchObject({ status: "approved" });
     expect(await f.service.export(f.users.analyst, f.id, f.users.viewer.subject)).toMatchObject({ watermark: "REVIEWED" });
   });
+});
+
+it("a repeated or redundant qualifier does not hide a contradiction, and a different quantity is not one", () => {
+  const facts = (qualifiers: string[], value: string) => ({ ...payload().facts[0]!, value, qualifiers });
+  for (const [left, right] of [[["gross"], ["gross", "current_period"]], [["gross", "gross"], ["gross"]], [["current_period"], ["current_period", "current_period"]]]) expect(sameQuantity(facts(left!, "12"), facts(right!, "13")), `${left} ${right}`).toBe(true);
+  for (const [left, right] of [[["current_period"], ["comparative_prior_period"]], [["gross", "current_period"], ["gross", "comparative_prior_period"]], [["gross", "current_period"], ["net"]], [["net"], ["net", "realised"]]]) expect(sameQuantity(facts(left!, "12"), facts(right!, "13")), `${left} ${right}`).toBe(false);
 });
 
 it("an approval recorded before this rule stays on file and no longer counts", async () => {

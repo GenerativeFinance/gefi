@@ -44,7 +44,11 @@ export function resolveCitation(sources:GroundedSource[],citation:z.infer<typeof
  * realised or unrealised are different quantities of one metric, so their values differing is not a contradiction.
  */
 export const QUANTITY_QUALIFIERS=['baseline_level','scenario_level','delta_absolute','delta_percent','delta_percentage_point','relative_change','restatement_delta','threshold','limit_min','limit_max','contributor','gross','net','realised','unrealised','realised_plus_unrealised','current_period','comparative_prior_period'] as const;
-const quantityOf=(f:z.infer<typeof Fact>)=>f.qualifiers.filter(q=>(QUANTITY_QUALIFIERS as readonly string[]).includes(q)||q.startsWith('attribution_of_')).sort();
+const quantityOf=(f:z.infer<typeof Fact>)=>{
+ const named=[...new Set(f.qualifiers.filter(q=>(QUANTITY_QUALIFIERS as readonly string[]).includes(q)||q.startsWith('attribution_of_')))].sort();
+ // Only facts of one period are compared, so beside another qualifier `current_period` adds nothing: gross is gross with or without it.
+ return named.length>1?named.filter(q=>q!=='current_period'):named;
+};
 /** Two facts are compared only as the same quantity. A fact that declares no quantity is compared with any, as before. */
 export function sameQuantity(a:z.infer<typeof Fact>,b:z.infer<typeof Fact>){const x=quantityOf(a),y=quantityOf(b);return !x.length||!y.length||canonical(x)===canonical(y);}
 export function assembleGroundedDraft(sources:GroundedSource[],raw:unknown){
