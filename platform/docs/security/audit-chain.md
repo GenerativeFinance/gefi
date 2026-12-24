@@ -16,6 +16,8 @@ Migration `0038_audit_chain` does not update them. Their chain columns stay empt
 
 Stop every API process before this migration and start the new version after it. An older process would write events outside the chain, and the verifier reports those as `unchained_event` or `sealed_history_changed`.
 
+**A rollback has the same effect.** The version before this migration still works on the new schema, but its audit events stay outside the chain. They cannot be edited or added later, so the verifier reports that organisation as broken from then on, also after the new version returns. Undo a release with a forward fix, or restore the database copy taken before the migration.
+
 ## Verify
 
 ```bash
