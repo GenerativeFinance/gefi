@@ -41,8 +41,10 @@ describe("computation receipt (#1577)", () => {
     expect(code(signed(), rules({ revokedAt: "2026-12-24T11:30:00Z" }))).toBe("receipt_key_revoked");
     expect(code(signed(), rules({ operator: "Another operator" }))).toBe("receipt_operator_mismatch");
     expect(code(signed(), rules({ publicKey: "not a key" }))).toBe("receipt_signature_invalid");
-    const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 }).publicKey.export({ type: "spki", format: "pem" }).toString();
-    expect(code(signed(), rules({ publicKey: rsa }))).toBe("receipt_signature_invalid");
+    // A 512-bit RSA signature is also 64 bytes long, so the length alone does not show the algorithm.
+    const rsa = generateKeyPairSync("rsa", { modulusLength: 512 });
+    expect(Buffer.from(signed({}, rsa as unknown as typeof pair).signature, "base64")).toHaveLength(64);
+    expect(code(signed({}, rsa as unknown as typeof pair), rules({ publicKey: pem(rsa as unknown as typeof pair) }))).toBe("receipt_signature_invalid");
   });
 
   it("applies the freshness policy", () => {
