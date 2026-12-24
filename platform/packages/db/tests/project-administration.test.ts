@@ -150,6 +150,29 @@ describe.skipIf(!url)("project administration against PostgreSQL", () => {
     expect((await call("admin", "PUT", grantPath(project, "reviewer"), { permissions: ["runs:read"] })).status).toBe(404);
   });
 
+  it("keeps one lasting administrator on every project, also when two revoke each other (#1517)", async () => {
+    const last = { status: 409, body: { error: "last_project_administrator" } }, soon = new Date(Date.now() + 3_600_000).toISOString();
+    const project = await create("owner"), revoke = (actor: Person, target: Person) => call(actor, "POST", `${grantPath(project, target)}/revocations`);
+    const before = await db`select revoked_at, expires_at from domain_project_grants where project_id=${project}`;
+    // An analyst's grant and an administrator's temporary one do not keep the project manageable.
+    await call("owner", "PUT", grantPath(project, "analyst"), { permissions: ["runs:read"] });
+    await call("owner", "PUT", grantPath(project, "admin"), { permissions: ["runs:read"], expiresAt: soon });
+    expect(await revoke("owner", "owner")).toEqual(last);
+    expect(await revoke("admin", "owner")).toEqual(last);
+    expect(await call("owner", "PUT", grantPath(project, "owner"), { permissions: ["runs:read"], expiresAt: soon })).toEqual(last);
+    expect(await db`select revoked_at, expires_at from domain_project_grants where project_id=${project} and user_id=${ids.owner}`).toEqual(before);
+    expect(await events(project)).toEqual(["project.created", "project_grant.granted", "project_grant.granted"]);
+    // Others can still be removed, and a second lasting administrator frees the first.
+    expect((await revoke("owner", "admin")).status).toBe(200);
+    await call("owner", "PUT", grantPath(project, "admin"), { permissions: ["runs:read"] });
+    expect((await Promise.all([revoke("owner", "admin"), revoke("admin", "owner")])).map(r => r.status).sort()).not.toEqual([200, 200]);
+    const left = await db`select user_id from domain_project_grants where project_id=${project} and revoked_at is null and user_id in (${ids.owner},${ids.admin})`;
+    expect(left).toHaveLength(1);
+    // Closing the project needs no successor.
+    const survivor = left[0]!.user_id === ids.owner ? "owner" : "admin";
+    expect((await call(survivor, "POST", `/v1/projects/${project}/archive`)).status).toBe(200);
+  });
+
   it("neither reads nor changes another organisation's project, even one with the same id", async () => {
     const project = await create("owner");
     await db`insert into domain_projects(organization_id,id) values(${other},${project})`;

@@ -26,6 +26,17 @@ const view = (grant: Grant) => ({ projectId: grant.projectId, userId: grant.user
 const grantsOf = (state: MemoryStore, principal: Principal, projectId: string) =>
   state.projectGrants.filter(row => row.organizationId === principal.organizationId && row.projectId === projectId);
 
+/** True if the change would leave nobody to manage the project, now or once the remaining grants expire (#1517). Only owners
+ * and admins with a current grant manage it, so without one the project could be neither shared nor archived again. */
+function removesLastAdministrator(state: MemoryStore, principal: Principal, target: Grant, expiresAt: Date | null | "revoked", now: Date) {
+  const manages = (row: Grant) => state.users.some(user => user.id === row.userId && !user.disabledAt) &&
+    state.memberships.some(m => m.organizationId === row.organizationId && m.userId === row.userId && ["owner", "admin"].includes(m.role));
+  const managers = grantsOf(state, principal, target.projectId).filter(row => !row.revokedAt && (!row.expiresAt || row.expiresAt > now) && manages(row));
+  if (!managers.includes(target)) return false;
+  const others = managers.filter(row => row !== target), after = expiresAt === "revoked" ? others : [...others, { ...target, expiresAt }];
+  return managers.some(row => !row.expiresAt) ? !after.some(row => !row.expiresAt) : after.length === 0;
+}
+
 export function registerProjectGrantRoutes(app: Hono<AppEnv>) {
   app.get("/v1/projects/:projectId/grants", c => {
     const state = c.get("store"), principal = c.get("principal"), projectId = Id.safeParse(c.req.param("projectId"));
@@ -54,6 +65,7 @@ export function registerProjectGrantRoutes(app: Hono<AppEnv>) {
     let grant = grants.find(row => row.userId === userId);
     const previous = grant && !grant.revokedAt ? terms(grant) : null;
     if (grant && previous && JSON.stringify(previous) === JSON.stringify({ permissions, expiresAt: iso(expiresAt) })) return c.json(view(grant));
+    if (grant && removesLastAdministrator(state, principal, grant, expiresAt, now)) return c.json({ error: "last_project_administrator" }, 409);
     if (grant) Object.assign(grant, { permissions, expiresAt, revokedAt: null });
     else state.projectGrants.push(grant = { id: randomUUID(), organizationId, projectId, userId, permissions, expiresAt, createdAt: now, revokedAt: null });
     appendAuditEvent(state, { organizationId, actorId: principal.userId, kind: previous ? "project_grant.changed" : "project_grant.granted",
@@ -67,7 +79,9 @@ export function registerProjectGrantRoutes(app: Hono<AppEnv>) {
     const grant = path.success && administeredProject(state, principal, path.data.projectId)
       ? grantsOf(state, principal, path.data.projectId).find(row => row.userId === path.data.userId && !row.revokedAt) : undefined;
     if (!grant) return c.json({ error: "not_found" }, 404);
-    grant.revokedAt = new Date();
+    const now = new Date();
+    if (removesLastAdministrator(state, principal, grant, "revoked", now)) return c.json({ error: "last_project_administrator" }, 409);
+    grant.revokedAt = now;
     appendAuditEvent(state, { organizationId: principal.organizationId, actorId: principal.userId, kind: "project_grant.revoked",
       subjectType: "project", subjectId: grant.projectId, payload: { userId: grant.userId, previous: terms(grant) }, createdAt: grant.revokedAt });
     return c.json(view(grant));
