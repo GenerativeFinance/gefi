@@ -1,0 +1,21 @@
+// #1555: a new process and a restarted PostgreSQL read back what control-records.test.ts left.
+import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { postgresRepository, type Repository } from "../src/repository.js";
+import { DATABASE_ROLES } from "../src/row-level-security.js";
+import { controlsAs, PROJECT, SECOND } from "./control-records-fixture.js";
+
+const url = process.env.TEST_CONTROL_DATABASE_URL, handoff = process.env.TEST_CONTROL_HANDOFF;
+
+describe.skipIf(!url || !handoff)("control records after a PostgreSQL restart", () => {
+  let repository: Repository;
+  beforeAll(() => { process.env.PGUSER = DATABASE_ROLES.application; repository = postgresRepository(url!); });
+  afterAll(async () => { await repository?.close(); });
+  it("keeps the open case and the digests of deleted content", async () => {
+    const kept = JSON.parse(readFileSync(handoff!, "utf8")), clerk = controlsAs(repository, "clerk", "2027-02-01");
+    expect(JSON.parse(JSON.stringify(await clerk.inspect(PROJECT)))).toEqual(kept.register);
+    expect(kept.register.cases).toHaveLength(1);
+    expect(await clerk.auditTrail(SECOND)).toEqual(kept.deleted);
+    await expect(clerk.inspect(SECOND)).rejects.toThrow("control_content_deleted");
+  });
+});

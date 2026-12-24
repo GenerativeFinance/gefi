@@ -131,6 +131,7 @@ export type MemoryStore = {
   cashRuns: CashRunRow[];
   cashReviews: CashReviewRow[];
   cashReviewDecisions: CashReviewDecisionRow[];
+  controlRecords: ControlRecordRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   cashReplays: CashReplayRow[];
@@ -209,6 +210,7 @@ export function createMemoryStore(): MemoryStore {
   cashRuns: [],
   cashReviews: [],
   cashReviewDecisions: [],
+  controlRecords: [],
   modelActivations: [],
   modelActivationRevocations: [],
   cashReplays: [],
@@ -388,6 +390,14 @@ export type CashRunRow = {
   createdAt: Date;
 };
 
+/** One project's obligations and controls history (#1555). `record` is null only after retention deleted the content. */
+export type ControlRecordRow = {
+  id: string; organizationId: string; projectId: string; sequence: number;
+  kind: "obligation" | "control" | "evidence" | "evidence_withdrawal" | "test" | "exception" | "case_step" | "grant";
+  /** The obligation, control or reader. For a control, `outcome` is its owner. */
+  subjectId: string; outcome: string | null; actorId: string; record: unknown; recordDigest: string; previousDigest: string | null;
+  idempotencyKey: string; inputHash: string; createdAt: Date;
+};
 /** One immutable request to review the exact output bytes of one cash run. */
 export type CashReviewRow = {
   id: string;
