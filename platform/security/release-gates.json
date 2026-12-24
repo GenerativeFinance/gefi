@@ -29,12 +29,13 @@
         61
       ],
       "evidence": [
-        "https://github.com/GenerativeFinance/gefi/pull/1205",
-        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/apps/web/src/lib/control-proxy.ts#L21-L22",
-        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/apps/api/src/authorization.ts#L34-L35"
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/apps/api/src/identity-issuers.json",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/infrastructure/cloudflare/workers/auth/src/oidc.ts#L13",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/apps/web/src/lib/control-proxy.ts#L58",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/packages/db/tests/browser-sessions.test.ts"
       ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Issuers are hard-coded and no MFA claim is required on main; provider and verifier decisions are open in #1256.",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: accepted issuers come from one configured list, sessions can be revoked in the database, and writes from another origin are refused. The MFA check exists but is not enforced: the owner first needs a test sign-in that shows an amr or acr claim. Nothing runs on staging yet.",
       "gates_json": [
         "authentication-and-tenant-isolation"
       ]
@@ -49,10 +50,13 @@
         1274
       ],
       "evidence": [
-        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/packages/db/drizzle/0002_durable_invariants.sql#L51-L69"
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/packages/db/drizzle/0035_row_level_security.sql",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/packages/db/drizzle/0036_row_level_security_legacy_tables.sql",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/packages/db/tests/row-level-security.test.ts",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/packages/db/tests/route-authorization.test.ts"
       ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Write-scope triggers exist; row-level security and separate database roles do not.",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: row-level security is forced on every tenant table, the application role cannot bypass it, and every API route is tested against a second organisation. This has not run on a deployed candidate.",
       "gates_json": [
         "authentication-and-tenant-isolation"
       ]
@@ -67,9 +71,13 @@
         1216,
         1285
       ],
-      "evidence": [],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/packages/db/src/restore.test.ts",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/packages/db/tests/restore-check.test.ts",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/scripts/test-persistence.sh"
+      ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate.",
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: migrations, restart and restore are tested on temporary databases in CI. There is no hosted database.",
       "gates_json": [
         "restart-safe-persistence"
       ]
@@ -84,9 +92,11 @@
         1282,
         1283
       ],
-      "evidence": [],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/docs/security/secrets-inventory.md"
+      ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate."
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: an inventory of secret names exists. No secret store, rotation interval or encryption setting is chosen, because the staging provider is open (#1283)."
     },
     {
       "id": "P0-data-classification-retention",
@@ -98,9 +108,11 @@
         1253,
         85
       ],
-      "evidence": [],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1253"
+      ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate."
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: nothing enforces field classes, retention or deletion on stored records (#1253)."
     },
     {
       "id": "P0-provider-agreements",
@@ -128,10 +140,12 @@
         1282
       ],
       "evidence": [
-        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/docs/threat-model.md"
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/docs/security/platform-threat-model.md",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/docs/operations/incident-response.md",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/docs/operations/exercises/2026-12-14-synthetic-tabletop-leaked-oauth-secret.md"
       ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. The platform threat model is a draft; the incident-response runbook has not been exercised by named people."
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: the threat model was checked on 20 December. The incident runbook is a draft with one synthetic exercise and no named contact."
     },
     {
       "id": "P0-scanning-sbom",
@@ -144,10 +158,13 @@
         966
       ],
       "evidence": [
-        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/scripts/audit-dependencies.mjs#L67-L72"
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/scripts/audit-dependencies.mjs#L69",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/ci/image_sbom.py",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/ci/image_scan_policy.py",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/docs/operations/image-pins.md"
       ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Partial on main: JavaScript and Ruby audits block high and critical advisories. No SBOM, image, secret, Python or Rust dependency scanning."
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: JavaScript and Ruby audits block high and critical advisories, and base images are pinned by digest. The SBOM converter and scan policy are tested, but no workflow calls them. CI has no secret scan and no Python or Rust advisory scan."
     },
     {
       "id": "P0-audit-integrity-operator-access",
@@ -161,10 +178,11 @@
         1283
       ],
       "evidence": [
-        "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/packages/db/drizzle/0002_durable_invariants.sql#L73-L79"
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/packages/db/drizzle/0002_durable_invariants.sql#L77",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/docs/persistence.md#L147"
       ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate."
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: audit events cannot be updated or deleted through the application, but a database owner can drop that trigger and nothing would show it. The hash chain that detects this is not merged (#1275). Operator access is defined as a database role and is not reviewed."
     },
     {
       "id": "P0-backup-restore-dr",
@@ -175,9 +193,12 @@
       "issues": [
         1285
       ],
-      "evidence": [],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/docs/operations/backup-restore.md",
+        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/packages/db/tests/restore-check.test.ts"
+      ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate."
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: a restore check runs on temporary databases. There are no scheduled backups and no recovery exercise, because there is no staging environment."
     },
     {
       "id": "P0-external-identity-isolation-test",
@@ -189,9 +210,11 @@
         1287,
         1258
       ],
-      "evidence": [],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1258#issuecomment-8008707435"
+      ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Requires an independent human assessor; an AI session or another account does not satisfy it."
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. Requires an independent human assessor; an AI session or another account does not satisfy it. The owner chose an external penetration test of staging before real data (#1258, 23 December 2026). No tester is named and staging does not exist."
     },
     {
       "id": "P1-sandboxed-runtime",
@@ -393,9 +416,12 @@
         1219,
         1256
       ],
-      "evidence": [],
+      "evidence": [
+        "https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8008708085",
+        "https://github.com/GenerativeFinance/gefi/pull/1965"
+      ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. If ADR-0002 retires the gefi-api Worker, this row will say so; ADR-0002 is not decided."
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. The owner decided on 23 December 2026 to retire the gefi-api Worker deploy job (#1256). The change is not merged."
     },
     {
       "id": "S-1220-release-images",
