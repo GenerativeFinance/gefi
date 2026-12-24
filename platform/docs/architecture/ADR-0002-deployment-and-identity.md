@@ -1,9 +1,10 @@
 # ADR-0002: Deployment target and identity
 
-- **Status: Proposed (draft). Not accepted. No row below is decided.**
+- **Status: Accepted in part.** The owner decided rows 1256-2, 1256-3 and 1256-4 (sections 3, 4
+  and 5) on [23 December 2026](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579).
+  Hosting (section 2) and the day-45 rows (sections 6 to 10) are proposals and are not decided.
 - Merged to `main` on 15 December 2026 (#1351, merge `fa81f526`) **as a proposal only**. Merging
-  it recorded no answer: on that date #1256 had no owner comment and no default had applied. The
-  status above stays until step 2 below.
+  it recorded no answer: on that date #1256 had no owner comment and no default had applied.
 - Decision issue: #1256. Register rows 1256-1 to 1256-9 in `decisions.md`.
 - Drafted: 14 December 2026 against `main` at `7ea8ec5531817c3022e870ff180d952d09533ff6` (Refs #1256).
 - Supersedes nothing. ADR-0001 (accepted) stays as written; its deployment note follows in #1291 PR 2.
@@ -16,8 +17,8 @@ records "go" and a separate change, reviewed under that gate, lifts it.
 
 1. The owner answers the day-15 rows (sections 2 to 5) on #1256 by 29 December 2026, or
    #1250 records each "default applied, not decided" on or after that date.
-2. A follow-up PR amends this ADR with the answer and the status line "Accepted (day-15 rows);
-   day-45 rows open". Until that PR merges, no row here is decided, whatever `main` contains.
+2. A follow-up PR amends this ADR with each answer. Three of the four day-15 rows are answered
+   (status above); hosting is not.
 3. The day-45 rows (sections 6 to 10) are amended the same way by 28 January 2027.
 
 A recommended default below is a proposal from #1256. It is not an answer, and it cannot
@@ -68,6 +69,11 @@ order; this ADR does not edit workflows.
 
 ## 3. Identity provider and MFA (row 1256-2; day 15)
 
+**Decided 23 December 2026: (i).** MFA enforcement stays off until a test sign-in shows whether
+Google's ID token carries `amr` or `acr`. That sign-in has not been run. If it shows neither, the
+provider becomes (ii) before #1287. GitHub is still in the committed `staging` and `prod` issuer
+lists; removing it is a separate change.
+
 | Option | Affected files | Compatibility evidence | Open check |
 |---|---|---|---|
 | (i) Google OIDC from #1205, with an enforced MFA value **(proposed default)**; GitHub OAuth only in development | `google-session.ts` (#1273), `workers/auth/src/google.ts` and `authorization.ts` (#1272) | Sign-in, session and verifier exist on `main`. Nothing reads `amr` or `acr` today | Whether Google ID tokens for the accounts partners will use carry `amr`/`acr` at all: the operator check in section 11. If they do not, the proposed default switches to (ii) before #1287, and staging records the MFA check as not met. |
@@ -76,12 +82,16 @@ order; this ADR does not edit workflows.
 
 ## 4. Token verifier (row 1256-3; day 15)
 
+**Decided 23 December 2026: (i).** The MFA check in it follows section 3.
+
 | Option | Affected files | Compatibility evidence |
 |---|---|---|
 | (i) The `gefi-auth` Worker with a configured issuer allowlist and the MFA check; the API reads the same allowlist **(proposed default)** | `workers/auth/src/` and `apps/api/src/authorization.ts` (single writer: #1272) | Exists and is tested; the relay holds no secret and caches nothing (`identity-relay.ts` L5-L7). Keeps a Cloudflare dependency in the API's request path. |
 | (ii) An in-API JWKS verifier behind `ApiSecurity` | `apps/api` only; retires the relay | `ApiSecurity.verifyIdentity` is already an injected adapter (`authorization.ts` L5-L11), so the seam exists; no in-API JWKS code exists. GitHub tokens cannot be verified by JWKS (they need GitHub's API), which suits "GitHub in development only". |
 
 ## 5. Session issuer (row 1256-4; day 15)
+
+**Decided 23 December 2026: (i).**
 
 | Option | Compatibility evidence |
 |---|---|
