@@ -910,5 +910,12 @@
     "ruleScore": "integer points",
     "rates": "exact ratios in [0,1]",
     "graphAge": "seconds"
-  }
+  },
+  "owner": "unassigned: #1255 names owners only for GF-M31, GF-M32 and GF-M38",
+  "dataRequirement": "none",
+  "prohibitedUses": [
+    "Blocking, approving or clearing a payment, or any customer-facing action, without a person deciding.",
+    "Reporting rule points or outcomes as a fraud probability.",
+    "Any claim that the policy detects fraud: the registered study of the underlying score failed."
+  ]
 }
