@@ -15,12 +15,18 @@ A cohort is **inconclusive** when any of these holds:
 - several loans per borrower, because the interval assumes independent labels;
 - no training label, so no baseline.
 
-Otherwise it is `calibration_rejected` when the mean prediction lies outside the interval, and `not_rejected` when it
-does not. `not_rejected` is not a pass. The result as a whole is `not_rejected` only when every cohort is.
+Otherwise the cohort is tested twice, and both results are shown:
 
-`falseRejections` gives the number of cohorts tested, the number rejected, and the number expected to be rejected if every
-one were calibrated: 5% of those tested. With 20 cohorts that is one, so a single rejection among 20 is weak evidence. It
-changes no verdict. The 5% is the interval's nominal level; the exact chance varies with the cohort's size and rate.
+- `rejectedAtPlainLevel`: whether the mean prediction lies outside the 95% interval;
+- `verdict`: `calibration_rejected` or `not_rejected` at the corrected level, which is 5% divided by the number of
+  cohorts tested (Bonferroni). **This one decides whether the cohort is flagged.** The repository owner chose it on
+  24 December 2026 (#1867).
+
+`not_rejected` is not a pass. The result as a whole is `not_rejected` only when every cohort is.
+
+At 5% each, one false alarm is expected among 20 calibrated cohorts. Corrected, the nominal chance of any false alarm is at
+most 5%. The price is that a small real miscalibration is easier to miss, so read both results. `multipleCohorts` gives the
+counts and levels. All levels are nominal; the exact chance varies with the cohort's size and rate.
 
 Each prediction must name its measure and horizon. A bare probability is refused as `AMBIGUOUS_PROBABILITY`, and a
 prediction for a facility outside the population as `PREDICTION_UNKNOWN_FACILITY`.
@@ -41,6 +47,6 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=evaluation:services/quant-engine \
   python3 -m unittest discover -s evaluation/tests -p test_credit_cohort_calibration.py -v
 ```
 
-Thirteen tests. All loans are invented. The minimum of 30 groups and the 95% floor are fixture values, not a policy: a real
+Fifteen tests. All loans are invented. The minimum of 30 groups and the 95% floor are fixture values, not a policy: a real
 study registers its own. Permitted mature outcomes, empirical calibration, a method for repeated borrowers and
 independent review remain open on #1561. This makes no lending decision and no regulatory filing.

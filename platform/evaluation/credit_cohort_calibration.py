@@ -6,6 +6,7 @@ several loans per borrower make a cohort inconclusive. Nothing here fits a model
 """
 from collections import defaultdict
 from fractions import Fraction
+from statistics import NormalDist
 
 from credit_vintage_admission import audit_credit_vintages
 from gefi_quant.cash import NumericalError, integer
@@ -18,9 +19,14 @@ Z = Fraction('1.959963984540054')  # two-sided 95%
 LEVEL = Fraction(1, 20)  # nominal chance that a calibrated cohort falls outside that interval
 
 
-def wilson_contains(defaults, count, probability):
-    """Whether `probability` lies in the closed 95% Wilson interval, decided without a square root."""
-    return count * (Fraction(defaults, count) - probability) ** 2 <= Z ** 2 * probability * (1 - probability)
+def corrected_z(tested):
+    """Two-sided critical value at LEVEL / tested (Bonferroni), to 12 places; one cohort needs no correction."""
+    return Z if tested == 1 else Fraction(f'{NormalDist().inv_cdf(1 - float(LEVEL) / (2 * tested)):.12f}')
+
+
+def wilson_contains(defaults, count, probability, z=Z):
+    """Whether `probability` lies in the closed Wilson interval for `z`, decided without a square root."""
+    return count * (Fraction(defaults, count) - probability) ** 2 <= z ** 2 * probability * (1 - probability)
 
 
 def _wilson(defaults, count):
@@ -69,16 +75,27 @@ def cohort_calibration(config):
         if record['split'] == 'holdout':
             by_vintage[record['vintage']].append(record)
     cohorts = [_cohort(vintage, records, predicted, baseline, minimum, completeness) for vintage, records in sorted(by_vintage.items())]
+    # The number tested is fixed by sample size and completeness, never by a rejection, so it can set the correction.
+    tested = [c for c in cohorts if not c['inconclusiveReasons']]
+    z = corrected_z(len(tested)) if tested else None
+    for c in tested:
+        defaults, count, mean = c['defaults'], c['labels'], c['meanPredicted']
+        mean = Fraction(int(mean['numerator']), int(mean['denominator']))
+        c['rejectedAtPlainLevel'] = not wilson_contains(defaults, count, mean)
+        c['verdict'] = 'not_rejected' if wilson_contains(defaults, count, mean, z) else 'calibration_rejected'
     verdicts = {c['verdict'] for c in cohorts}
-    tested = [c for c in cohorts if c['verdict'] != 'inconclusive']
     return {'version': VERSION, 'scope': 'research_calibration_readback', 'measure': MEASURE, 'horizonMonths': population['horizonMonths'],
             'populationVersion': population['version'], 'trainingCutoff': population['trainingCutoff'], 'dataAsOf': population['dataAsOf'],
             'baseline': {'kind': 'admitted_training_default_rate', 'labels': len(training), 'rate': ratio(baseline) if training else None},
             'acceptance': dict(acceptance), 'cohorts': cohorts,
-            # Read a rejection against this count: with 20 calibrated cohorts, one rejection is expected.
-            'falseRejections': {'levelPerCohort': ratio(LEVEL), 'cohortsTested': len(tested),
-                                'cohortsRejected': sum(c['verdict'] == 'calibration_rejected' for c in tested),
-                                'expectedIfCalibrated': ratio(len(tested) * LEVEL)},
+            # The corrected level decides the verdicts. The plain counts show what 5% per cohort would have flagged.
+            'multipleCohorts': {'cohortsTested': len(tested), 'method': 'bonferroni',
+                                'plain': {'levelPerCohort': ratio(LEVEL), 'cohortsRejected': sum(c['rejectedAtPlainLevel'] for c in tested),
+                                          'expectedFalseRejections': ratio(len(tested) * LEVEL)},
+                                'corrected': {'levelPerCohort': ratio(LEVEL / len(tested)) if tested else None,
+                                              'criticalValue': text(z) if tested else None,
+                                              'cohortsRejected': sum(c['verdict'] == 'calibration_rejected' for c in tested),
+                                              'expectedFalseRejectionsAtMost': ratio(LEVEL) if tested else ratio(Fraction(0))}},
             # One rejected cohort is a finding. Otherwise a single inconclusive cohort keeps the whole result open.
             'status': 'calibration_rejected' if 'calibration_rejected' in verdicts
             else 'not_rejected' if verdicts == {'not_rejected'} else 'inconclusive',
@@ -114,6 +131,5 @@ def _cohort(vintage, records, predicted, baseline, minimum, completeness):
         result.update(observedRate=ratio(Fraction(defaults, count)), wilson95=_wilson(defaults, count), meanPredicted=ratio(mean),
                       brier=ratio(brier), baselineBrier=ratio(reference) if reference is not None else None,
                       brierImprovement=ratio(reference - brier) if reference is not None else None)
-        rejected = not wilson_contains(defaults, count, mean)
-    verdict = 'inconclusive' if reasons else 'calibration_rejected' if rejected else 'not_rejected'
-    return {**result, 'verdict': verdict, 'inconclusiveReasons': reasons}
+    # A cohort without a reason here is tested once the number of tested cohorts is known.
+    return {**result, 'rejectedAtPlainLevel': None, 'verdict': 'inconclusive', 'inconclusiveReasons': reasons}
