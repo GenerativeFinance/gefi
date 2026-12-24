@@ -618,6 +618,7 @@ class SuiteLoader(unittest.TestLoader):
         return super()._match_path(path, full_path, pattern) and not any(
             fnmatch.fnmatch(path, rule) for rule in excluded)
 
+sys.stdout.reconfigure(line_buffering=True)  # keeps a test's own output before unittest's closing lines
 suite = SuiteLoader().discover(folder, pattern=pattern, top_level_dir=folder)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)

@@ -134,8 +134,9 @@ that looks like a credential refuses the whole check. These states never change 
 | financial | the owner-evidence suite and every single-file `node --test` helper suite | `financial-typescript` and `financial-python`, whose cases are in the financial evidence adapter's documents |
 | rust | | all: `cargo test` runs in the terse format, which prints no test names |
 
-A `unittest` group whose tests print to standard output can put text after its closing lines. It is then refused as
-`unittest_truncated`, because it cannot be told apart from cut-off output. `python-ci-tests` is in this state today.
+The Python worker line-buffers standard output, so what a test prints stays before unittest's closing lines. Text after
+those lines is refused as `unittest_truncated`, because it cannot be told apart from cut-off output. A test that echoes
+another unittest run must capture that echo, or the whole group is refused.
 
 Raw output is not uploaded. The financial and browser adapters remain available for explicitly supplied evidence. The
 publisher does not read browser, financial, customer, or source files. Authenticity, collector ingestion and historical backfill have separate contracts.

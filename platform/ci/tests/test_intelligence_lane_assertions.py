@@ -66,6 +66,16 @@ class LaneAssertions(unittest.TestCase):
         self.assertEqual(state["state"], "refused")
         return state["reason"]
 
+    def test_what_a_test_prints_stays_before_the_closing_lines(self):
+        with patch.dict(globals(), SUITE=SUITE.replace("self.assertEqual(1, 1)", "print('said by a test')")), \
+                patch.dict(os.environ):
+            os.environ.pop("PYTHONUNBUFFERED", None)  # hosted runners do not set it, and it would hide the defect
+            check = self.suite()
+        raw = next(self.results.rglob("*.raw")).read_text()
+        self.assertLess(raw.index("said by a test"), raw.index("Ran 3 tests"))
+        index, _ = self.collect(check)
+        self.assertEqual(index["checks"][GROUP]["state"], "extracted")
+
     def test_real_suite_becomes_attributed_assertions(self):
         index, files = self.collect(self.suite())
         self.assertTrue(index["complete"])

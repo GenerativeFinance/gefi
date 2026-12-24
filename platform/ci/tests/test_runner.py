@@ -477,7 +477,8 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(run.financial_report(path, "candidate"), (False, {}))
 
     def test_python_exclusion_routes_tests_and_import_errors_to_the_owning_suite(self):
-        with tempfile.TemporaryDirectory() as directory:
+        # The nested suites echo their own unittest output, which must not read as this suite's results.
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             folder = Path(directory)
             (folder / "test_m61_counted.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n")
             (folder / "test_other.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n    def test_b(self): pass\n")
