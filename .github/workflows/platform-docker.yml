@@ -18,9 +18,6 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # #1521: builds the calculation image and runs frozen references and a hostile worker in it. About half a minute.
-      - name: Isolated calculation runner against the real engine
-        run: python3 platform/services/calculation-supervisor/check_container.py --out platform/infra/docker/reports
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.33.3
@@ -42,6 +39,9 @@ jobs:
       - name: TypeScript configuration and readiness regressions
         working-directory: platform
         run: pnpm --filter @gefi/web test:runtime
+      # #1521: builds the calculation image and runs frozen references and a hostile worker in it. About half a minute.
+      - name: Isolated calculation runner against the real engine
+        run: python3 platform/services/calculation-supervisor/check_container.py --out platform/infra/docker/reports
       - name: Clean Docker builds and bounded service/configuration/outage smoke
         run: python3 platform/scripts/docker-smoke.py
       - name: Preserve resolved paths, builds, startups, negative probes and service logs
