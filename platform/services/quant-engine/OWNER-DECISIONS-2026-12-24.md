@@ -22,6 +22,8 @@ Each change is a new module. Old versions, declarations, results and attempts ar
 - **Unavailable names (GF-M52).** The owner added this later the same day: block the trade. A name that is not `active` on a date is not
   bought or sold on it, whether to undo drift, to rebalance or to close. What is held stays, and the other names still go to their targets,
   so the book may not be neutral until the name is active again. `notTraded` lists the names. A held name with no return is still refused.
+- **Total loss (GF-M52).** A return of `-1` made the half-life diagnostic in 1.0.0 stop with an unhandled error. 1.1.0 leaves that asset out of
+  the fit from that date and names it in `excludedAfterTotalLoss`. This was a defect found in review, not an owner decision.
 - **Exact ranks (GF-M55).** On the frozen replay, 1.0.0 misses one reference and 1.1.0 misses none. The check was written after the failure
   was seen, so it is development evidence. Attempt 1 stays failed, and a new attempt needs its protocol registered first. Periods must
   be written `YYYY-MM` or `YYYY-Qn`.

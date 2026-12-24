@@ -3,6 +3,7 @@
 The portfolio is brought back to its target weights on every date, as 1.0.0 assumes. 1.0.0 charges only the change in
 target at a rebalance; this version also charges the daily trades that undo drift. A name that is not `active` on a date
 is not traded on it: what is held stays, nothing new is opened, and it goes to its target on the next active date.
+After a total loss an asset is left out of the half-life fit, where 1.0.0 fails on the logarithm of zero.
 Formation, timing and inputs are those of 1.0.0.
 """
 from fractions import Fraction
@@ -41,13 +42,23 @@ def _simulate(c, when, rows, lookback, hold):
     return formed, steps, run(steps, cost, borrow, size_after_cost=True), changed
 
 
+def _half_life(c, when, rows):
+    """The 1.0.0 diagnostic without any asset from the date of its total loss, because a price of zero has no logarithm."""
+    lost, kept = set(), []
+    for row in rows:
+        lost |= {a for a, rec in row.items() if rec['r'] == -1}
+        kept.append({a: {**rec, 'r': None} if a in lost else rec for a, rec in row.items()})
+    result = base._half_life(c, when, kept)
+    return result if c['halfLife'] is None else {**result, 'excludedAfterTotalLoss': sorted(lost)}
+
+
 def cross_sectional_reversion(c):
     fields(c, base.FIELDS, 'crossSectionalReversion')
     meta = metadata(c, base.MODEL, VERSION)
     if c['requestedAssurance'] == 'proof_required':
         return blocked(meta)
-    # Formation, ranks, exposures and the half-life diagnostic do not depend on cost, so they are read from 1.0.0.
-    formed = base.cross_sectional_reversion({**c, 'costBpsPerUnitTurnover': 0, 'borrowFeeBpsPerDate': 0, 'walkForward': None})
+    # Formation, ranks and exposures do not depend on cost, so they are read from 1.0.0.
+    formed = base.cross_sectional_reversion({**c, 'costBpsPerUnitTurnover': 0, 'borrowFeeBpsPerDate': 0, 'halfLife': None, 'walkForward': None})
     when, rows = base._panel(c)
     _, steps, acc, changed = _simulate(c, when, rows, c['lookbackDates'], c['holdingDates'])
     dated = [{'date': row['date'], 'grossReturn': dec(row['gross']), 'borrowFee': dec(row['fee']), 'tradeCost': dec(row['cost']),
@@ -56,7 +67,7 @@ def cross_sectional_reversion(c):
     return {**formed, **meta, 'costRule': 'every_trade_including_daily_return_to_target', 'dated': dated,
             'strategy': {**formed['strategy'], 'netReturn': dec(acc['netReturn']), 'maxDrawdown': dec(acc['maxDrawdown']),
                          'turnover': dec(acc['turnover']), 'targetChangeTurnover': dec(changed)},
-            'walkForward': _walk_forward(c, when, rows)}
+            'halfLife': _half_life(c, when, rows), 'walkForward': _walk_forward(c, when, rows)}
 
 
 def _walk_forward(c, when, rows):

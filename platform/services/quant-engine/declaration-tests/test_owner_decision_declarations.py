@@ -63,6 +63,10 @@ class OwnerDecisionDeclarationTests(unittest.TestCase):
             for quote in request['quotes']:
                 quote['roundedToDecimals'] = places
             self.assertValid(load('fx-triangular-cycle-1.1.0.json')['outputSchema'], fx_triangular(copy.deepcopy(request)))
+        d, request = load('cross-sectional-reversion-1.1.0.json'), load('cross-sectional-reversion-1.1.0-example.json')['input']
+        request['panel'][-1]['assets'][0]['returnSincePrior'] = '-1'
+        for half in (None, {'minimumObservations': 10, 'tStatisticThreshold': '-3'}, {'minimumObservations': 1000, 'tStatisticThreshold': '-3'}):
+            self.assertValid(d['outputSchema'], cross_sectional_reversion({**copy.deepcopy(request), 'halfLife': half}))
         d, request = load('macro-signal-1.1.0.json'), load('macro-signal-1.1.0-example.json')['input']
         request['releases'][0]['period'] = 'Dec-2025'
         self.assertFalse(Draft202012Validator(d['inputSchema']).is_valid(request))

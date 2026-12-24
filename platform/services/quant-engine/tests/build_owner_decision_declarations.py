@@ -76,6 +76,9 @@ def reversion():
         add(out['properties']['strategy'], 'targetChangeTurnover', deepcopy(DEC))
         row = out['properties']['dated']['items']
         add(row, 'notTraded', deepcopy(row['properties']['delisted']))
+        for branch in out['properties']['halfLife']['oneOf']:
+            if 'method' in branch['properties']:
+                add(branch, 'excludedAfterTotalLoss', deepcopy(row['properties']['delisted']))
         d['units']['costs'] = ('costBpsPerUnitTurnover is charged on every date on the amount traded to return to target weights, as a share of equity '
                                'before the trade; weights apply to what is left after paying. borrowFeeBpsPerDate is charged per date on the short amount held. '
                                'grossReturn and borrowFee are shares of the equity the weights apply to.')
@@ -84,6 +87,7 @@ def reversion():
         drop(d, 'reversion_cost_sensitivity')
         d['limitations'].append('A name that is not active on a date is not traded on it. What is held stays and the rest of the book still trades, so the '
                                 'portfolio can be away from its target weights and not neutral until the name is active again. notTraded lists these names.')
+        d['limitations'].append('An asset is left out of the half-life fit from the date of a total loss (a return of -1), and excludedAfterTotalLoss names it.')
         d['limitations'].append('reversion_cost_sensitivity still uses the 1.0.0 cost rule and is not covered here.')
     return successor('cross-sectional-reversion-1.0.0', cross_sectional_reversion_110, 'cross_sectional_reversion', ['test_position_accounting.py'],
                      'Formation, weights and timing are those of cross-sectional-reversion-1.0.0. Cost now also applies to the daily trades that undo '

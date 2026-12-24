@@ -206,6 +206,27 @@ class ReversionTests(unittest.TestCase):
         last.update(status='delisted', returnSincePrior='-1')
         self.assertEqual(cross_sectional_reversion(c)['dated'][-1]['delisted'], [entering])
 
+    def test_a_total_loss_leaves_the_half_life_fit_and_nothing_else(self):
+        half = {'minimumObservations': 30, 'tStatisticThreshold': '-1'}
+        c = self.config(5, halfLife=half)
+        clean = cross_sectional_reversion(c)
+        self.assertEqual(clean['halfLife'], {**reversion_100(c)['halfLife'], 'excludedAfterTotalLoss': []})
+        gone = c['panel'][8]['assets'][0]
+        gone['returnSincePrior'] = '-1'
+        with self.assertRaisesRegex(ValueError, 'math'):
+            reversion_100(c)
+        result = cross_sectional_reversion(c)
+        self.assertEqual(result['halfLife']['excludedAfterTotalLoss'], [gone['id']])
+        # The fit equals one on a panel where the asset stops being usable on that date, and later returns do not bring it back.
+        absent = copy.deepcopy(c)
+        self.mark(absent, gone['id'], range(8, len(absent['panel'])))
+        absent['panel'][8]['assets'][0]['returnSincePrior'] = '-0.5'
+        same = {k: v for k, v in result['halfLife'].items() if k != 'excludedAfterTotalLoss'}
+        self.assertEqual(same, reversion_100(absent)['halfLife'])
+        self.assertNotEqual(same, reversion_100({**c, 'panel': self.config(5)['panel']})['halfLife'])
+        # The loss itself still reaches the strategy.
+        self.assertEqual(result['strategy'], cross_sectional_reversion({**c, 'halfLife': None})['strategy'])
+
     def test_every_trade_pays_for_itself_at_high_cost(self):
         for bps in (100, 300, 3_000):
             c = self.config(3, costBpsPerUnitTurnover=bps)
