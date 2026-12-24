@@ -101,6 +101,10 @@ POSTGRES_FIXTURES = {
     "test-holdout-studies.sh": {
         "postgres-holdout-studies": "tests/holdout-studies.test.ts",
     },
+    # #1279: the venture round pack through the project API, each run reproduced from its stored bundle.
+    "test-venture-round-pack.sh": {
+        "postgres-venture-round-pack": "tests/venture-round-pack.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -133,6 +137,9 @@ POSTGRES_LIVE_CASES = {
         "the database itself refuses a second reservation, a skipped exposure and any rewrite",
         "agrees with the SQLite reference on the same sequence of calls",
     )),
+    "postgres-venture-round-pack": tuple(
+        f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
+        for experiment in ("GF-M31", "GF-M32", "GF-M38")),
     "postgres-deposit-evidence": ("GF-M83 retained deposit evidence serves the exact retained cohort, version and "
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
@@ -501,6 +508,7 @@ def postgres_checks():
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         env.setdefault("TEST_RECAP_PYTHON", sys.executable)
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
+        env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
