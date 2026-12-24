@@ -48,6 +48,9 @@ Customer, partner, personal, financial-record, secret and credential data classe
 Every intelligence Worker evaluates the gate before it serves a request, consumes a batch or runs a scheduled
 collection. It returns `run` only if all of the following hold:
 
+- The limits policy itself is well formed (`limits_malformed` otherwise). A policy with no caps, a repeated or
+  mistyped cap, an unknown key, a switch that does not default to `engaged`, a staleness limit outside 1 to 1,440
+  minutes, a halt threshold above 100% or a ceiling without its approval record can't stop a Worker, so it halts.
 - `INTEL_KILL_SWITCH` is exactly `released`. The configured default is `engaged`, and an absent value means engaged.
 - Usage evidence exists: its keys are known, its `observed_at` is a strict UTC timestamp from the same UTC day, it
   is at most 60 minutes old, and it is not from the future.
@@ -80,6 +83,10 @@ How the runbook is checked:
 
 ## Limits
 
+- **The gate cannot see a cap that was removed.** It holds only the policy, not the isolation contract. `validate`
+  reports the removal as `cap_missing`. At run time the counter for the removed cap halts the gate as
+  `usage_unknown_metric`, unless the usage evidence stops reporting it too. A Worker must ship with a limits file
+  that passed `validate` at the same revision.
 - The caps, retention ages and staleness limit are **proposals**. `caps_status` and `retention_status` read
   `proposed`, and the owner confirms or changes them.
 - **Usage evidence must come from somewhere.** Producing it (from Cloudflare analytics with the `auditor` token, or
