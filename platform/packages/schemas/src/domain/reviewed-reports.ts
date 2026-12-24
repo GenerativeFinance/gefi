@@ -40,6 +40,8 @@ function readFigures(input: unknown): Map<string, Figure> {
     if (!figure.components.length) continue;
     const parts = figure.components.map(id => byId.get(id));
     if (new Set(figure.components).size !== parts.length || parts.some(p => !p || p.components.length > 0)) throw new Error("component_invalid");
+    // Without this, a total of a few people's values could skip the minimum count by being called the entity's own.
+    if (figure.contributors === null && parts.some(p => p!.contributors !== null)) throw new Error("own_figure_has_contributors");
     if (figure.minor !== null && (parts.some(p => p!.minor === null || p!.currency !== figure.currency) || sum(parts.map(p => p!.minor!)) !== figure.minor)) throw new Error("component_sum_mismatch");
   }
   return byId;
