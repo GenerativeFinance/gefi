@@ -104,3 +104,15 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declaration (#126)
+
+`declarations/trade-doc-presentation-1.0.0.json` declares `check_presentation`. The producer is unchanged. The input schema requires exactly one letter of credit and a shipment on every other document. The output schema ties `presentationStatus` to the discrepancies and the review queue, so a presentation with open items cannot be reported as clean.
+
+Known defects, both rejected by the declared input schema:
+- A shipment date in year 9998 or 9999 can push the presentation-period date past the last date Python supports, which raises an untyped `OverflowError`. The date can come from the text of a document. A calendar that ends in those years has the same problem.
+- A list or object in place of a field name or shipment id raises an untyped `TypeError`.
+
+A fix needs a new version, because `trade-document-review-1.0.0` pins this file.
+
+`evaluate_field_types`, the second entry of this version, is not declared. No study is registered for this version.
