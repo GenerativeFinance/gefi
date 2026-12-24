@@ -25,7 +25,10 @@ export type GuideText = {
   uncertainty: string; timeBasis: string; exampleCase: string; examplePaths: string[];
 };
 
-const MONEY = "Money, in the currency's smallest unit", PPM = "Parts per million: 1,000,000 is 100%", DATE = "Calendar date";
+/** Unit examples are worked out here, so a printed percentage cannot disagree with the number beside it. */
+const asPercent = (value: number, digits = 0) => `${(value * 100).toFixed(digits)}%`;
+const ppmExample = (ppm: number) => `${ppm.toLocaleString("en-US")} is ${asPercent(ppm / 1_000_000)}`;
+const MONEY = "Money, in the currency's smallest unit", PPM = `Parts per million: ${ppmExample(1_000_000)}`, DATE = "Calendar date";
 const CURRENCY: GuideField[] = [
   { path: "currency", label: "Currency", unit: "Three-letter code", help: "One currency for the whole run. Nothing is converted." },
   { path: "minorDigits", label: "Decimal places", unit: "Whole number, 0 to 6", help: "2 for US dollars, so 12345 means 123.45." },
@@ -63,7 +66,7 @@ export const GUIDE_TEXT: Readonly<Record<string, GuideText>> = {
       { path: "exitNetDebtMinor", label: "Net debt at exit", unit: MONEY, help: "Debt less cash. A negative number is net cash and raises the equity value." },
       { path: "equityPolicy", label: "Equity rule", unit: "Fixed", help: "Equity is enterprise value less net debt, and never below zero. This version has no other rule." },
       { path: "target.kind", label: "Kind of target", unit: "moic or annual_rate", help: "A multiple of money, or a yearly return." },
-      { path: "target.valuePpm", label: "Target", unit: "Parts per million", help: "10,000,000 is 10x for a multiple. 250,000 is 25% a year for a yearly return." },
+      { path: "target.valuePpm", label: "Target", unit: "Parts per million", help: `10,000,000 is 10x for a multiple. ${ppmExample(250_000)} a year for a yearly return.` },
       { path: "target.dayCount", label: "Day count", unit: "Fixed by the kind of target", help: "A multiple has none. A yearly return uses whole 365-day years." },
       { path: "dilutionRounds[].date", label: "Later round date", unit: DATE, help: "In order, after the valuation date and before the exit." },
       { path: "dilutionRounds[].dilutionPpm", label: "Dilution in that round", unit: PPM, help: "The share of the company sold to others in that round." },
@@ -83,7 +86,7 @@ export const GUIDE_TEXT: Readonly<Record<string, GuideText>> = {
       { path: "impliedPostMoneyMinor", label: "Implied post-money", unit: MONEY, help: "Pre-money plus the investment." },
       { path: "impliedPreMoneyExactMinor", label: "Pre-money before rounding", unit: "Exact fraction", help: "For checking. Compare exact values, not rounded ones." },
       { path: "impliedPostMoneyExactMinor", label: "Post-money before rounding", unit: "Exact fraction", help: "For checking." },
-      { path: "requiredCurrentOwnership", label: "Ownership needed today", unit: "Exact fraction: 1/6 is 16.67%", help: "The stake the investment must buy." },
+      { path: "requiredCurrentOwnership", label: "Ownership needed today", unit: `Exact fraction: 1/6 is ${asPercent(1 / 6, 2)}`, help: "The stake the investment must buy." },
       { path: "requiredExitOwnership", label: "Ownership left at exit", unit: "Exact fraction", help: "Today's stake after the later rounds." },
       { path: "exitEnterpriseValueExactMinor", label: "Exit enterprise value", unit: "Exact fraction", help: "Step 1." },
       { path: "exitEquityValueExactMinor", label: "Exit equity value", unit: "Exact fraction", help: "Step 2." },
@@ -116,7 +119,7 @@ export const GUIDE_TEXT: Readonly<Record<string, GuideText>> = {
       { path: "cash.thresholdMinor", label: "Cash floor", unit: MONEY, help: "The lowest balance you accept. The crossing is the first day strictly below it." },
       { path: "cash.monthlyReceiptsMinor", label: "Monthly receipts", unit: `${MONEY}, per month`, help: "First month. Received at month end, plus any delay." },
       { path: "cash.monthlyPaymentsMinor", label: "Monthly payments", unit: `${MONEY}, per month`, help: "Paid at every month end. Leave out the hires you list below." },
-      { path: "cash.growthPpm", label: "Monthly growth of receipts", unit: PPM, help: "30,000 is 3% a month. Payments do not grow." },
+      { path: "cash.growthPpm", label: "Monthly growth of receipts", unit: PPM, help: `${ppmExample(30_000)} a month. Payments do not grow.` },
       { path: "cash.collectionDelayDays", label: "Days customers take to pay", unit: "Whole days", help: "Receipts due after the last day are reported as pending, not as cash." },
       { path: "cash.events[].id", label: "One-off name", unit: "Text", help: "Different for every one-off." },
       { path: "cash.events[].currency", label: "One-off currency", unit: "Three-letter code", help: "Must be the run's currency." },
