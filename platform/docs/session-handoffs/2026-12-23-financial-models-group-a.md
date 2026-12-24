@@ -61,7 +61,7 @@ The 26 model issues share six criteria:
 | #114 | None unowned; Session 15 holds #1244 and #1245 | Survey semantics, source authentication, authentic data vintages |
 | #115 | Route a version (Session 02) | Covariance, cost and liquidity policy (#1257, #1258); permitted return data |
 | #116 | Calibration evaluator | Permitted annotated filings |
-| #117 | Declared forecast producer; only the curve bootstrap is declared | ECB retrospective-access policy; real quotes |
+| #117 | None found after [#2015](https://github.com/GenerativeFinance/gefi/pull/2015) | ECB retrospective-access policy; real quotes |
 | #118 | None found | Licensed voyage data; holdout-port rule |
 | #119 | Bounded successor for the missing-value variant, after #1477; interval on default probability | Owner approval of saturation or refusal semantics; lender data |
 | #120 | None found | Reviewed LCR and NSFR rule pack; owner approval of the shock combination rule |
@@ -122,6 +122,7 @@ Every pull request listed is open. Heads are as of this record.
 | [#1949](https://github.com/GenerativeFinance/gefi/pull/1949) | #140 | `7f1f02421` | `recapitalization-before-after-1.0.0`: keeping the old debt against refinancing it |
 | [#1951](https://github.com/GenerativeFinance/gefi/pull/1951) | #126 | `140c6e3d1` | `trade-doc-recon-1.0.0`: declaration for the unchanged reconciliation producer |
 | [#1954](https://github.com/GenerativeFinance/gefi/pull/1954) | #126 | `67107b967` | `trade-doc-presentation-1.0.0`, `trade-doc-bundle-1.0.0`, `trade-doc-bundle-confidence-1.0.0`: declarations for unchanged producers. Full evaluation suite passes on this branch |
+| [#2015](https://github.com/GenerativeFinance/gefi/pull/2015) | #117 | `d43c35c2c` | `yield-curve-forecast-1.0.0`: the expected curve and bands from a published history. Not part of #1970 |
 
 [#1210](https://github.com/GenerativeFinance/gefi/pull/1210) (KYB, fraud and Basel declarations) is held by another session and was not changed here.
 
@@ -140,7 +141,7 @@ Every pull request listed is open. Heads are as of this record.
 
 Heads that moved since the table: #1384 `b582667b7`, #1901 `3bce8bbf7`, #1918 `f7f3cc0a7`, #1944 `127ee57f1`, #1954 `ca700a686`. #1759 conflicts with `main`; Session 15 authored it.
 
-Overnight Session 03 has since claimed most of the "Implementable work nobody has claimed" column: #116, #122, #124, #125, #126 ([#1977](https://github.com/GenerativeFinance/gefi/pull/1977)), #127, #128, #138 ([#1998](https://github.com/GenerativeFinance/gefi/pull/1998)) and #151. Rows still without a claim there: #113 (waits for #1859), #117, #119 (waits for #1477), #123 (waits for #1210) and #129 (waits for #1211). Read the issue's latest comments before taking any of them.
+Overnight Session 03 has since claimed most of the "Implementable work nobody has claimed" column: #116, #122, #124, #125, #126 ([#1977](https://github.com/GenerativeFinance/gefi/pull/1977)), #127, #128, #138 ([#1998](https://github.com/GenerativeFinance/gefi/pull/1998)) and #151. Rows still without a claim there: #113 (waits for #1859), #119 (waits for #1477), #123 (waits for #1210) and #129 (waits for #1211). Read the issue's latest comments before taking any of them.
 
 For the pull requests that stay separate:
 
