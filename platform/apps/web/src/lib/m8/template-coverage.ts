@@ -250,6 +250,7 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/funding/collection/page.tsx", 110, 1587),
   named("(workspace)/funding/payouts/page.tsx", 110, 1587),
   named("(workspace)/funding/investment/page.tsx", 110, 1587),
+  named("(workspace)/learn/cash-timing/page.tsx", 111, 2026, 1532),
   named("(workspace)/learn/paths/page.tsx", 111, 1587),
   named("(workspace)/learn/certificates/page.tsx", 111, 1587),
   named("(workspace)/community/groups/page.tsx", 111, 1587, 25),
