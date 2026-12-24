@@ -5,6 +5,7 @@
 // separate controls with separate results.
 import Link from "next/link";
 import { noticeRefusal } from "@/lib/pilot-notice";
+import { guideEntry, guideHref } from "@/lib/site/model-guide-index";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { printedReviewState, readSubjectReviews, type SubjectReviews } from "@/lib/m8/bundle-review";
 import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, replayRun, runAgain, runModel, runResponseLabel,
@@ -105,7 +106,7 @@ function RecordBody({ record, evidence, readAt, compareId, reload }: { record: R
         <div className="wide" style={{ gap: 8 }}>
           <h2 ref={heading} tabIndex={-1} className="h3s any">Run <span className="mono">{run.runId}</span></h2>
           <dl className="kvs">
-            <dt>Model</dt><dd className="any">{run.modelDefinitionId} · {run.modelVersionId}</dd>
+            <dt>Model</dt><dd className="any">{run.modelDefinitionId} · {run.modelVersionId}<br /><Link href={guideHref(run.modelVersionId)}>{guideEntry(run.modelVersionId) ? "Guide for this version" : "No guide for this version yet"}</Link></dd>
             <dt>Project</dt><dd className="any">{link.projectId}</dd>
             <dt>Inputs</dt><dd className="any">{inputOrigin(run)}</dd>
             <dt>Bundle digest</dt><dd className="any mono xs">{view ? view.bundle.bundleDigest : "No evidence bundle"}</dd>
