@@ -48,3 +48,16 @@ Partial evidence only: GF-M39 stays `not_run`; complete-workload proof unsupport
 Session 01 API/persistence, Session 02 registry/results and Session 05 UI own
 integration and must preserve unfunded/default/unavailable states. #81/#73/#67
 remain completion gates. This does not claim LPA compliance or live LP notices.
+
+## Declarations for the plan, scenario and stress producers (#151)
+
+`fund-cash-1.0.0`, `fund-cash-scenarios-1.0.0` and `fund-cash-stress-1.0.0` now have version declarations and recorded examples. The producer code and the 4 December reference studies are unchanged; each study's bytes are pinned and its cases are replayed against the new schemas.
+
+Known limits, stated in the declarations:
+
+- `fund-cash-1.0.0` has no `requestedAssurance` input and no configuration digest in its output.
+- When several amounts in one period are invalid, which one the refusal names is not fixed, because the producer reads them from an unordered set.
+- The scenario seed is a JSON integer up to 2^63-1, which JavaScript cannot carry exactly above 2^53-1. `fund-cash-dispersion-1.1.0` already uses a text seed.
+- `fund_cash_forecast_error` and `fund_cash_reconciliation` share their module's version string but have their own contracts. They are not covered.
+
+Changing any of these needs a successor version.
