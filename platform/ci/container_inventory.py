@@ -84,7 +84,8 @@ LAYER_TYPES = {
     "application/vnd.docker.image.rootfs.diff.tar": False,
     "application/vnd.docker.image.rootfs.diff.tar.gzip": True,
 }
-MAX_BLOB_BYTES = 512 * 1024 * 1024
+# Docker's older image store, which hosted runners use, saves layers uncompressed. The web image has one of 912 MB.
+MAX_BLOB_BYTES = 4 * 1024 * 1024 * 1024
 LIMITATION = "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
 
 

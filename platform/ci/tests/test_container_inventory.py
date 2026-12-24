@@ -207,6 +207,14 @@ class DigestBinding(unittest.TestCase):
         blob_path(self.layout, self.manifest["layers"][0]["digest"]).unlink()
         self.refused("oci_blob_missing")
 
+    def test_an_uncompressed_layer_of_the_web_image_is_within_the_size_limit(self):
+        # 912,488,960 bytes on the hosted runner of 24 December 2026. A missing blob means the size was accepted.
+        layer = {"mediaType": "application/vnd.oci.image.layer.v1.tar", "digest": "sha256:" + "0" * 64}
+        for size, reason in ((912_488_960, "oci_blob_missing"), (inventory.MAX_BLOB_BYTES + 1, "oci_descriptor_invalid")):
+            with self.subTest(size), self.assertRaises(inventory.InventoryRefused) as caught:
+                inventory.read_blob(FIXTURE/"layout", {**layer, "size": size}, tuple(inventory.LAYER_TYPES))
+            self.assertEqual(caught.exception.reason, reason)
+
     def test_an_index_naming_two_images_or_none_is_refused(self):
         reblob(self.layout, mutate_index=lambda i: i["manifests"].append(dict(i["manifests"][0])))
         self.refused("oci_index_ambiguous")

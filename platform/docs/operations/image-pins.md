@@ -106,6 +106,10 @@ Debian 12 has no fix for the rest, and marks one critical finding, CVE-2023-4585
 have no critical finding, but about 52 high ones without a fix. So the rule needs an owner's decision on #1281: keep it and move to
 smaller base images, or define how a finding without a fix is accepted.
 
+The first hosted run, on 24 December ([job](https://github.com/GenerativeFinance/gefi/actions/runs/51464237156/job/159037027614)), gave
+the same counts for api and quant. The verifier, there with its `apt-get` step, had 1 critical and 108 high. The web image was not
+inventoried, because the runner saves layers uncompressed and one of 912 MB was over the size limit, which has since been raised.
+
 The Debian and Python packages in each SBOM were compared with the scanner's own list and are the same. For Node, the scanner also
 lists GeFi's own workspace packages, which the SBOM holds as first-party components. The SBOM does not list what is compiled into a
 binary, such as the Go modules inside `esbuild`; the scan does.
