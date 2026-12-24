@@ -1,0 +1,217 @@
+{
+ "model": "GF-M50",
+ "module": "gefi_quant/securitization.py",
+ "producerVersion": "securitization-1.1.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Faults were written from the producer and its documented rules before its tests were read.",
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "securitization.py",
+   "old": "\"\"\"GF-M50 versioned sequential-pay securitisation waterfall; exact minor units.\n",
+   "new": "\"\"\"GF-M50 versioned sequential-pay securitisation waterfall; exact minor units.\n",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "comment-only",
+   "rule": "none: a comment changes the bytes, so a failure here would be a digest pin",
+   "file": "securitization.py",
+   "old": "\"\"\"GF-M50 versioned sequential-pay securitisation waterfall; exact minor units.\n",
+   "new": "\"\"\"GF-M50 versioned sequential-pay securitisation waterfall; exact minor units.\n# comment-only control\n",
+   "expectedFailingTests": [],
+   "acceptedEscape": "comment only: no rule changes"
+  },
+  {
+   "id": "accrual-rounds-down",
+   "rule": "coupon and fee accruals round half to even",
+   "file": "securitization.py",
+   "old": "round_even(balance * rate_ppm * days, YEAR * PPM)",
+   "new": "(balance * rate_ppm * days) // (YEAR * PPM)",
+   "expectedFailingTests": [
+    "test_securitization.SecuritizationTests.test_hand_solvable_deals",
+    "test_securitization_exact_allocation.SecuritizationExactAllocationTests.test_fractional_coupon_accrual_rounds_half_to_even",
+    "test_securitization_fault_regressions.SecuritizationFaultRegressions.test_projection_order_rounding_and_recovery_lag"
+   ]
+  },
+  {
+   "id": "share-rounds-down",
+   "rule": "pool shares round half to even",
+   "file": "securitization.py",
+   "old": "round_even(value * rate_ppm, PPM)",
+   "new": "(value * rate_ppm) // PPM",
+   "expectedFailingTests": [
+    "test_securitization_fault_regressions.SecuritizationFaultRegressions.test_projection_order_rounding_and_recovery_lag"
+   ]
+  },
+  {
+   "id": "accrual-360",
+   "rule": "the day count is actual/365 fixed",
+   "file": "securitization.py",
+   "old": "round_even(balance * rate_ppm * days, YEAR * PPM)",
+   "new": "round_even(balance * rate_ppm * days, 360 * PPM)",
+   "expectedFailingTests": [
+    "test_securitization.SecuritizationTests.test_hand_solvable_deals",
+    "test_securitization_exact_allocation.SecuritizationExactAllocationTests.test_fractional_coupon_accrual_rounds_half_to_even",
+    "test_securitization_fault_regressions.SecuritizationFaultRegressions.test_projection_order_rounding_and_recovery_lag"
+   ]
+  },
+  {
+   "id": "prepay-before-schedule",
+   "rule": "prepayment applies after scheduled principal",
+   "file": "securitization.py",
+   "old": "prepaid = _share(performing - scheduled, prepay)",
+   "new": "prepaid = min(performing - scheduled, _share(performing, prepay))",
+   "expectedFailingTests": [
+    "test_securitization_fault_regressions.SecuritizationFaultRegressions.test_projection_order_rounding_and_recovery_lag"
+   ]
+  },
+  {
+   "id": "interest-on-defaulted",
+   "rule": "defaulted balance earns no interest",
+   "file": "securitization.py",
+   "old": "interest = _accrue(performing, coupon, days)",
+   "new": "interest = _accrue(opening, coupon, days)",
+   "expectedFailingTests": [
+    "test_securitization_fault_regressions.SecuritizationFaultRegressions.test_projection_order_rounding_and_recovery_lag"
+   ]
+  },
+  {
+   "id": "recovery-one-period-early",
+   "rule": "recoveries arrive after the full lag",
+   "file": "securitization.py",
+   "old": "pending[index + lag] += _share(lost, recovery_rate)",
+   "new": "pending[index + lag - 1] += _share(lost, recovery_rate)",
+   "expectedFailingTests": [
+    "test_securitization_fault_regressions.SecuritizationFaultRegressions.test_projection_order_rounding_and_recovery_lag"
+   ]
+  },
+  {
+   "id": "oc-boundary-strict",
+   "rule": "a ratio exactly at its threshold passes",
+   "file": "securitization.py",
+   "old": "failed = applicable and Fraction(num, den) * PPM < g[\"threshold\"]",
+   "new": "failed = applicable and Fraction(num, den) * PPM <= g[\"threshold\"]",
+   "expectedFailingTests": [
+    "test_securitization.SecuritizationTests.test_trigger_boundary_equal_passes_one_minor_over_fails"
+   ]
+  },
+  {
+   "id": "loss-boundary-strict",
+   "rule": "a loss ratio exactly at its threshold passes",
+   "file": "securitization.py",
+   "old": "failed = applicable and Fraction(num, den) * PPM > g[\"threshold\"]",
+   "new": "failed = applicable and Fraction(num, den) * PPM >= g[\"threshold\"]",
+   "expectedFailingTests": [
+    "test_securitization.SecuritizationTests.test_cumulative_loss_boundary_and_v1_unchanged"
+   ]
+  },
+  {
+   "id": "loss-ignores-recovery",
+   "rule": "the loss trigger is net of recoveries",
+   "file": "securitization.py",
+   "old": "num, den = cumulative_default - cumulative_recovery, pool[\"opening\"]",
+   "new": "num, den = cumulative_default, pool[\"opening\"]",
+   "expectedFailingTests": [
+    "test_securitization.SecuritizationTests.test_hand_solvable_deals"
+   ]
+  },
+  {
+   "id": "least-senior-breach-wins",
+   "rule": "the most senior failed test decides the diversion",
+   "file": "securitization.py",
+   "old": "rank[g[\"trancheId\"]] < rank[breach[\"trancheId\"]]",
+   "new": "rank[g[\"trancheId\"]] > rank[breach[\"trancheId\"]]",
+   "expectedFailingTests": [
+    "test_securitization_priority_losses_reserves.PriorityLossesReserves.test_seeded_three_tranche_priority_losses_and_reserve"
+   ]
+  },
+  {
+   "id": "prorata-lock-not-permanent",
+   "rule": "a failed test ends pro-rata principal permanently",
+   "file": "securitization.py",
+   "old": "mode = \"sequential\" if locked else \"pro_rata\"",
+   "new": "locked = breach is not None or version == WATERFALL\n        mode = \"sequential\" if locked else \"pro_rata\"",
+   "expectedFailingTests": [
+    "test_securitization.SecuritizationTests.test_hand_solvable_deals",
+    "test_securitization_rollforward.SecuritizationRollForward.test_diversion_starts_in_the_period_a_trigger_fails_and_pro_rata_locks_sequential"
+   ]
+  },
+  {
+   "id": "writedown-senior-first",
+   "rule": "losses write down the most junior note first",
+   "file": "securitization.py",
+   "old": "for tid in reversed(order):\n            if excess",
+   "new": "for tid in order:\n            if excess",
+   "expectedFailingTests": [
+    "test_securitization.SecuritizationTests.test_hand_solvable_deals",
+    "test_securitization.SecuritizationTests.test_stress_scenarios_are_deterministic_and_monotone_in_defaults",
+    "test_securitization_priority_losses_reserves.PriorityLossesReserves.test_seeded_three_tranche_priority_losses_and_reserve",
+    "test_securitization_priority_losses_reserves.SamePeriodLossOrdering.test_excess_spread_leaks_to_residual_without_a_coverage_trigger",
+    "test_securitization_priority_losses_reserves.SamePeriodLossOrdering.test_oc_trigger_turbo_pays_the_spread_and_halves_the_loss"
+   ]
+  },
+  {
+   "id": "prorata-share-binary-float",
+   "rule": "pro-rata principal is an exact rational",
+   "file": "securitization.py",
+   "old": "{tid: Fraction(b * amount, total) for tid, b in outstanding.items()}",
+   "new": "{tid: Fraction(b * amount / total) for tid, b in outstanding.items()}",
+   "expectedFailingTests": [
+    "test_securitization.SecuritizationTests.test_cumulative_loss_boundary_and_v1_unchanged",
+    "test_securitization.SecuritizationTests.test_pro_rata_shares_then_permanent_sequential_lock",
+    "test_securitization_exact_allocation.SecuritizationExactAllocationTests.test_int64_pro_rata_principal_ranks_remainders_exactly",
+    "test_securitization_priority_losses_reserves.PriorityLossesReserves.test_seeded_three_tranche_priority_losses_and_reserve"
+   ]
+  },
+  {
+   "id": "reserve-not-released",
+   "rule": "the reserve is released in the last period",
+   "file": "securitization.py",
+   "old": "if index == last:",
+   "new": "if index == last and False:",
+   "expectedFailingTests": [
+    "test_securitization.SecuritizationTests.test_hand_solvable_deals",
+    "test_securitization_priority_losses_reserves.PriorityLossesReserves.test_seeded_three_tranche_priority_losses_and_reserve"
+   ]
+  },
+  {
+   "id": "arrears-after-reimbursement",
+   "rule": "fee arrears carry forward",
+   "file": "securitization.py",
+   "old": "fee_arrears = fee_due - fee_paid",
+   "new": "fee_arrears = 0",
+   "expectedFailingTests": [
+    "test_securitization_fault_regressions.SecuritizationFaultRegressions.test_an_unpaid_fee_carries_into_the_next_period"
+   ]
+  },
+  {
+   "id": "ic-before-fees",
+   "rule": "interest coverage is measured after fees",
+   "file": "securitization.py",
+   "old": "num, den = after_fees, sum(tranche_due[tid] for tid in senior)",
+   "new": "num, den = interest_funds, sum(tranche_due[tid] for tid in senior)",
+   "expectedFailingTests": [
+    "test_securitization_fault_regressions.SecuritizationFaultRegressions.test_interest_coverage_is_measured_after_fees"
+   ]
+  }
+ ],
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "share-rounds-down",
+   "prepay-before-schedule",
+   "interest-on-defaulted",
+   "recovery-one-period-early",
+   "arrears-after-reimbursement",
+   "ic-before-fees"
+  ],
+  "caughtOnlyByEvaluationTests": [
+   "share-rounds-down",
+   "prepay-before-schedule",
+   "interest-on-defaulted",
+   "recovery-one-period-early",
+   "ic-before-fees"
+  ]
+ },
+ "measured": "22 Dec 2026, Python 3.13, local. Before: whole quant-engine discovery (2,240 tests) on main e4ecc3ca. After, and the expected ids: every quant-engine test file that executes the module or starts a process, with this change present; the comment-only control found no digest pin."
+}
