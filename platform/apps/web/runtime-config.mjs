@@ -1,4 +1,7 @@
-/** @param {Record<string, string | undefined>} env */
+/**
+ * @param {Record<string, string | undefined>} env
+ * @returns {{ mode: "demo" | "staging" | "production", apiUrl: string, apiHeaders?: Record<string, string> }}
+ */
 export function readWebConfig(env) {
   // staging (#1293) is the pilot deployment: like production it needs an explicit, non-loopback API address.
   if (env.GEFI_MODE !== "demo" && env.GEFI_MODE !== "staging" && env.GEFI_MODE !== "production") {
@@ -16,5 +19,22 @@ export function readWebConfig(env) {
       || ["[::1]", "[::]", "0.0.0.0"].includes(host))) {
     throw new Error(`API_INTERNAL_URL cannot use a loopback or wildcard address in ${env.GEFI_MODE}`);
   }
-  return { mode: env.GEFI_MODE, apiUrl: url.origin };
+  const apiHeaders = readApiAccess(env, url);
+  return { mode: env.GEFI_MODE, apiUrl: url.origin, ...(apiHeaders && { apiHeaders }) };
+}
+
+/**
+ * The Cloudflare Access service token that lets this server, and nothing else, reach an API behind a tunnel (#1283).
+ * @param {Record<string, string | undefined>} env
+ * @param {URL} url
+ */
+function readApiAccess(env, url) {
+  const id = env.API_ACCESS_CLIENT_ID;
+  const secret = env.API_ACCESS_CLIENT_SECRET;
+  if (id === undefined && secret === undefined) return;
+  if (![id, secret].every((value) => value && /^[\x21-\x7e]+$/.test(value))) {
+    throw new Error("API_ACCESS_CLIENT_ID and API_ACCESS_CLIENT_SECRET must be set together");
+  }
+  if (url.protocol !== "https:") throw new Error("API_ACCESS_CLIENT_SECRET is only sent over HTTPS");
+  return { "cf-access-client-id": String(id), "cf-access-client-secret": String(secret) };
 }
