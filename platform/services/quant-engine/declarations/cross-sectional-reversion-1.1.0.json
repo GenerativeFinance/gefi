@@ -19,7 +19,7 @@
       "tests": [
         {
           "path": "services/quant-engine/tests/test_position_accounting.py",
-          "sha256": "53d24cddf3df8882084a57a781bc436d0254cbf68d2a3486d282398de491108b"
+          "sha256": "be03b823bc3b5241bcf4c072ef210620e22870ee4c2ee45f12e8f7e68871dfc1"
         }
       ]
     }
@@ -280,7 +280,7 @@
     "Factor exposure covers only supplied loadings; omitted factors are unmeasured. Half-life is a flagged diagnostic, not a stationarity proof.",
     "The registered GF-M52-NESTED attempt 1 passes mechanical criteria on four synthetic panels and is not admitted; the full GF-M52 experiment stays not_run. This declaration claims no performance.",
     "No registry version, activation, API producer or UI availability is created.",
-    "A held name marked unavailable is still brought back to its target weight each date, at a cost.",
+    "A name that is not active on a date is not traded on it. What is held stays and the rest of the book still trades, so the portfolio can be away from its target weights and not neutral until the name is active again. notTraded lists these names.",
     "reversion_cost_sensitivity still uses the 1.0.0 cost rule and is not covered here.",
     "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
   ],
@@ -385,6 +385,15 @@
                   "pattern": "^-?[0-9]+\\.[0-9]{12}$",
                   "type": "string"
                 },
+                "notTraded": {
+                  "items": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "maxItems": 500,
+                  "minItems": 0,
+                  "type": "array"
+                },
                 "researchEquity": {
                   "pattern": "^-?[0-9]+\\.[0-9]{12}$",
                   "type": "string"
@@ -407,7 +416,8 @@
                 "netExposure",
                 "researchEquity",
                 "date",
-                "delisted"
+                "delisted",
+                "notTraded"
               ],
               "type": "object"
             },
@@ -962,7 +972,7 @@
       },
       {
         "path": "services/quant-engine/gefi_quant/position_accounting.py",
-        "sha256": "39b3901b15ec3313d0113b644a9e28bdec321bebface61242f6be73b6257a4ab"
+        "sha256": "feb9fbc276c1748263f3ffec0826820c388c84d7b5f9104de59e9f86cbc55a90"
       },
       {
         "path": "services/quant-engine/gefi_quant/reference_common.py",
@@ -973,7 +983,7 @@
     "modelVersionId": "cross-sectional-reversion-1_1_0",
     "module": "gefi_quant.cross_sectional_reversion_110",
     "path": "services/quant-engine/gefi_quant/cross_sectional_reversion_110.py",
-    "sha256": "fa295d5e8311a5efd5ee734be11a798da3c5ec30195da9778b4f760dc0ee87ae",
+    "sha256": "792757fb1dbf239577bc868cc8577db0ba6a0ca086ddaffa731240e6377cdee3",
     "version": "cross-sectional-reversion-1.1.0"
   },
   "prohibitedUses": [

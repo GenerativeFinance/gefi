@@ -1,8 +1,9 @@
 """GF-M52 cross-sectional reversal research 1.1.0: 1.0.0 formation and weights, with a cost on every trade that holds them.
 
 The portfolio is brought back to its target weights on every date, as 1.0.0 assumes. 1.0.0 charges only the change in
-target at a rebalance; this version also charges the daily trades that undo drift. Formation, timing and inputs are
-those of 1.0.0.
+target at a rebalance; this version also charges the daily trades that undo drift. A name that is not `active` on a date
+is not traded on it: what is held stays, nothing new is opened, and it goes to its target on the next active date.
+Formation, timing and inputs are those of 1.0.0.
 """
 from fractions import Fraction
 
@@ -20,14 +21,22 @@ def _simulate(c, when, rows, lookback, hold):
     borrow = Fraction(integer(c['borrowFeeBpsPerDate'], 0, 10_000, 'borrowFeeBpsPerDate'), 10_000)
     formed = base._simulate({**c, 'costBpsPerUnitTurnover': 0, 'borrowFeeBpsPerDate': 0}, when, rows, lookback, hold)
     targets = {r['tradeIndex']: r['target'] for r in formed['rebalances']}
-    held, steps, changed = {}, [], Fraction(0)
+    held, owned, steps, changed = {}, set(), [], Fraction(0)
     for t in range(len(rows) - 1):
         if t in targets:
             changed += sum(abs(targets[t].get(a, 0) - held.get(a, 0)) for a in targets[t].keys() | held.keys())
             held = targets[t]
-        after = {a: rows[t + 1][a] for a in held}
-        ended = [a for a in held if after[a]['status'] == 'delisted']
-        steps.append({'date': when[t + 1], 'target': held, 'returns': {a: after[a]['r'] for a in held}, 'end': ended})
+        blocked = sorted(a for a in owned | held.keys() if a not in rows[t] or rows[t][a]['status'] != 'active')
+        # A blocked name keeps what is already owned, even after it has left the target.
+        owned = {a for a in owned if a in blocked} | {a for a in held if a not in blocked}
+        after = {}
+        for a in sorted(owned):
+            after[a] = rows[t + 1].get(a)
+            if after[a] is None or after[a]['r'] is None:
+                raise NumericalError('HELD_RETURN_MISSING', f'{a}@{when[t + 1]}')
+        ended = [a for a in after if after[a]['status'] == 'delisted']
+        steps.append({'date': when[t + 1], 'target': held, 'returns': {a: row['r'] for a, row in after.items()}, 'end': ended, 'blocked': blocked})
+        owned -= set(ended)
         held = {a: w for a, w in held.items() if a not in ended}
     return formed, steps, run(steps, cost, borrow, size_after_cost=True), changed
 
@@ -43,8 +52,7 @@ def cross_sectional_reversion(c):
     _, steps, acc, changed = _simulate(c, when, rows, c['lookbackDates'], c['holdingDates'])
     dated = [{'date': row['date'], 'grossReturn': dec(row['gross']), 'borrowFee': dec(row['fee']), 'tradeCost': dec(row['cost']),
               'turnover': dec(row['trade']), 'netReturn': dec(row['net']),
-              'netExposure': dec(sum((w for a, w in step['target'].items() if a not in step['end']), Fraction(0))),
-              'researchEquity': dec(row['equity']), 'delisted': step['end']} for step, row in zip(steps, acc['rows'])]
+              'netExposure': dec(row['exposure']), 'researchEquity': dec(row['equity']), 'delisted': step['end'], 'notTraded': step['blocked']} for step, row in zip(steps, acc['rows'])]
     return {**formed, **meta, 'costRule': 'every_trade_including_daily_return_to_target', 'dated': dated,
             'strategy': {**formed['strategy'], 'netReturn': dec(acc['netReturn']), 'maxDrawdown': dec(acc['maxDrawdown']),
                          'turnover': dec(acc['turnover']), 'targetChangeTurnover': dec(changed)},

@@ -1,6 +1,7 @@
 """GF-M51 and GF-M52 1.1.0 against a separate record of units and cash, in which every trade pays."""
 import copy
 from fractions import Fraction as F
+import random
 import unittest
 
 from gefi_quant.cash import NumericalError
@@ -52,11 +53,14 @@ def reversion_books(panel, rebalances, rate, borrow):
         target = targets.get(now['date'], target)
         at = lambda a: price.setdefault(a, F(100))  # noqa: E731
         equity = cash + sum(n * at(a) for a, n in units.items())
+        rows = {a['id']: a for a in now['assets']}
+        kept = {a: n for a, n in units.items() if rows[a]['status'] != 'active'}
+        wanted = {a: w for a, w in target.items() if a in rows and rows[a]['status'] == 'active'}
         base = equity
         for _ in range(60):  # pay, resize, pay again, until the books close
-            notional = sum(abs(target.get(a, 0) * base - units.get(a, 0) * at(a)) for a in target.keys() | units.keys())
+            notional = sum(abs(wanted.get(a, 0) * base - units.get(a, 0) * at(a)) for a in (wanted.keys() | units.keys()) - kept.keys())
             base = F(round((equity - rate * notional) * scale), scale)
-        units = {a: w * base / at(a) for a, w in target.items()}
+        units = {**kept, **{a: w * base / at(a) for a, w in wanted.items()}}
         cash = base - sum(n * at(a) for a, n in units.items()) - borrow * sum(-n * at(a) for a, n in units.items() if n < 0)
         traded += notional / equity
         rows = {a['id']: a for a in after['assets']}
@@ -133,12 +137,74 @@ class ReversionTests(unittest.TestCase):
             for row in c['panel'][7:]:
                 row['assets'] = [a for a in row['assets'] if a['id'] != name]
             result = cross_sectional_reversion(c)
-            self.assertIn([name], [d['delisted'] for d in result['dated']])
+            ending, = (d for d in result['dated'] if d['delisted'] == [name])
+            self.assertLess(abs(F(ending['netExposure']) + F(result['rebalances'][0]['weights'][name])), CLOSE)
             net, traded = reversion_books(c['panel'], result['rebalances'], F(20, 10_000), F(3, 10_000))
             # Weights are reported to 12 places, so the books agree to about that.
             self.assertLess(abs(F(result['strategy']['netReturn']) - net), F(1, 10 ** 9))
             self.assertLess(abs(F(result['strategy']['turnover']) - traded), F(1, 10 ** 9))
             self.assertGreater(F(result['strategy']['turnover']), F(result['strategy']['targetChangeTurnover']))
+
+    def mark(self, c, name, dates, status='unavailable'):
+        for t in dates:
+            next(a for a in c['panel'][t]['assets'] if a['id'] == name)['status'] = status
+
+    def test_unavailable_names_reconcile_to_units_and_cash(self):
+        blocked = 0
+        for seed in range(12):
+            c = self.config(seed, costBpsPerUnitTurnover=(20, 500)[seed % 2])
+            rng = random.Random(seed)
+            for row in c['panel'][3:]:
+                for a in row['assets']:
+                    if rng.random() < 0.1:
+                        a['status'] = 'unavailable'
+            result = cross_sectional_reversion(c)
+            blocked += sum(len(d['notTraded']) for d in result['dated'])
+            net, traded = reversion_books(c['panel'], result['rebalances'], F(c['costBpsPerUnitTurnover'], 10_000), F(3, 10_000))
+            self.assertLess(abs(F(result['strategy']['netReturn']) - net), F(1, 10 ** 9))
+            self.assertLess(abs(F(result['strategy']['turnover']) - traded), F(1, 10 ** 9))
+        self.assertGreater(blocked, 100)
+
+    def test_a_blocked_name_is_kept_by_hand(self):
+        # a doubles to 1 and cannot be sold, b is flat: only b trades, back to half of the new equity of 1.5.
+        step = lambda blocked, a: dict(target={'a': F(1, 2), 'b': F(1, 2)}, returns={'a': F(a), 'b': F(0)}, end=[], date='d', blocked=blocked)  # noqa: E731
+        first, second, third = run([step([], 1), step(['a'], 0), step([], 0)], F(0), F(0), size_after_cost=True)['rows']
+        self.assertEqual((first['equity'], second['exposure'], third['exposure']), (F(3, 2), F(7, 6), 1))
+        for row in (second, third):
+            self.assertLess(abs(row['trade'] - F(1, 6)), CLOSE)
+
+    def test_an_unavailable_name_is_neither_opened_nor_closed(self):
+        c = self.config(3)
+        first, second = cross_sectional_reversion(c)['rebalances'][:2]
+        day = lambda r: next(t for t, row in enumerate(c['panel']) if row['date'] == r['tradeDate'])  # noqa: E731
+        opening, closing = day(first), day(second)
+        entering = next(iter(first['weights']))
+        # Unavailable on the first trade date: the position opens one date later.
+        self.mark(c, entering, [opening])
+        rows = {d['date']: d for d in cross_sectional_reversion(c)['dated']}
+        at = lambda t: rows[c['panel'][t + 1]['date']]  # noqa: E731
+        self.assertEqual((at(opening)['notTraded'], at(opening + 1)['notTraded']), ([entering], []))
+        self.assertEqual(F(at(opening)['netExposure']), -F(first['weights'][entering]))
+        self.assertEqual(F(at(opening + 1)['netExposure']), 0)
+        # Never opened, so once it leaves the target its missing returns do not matter.
+        self.mark(c, entering, range(opening, len(c['panel'])))
+        for row in c['panel'][closing + 1:]:
+            next(a for a in row['assets'] if a['id'] == entering)['returnSincePrior'] = None
+        self.assertEqual({entering for d in cross_sectional_reversion(c)['dated'][closing:] if entering in d['notTraded']}, set())
+        # Unavailable from the next rebalance on: it can never be sold, so its returns still reach the result.
+        c = self.config(3)
+        self.mark(c, entering, range(closing, len(c['panel'])))
+        before = cross_sectional_reversion(c)
+        self.assertTrue(all(entering in d['notTraded'] for d in before['dated'] if d['date'] > c['panel'][closing]['date']))
+        last = next(a for a in c['panel'][-1]['assets'] if a['id'] == entering)
+        last['returnSincePrior'] = '0.5'
+        self.assertNotEqual(before['strategy']['netReturn'], cross_sectional_reversion(c)['strategy']['netReturn'])
+        last['returnSincePrior'] = None
+        with self.assertRaisesRegex(NumericalError, 'HELD_RETURN_MISSING'):
+            cross_sectional_reversion(c)
+        # A delisting ends it at the delisting return.
+        last.update(status='delisted', returnSincePrior='-1')
+        self.assertEqual(cross_sectional_reversion(c)['dated'][-1]['delisted'], [entering])
 
     def test_every_trade_pays_for_itself_at_high_cost(self):
         for bps in (100, 300, 3_000):

@@ -43,17 +43,21 @@ def run(steps, cost, borrow, *, size_after_cost):
 
     Turnover and cost are fractions of the equity before the trade. `size_after_cost` says whether the target is a share
     of equity after the cost is paid. Gross return and borrow fee are fractions of the equity the target applies to, so
-    they do not depend on the cost.
+    they do not depend on the cost unless a name is `blocked`. A blocked name cannot trade on that date: the amount held in
+    it is kept whatever its target, and every other name still goes to its own target.
     """
     equity, held, rows, peak, drawdown = Fraction(1), {}, [], Fraction(1), Fraction(0)
     for step in steps:
-        target = step['target']
+        blocked = step.get('blocked', ())
+        kept = {a: v for a, v in held.items() if a in blocked}
+        target = {a: w for a, w in step['target'].items() if a not in blocked}
+        held = {a: v for a, v in held.items() if a not in blocked}
         base = _after_cost(equity, target, held, cost) if size_after_cost else equity
         if base <= 0:
             raise NumericalError('RESEARCH_EQUITY_EXHAUSTED', step['date'])
         traded = sum((abs(target.get(a, 0) * base - held.get(a, 0)) for a in target.keys() | held.keys()), Fraction(0))
         charge = cost * traded
-        held = {a: w * base for a, w in target.items() if w}
+        held = {**kept, **{a: w * base for a, w in target.items() if w}}
         fee = borrow * -sum((v for v in held.values() if v < 0), Fraction(0))
         gain = sum((v * step['returns'][a] for a, v in held.items()), Fraction(0))
         after = _fix(equity - charge - fee + gain)
@@ -62,7 +66,8 @@ def run(steps, cost, borrow, *, size_after_cost):
         peak = max(peak, after)
         drawdown = max(drawdown, 1 - after / peak)
         rows.append({'date': step['date'], 'trade': _fix(traded / equity), 'cost': _fix(charge / equity), 'fee': _fix(fee / base),
-                     'gross': _fix(gain / base), 'net': _fix(after / equity - 1), 'equity': after})
+                     'gross': _fix(gain / base), 'net': _fix(after / equity - 1), 'equity': after,
+                     'exposure': sum((v for a, v in held.items() if a not in step['end']), Fraction(0)) / base})
         held = {a: _fix(v * (1 + step['returns'][a])) for a, v in held.items() if a not in step['end']}
         equity = after
     return {'rows': rows, 'netReturn': equity - 1, 'maxDrawdown': drawdown, 'turnover': sum((r['trade'] for r in rows), Fraction(0))}
