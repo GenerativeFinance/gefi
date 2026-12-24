@@ -1,0 +1,510 @@
+{
+  "model": "GF-M26",
+  "module": "gefi_quant/carve_out.py",
+  "producerVersion": "carve-out-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "carve_out.py",
+      "old": "raise NumericalError(\"UNMAPPED_POLICY\", \"unmappedPolicy\")",
+      "new": "raise NumericalError(\"UNMAPPED_POLICY\", \"unmappedPolicy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "policy-not-checked",
+      "rule": "unmapped lines block the result",
+      "file": "carve_out.py",
+      "old": "raise NumericalError(\"UNMAPPED_POLICY\", \"unmappedPolicy\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_carve_out_bridge.Refusals.test_carve_out_refusals_pass_through_unchanged",
+        "test_second_fault_batch.CarveOut.test_ledger_lines_are_classified"
+      ]
+    },
+    {
+      "id": "duplicate-line",
+      "rule": "a ledger line appears once",
+      "file": "carve_out.py",
+      "old": "        seen.add(identity)\n        if line[\"kind\"]",
+      "new": "        if line[\"kind\"]",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_ledger_lines_are_classified"
+      ]
+    },
+    {
+      "id": "duplicate-dependency",
+      "rule": "a dependency appears once",
+      "file": "carve_out.py",
+      "old": "        seen.add(identity)\n        if d[\"status\"]",
+      "new": "        if d[\"status\"]",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_dependencies_and_open_items"
+      ]
+    },
+    {
+      "id": "kind-not-checked",
+      "rule": "a line is revenue or cost",
+      "file": "carve_out.py",
+      "old": "line[\"kind\"] not in (\"revenue\", \"cost\") or",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_ledger_lines_are_classified"
+      ]
+    },
+    {
+      "id": "unmapped-with-pool",
+      "rule": "an unmapped line has no pool",
+      "file": "carve_out.py",
+      "old": "raise NumericalError(\"UNMAPPED_POOL\", \"poolId\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_ledger_lines_are_classified"
+      ]
+    },
+    {
+      "id": "unmapped-not-reported",
+      "rule": "unmapped lines are reported",
+      "file": "carve_out.py",
+      "old": "            unmapped.append(identity)\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.MissingValuesAndBlocks.test_unmapped_ledger_line_blocks_the_bridge",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_blocked_carve_out_keeps_the_balances_but_no_elimination",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+        "test_carve_out_intercompany_grid.IntercompanyTreatmentGrid.test_unmapped_ledger_line_blocks_every_book_without_elimination",
+        "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation",
+        "test_second_fault_batch.CarveOut.test_dependencies_and_open_items"
+      ]
+    },
+    {
+      "id": "shared-revenue",
+      "rule": "shared lines are costs",
+      "file": "carve_out.py",
+      "old": "                line[\"kind\"] != \"cost\"\n                or not isinstance",
+      "new": "                not isinstance",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_ledger_lines_are_classified",
+        "test_separation_offering_gaps.CarveOutLedger.test_a_shared_pool_line_must_be_a_cost"
+      ]
+    },
+    {
+      "id": "unknown-pool",
+      "rule": "a shared line names a known pool",
+      "file": "carve_out.py",
+      "old": "                or line[\"poolId\"] not in pools\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_ledger_lines_are_classified"
+      ]
+    },
+    {
+      "id": "pool-type",
+      "rule": "a pool id is text",
+      "file": "carve_out.py",
+      "old": "                or not isinstance(line[\"poolId\"], str)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_ledger_lines_are_classified"
+      ]
+    },
+    {
+      "id": "direct-with-pool",
+      "rule": "a direct line has no pool",
+      "file": "carve_out.py",
+      "old": "raise NumericalError(\"DIRECT_LINE_SHARED_POOL\", \"poolId\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_ledger_lines_are_classified"
+      ]
+    },
+    {
+      "id": "pool-last-line",
+      "rule": "pool lines add up",
+      "file": "carve_out.py",
+      "old": "checked(pools[line[\"poolId\"]] + value)",
+      "new": "value",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_split_lines_add_up"
+      ]
+    },
+    {
+      "id": "sums-last-line",
+      "rule": "direct lines add up",
+      "file": "carve_out.py",
+      "old": "sums[key] = checked(sums[key] + value)",
+      "new": "sums[key] = value",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_limits",
+        "test_second_fault_batch.CarveOut.test_split_lines_add_up"
+      ]
+    },
+    {
+      "id": "dependency-kind",
+      "rule": "a dependency is a system, staff or contract",
+      "file": "carve_out.py",
+      "old": "            or d[\"kind\"] not in (\"system\", \"staff\", \"contract\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_dependencies_and_open_items"
+      ]
+    },
+    {
+      "id": "dependency-status",
+      "rule": "a dependency is resolved or not",
+      "file": "carve_out.py",
+      "old": "            or d[\"status\"] not in (\"resolved\", \"unresolved\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_dependencies_and_open_items"
+      ]
+    },
+    {
+      "id": "unresolved-not-reported",
+      "rule": "unresolved dependencies are reported",
+      "file": "carve_out.py",
+      "old": "            unresolved.append(identity)\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.HandDerivedBridge.test_monthly_pnl_working_capital_and_cash",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+        "test_second_fault_batch.CarveOut.test_dependencies_and_open_items"
+      ]
+    },
+    {
+      "id": "resolved-reported",
+      "rule": "resolved dependencies are not gaps",
+      "file": "carve_out.py",
+      "old": "if d[\"status\"] == \"unresolved\":",
+      "new": "if True:",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_allocation_and_transition_are_not_reported_history",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged"
+      ]
+    },
+    {
+      "id": "unmapped-order",
+      "rule": "ids are sorted",
+      "file": "carve_out.py",
+      "old": "sorted(unmapped)",
+      "new": "unmapped",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_dependencies_and_open_items"
+      ]
+    },
+    {
+      "id": "unresolved-order",
+      "rule": "ids are sorted",
+      "file": "carve_out.py",
+      "old": "sorted(unresolved)",
+      "new": "unresolved",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_dependencies_and_open_items"
+      ]
+    },
+    {
+      "id": "count-unmapped-only",
+      "rule": "both kinds of gap are counted",
+      "file": "carve_out.py",
+      "old": "len(unmapped) + len(unresolved)",
+      "new": "len(unmapped)",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+        "test_second_fault_batch.CarveOut.test_dependencies_and_open_items"
+      ]
+    },
+    {
+      "id": "unmapped-computed",
+      "rule": "unmapped lines block the result",
+      "file": "carve_out.py",
+      "old": "    if unmapped:\n",
+      "new": "    if False:\n",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.MissingValuesAndBlocks.test_unmapped_ledger_line_blocks_the_bridge",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_blocked_carve_out_keeps_the_balances_but_no_elimination",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+        "test_carve_out_intercompany_grid.IntercompanyTreatmentGrid.test_unmapped_ledger_line_blocks_every_book_without_elimination",
+        "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation"
+      ]
+    },
+    {
+      "id": "perimeter-not-reconciled",
+      "rule": "the ledger equals the supplied history",
+      "file": "carve_out.py",
+      "old": "raise NumericalError(\"LEDGER_PERIMETER_RECONCILIATION\", \"history\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation",
+        "test_second_fault_batch.CarveOut.test_each_total_is_reconciled",
+        "test_separation_offering_gaps.CarveOutLedger.test_a_cost_counted_twice_breaks_the_perimeter_reconciliation"
+      ]
+    },
+    {
+      "id": "parent-not-reconciled",
+      "rule": "the parent ledger is checked too",
+      "file": "carve_out.py",
+      "old": "for entity in (\"parent\", \"spin\"):",
+      "new": "for entity in (\"spin\",):",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_each_total_is_reconciled",
+        "test_separation_offering_gaps.CarveOutLedger.test_a_cost_counted_twice_breaks_the_perimeter_reconciliation"
+      ]
+    },
+    {
+      "id": "spin-not-reconciled",
+      "rule": "the separated ledger is checked too",
+      "file": "carve_out.py",
+      "old": "for entity in (\"parent\", \"spin\"):",
+      "new": "for entity in (\"parent\",):",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_second_fault_batch.CarveOut.test_each_total_is_reconciled"
+      ]
+    },
+    {
+      "id": "cost-not-reconciled",
+      "rule": "costs are checked too",
+      "file": "carve_out.py",
+      "old": "[(\"revenue\", \"RevenueMinor\"), (\"cost\", \"DirectCostMinor\")]",
+      "new": "[(\"revenue\", \"RevenueMinor\")]",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation",
+        "test_separation_offering_gaps.CarveOutLedger.test_a_cost_counted_twice_breaks_the_perimeter_reconciliation"
+      ]
+    },
+    {
+      "id": "revenue-not-reconciled",
+      "rule": "revenue is checked too",
+      "file": "carve_out.py",
+      "old": "[(\"revenue\", \"RevenueMinor\"), (\"cost\", \"DirectCostMinor\")]",
+      "new": "[(\"cost\", \"DirectCostMinor\")]",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_each_total_is_reconciled"
+      ]
+    },
+    {
+      "id": "pools-not-reconciled",
+      "rule": "pool lines equal the pool cost",
+      "file": "carve_out.py",
+      "old": "raise NumericalError(\"LEDGER_POOL_RECONCILIATION\", \"pools\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_duplicate_missing_and_signed_expense",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_bridge.Refusals.test_carve_out_refusals_pass_through_unchanged",
+        "test_second_fault_batch.CarveOut.test_each_total_is_reconciled"
+      ]
+    },
+    {
+      "id": "pool-shortfall-only",
+      "rule": "a pool above its cost is refused too",
+      "file": "carve_out.py",
+      "old": "pools[x[\"id\"]] != int(x[\"costMinor\"])",
+      "new": "pools[x[\"id\"]] < int(x[\"costMinor\"])",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_each_total_is_reconciled"
+      ]
+    },
+    {
+      "id": "contribution-sign",
+      "rule": "costs lower contribution",
+      "file": "carve_out.py",
+      "old": "sums[(\"spin\", \"revenue\")] - sums[(\"spin\", \"cost\")]",
+      "new": "sums[(\"spin\", \"revenue\")] + sums[(\"spin\", \"cost\")]",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_allocation_and_transition_are_not_reported_history",
+        "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.HandDerivedBridge.test_carve_out_1_0_0_output_is_carried_verbatim",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+        "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation"
+      ]
+    },
+    {
+      "id": "allocation-sign",
+      "rule": "shared cost lowers contribution",
+      "file": "carve_out.py",
+      "old": "checked(direct - allocated)",
+      "new": "checked(direct + allocated)",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_allocation_and_transition_are_not_reported_history",
+        "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.HandDerivedBridge.test_carve_out_1_0_0_output_is_carried_verbatim",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+        "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation"
+      ]
+    },
+    {
+      "id": "allocation-parent-share",
+      "rule": "the separated company's share is used",
+      "file": "carve_out.py",
+      "old": "int(x[\"spinAllocatedMinor\"])",
+      "new": "int(x[\"parentAllocatedMinor\"])",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_allocation_and_transition_are_not_reported_history",
+        "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.HandDerivedBridge.test_carve_out_1_0_0_output_is_carried_verbatim",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+        "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation"
+      ]
+    },
+    {
+      "id": "revenue-of-parent",
+      "rule": "the column shows the separated company",
+      "file": "carve_out.py",
+      "old": "\"revenueMinor\": str(sums[(\"spin\", \"revenue\")])",
+      "new": "\"revenueMinor\": str(sums[(\"parent\", \"revenue\")])",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+        "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation"
+      ]
+    },
+    {
+      "id": "gaps-hidden",
+      "rule": "unresolved dependencies change the status",
+      "file": "carve_out.py",
+      "old": "\"computed_with_diligence_gaps\" if unresolved else \"computed\"",
+      "new": "\"computed\"",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.HandDerivedBridge.test_monthly_pnl_working_capital_and_cash",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged"
+      ]
+    },
+    {
+      "id": "separation-status-hidden",
+      "rule": "a problem in the separation is kept",
+      "file": "carve_out.py",
+      "old": "            separation[\"computationStatus\"]\n            if separation[\"computationStatus\"] != \"computed\"\n            else",
+      "new": "           ",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged"
+      ]
+    },
+    {
+      "id": "forecast-parent-cash",
+      "rule": "the forecast is for the separated company",
+      "file": "carve_out.py",
+      "old": "x[\"spinOperatingCashMinor\"]",
+      "new": "x[\"parentOperatingCashMinor\"]",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_allocation_and_transition_are_not_reported_history",
+        "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.HandDerivedBridge.test_reconciliation_residuals_are_exactly_zero",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+        "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation"
+      ]
+    },
+    {
+      "id": "closing-parent-cash",
+      "rule": "the forecast is for the separated company",
+      "file": "carve_out.py",
+      "old": "x[\"spinClosingCashMinor\"]",
+      "new": "x[\"parentClosingCashMinor\"]",
+      "expectedFailingTests": [
+        "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+        "test_carve_out_bridge.HandDerivedBridge.test_reconciliation_residuals_are_exactly_zero",
+        "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+        "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged"
+      ]
+    },
+    {
+      "id": "line-limit",
+      "rule": "at most 10000 lines",
+      "file": "carve_out.py",
+      "old": "<= 10000",
+      "new": "<= 10001",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_limits"
+      ]
+    },
+    {
+      "id": "dependency-limit",
+      "rule": "at most 1000 dependencies",
+      "file": "carve_out.py",
+      "old": "> 1000",
+      "new": "> 1001",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_limits"
+      ]
+    },
+    {
+      "id": "no-lines",
+      "rule": "at least one line",
+      "file": "carve_out.py",
+      "old": "not 1 <= len(lines)",
+      "new": "not 0 <= len(lines)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.CarveOut.test_limits"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "duplicate-line",
+    "duplicate-dependency",
+    "kind-not-checked",
+    "unmapped-with-pool",
+    "unknown-pool",
+    "pool-type",
+    "direct-with-pool",
+    "pool-last-line",
+    "sums-last-line",
+    "dependency-kind",
+    "dependency-status",
+    "unmapped-order",
+    "unresolved-order",
+    "revenue-not-reconciled",
+    "pool-shortfall-only",
+    "line-limit",
+    "dependency-limit",
+    "no-lines"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_carve_out",
+      "test_carve_out_bridge",
+      "test_carve_out_intercompany",
+      "test_carve_out_intercompany_grid",
+      "test_corporate_owner_acceptance",
+      "test_separation_offering_gaps",
+      "test_second_fault_batch"
+    ]
+  }
+}

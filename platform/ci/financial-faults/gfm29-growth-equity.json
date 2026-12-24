@@ -1,0 +1,452 @@
+{
+  "model": "GF-M29",
+  "module": "gefi_quant/growth_equity.py",
+  "producerVersion": "growth-equity-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "growth_equity.py",
+      "old": "b <= a\n",
+      "new": "b <= a\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "exit-before-entry",
+      "rule": "the exit is after the entry",
+      "file": "growth_equity.py",
+      "old": "b <= a\n",
+      "new": "False\n",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "same-day-exit",
+      "rule": "the exit is after the entry",
+      "file": "growth_equity.py",
+      "old": "b <= a\n",
+      "new": "b < a\n",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "horizon-limit",
+      "rule": "at most 36600 days",
+      "file": "growth_equity.py",
+      "old": "> 36600",
+      "new": "> 36601",
+      "expectedFailingTests": [
+        "test_second_fault_batch.GrowthEquity.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "basis-not-checked",
+      "rule": "one capitalization basis is supported",
+      "file": "growth_equity.py",
+      "old": "        or c[\"capitalizationBasis\"]\n        != \"supplied_post_conversion_common_secondary_keeps_common_rights\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.GrowthEquity.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "zero-price",
+      "rule": "the price is positive",
+      "file": "growth_equity.py",
+      "old": "not pre or not price or",
+      "new": "not pre or",
+      "expectedFailingTests": [
+        "test_second_fault_batch.GrowthEquity.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "no-units",
+      "rule": "some units are bought",
+      "file": "growth_equity.py",
+      "old": "primary + secondary == 0 or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.GrowthEquity.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "secondary-all",
+      "rule": "the investor cannot buy every existing unit",
+      "file": "growth_equity.py",
+      "old": "secondary >= pre:",
+      "new": "secondary > pre:",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "secondary-more",
+      "rule": "secondary units exist already",
+      "file": "growth_equity.py",
+      "old": "or secondary >= pre:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_invalid_rights_overselling_and_issuer_fees",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "raised-includes-secondary",
+      "rule": "only new units raise money for the company",
+      "file": "growth_equity.py",
+      "old": "raised = checked(primary * price)",
+      "new": "raised = checked((primary + secondary) * price)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_growth_issuer_fees_reduce_issuer_cash_only"
+      ]
+    },
+    {
+      "id": "seller-gets-primary",
+      "rule": "sellers are paid for existing units",
+      "file": "growth_equity.py",
+      "old": "seller = checked(secondary * price)",
+      "new": "seller = checked(primary * price)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_expected_input_binding_prevents_valid_result_from_another_financing_mix",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return"
+      ]
+    },
+    {
+      "id": "investor-fee-ignored",
+      "rule": "investor fees are part of the investment",
+      "file": "growth_equity.py",
+      "old": "checked(raised + seller + investorfee)",
+      "new": "checked(raised + seller)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "issuer-fee-in-investment",
+      "rule": "issuer fees are not paid by the investor",
+      "file": "growth_equity.py",
+      "old": "checked(raised + seller + investorfee)",
+      "new": "checked(raised + seller + investorfee + fees)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "common-not-reduced",
+      "rule": "secondary units leave the existing holders",
+      "file": "growth_equity.py",
+      "old": "pre - secondary)]",
+      "new": "pre)]",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "secondary-ignored",
+      "rule": "secondary units stay common",
+      "file": "growth_equity.py",
+      "old": "classes.append(common(\"investorSecondary\", secondary))",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return"
+      ]
+    },
+    {
+      "id": "primary-invested-zero",
+      "rule": "the preference is on the amount invested",
+      "file": "growth_equity.py",
+      "old": "\"investedMinor\": str(raised)",
+      "new": "\"investedMinor\": str(primary)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_preference_breakpoint_and_split_invariance",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "primary-junior",
+      "rule": "the preferred units rank first",
+      "file": "growth_equity.py",
+      "old": "\"seniority\": 0",
+      "new": "\"seniority\": 200",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity.GrowthEquityTests.test_invalid_rights_overselling_and_issuer_fees",
+        "test_growth_equity.GrowthEquityTests.test_preference_breakpoint_and_split_invariance",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_noncanonical_amounts_unknown_fields_and_nonbyte_input",
+        "test_second_fault_batch.GrowthEquity.test_fees_equal_to_cash_can_be_paid",
+        "test_second_fault_batch.GrowthEquity.test_refusals_and_limits",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_growth_issuer_fees_reduce_issuer_cash_only"
+      ]
+    },
+    {
+      "id": "preference-without-primary",
+      "rule": "a preference needs new units",
+      "file": "growth_equity.py",
+      "old": "raise NumericalError(\"NO_PRIMARY_PREFERENCE\", \"primaryPreference\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_second_fault_batch.GrowthEquity.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "proceeds-all-classes",
+      "rule": "only the investor's classes count",
+      "file": "growth_equity.py",
+      "old": "if x[\"classId\"].startswith(\"investor\")",
+      "new": "if True",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity.GrowthEquityTests.test_preference_breakpoint_and_split_invariance",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return"
+      ]
+    },
+    {
+      "id": "proceeds-primary-only",
+      "rule": "the investor owns both classes",
+      "file": "growth_equity.py",
+      "old": "startswith(\"investor\")",
+      "new": "startswith(\"investorPrimary\")",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return"
+      ]
+    },
+    {
+      "id": "funding-status",
+      "rule": "fees above cash block the result",
+      "file": "growth_equity.py",
+      "old": "\"computed\" if opening + raised >= fees else \"blocked_issuer_funding\"",
+      "new": "\"computed\"",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_invalid_rights_overselling_and_issuer_fees",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "funding-exact-blocked",
+      "rule": "fees equal to cash can be paid",
+      "file": "growth_equity.py",
+      "old": "\"computed\" if opening + raised >= fees else",
+      "new": "\"computed\" if opening + raised > fees else",
+      "expectedFailingTests": [
+        "test_second_fault_batch.GrowthEquity.test_fees_equal_to_cash_can_be_paid"
+      ]
+    },
+    {
+      "id": "fees-not-paid",
+      "rule": "issuer fees lower cash",
+      "file": "growth_equity.py",
+      "old": "checked(opening + raised - fees)",
+      "new": "checked(opening + raised)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_second_fault_batch.GrowthEquity.test_fees_equal_to_cash_can_be_paid",
+        "test_separation_offering_gaps.OfferingMoneyRouting.test_growth_issuer_fees_reduce_issuer_cash_only"
+      ]
+    },
+    {
+      "id": "gap-ignores-opening",
+      "rule": "the gap counts opening cash",
+      "file": "growth_equity.py",
+      "old": "max(0, fees - opening - raised)",
+      "new": "max(0, fees - raised)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_second_fault_batch.GrowthEquity.test_fees_equal_to_cash_can_be_paid"
+      ]
+    },
+    {
+      "id": "gap-negative",
+      "rule": "a gap is never negative",
+      "file": "growth_equity.py",
+      "old": "str(max(0, fees - opening - raised))",
+      "new": "str(fees - opening - raised)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return"
+      ]
+    },
+    {
+      "id": "post-units-secondary",
+      "rule": "secondary units are not new",
+      "file": "growth_equity.py",
+      "old": "\"postRoundUnits\": str(checked(pre + primary))",
+      "new": "\"postRoundUnits\": str(checked(pre + primary + secondary))",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return"
+      ]
+    },
+    {
+      "id": "ownership-primary-only",
+      "rule": "ownership counts both purchases",
+      "file": "growth_equity.py",
+      "old": "Fraction(primary + secondary, pre + primary)",
+      "new": "Fraction(primary, pre + primary)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return"
+      ]
+    },
+    {
+      "id": "ownership-pre-money",
+      "rule": "ownership is after the round",
+      "file": "growth_equity.py",
+      "old": "Fraction(primary + secondary, pre + primary)",
+      "new": "Fraction(primary + secondary, pre)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed",
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "dilution-with-secondary",
+      "rule": "only new units dilute",
+      "file": "growth_equity.py",
+      "old": "\"remainingCommonDilutionFraction\": ratio(Fraction(primary, pre + primary))",
+      "new": "\"remainingCommonDilutionFraction\": ratio(Fraction(primary + secondary, pre + primary))",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return"
+      ]
+    },
+    {
+      "id": "waterfall-shown-when-blocked",
+      "rule": "a blocked result shows no exit",
+      "file": "growth_equity.py",
+      "old": "\"exitWaterfall\": waterfall if opening + raised >= fees else None",
+      "new": "\"exitWaterfall\": waterfall",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "proceeds-shown-when-blocked",
+      "rule": "a blocked result shows no proceeds",
+      "file": "growth_equity.py",
+      "old": "            str(proceeds) if opening + raised >= fees else None",
+      "new": "            str(proceeds)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "moic-shown-when-blocked",
+      "rule": "a blocked result shows no multiple",
+      "file": "growth_equity.py",
+      "old": "ratio(Fraction(proceeds, investment)) if opening + raised >= fees else None",
+      "new": "ratio(Fraction(proceeds, investment))",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "irr-shown-when-blocked",
+      "rule": "a blocked result shows no return",
+      "file": "growth_equity.py",
+      "old": "            sparse_dated_irrs({a: -investment, b: proceeds})\n            if opening + raised >= fees\n            else None",
+      "new": "            sparse_dated_irrs({a: -investment, b: proceeds})",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "irr-without-fees",
+      "rule": "the return counts investor fees",
+      "file": "growth_equity.py",
+      "old": "{a: -investment, b: proceeds}",
+      "new": "{a: -(raised + seller), b: proceeds}",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "irr-gross-exit",
+      "rule": "the return uses the investor's share",
+      "file": "growth_equity.py",
+      "old": "{a: -investment, b: proceeds}",
+      "new": "{a: -investment, b: exitvalue}",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    },
+    {
+      "id": "moic-gross",
+      "rule": "the multiple uses the whole investment",
+      "file": "growth_equity.py",
+      "old": "Fraction(proceeds, investment)",
+      "new": "Fraction(proceeds, raised + seller)",
+      "expectedFailingTests": [
+        "test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays",
+        "test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "horizon-limit",
+    "basis-not-checked",
+    "zero-price",
+    "no-units",
+    "preference-without-primary",
+    "funding-exact-blocked"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_second_fault_batch",
+      "test_growth_equity",
+      "test_growth_equity_result_validation",
+      "test_separation_offering_gaps",
+      "test_growth_equity_break_even_irr"
+    ]
+  }
+}

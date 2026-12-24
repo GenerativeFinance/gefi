@@ -1,0 +1,502 @@
+{
+  "model": "GF-M43",
+  "module": "gefi_quant/infrastructure.py",
+  "producerVersion": "infrastructure-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "infrastructure.py",
+      "old": "c[\"pricingBasis\"] != \"nominal_supplied_tariff_path_no_inferred_escalation\" or c[\n        \"quantityUnit\"\n    ]",
+      "new": "c[\"pricingBasis\"] != \"nominal_supplied_tariff_path_no_inferred_escalation\" or c[\n        \"quantityUnit\"\n    ]",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "pricing-basis",
+      "rule": "no tariff growth is inferred",
+      "file": "infrastructure.py",
+      "old": "c[\"pricingBasis\"] != \"nominal_supplied_tariff_path_no_inferred_escalation\" or c[\n        \"quantityUnit\"\n    ]",
+      "new": "c[\n        \"quantityUnit\"\n    ]",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "unit-not-checked",
+      "rule": "the quantity has a known unit",
+      "file": "infrastructure.py",
+      "old": "raise NumericalError(\"INFRASTRUCTURE_UNIT_POLICY\", \"pricingBasis\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "completion-after-end",
+      "rule": "completion is before the concession ends",
+      "file": "infrastructure.py",
+      "old": "completion >= concession or (",
+      "new": "False or (",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_timeline"
+      ]
+    },
+    {
+      "id": "completion-on-end",
+      "rule": "completion is before the concession ends",
+      "file": "infrastructure.py",
+      "old": "completion >= concession",
+      "new": "completion > concession",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_timeline"
+      ]
+    },
+    {
+      "id": "termination-after-end",
+      "rule": "termination is not after the concession",
+      "file": "infrastructure.py",
+      "old": "termination is not None and termination > concession",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_timeline"
+      ]
+    },
+    {
+      "id": "termination-on-end-refused",
+      "rule": "termination may be on the last day",
+      "file": "infrastructure.py",
+      "old": "termination > concession",
+      "new": "termination >= concession",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_timeline"
+      ]
+    },
+    {
+      "id": "termination-ignored",
+      "rule": "the concession ends at termination",
+      "file": "infrastructure.py",
+      "old": "end = termination if termination is not None else concession",
+      "new": "end = concession",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible",
+        "test_infrastructure.InfraTests.test_timing_and_hidden_revenue_rejected",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined",
+        "test_second_fault_batch.Infrastructure.test_compensation_is_shown_once_and_a_stopped_run_has_no_value"
+      ]
+    },
+    {
+      "id": "compensation-without-termination",
+      "rule": "compensation needs a termination",
+      "file": "infrastructure.py",
+      "old": "    if termination is None and comp:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "driver-count",
+      "rule": "one driver per period",
+      "file": "infrastructure.py",
+      "old": "        or len(drivers) != len(project[\"periods\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "driver-limit",
+      "rule": "at most 120 periods",
+      "file": "infrastructure.py",
+      "old": "len(drivers) <= 120",
+      "new": "len(drivers) <= 121",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "period-over-end",
+      "rule": "a period does not cross the end",
+      "file": "infrastructure.py",
+      "old": "if b > end or source",
+      "new": "if source",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "revenue-supplied",
+      "rule": "revenue is calculated, not supplied",
+      "file": "infrastructure.py",
+      "old": "or source[\"revenueMinor\"] != \"0\":",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_timing_and_hidden_revenue_rejected"
+      ]
+    },
+    {
+      "id": "periods-after-end",
+      "rule": "periods after the end are left out",
+      "file": "infrastructure.py",
+      "old": "        if a >= end:\n            continue\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined",
+        "test_second_fault_batch.Infrastructure.test_compensation_is_shown_once_and_a_stopped_run_has_no_value"
+      ]
+    },
+    {
+      "id": "period-from-end",
+      "rule": "a period starting at the end is left out",
+      "file": "infrastructure.py",
+      "old": "if a >= end:",
+      "new": "if a > end:",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined",
+        "test_second_fault_batch.Infrastructure.test_compensation_is_shown_once_and_a_stopped_run_has_no_value"
+      ]
+    },
+    {
+      "id": "utilization-limit",
+      "rule": "utilization is at most 100%",
+      "file": "infrastructure.py",
+      "old": "x[\"utilizationPpm\"], 0, 1000000",
+      "new": "x[\"utilizationPpm\"], 0, 1000001",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "cap-ignored",
+      "rule": "a tariff cap applies",
+      "file": "infrastructure.py",
+      "old": "price = min(tariff, cap) if cap is not None else tariff",
+      "new": "price = tariff",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_discount_rate_per_period",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_handback_cost_moves_npv_one_for_one_at_zero_discount",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_lower_leverage_moves_only_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_priced_debt_breaches_the_final_dscr_with_unchanged_project_npv",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_project_economics_do_not_depend_on_financing",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_unfunded_construction_interest_is_a_funding_gap",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_project_irr_matches_the_closed_form_root",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined",
+        "test_second_fault_batch.Infrastructure.test_a_cap_of_zero_is_a_cap"
+      ]
+    },
+    {
+      "id": "cap-as-floor",
+      "rule": "a cap is a maximum",
+      "file": "infrastructure.py",
+      "old": "min(tariff, cap)",
+      "new": "max(tariff, cap)",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_discount_rate_per_period",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_handback_cost_moves_npv_one_for_one_at_zero_discount",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_lower_leverage_moves_only_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_priced_debt_breaches_the_final_dscr_with_unchanged_project_npv",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_project_economics_do_not_depend_on_financing",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_unfunded_construction_interest_is_a_funding_gap",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_project_irr_matches_the_closed_form_root",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined",
+        "test_second_fault_batch.Infrastructure.test_a_cap_of_zero_is_a_cap"
+      ]
+    },
+    {
+      "id": "zero-cap-ignored",
+      "rule": "a cap of zero is a cap",
+      "file": "infrastructure.py",
+      "old": "if cap is not None else tariff",
+      "new": "if cap else tariff",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_a_cap_of_zero_is_a_cap"
+      ]
+    },
+    {
+      "id": "delay-ignored",
+      "rule": "no revenue before completion",
+      "file": "infrastructure.py",
+      "old": "max(a, completion)",
+      "new": "a",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_discount_rate_per_period",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_handback_cost_moves_npv_one_for_one_at_zero_discount",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_lower_leverage_moves_only_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_priced_debt_breaches_the_final_dscr_with_unchanged_project_npv",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_project_economics_do_not_depend_on_financing",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_unfunded_construction_interest_is_a_funding_gap",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_project_irr_matches_the_closed_form_root",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined",
+        "test_second_fault_batch.Infrastructure.test_compensation_is_shown_once_and_a_stopped_run_has_no_value",
+        "test_second_fault_batch.Infrastructure.test_revenue_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "active-negative",
+      "rule": "days are never negative",
+      "file": "infrastructure.py",
+      "old": "max(0, (min(b, end) - max(a, completion)).days)",
+      "new": "(min(b, end) - max(a, completion)).days",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_second_fault_batch.Infrastructure.test_compensation_is_shown_once_and_a_stopped_run_has_no_value"
+      ]
+    },
+    {
+      "id": "full-period-units",
+      "rule": "units are pro rata for the active days",
+      "file": "infrastructure.py",
+      "old": "units * util * active, 1000000 * (b - a).days",
+      "new": "units * util, 1000000",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_discount_rate_per_period",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_handback_cost_moves_npv_one_for_one_at_zero_discount",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_lower_leverage_moves_only_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_priced_debt_breaches_the_final_dscr_with_unchanged_project_npv",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_project_economics_do_not_depend_on_financing",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_unfunded_construction_interest_is_a_funding_gap",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_project_irr_matches_the_closed_form_root",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined",
+        "test_second_fault_batch.Infrastructure.test_compensation_is_shown_once_and_a_stopped_run_has_no_value",
+        "test_second_fault_batch.Infrastructure.test_revenue_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "utilization-ignored",
+      "rule": "utilization lowers units",
+      "file": "infrastructure.py",
+      "old": "units * util * active, 1000000 * (b - a).days",
+      "new": "units * active, (b - a).days",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_second_fault_batch.Infrastructure.test_revenue_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "revenue-floor",
+      "rule": "half-even rounding",
+      "file": "infrastructure.py",
+      "old": "round_even(quantity.numerator * price, quantity.denominator)",
+      "new": "quantity.numerator * price // quantity.denominator",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_revenue_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "quantity-rounded-first",
+      "rule": "the quantity is not rounded before the price",
+      "file": "infrastructure.py",
+      "old": "round_even(quantity.numerator * price, quantity.denominator)",
+      "new": "round_even(quantity.numerator, quantity.denominator) * price",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_revenue_is_rounded_once_and_half_to_even"
+      ]
+    },
+    {
+      "id": "phase-always-operation",
+      "rule": "a period with no active day is construction",
+      "file": "infrastructure.py",
+      "old": "\"operation\" if active else \"construction\"",
+      "new": "\"operation\"",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_priced_debt_breaches_the_final_dscr_with_unchanged_project_npv"
+      ]
+    },
+    {
+      "id": "compensation-dropped",
+      "rule": "compensation is received at the end",
+      "file": "infrastructure.py",
+      "old": "str(checked(revenue + comp))",
+      "new": "str(revenue)",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined"
+      ]
+    },
+    {
+      "id": "compensation-every-period",
+      "rule": "compensation is received once",
+      "file": "infrastructure.py",
+      "old": "        if b == end:\n",
+      "new": "        if True:\n",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_discount_rate_per_period",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_handback_cost_moves_npv_one_for_one_at_zero_discount",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_lower_leverage_moves_only_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_priced_debt_breaches_the_final_dscr_with_unchanged_project_npv",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_project_economics_do_not_depend_on_financing",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_unfunded_construction_interest_is_a_funding_gap",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_project_irr_matches_the_closed_form_root",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined"
+      ]
+    },
+    {
+      "id": "handback-dropped",
+      "rule": "the handback cost is paid",
+      "file": "infrastructure.py",
+      "old": "                    + handback\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_independent_cap_delay_and_termination",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_discount_rate_per_period",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_handback_cost_moves_npv_one_for_one_at_zero_discount",
+        "test_m43_infrastructure_scenario_sensitivity.ConcessionScenarios.test_termination_compensation_moves_npv_one_for_one",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_lower_leverage_moves_only_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_priced_debt_breaches_the_final_dscr_with_unchanged_project_npv",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_project_economics_do_not_depend_on_financing",
+        "test_m43_infrastructure_scenario_sensitivity.FinancingScenarios.test_unfunded_construction_interest_is_a_funding_gap",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_project_irr_matches_the_closed_form_root",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminal_closing_cash_reconciles_project_lender_and_sponsor_cash",
+        "test_m43_infrastructure_scenario_sensitivity.ReturnMeasures.test_terminated_sponsor_receives_nothing_so_its_irr_is_undefined"
+      ]
+    },
+    {
+      "id": "handback-replaces-capex",
+      "rule": "handback is added to maintenance",
+      "file": "infrastructure.py",
+      "old": "                    _nonnegative(\n                        source[\"maintenanceCapexMinor\"], \"maintenanceCapexMinor\"\n                    )\n                    + handback",
+      "new": "                    handback",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_terminal_obligation_rejects_noncanonical_money"
+      ]
+    },
+    {
+      "id": "row-compensation",
+      "rule": "the timeline shows compensation at the end only",
+      "file": "infrastructure.py",
+      "old": "str(comp if b == end else 0)",
+      "new": "str(comp)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_compensation_is_shown_once_and_a_stopped_run_has_no_value"
+      ]
+    },
+    {
+      "id": "row-handback",
+      "rule": "the timeline shows handback at the end only",
+      "file": "infrastructure.py",
+      "old": "str(handback if b == end else 0)",
+      "new": "str(handback)",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "short-horizon",
+      "rule": "the periods reach the end",
+      "file": "infrastructure.py",
+      "old": "if not periods or day(periods[-1][\"endExclusive\"], \"endExclusive\") != end:",
+      "new": "if not periods:",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_timeline"
+      ]
+    },
+    {
+      "id": "npv-first-flow",
+      "rule": "the first flow is at the start",
+      "file": "infrastructure.py",
+      "old": "[flows.get(origin, 0)] + [",
+      "new": "[0] + [",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: GF-M42 records project cash only on period end dates, and every period ends after the start, so no flow falls on the start date. Acceptance is the owner's decision"
+    },
+    {
+      "id": "debt-left",
+      "rule": "debt left at the end is not a completed result",
+      "file": "infrastructure.py",
+      "old": "        status = \"blocked_terminal_debt\"\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "npv-when-stopped",
+      "rule": "a stopped run has no present value",
+      "file": "infrastructure.py",
+      "old": "if len(result[\"periods\"]) == len(periods)",
+      "new": "if True",
+      "expectedFailingTests": [
+        "test_second_fault_batch.Infrastructure.test_compensation_is_shown_once_and_a_stopped_run_has_no_value"
+      ]
+    },
+    {
+      "id": "input-changed",
+      "rule": "the supplied project does not change",
+      "file": "infrastructure.py",
+      "old": "project = deepcopy(c[\"project\"])",
+      "new": "project = c[\"project\"]",
+      "expectedFailingTests": [
+        "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible",
+        "test_infrastructure.InfraTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "pricing-basis",
+    "unit-not-checked",
+    "completion-after-end",
+    "completion-on-end",
+    "termination-after-end",
+    "termination-on-end-refused",
+    "driver-count",
+    "driver-limit",
+    "utilization-limit",
+    "zero-cap-ignored",
+    "revenue-floor",
+    "quantity-rounded-first",
+    "row-compensation",
+    "short-horizon",
+    "npv-first-flow",
+    "npv-when-stopped"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_second_fault_batch",
+      "test_infrastructure",
+      "test_m43_infrastructure_scenario_sensitivity",
+      "test_m43_tariff_escalation"
+    ]
+  }
+}
