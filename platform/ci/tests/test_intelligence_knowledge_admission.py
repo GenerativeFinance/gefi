@@ -67,6 +67,55 @@ class Admission(unittest.TestCase):
         self.ledger.review(candidate, policy, REVIEWER)
         self.ledger.admit(candidate, policy, REVIEWER)
 
+    def copies(self, *names):
+        """Candidates with the same text under other ids, each with its own evidence."""
+        made = {name: replace(self.candidate, id=name) for name in names}
+        self.ledger.evidence = lambda project, id: self.evidence
+        original = self.ledger._review_receipt
+
+        def receipt(candidate, policy, reviewer):
+            self.evidence = replace(self.evidence, claim_id=candidate.id, revision=candidate.revision,
+                                    claim_sha256=candidate.content_sha256)
+            return original(candidate, policy, reviewer)
+        self.ledger._review_receipt = receipt
+        return made.values()
+
+    def test_revoked_text_stops_at_every_later_step(self):
+        first, waiting, reviewed, late = self.copies("case-1", "case-2", "case-3", "case-4")
+        self.admit(first)
+        self.ledger.submit(waiting, POLICY, PRODUCER)
+        self.ledger.submit(reviewed, POLICY, PRODUCER)
+        self.ledger.review(reviewed, POLICY, REVIEWER)
+        self.ledger.retire(first, POLICY, REVIEWER)
+        for step in (lambda: self.ledger.submit(late, POLICY, PRODUCER), lambda: self.ledger.review(waiting, POLICY, REVIEWER),
+                     lambda: self.ledger.admit(reviewed, POLICY, REVIEWER)):
+            with self.assertRaisesRegex(Refused, "^content_revoked$"):
+                step()
+
+    def test_revoked_text_cannot_supersede(self):
+        first, other = self.copies("case-1", "case-2")
+        old = replace(other, revision="d" * 40, content_sha256="e" * 64)
+        self.admit(first)
+        self.admit(old)
+        self.admit(other)
+        self.ledger.retire(first, POLICY, REVIEWER)
+        with self.assertRaisesRegex(Refused, "^content_revoked$"):
+            self.ledger.retire(old, POLICY, REVIEWER, successor=other)
+
+    def test_a_producer_cannot_retire_or_supersede_under_another_letter_case(self):
+        (candidate,) = self.copies("case-1")
+        self.admit(candidate)
+        switched = replace(POLICY, producers=frozenset({"other-producer"}), reviewers=frozenset({PRODUCER.title()}))
+        with self.assertRaisesRegex(Refused, "^transition_refused$"):
+            self.ledger.retire(candidate, switched, PRODUCER.title())
+        old = replace(candidate, revision="d" * 40, content_sha256="e" * 64)
+        theirs = replace(POLICY, producers=frozenset({"other-producer"}))
+        self.ledger.submit(old, theirs, "other-producer")
+        self.ledger.review(old, theirs, REVIEWER)
+        self.ledger.admit(old, theirs, REVIEWER)
+        with self.assertRaisesRegex(Refused, "^reviewer_is_producer$"):
+            self.ledger.retire(old, switched, PRODUCER.title(), successor=candidate)
+
     def test_one_person_cannot_hold_two_roles_by_changing_letter_case(self):
         with self.assertRaisesRegex(Refused, "^roles_overlap$"):
             replace(POLICY, reviewers=frozenset({PRODUCER.upper()}))
