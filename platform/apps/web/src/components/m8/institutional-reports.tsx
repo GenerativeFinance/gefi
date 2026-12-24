@@ -4,23 +4,13 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import type { z } from "zod";
 import { cashCall, formatMinor, projectsResponse } from "@/lib/m8/authorized-cash";
 import { acknowledgedResponse, AUDIENCE, copyResponse, explain, idList, impactResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse, type InboxCopy, type Projection, type Report } from "@/lib/m8/institutional-reports";
+import { ReportSchedules } from "./report-schedules";
 import { StatePanel } from "./state-panel";
+import { usePost } from "./use-report-post";
 
 const day = (iso: string) => iso.slice(0, 10);
 const words = (code: string) => code.replaceAll("_", " ");
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
-
-/** Send one change. The same entries reuse the same key until the owner answers, so a lost answer cannot record it twice. */
-function usePost() {
-  const sent = useRef(new Map<string, string>());
-  return useCallback(async <T,>(path: string, parse: z.ZodType<T>, body: unknown = {}) => {
-    const request = `${path} ${JSON.stringify(body)}`, key = sent.current.get(request) ?? crypto.randomUUID();
-    sent.current.set(request, key);
-    const result = await cashCall(path, parse, { method: "POST", headers: { "content-type": "application/json", "idempotency-key": key }, body: JSON.stringify(body) });
-    if (result.ok || (result.status >= 400 && result.status < 500)) sent.current.delete(request);
-    return result;
-  }, []);
-}
 
 export function InstitutionalReports() {
   const [projects, setProjects] = useState<string[] | null>(null);
@@ -110,6 +100,7 @@ export function InstitutionalReports() {
           <button className="btn p wrap" disabled={busy}>Prepare report</button>
         </form></details>}
     </section>
+    {projectId && <ReportSchedules key={projectId} projectId={projectId} onOpen={reportId => void open(reportId)} />}
     <div role="alert">{error && <StatePanel title="Not done" tone="error">{explain(error)}</StatePanel>}</div>
     <p role="status" className="sm">{message}</p>
     {report && <article className="col" style={{ gap: 16, minWidth: 0 }} aria-label="Selected report">

@@ -76,8 +76,8 @@ const ledgerPolicy = (projectId: string, version: number, { share = true, revoke
 export const withdrawLedger = (repository: Repository) => createProvisionedDatasetRepository(repository, { organizationId: ORG, subject: subject("finance") }, undefined, TEST_SOURCES).policy(ledgerPolicy(PROJECT, 2, { revoked: true }));
 
 /** Calculate one scenario and have both cash reviewers approve its exact output. */
-export async function approvedRun(call: Call, scenario: keyof typeof journey.scenarios, key: string, decide = true, projectId = PROJECT) {
-  const run = await call("finance", "POST", "/v1/financial/cash-runs", { modelId: journey.model, modelVersion: 1, scenarioId: journey.scenarios[scenario].id, projectId, proofRequired: false, input: scenarioInputs[scenario] }, key);
+export async function approvedRun(call: Call, scenario: keyof typeof journey.scenarios, key: string, decide = true, projectId = PROJECT, startDate = scenarioInputs[scenario]!.startDate) {
+  const run = await call("finance", "POST", "/v1/financial/cash-runs", { modelId: journey.model, modelVersion: 1, scenarioId: journey.scenarios[scenario].id, projectId, proofRequired: false, input: { ...scenarioInputs[scenario], startDate } }, key);
   if (run.status !== 200) throw new Error(`fixture_run_${run.status}_${JSON.stringify(run.body)}`);
   const path = `/v1/financial/cash-runs/${run.body.runId}/reviews`, review = await call("finance", "POST", path, { reviewerIds: [id("chair"), id("risk")], reason: "Synthetic review" }, `${key}-review`);
   if (decide) for (const person of ["chair", "risk"] as const) await call(person, "POST", `${path}/${review.body.reviewId}/decisions`, { decision: "approve", reason: "Recomputed" });

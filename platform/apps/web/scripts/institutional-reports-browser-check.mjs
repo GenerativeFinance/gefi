@@ -159,6 +159,36 @@ try {
   await chair.getByText("Error recorded. It affects 1 report and 0 funding applications.").waitFor();
   await chair.getByText("An error was recorded in the calculation behind this report.").waitFor();
   await chair.screenshot({ path: `${output}/held-report.png`, fullPage: true });
+
+  // A month-end schedule: last month was missed, so it takes an explicit late issue, a review and a separate approval for the reader.
+  const month = offset => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + offset); return d.toISOString().slice(0, 7); }, missed = month(-2);
+  await finance.reload({ waitUntil: "networkidle" });
+  await openReport(finance);
+  await finance.getByText("Add a schedule", { exact: true }).click();
+  await finance.getByLabel(/^Reviewers' member IDs/).fill(`${facts.people.chair}, ${facts.people.risk}`);
+  await finance.getByLabel("First month").fill(missed);
+  await finance.getByLabel("Oldest data allowed, in days").fill("3660");
+  await finance.getByLabel("Readers' member IDs").fill(facts.people.board);
+  await finance.getByRole("button", { name: "Save schedule" }).click();
+  await finance.getByText("Schedule saved.").waitFor();
+  const row = finance.getByTestId(`period-${missed}`);
+  assert.match(await row.innerText(), /Missed/);
+  await row.getByText(`Issue ${missed}`, { exact: true }).click();
+  await row.getByLabel("Run ID").fill(facts.recent.runId);
+  await row.getByLabel("Approved review ID").fill(facts.recent.cashReviewId);
+  await row.getByLabel("This month was missed. Issue it late.").check();
+  await row.getByRole("button", { name: `Prepare the ${missed} report` }).click();
+  await row.getByText("Issued", { exact: false }).first().waitFor();
+  assert.match(await row.innerText(), /issued late, issued after the next month was due · version 1 · Not released/);
+  assert.match(await row.innerText(), /No copy yet\./);
+  await finance.getByText("Pause this schedule", { exact: true }).click();
+  await finance.getByRole("article", { name: "Board report schedule" }).getByLabel("Reason", { exact: true }).fill("Board is away");
+  await finance.getByRole("button", { name: "Pause schedule" }).click();
+  await finance.getByText("Schedule paused.").waitFor();
+  assert.match(await finance.getByTestId(`period-${month(0)}`).innerText(), /Paused/);
+  await finance.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await finance.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false, "the schedule fits a phone");
+  await finance.screenshot({ path: `${output}/schedule-phone.png`, fullPage: true });
   assert.deepEqual(errors, []);
   console.log("institutional reports browser check passed");
 } catch (error) {

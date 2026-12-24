@@ -38,6 +38,10 @@ run_suite postgres-institutional-reports tests/institutional-reports.test.ts
 TEST_REPORT_RESTORED_URL=postgresql:///gefi_reports_restored \
   run_suite postgres-institutional-reports-restore tests/institutional-reports-restore.test.ts
 
+"$pg_bin/createdb" gefi_schedules
+TEST_SCHEDULE_DATABASE_URL=postgresql:///gefi_schedules \
+  run_suite postgres-institutional-schedules tests/institutional-schedules.test.ts
+
 "$pg_bin/createdb" gefi_journey
 export TEST_JOURNEY_DATABASE_URL=postgresql:///gefi_journey
 export TEST_JOURNEY_HANDOFF="$fixture/journey.json"

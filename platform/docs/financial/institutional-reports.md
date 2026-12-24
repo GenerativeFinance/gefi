@@ -18,6 +18,18 @@ Synthetic data only. Counsel review of the data policy is still outstanding (#12
 correction, submission record, award, withdrawal of the data and a database restore. Funding has no route yet, so that part calls its service. GeFi stores
 no dated 13-week run either, so the test sets the days inside each month.
 
+## Month-end reports (#1554)
+
+A schedule names the audience, reviewers, readers, their figures, the due time and time zone, holidays and the oldest data allowed. Every change is a new version.
+
+- A person issues each month from an approved run that covers it. The database allows one report per schedule and month.
+- A month that is early, paused, stale or not covered by the run is refused and leaves nothing behind. A missed month needs an explicit late issue.
+- Each reader's copy is prepared and approved separately. One refused reader stops nobody else. "Opened" needs a recorded opening.
+- A correction is a new version of the same month's report, and needs new copies.
+- Nothing runs by itself and nothing is emailed. That needs the job queue (#1522).
+
+Service: `apps/api/src/report-schedules.ts`. Rules: `packages/schemas/src/domain/report-schedules.ts`. Migration `0047_report_schedules.sql`.
+
 Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0046_report_records.sql`.
 
 ## What is checked on every use

@@ -75,8 +75,8 @@ export function isCashReviewRoute(method: string, path: string) {
  * recipient reaches only their own approved copies. */
 export function isReportRoute(method: string, path: string) {
   const report = /^\/v1\/projects\/[^/]+\/reports/.source, copies = /^\/v1\/report-copies/.source;
-  return method === "GET" && new RegExp(`${report}(?:/[^/]+(?:/files|/copies/[^/]+)?)?$|${copies}$|^/v1/report-questions$|^/v1/projects/[^/]+/run-impacts/[^/]+$`).test(path) ||
-    method === "POST" && new RegExp(`${report}(?:/[^/]+/(?:decisions|revisions|withdrawal|copies|questions)|/[^/]+/copies/[^/]+/(?:decisions|revocation))?$|${copies}/[^/]+/(?:openings|acknowledgment)$|^/v1/projects/[^/]+/run-impacts/[^/]+/(?:holds|releases)$`).test(path);
+  return method === "GET" && new RegExp(`${report}(?:/[^/]+(?:/files|/copies/[^/]+)?)?$|${copies}$|^/v1/report-questions$|^/v1/projects/[^/]+/report-schedules$|^/v1/projects/[^/]+/run-impacts/[^/]+$`).test(path) ||
+    method === "POST" && new RegExp(`${report}(?:/[^/]+/(?:decisions|revisions|withdrawal|copies|questions)|/[^/]+/copies/[^/]+/(?:decisions|revocation))?$|${copies}/[^/]+/(?:openings|acknowledgment)$|^/v1/projects/[^/]+/run-impacts/[^/]+/(?:holds|releases)$|^/v1/projects/[^/]+/report-schedules(?:/[^/]+/(?:versions|periods(?:/[^/]+/copies)?))?$`).test(path);
 }
 
 /** Project-scoped activation and revocation of one admitted model version capability. */

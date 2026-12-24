@@ -9,6 +9,7 @@ import { downstreamUse, openReview, recordReview, ReviewEvent, type ReviewRecord
 import { buildProjection, DisclosurePolicy, prepareCopy, renderPackage, type Figure, type Projection, type ReportDefinition, type ReportPackage } from "@gefi/schemas/domain/reviewed-reports";
 import { CashFlowArtifactV1 } from "@gefi/schemas/financial-cash-v1";
 import { z } from "zod";
+import { reportScheduleMethods } from "./report-schedules.js";
 import { AccessError, type Principal } from "./authorization.js";
 
 export const REPORT_TEMPLATE = "cash-report-1-0-0";
@@ -141,9 +142,9 @@ export function institutionalReportMethods(core: ReportCore) {
       subjectDigest: row.subjectDigest, copyId: row.copyId, outcome: row.outcome, createdAt: row.createdAt.toISOString() });
 
   /** Recompute every digest and link first, so a changed row stops the report instead of being shown. */
-  async function verified(state: MemoryStore, projectId: string | null, reportId: string) {
+  async function verified(state: MemoryStore, projectId: string | null, reportId: string, first: "issue" | "schedule" = "issue") {
     const rows = history(state, reportId);
-    if (!rows.length || rows[0]!.kind !== "issue" || (projectId !== null && rows[0]!.projectId !== projectId)) throw new AccessError(404, "report_not_found");
+    if (!rows.length || rows[0]!.kind !== first || (projectId !== null && rows[0]!.projectId !== projectId)) throw new AccessError(404, "report_not_found");
     if (rows.some(row => row.record === null)) throw new Error("report_content_deleted");
     let previous: string | null = null;
     for (const [index, row] of rows.entries()) {
@@ -286,6 +287,7 @@ export function institutionalReportMethods(core: ReportCore) {
       const state = copyState(tx, now, rows, copy), acknowledged = own.find(row => row.kind === "acknowledgment");
       const recalled = ["revoked", "superseded"].includes(state) || now.blocked.some(b => b === "source_held" || b === "report_withdrawn");
       return { copyId: copy.row.copyId!, copyDigest: copy.row.subjectDigest!, recipientId: copy.record.policy.recipientId, purpose: copy.record.policy.purpose, expiresAt: copy.record.policy.expiresAt, preparedBy: copy.row.actorId, state,
+        revision: issues.filter(i => i.row.sequence < copy.row.sequence).length,
         withheld: copy.record.projection.sections.reduce((n, s) => n + s.withheld, 0), openings: served.length, refusedOpenings: own.filter(row => row.kind === "opening" && row.outcome !== "served").length, firstOpenedAt: served[0]?.createdAt.toISOString() ?? null,
         /** An opened copy cannot be taken back, so its reader has to be told. */
         notice: !recalled || !served.length ? null : { state: acknowledged ? "acknowledged" as const : "waiting" as const, at: acknowledged?.createdAt.toISOString() ?? null } };
@@ -324,7 +326,35 @@ export function institutionalReportMethods(core: ReportCore) {
       purpose: copy.record.policy.purpose, expiresAt: copy.record.policy.expiresAt, state, opened, noticeWaiting: opened && recalled && !own.some(r => r.kind === "acknowledgment") } };
   }
 
+  /** Prepare one named reader's copy of the current version. */
+  async function composeCopy(tx: Tx, rows: ReportRecordRow[], input: z.infer<typeof CopyRequest>): Promise<Entry> {
+    const now = await evaluate(tx, rows), { issue } = now;
+    requireUsable(now);
+    if (!now.shareable) throw new Error("report_redistribution_not_permitted");
+    if (!memberOf(tx.state, input.recipientId)) throw new AccessError(403, "report_recipient_not_a_member");
+    if (input.allowedFigureIds.some(id => !issue.record.figures.some(f => f.id === id))) throw new Error("report_figure_unknown");
+    const copyId = randomUUID(), policy = { ...input, revision: copyId, audience: issue.record.audience };
+    const prepared = await prepareCopy(issue.record.projection, issue.record.figures, policy, tx.now.toISOString());
+    if (prepared.status === "refused") throw Object.assign(new Error(`report_${prepared.reason}`), { figureIds: prepared.figureIds });
+    if (!prepared.projection.sections.some(s => s.rows.length)) throw new Error("report_copy_empty");
+    const record: CopyRecord = { policy: prepared.policy, projection: prepared.projection, files: textFiles(prepared.package) };
+    return { kind: "copy", copyId, record, subjectDigest: prepared.copyDigest };
+  }
+
+  const schedules = reportScheduleMethods<Tx>({
+    tenant, verified, append, view, isMember: memberOf, inProject: (principal, projectId, access, work) => inProject(principal, projectId, access === "read" ? READ : WRITE, work),
+    prior: (state, actor, key, inputHash) => { if (!Key.safeParse(key).success) throw new Error("idempotency_key_required"); return priorWrite(state, actor, key, inputHash); },
+    mayReview: (state, userId, projectId) => core.canReview(state, userId, { projectId }),
+    async issue(tx, projectId, key, inputHash, request) {
+      const reportId = randomUUID(), { record, subjectDigest } = await compose(tx, projectId, reportId, request, [], null);
+      await append(tx, projectId, reportId, key, inputHash, { kind: "issue", record, subjectDigest });
+      return { reportId, subjectDigest, manifestDigest: record.manifestDigest, sourceDigest: record.sourceDigest, dataAsOf: record.definition.cutoff, periodFrom: record.definition.periodFrom, periodTo: record.definition.periodTo };
+    },
+    copy: async (tx, projectId, reportId, key, inputHash, request) => append(tx, projectId, reportId, key, inputHash, await composeCopy(tx, await verified(tx.state, projectId, reportId), CopyRequest.parse(request))),
+  });
+
   return {
+    ...schedules,
     createReport(principal: Principal, projectId: string, key: string, raw: unknown) {
       const input = ReportRequest.parse(raw);
       if (!Key.safeParse(key).success) throw new Error("idempotency_key_required");
@@ -406,17 +436,7 @@ export function institutionalReportMethods(core: ReportCore) {
     prepareReportCopy(principal: Principal, projectId: string, reportId: string, key: string, raw: unknown) {
       const input = CopyRequest.parse(raw);
       return change(principal, projectId, reportId, key, WRITE, input, async (tx, rows, save) => {
-        const now = await evaluate(tx, rows), { issue } = now;
-        requireUsable(now);
-        if (!now.shareable) throw new Error("report_redistribution_not_permitted");
-        if (!memberOf(tx.state, input.recipientId)) throw new AccessError(403, "report_recipient_not_a_member");
-        if (input.allowedFigureIds.some(id => !issue.record.figures.some(f => f.id === id))) throw new Error("report_figure_unknown");
-        const copyId = randomUUID(), policy = { ...input, revision: copyId, audience: issue.record.audience };
-        const prepared = await prepareCopy(issue.record.projection, issue.record.figures, policy, tx.now.toISOString());
-        if (prepared.status === "refused") throw Object.assign(new Error(`report_${prepared.reason}`), { figureIds: prepared.figureIds });
-        if (!prepared.projection.sections.some(s => s.rows.length)) throw new Error("report_copy_empty");
-        const record: CopyRecord = { policy: prepared.policy, projection: prepared.projection, files: textFiles(prepared.package) };
-        await save({ kind: "copy", copyId, record, subjectDigest: prepared.copyDigest });
+        await save(await composeCopy(tx, rows, input));
       });
     },
     readReportCopy: (principal: Principal, projectId: string, reportId: string, copyId: string) => inProject(principal, projectId, READ, async tx => {

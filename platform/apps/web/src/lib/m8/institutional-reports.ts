@@ -26,6 +26,15 @@ export const reportsResponse = z.object({ reports: z.array(z.object({ reportId: 
 export const inboxResponse = z.object({ copies: z.array(z.object({ copyId: z.string(), audience: z.string(), periodFrom: z.string(), periodTo: z.string(), purpose: z.string(), expiresAt: z.string(), state: z.string(), opened: z.boolean(), noticeWaiting: z.boolean() })) });
 export const questionsResponse = z.object({ unread: z.number().int(), items: z.array(z.object({ threadId: z.string(), reportId: z.string(), projectId: z.string(), dueAt: z.string(), evidence: z.string(), overdue: z.boolean() })) });
 export const impactResponse = z.object({ held: z.boolean(), reports: z.array(z.object({ reportId: z.string(), status: z.string() })), fundingApplicationIds: z.array(z.string()) });
+/** Sent back unchanged when a schedule is paused or resumed, so unknown terms must not be dropped. */
+const scheduleTerms = z.looseObject({ audience: z.string(), timeZone: z.string(), localTime: z.string(), paused: z.boolean(), recipients: z.array(z.looseObject({ recipientId: z.string() })) });
+export const scheduleResponse = z.object({ scheduleId: z.string(), version: z.number().int(), terms: scheduleTerms, limitations: z.array(z.string()),
+  versions: z.array(z.object({ version: z.number().int(), reason: z.string().nullable(), paused: z.boolean(), changedBy: z.string(), at: z.string() })),
+  periods: z.array(z.object({ period: z.string(), dueAt: z.string().nullable(), clock: z.enum(["ordinary", "skipped", "repeated"]), state: z.enum(["issued", "paused", "clock_time_skipped", "not_due", "missed", "due"]), reportId: z.string().nullable(), notes: z.array(z.string()),
+    report: z.object({ revision: z.number().int(), status: z.string(), blocked: z.array(z.string()) }).nullable(), deliveries: z.array(z.object({ recipientId: z.string(), copyId: z.string().nullable(), state: z.string() })) })),
+  refused: z.array(z.object({ recipientId: z.string(), reason: z.string(), figureIds: z.array(z.string()) })).optional() });
+export const schedulesResponse = z.object({ schedules: z.array(scheduleResponse) });
+export type Schedule = z.infer<typeof scheduleResponse>;
 export const openedResponse = z.object({ copyId: z.string(), outcome: z.literal("served"), files: z.array(z.object({ path: z.string(), text: z.string() })) });
 export const copyResponse = z.object({ copyId: z.string(), copyDigest: z.string(), projection });
 export const acknowledgedResponse = z.object({ copyId: z.string(), noticeWaiting: z.boolean() });
@@ -43,6 +52,10 @@ const REASONS: Record<string, string> = {
   report_assignee_not_permitted: "That person cannot take this question in this project now.", report_mention_not_permitted: "One of the people named cannot see this project.", report_edit_conflict: "Someone changed this question after you opened it. Read it again first.",
   report_already_resolved: "This question is already answered.", report_artifact_not_newer: "The question already belongs to this version.", report_due_in_past: "The due date has passed.",
   report_source_not_held: "No error is recorded for this run.", independent_release_required: "Someone other than the person who recorded the error has to clear it.",
+  report_schedule_not_due: "This month's report is not due yet.", report_schedule_not_started: "This schedule starts later than that month.", report_schedule_backfill_required: "This month was missed. Confirm that you want to issue it late.",
+  report_schedule_paused: "This schedule is paused.", report_schedule_snapshot_stale: "The data behind that run is older than this schedule allows.", report_schedule_snapshot_in_future: "The data behind that run is dated in the future.",
+  report_schedule_clock_time_skipped: "The due time does not exist on that day because the clocks change.", report_schedule_unchanged: "Nothing in the schedule would change.", report_run_outside_period: "That run does not cover this month.",
+  report_period_not_issued: "This month has no report yet.", not_prepared: "No copy yet.", retrieved: "Opened.",
   report_withdrawn: "This report was withdrawn.", source_rights_lapsed: "The data provider's permission for the data behind this report has ended.", source_approval_lapsed: "The cash result behind this report no longer has a current approval.",
   source_held: "An error was recorded in the calculation behind this report.", source_changed: "The stored calculation no longer matches this report.", source_unavailable: "The cash result behind this report cannot be read.",
   source_integrity_failed: "The stored calculation failed its integrity check.", source_rejected: "The cash result behind this report was rejected.", source_stale: "The cash result behind this report changed after it was approved.",

@@ -22,7 +22,9 @@ await admin.unsafe('DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEM
 await migrate(drizzle(admin), { migrationsFolder: fileURLToPath(new URL('../../../packages/db/drizzle', import.meta.url)) });
 const repository = postgresRepository(url), { app, call, producer } = await openApp(repository);
 await provision(admin, repository, producer);
-const facts = { project: PROJECT, base: await approvedRun(call, 'base', 'browser-base'), downside: await approvedRun(call, 'downside', 'browser-downside'),
+// One run that covers the last two months, for the month-end schedule.
+const recent = new Date(); recent.setUTCDate(1); recent.setUTCMonth(recent.getUTCMonth() - 3);
+const facts = { recent: await approvedRun(call, 'base', 'browser-recent', true, PROJECT, recent.toISOString().slice(0, 10)), project: PROJECT, base: await approvedRun(call, 'base', 'browser-base'), downside: await approvedRun(call, 'downside', 'browser-downside'),
   people: { finance: id('finance'), chair: id('chair'), risk: id('risk'), board: id('board') } };
 
 createServer(async (request, response) => {

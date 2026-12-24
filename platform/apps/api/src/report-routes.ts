@@ -49,6 +49,13 @@ export function registerReportRoutes(app: Hono<AppEnv>, repo: Repository, tenant
   app.post(`${project}/run-impacts/:runId/holds`, limit, c => run(c, async (s, who) => c.json(await s.holdRun(who, p(c, "projectId"), p(c, "runId"), key(c), await c.req.json()))));
   app.post(`${project}/run-impacts/:runId/releases`, limit, c => run(c, async (s, who) => c.json(await s.releaseRun(who, p(c, "projectId"), p(c, "runId"), key(c), await c.req.json()))));
 
+  const schedules = `${project}/report-schedules`, schedule = `${schedules}/:scheduleId`;
+  app.get(schedules, c => run(c, async (s, who) => c.json(await s.listSchedules(who, p(c, "projectId")))));
+  app.post(schedules, limit, c => run(c, async (s, who) => c.json(await s.createSchedule(who, p(c, "projectId"), key(c), await c.req.json()), 201)));
+  app.post(`${schedule}/versions`, limit, c => run(c, async (s, who) => c.json(await s.changeSchedule(who, p(c, "projectId"), p(c, "scheduleId"), key(c), await c.req.json()), 201)));
+  app.post(`${schedule}/periods`, limit, c => run(c, async (s, who) => c.json(await s.issuePeriod(who, p(c, "projectId"), p(c, "scheduleId"), key(c), await c.req.json()), 201)));
+  app.post(`${schedule}/periods/:period/copies`, limit, c => run(c, async (s, who) => c.json(await s.preparePeriodCopies(who, p(c, "projectId"), p(c, "scheduleId"), p(c, "period"), key(c)), 201)));
+
   app.get("/v1/report-questions", c => run(c, async (s, who) => c.json(await s.myReportQuestions(who))));
   app.get("/v1/report-copies", c => run(c, async (s, who) => c.json(await s.myReportCopies(who))));
   // An opening is recorded, so it is a POST. A refusal names its reason and carries no content.

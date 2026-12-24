@@ -88,6 +88,7 @@ POSTGRES_FIXTURES = {
     "test-institutional-reports.sh": {
         "postgres-institutional-reports": "tests/institutional-reports.test.ts",
         "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
+        "postgres-institutional-schedules": "tests/institutional-schedules.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
     },
@@ -164,6 +165,15 @@ POSTGRES_LIVE_CASES = {
     )),
     "postgres-institutional-reports-restore": (
         "institutional reports after a database restore reads the same history and still refuses the withdrawn data",),
+    "postgres-institutional-schedules": tuple("scheduled institutional reports on PostgreSQL " + case for case in (
+        "issues one report for a period, however many processes ask",
+        "refuses a period that is early, missed, paused, stale or not covered by the run",
+        "keeps generation, approval, availability and retrieval apart for each reader",
+        "keeps issued periods when the schedule changes",
+        "stops a period on a recorded error and delivers the corrected version again",
+        "refuses a direct writer who issues a period twice or names another report",
+        "stops the remaining copies when the data provider withdraws before delivery",
+    )),
     "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (
         "calculates on authorized data, and a report waits for its reviewers",
         "carries the same run into a funding application that a second person approves",
