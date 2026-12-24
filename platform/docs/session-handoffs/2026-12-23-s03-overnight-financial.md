@@ -28,7 +28,7 @@ Each targets the branch of the PR it corrects.
 | #1982 | #1891 | Loan-life ratio reduced when the last period is construction |
 | #1987 | #1870 | A study could be linked to another study's results |
 | #1988 | #1848 | Parties missing from the cohort list; no metric direction |
-| #1989 | #1847 | No replay row for `carry-trade-1.1.0` |
+| #1989 | #1847 | The replay table accepted tests that the runner does not collect |
 | #1990 | #1846 | Three `stale` cells said old data is refused when it is used |
 | #1992 | #1907 (also in #2005) | One target period written two ways counted twice |
 | #2002 | #1211 | Extreme travel dates crashed the model or took 7 seconds |
