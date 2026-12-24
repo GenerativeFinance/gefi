@@ -122,6 +122,13 @@ def _int(value):
 def validate_identities(spec, isolation):
     """Findings for an identities spec against a (separately validated) isolation spec."""
     out = []
+    try:
+        return _validate_identities(spec, isolation, out)
+    except TypeError:  # a list or object where a name belongs, such as a token ID or a permission group
+        return out + [f("malformed", "$", "a value has the wrong JSON type")]
+
+
+def _validate_identities(spec, isolation, out):
     if not infra._keys(spec, TOP_KEYS, "$", out):
         return out
     if spec.get("schema") != IDENTITIES_SCHEMA:
