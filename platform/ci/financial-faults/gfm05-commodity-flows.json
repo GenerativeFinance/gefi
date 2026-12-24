@@ -1,0 +1,679 @@
+{
+  "model": "GF-M05",
+  "module": "gefi_quant/commodity_flows.py",
+  "producerVersion": "commodity-flows-1.0.0 and commodity-flows-1.1.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module, except test_commodity_flows_information_cutoff.py. That file compares a digest of the producer, so it fails on any change and says nothing about a rule. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "commodity_flows.py",
+      "old": "('kg', 'tonnes'): F(1, 1000)",
+      "new": "('kg', 'tonnes'): F(1, 1000)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "kg-factor",
+      "rule": "1000 kg are a tonne",
+      "file": "commodity_flows.py",
+      "old": "('kg', 'tonnes'): F(1, 1000)",
+      "new": "('kg', 'tonnes'): F(1, 100)",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_unit_factors"
+      ]
+    },
+    {
+      "id": "m3-inverted",
+      "rule": "a cubic metre is 6.29 barrels",
+      "file": "commodity_flows.py",
+      "old": "1 / F('0.158987294928')",
+      "new": "F('0.158987294928')",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_coverage_week_validation_and_unavailable_are_distinct_from_zero",
+        "test_commodity_flow_interface.CommodityFlowInterface.test_exact_unit_conversion_interval_json_and_legacy_parity",
+        "test_commodity_flow_interface.CommodityFlowInterface.test_nonterminating_conversion_retains_exact_rational_not_float",
+        "test_commodity_flow_interface.CommodityFlowInterface.test_receipt_cutoff_and_provisional_arrival_preserve_observed_semantics",
+        "test_commodity_flows.CommodityFlowTests.test_definitional_unit_conversion"
+      ]
+    },
+    {
+      "id": "gwh-factor",
+      "rule": "1000 MWh are a GWh",
+      "file": "commodity_flows.py",
+      "old": "('GWh', 'MWh'): F(1000)",
+      "new": "('GWh', 'MWh'): F(100)",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_unit_factors"
+      ]
+    },
+    {
+      "id": "customs-last",
+      "rule": "customs records come first",
+      "file": "commodity_flows.py",
+      "old": "{'customs': 0, 'ais': 1, 'satellite': 2}",
+      "new": "{'customs': 2, 'ais': 1, 'satellite': 0}",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_coverage_week_validation_and_unavailable_are_distinct_from_zero",
+        "test_commodity_flow_interface.CommodityFlowInterface.test_exact_unit_conversion_interval_json_and_legacy_parity",
+        "test_commodity_flow_interface.CommodityFlowInterface.test_negative_zero_units_missing_and_proof_refusal",
+        "test_commodity_flow_interface.CommodityFlowInterface.test_nonterminating_conversion_retains_exact_rational_not_float",
+        "test_commodity_flow_interface.CommodityFlowInterface.test_receipt_cutoff_and_provisional_arrival_preserve_observed_semantics",
+        "test_commodity_flows.CommodityFlowTests.test_hand_dedup_conversion_and_interval",
+        "test_commodity_flows.CommodityFlowTests.test_late_revision_used_only_after_receipt",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_missing_coverage_is_unavailable_even_at_zero_floor",
+        "test_fifth_fault_batch.Flows.test_which_record_is_used"
+      ]
+    },
+    {
+      "id": "conversion-target",
+      "rule": "a conversion leads to the canonical unit",
+      "file": "commodity_flows.py",
+      "old": " or x['toUnit'] != canonical.get(x['cargoClass']):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_declarations_are_checked"
+      ]
+    },
+    {
+      "id": "duplicate-conversion",
+      "rule": "a conversion appears once",
+      "file": "commodity_flows.py",
+      "old": "        if key in declared:\n",
+      "new": "        if False:\n",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_declarations_are_checked"
+      ]
+    },
+    {
+      "id": "declared-ignored",
+      "rule": "a declared factor counts",
+      "file": "commodity_flows.py",
+      "old": "return quantity * factor, ",
+      "new": "return quantity, ",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityFlowTests.test_hand_dedup_conversion_and_interval",
+        "test_commodity_flows.CommodityFlowTests.test_late_revision_used_only_after_receipt",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_missing_coverage_is_unavailable_even_at_zero_floor",
+        "test_fifth_fault_batch.Flows.test_unit_factors"
+      ]
+    },
+    {
+      "id": "declared-after-definition",
+      "rule": "a declared factor beats the definition",
+      "file": "commodity_flows.py",
+      "old": "        if (cargo, unit) in declared:",
+      "new": "        if (cargo, unit) in declared and (unit, target) not in BUILT_IN:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_unit_factors"
+      ]
+    },
+    {
+      "id": "cross-dimension",
+      "rule": "volume does not become mass without a factor",
+      "file": "commodity_flows.py",
+      "old": "raise NumericalError('CROSS_DIMENSION_CONVERSION_UNDECLARED', field)",
+      "new": "return quantity, 'identity'",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_negative_zero_units_missing_and_proof_refusal",
+        "test_commodity_flows.CommodityFlowTests.test_unit_and_chain_validation"
+      ]
+    },
+    {
+      "id": "cargo-limit",
+      "rule": "at most 20 cargo classes",
+      "file": "commodity_flows.py",
+      "old": "len(c['canonicalUnits']) <= 20",
+      "new": "len(c['canonicalUnits']) <= 21",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_declarations_are_checked"
+      ]
+    },
+    {
+      "id": "no-cargo",
+      "rule": "at least one cargo class",
+      "file": "commodity_flows.py",
+      "old": "not 1 <= len(c['canonicalUnits'])",
+      "new": "not 0 <= len(c['canonicalUnits'])",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_declarations_are_checked"
+      ]
+    },
+    {
+      "id": "overlapping-corridor",
+      "rule": "a lane is in one corridor",
+      "file": "commodity_flows.py",
+      "old": "raise NumericalError('OVERLAPPING_CORRIDOR', f'corridors.{i}')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityFlowTests.test_unit_and_chain_validation"
+      ]
+    },
+    {
+      "id": "duplicate-corridor",
+      "rule": "a corridor appears once",
+      "file": "commodity_flows.py",
+      "old": "raise NumericalError('DUPLICATE_CORRIDOR', 'corridors')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_declarations_are_checked"
+      ]
+    },
+    {
+      "id": "coverage-unknown-corridor",
+      "rule": "coverage names a known corridor",
+      "file": "commodity_flows.py",
+      "old": "if x['corridorId'] not in corridor_ids or key in cover:",
+      "new": "if key in cover:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_declarations_are_checked"
+      ]
+    },
+    {
+      "id": "coverage-twice",
+      "rule": "coverage appears once",
+      "file": "commodity_flows.py",
+      "old": " or key in cover:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_declarations_are_checked"
+      ]
+    },
+    {
+      "id": "duplicate-record",
+      "rule": "a record appears once",
+      "file": "commodity_flows.py",
+      "old": "raise NumericalError('DUPLICATE_RECORD', f'observations.{i}.recordId')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityFlowTests.test_unit_and_chain_validation"
+      ]
+    },
+    {
+      "id": "undeclared-cargo",
+      "rule": "a cargo class is declared",
+      "file": "commodity_flows.py",
+      "old": "raise NumericalError('UNDECLARED_CARGO_CLASS', f'observations.{i}.cargoClass')",
+      "new": "continue",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_records_are_checked"
+      ]
+    },
+    {
+      "id": "arrival-before-departure",
+      "rule": "a voyage ends after it starts",
+      "file": "commodity_flows.py",
+      "old": "if arr < dep:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_records_are_checked"
+      ]
+    },
+    {
+      "id": "same-time-voyage-refused",
+      "rule": "arrival may equal departure",
+      "file": "commodity_flows.py",
+      "old": "if arr < dep:",
+      "new": "if arr <= dep:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_records_are_checked"
+      ]
+    },
+    {
+      "id": "customs-before-arrival",
+      "rule": "customs records follow the arrival",
+      "file": "commodity_flows.py",
+      "old": "if got < arr and o['sourceType'] == 'customs':",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityFlowTests.test_unit_and_chain_validation"
+      ]
+    },
+    {
+      "id": "customs-at-arrival-refused",
+      "rule": "customs may record at the arrival",
+      "file": "commodity_flows.py",
+      "old": "if got < arr and",
+      "new": "if got <= arr and",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_records_are_checked"
+      ]
+    },
+    {
+      "id": "ais-before-arrival-refused",
+      "rule": "AIS may record before the arrival",
+      "file": "commodity_flows.py",
+      "old": " and o['sourceType'] == 'customs':",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_receipt_cutoff_and_provisional_arrival_preserve_observed_semantics",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_excludes_provisional_arrival_until_confirmed"
+      ]
+    },
+    {
+      "id": "revision-unknown",
+      "rule": "a revision names a record",
+      "file": "commodity_flows.py",
+      "old": "if parent is None or ",
+      "new": "if parent is not None and ",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_records_are_checked"
+      ]
+    },
+    {
+      "id": "revision-earlier",
+      "rule": "a revision is received later",
+      "file": "commodity_flows.py",
+      "old": "parent['got'] >= o['got'] or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityFlowTests.test_unit_and_chain_validation",
+        "test_fifth_fault_batch.Flows.test_records_are_checked"
+      ]
+    },
+    {
+      "id": "revision-same-time",
+      "rule": "a revision is received later",
+      "file": "commodity_flows.py",
+      "old": "parent['got'] >= o['got']",
+      "new": "parent['got'] > o['got']",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_records_are_checked"
+      ]
+    },
+    {
+      "id": "revision-vessel",
+      "rule": "a revision is for the same vessel",
+      "file": "commodity_flows.py",
+      "old": " or parent['vesselId'] != o['vesselId']:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_records_are_checked"
+      ]
+    },
+    {
+      "id": "revision-fork",
+      "rule": "a record has one revision",
+      "file": "commodity_flows.py",
+      "old": "raise NumericalError('REVISION_FORK', 'revisionOf')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityFlowTests.test_unit_and_chain_validation"
+      ]
+    },
+    {
+      "id": "future-record",
+      "rule": "a record received later is not used",
+      "file": "commodity_flows.py",
+      "old": "        if o['got'] > as_of:\n            counts['notYetReceived'] += 1\n            continue\n",
+      "new": "        if o['got'] > as_of:\n            counts['notYetReceived'] += 1\n",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_receipt_cutoff_and_provisional_arrival_preserve_observed_semantics",
+        "test_commodity_flows.CommodityFlowTests.test_hand_dedup_conversion_and_interval",
+        "test_commodity_flows.CommodityFlowTests.test_insufficient_coverage_is_null_not_interpolated",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_excludes_provisional_arrival_until_confirmed",
+        "test_fifth_fault_batch.Flows.test_coverage"
+      ]
+    },
+    {
+      "id": "received-at-cutoff-hidden",
+      "rule": "a record received at the cutoff counts",
+      "file": "commodity_flows.py",
+      "old": "if o['got'] <= as_of and",
+      "new": "if o['got'] < as_of and",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_receipt_cutoff_and_provisional_arrival_preserve_observed_semantics",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_excludes_provisional_arrival_until_confirmed"
+      ]
+    },
+    {
+      "id": "provisional-used",
+      "rule": "1.1.0 needs a confirmed arrival",
+      "file": "commodity_flows.py",
+      "old": "(not observed_only or o['got'] >= o['arr'])",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_receipt_cutoff_and_provisional_arrival_preserve_observed_semantics",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_excludes_provisional_arrival_until_confirmed"
+      ]
+    },
+    {
+      "id": "confirmed-at-arrival",
+      "rule": "a record made at the arrival confirms it",
+      "file": "commodity_flows.py",
+      "old": "o['got'] >= o['arr'])}",
+      "new": "o['got'] > o['arr'])}",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_a_record_made_on_arrival_confirms_it"
+      ]
+    },
+    {
+      "id": "future-revision-hides",
+      "rule": "a later revision does not hide the record",
+      "file": "commodity_flows.py",
+      "old": "if child in eligible:",
+      "new": "if child is not None:",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityFlowTests.test_hand_dedup_conversion_and_interval",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_excludes_provisional_arrival_until_confirmed",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_missing_coverage_is_unavailable_even_at_zero_floor"
+      ]
+    },
+    {
+      "id": "superseded-used",
+      "rule": "a replaced record is not used",
+      "file": "commodity_flows.py",
+      "old": "            counts['supersededRevisions'] += 1\n            continue",
+      "new": "            counts['supersededRevisions'] += 1",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_a_replaced_record_takes_no_further_part"
+      ]
+    },
+    {
+      "id": "merge-other-vessel",
+      "rule": "voyages of two vessels stay apart",
+      "file": "commodity_flows.py",
+      "old": "(last['vesselId'], last['corridor'], last['cargoClass']) == (o['vesselId'], o['corridor'], o['cargoClass'])",
+      "new": "(last['corridor'], last['cargoClass']) == (o['corridor'], o['cargoClass'])",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityFlowTests.test_hand_dedup_conversion_and_interval",
+        "test_commodity_flows.CommodityFlowTests.test_insufficient_coverage_is_null_not_interpolated",
+        "test_commodity_flows.CommodityFlowTests.test_late_revision_used_only_after_receipt",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_missing_coverage_is_unavailable_even_at_zero_floor",
+        "test_fifth_fault_batch.Flows.test_a_replaced_record_takes_no_further_part"
+      ]
+    },
+    {
+      "id": "merge-other-corridor",
+      "rule": "voyages in two corridors stay apart",
+      "file": "commodity_flows.py",
+      "old": "(last['vesselId'], last['corridor'], last['cargoClass']) == (o['vesselId'], o['corridor'], o['cargoClass'])",
+      "new": "(last['vesselId'], last['cargoClass']) == (o['vesselId'], o['cargoClass'])",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_corridors_and_cargoes_stay_apart"
+      ]
+    },
+    {
+      "id": "merge-other-cargo",
+      "rule": "two cargoes stay apart",
+      "file": "commodity_flows.py",
+      "old": "(last['vesselId'], last['corridor'], last['cargoClass']) == (o['vesselId'], o['corridor'], o['cargoClass'])",
+      "new": "(last['vesselId'], last['corridor']) == (o['vesselId'], o['corridor'])",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_corridors_and_cargoes_stay_apart"
+      ]
+    },
+    {
+      "id": "tolerance-ignored",
+      "rule": "the tolerance joins close records",
+      "file": "commodity_flows.py",
+      "old": "<= last['end'] + tolerance:",
+      "new": "<= last['end']:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_the_gap_between_voyages"
+      ]
+    },
+    {
+      "id": "tolerance-exclusive",
+      "rule": "a gap equal to the tolerance joins",
+      "file": "commodity_flows.py",
+      "old": "<= last['end'] + tolerance:",
+      "new": "< last['end'] + tolerance:",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_the_gap_between_voyages"
+      ]
+    },
+    {
+      "id": "window-end-last",
+      "rule": "a merged voyage ends at its latest arrival",
+      "file": "commodity_flows.py",
+      "old": "max(last['end'], o['arr'])",
+      "new": "o['arr']",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_a_merged_voyage_lasts_until_its_latest_arrival"
+      ]
+    },
+    {
+      "id": "oldest-receipt",
+      "rule": "the latest receipt wins",
+      "file": "commodity_flows.py",
+      "old": "-o['got'].timestamp(), o['recordId'])",
+      "new": "o['got'].timestamp(), o['recordId'])",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_which_record_is_used"
+      ]
+    },
+    {
+      "id": "receipt-before-source",
+      "rule": "the source type comes first",
+      "file": "commodity_flows.py",
+      "old": "(SOURCE_PRIORITY[o['sourceType']], -o['got'].timestamp(), o['recordId'])",
+      "new": "(-o['got'].timestamp(), SOURCE_PRIORITY[o['sourceType']], o['recordId'])",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_which_record_is_used"
+      ]
+    },
+    {
+      "id": "week-of-departure",
+      "rule": "a voyage is in its arrival week",
+      "file": "commodity_flows.py",
+      "old": "week_of(best['arr'])",
+      "new": "week_of(best['dep'])",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityFlowTests.test_definitional_unit_conversion",
+        "test_commodity_flows.CommodityFlowTests.test_hand_dedup_conversion_and_interval",
+        "test_commodity_flows.CommodityFlowTests.test_insufficient_coverage_is_null_not_interpolated",
+        "test_commodity_flows.CommodityFlowTests.test_late_revision_used_only_after_receipt",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_excludes_provisional_arrival_until_confirmed",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_missing_coverage_is_unavailable_even_at_zero_floor",
+        "test_fifth_fault_batch.Flows.test_records_are_checked",
+        "test_fifth_fault_batch.Flows.test_unit_factors",
+        "test_fifth_fault_batch.Flows.test_which_record_is_used"
+      ]
+    },
+    {
+      "id": "calendar-year-week",
+      "rule": "a week belongs to its ISO year",
+      "file": "commodity_flows.py",
+      "old": "return '%04d-W%02d' % (y, w)",
+      "new": "return '%04d-W%02d' % (when.year, w)",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_coverage_week_validation_and_unavailable_are_distinct_from_zero",
+        "test_commodity_flow_interface.CommodityFlowInterface.test_exact_unit_conversion_interval_json_and_legacy_parity",
+        "test_commodity_flow_interface.CommodityFlowInterface.test_receipt_cutoff_and_provisional_arrival_preserve_observed_semantics"
+      ]
+    },
+    {
+      "id": "coverage-default",
+      "rule": "1.0.0 treats missing coverage as none",
+      "file": "commodity_flows.py",
+      "old": "None if observed_only else F(0))",
+      "new": "None if observed_only else F(1))",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_coverage"
+      ]
+    },
+    {
+      "id": "coverage-missing-v11",
+      "rule": "1.1.0 reports missing coverage",
+      "file": "commodity_flows.py",
+      "old": "None if observed_only else F(0))",
+      "new": "F(0))",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_coverage_week_validation_and_unavailable_are_distinct_from_zero",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_missing_coverage_is_unavailable_even_at_zero_floor"
+      ]
+    },
+    {
+      "id": "coverage-at-floor",
+      "rule": "coverage at the floor is enough",
+      "file": "commodity_flows.py",
+      "old": "fraction >= floor",
+      "new": "fraction > floor",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.Flows.test_coverage"
+      ]
+    },
+    {
+      "id": "estimate-without-coverage",
+      "rule": "low coverage has no estimate",
+      "file": "commodity_flows.py",
+      "old": "'estimate': text(observed) if ok else None",
+      "new": "'estimate': text(observed)",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_coverage_week_validation_and_unavailable_are_distinct_from_zero",
+        "test_commodity_flows.CommodityFlowTests.test_insufficient_coverage_is_null_not_interpolated",
+        "test_commodity_flows.CommodityFlowTests.test_new_version_missing_coverage_is_unavailable_even_at_zero_floor",
+        "test_fifth_fault_batch.Flows.test_coverage"
+      ]
+    },
+    {
+      "id": "interval-low",
+      "rule": "the lower end is less the error",
+      "file": "commodity_flows.py",
+      "old": "v['quantity'] * (1 - v['relativeError'])",
+      "new": "v['quantity'] * (1 + v['relativeError'])",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_exact_unit_conversion_interval_json_and_legacy_parity",
+        "test_commodity_flows.CommodityFlowTests.test_hand_dedup_conversion_and_interval"
+      ]
+    },
+    {
+      "id": "interval-high",
+      "rule": "the upper end is plus the error",
+      "file": "commodity_flows.py",
+      "old": "high = sum((v['quantity'] * (1 + v['relativeError'])",
+      "new": "high = sum((v['quantity'] * (1 - v['relativeError'])",
+      "expectedFailingTests": [
+        "test_commodity_flow_interface.CommodityFlowInterface.test_exact_unit_conversion_interval_json_and_legacy_parity",
+        "test_commodity_flows.CommodityFlowTests.test_hand_dedup_conversion_and_interval"
+      ]
+    },
+    {
+      "id": "holdout-port-only",
+      "rule": "a holdout week counts",
+      "file": "commodity_flows.py",
+      "old": "r['port'] in ports or week >= from_week",
+      "new": "r['port'] in ports",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityEvaluationTests.test_hand_holdout_metrics",
+        "test_commodity_flows.CommodityEvaluationTests.test_leakage_rejected",
+        "test_fifth_fault_batch.FlowEvaluation.test_a_downward_revision_counts"
+      ]
+    },
+    {
+      "id": "holdout-week-only",
+      "rule": "a holdout port counts",
+      "file": "commodity_flows.py",
+      "old": "r['port'] in ports or week >= from_week",
+      "new": "week >= from_week",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityEvaluationTests.test_hand_holdout_metrics",
+        "test_commodity_flows.CommodityEvaluationTests.test_leakage_rejected",
+        "test_fifth_fault_batch.FlowEvaluation.test_a_downward_revision_counts"
+      ]
+    },
+    {
+      "id": "holdout-first-week",
+      "rule": "the first holdout week counts",
+      "file": "commodity_flows.py",
+      "old": "or week >= from_week",
+      "new": "or week > from_week",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityEvaluationTests.test_hand_holdout_metrics",
+        "test_commodity_flows.CommodityEvaluationTests.test_leakage_rejected",
+        "test_fifth_fault_batch.FlowEvaluation.test_a_downward_revision_counts"
+      ]
+    },
+    {
+      "id": "holdout-leakage",
+      "rule": "holdout rows are not training data",
+      "file": "commodity_flows.py",
+      "old": "raise NumericalError('HOLDOUT_LEAKAGE', f'rows.{i}')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityEvaluationTests.test_leakage_rejected"
+      ]
+    },
+    {
+      "id": "holdout-undeclared",
+      "rule": "a holdout row is declared",
+      "file": "commodity_flows.py",
+      "old": "raise NumericalError('HOLDOUT_UNDECLARED', f'rows.{i}')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityEvaluationTests.test_leakage_rejected"
+      ]
+    },
+    {
+      "id": "error-signed",
+      "rule": "errors do not cancel",
+      "file": "commodity_flows.py",
+      "old": "mean(abs(h['e'] - h['a']) for h in est)",
+      "new": "mean(h['e'] - h['a'] for h in est)",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityEvaluationTests.test_hand_holdout_metrics"
+      ]
+    },
+    {
+      "id": "revision-signed",
+      "rule": "revisions do not cancel",
+      "file": "commodity_flows.py",
+      "old": "rev = [abs(h['e'] - h['p'])",
+      "new": "rev = [(h['e'] - h['p'])",
+      "expectedFailingTests": [
+        "test_fifth_fault_batch.FlowEvaluation.test_a_downward_revision_counts"
+      ]
+    },
+    {
+      "id": "coverage-share",
+      "rule": "cells without an estimate lower the share",
+      "file": "commodity_flows.py",
+      "old": "text(F(len(est), len(group)))",
+      "new": "text(F(len(est), max(1, len(est))))",
+      "expectedFailingTests": [
+        "test_commodity_flows.CommodityEvaluationTests.test_hand_holdout_metrics"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "kg-factor",
+    "gwh-factor",
+    "conversion-target",
+    "duplicate-conversion",
+    "declared-after-definition",
+    "cargo-limit",
+    "no-cargo",
+    "duplicate-corridor",
+    "coverage-unknown-corridor",
+    "coverage-twice",
+    "undeclared-cargo",
+    "arrival-before-departure",
+    "same-time-voyage-refused",
+    "customs-at-arrival-refused",
+    "revision-unknown",
+    "revision-same-time",
+    "revision-vessel",
+    "confirmed-at-arrival",
+    "superseded-used",
+    "merge-other-corridor",
+    "merge-other-cargo",
+    "tolerance-ignored",
+    "tolerance-exclusive",
+    "window-end-last",
+    "oldest-receipt",
+    "receipt-before-source",
+    "coverage-default",
+    "coverage-at-floor",
+    "revision-signed"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fifth_fault_batch",
+      "test_commodity_flow_interface",
+      "test_commodity_flows"
+    ]
+  }
+}
