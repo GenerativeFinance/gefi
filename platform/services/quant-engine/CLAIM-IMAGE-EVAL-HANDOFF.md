@@ -74,4 +74,4 @@ No TypeScript/UI integration is included.
 
 Known defect, listed in the declaration: `evaluate_hash_robustness` raises an untyped `TypeError` when `originalId` or `perturbationType` is a list or an object. The input schema refuses both.
 
-No study has measured either entry. `claim-image-eval-1.1.0` has no declaration yet.
+No study has measured either entry. `claim-image-eval-1.1.0` is declared for both entries. It differs from 1.0.0 only in stating the decision authority on the hash-robustness result.

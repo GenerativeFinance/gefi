@@ -129,3 +129,7 @@ The cases are synthetic and the labels are the authoring agent's, not analyst di
 Known defects, listed in the declaration:
 - A case with a null draft and no labels raises an untyped `TypeError`. A case whose own `requestedAssurance` is `proof_required` raises an untyped `KeyError`. The input schema refuses both.
 - The result repeats each sentence as supplied, including any sensitive value in it.
+
+### Corrected version 1.1.0
+
+`gefi_quant/tm_grounding_eval_110.py` calls 1.0.0 unchanged and masks the case's declared `sensitiveValues` in the returned sentence text and citations. If that list cannot be read, the text is withheld. Decisions and counts are the same. Case and sentence ids are returned as supplied.
