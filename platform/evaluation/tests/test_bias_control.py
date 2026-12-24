@@ -1,12 +1,14 @@
 """The bias-control layer (ADR-0003, #1548) on synthetic data: what a producer sees, and what it cannot change."""
 from copy import deepcopy
+from datetime import date, timedelta
 from fractions import Fraction as F
 import hashlib
 import json
+import random
 import unittest
 
-from backtest import execute_trades
-from bias_control import VERSION, data_digest, forecast_study, run, strategy_study
+from backtest import block_bootstrap, execute_trades
+from bias_control import MIN_BLOCKS, VERSION, block_interval, data_digest, forecast_study, run, strategy_study
 from harness import Sample
 from test_evaluation_study import BARS, CATALOGUE, COSTS, day, forecast_case, request
 
@@ -43,7 +45,7 @@ class Forecasts(Layer):
 
     def plan(self, **change):
         return COMMON | {"modelClass": "predictive_evaluation", "informationCutoff": day(60), "benchmarks": ["mean", "last"], "folds": self.folds,
-                         "comparison": {"loss": "squared", "intervalLevel": .9, "blockLength": 3, "bootstrapReps": 200, "dmLags": 2, "tailLevel": .9, "worstK": 3}} | change
+                         "comparison": {"loss": "squared", "intervalLevel": .9, "blockLength": 1, "bootstrapReps": 200, "dmLags": 0, "tailLevel": .9, "worstK": 3}} | change
 
     def go(self, model, plan=None, samples=None, benchmarks=None, digest=None, **more):
         samples = samples or self.samples
@@ -104,6 +106,7 @@ class Forecasts(Layer):
         self.assertEqual(self.go(constant(0.0), tamper=body)["reason"], "PLAN_NOT_REGISTERED")
         for change, code in (({"extra": 1}, "PLAN_INVALID"), ({"version": "x"}, "PLAN_INVALID"), ({"benchmarks": []}, "BENCHMARK_REQUIRED"), ({"benchmarks": ["mean", "mean"]}, "BENCHMARK_REQUIRED"),
                              ({"comparison": {"loss": "squared"}}, "PLAN_INVALID"), ({"informationCutoff": day(40)}, "AFTER_CUTOFF"),
+                             ({"informationCutoff": "31 December 2024"}, "PLAN_INVALID"),
                              ({"folds": self.folds | {"horizonSeconds": 3600}}, "LEAKAGE_OR_FOLD_ERROR")):
             with self.subTest(change=change):
                 self.assertEqual(self.go(constant(0.0), plan=self.plan(**change))["reason"], code)
@@ -127,6 +130,39 @@ class Forecasts(Layer):
         self.assertEqual((result["status"], result["exclusions"]), ("incomplete", [{"id": "d12", "reason": "no_forecast"}]))
         self.assertEqual(self.go(lambda train: lambda rows: {"d40": 1.0})["reason"], "POPULATION_INVALID")
 
+    def test_too_few_blocks_cannot_decide(self):
+        honest = lambda train: lambda rows: {row["id"]: row["features"][0] % 7 for row in rows}
+        wide = self.plan(comparison=self.plan()["comparison"] | {"blockLength": 2})
+        self.assertEqual(self.go(honest, plan=wide)["result"]["status"], "inconclusive")
+        self.assertEqual(self.go(honest)["result"]["status"], "passed")
+        # A missing forecast still outranks it.
+        gap = self.go(lambda train: lambda rows: {row["id"]: 3.0 for row in rows if row["id"] != "d12"}, plan=wide)["result"]
+        self.assertEqual(gap["status"], "incomplete")
+
+
+class Blocks(unittest.TestCase):
+    def test_noise_rarely_names_a_winner(self):
+        """400 samples of pure noise at each size. Without the floor, a block as long as the data named one every time."""
+        def named(n, block, floor):
+            rng, count = random.Random(n * 100 + block), 0
+            for seed in range(400):
+                interval = block_bootstrap([rng.gauss(0, 1) for _ in range(n)], block, 200, seed, 0.95)
+                if floor:
+                    interval, reason = block_interval(interval, n, block)
+                    if reason:
+                        continue
+                count += not interval["lower"] <= 0 <= interval["upper"]
+            return count / 400
+        self.assertEqual((named(12, 12, False), named(12, 12, True), named(12, 3, True)), (1.0, 0.0, 0.0))
+        self.assertGreater(named(12, 3, False), 0.1)
+        self.assertLess(named(MIN_BLOCKS * 3, 3, True), 0.12)
+
+    def test_a_block_over_half_the_data_has_no_interval(self):
+        interval = {"lower": 1.0, "upper": 1.0}
+        self.assertIsNone(block_interval(interval, 11, 6)[0])
+        self.assertEqual(block_interval(interval, 12, 6)[0], interval)
+        self.assertEqual(block_interval(interval, 20, 1), (interval, None))
+
 
 class Strategy(Layer):
     FLAT = [row | {"mid": "50"} for row in BARS]
@@ -147,14 +183,21 @@ class Strategy(Layer):
         return decide
 
     def test_net_of_costs_against_cash_and_a_held_index(self):
-        result = self.go(self.every_third())["result"]
-        net = sum(F(20) - F((102 + 3 * i + 104 + 3 * i) * 10 * 15, 10000) for i in range(5))
+        days = [(date(2024, 1, 1) + timedelta(n)).isoformat() for n in range(70)]
+        bars = {"A": [{"date": name, "mid": str(101 + n), "volume": "1000"} for n, name in enumerate(days)], "I": [{"date": name, "mid": "50", "volume": "1000"} for name in days]}
+        plan = self.plan(openingCash="5000", blockLength=1)
+
+        def decide(history):
+            t = len(history["A"]) - 1
+            return [{"id": f"t{t:02d}", "asset": "A", "direction": "long", "quantity": "10", "holdBars": 2}] if t % 3 == 0 and t < 63 else []
+        result = self.go(decide, plan=plan, bars=bars, planned=21)["result"]
+        net = sum(F(20) - F((102 + 3 * i + 104 + 3 * i) * 10 * 15, 10000) for i in range(21))
         self.assertEqual((result["status"], F(result["measures"]["net"]), list(result["benchmarks"])), ("passed", net, ["cash", "hold:I"]))
         # A flat index held for the same money only pays costs: 0.15% of 1,020 twice for the first trade.
         own = execute_trades([{"id": "x", "asset": "I", "direction": "long", "quantity": F(1020, 50), "entrySignal": 0, "exitSignal": 2}], {"I": self.FLAT}, COSTS)["trades"][0]["net"]
         self.assertEqual(F(own), -F(2 * 1020 * 15, 10000))
         # Holding the traded asset itself is a tie, so nothing was shown beyond owning it.
-        self.assertEqual(self.go(self.every_third(), plan=self.plan(benchmarks=["cash", "hold:A"]))["result"]["status"], "inconclusive")
+        self.assertEqual(self.go(decide, plan=plan | {"benchmarks": ["cash", "hold:A"]}, bars=bars, planned=21)["result"]["status"], "inconclusive")
 
     def test_splitting_an_order_buys_no_extra_capacity(self):
         # 5% of 1,000 is 50 shares a bar: 50 in one order fits, 60 does not, and three of 20 stop at two.
@@ -163,6 +206,30 @@ class Strategy(Layer):
         self.assertEqual(self.go(self.every_third("60"), plan=plan)["result"]["counts"]["excluded"], 5)
         result = self.go(self.every_third("20", per_day=3), plan=plan)["result"]
         self.assertEqual((result["counts"]["planned"], result["counts"]["observed"], result["exclusions"][0]), (15, 10, {"id": "t0-2", "reason": "over_capacity"}))
+
+    def test_an_unfilled_order_leaves_the_volume_to_the_next_one(self):
+        # A bar holds 50 shares. The first order costs 4,080 and cannot be paid for; the second costs 1,020 and can.
+        def decide(history):
+            t = len(history["A"]) - 1
+            return [{"id": name, "asset": "A", "direction": "long", "quantity": quantity, "holdBars": 2} for name, quantity in (("a", "40"), ("b", "10"), ("c", "45"))] if t == 0 else []
+        result = self.go(decide, plan=self.plan(blockLength=3))["result"]
+        self.assertEqual([row["id"] for row in result["measures"]["trades"]], ["b"])
+        self.assertEqual(result["exclusions"], [{"id": "a", "reason": "not_funded"}, {"id": "c", "reason": "over_capacity"}])
+
+    def test_funding_agrees_with_the_study_it_feeds(self):
+        """The study applies its own cash rule afterwards, so any disagreement would show as a second exclusion."""
+        rng, seen = random.Random(4), set()
+        for case in range(60):
+            orders = {t: [{"id": f"{t:02d}-{k}", "asset": rng.choice("AI"), "direction": rng.choice(("long", "short")), "quantity": str(rng.randint(1, 30)), "holdBars": rng.randint(1, 4)} for k in range(rng.randint(0, 3))] for t in range(20)}
+            plan = self.plan(openingCash=str(rng.randint(500, 6000)), blockLength=20)
+            result = self.go(lambda history: orders[len(history["A"]) - 1], plan=plan, planned=60)["result"]
+            names = [row["id"] for row in result["exclusions"]]
+            self.assertEqual(len(names), len(set(names)))
+            admitted = [row for row in result["exclusions"] if row["reason"] in ("not_funded", "over_capacity")]
+            self.assertEqual(result["exclusions"][:len(admitted)], admitted)
+            self.assertEqual(sorted(names + [row["id"] for row in result["measures"]["trades"]]), sorted(row["id"] for day in orders.values() for row in day))
+            seen |= {row["reason"] for row in result["exclusions"]}
+        self.assertEqual(seen, {"not_funded", "over_capacity", "no_eligible_price"})
 
     def test_a_decision_sees_bars_up_to_its_own_date_and_only_eligible_assets(self):
         seen = []
@@ -193,6 +260,7 @@ class Strategy(Layer):
     def test_refusals(self):
         free = COSTS | {"feeBps": "0", "halfSpreadBps": "0"}
         for plan, code in ((self.plan(costs=free), "COSTS_REQUIRED"), (self.plan(costs=COSTS | {"latencyBars": 0}), "SAME_BAR_FILL"), (self.plan(informationCutoff="2024-03-10T00:00:00Z"), "AFTER_CUTOFF"),
+                           (self.plan(informationCutoff="not a date"), "PLAN_INVALID"), (self.plan(informationCutoff="31 December 2020"), "PLAN_INVALID"),
                            (self.plan(maxParticipation="2"), "PLAN_INVALID"), (self.plan(benchmarks=["cash", "hold:Z"]), "BENCHMARK_REQUIRED")):
             with self.subTest(code=code):
                 self.assertEqual(self.go(self.every_third(), plan=plan)["reason"], code)
@@ -200,6 +268,7 @@ class Strategy(Layer):
         self.assertEqual(self.go(self.every_third(), planned=4)["reason"], "BUDGET_EXCEEDED")
         self.assertEqual(self.go(self.every_third(asset="Z"))["reason"], "ORDER_INVALID")
         self.assertEqual(self.go(self.every_third(), bars={"A": BARS, "I": self.FLAT[1:]})["reason"], "CALENDAR_MISMATCH")
+        self.assertEqual(self.go(self.every_third(), bars={name: [row | {"date": row["date"].replace("-", "")} for row in path] for name, path in (("A", BARS), ("I", self.FLAT))}, universe={"A": ["20240101", "20241231"], "I": ["20240101", "20241231"]})["reason"], "CALENDAR_MISMATCH")
         self.assertEqual(self.go(self.every_third(), digest="b" * 64)["reason"], "DATA_NOT_PINNED")
 
     def test_no_order_is_a_result_without_a_pass(self):
