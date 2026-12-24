@@ -28,6 +28,7 @@ The code is `review-decisions.ts` and `reviewed-reports.ts` in `platform/package
 
 - A copy is a new projection. A withheld row leaves only a count, and its section total is withheld too.
 - Values with too few contributors are withheld even when the policy lists them.
+- The entity's own figure needs no contributor count. A total cannot be called the entity's own when any of its parts has a count. A figure listed without its parts cannot be checked this way, so that label depends on whoever supplies it.
 - A copy is refused when the shown sums give a withheld value away. The check covers declared components only. It does not cover what a recipient already knows, or what several copies reveal together.
 - A second person approves the exact copy. Each read checks the recipient, purpose, expiry, revocation, source permission and both approvals again.
 - Copies already downloaded are outside our control. `correctionRecipients` lists who needs a notice.
