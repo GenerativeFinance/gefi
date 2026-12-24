@@ -110,12 +110,41 @@ if (url) describe("project backtests over HTTP", () => {
     const change = (work: (input: any) => void) => { const copy = structuredClone(inputs["steady-momentum"]); work(copy); return copy; };
     for (const [code, input] of [["DATA_NOT_PERMITTED", change(i => { i.feed.classification = "customer"; })], ["SAME_BAR_FILL", change(i => { i.plan.costs.latencyBars = 0; })],
       ["COSTS_REQUIRED", change(i => { Object.assign(i.plan.costs, { feeBps: "0", halfSpreadBps: "0", impactBpsPerParticipation: "0" }); })], ["AFTER_CUTOFF", change(i => { i.plan.informationCutoff = "2027-02-01T00:00:00Z"; })],
-      ["INPUT_FIELDS", change(i => { i.code = "import os"; })]] as const) {
+      ["PLAN_INVALID", change(i => { i.plan.informationCutoff = "31 December 2020"; })]] as const) {
       expect(await call(AUTHOR, "POST", "/previews", input), code).toMatchObject({ status: 400, body: { error: "input_refused", detail: { code } } });
       expect(await save("refused", input), code).toMatchObject({ status: 400, body: { detail: { code } } });
     }
-    expect((await call(AUTHOR, "POST", "/previews", "text")).body).toEqual({ error: "request_invalid" });
+    // A slip in one entry names that entry, and is never reported as an outage.
+    for (const [field, value] of [["plan.costs.feeBps", ""], ["plan.costs.feeBps", "1,5"], ["plan.costs.feeBps", "-1"], ["plan.costs.feeBps", "1e30000000"], ["plan.blockLength", null], ["plan.blockLength", 1e21], ["maxOrders", 1.5], ["feed.id", "a b"]] as const) {
+      const input = change(i => { const path = field.split("."), last = path.pop()!; path.reduce((at, name) => at[name], i)[last] = value; });
+      const refused = { status: 400, body: { error: "input_refused", detail: { code: "FIELD_INVALID", field } } };
+      expect(await call(AUTHOR, "POST", "/previews", input), field).toEqual(refused);
+      expect(await save("refused", input), field).toEqual(refused);
+    }
+    expect((await call(AUTHOR, "POST", "/previews", change(i => { i.code = "import os"; }))).body.detail).toEqual({ code: "FIELD_INVALID", field: "" });
+    let deep: unknown = 1; for (let i = 0; i < 1_000; i++) deep = [deep];
+    for (const given of ["text", deep, null]) expect((await call(AUTHOR, "POST", "/previews", given)).status).toBe(400);
     expect((await call(READER, "GET", "/studies/refused/versions/1")).status).toBe(404);
+  }, 60_000);
+
+  it("text the database cannot read back is refused before it is saved", async () => {
+    const input = inputs["steady-momentum"];
+    for (const name of ["a\u0000b", "a\ud800b"]) {
+      expect(await call(AUTHOR, "POST", "/studies/poison/versions", saving(input, null, name))).toEqual({ status: 400, body: { error: "request_invalid" } });
+      expect(await call(AUTHOR, "POST", "/studies/poison/versions", { ...saving(input), changeReason: name })).toEqual({ status: 400, body: { error: "request_invalid" } });
+    }
+    // The same characters written out, a full pair and other scripts are ordinary text.
+    for (const [i, name] of ["\\u0000 is a NUL", "Étude 📈 研究"].entries()) expect((await call(AUTHOR, "POST", `/studies/text-${i}/versions`, saving(input, null, name))).status).toBe(201);
+    const list = await call(READER, "GET", "");
+    expect(list.status).toBe(200);
+    expect(list.body.studies.map((row: any) => row.name)).toEqual(expect.arrayContaining(["\\u0000 is a NUL", "Étude 📈 研究"]));
+  }, 60_000);
+
+  it("tells the fifth preview at once to try again, and recovers", async () => {
+    const answers = await Promise.all(Array.from({ length: 12 }, () => real.preview(inputs["steady-momentum"])));
+    expect(answers.filter(row => "reason" in row && row.reason === "backtest_busy")).toHaveLength(8);
+    expect(await call(AUTHOR, "POST", "/previews", inputs["steady-momentum"], undefined, { ...real, preview: async () => ({ reason: "backtest_busy" }) })).toMatchObject({ status: 429, body: { error: "backtest_busy" } });
+    expect(await call(AUTHOR, "POST", "/previews", inputs["steady-momentum"])).toMatchObject({ status: 200 });
   }, 60_000);
 
   it("compares two builds on two feeds, shows the reversal and refuses what cannot be compared", async () => {
