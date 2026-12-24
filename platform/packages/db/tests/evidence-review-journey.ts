@@ -315,7 +315,7 @@ async function checkExport(fixture: Fixture, bundle: { bundleDigest: string }) {
         expect(text(kept.get("summary.md")!)).toContain(`The output is withheld (\`${reason}\``);
         expect(text(kept.get("summary.md")!)).not.toContain("[^1]");
       } finally {
-        await direct(tx => tx`delete from domain_dataset_policies where organization_id=${org} and project_id=${project} and id=${row.id}`);
+        await direct(tx => tx`delete from domain_dataset_policies where organization_id=${org} and project_id=${project} and id=${row.id as string}`);
       }
     }
   } finally {
