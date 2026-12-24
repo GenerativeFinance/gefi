@@ -1,9 +1,10 @@
 # ADR-0002: Deployment target and identity
 
-- **Status: Accepted for the four day-15 rows.** On 23 December 2026 the owner decided
+- **Status: Accepted.** On 23 December 2026 the owner decided
   [1256-2, 1256-3 and 1256-4](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579)
   (sections 3 to 5) and [hosting, 1256-1](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8008708085) (section 2).
-  The day-45 rows (sections 6 to 10) are proposals and are not decided.
+  On 24 December 2026 they decided the day-45 rows,
+  [1256-5 to 1256-9](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917) (sections 6 to 10).
 - Merged to `main` on 15 December 2026 (#1351, merge `fa81f526`) **as a proposal only**. Merging
   it recorded no answer: on that date #1256 had no owner comment and no default had applied.
 - Decision issue: #1256. Register rows 1256-1 to 1256-9 in `decisions.md`.
@@ -20,7 +21,7 @@ records "go" and a separate change, reviewed under that gate, lifts it.
    #1250 records each "default applied, not decided" on or after that date.
 2. A follow-up PR amends this ADR with each answer. All four day-15 rows are answered
    (status above).
-3. The day-45 rows (sections 6 to 10) are amended the same way by 28 January 2027.
+3. The day-45 rows (sections 6 to 10) are amended the same way. All five are answered (status above).
 
 A recommended default below is a proposal from #1256. It is not an answer, and it cannot
 apply before its date.
@@ -59,7 +60,8 @@ apply before its date.
 ## 2. Hosting (row 1256-1; day 15)
 
 **Decided 23 December 2026: (a).** This authorizes no provisioning, spending, deployment or Worker
-deletion. The region is row 1256-5 and is open.
+deletion. The region is row 1256-5
+(section 6). For staging, the owner chose [Google Cloud, Frankfurt](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8033958604) (`europe-west3`).
 
 | Option | What changes | Compatibility evidence | Risk |
 |---|---|---|---|
@@ -105,6 +107,10 @@ lists; removing it is a separate change.
 
 ## 6. Region (row 1256-5; day 45)
 
+**Decided 24 December 2026: the proposed default** ([answer](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917)). Row 1254-2 is the home
+jurisdiction only, and which one that is has not been recorded, so the production region has no
+name yet. Staging is in Google Cloud, Frankfurt.
+
 Options: any single region. Proposed default: one region in the #1254 jurisdiction (row
 1254-2), unless the first partners need another. Cross-region routing needs a #1257 data-class
 answer (row 1257-1). Affected: the API, database, relay and backups (#1284). Evidence: none
@@ -112,6 +118,8 @@ needed until a provider is chosen; the transitional `gefi-api` Worker's `eu` and
 environments are not a region decision.
 
 ## 7. Tenancy (row 1256-6; day 45)
+
+**Decided 24 December 2026: (c)** ([answer](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917)).
 
 | Option | Compatibility evidence |
 |---|---|
@@ -121,17 +129,24 @@ environments are not a region decision.
 
 ## 8. Record bytes (row 1256-7; day 45)
 
+**Decided 24 December 2026: PostgreSQL for now** ([answer](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917)).
+
 PostgreSQL for now (proposed default; `schema.ts` L276-L282). An object store is filed only
 when #1257 allows a public source or customer files (rows 1257-1, 1257-3). D-04 stays open
 until then.
 
 ## 9. Rate-limit store (row 1256-8; day 45)
 
+**Decided 24 December 2026: the Node API, keyed by verified subject** ([answer](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917)).
+
 Options: the Worker, or the Node API. Proposed default: the Node API, keyed by verified
 subject. Evidence: no rate limiting exists in `apps/api/src` today, so either option is new
 code; keying by verified subject needs the verifier output of section 4.
 
 ## 10. Secret store (row 1256-9; day 45)
+
+**Decided 24 December 2026: the proposed default** ([answer](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917)). For staging, the region's
+secret manager is Google's Secret Manager. This creates no store and approves no spending.
 
 Proposed default: the chosen region's secret manager for the API and database; Cloudflare
 secrets stay for Pages and `gefi-auth`. #1282 fills its target column; #1283 references it.

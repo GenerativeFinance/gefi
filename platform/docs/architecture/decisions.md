@@ -7,14 +7,13 @@ files that do). Session 01 maintains this file; other sessions submit updates to
 than starting another register.
 
 Snapshot: 24 December 2026 (day 10 of the plan), `main` at `a81d2693`; issue comments read on
-24 December (evidence keys in section 1). **Thirty-five of the 44 questions in #1254 to #1258 have an
-owner answer**: all of #1254 (1254-1 to 1254-6), all of #1255 (1255-1a to 1255-3c), hosting,
-identity provider, token verifier and session issuer (1256-1 to 1256-4), data held before the gate
-and retention after it (1257-1, 1257-2), and the whole evidence and gate policy (1258-1 to 1258-9).
-Counsel has not reviewed the six #1254 answers or the two #1257 answers, and legal has not reviewed
-the four answers to #1255 part 2. No default applies: the one that did, for the partner-results
-store (1255-2d) from 15 December 2026, was replaced by the owner's answer on 24 December. The other
-9 questions are open, and their default date is 28 January 2027.
+24 December (evidence keys in section 1). **Forty of the 44 questions in #1254 to #1258 have an
+owner answer**: all of #1254, #1255, #1256 and #1258, and data held before the gate and retention
+after it (1257-1, 1257-2). Counsel has not reviewed the six #1254 answers or the two #1257 answers,
+and legal has not reviewed the four answers to #1255 part 2. No default applies: the one that did,
+for the partner-results store (1255-2d) from 15 December 2026, was replaced by the owner's answer on
+24 December. The other 4 questions (1257-3 to 1257-6) are open, and their default date is
+28 January 2027.
 [`decision-request-2026-12-23.md`](decision-request-2026-12-23.md) asks for them in one place.
 
 ## How to read and update a row
@@ -48,12 +47,14 @@ store (1255-2d) from 15 December 2026, was replaced by the owner's answer on 24 
 
 | Key | What was read | Result |
 |---|---|---|
-| E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 24 Dec 2026 | All six rows of #1254 are answered (E-1254A); its other comment is a work claim. All 14 rows of #1255 are answered (E-1255A to E-1255E). #1256 and #1257 each have an answer to some of their rows (E-1256A, E-1256B, E-1257A); their other rows have none. All nine rows of #1258 are answered (E-1258A, E-1258B). [An input on a Cloudflare option](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7746283434) on #1256 is not an answer. |
+| E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 24 Dec 2026 | All six rows of #1254 are answered (E-1254A); its other comment is a work claim. All 14 rows of #1255 are answered (E-1255A to E-1255E). All nine rows of #1256 are answered (E-1256A to E-1256D). #1257 has an answer to two of its rows (E-1257A); its other rows have none. All nine rows of #1258 are answered (E-1258A, E-1258B). [An input on a Cloudflare option](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7746283434) on #1256 is not an answer. |
 | E-1254A | [#1254 comment 8034925639](https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639), 24 Dec 2026 | The owner's answer to all six rows, given in their Session S01 chat and recorded by that session: the proposed defaults, accepted. It says counsel has not reviewed them and that which jurisdiction is "home" was not asked. It registers nothing and approves no spending. |
 | E-1255A | [#1255 comment 7973674981](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-7973674981), 23 Dec 2026 | The repository owner's answer to the first row of part 1, given in their Session 06 chat and recorded by that session on their behalf. The comment says the other six rows and parts 2 and 3 were not asked; the catalogue row was answered later (E-1255B). |
 | E-1255B | [#1255 comment 8008717545](https://github.com/GenerativeFinance/gefi/issues/1255#issuecomment-8008717545), 23 Dec 2026 | The owner's answer to the catalogue row, given in their Session 10 chat and recorded by that session. The other open rows were not asked. |
 | E-1256A | [#1256 comment 7973674579](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579), 23 Dec 2026 | The owner's answer to three day-15 rows, recorded the same way. Hosting was answered later (E-1256B). It changes no configuration, and the test sign-in it depends on has not been run. |
-| E-1256B | [#1256 comment 8008708085](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8008708085), 23 Dec 2026 | The owner's answer to the hosting row, recorded by Session 06. All four day-15 rows are answered; every day-45 row, the region included, is open. |
+| E-1256B | [#1256 comment 8008708085](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8008708085), 23 Dec 2026 | The owner's answer to the hosting row, recorded by Session 06. All four day-15 rows are answered. The day-45 rows were answered later (E-1256D). |
+| E-1256C | [#1256 comment 8033958604](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8033958604), 24 Dec 2026 | The owner's choice of Google Cloud, Frankfurt (`europe-west3`) for staging. It says the production region still depends on #1254, and authorizes no provisioning or spending. |
+| E-1256D | [#1256 comment 8041106917](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917), 24 Dec 2026 | The owner's answer to rows 5 to 9, given in their Session S01 chat and recorded by that session: the proposed defaults, accepted. It authorizes no provisioning, spending or deployment, and says the test sign-in and the name of the production region are still open. |
 | E-1257A | [#1257 comment 8008719445](https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8008719445) and [comment 8008887403](https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8008887403), 23 Dec 2026 | The owner's answer to rows 1 and 2, given in their Session 10 chat. The comments report no counsel review, which #1257 asks for, and say that legal review of the retention table (#1253) is open. Rows 3 to 6 were not asked. |
 | E-1258A | [#1258 comment 7973674200](https://github.com/GenerativeFinance/gefi/issues/1258#issuecomment-7973674200), 23 Dec 2026 | The owner's answer to rows 1 to 4, recorded the same way: the proposed defaults, accepted. Rows 5 to 9 were answered later (E-1258B). |
 | E-1258B | [#1258 comment 8008707435](https://github.com/GenerativeFinance/gefi/issues/1258#issuecomment-8008707435), 23 Dec 2026 | The owner's answer to rows 5 to 9, given in their Session 06 chat and recorded by that session: the proposed defaults, accepted. It names no reviewer, commissions no test and approves no spending. |
@@ -130,25 +131,25 @@ was named and no partner result existed.
 Source: <https://github.com/GenerativeFinance/gefi/issues/1256>. Decider: owner. Record:
 `ADR-0002-deployment-and-identity.md`, merged on 15 December 2026 as a **proposal**
 (E-ADR2). Merging it decided nothing. The owner answered rows 1256-1 to 1256-4 on 23 December
-2026 (E-1256A, E-1256B), and the ADR now says so.
+2026 (E-1256A, E-1256B) and rows 1256-5 to 1256-9 on 24 December (E-1256D), and the ADR now says so.
 
 | Row | Question | Decider | Default from | Proposed default (decided only where the status says answered) | Status | Evidence | Downstream |
 |---|---|---|---|---|---|---|---|
-| [1256-1](https://github.com/GenerativeFinance/gefi/issues/1256) | Hosting | Owner | 29 Dec 2026 | Web on Pages; API, workers and PostgreSQL in one managed region; retire the `gefi-api` and `gefi-compliance` deploy jobs and any deployed root Jekyll Worker `gefi` | **answered** 23 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8008708085). It authorizes no provisioning, spending, deployment or Worker deletion | E-1256B, E-ADR2 | #1283, #1284, #1291 PR 2 |
+| [1256-1](https://github.com/GenerativeFinance/gefi/issues/1256) | Hosting | Owner | 29 Dec 2026 | Web on Pages; API, workers and PostgreSQL in one managed region; retire the `gefi-api` and `gefi-compliance` deploy jobs and any deployed root Jekyll Worker `gefi` | **answered** 23 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8008708085). It authorizes no provisioning, spending, deployment or Worker deletion. For staging, the region provider is [Google Cloud](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8033958604) | E-1256B, E-1256C, E-ADR2 | #1283, #1284, #1291 PR 2 |
 | [1256-2](https://github.com/GenerativeFinance/gefi/issues/1256) | Identity provider and MFA | Owner | 29 Dec 2026 | Google OIDC (#1205) with an enforced MFA value; GitHub OAuth in development only | **answered** 23 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579); MFA enforcement stays off until a test sign-in shows whether Google's ID token carries `amr` or `acr`. If it carries neither, the provider becomes a managed one before #1287 | E-1256A, E-ADR2 | #1272, #1273, #61 |
 | [1256-3](https://github.com/GenerativeFinance/gefi/issues/1256) | Token verifier | Owner | 29 Dec 2026 | The `gefi-auth` Worker with an issuer allowlist and the MFA check | **answered** 23 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579) | E-1256A, E-ADR2 | #1272 |
 | [1256-4](https://github.com/GenerativeFinance/gefi/issues/1256) | Session issuer | Owner | 29 Dec 2026 | `apps/web`, as since #1205 | **answered** 23 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579) | E-1256A, E-ADR2 | #1273 |
-| [1256-5](https://github.com/GenerativeFinance/gefi/issues/1256) | Region | Owner | 28 Jan 2027 | One region in the #1254 jurisdiction | open | E-1256, E-ADR2 | #1284 |
-| [1256-6](https://github.com/GenerativeFinance/gefi/issues/1256) | Tenancy | Owner | 28 Jan 2027 | Per-organisation deployments for pilots, row-level security enforced anyway | open | E-1256, E-ADR2 | #1274 |
-| [1256-7](https://github.com/GenerativeFinance/gefi/issues/1256) | Record bytes | Owner | 28 Jan 2027 | PostgreSQL for now | open | E-1256, E-ADR2 | #1253 |
-| [1256-8](https://github.com/GenerativeFinance/gefi/issues/1256) | Rate-limit store | Owner | 28 Jan 2027 | The Node API, keyed by verified subject | open | E-1256, E-ADR2 | held headers-and-limits item |
-| [1256-9](https://github.com/GenerativeFinance/gefi/issues/1256) | Secret store | Owner | 28 Jan 2027 | The region's secret manager for the API and database; Cloudflare secrets for Pages and `gefi-auth` | open | E-1256, E-ADR2 | #1282, #1283 |
+| [1256-5](https://github.com/GenerativeFinance/gefi/issues/1256) | Region | Owner | 28 Jan 2027 | One region in the #1254 jurisdiction | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917), unless the first partners need another. This is the production rule; the region has no name until the home jurisdiction does (1254-2). Staging is [Google Cloud Frankfurt](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8033958604) | E-1256C, E-1256D, E-ADR2 | #1284 |
+| [1256-6](https://github.com/GenerativeFinance/gefi/issues/1256) | Tenancy | Owner | 28 Jan 2027 | Per-organisation deployments for pilots, row-level security enforced anyway | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917) | E-1256D, E-ADR2 | #1274 |
+| [1256-7](https://github.com/GenerativeFinance/gefi/issues/1256) | Record bytes | Owner | 28 Jan 2027 | PostgreSQL for now | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917) | E-1256D, E-ADR2 | #1253 |
+| [1256-8](https://github.com/GenerativeFinance/gefi/issues/1256) | Rate-limit store | Owner | 28 Jan 2027 | The Node API, keyed by verified subject | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917) | E-1256D, E-ADR2 | held headers-and-limits item |
+| [1256-9](https://github.com/GenerativeFinance/gefi/issues/1256) | Secret store | Owner | 28 Jan 2027 | The region's secret manager for the API and database; Cloudflare secrets for Pages and `gefi-auth` | **answered** 24 Dec 2026: [as proposed](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-8041106917); for staging that is Google's Secret Manager. It creates no store and approves no spending | E-1256D, E-ADR2 | #1282, #1283 |
 
 ### #1257 · Data classes, sources, language models, federation
 
 Source: <https://github.com/GenerativeFinance/gefi/issues/1257>. Decider: owner with
-counsel. Answer by and default from: 28 Jan 2027 (day 45). The issue is `state:blocked`
-until #1254 is settled.
+counsel. Answer by and default from: 28 Jan 2027 (day 45). The issue was filed as
+`state:blocked` until #1254 is settled; the owner answered #1254 on 24 December 2026 (E-1254A).
 
 | Row | Question | Decider | Default from | Proposed default (decided only where the status says answered) | Status | Evidence | Downstream |
 |---|---|---|---|---|---|---|---|
@@ -190,9 +191,9 @@ Source: `migration-tasks.md` at
 | Row | Decision | Decider (accountable role) | Default from | Gate and safe state | Status | Evidence | Note |
 |---|---|---|---|---|---|---|---|
 | D-01 | Individual maintainers and CODEOWNERS | Repository maintainer | none | Before accepting live module ownership; do not invent GitHub accounts or approvers | open | E-D | 1255-1f records model owners for the pack only. |
-| D-02 | Web and API hosts, region, DNS window, rollback authority | Deployment | none | Before MIG-02 and MIG-06 promotion; no DNS or redirect changes | open | E-D, E-ADR2 | Asked again as 1256-1, 1256-5 and 1258-8; hosts are 1256-1 and rollback authority is 1258-8 (23 Dec 2026). The region and the DNS window are still open. |
+| D-02 | Web and API hosts, region, DNS window, rollback authority | Deployment | none | Before MIG-02 and MIG-06 promotion; no DNS or redirect changes | open | E-D, E-ADR2 | Asked again as 1256-1, 1256-5 and 1258-8; hosts are 1256-1 and rollback authority is 1258-8 (23 Dec 2026). The region rule is 1256-5 (24 Dec 2026). The production region's name and the DNS window are still open. |
 | D-03 | Canonical identity provider, subject linking, service audiences | Identity and shared contracts (#58, #61, #62) | none | As written on 1 Dec 2026: "Canonical demo auth remains a blocker; no silent transitional-provider reuse or email-based account merging" | open | E-D, E-ADR2 | Asked again as 1256-2 to 1256-4. Since #1205 (merged 12 Dec 2026) Google OIDC sign-in exists on `main`; that is implemented code. The owner's decision on the provider, verifier and session issuer is 1256-2 to 1256-4 (23 Dec 2026). Subject linking and service audiences are still open. |
-| D-04 | Artifact backend and regions, access, retention, digest migration | Persistence and deployment (#59, #68, #72, #93) | none | No assumed object existence or download authorization | open | E-D | Asked again as 1256-7, which is open, and 1257-2, whose retention answer still needs counsel. |
+| D-04 | Artifact backend and regions, access, retention, digest migration | Persistence and deployment (#59, #68, #72, #93) | none | No assumed object existence or download authorization | open | E-D | Asked again as 1256-7, answered on 24 Dec 2026 (PostgreSQL for now), and 1257-2, whose retention answer still needs counsel. |
 | D-05 | Slug and ID collisions, intentionally retired features | Registry and product UI (#81, MIG-07) | none | Before aliases; source generation remains part of identity | open | E-D | — |
 | D-06 | Participant administration, transport, non-collusion assumptions | Participants and security (#79) | none | Before a real-data pilot; multi-client demos are not independent institutions | open | E-D | Deferred by the 1257-6 proposal; still open. |
 
@@ -282,3 +283,4 @@ outside this file, and on PR #1350's branch. Details: `doc-corrections-2026-12-1
 | 24 Dec 2026 | The three rows of #1255 part 3 recorded as answered: 1255-3a, 1255-3b and 1255-3c. The decision request now asks for the 18 open rows. No default applied. | Refs #1255, #1259, #1291, #1295 |
 | 24 Dec 2026 | All six rows of #1254 recorded as answered by the owner: 1254-1 to 1254-6. Counsel has not reviewed them, and the home jurisdiction is not recorded. The decision request now asks for the 12 open rows. No default applied. | Refs #1254, #1251, #1257, #1288, #1291 |
 | 24 Dec 2026 | The four rows of #1255 part 2 recorded as answered by the owner: 1255-2a to 1255-2d, and row 90-2 with 1255-2b. The answer to 1255-2d replaces the default applied on 15 Dec 2026. Legal has not reviewed them. The decision request now asks for the 9 open rows. | Refs #1255, #90, #106, #1233, #1251 |
+| 24 Dec 2026 | Rows 1256-5 to 1256-9 recorded as answered by the owner, and the staging provider and region noted on 1256-1 and 1256-5. ADR-0002 marked accepted for all nine rows. The decision request now asks for the 4 open rows, 1257-3 to 1257-6. No default applied. | Refs #1256, #1274, #1282, #1283, #1284 |
