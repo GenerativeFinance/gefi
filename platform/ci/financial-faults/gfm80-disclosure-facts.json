@@ -1,0 +1,456 @@
+{
+  "model": "GF-M80",
+  "module": "gefi_quant/disclosure_facts.py",
+  "producerVersion": "disclosure-facts-1.1.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "disclosure_facts.py",
+      "old": "len(rows) <= 32",
+      "new": "len(rows) <= 32",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "version-limit",
+      "rule": "there are at most 32 versions",
+      "file": "disclosure_facts.py",
+      "old": "len(rows) <= 32",
+      "new": "len(rows) <= 33",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_versions"
+      ]
+    },
+    {
+      "id": "version-twice",
+      "rule": "a version name is used once",
+      "file": "disclosure_facts.py",
+      "old": "vid in out or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_versions"
+      ]
+    },
+    {
+      "id": "status-unknown",
+      "rule": "a version is approved or a draft",
+      "file": "disclosure_facts.py",
+      "old": " or v[\"status\"] not in (\"approved\", \"draft\")",
+      "new": "",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_versions"
+      ]
+    },
+    {
+      "id": "line-limit",
+      "rule": "a version has at most 64 lines",
+      "file": "disclosure_facts.py",
+      "old": "len(v[\"lines\"]) > 64",
+      "new": "len(v[\"lines\"]) > 65",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_versions"
+      ]
+    },
+    {
+      "id": "line-twice",
+      "rule": "a figure appears once",
+      "file": "disclosure_facts.py",
+      "old": "                raise NumericalError(\"DUPLICATE_LINE\", m)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_versions"
+      ]
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency code is checked",
+      "file": "disclosure_facts.py",
+      "old": "    format_money(\"0\", currency, digits)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_versions"
+      ]
+    },
+    {
+      "id": "period-order",
+      "rule": "the earlier period ends before the later starts",
+      "file": "disclosure_facts.py",
+      "old": "prior_p[\"end\"] >= current_p[\"start\"]",
+      "new": "prior_p[\"end\"] > current_p[\"start\"]",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_periods"
+      ]
+    },
+    {
+      "id": "other-period",
+      "rule": "a version for a third period is refused",
+      "file": "disclosure_facts.py",
+      "old": "            raise NumericalError(\"FINANCIAL_PERIOD_MISMATCH\", v[\"versionId\"])",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_periods"
+      ]
+    },
+    {
+      "id": "draft-head",
+      "rule": "only an approved version is used",
+      "file": "disclosure_facts.py",
+      "old": "v[\"period\"] == wanted and v[\"status\"] == \"approved\"",
+      "new": "v[\"period\"] == wanted",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_fixture_cases",
+        "test_disclosure_facts.DisclosureFactsTests.test_numeric_agreement_and_restatement_facts",
+        "test_disclosure_facts.DisclosureFactsTests.test_obsolete_versions_periods_and_invalid_inputs",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_identical_to_1_0_0_wherever_1_0_0_selected_a_head",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_longer_draft_runs_and_drafts_above_a_head",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_revision_must_match_the_archive",
+        "test_disclosure_limits.DisclosureLimitTests.test_versions"
+      ]
+    },
+    {
+      "id": "line-added-hidden",
+      "rule": "an added line is a restatement",
+      "file": "disclosure_facts.py",
+      "old": "sorted(set(head[\"lines\"]) | set(old[\"lines\"]))",
+      "new": "sorted(set(old[\"lines\"]))",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_restatement_adds_and_removes_figures"
+      ]
+    },
+    {
+      "id": "line-removed-hidden",
+      "rule": "a removed line is a restatement",
+      "file": "disclosure_facts.py",
+      "old": "sorted(set(head[\"lines\"]) | set(old[\"lines\"]))",
+      "new": "sorted(set(head[\"lines\"]))",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_restatement_adds_and_removes_figures"
+      ]
+    },
+    {
+      "id": "added-removed-swapped",
+      "rule": "added and removed are not mixed up",
+      "file": "disclosure_facts.py",
+      "old": "\"line_added\" if a is None else \"line_removed\"",
+      "new": "\"line_removed\" if a is None else \"line_added\"",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_restatement_adds_and_removes_figures"
+      ]
+    },
+    {
+      "id": "restatement-sign",
+      "rule": "a restatement is new less old",
+      "file": "disclosure_facts.py",
+      "old": "money(fid, m, b - a, severity",
+      "new": "money(fid, m, a - b, severity",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_numeric_agreement_and_restatement_facts",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_reported_chain_selects_v3_and_restates_against_v1",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_revision_must_match_the_archive"
+      ]
+    },
+    {
+      "id": "restatement-period",
+      "rule": "a restatement names its period",
+      "file": "disclosure_facts.py",
+      "old": "(cur, cur_old, \"current\"), (pri, pri_old, \"prior\")",
+      "new": "(cur, cur_old, \"prior\"), (pri, pri_old, \"current\")",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_fixture_cases",
+        "test_disclosure_facts.DisclosureFactsTests.test_numeric_agreement_and_restatement_facts",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_reported_chain_selects_v3_and_restates_against_v1",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_revision_must_match_the_archive",
+        "test_disclosure_limits.DisclosureLimitTests.test_restatement_adds_and_removes_figures"
+      ]
+    },
+    {
+      "id": "new-metric-reason",
+      "rule": "a figure without an earlier value says so",
+      "file": "disclosure_facts.py",
+      "old": "\"metric_absent_in_prior_period\" if a is None",
+      "new": "\"metric_absent_in_prior_period\" if b is None",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_figures_in_only_one_period"
+      ]
+    },
+    {
+      "id": "dropped-metric-hidden",
+      "rule": "a figure that disappears is reported",
+      "file": "disclosure_facts.py",
+      "old": "sorted(set(cur[\"lines\"]) | set(pri[\"lines\"]))",
+      "new": "sorted(set(cur[\"lines\"]))",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_figures_in_only_one_period"
+      ]
+    },
+    {
+      "id": "change-sign",
+      "rule": "a change is later less earlier",
+      "file": "disclosure_facts.py",
+      "old": "        d = b - a\n",
+      "new": "        d = a - b\n",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_fixture_cases",
+        "test_disclosure_facts.DisclosureFactsTests.test_numeric_agreement_and_restatement_facts",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_revision_must_match_the_archive",
+        "test_disclosure_limits.DisclosureLimitTests.test_directions_and_percentages"
+      ]
+    },
+    {
+      "id": "direction-flat",
+      "rule": "no change is called unchanged",
+      "file": "disclosure_facts.py",
+      "old": "\"unchanged\" if d == 0 else \"increase\" if d > 0",
+      "new": "\"increase\" if d >= 0",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_directions_and_percentages"
+      ]
+    },
+    {
+      "id": "direction-down",
+      "rule": "a fall is called a decrease",
+      "file": "disclosure_facts.py",
+      "old": "else \"increase\" if d > 0 else \"decrease\"",
+      "new": "else \"increase\"",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_directions_and_percentages"
+      ]
+    },
+    {
+      "id": "percent-negative-base",
+      "rule": "no percentage from a negative start",
+      "file": "disclosure_facts.py",
+      "old": "a == 0 or (a < 0) or (b < 0)",
+      "new": "a == 0 or (b < 0)",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_directions_and_percentages"
+      ]
+    },
+    {
+      "id": "percent-negative-end",
+      "rule": "no percentage to a negative end",
+      "file": "disclosure_facts.py",
+      "old": "a == 0 or (a < 0) or (b < 0)",
+      "new": "a == 0 or (a < 0)",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_directions_and_percentages"
+      ]
+    },
+    {
+      "id": "percent-base",
+      "rule": "the percentage is of the earlier value",
+      "file": "disclosure_facts.py",
+      "old": "rel = Fraction(d * 100, a)",
+      "new": "rel = Fraction(d * 100, b)",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_fixture_cases",
+        "test_disclosure_facts.DisclosureFactsTests.test_numeric_agreement_and_restatement_facts",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_revision_must_match_the_archive",
+        "test_disclosure_limits.DisclosureLimitTests.test_directions_and_percentages"
+      ]
+    },
+    {
+      "id": "filing-period",
+      "rule": "the earlier filing covers the earlier period",
+      "file": "disclosure_facts.py",
+      "old": "        raise NumericalError(\"PRIOR_FILING_PERIOD\", \"priorFiling.period\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_obsolete_versions_periods_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "paragraph-limit",
+      "rule": "there are at most 128 paragraphs",
+      "file": "disclosure_facts.py",
+      "old": "len(pf[\"paragraphs\"]) <= 128",
+      "new": "len(pf[\"paragraphs\"]) <= 129",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_paragraphs"
+      ]
+    },
+    {
+      "id": "paragraph-twice",
+      "rule": "a paragraph name is used once",
+      "file": "disclosure_facts.py",
+      "old": "pid in pids or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_paragraphs"
+      ]
+    },
+    {
+      "id": "paragraph-length",
+      "rule": "a paragraph has at most 8,192 characters",
+      "file": "disclosure_facts.py",
+      "old": "len(p[\"text\"]) <= 8192",
+      "new": "len(p[\"text\"]) <= 8193",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_paragraphs"
+      ]
+    },
+    {
+      "id": "quantity-limit",
+      "rule": "a paragraph states at most 16 figures",
+      "file": "disclosure_facts.py",
+      "old": "len(p[\"statedQuantities\"]) > 16",
+      "new": "len(p[\"statedQuantities\"]) > 17",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_paragraphs"
+      ]
+    },
+    {
+      "id": "quantity-twice",
+      "rule": "a paragraph states a figure once",
+      "file": "disclosure_facts.py",
+      "old": "                raise NumericalError(\"DUPLICATE_QUANTITY\", f\"{pid}.{m}\")",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_paragraphs"
+      ]
+    },
+    {
+      "id": "stated-against-current",
+      "rule": "a stated figure is compared with the earlier period",
+      "file": "disclosure_facts.py",
+      "old": "now = pri[\"lines\"].get(m)",
+      "new": "now = cur[\"lines\"].get(m)",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_fixture_cases",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_revision_must_match_the_archive",
+        "test_disclosure_limits.DisclosureLimitTests.test_stated_figure_that_no_longer_exists"
+      ]
+    },
+    {
+      "id": "stated-unavailable",
+      "rule": "a figure that no longer exists is reported",
+      "file": "disclosure_facts.py",
+      "old": "\"metric_unavailable\" if now is None else \"agrees\"",
+      "new": "\"agrees\" if now is None else \"agrees\"",
+      "expectedFailingTests": [
+        "test_disclosure_limits.DisclosureLimitTests.test_stated_figure_that_no_longer_exists"
+      ]
+    },
+    {
+      "id": "restated-not-critical",
+      "rule": "a figure that no longer agrees is critical",
+      "file": "disclosure_facts.py",
+      "old": "severity=\"normal\" if status == \"agrees\" else \"critical\"",
+      "new": "severity=\"normal\"",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_prior_filing_paragraphs_are_digested_untrusted_data",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_limits.DisclosureLimitTests.test_stated_figure_that_no_longer_exists"
+      ]
+    },
+    {
+      "id": "review-not-needed",
+      "rule": "a paragraph with old figures needs review",
+      "file": "disclosure_facts.py",
+      "old": "| ({\"stated_quantities_refer_to_prior_period\"} if checks else set()))",
+      "new": "| set())",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_fixture_cases",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_revision_must_match_the_archive"
+      ]
+    },
+    {
+      "id": "instruction-hidden",
+      "rule": "text that gives orders is marked",
+      "file": "disclosure_facts.py",
+      "old": "bool(INSTRUCTION.search(p[\"text\"]))",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_fixture_cases",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_revision_must_match_the_archive"
+      ]
+    },
+    {
+      "id": "drafts-hidden",
+      "rule": "unused drafts are listed",
+      "file": "disclosure_facts.py",
+      "old": "if v[\"status\"] == \"draft\")",
+      "new": "if False)",
+      "expectedFailingTests": [
+        "test_disclosure_facts.DisclosureFactsTests.test_fixture_cases",
+        "test_disclosure_facts.DisclosureFactsTests.test_versioned_reference_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_correction_study_replays",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_frozen_1_0_0_study_replays_with_only_the_version_revised",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_longer_draft_runs_and_drafts_above_a_head",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_reported_chain_selects_v3_and_restates_against_v1",
+        "test_disclosure_facts_supersession.SupersessionThroughDrafts.test_revision_must_match_the_archive",
+        "test_disclosure_limits.DisclosureLimitTests.test_versions"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "version-limit",
+      "version-twice",
+      "status-unknown",
+      "line-limit",
+      "line-twice",
+      "currency-check",
+      "period-order",
+      "other-period",
+      "line-added-hidden",
+      "line-removed-hidden",
+      "added-removed-swapped",
+      "new-metric-reason",
+      "dropped-metric-hidden",
+      "direction-flat",
+      "direction-down",
+      "percent-negative-base",
+      "percent-negative-end",
+      "paragraph-limit",
+      "paragraph-twice",
+      "paragraph-length",
+      "quantity-limit",
+      "quantity-twice",
+      "stated-unavailable"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "period-order",
+      "new-metric-reason",
+      "dropped-metric-hidden",
+      "percent-negative-base"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_disclosure_limits",
+      "test_disclosure_facts",
+      "test_disclosure_facts_supersession"
+    ]
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "model": "GF-M77",
+  "module": "gefi_quant/credit_memo_facts.py",
+  "producerVersion": "credit-memo-facts-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "credit_memo_facts.py",
+      "old": "len(c[\"documents\"]) <= 32",
+      "new": "len(c[\"documents\"]) <= 32",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "document-limit",
+      "rule": "there are at most 32 documents",
+      "file": "credit_memo_facts.py",
+      "old": "len(c[\"documents\"]) <= 32",
+      "new": "len(c[\"documents\"]) <= 33",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_documents"
+      ]
+    },
+    {
+      "id": "document-twice",
+      "rule": "a document is used once",
+      "file": "credit_memo_facts.py",
+      "old": "            raise NumericalError(\"DUPLICATE_DOCUMENT\", ident)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_documents"
+      ]
+    },
+    {
+      "id": "role-unknown",
+      "rule": "the kind of document is known",
+      "file": "credit_memo_facts.py",
+      "old": "            raise NumericalError(\"DOCUMENT_ROLE\", ident)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_documents"
+      ]
+    },
+    {
+      "id": "line-limit",
+      "rule": "a document has at most 64 lines",
+      "file": "credit_memo_facts.py",
+      "old": "len(d[\"lines\"]) > 64",
+      "new": "len(d[\"lines\"]) > 65",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_documents"
+      ]
+    },
+    {
+      "id": "line-twice",
+      "rule": "a figure appears once in a document",
+      "file": "credit_memo_facts.py",
+      "old": "                raise NumericalError(\"DUPLICATE_LINE\", f\"{ident}.{metric}\")",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_documents"
+      ]
+    },
+    {
+      "id": "off-period-used",
+      "rule": "a document for another period is left out",
+      "file": "credit_memo_facts.py",
+      "old": "(docs if p == reporting else excluded).append(row)",
+      "new": "docs.append(row)",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_adverse_contradictory_and_offperiod_evidence_is_retained_critical",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_fixture_cases"
+      ]
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency code is checked",
+      "file": "credit_memo_facts.py",
+      "old": "    format_money(\"0\", currency, digits)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_documents"
+      ]
+    },
+    {
+      "id": "basis-mixed",
+      "rule": "forecasts and past figures stay apart",
+      "file": "credit_memo_facts.py",
+      "old": "observed.setdefault((d[\"basis\"], metric), {})[d[\"id\"]] = value",
+      "new": "observed.setdefault((d[\"basis\"], metric), {})[d[\"role\"]] = value",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_fixture_cases",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "conflict-first-wins",
+      "rule": "a disagreement is not settled silently",
+      "file": "credit_memo_facts.py",
+      "old": "next(iter(distinct)) if len(distinct) == 1 else None",
+      "new": "next(iter(distinct))",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_adverse_contradictory_and_offperiod_evidence_is_retained_critical",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_fixture_cases",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "conflict-not-listed",
+      "rule": "a disagreement is listed",
+      "file": "credit_memo_facts.py",
+      "old": "if len(distinct) > 1:",
+      "new": "if len(distinct) > 2:",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_fixture_cases",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "conflict-not-critical",
+      "rule": "a disagreeing figure is critical",
+      "file": "credit_memo_facts.py",
+      "old": "severity=\"critical\" if conflict else \"normal\"",
+      "new": "severity=\"normal\"",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_adverse_contradictory_and_offperiod_evidence_is_retained_critical",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "role-label",
+      "rule": "a figure shows its kind of document",
+      "file": "credit_memo_facts.py",
+      "old": "f\"role_{d['role']}\"",
+      "new": "\"role_financials\"",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "identity-limit",
+      "rule": "there are at most 32 checks",
+      "file": "credit_memo_facts.py",
+      "old": "len(c[\"identities\"]) > 32",
+      "new": "len(c[\"identities\"]) > 33",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_checks"
+      ]
+    },
+    {
+      "id": "identity-twice",
+      "rule": "a check name is used once",
+      "file": "credit_memo_facts.py",
+      "old": "name in ids or ident[\"basis\"]",
+      "new": "ident[\"basis\"]",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_checks"
+      ]
+    },
+    {
+      "id": "identity-basis",
+      "rule": "a check has a known basis",
+      "file": "credit_memo_facts.py",
+      "old": " or ident[\"basis\"] not in (\"historical\", \"forecast\", \"scenario\"):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_checks"
+      ]
+    },
+    {
+      "id": "component-limit",
+      "rule": "a check has at most 32 parts",
+      "file": "credit_memo_facts.py",
+      "old": "len(ident[\"components\"]) <= 32",
+      "new": "len(ident[\"components\"]) <= 33",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_checks"
+      ]
+    },
+    {
+      "id": "component-sign",
+      "rule": "a subtracted part is subtracted",
+      "file": "credit_memo_facts.py",
+      "old": "parts += comp[\"sign\"] * v",
+      "new": "parts += v",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_figure_reconciliation_and_covenant_facts",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_fixture_cases",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "missing-part-zero",
+      "rule": "a missing part makes the check unavailable",
+      "file": "credit_memo_facts.py",
+      "old": "                missing.append((comp[\"metric\"], why))",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_missing_part_makes_the_check_unavailable"
+      ]
+    },
+    {
+      "id": "residual-sign",
+      "rule": "the gap is total less parts",
+      "file": "credit_memo_facts.py",
+      "old": "residual = total - parts",
+      "new": "residual = parts - total",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_fixture_cases",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_limits.CreditMemoLimitTests.test_opposite_gaps_do_not_cancel",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "gaps-cancel",
+      "rule": "gaps in two checks do not cancel out",
+      "file": "credit_memo_facts.py",
+      "old": "absolute += abs(residual)",
+      "new": "absolute += residual",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_opposite_gaps_do_not_cancel"
+      ]
+    },
+    {
+      "id": "no-checks-reconciled",
+      "rule": "without checks nothing is reconciled",
+      "file": "credit_memo_facts.py",
+      "old": "\"unavailable\" if unavailable or not identities else\n",
+      "new": "\"unavailable\" if unavailable else\n",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_nothing_is_reconciled_without_checks"
+      ]
+    },
+    {
+      "id": "unavailable-reconciled",
+      "rule": "an unavailable check is not reconciled",
+      "file": "credit_memo_facts.py",
+      "old": "\"unavailable\" if unavailable or not identities else\n",
+      "new": "\"unavailable\" if not identities else\n",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_fixture_cases",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_limits.CreditMemoLimitTests.test_missing_part_makes_the_check_unavailable",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "covenant-limit",
+      "rule": "there are at most 32 loan conditions",
+      "file": "credit_memo_facts.py",
+      "old": "len(c[\"covenants\"]) > 32",
+      "new": "len(c[\"covenants\"]) > 33",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_covenant_terms"
+      ]
+    },
+    {
+      "id": "covenant-twice",
+      "rule": "a condition name is used once",
+      "file": "credit_memo_facts.py",
+      "old": "name in cids or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_covenant_terms"
+      ]
+    },
+    {
+      "id": "covenant-comparison",
+      "rule": "a condition is a maximum or a minimum",
+      "file": "credit_memo_facts.py",
+      "old": "cov[\"comparison\"] not in (\"max\", \"min\") or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_covenant_terms"
+      ]
+    },
+    {
+      "id": "covenant-basis",
+      "rule": "a condition has a known basis",
+      "file": "credit_memo_facts.py",
+      "old": " or cov[\"basis\"] not in (\n            \"historical\", \"forecast\", \"scenario\"):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_covenant_terms"
+      ]
+    },
+    {
+      "id": "denominator-zero",
+      "rule": "a zero denominator gives no ratio",
+      "file": "credit_memo_facts.py",
+      "old": "None if den > 0 else",
+      "new": "None if den >= 0 else",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_zero_denominator"
+      ]
+    },
+    {
+      "id": "denominator-negative",
+      "rule": "a negative denominator gives no ratio",
+      "file": "credit_memo_facts.py",
+      "old": "None if den > 0 else",
+      "new": "None if den != 0 else",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_missing_metric_and_nonpositive_denominator_are_undetermined"
+      ]
+    },
+    {
+      "id": "max-boundary",
+      "rule": "a ratio at the maximum passes",
+      "file": "credit_memo_facts.py",
+      "old": "ok = value <= threshold",
+      "new": "ok = value < threshold",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_ratio_exactly_at_the_limit_passes"
+      ]
+    },
+    {
+      "id": "min-boundary",
+      "rule": "a ratio at the minimum passes",
+      "file": "credit_memo_facts.py",
+      "old": "else value >= threshold",
+      "new": "else value > threshold",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_ratio_exactly_at_the_limit_passes"
+      ]
+    },
+    {
+      "id": "headroom-sign",
+      "rule": "room under a maximum is the limit less the ratio",
+      "file": "credit_memo_facts.py",
+      "old": "headroom = threshold - value if",
+      "new": "headroom = value - threshold if",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_figure_reconciliation_and_covenant_facts",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_fixture_cases",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_limits.CreditMemoLimitTests.test_headroom_says_when_it_is_rounded",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "headroom-min-sign",
+      "rule": "room over a minimum is the ratio less the limit",
+      "file": "credit_memo_facts.py",
+      "old": "== \"max\" else value - threshold",
+      "new": "== \"max\" else threshold - value",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    },
+    {
+      "id": "headroom-rounding",
+      "rule": "a rounded headroom says so",
+      "file": "credit_memo_facts.py",
+      "old": "qualifiers=([] if head_exact else",
+      "new": "qualifiers=([] if exact else",
+      "expectedFailingTests": [
+        "test_credit_memo_limits.CreditMemoLimitTests.test_headroom_says_when_it_is_rounded"
+      ]
+    },
+    {
+      "id": "breach-not-critical",
+      "rule": "a broken condition is critical",
+      "file": "credit_memo_facts.py",
+      "old": "severity=\"normal\" if ok else \"critical\",\n                          qualifiers=rounding",
+      "new": "severity=\"normal\",\n                          qualifiers=rounding",
+      "expectedFailingTests": [
+        "test_credit_memo_facts.CreditMemoFactsTests.test_adverse_contradictory_and_offperiod_evidence_is_retained_critical",
+        "test_credit_memo_facts.CreditMemoFactsTests.test_versioned_reference_study_replays",
+        "test_credit_memo_thresholds.CreditMemoThresholdTests.test_original_experiment_and_producer_replay_unchanged"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "document-limit",
+      "document-twice",
+      "role-unknown",
+      "line-limit",
+      "line-twice",
+      "currency-check",
+      "identity-limit",
+      "identity-twice",
+      "identity-basis",
+      "component-limit",
+      "missing-part-zero",
+      "gaps-cancel",
+      "no-checks-reconciled",
+      "covenant-limit",
+      "covenant-twice",
+      "covenant-comparison",
+      "covenant-basis",
+      "denominator-zero",
+      "max-boundary",
+      "min-boundary",
+      "headroom-rounding"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_credit_memo_limits",
+      "test_credit_memo_facts",
+      "test_credit_memo_thresholds"
+    ]
+  }
+}
