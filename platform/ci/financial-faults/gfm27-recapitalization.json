@@ -1,0 +1,522 @@
+{
+  "model": "GF-M27",
+  "module": "gefi_quant/recapitalization.py",
+  "producerVersion": "recapitalization-1.0.0 and recapitalization-1.1.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "recapitalization.py",
+      "old": "> 50",
+      "new": "> 50",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "facility-limit",
+      "rule": "at most 50 old loans",
+      "file": "recapitalization.py",
+      "old": "> 50",
+      "new": "> 51",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_no_leverage_on_a_loss_and_other_limits"
+      ]
+    },
+    {
+      "id": "duplicate-payoff",
+      "rule": "a loan is repaid once",
+      "file": "recapitalization.py",
+      "old": "        ids.add(identity)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_recapitalization.RecapTests.test_distribution_capped_and_duplicate_payoff",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "accrued-not-paid",
+      "rule": "accrued interest is repaid",
+      "file": "recapitalization.py",
+      "old": "[\"principalMinor\", \"accruedInterestMinor\", \"prepaymentFeeMinor\"]\n        )",
+      "new": "[\"principalMinor\", \"prepaymentFeeMinor\"]\n        )",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_recapitalization.RecapTests.test_distribution_capped_and_duplicate_payoff",
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_third_fault_batch.Recapitalization.test_every_old_loan_is_repaid",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "prepayment-fee-ignored",
+      "rule": "the prepayment fee is paid",
+      "file": "recapitalization.py",
+      "old": "[\"principalMinor\", \"accruedInterestMinor\", \"prepaymentFeeMinor\"]\n        )",
+      "new": "[\"principalMinor\", \"accruedInterestMinor\"]\n        )",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_recapitalization.RecapTests.test_distribution_capped_and_duplicate_payoff",
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_third_fault_batch.Recapitalization.test_every_old_loan_is_repaid",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "payoff-last-loan",
+      "rule": "payoffs add up",
+      "file": "recapitalization.py",
+      "old": "payoff += sum(",
+      "new": "payoff = sum(",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_every_old_loan_is_repaid",
+        "test_third_fault_batch.Recapitalization.test_no_leverage_on_a_loss_and_other_limits"
+      ]
+    },
+    {
+      "id": "before-last-loan",
+      "rule": "old principal adds up",
+      "file": "recapitalization.py",
+      "old": "before += _nonnegative",
+      "new": "before = _nonnegative",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_every_old_loan_is_repaid"
+      ]
+    },
+    {
+      "id": "debt-currency",
+      "rule": "the new debt is in the same currency",
+      "file": "recapitalization.py",
+      "old": "        debt[\"currency\"] != c[\"currency\"]\n        or ",
+      "new": "        ",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_the_new_debt_matches_the_transaction"
+      ]
+    },
+    {
+      "id": "debt-digits",
+      "rule": "the new debt uses the same units",
+      "file": "recapitalization.py",
+      "old": "        or debt[\"minorDigits\"] != c[\"minorDigits\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_the_new_debt_matches_the_transaction"
+      ]
+    },
+    {
+      "id": "debt-start",
+      "rule": "the new debt starts at closing",
+      "file": "recapitalization.py",
+      "old": "        or debt[\"periods\"][0][\"startDate\"] != c[\"closingDate\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_the_new_debt_matches_the_transaction"
+      ]
+    },
+    {
+      "id": "debt-opening-cash",
+      "rule": "opening cash is not counted twice",
+      "file": "recapitalization.py",
+      "old": "        or debt[\"openingCashMinor\"] != \"0\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_the_new_debt_matches_the_transaction"
+      ]
+    },
+    {
+      "id": "new-interest-arrears",
+      "rule": "new debt has no unpaid interest",
+      "file": "recapitalization.py",
+      "old": "f[\"openingUnpaidInterestMinor\"] != \"0\" or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_the_new_debt_matches_the_transaction"
+      ]
+    },
+    {
+      "id": "new-fee-arrears",
+      "rule": "new debt has no unpaid fees",
+      "file": "recapitalization.py",
+      "old": " or f[\"openingUnpaidFeesMinor\"] != \"0\"\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_the_new_debt_matches_the_transaction"
+      ]
+    },
+    {
+      "id": "new-debt-one-loan",
+      "rule": "new loans add up",
+      "file": "recapitalization.py",
+      "old": "sum(int(f[\"openingPrincipalMinor\"]) for f in debt[\"facilities\"])",
+      "new": "sum(int(f[\"openingPrincipalMinor\"]) for f in debt[\"facilities\"][:1])",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_every_new_loan_is_a_source"
+      ]
+    },
+    {
+      "id": "cash-not-a-source",
+      "rule": "opening cash is a source",
+      "file": "recapitalization.py",
+      "old": "checked(cash + equity + new)",
+      "new": "checked(equity + new)",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_recapitalization.RecapTests.test_distribution_capped_and_duplicate_payoff",
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_third_fault_batch.Recapitalization.test_every_new_loan_is_a_source",
+        "test_third_fault_batch.Recapitalization.test_every_old_loan_is_repaid",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "equity-not-a-source",
+      "rule": "new equity is a source",
+      "file": "recapitalization.py",
+      "old": "checked(cash + equity + new)",
+      "new": "checked(cash + new)",
+      "expectedFailingTests": [
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case"
+      ]
+    },
+    {
+      "id": "fees-not-a-use",
+      "rule": "fees are a use",
+      "file": "recapitalization.py",
+      "old": "mandatory = checked(payoff + fees)",
+      "new": "mandatory = checked(payoff)",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_recapitalization.RecapTests.test_distribution_capped_and_duplicate_payoff",
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_third_fault_batch.Recapitalization.test_every_old_loan_is_repaid",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "gap-negative",
+      "rule": "a gap is never negative",
+      "file": "recapitalization.py",
+      "old": "gap = max(0, mandatory - sources)",
+      "new": "gap = mandatory - sources",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_withholding_an_insufficient_distribution_keeps_the_funding_block",
+        "test_recapitalization.RecapTests.test_distribution_capped_and_duplicate_payoff",
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_no_equity_and_no_rounds",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_shock_applies_only_to_selected_facility",
+        "test_third_fault_batch.Recapitalization.test_every_old_loan_is_repaid",
+        "test_third_fault_batch.Recapitalization.test_nothing_is_withheld_when_nothing_was_proposed",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "distribution-with-gap",
+      "rule": "a gap stops the distribution",
+      "file": "recapitalization.py",
+      "old": "        0\n        if gap\n        else",
+      "new": "        0\n        if False\n        else",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: a gap means the sources are below the mandatory uses, so the amount left to distribute is already limited to zero. Acceptance is the owner's decision"
+    },
+    {
+      "id": "distribution-uncapped",
+      "rule": "a distribution is at most the request",
+      "file": "recapitalization.py",
+      "old": "min(requested, max(0, sources - mandatory - int(debt[\"reserveCashMinor\"])))",
+      "new": "max(0, sources - mandatory - int(debt[\"reserveCashMinor\"]))",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_withholding_an_insufficient_distribution_keeps_the_funding_block",
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_shock_applies_only_to_selected_facility",
+        "test_third_fault_batch.Recapitalization.test_nothing_is_withheld_when_nothing_was_proposed",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "distribution-uses-reserve",
+      "rule": "the reserve is kept",
+      "file": "recapitalization.py",
+      "old": " - int(debt[\"reserveCashMinor\"])",
+      "new": "",
+      "expectedFailingTests": [
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "retained-before-distribution",
+      "rule": "a distribution leaves the company",
+      "file": "recapitalization.py",
+      "old": "retained = max(0, sources - mandatory - distribution)",
+      "new": "retained = max(0, sources - mandatory)",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_recapitalization.RecapTests.test_distribution_capped_and_duplicate_payoff",
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "gross-leverage",
+      "rule": "leverage is net of cash",
+      "file": "recapitalization.py",
+      "old": "Fraction(new - retained, ebitda)",
+      "new": "Fraction(new, ebitda)",
+      "expectedFailingTests": [
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "leverage-negative-ebitda",
+      "rule": "no leverage without positive earnings",
+      "file": "recapitalization.py",
+      "old": "if ebitda > 0 else None",
+      "new": "if ebitda != 0 else None",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_no_leverage_on_a_loss_and_other_limits"
+      ]
+    },
+    {
+      "id": "leverage-zero-ebitda",
+      "rule": "no leverage without positive earnings",
+      "file": "recapitalization.py",
+      "old": "if ebitda > 0 else None",
+      "new": "if ebitda >= 0 else None",
+      "expectedFailingTests": [
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "headroom-sign",
+      "rule": "headroom is the limit less leverage",
+      "file": "recapitalization.py",
+      "old": "Fraction(cap, 1000000) - net",
+      "new": "net - Fraction(cap, 1000000)",
+      "expectedFailingTests": [
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "gap-status",
+      "rule": "a gap blocks the result",
+      "file": "recapitalization.py",
+      "old": "\"blocked_insufficient_refinancing\" if gap else \"computed\"",
+      "new": "\"computed\"",
+      "expectedFailingTests": [
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_blocked_recapitalization_withholds_rounds"
+      ]
+    },
+    {
+      "id": "unfulfilled-hidden",
+      "rule": "the unpaid part of the request is shown",
+      "file": "recapitalization.py",
+      "old": "\"unfulfilledDistributionMinor\": str(requested - distribution)",
+      "new": "\"unfulfilledDistributionMinor\": \"0\"",
+      "expectedFailingTests": [
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.Recapitalization.test_every_old_loan_is_repaid"
+      ]
+    },
+    {
+      "id": "schedule-without-cash",
+      "rule": "the new schedule starts with the retained cash",
+      "file": "recapitalization.py",
+      "old": "debt[\"openingCashMinor\"] = str(retained)",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_shock_applies_only_to_selected_facility",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "schedule-with-gap",
+      "rule": "no schedule with a gap",
+      "file": "recapitalization.py",
+      "old": "    if not gap:\n",
+      "new": "    if True:\n",
+      "expectedFailingTests": [
+        "test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "debt-funding-hidden",
+      "rule": "an unfunded schedule blocks the result",
+      "file": "recapitalization.py",
+      "old": "            result[\"computationStatus\"] = \"blocked_debt_funding\"\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_withholding_an_insufficient_distribution_keeps_the_funding_block",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_shock_applies_only_to_selected_facility",
+        "test_third_fault_batch.Recapitalization.test_nothing_is_withheld_when_nothing_was_proposed",
+        "test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap"
+      ]
+    },
+    {
+      "id": "request-not-validated",
+      "rule": "the request is a nonnegative amount",
+      "file": "recapitalization.py",
+      "old": "requested = _nonnegative(\n        c[\"requestedDistributionMinor\"], \"requestedDistributionMinor\"\n    )",
+      "new": "requested = int(c[\"requestedDistributionMinor\"])",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_no_leverage_on_a_loss_and_other_limits"
+      ]
+    },
+    {
+      "id": "v11-never-withholds",
+      "rule": "1.1.0 withholds an unfunded distribution",
+      "file": "recapitalization.py",
+      "old": "if withheld else proposed",
+      "new": "if False else proposed",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_withholding_an_insufficient_distribution_keeps_the_funding_block",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_shock_applies_only_to_selected_facility"
+      ]
+    },
+    {
+      "id": "v11-withholds-on-gap",
+      "rule": "only an unfunded schedule is withheld",
+      "file": "recapitalization.py",
+      "old": "proposed[\"computationStatus\"] == \"blocked_debt_funding\" and",
+      "new": "proposed[\"computationStatus\"] != \"computed\" and",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: a gap already sets the proposed distribution to zero, so nothing is left to withhold. Acceptance is the owner's decision"
+    },
+    {
+      "id": "v11-withheld-nothing",
+      "rule": "nothing is withheld when nothing was proposed",
+      "file": "recapitalization.py",
+      "old": " and proposed[\"distributionMinor\"] != \"0\"",
+      "new": "",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Recapitalization.test_nothing_is_withheld_when_nothing_was_proposed"
+      ]
+    },
+    {
+      "id": "v11-request-lost",
+      "rule": "the original request is shown",
+      "file": "recapitalization.py",
+      "old": "\"requestedDistributionMinor\": c[\"requestedDistributionMinor\"],",
+      "new": "\"requestedDistributionMinor\": \"0\" if withheld else c[\"requestedDistributionMinor\"],",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service"
+      ]
+    },
+    {
+      "id": "v11-unfulfilled",
+      "rule": "the unpaid part counts the withheld amount",
+      "file": "recapitalization.py",
+      "old": "str(int(c[\"requestedDistributionMinor\"]) - int(result[\"distributionMinor\"]))",
+      "new": "str(int(result[\"unfulfilledDistributionMinor\"]))",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service"
+      ]
+    },
+    {
+      "id": "v11-status-final",
+      "rule": "the status of the proposal is kept",
+      "file": "recapitalization.py",
+      "old": "\"proposedDistributionFundingStatus\": proposed[\"computationStatus\"]",
+      "new": "\"proposedDistributionFundingStatus\": result[\"computationStatus\"]",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service"
+      ]
+    },
+    {
+      "id": "input-changed",
+      "rule": "the supplied debt does not change",
+      "file": "recapitalization.py",
+      "old": "debt = deepcopy(c[\"proposedDebt\"])",
+      "new": "debt = c[\"proposedDebt\"]",
+      "expectedFailingTests": [
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_proposed_unfunded_distribution_is_withheld_before_debt_service",
+        "test_corporate_owner_acceptance.RecapitalizationDistributionTests.test_withholding_an_insufficient_distribution_keeps_the_funding_block",
+        "test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage",
+        "test_recapitalization.RecapTests.test_versioned_reference_study_replays",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_missing_or_duplicate_assumptions_and_proof_block",
+        "test_recapitalization_scenarios.RecapitalizationScenariosTests.test_shock_applies_only_to_selected_facility"
+      ]
+    }
+  ],
+  "escapedBefore": [
+    "facility-limit",
+    "payoff-last-loan",
+    "before-last-loan",
+    "debt-currency",
+    "debt-digits",
+    "debt-start",
+    "debt-opening-cash",
+    "new-interest-arrears",
+    "new-fee-arrears",
+    "new-debt-one-loan",
+    "distribution-with-gap",
+    "leverage-negative-ebitda",
+    "request-not-validated",
+    "v11-withholds-on-gap",
+    "v11-withheld-nothing"
+  ],
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_third_fault_batch",
+      "test_corporate_owner_acceptance",
+      "test_recapitalization",
+      "test_recapitalization_equity_rounds",
+      "test_recapitalization_scenarios",
+      "test_transaction_owner_gaps"
+    ]
+  }
+}
