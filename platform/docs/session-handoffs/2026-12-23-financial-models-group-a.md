@@ -140,6 +140,8 @@ Every pull request listed is open. Heads are as of this record.
 
 Heads that moved since the table: #1384 `b582667b7`, #1901 `3bce8bbf7`, #1918 `f7f3cc0a7`, #1944 `127ee57f1`, #1954 `ca700a686`. #1759 conflicts with `main`; Session 15 authored it.
 
+Overnight Session 03 has since claimed most of the "Implementable work nobody has claimed" column: #116, #122, #124, #125, #126 ([#1977](https://github.com/GenerativeFinance/gefi/pull/1977)), #127, #128, #138 ([#1998](https://github.com/GenerativeFinance/gefi/pull/1998)) and #151. Rows still without a claim there: #113 (waits for #1859), #117, #119 (waits for #1477), #123 (waits for #1210) and #129 (waits for #1211). Read the issue's latest comments before taking any of them.
+
 For the pull requests that stay separate:
 
 Every PR that adds a declaration changes `platform/docs/financial/model-evidence-register.json`. Each one after the first will conflict there. Regenerate the file with the financial lane (`python ci/run.py financial`); do not merge it by hand.
