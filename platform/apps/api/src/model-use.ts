@@ -190,6 +190,7 @@ export function createModelUses(repository: Repository, principal: VerifiedDomai
       if (!decision || openCase(events)) continue;
       const body = decision.body as Decision, triggers: Trigger[] = [];
       if (Date.parse(body.evidenceExpiresAt) <= now.getTime()) triggers.push({ kind: "evidence_expired", detail: { expiredAt: body.evidenceExpiresAt } });
+      if (Date.parse(body.nextReviewAt) <= now.getTime()) triggers.push({ kind: "review_missed", detail: { dueAt: body.nextReviewAt } });
       for (const exception of recordOf(use).exceptions) {
         // One that had already lapsed was in front of the validator who made the decision.
         const expiry = new Date(exception.expiresAt);
