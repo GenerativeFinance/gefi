@@ -38,7 +38,9 @@ conversion, caps, seniority and a one-minor-unit equal-rank tie. Breakpoint
 neighbors 199/200/201 verify continuity and preference-on-tie; 100 seeded capped
 cases verify nonnegative allocations, caps and exact conservation.
 `waterfall-observed.json` records full actual observations, source and Python
-environment with zero money tolerance. The stack collects 45 methods.
+environment with zero money tolerance. The eight `test_waterfall*.py` files
+collect 54 methods (counted 23 December 2026 with
+`python3 -m unittest discover -s tests -p 'test_waterfall*.py'`).
 
 Partial numerical evidence only: GF-M35 remains `not_run`; complete proof and
 contractual correctness are unsupported. Debt/tax/transaction costs must already

@@ -185,3 +185,30 @@ def verify_repair(receipt):
     args = {key: value for key, value in body.items() if key not in ("target", "state")}
     _require(repair(**args) == receipt, "repair_state_invalid")
     return body
+
+
+def verify_observation(receipt):
+    """Verify a previously admitted observation before it is served from an offline catalog."""
+    body = _open(receipt, OBSERVATION, {"target", "attribution", "conclusion", "state", "signal", "symptom_sha256",
+                                        "manifest_sha256", "report_sha256"})
+    target = body["target"]
+    _require(isinstance(target, dict) and set(target) == {"lane", "check", "assertion", "path", "symbol"}, "target_invalid")
+    Target(**target)
+    identity = body["attribution"]
+    state = body["state"]
+    _require(manifest.attribution_error(identity) is None and identity["job"] == target["lane"]
+             and isinstance(body["conclusion"], str) and body["conclusion"] in JOB_STATES
+             and isinstance(state, str) and state in {"cancelled", "evidence_missing", "observed_pass", "observed_failure"},
+             "observation_context_invalid")
+    for field in ("manifest_sha256", "report_sha256"):
+        value = body[field]
+        _require(_matches(DIGEST, value) or (value is None and state in {"cancelled", "evidence_missing"}),
+                 "observation_provenance_invalid")
+    signal = body["signal"]
+    if state == "observed_failure":
+        _require(isinstance(signal, str) and signal in FAILURE_CODES | {"unclassified"}, "observation_signal_invalid")
+        _require(body["symptom_sha256"] == canonical.digest([SYMPTOM, identity["repository"], target, signal]),
+                 "observation_symptom_invalid")
+    else:
+        _require(signal is None and body["symptom_sha256"] is None, "observation_signal_invalid")
+    return body
