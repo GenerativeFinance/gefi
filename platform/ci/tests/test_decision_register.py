@@ -4,8 +4,8 @@ Reads `platform/docs/architecture/decisions.md` only. It checks the register's o
 every row of the research-plan tables (#1254 to #1258) has a decider, a default date, a status
 from the closed list and an evidence key that section 1 defines; a row is
 "default applied, not decided" only on or after its default date, and only with the
-#1250 entry named; and a #1254 to #1258 row reads "answered" only when an evidence entry it cites links
-a comment on that row's own issue.
+#1250 entry named; and a #1254 to #1258 row reads "answered" only with a link to a comment on its
+own issue, and only when section 1 no longer lists that issue as having no owner answer.
 """
 from datetime import date
 from pathlib import Path
@@ -55,6 +55,22 @@ def status_of(cell):
 def first_date(cell):
     m = re.search(r"(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})", cell)
     return date(int(m.group(3)), MONTHS[m.group(2)], int(m.group(1))) if m else None
+
+
+def unanswered_issues(evidence_section):
+    """The issues section 1 lists as having no owner answer. A comment alone does not remove one."""
+    m = re.search(r"\| E-1254 to E-1258 \|[^\n]*?No owner answer on ((?:#\d+(?:, )?)+)\.", evidence_section)
+    return set(re.findall(r"\d+", m.group(1))) if m else set()
+
+
+def answer_problem(row, cells, unanswered):
+    """Why an "answered" research-plan row is not supported, or None."""
+    issue = row[:4]
+    if issue in unanswered:
+        return f"{row}: section 1 lists #{issue} as having no owner answer"
+    if not re.search(rf"/issues/{issue}#issuecomment-\d+", " ".join(cells)):
+        return f"{row}: an answered row must link the comment on #{issue} that answers it"
+    return None
 
 
 class DecisionRegisterTest(unittest.TestCase):
@@ -117,27 +133,26 @@ class DecisionRegisterTest(unittest.TestCase):
                 self.assertIn("E-1250", self.col(header, cells, "Evidence"),
                               "an applied default must cite the #1250 entry")
 
-    def answer_is_evidenced(self, row, evidence_cell):
-        """An answered row cites a section 1 entry that links a comment on the row's own issue."""
-        cited = set(re.findall(r"E-[0-9A-Z]+", evidence_cell))
-        link = rf"/issues/{row[:4]}#issuecomment-\d+"
-        return any(cells[0] in cited and re.search(link, " ".join(cells[1:]))
-                   for _, cells in tables(self.evidence_section))
-
-    def test_every_answered_plan_row_links_the_answer_on_its_own_issue(self):
+    def test_an_answered_plan_row_links_its_answer(self):
+        unanswered = unanswered_issues(self.evidence_section)
+        answered = set()
         for header, cells in self.plan_rows():
-            if status_of(self.col(header, cells, "Status")) != "answered":
-                continue
-            with self.subTest(row=row_id(cells[0])):
-                self.assertTrue(self.answer_is_evidenced(row_id(cells[0]), self.col(header, cells, "Evidence")),
-                                "answered without an evidence entry linking a comment on its issue")
+            row = row_id(cells[0])
+            if status_of(self.col(header, cells, "Status")) == "answered":
+                answered.add(row[:4])
+                with self.subTest(row=row):
+                    self.assertIsNone(answer_problem(row, cells, unanswered))
+        self.assertEqual(unanswered | answered, set(PLAN_ROWS),
+                         "each issue is either listed in section 1 as having no owner answer or has an answered row")
 
-    def test_rule_detects_an_answer_without_its_comment(self):
-        # Negative controls: the 15 December reading (no comments), another issue's comment, and no key.
-        self.assertTrue(self.answer_is_evidenced("1256-2", "E-1256A, E-ADR2"))
-        self.assertFalse(self.answer_is_evidenced("1256-1", "E-1256, E-ADR2"))
-        self.assertFalse(self.answer_is_evidenced("1254-1", "E-1256A"))
-        self.assertFalse(self.answer_is_evidenced("1256-2", ""))
+    def test_answer_rule_refuses_an_unlinked_or_unlisted_answer(self):
+        link = "https://github.com/GenerativeFinance/gefi/issues/{}#issuecomment-1"
+        self.assertEqual(unanswered_issues("| E-1254 to E-1258 | read | No owner answer on #1254, #1257. #1258 has one. |"),
+                         {"1254", "1257"})
+        self.assertIn("no owner answer", answer_problem("1254-1", [link.format(1254)], {"1254"}))
+        self.assertIn("must link", answer_problem("1254-1", ["answered"], set()))
+        self.assertIn("must link", answer_problem("1254-1", [link.format(1250)], set()))
+        self.assertIsNone(answer_problem("1254-1", [link.format(1254)], set()))
 
     def test_rule_detects_an_early_default(self):
         # Negative control: a row defaulted before its date must be caught by the date rule.

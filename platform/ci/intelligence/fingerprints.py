@@ -13,6 +13,7 @@ Input is the lane report that `platform/ci/run.py` `write_report` writes today:
 failure?}], status, first_failure?}`. Reports are read as bytes and parsed as data; nothing in them is executed.
 
 Fail-closed rules:
+- A report with a repeated JSON key is not JSON here: a second `status` could hide the first.
 - A report that does not have that shape is `report_invalid` with one reason code, and none of its checks count as
   covered.
 - A lane whose `status` disagrees with its checks is invalid.
@@ -31,15 +32,17 @@ import json
 import re
 from typing import Iterable, Mapping
 
+from . import canonical
+
 FINGERPRINT_CONTRACT = "gefi.ci-intel.failure-fingerprint.v2"
 # Frozen: the tag hashed into every fingerprint. The v2 receipt renamed attribution fields only, so fingerprints
 # computed under v1 and v2 are the same value and stay comparable. Change this only with a new identity.
 FINGERPRINT_IDENTITY = "gefi.ci-intel.failure-fingerprint.v1"
 COVERAGE_CONTRACT = "gefi.ci-intel.coverage.v2"
 NORMALIZATION = "gefi.ci-intel.message-normalization.v1"
-SHA = re.compile(r"^[0-9a-f]{40}$")
-SHA256 = re.compile(r"^[0-9a-f]{64}$")
-NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}$")
+SHA = re.compile(r"^[0-9a-f]{40}\Z")
+SHA256 = re.compile(r"^[0-9a-f]{64}\Z")
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}\Z")
 STATUSES = frozenset({"passed", "failed", "blocked", "skipped", "not_run", "cancelled", "error"})
 COUNT_KEYS = ("collected", "passed", "failed", "skipped")
 MESSAGE_LIMIT = 500
@@ -107,8 +110,9 @@ def _valid_counts(value) -> bool:
 def parse_report(data: bytes) -> dict:
     """Parse and validate one lane report. Raises `ReportInvalid`."""
     try:
-        report = json.loads(data.decode("utf-8"), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
-    except (UnicodeDecodeError, ValueError):
+        report = canonical.strict_loads(bytes(data))
+        _canonical(report)  # an unpaired surrogate decodes but cannot be hashed
+    except (ValueError, RecursionError):
         raise ReportInvalid("report_not_json")
     if not isinstance(report, dict):
         raise ReportInvalid("report_not_object")
@@ -130,7 +134,7 @@ def parse_report(data: bytes) -> dict:
         if check["name"] in names:
             raise ReportInvalid("check_name_duplicate", check["name"])
         names.add(check["name"])
-        if check.get("status") not in STATUSES:
+        if not isinstance(check.get("status"), str) or check["status"] not in STATUSES:
             raise ReportInvalid("status_invalid", check["name"])
         if check.get("counts") is not None and not _valid_counts(check["counts"]):
             raise ReportInvalid("counts_invalid", check["name"])
