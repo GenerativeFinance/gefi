@@ -41,7 +41,7 @@ class LaneAssertions(unittest.TestCase):
         self.results = self.platform / "ci-results"
         self.folder = self.platform / "ci/tests"
         self.folder.mkdir(parents=True)
-        for target, value in (("RESULTS", self.results), ("ROOT", self.platform)):
+        for target, value in (("RESULTS", self.results), ("ROOT", self.platform), ("SOURCES", self.results / "assertion-sources")):
             replaced = patch.object(run, target, value)
             replaced.start()
             self.addCleanup(replaced.stop)
@@ -188,9 +188,64 @@ class LaneAssertions(unittest.TestCase):
             run.retain_source("python", GROUP, "unittest-verbose", self.root / "absent", self.folder)
             run.retain_source("python", GROUP, "unittest-verbose", "x", self.root.parent)
             run.retain_source("python", GROUP, "unittest-verbose", None, self.folder)
-            with patch.object(run, "RESULTS", self.folder / "test_sample.py" / "blocked"):
+            with patch.object(run, "SOURCES", self.folder / "test_sample.py" / "blocked"):
                 run.retain_source("python", GROUP, "unittest-verbose", "x", self.folder)
         self.assertEqual(said.getvalue().count("assertion source not kept"), 4)
+
+    def test_only_a_running_lane_keeps_sources(self):
+        with patch.object(run, "SOURCES", None):
+            self.suite()
+        self.assertFalse(self.results.exists())
+
+    def test_the_web_suite_is_attributed_to_the_file_that_ran_each_case(self):
+        web = self.platform / "apps/web"
+        web.mkdir(parents=True)
+        (web / "package.json").write_text(json.dumps({"scripts": {"test": "node --test *.test.mjs"}}))
+        (web / "shared.mjs").write_text("import {test} from 'node:test'; export const shared=()=>test('shared',()=>{});")
+        head = "import {describe,it,test} from 'node:test'; import {shared} from './shared.mjs'; shared();"
+        (web / "a.test.mjs").write_text(head + "describe('g',{concurrency:true},()=>{it('slow',()=>new Promise(r=>setTimeout(r,60)));it('fast',()=>{});});")
+        (web / "b.test.mjs").write_text(head + "test('parent',async t=>{await t.test('child',()=>{});});test('bad',()=>{BAD});")
+
+        def outcomes(body):
+            (web / "b.test.mjs").write_text((head + "test('parent',async t=>{await t.test('child',()=>{});});test('bad',()=>{BAD});").replace("BAD", body))
+            with contextlib.redirect_stdout(io.StringIO()):
+                check = run.web_check(web)
+            index, files = self.collect(check, lane="typescript", groups=("web-tests",))
+            self.assertTrue(index["complete"], index)
+            return check["status"], {(Path(r["file"]).name, *r["path"]): r["outcome"] for r in files["assertions/web-tests.run.json"]["assertions"]}
+        names = {("a.test.mjs", "shared"), ("a.test.mjs", "g", "slow"), ("a.test.mjs", "g", "fast"), ("b.test.mjs", "shared"),
+                 ("b.test.mjs", "parent"), ("b.test.mjs", "parent", "child"), ("b.test.mjs", "bad")}
+        self.assertEqual(outcomes(""), ("passed", dict.fromkeys(names, "passed")))
+        self.assertEqual(outcomes("throw Error('x')"), ("failed", {**dict.fromkeys(names, "passed"), ("b.test.mjs", "bad"): "failed"}))
+
+    def test_a_broken_record_writer_does_not_change_the_web_check(self):
+        web = self.platform / "apps/web"
+        web.mkdir(parents=True)
+        (web / "package.json").write_text(json.dumps({"scripts": {"test": "node --test *.test.mjs"}}))
+        (web / "a.test.mjs").write_text("import {test} from 'node:test'; test('one',()=>{});")
+        with contextlib.redirect_stdout(io.StringIO()):
+            expected = run.web_check(web)
+            with patch.object(run, "retain_source", side_effect=lambda *a, **k: None):
+                self.assertEqual(run.web_check(web), expected)
+        self.assertEqual((expected["status"], expected["passed_by_file"]), ("passed", {"a.test.mjs": 1}))
+
+    def test_the_rust_lane_keeps_each_crate(self):
+        reports = []
+
+        def execute(command, *_, **__):
+            if command[:2] != ["cargo", "test"]:
+                return 0, ""
+            service = next(name for name, crate in run.rust_targets.CRATES.items() if crate["manifest"] in command)
+            return 0, "".join(f"     Running {target} (target/debug/deps/x-1)\n\nrunning 1 test\ntest m::t{n} ... ok\n\n"
+                              "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+                              for n, target in enumerate(run.rust_targets.CRATES[service]["targets"]))
+        with patch.object(run, "execute", side_effect=execute), \
+                patch.object(run, "write_report", lambda lane, checks: reports.append(checks)):
+            run.rust()
+        index, files = self.collect(*reports[0], lane="rust", groups=MEASURED["rust"])
+        self.assertTrue(index["complete"], index)
+        self.assertEqual({r["file"] for r in files["assertions/zk-verifier-tests.run.json"]["assertions"]},
+                         {f"platform/services/zk-verifier/{name}" for name in ("src/lib.rs", "src/main.rs", "tests/linux_observation_sequence.rs")})
 
     def test_a_lane_starts_without_an_earlier_runs_sources(self):
         self.suite()

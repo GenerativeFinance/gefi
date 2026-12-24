@@ -128,11 +128,18 @@ that looks like a credential refuses the whole check. These states never change 
 
 | Lane | Extracted | Not yet retained |
 | --- | --- | --- |
-| typescript | five Vitest packages, PostgreSQL suites, single-file `node --test` checks | the web suite, which runs many files under one TAP stream |
+| typescript | five Vitest packages, PostgreSQL suites, single-file `node --test` checks and the web suite | |
 | python | every `unittest` group and the pinned replays | |
 | contracts | the live contract suite | other contract checks, which are not test suites |
 | financial | the owner-evidence suite and every single-file `node --test` helper suite | `financial-typescript` and `financial-python`, whose cases are in the financial evidence adapter's documents |
-| rust | | all: `cargo test` runs in the terse format, which prints no test names |
+| rust | every crate's `cargo test` | |
+
+The web suite runs many files in one command, and TAP does not say which file a passing case came from. `web-cases.mjs` is an
+extra reporter that writes one JSON line per test event. It holds no error text, and the `web-tests` check never reads it. The
+Rust lane runs `cargo test` in its default format instead of the terse one, because terse output has no test names. The
+summary lines that decide `<crate>-tests` are the same in both formats.
+
+Sources are kept only while `run.py` runs a lane, so a unit test that calls a lane's functions cannot write into them.
 
 The Python worker line-buffers standard output, so what a test prints stays before unittest's closing lines. Text after
 those lines is refused as `unittest_truncated`, because it cannot be told apart from cut-off output. A test that echoes
@@ -160,6 +167,8 @@ id. The document also records the attribution (validated as in #1609) and the SH
 |---|---|---|
 | `vitest-json` | `vitest --reporter=json` | duplicate keys, unknown status, a file outside `--root`, a shape it does not know |
 | `node-tap` | `node --test --test-reporter=tap` for **one** file (`--file`) | no header, a truncated stream (no top-level plan, or a plan that differs from the count), `Bail out!`, a point with no `# Subtest`, a `location` naming another file. Without `--file`, a case with no `location` cannot be attributed: node prints no file for a passing case |
+| `node-events` | the JSON lines of `web-cases.mjs`, for many files | no final total, a file summary or total that differs from the cases read, a repeated file, a result without its start. This includes a file with a case titled like the file itself, followed by other cases: Node reports a crashed file the same way |
+| `cargo-test` | `cargo test` in its default format | a result line that differs from the cases read, a target without a name or a result. `file` is the target's root file, because cargo does not name a module's own file |
 | `unittest-verbose` | `unittest -v` output, including the closing `Ran N` and `OK`/`FAILED (...)` lines | no closing lines (truncated), a count that differs from the cases read (`unittest_count_mismatch`, which also catches a test that prints `ok` and then fails), a case with no result line, an unqualified name |
 
 A failure outside every case is never dropped. Examples are a Vitest file that fails after its cases pass, a node

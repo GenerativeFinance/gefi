@@ -192,20 +192,26 @@ def valid_counts(value):
             and value["skipped"] == 0)
 
 
+SOURCES = None  # set by main(): importing this module, or a unit test of a lane, never writes into a real run's sources
+
+
 def retain_source(lane, group, kind, raw, root, file=None, phase="run"):
     """Keep one check's reporter output inside this job for the informational sidecar (intelligence/lane_assertions.py).
 
     `raw` is the output text or the report's path. Nothing here can change a check: any problem means no source is
     kept, which the sidecar records as `not_retained` or `refused`.
     """
+    if SOURCES is None:
+        return
     try:
         data = raw.encode() if isinstance(raw, str) else Path(raw).read_bytes()
-        folder = RESULTS / "assertion-sources" / lane
+        relative = root.resolve().relative_to(ROOT.resolve().parent).as_posix()
+        folder = SOURCES / lane
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{group}.{phase}.raw").write_bytes(data)
         (folder / f"{group}.{phase}.json").write_text(json.dumps({
             "group": group, "phase": phase, "format": kind, "file": file, "sha256": hashlib.sha256(data).hexdigest(),
-            "root": root.resolve().relative_to(ROOT.resolve().parent).as_posix(), "absolute_root": str(root.resolve())}))
+            "root": relative, "absolute_root": str(root.resolve())}))
     except Exception as error:  # noqa: BLE001 - informational only, so it must never fail a lane
         print(f"assertion source not kept for {group}: {type(error).__name__}", flush=True)
 
@@ -300,7 +306,11 @@ def web_check(web=None):
         at = command.index("--test-reporter=tap") + 1
         command[at:at] = ["--test-reporter-destination=stdout", f"--test-reporter={reporter}",
                           f"--test-reporter-destination={path}"]
+        cases = path.with_name("cases.jsonl")  # informational only: read by the sidecar, never by this check
+        command[at + 3:at + 3] = ["--test-reporter=" + Path(__file__).resolve().with_name("web-cases.mjs").as_uri(),
+                                  f"--test-reporter-destination={cases}"]
         code, output = execute(command, web)
+        retain_source("typescript", "web-tests", "node-events", cases, web)
         value = node_test_counts(output, None)
         per_file, reason = web_report(path, files, value)
     check = {"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
@@ -741,7 +751,8 @@ def rust():
     for service, manifest in ((service, crate["manifest"]) for service, crate in rust_targets.CRATES.items()):
         checks.append(command_check(f"{service}-format", ["cargo", "fmt", "--manifest-path", manifest, "--", "--check"]))
         checks += [command_check(f"{service}-clippy", ["cargo", "clippy", "--locked", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"])]
-        code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest, "--", "--format", "terse"])
+        code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest])  # one line per case, for the sidecar
+        retain_source("rust", f"{service}-tests", "cargo-test", output, (ROOT / manifest).parent)
         matches = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", output)
         passed, failed, skipped = (sum(int(m[i]) for m in matches) for i in range(3))
         value = counts(passed + failed + skipped, passed, failed, skipped)
@@ -1029,7 +1040,9 @@ def main():
         return run_profile(args.profile, args.enable_benchmark, root=ROOT, results=RESULTS, execute=execute, identity=identity)
     if args.profile or args.enable_benchmark:
         parser.error("benchmark flags require the benchmark lane")
-    shutil.rmtree(RESULTS / "assertion-sources" / args.lane, ignore_errors=True)  # never read a previous run's output
+    global SOURCES
+    SOURCES = RESULTS / "assertion-sources"
+    shutil.rmtree(SOURCES / args.lane, ignore_errors=True)  # never read a previous run's output
     return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts, "containers": containers,
             "release": release, "research": research, "financial": financial}[args.lane]()
 
