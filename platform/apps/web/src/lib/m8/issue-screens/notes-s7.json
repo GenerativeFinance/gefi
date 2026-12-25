@@ -1,0 +1,422 @@
+[
+ {
+  "n": 1536,
+  "title": "Quarantine an upload and reconcile ledger exceptions",
+  "line": "/workspace/datasets · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Can upload UPL-0118 (demo) become a usable dataset, DS-081 version 1, and what still blocks it?",
+     "For: A. Okafor, treasurer and owner, and controller, who takes responsibility for a difference and answers the question. R. Lindqvist sends the files. M. Haddad is the second person who admits."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card: the answer, the next step, the four stages, then the waiting file beside the accepted data.",
+     "Press Enter on “File 1, G3” or another source cell. What is written and what was read change together, and the result is announced.",
+     "Press Enter on “Show the whole sheet and try an amount”, then type an amount. The result is announced while typing. Nothing is kept.",
+     "The page opens as A. Okafor, with the form for taking responsibility. A form shows only for the person who may act. For anyone else, “Continue as …” opens it and moves focus there.",
+     "After each step, focus moves to the result. If a reason is missing, focus moves to that field.",
+     "As R. Lindqvist, choose the file to send and press Enter on “Send this file (simulated)”.",
+     "As M. Haddad, open the current file first. Then the admit button appears. If something changed since, a warning says so.",
+     "Move the slider with the arrow keys. The time is read with each step.",
+     "Longer lists open with a Show button and close with the same button. No control uploads, exports or tells anybody."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: cards that sit side by side stack when there is no room. The notes may move below the screen.",
+     "390: every table row becomes a card with labelled values. The four stages stand below each other.",
+     "320: one column. What is written stands above what was read. Amounts are never cut.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The totals are tables, not a chart, so every figure can be read as text.",
+     "Refused, blocked, kept apart, answered and admitted are words, never colour alone.",
+     "A figure that does not exist says why. It is never shown as zero.",
+     "An amount from the file is shown exactly as written, in quotation marks or a fixed-width font.",
+     "An error marks only the field to correct and is announced. A refusal says who can act.",
+     "Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Real customer files: Fictional files only. The security review (#1287) comes first.",
+     "Export of the read values: The rule that makes text safe is proposed in open pull request #1882 and is not in the product. The page previews one line only.",
+     "Accepting a difference that is still open: Any difference blocks, also one cent. No limit above zero is set, and nobody can override it. Only a corrected file settles it.",
+     "Choosing or sending a file: GeFi does not offer upload yet. The sending step on this page is simulated.",
+     "Download of the raw file, telling anyone outside: Neither is offered.",
+     "A stored dataset DS-081: Exists only in this demo, after the simulated admission. The datasets page on main takes only a snapshot with exactly one record."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts once private file storage and the rights to each source are defined. Neither is finished, so this screen is a proposal. Fictional files only."
+    ],
+    "items": [
+     "#1520 where institutional data is processed and stored, open",
+     "#1525 checked files in private storage, open",
+     "#1515 provider rights and procurement evidence, open",
+     "#85 dataset snapshots, provenance and rights, open",
+     "#100 data-provider registration and permitted use, open",
+     "#1253 data classes, retention and deletion, open",
+     "#1287 security review before real customer data, open",
+     "#1250 research plan and order of work, open",
+     "#1537 source permissions at every step, open",
+     "Pull requests #1882 (upload check) and #1850 (source permission), open, not on main"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Fictional files only, in the order of work of #1250. No customer files before the security review (#1287).",
+     "Macros, links to other files and formulas are refused and never run. The separate, limited reading job is not built.",
+     "An admitted file is selectable in PRJ-026 only, and only in this demo. Nothing is published or shared.",
+     "A waiting file is kept apart from accepted data. The private store for it is not built. No download of the raw file is offered."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The implementation or decision record with its exact revision, and repeatable steps for the 25 test cases: observed against expected totals or refusal. The run on this page is not that evidence.",
+     "Test output for two imports at once, a permission that ends before completion, and deletion while waiting. Include open limits and a named reviewer role: data and reconciliation reviewer.",
+     "Accessible browser checks at 1440, 1024, 390 and 320 px and 200% zoom. This page cannot show that a file was admitted or an upload resumed."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1537,
+  "title": "Source permission decision for a dataset version",
+  "line": "/workspace/datasets · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "May this dataset version be used for this purpose and this reader, and if not, which term says no?",
+     "For: R. Lindqvist, the analyst who asks before a test or a report. A. Okafor decides the terms of the Northwind sources. J. Park, read-only, sees nothing here, on any tab."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read the first card: the answer, the term that says no, then the form. Tab to Dataset version and use the arrow keys. The answer above the form changes and is announced.",
+     "Tab to Reader, then to the buttons under “What is used”, then to Purpose. Enter chooses a button, and focus stays on it.",
+     "“Show more conditions” opens person, project, place and day. A date that cannot be used is announced beside its field.",
+     "Enter on “Show the permitted total” loads DEC-0913 and moves focus to the new answer, which is a different question. “Next” says what differs.",
+     "Enter on “Open this question” in a column moves focus to the answer in the first card.",
+     "In the card about changed terms, “Continue as A. Okafor (demo)” moves focus to the choice of change. After the button, focus moves to the result. Then R. Lindqvist asks again.",
+     "“Export to the board” cannot be used and is announced as unavailable, with its reason. Buttons that start with Show announce whether they are on."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the form and the decision sit side by side while there is room, then stack.",
+     "390: every table row becomes a card with its values labelled. The three answers stack.",
+     "320: one column. Term numbers and long names wrap, and buttons keep their full text.",
+     "200% zoom: the page reflows with no sideways scrolling. Nothing is fixed in place."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The answer and its reason are announced when they change. The answer starts with Yes, No or No answer yet. The reason names the term when there is one.",
+     "Permitted, refused, stopped and ended are words, never colour alone.",
+     "Term numbers are plain text. They are proposed here, and no stored clause exists to link to.",
+     "After a change of terms, focus moves to the result. In the changed terms tab, the button moves focus to what changed.",
+     "Only the field to correct is marked, and its message says what is allowed. Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Export to the board, sending to S. Brandt, real links: Held. It needs an owner decision, #1537 and #1250. A yes from the terms sends nothing and is not an approval to share.",
+     "Granting or extending access: Only the person or organisation that decides the terms can change them. A. Okafor’s revision is simulated here. Nobody at Northwind can change the terms of Fjord Data Cooperative (demo). A drafted request is not sent.",
+     "Licensed external feeds: No licensed feed is enabled. The checks on this screen must work before one is.",
+     "Holding, deleting, asking a partner: Nothing in GeFi puts a result on hold, deletes it or writes to Fjord Data Cooperative (demo) from this rule. Deletion is planned under #1253.",
+     "One rule in every place: The rule is in open pull request #1850 and is not merged. No interface, page, job or export calls it."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Must be in place before a licensed feed or an export made from one is enabled. Neither is enabled today."
+    ],
+    "items": [
+     "#1515 provider rights and procurement evidence, open",
+     "#85 dataset snapshots, provenance and rights, open",
+     "#1252 source-terms register, open",
+     "#1253 data classes, retention and deletion, open",
+     "#1266 input origin and date recorded for each run, open",
+     "#1275 numbered activity record, open",
+     "#100 data-provider registration and permitted use, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Answers are calculated from demo terms of DS-031, DS-052, DS-083 and DS-084. No real agreement and no licensed feed is used.",
+     "Nothing is exported, sent or published from this screen. A permitted use is a decision only, and it shows no amounts.",
+     "New or longer rights cannot be granted here. The revision, the kept versions, the hold and the deletion are simulated on this page."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The implementation or decision record with its exact revision and repeatable steps for the four examples: inside only, one permitted outside total, ended access, and two organisations with conflicting terms.",
+     "Proof from the running product that interface, page, scheduled job and export give the same answer and contain no amounts, invoice numbers or agreement references: observed against expected, open limits, and a named reviewer role, an independent reviewer. This screen calculates it four times. Nothing calls the rule yet.",
+     "Browser checks for access needs in every changed state. The decisions and the change of terms on this screen are a demo. They cannot show that a real decision was made or a real delivery was stopped."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1538,
+  "title": "Point-in-time input picker and dated study",
+  "line": "/evaluation · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which data could Northwind have known at the decision cutoff, and does a later correction change the winner? Method A was first on what was known. One outcome restated on 8 Dec 2026 puts Method B first, in a separate study only.",
+     "For: R. Lindqvist, the analyst who prepared study STY-0440 and may start STY-0441. M. Haddad decides on STY-0441. No review of STY-0440 is recorded."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card: the answer, the timeline, then the two cutoffs you can try. “Show the dates as a table” gives the same dates in words.",
+     "Type a date and a time, or press Enter on an example such as “16 Nov, late input in”. The result below is announced, the timeline and the lists follow, and focus stays where it was. Nothing is saved.",
+     "“Back to the cutoffs of STY-0440” ends the preview and moves focus to the result. When no preview can be drawn, after a wrong entry or while the two readers disagree, the same button says “Undo and return to the cutoffs of STY-0440”.",
+     "In the delivery list, choose Left out, Used or All. Press Enter on a delivery to open all its dates. Focus stays on the row.",
+     "“Check STY-0440 again today” moves focus to the result of the check.",
+     "As R. Lindqvist, press “Prepare STY-0441”. Focus moves to the reason. Type it and press “Start STY-0441 (simulated)”. Focus moves to the result, or to the field to correct. “Continue as M. Haddad (demo)” opens the decision and moves focus to its reason.",
+     "Choose a faulty delivery from the list. The refusal is announced below it.",
+     "The Next step tab follows the present state and continues the demo. The buttons in the other tabs load an example and say that this clears the demo. “Next step” says when its button changes the person and clears a reason that was not sent. A chosen outcome release stays in the form. While J. Park is the acting person, the first tab shows only the saved study STY-0440, without source rows. Every other tab shows the same refusal, with a button back to the saved study.",
+     "No control trades, allocates, connects a feed or replaces the original study."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the timeline stays a drawing. Its labels stand on separate rows, so they do not touch when the drawing is as narrow as 600 px. Boxes that sit side by side stack when there is no room.",
+     "390: the timeline becomes a list of dates in order. Every table row becomes a card with labelled values.",
+     "320: one column. STY-0440 comes first and STY-0441 below it. Dates and amounts wrap and are never cut.",
+     "200% zoom: the page reflows with no sideways scrolling, and the list of dates replaces the drawing when space is short."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The timeline is one picture with a full text description. A table, or a list on narrow screens, holds the same dates.",
+     "Used and left out are told by shape and by words, never by colour alone. Every delivery left out has its reason in words.",
+     "Times are in UTC. Short lists leave out the year, which is 2026 throughout. The source’s own Paris time and its offset are shown beside them in each delivery.",
+     "An error marks only the field to correct and is announced. If the day is right and the time is not, that is the time. When the two readers disagree, focus moves to the message.",
+     "Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Allocation or trading on rankings: Unavailable. GeFi does not allocate or trade on a ranking.",
+     "Live grant or market feed: Unavailable. Only invented deliveries are used here. No feed has been chosen yet.",
+     "Storing deliveries, cutoffs and revised studies: Proposed. The selection rule exists as offline code in TypeScript and Python. No page, API or run uses it.",
+     "Overwriting the original study: Unavailable for everyone. STY-0440 keeps its id, rows, scores and order. New outcomes go into STY-0441."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts when a dated model or grant notice feed is selected for qualification. None has been selected, so this screen is a proposal."
+    ],
+    "items": [
+     "#1537 source permissions at every step, open",
+     "#85 dataset snapshots, provenance and rights, open",
+     "#1237 one set of look-ahead tests for every dated calculation, open",
+     "#1238 the same faulty data tried on every entry point, open",
+     "#1263 run record with cutoff and input origin, closed",
+     "#1266 input origin and date recorded for each run, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Inputs are 24 invented deliveries of DS-085 (demo). No live market or grant feed is connected, and no customer data is used.",
+     "Scores only compare two demo methods on three companies. No ranking leads to investment, trading or submission.",
+     "A revised study is a separate, proposed record with its own id and its own decision. It never replaces the original."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The implementation or decision record with its exact revision, and repeatable tests for a late publication, the clock change, a holiday, a correction delivered twice and a withdrawal that came before its value. Give expected against observed results.",
+     "A replay of the E03 reversal in which both studies keep their own id and order, checked by an independent data reviewer. This screen uses its own invented example, not E03. Identical rows from the API and Python cannot be shown yet: the rule exists in TypeScript and Python, but no API uses it.",
+     "Accessible browser checks for each state, and the open limits of the rule. This screen cannot prove that a stored study stays reproducible."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1539,
+  "title": "Read-only connector setup and reconciliation",
+  "line": "/data#reg · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Can SNAP-0082-v1 be used? Only if the reading is complete, every row equals the file, and a second person accepts it. There is no “close enough”: one cent off is not usable. The answer covers completeness and matching only: permitted uses, retention and outside sharing of DS-082 are not recorded yet (#1537).",
+     "For: A. Okafor, treasurer and owner at Northwind Analytics (demo), who manages the connection. R. Lindqvist proposes the mapping, and M. Haddad accepts the rows. No one decides on their own work."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read the first card: the answer, the reason and the next step. Then the pages of the reading and the rows that differ.",
+     "Press Enter on “All rows” to see every invoice. “Show one invoice, field by field” opens a list of invoice numbers. The result for that invoice is announced, and focus stays on the list.",
+     "In the mapping box, type a reason and press Enter on “Approve this mapping (simulated)”. Focus moves to the result. A missing reason is announced, and focus moves to that field. A missing choice moves focus to the two choices.",
+     "Press Enter on “Resume from page 3 (simulated)”. The result says how many rows match and who acts next. Before that, “Withdraw the approval (simulated)” needs a reason and lets the mapping be changed.",
+     "“Continue as M. Haddad (demo)” changes the person and moves focus to the reason. Then accept the rows. A form shows only for the person who may act.",
+     "After the acceptance, start the rehearsal of a corrected invoice. Each result names the next step.",
+     "Press Enter on “Disconnect CON-003 (simulated)”. Focus moves to the question. “Keep it connected” closes it and moves focus to the top of that card.",
+     "Less urgent detail opens with a Show button, which announces whether it is on. The four buttons marked  explain why they are unavailable and do nothing."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: cards that sit side by side stack when there is no room. The notes may move below the screen.",
+     "390: every table row becomes a card with labelled values. The four main figures stay on top.",
+     "320: one column. The pages of the reading stack, and amounts and dates are never cut.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Read, refused, missing, next and blocked are words, never colour alone.",
+     "The difference is explained in a sentence with the same figures as the table, and minus means the connection is below the file.",
+     "No data is never shown as 0.00.",
+     "An error marks only the field to correct and is announced. Each form names who can act, and a refusal takes focus.",
+     "Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Connecting a real accounting system: The pilot uses fictional data only (#1250, #1287). The owner of GeFi decides on the first real connection, with the design partner.",
+     "Notifying another system: Not allowed in the pilot. No recipient is set up. The card shows a design: recipient, purpose, fields, end time, receipt and tries.",
+     "Publishing the integration contract: This screen shows a first draft. No draft exists in GeFi, and nothing is published.",
+     "Storing a credential: None exists. The proposed place is a secret for the sandbox only.",
+     "Loading a real customer file, exporting rows to outsiders: Not possible here. The file route is proposed in #1536.",
+     "Storing a reading, a mapping or an acceptance: Not in the product. The rules for reading and comparing are in open pull request #1882. The mapping and the acceptance are new on this page."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts when a design partner names the first high-value connection. That has not happened, so CON-003 is a demo choice."
+    ],
+    "items": [
+     "#1536 upload check and ledger exceptions, open",
+     "#1537 source permissions at every step, open",
+     "#1538 dated inputs, open",
+     "#62 shared service contracts, closed",
+     "#1251 design-partner test protocol, open",
+     "#1253 data classes, retention and deletion, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open",
+     "#1520 where institutional data is processed and stored, open",
+     "#1276 project membership, invitations and roles, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Only the fictional sandbox connection CON-003 is used. No real accounting system can be connected.",
+     "Read-only: GeFi never writes to the source system.",
+     "No credential exists. A later one would be a Cloudflare secret for one environment, and its value would never be shown.",
+     "Notifications and publishing the contract are unavailable. J. Park, read-only, is told nothing about the connection, in every state tab."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The implementation or decision record, with its exact revision and repeatable tests for a dropped connection, a page that comes twice, a corrected invoice, a removed connection and a new layout. Each is compared with the file row by row, observed against expected.",
+     "A versioned OpenAPI contract generated from approved field lists, and a practice reader that follows one request to its permitted result. Name a reviewer role and the open limits.",
+     "Accessible browser checks for the changed states. This screen simulates every step and cannot show that a real reading succeeded."
+    ],
+    "ordered": false
+   }
+  ]
+ }
+]
