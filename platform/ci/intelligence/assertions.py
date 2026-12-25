@@ -29,6 +29,10 @@ Formats read (each fails closed on input it cannot attribute):
 - `vitest-json`: `vitest --reporter=json` output, files made relative to `--root`;
 - `node-tap`: `node --test --test-reporter=tap` output for ONE test file (`--file`). Node prints no file for a passing
   case, so TAP from several files cannot be attributed and is refused unless every case carries a `location`;
+- `node-events`: the JSON lines `ci/web-cases.mjs` writes for a run over several files. Node ends each file's events with
+  a summary that names the file, so a case belongs to the file that ran it, even when a shared helper registered it;
+- `cargo-test`: `cargo test` output with one line per case. Cargo names the target, not the module's own file, so `file`
+  is the target's root file (`src/lib.rs`, `tests/x.rs`) and `path` is the module path. A doc test names its own file;
 - `unittest-verbose`: `unittest -v` progress lines (`test_x (module.Class.test_x) ... ok`), files resolved as
   `<--root>/<module path>.py`.
 
@@ -56,7 +60,7 @@ SCHEMA = "gefi-ci-assertions/v1"
 ID_PREFIX = "ga1:"
 ID = re.compile(r"ga1:[0-9a-f]{32}")
 OUTCOMES = ("passed", "failed", "skipped", "todo")
-FORMATS = ("vitest-json", "node-tap", "unittest-verbose")
+FORMATS = ("vitest-json", "node-tap", "node-events", "cargo-test", "unittest-verbose")
 VERDICTS = ("passed", "failed", "evidence_missing", "incomplete")
 MAX_ASSERTIONS = 200_000
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
@@ -140,7 +144,7 @@ def _relative(path, root):
     path = path.removeprefix("file://")
     pure = PurePosixPath(path)
     if pure.is_absolute():
-        anchor = PurePosixPath(root.get("absolute", "/nonexistent"))
+        anchor = PurePosixPath(root.get("absolute") or "/nonexistent")
         try:
             pure = PurePosixPath(root["relative"]) / pure.relative_to(anchor)
         except ValueError as error:
@@ -278,6 +282,136 @@ def from_node_tap(text, root, file=None):
         else:
             raise AssertionInputError("tap_file_unattributed: pass --file for single-file TAP")
         cases.append((resolved, path, outcome))
+    return cases
+
+
+_EVENT_FIELDS = {"start": {"kind", "file", "nesting", "name", "suite", "skip", "todo"}, "summary": {"kind", "file", "tests"}}
+_EVENT_FIELDS["pass"] = _EVENT_FIELDS["fail"] = _EVENT_FIELDS["start"]
+
+
+def _events(text):
+    for line in text.splitlines():
+        try:
+            row = canonical.strict_loads(line.encode("utf-8"))
+        except canonical.CanonicalError as error:
+            raise AssertionInputError("events_malformed") from error
+        if not isinstance(row, dict) or not isinstance(row.get("kind"), str) or set(row) != _EVENT_FIELDS.get(row["kind"]) \
+                or not isinstance(row["file"], (str, type(None))):
+            raise AssertionInputError("events_malformed")
+        if row["kind"] == "summary":
+            valid = type(row["tests"]) is int and row["tests"] >= 0
+        else:
+            valid = type(row["nesting"]) is int and row["nesting"] >= 0 and isinstance(row["name"], str) \
+                and all(type(row[key]) is bool for key in ("suite", "skip", "todo"))
+        if not valid:
+            raise AssertionInputError("events_malformed")
+        yield row
+
+
+def from_node_events(text, root):
+    """(file, path, outcome) cases from `ci/web-cases.mjs`, where a file's summary closes that file's events."""
+    cases, pending, open_names, seen_files, total, tests = [], [], [], set(), None, 0
+
+    def close(file, declared=None):
+        """Give the events since the previous file to `file`."""
+        nonlocal pending, tests
+        if open_names:
+            raise AssertionInputError("events_truncated:open_test")
+        if file in seen_files:
+            raise AssertionInputError(f"events_repeated_file:{file}")
+        seen_files.add(file)
+        counted = [(path, outcome) for path, outcome, suite in pending if not suite]
+        if declared is not None and len(counted) != declared:
+            raise AssertionInputError(f"events_count_mismatch:{file}")
+        tests += len(counted)
+        for path, outcome, suite in pending:
+            # A suite that failed with no failed case under it (a hook, for example) is one failed case.
+            if suite and outcome == "failed" and not any(result == "failed" and case[:len(path)] == path for case, result in counted):
+                counted.append((path, "failed"))
+        cases.extend((_relative(file, root), path, outcome) for path, outcome in counted)
+        pending = []
+
+    last = None  # the file-level event of a file that ended without a summary
+    for row in _events(text):
+        if total is not None:
+            raise AssertionInputError("events_malformed:after_total")
+        if last is not None and not (row["kind"] == "summary" and row["file"] == last):
+            close(last)
+        last = None
+        if row["kind"] == "summary":
+            if row["file"] is None:
+                if pending or open_names:
+                    raise AssertionInputError("events_unattributed")
+                total = row["tests"]
+            else:
+                close(row["file"], row["tests"])
+            continue
+        depth = row["nesting"]
+        if row["kind"] == "start":
+            if depth != len(open_names):
+                raise AssertionInputError("events_malformed:nesting")
+            open_names.append(row["name"])
+            continue
+        if depth != len(open_names) - 1 or open_names[-1] != row["name"]:
+            raise AssertionInputError("events_malformed:unannounced_result")
+        outcome = "todo" if row["todo"] else "failed" if row["kind"] == "fail" else "skipped" if row["skip"] else "passed"
+        pending.append((list(open_names), outcome, row["suite"]))
+        open_names.pop()
+        if depth == 0 and row["name"] == row["file"]:
+            last = row["file"]  # Node reports a file that crashed or declared no test under the file's own name
+    if total is None:
+        raise AssertionInputError("events_truncated:no_total")
+    if total != tests:
+        raise AssertionInputError("events_count_mismatch:total")
+    return cases
+
+
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_CARGO_TARGET = re.compile(r"^\s+Running (?:unittests )?(?P<file>[^\s`]+) \(.*\)$")
+_CARGO_DOCS = re.compile(r"^\s+Doc-tests \S+$")
+_CARGO_OPEN = re.compile(r"^running (?P<n>\d+) tests?$")
+_CARGO_CASE = re.compile(r"^test (?P<name>.+?)(?: - should panic)? \.\.\. (?P<word>ok|FAILED|ignored)(?:, .*)?$")
+_CARGO_RESULT = re.compile(r"^test result: (?P<word>ok|FAILED)\. (?P<passed>\d+) passed; (?P<failed>\d+) failed; (?P<ignored>\d+) ignored;")
+_CARGO_DOC_CASE = re.compile(r"^(?P<file>\S+) - (?P<item>.*?) ?\(line \d+\)(?: - .+)?$")
+CARGO_OUTCOME = {"ok": "passed", "FAILED": "failed", "ignored": "skipped"}
+
+
+def from_cargo(text, root):
+    """(file, path, outcome) cases from `cargo test`. Each target's cases must equal its own result line."""
+    cases, target, block, expected, listing, results = [], None, None, 0, False, 0
+    for line in _ANSI.sub("", text).splitlines():
+        if block is None:
+            if (match := _CARGO_TARGET.match(line)):
+                target = match["file"]
+            elif _CARGO_DOCS.match(line):
+                target = ""
+            elif (match := _CARGO_OPEN.match(line)):
+                if target is None:
+                    raise AssertionInputError("cargo_target_missing")
+                block, expected, listing = [], int(match["n"]), True
+            elif _CARGO_RESULT.match(line):
+                raise AssertionInputError("cargo_malformed:unannounced_result")
+            continue
+        if line == "failures:":
+            listing = False  # captured output of failed cases follows, and it can hold any text
+        elif listing and (match := _CARGO_CASE.match(line)):
+            if target:
+                file, path = target, match["name"].split("::")
+            else:
+                doc = _CARGO_DOC_CASE.match(match["name"])
+                if not doc:
+                    raise AssertionInputError("cargo_malformed:doc_test")
+                file, path = doc["file"], ["(doc test)", *(doc["item"].split("::") if doc["item"] else ())]
+            block.append((_relative(file, root), path, CARGO_OUTCOME[match["word"]]))
+        elif (match := _CARGO_RESULT.match(line)):
+            outcomes = [outcome for _, _, outcome in block]
+            if len(block) != expected or any(outcomes.count(key) != int(match[group]) for key, group in
+                                             (("passed", "passed"), ("failed", "failed"), ("skipped", "ignored"))):
+                raise AssertionInputError("cargo_count_mismatch")
+            cases.extend(block)
+            target, block, results = None, None, results + 1
+    if block is not None or not results:
+        raise AssertionInputError("cargo_truncated")
     return cases
 
 
@@ -460,6 +594,10 @@ def extract(raw, form, lane, group, attribution, root_relative, root_absolute=No
         cases = from_vitest(data, root)
     elif form == "node-tap":
         cases = from_node_tap(text, root, file)
+    elif form == "node-events":
+        cases = from_node_events(text, root)
+    elif form == "cargo-test":
+        cases = from_cargo(text, root)
     else:
         cases = from_unittest(text, root)
     records, findings = _records(lane, group, cases)
