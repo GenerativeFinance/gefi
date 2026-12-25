@@ -42,6 +42,16 @@ DO $$ BEGIN
 END $$;
 GRANT gefi_migrator TO gefi_operator;
 
+-- Triggers name their tables without a schema. PostgreSQL looks in the session's temporary schema first, and every role may
+-- create temporary tables by default, so a session could show a trigger rows of its own. Two independent guards: the
+-- application role cannot create temporary tables, and every function reads pg_catalog and public before anything else.
+-- Run this script again after a migration that adds or replaces a function.
+DO $$ BEGIN
+  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC, gefi_app', current_database());
+  EXECUTE format('GRANT TEMPORARY ON DATABASE %I TO gefi_migrator', current_database());
+END $$;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+
 -- The migration owner owns every schema object, so the application role owns none.
 DO $$ DECLARE r record; BEGIN
   FOR r IN SELECT format('%I.%I', schemaname, tablename) AS name FROM pg_tables WHERE schemaname IN ('public', 'drizzle') LOOP
@@ -52,7 +62,15 @@ DO $$ DECLARE r record; BEGIN
   END LOOP;
   FOR r IN SELECT p.oid::regprocedure AS name FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' LOOP
     EXECUTE format('ALTER FUNCTION %s OWNER TO gefi_migrator', r.name);
+    EXECUTE format('ALTER FUNCTION %s SET search_path = pg_catalog, public, pg_temp', r.name);
   END LOOP;
+END $$;
+-- A schema created by hand (DROP SCHEMA public; CREATE SCHEMA public) belongs to whoever ran it. The dump then asks for
+-- that owner back, which gefi_operator may not grant, so the restore stops. PostgreSQL's own default stays as it is.
+DO $$ BEGIN
+  IF (SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = 'public') NOT IN ('pg_database_owner', 'gefi_migrator') THEN
+    ALTER SCHEMA public OWNER TO gefi_migrator;
+  END IF;
 END $$;
 GRANT USAGE, CREATE ON SCHEMA public TO gefi_migrator;
 -- Drizzle starts each run with CREATE SCHEMA IF NOT EXISTS, which needs this right even when the schema exists.
@@ -67,6 +85,10 @@ END IF; END $$;
 GRANT USAGE ON SCHEMA public TO gefi_app, gefi_operator;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO gefi_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO gefi_app;
+-- The one narrow exception to "the API creates no account" (migration 0047).
+DO $$ BEGIN IF to_regprocedure('public.gefi_invited_user(uuid, text, text)') IS NOT NULL THEN
+  GRANT EXECUTE ON FUNCTION public.gefi_invited_user(uuid, text, text) TO gefi_app;
+END IF; END $$;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO gefi_operator;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO gefi_operator;
 ALTER DEFAULT PRIVILEGES FOR ROLE gefi_migrator IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO gefi_app;
