@@ -55,6 +55,8 @@ class CashPayments(unittest.TestCase):
     def test_a_payment_due_on_the_start_date_is_not_overdue(self):
         result = payment_events([payment("today", START, "1")], START)
         self.assertEqual((result["events"][0]["date"], result["overdueIds"]), (START, []))
+        seen_later = [payment("today", START, "1", START, START, "2027-02-02")]
+        self.assertEqual(compare_settlements(seen_later, START, "2027-02-02")["payments"][0]["status"], "as_expected")
 
     def test_outcomes_need_an_observation_by_the_cutoff(self):
         def states(cutoff):
