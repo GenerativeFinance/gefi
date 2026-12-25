@@ -8,6 +8,7 @@ import {
   calculateSessionRun,
   changedInputs,
   comparisonSummary,
+  decimalCommaFix,
   draftText,
   formatAssumptionValue,
   inputSignature,
@@ -15,6 +16,7 @@ import {
   journeyQuery,
   MODELS,
   parseInputs,
+  readingText,
   readRunwayInput,
   percentText,
   resultSentence,
@@ -292,6 +294,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           backHref: href("builder"),
         }
       : undefined;
+  function changeInput(id: string, text: string) {
+    setDraft({ ...draft, [id]: text });
+    if (errors[id]) setErrors(Object.fromEntries(Object.entries(errors).filter(([key]) => key !== id)));
+  }
   function calculate(event: FormEvent) {
     event.preventDefault();
     setFeedback("");
@@ -559,10 +565,12 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           <div className="g2">
             {ASM_0007_V4.map((assumption) => {
               const reading = readRunwayInput(assumption, draft[assumption.id]);
-              const showReading = reading.ok && isPercent(assumption.unit);
+              // Said in place while typing, without an alert. After Calculate the field error says the same thing.
+              const notRead = !reading.ok && Boolean(draft[assumption.id]?.trim()) && !errors[assumption.id];
+              const fix = decimalCommaFix(assumption, draft[assumption.id]);
               return (
                 <div className="col" key={assumption.id}>
-                  <label htmlFor={`draft-${assumption.id}`} className="sm b">
+                  <label id={`label-${assumption.id}`} htmlFor={`draft-${assumption.id}`} className="sm b">
                     {assumption.name} · {assumption.id} (
                     {isPercent(assumption.unit)
                       ? assumption.unit === "%/month"
@@ -579,30 +587,46 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                       name={assumption.id}
                       inputMode="decimal"
                       value={draft[assumption.id]}
-                      onChange={(event) =>
-                        setDraft({ ...draft, [assumption.id]: event.target.value })
-                      }
+                      onChange={(event) => changeInput(assumption.id, event.target.value)}
                       aria-invalid={!!errors[assumption.id]}
                       aria-describedby={`help-${assumption.id}${
-                        showReading
+                        reading.ok
                           ? ` read-${assumption.id}`
-                          : ""
+                          : notRead
+                            ? ` unread-${assumption.id}`
+                            : ""
                       }`}
                     />
                     {isPercent(assumption.unit) && (
                       <span aria-hidden="true" className="sm">%</span>
                     )}
                   </div>
-                  {showReading && (
-                      <p id={`read-${assumption.id}`} className="xs" data-testid={`reading-${assumption.id}`}>
-                        Read as{" "}
-                        {formatAssumptionValue({
-                          unit: assumption.unit,
-                          value: reading.value,
-                        })}{" "}
-                        · calculated as {reading.value}
-                      </p>
-                    )}
+                  {reading.ok && (
+                    <p id={`read-${assumption.id}`} className="xs" data-testid={`reading-${assumption.id}`}>
+                      {readingText({ unit: assumption.unit, value: reading.value })}
+                      {isPercent(assumption.unit) && ` · calculated as ${reading.value}`}
+                    </p>
+                  )}
+                  {notRead && !reading.ok && (
+                    <p id={`unread-${assumption.id}`} className="xs bad-t" data-testid={`unread-${assumption.id}`}>
+                      Not read. {reading.message}
+                    </p>
+                  )}
+                  {fix && (
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ alignSelf: "flex-start", minHeight: 44 }}
+                      aria-describedby={`label-${assumption.id}`}
+                      onClick={() => {
+                        changeInput(assumption.id, fix);
+                        // Commit the new reading before moving focus so assistive technology can read it.
+                        requestAnimationFrame(() => (form.current?.elements.namedItem(assumption.id) as HTMLInputElement | null)?.focus());
+                      }}
+                    >
+                      Use {fix}%
+                    </button>
+                  )}
                   <p
                     id={`help-${assumption.id}`}
                     className={`xs ${errors[assumption.id] ? "bad-t" : "mu"}`}

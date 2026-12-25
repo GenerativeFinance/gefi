@@ -71,7 +71,33 @@ try {
     await growthField.fill("abc");
     assert.equal(await region.getByTestId("reading-A-03").count(), 0);
     await region.getByRole("button", { name: "Calculate local snapshot" }).click();
-    await region.getByText("Enter a percentage as a number, such as 3 or 2.5").waitFor();
+    // The field error is the only copy of the message after Calculate.
+    await region.getByText("Enter a percentage such as 3 or 2.5. Use a period for decimals").waitFor();
+    assert.equal(await region.getByTestId("unread-A-03").count(), 0);
+    // #1535: a decimal comma is refused while typing, with a one-step correction that only a click applies.
+    await growthField.fill("2,5");
+    await region.getByTestId("unread-A-03").filter({ hasText: /^Not read\. Enter a percentage/ }).waitFor();
+    assert.equal(await growthField.inputValue(), "2,5");
+    assert.equal(await region.getByRole("alert").count(), 0);
+    const useDecimal = region.getByRole("button", { name: "Use 2.5%", exact: true });
+    assert.ok((await useDecimal.boundingBox()).height >= 44);
+    await growthField.focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await useDecimal.evaluate((element) => element === document.activeElement), true);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.activeElement?.id === "draft-A-03");
+    assert.equal(await growthField.inputValue(), "2.5");
+    assert.equal(await region.getByTestId("reading-A-03").textContent(), "Read as 2.5% per month · calculated as 0.025");
+    assert.equal(await useDecimal.count(), 0);
+    // USD shows its reading, and a comma that does not group in threes gets no guess.
+    const cashField = region.locator("#draft-A-01");
+    const cashText = await cashField.inputValue();
+    await cashField.fill("5,40,000");
+    await region.getByTestId("unread-A-01").filter({ hasText: /^Not read\. Enter USD/ }).waitFor();
+    assert.equal(await region.getByRole("button", { name: /^Use / }).count(), 0);
+    await cashField.fill("5,400,000");
+    assert.equal(await region.getByTestId("reading-A-01").textContent(), "Read as USD 5,400,000");
+    await cashField.fill(cashText);
     await growthField.fill("3");
     assert.equal(
       await region.getByTestId("reading-A-03").textContent(),
@@ -315,6 +341,34 @@ try {
       reload: "explicitly unavailable",
     });
   }
+  // #1535 on the public form: say an entry was not read before Calculate, and correct it in one step.
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto(base + "/explore/models/cash-flow-runway#try");
+  const publicGrowth = page.locator("#try-A-03");
+  await publicGrowth.fill("3");
+  await page.getByRole("button", { name: "Calculate", exact: true }).click();
+  const publicDownload = page.getByRole("button", { name: "Download result (JSON)" });
+  await publicDownload.waitFor();
+  await publicGrowth.fill("2,5");
+  await page.getByTestId("unread-A-03").filter({ hasText: /^Not read\. Enter a percentage/ }).waitFor();
+  assert.equal(await page.getByRole("alert", { name: "Nothing was calculated." }).count(), 0);
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    true,
+  );
+  await publicGrowth.focus();
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Use 2.5%");
+  assert.ok((await page.getByRole("button", { name: "Use 2.5%", exact: true }).boundingBox()).height >= 44);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.id === "try-A-03");
+  assert.equal(await publicGrowth.inputValue(), "2.5");
+  await page.getByText("Read as 2.5% per month (0.025 in the calculation).", { exact: true }).waitFor();
+  assert.equal(await publicDownload.isDisabled(), true);
+  assert.equal(await page.locator("#try-A-01-reading").textContent(), "Read as USD 5,400,000.");
+  await page.getByRole("button", { name: "Calculate", exact: true }).click();
+  await page.waitForFunction(() => document.activeElement?.id === "try-result-h");
+  assert.equal(await publicDownload.isDisabled(), false);
   await page.goto(base + "/models?source=persisted");
   await page
     .getByRole("heading", { name: "Persisted registry unavailable" })

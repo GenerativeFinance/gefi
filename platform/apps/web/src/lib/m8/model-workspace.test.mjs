@@ -4,6 +4,7 @@ import {
   baselineDraft,
   calculateSessionRun,
   comparisonSummary,
+  decimalCommaFix,
   journeyQuery,
   signedUsd,
   formatAssumptionValue,
@@ -13,7 +14,9 @@ import {
   filterModels,
   initialRuns,
   inputSignature,
+  readingText,
   readRegistry,
+  readRunwayInput,
   reportBundle,
   sourceBoundExplanation,
   summarizeRun,
@@ -213,4 +216,24 @@ test("the rounded-figure difference is computed, not typed, and can differ from 
   assert.ok(local.ok);
   assert.equal(Math.round(comparisonSummary(local.run, downside).closingDifference), 518_997);
   assert.equal(roundedFigureDifference(local.run, downside), 518_998);
+});
+test("a decimal comma in a rate gets a period version only when that version is a valid entry", () => {
+  const growth = { id: "A-03", unit: "%/month" }, margin = { id: "A-04", unit: "% of revenue" }, cash = { id: "A-01", unit: "USD" };
+  for (const [input, fix] of [["2,5", "2.5"], ["2,50", "2.50"], [" 2,5% ", "2.5"], ["0,5", "0.5"]]) {
+    assert.equal(readRunwayInput(growth, input).ok, false, `${input} is still refused as typed`);
+    assert.equal(decimalCommaFix(growth, input), fix, input);
+  }
+  assert.equal(decimalCommaFix(margin, "72,5"), "72.5");
+  for (const input of ["", undefined, "2.5", "25", "1 0", "2,555", "400,5", "1,234,5", "2,", ",5", "-2,5"])
+    assert.equal(decimalCommaFix(growth, input), null, String(input));
+  for (const input of ["2,5", "5,40,000", "5,400,000"]) assert.equal(decimalCommaFix(cash, input), null, input);
+});
+test("the reading states the value that is calculated, for USD and rates", () => {
+  const read = (unit, id, input) => readingText({ unit, value: readRunwayInput({ id, unit }, input).value });
+  assert.equal(read("USD", "A-01", "5,400,000"), "Read as USD 5,400,000");
+  assert.equal(read("USD", "A-01", "0"), "Read as USD 0");
+  assert.equal(read("USD/month", "A-02", "180000.5"), "Read as USD 180,000.50 per month");
+  assert.equal(read("USD/month", "A-02", "1.23456"), "Read as USD 1.23456 per month");
+  assert.equal(read("%/month", "A-03", "2.5"), "Read as 2.5% per month");
+  assert.equal(read("% of revenue", "A-04", "72"), "Read as 72% of revenue");
 });

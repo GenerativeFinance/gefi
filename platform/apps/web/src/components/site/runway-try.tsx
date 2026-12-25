@@ -7,10 +7,12 @@ import { useWorkspace } from "@/components/m8/workspace-provider";
 import { ASM_0007_V4, periodLabel, type Assumption } from "@/lib/m8/fixtures";
 import {
   baselineDraft,
+  decimalCommaFix,
   draftText,
   formatAssumptionValue,
   isPercent,
   journeyQuery,
+  readingText,
   readRunwayInput,
   reportBundle,
   sourceBoundExplanation,
@@ -200,6 +202,16 @@ export function RunwayTry() {
     focus("try-result-h");
   }
 
+  function changeValue(id: string, text: string) {
+    setValues((v) => ({ ...v, [id]: text }));
+    setErrors((previous) => {
+      if (!previous[id]) return previous;
+      const remaining = { ...previous };
+      delete remaining[id];
+      return remaining;
+    });
+  }
+
   function calculate(e: React.FormEvent) {
     e.preventDefault();
     runWith(values);
@@ -339,31 +351,34 @@ export function RunwayTry() {
           <div className="g2" style={{ gap: 16, gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))" }}>
             {FIELDS.map((f) => {
               const reading = readRunwayInput(f, values[f.id]);
-              const showReading = reading.ok && isPercent(f.unit);
+              // Said in place while typing, without an alert. After Calculate the field error says the same thing.
+              const notRead = !reading.ok && Boolean(values[f.id]?.trim()) && !errors[f.id];
+              const fix = decimalCommaFix(f, values[f.id]);
               return (
                 <div key={f.id} className={`fld${errors[f.id] ? " bad" : ""}`}>
-                  <label htmlFor={`try-${f.id}`}>{f.label}</label>
+                  <label id={`try-${f.id}-l`} htmlFor={`try-${f.id}`}>{f.label}</label>
                   <input
                     id={`try-${f.id}`}
                     inputMode="decimal"
                     value={values[f.id]}
-                    onChange={(e) => {
-                      setValues((v) => ({ ...v, [f.id]: e.target.value }));
-                      setErrors((previous) => {
-                        if (!previous[f.id]) return previous;
-                        const remaining = { ...previous };
-                        delete remaining[f.id];
-                        return remaining;
-                      });
-                    }}
+                    onChange={(e) => changeValue(f.id, e.target.value)}
                     aria-invalid={errors[f.id] ? true : undefined}
-                    aria-describedby={`try-${f.id}-h${showReading ? ` try-${f.id}-reading` : ""} try-number-format`}
+                    aria-describedby={`try-${f.id}-h${reading.ok ? ` try-${f.id}-reading` : notRead ? ` try-${f.id}-unread` : ""} try-number-format`}
                   />
                   <span id={`try-${f.id}-h`} className={errors[f.id] ? "errt" : "hint"}>{errors[f.id] ?? f.hint}</span>
-                  {showReading && (
+                  {reading.ok && (
                     <span id={`try-${f.id}-reading`} className="hint">
-                      Read as {formatAssumptionValue({ unit: f.unit, value: reading.value })} ({reading.value} in the calculation).
+                      {readingText({ unit: f.unit, value: reading.value })}{isPercent(f.unit) ? ` (${reading.value} in the calculation)` : ""}.
                     </span>
+                  )}
+                  {notRead && !reading.ok && (
+                    <span id={`try-${f.id}-unread`} className="errt" data-testid={`unread-${f.id}`}>Not read. {reading.message}</span>
+                  )}
+                  {fix && (
+                    <button type="button" className="btn" style={{ alignSelf: "flex-start" }} aria-describedby={`try-${f.id}-l`}
+                      onClick={() => { changeValue(f.id, fix); focus(`try-${f.id}`); }}>
+                      Use {fix}%
+                    </button>
                   )}
                 </div>
               );

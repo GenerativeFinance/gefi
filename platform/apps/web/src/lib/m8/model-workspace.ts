@@ -278,6 +278,29 @@ export function readRunwayInput(
   return { ok: true, value: value === 0 ? 0 : value };
 }
 
+/** How a valid entry was read, shown before calculation. USD keeps every decimal that is calculated. */
+export function readingText(a: Pick<Assumption, "value" | "unit">) {
+  if (isPercent(a.unit)) return `Read as ${formatAssumptionValue(a)}`;
+  const amount = a.value.toLocaleString("en-US", {
+    minimumFractionDigits: Number.isInteger(a.value) ? 0 : 2,
+    maximumFractionDigits: 20,
+  });
+  return `Read as USD ${amount}${a.unit.endsWith("/month") ? " per month" : ""}`;
+}
+
+/**
+ * The period version of a rate typed with a decimal comma ("2,5" → "2.5"), offered as a button and never
+ * applied by itself. Null for USD, where a comma may be grouping, for a signed entry or more than two decimals,
+ * and when the period version is not valid.
+ */
+export function decimalCommaFix(assumption: Pick<Assumption, "id" | "unit">, input: string = "") {
+  if (!isPercent(assumption.unit)) return null;
+  const match = /^(\d+),(\d{1,2})%?$/.exec(input.trim());
+  if (!match) return null;
+  const text = `${match[1]}.${match[2]}`;
+  return readRunwayInput(assumption, text).ok ? text : null;
+}
+
 export function parseInputs(
   raw: Record<string, string>,
 ): { ok: true; assumptions: Assumption[] } | { ok: false; errors: FieldErrors } {
