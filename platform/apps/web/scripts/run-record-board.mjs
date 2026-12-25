@@ -156,7 +156,7 @@ export async function build() {
 }
 
 const cell = (text) => String(text).replaceAll("|", "\\|");
-const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`)].join("\n");
+export const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`)].join("\n");
 export function tables(data) {
   const value = (item) => (item.recorded ? item.value : `${item.text}: ${item.detail}`);
   const [a, b, c] = data.records;

@@ -10,8 +10,8 @@
 
 export type TemplateArea = "public" | "workspace" | "service";
 
-/** Design module issues: #94 (shared brief), #95–#112 (modules), #328 (public pages), #1259 (evidence-status board, G11) and #1260 (run-record board, G11). */
-export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328, 1259, 1260];
+/** Design module issues: #94 (shared brief), #95–#112 (modules), #328 (public pages), #1259 (evidence-status board, G11), #1260 (run-record board, G11) and #1261 (venture round pack board, G11). */
+export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328, 1259, 1260, 1261];
 
 export interface CoveredTemplate {
   /** Page file relative to platform/apps/web/src/app. */
@@ -245,6 +245,8 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/community/groups/page.tsx", 111, 1587, 25),
   // #1260 board export; #1292 builds the page and moves this row to ADDED_TEMPLATES.
   named("(services)/workspace/runs/page.tsx", 1260, 1844, 1292),
+  // #1261 board export; #1294 builds the page and moves this row to ADDED_TEMPLATES.
+  named("(workspace)/venture-round-pack/page.tsx", 1261, 1855, 1294),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */
