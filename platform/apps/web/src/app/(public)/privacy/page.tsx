@@ -3,8 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteIcon } from "@/components/site/icon";
+import { CopyWording } from "@/components/site/copy-wording";
 import { PendingFact } from "@/components/site/pending-fact";
-import { CERTIFICATION_DECISION, CERTIFICATION_OWNER, CERTIFICATIONS, CERTIFICATIONS_AS_OF } from "@/lib/site/certifications";
+import { CAPABILITY_TRUTH } from "@/lib/m8/capability-truth";
+import { CERTIFICATION_DECISION, CERTIFICATION_OWNER, certificationWording, CERTIFICATIONS, CERTIFICATIONS_AS_OF } from "@/lib/site/certifications";
+
+// The same row /programme shows, printed unchanged; there is no second list here (#1288).
+const SIGN_IN = CAPABILITY_TRUTH.find((row) => row.capability === "Sign-in and sessions");
 
 type QuestionKey = "data" | "where" | "who" | "training" | "kept" | "export";
 const QUESTIONS: { key: QuestionKey; label: string }[] = [
@@ -130,11 +135,52 @@ export default function PrivacyPage() {
 <section className="sec alt" id="security-status" aria-labelledby="sec">
 <div className="wrap">
 <h2 id="sec" className="h3">Security and certification status</h2>
-<p className="mu" style={{marginTop: "8px", maxWidth: "720px"}}>GeFi holds no security certification. No audit engagement, auditor or report is recorded for any of them. These cards are read from the certification list in <span className="mono">lib/site/certifications.ts</span>, as of {CERTIFICATIONS_AS_OF}; its owner is the {CERTIFICATION_OWNER.toLowerCase()}. Certification wording is an open decision (<a href={CERTIFICATION_DECISION.url}>issue #{CERTIFICATION_DECISION.issue}</a>).</p>
-<div className="g3" style={{marginTop: "20px"}}>
-{CERTIFICATIONS.map((row) => (
-<div className="card" key={row.id}><p className="b">{row.name}</p><span className="st spec" style={{marginTop: "8px"}}>{row.status}</span><p className="xs mu" style={{marginTop: "8px"}}>{row.evidence ? <a href={row.evidence}>{row.note}</a> : row.note}</p></div>
-))}
+<p className="mu" style={{marginTop: "8px", maxWidth: "720px"}}>GeFi holds no security certification. No audit engagement, auditor or report is recorded for any of them. These rows are read from the certification list in <span className="mono">lib/site/certifications.ts</span>, as of {CERTIFICATIONS_AS_OF}; its owner is the {CERTIFICATION_OWNER.toLowerCase()}. Certification wording is an open decision (<a href={CERTIFICATION_DECISION.url}>issue #{CERTIFICATION_DECISION.issue}</a>).</p>
+<h3 className="b" style={{fontSize: "17px", marginTop: "24px"}}>Check a claim</h3>
+<p className="sm mu" style={{marginTop: "4px"}}>Open a claim to see its record, what is missing, and wording you can copy.</p>
+<div className="card" style={{marginTop: "12px", paddingTop: "8px", paddingBottom: "8px"}}>
+{CERTIFICATIONS.map((row, index) => {
+const wording = certificationWording(row);
+return (
+<details className="dis" key={row.id} data-claim={row.id} style={index ? {borderTop: "1px solid #E2E5F0"} : undefined}>
+<summary><span style={{minWidth: 0}}>{row.name}</span> <span className="st spec" style={{marginLeft: "auto"}}>{row.status}</span> <SiteIcon name="chev" size={14} /></summary>
+<dl className="privacy-answers sm">
+<div><dt>Record</dt><dd>{row.evidence ? <a href={row.evidence}>{row.note}</a> : row.note}</dd></div>
+<div><dt>Would need</dt><dd>{row.needs}</dd></div>
+<div><dt>Who decides the wording</dt><dd>{row.ownerRole}. <a href={CERTIFICATION_DECISION.url}>Issue #{row.decision}</a> is {CERTIFICATION_DECISION.state}.</dd></div>
+<div><dt>As of</dt><dd>{row.asOf}</dd></div>
+</dl>
+{wording ? (
+<div style={{paddingBottom: "16px"}}>
+<p className="b sm">Wording you can use in your assessment</p>
+<p className="sm" data-wording style={{marginTop: "4px", overflowWrap: "anywhere"}}>{wording}</p>
+<CopyWording text={wording} about={row.name} />
+</div>
+) : null}
+</details>
+);
+})}
+</div>
+<div className="g2" style={{marginTop: "20px"}}>
+<div className="card"><h3 className="b" style={{fontSize: "17px"}}>Engineering control</h3><p className="sm mu" style={{marginTop: "6px"}}>Something GeFi built, such as sign-in. It is not an outside check.</p></div>
+<div className="card"><h3 className="b" style={{fontSize: "17px"}}>Independent assessment</h3><p className="sm mu" style={{marginTop: "6px"}}>Work by an outside auditor with a scope, dates and a report. GeFi has none on record.</p></div>
+</div>
+<div style={{marginTop: "20px"}}>
+<button type="button" className="btn" aria-disabled="true" aria-describedby="assurance-reason">Request an assurance report</button>
+<p id="assurance-reason" className="sm mu" style={{marginTop: "6px"}}>Unavailable. No assurance report exists, so there is nothing to request.</p>
+</div>
+<div id="in-the-code" style={{marginTop: "32px"}}>
+<h3 className="b" style={{fontSize: "17px"}}>What the code contains</h3>
+{SIGN_IN ? (
+<div className="card" data-capability style={{marginTop: "12px"}}>
+<div className="row" style={{justifyContent: "space-between", gap: "8px"}}><h4 className="b">{SIGN_IN.capability}</h4><span className="st spec">{SIGN_IN.status}</span></div>
+<p className="xs mu" style={{marginTop: "6px"}}>Engineering control, not independently assessed</p>
+<p className="sm" style={{marginTop: "10px", overflowWrap: "anywhere"}}>{SIGN_IN.detail}</p>
+</div>
+) : null}
+<p className="sm" style={{marginTop: "12px"}}>No independent security test is recorded.</p>
+<p className="sm mu" style={{marginTop: "4px"}}>The full capability table is in the demo workspace, next to fictional sample records.</p>
+<div className="row" style={{marginTop: "12px"}}><Link className="btn" href="/programme#h-truth">Open the capability table in the demo workspace</Link></div>
 </div>
 <div className="row" style={{marginTop: "24px"}}><Link className="btn" href="/legal#open-items">See what’s not confirmed yet</Link><Link className="btn q" href="/contact">Ask a privacy question</Link></div>
 </div>
