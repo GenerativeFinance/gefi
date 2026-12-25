@@ -114,4 +114,63 @@ describe.skipIf(!url)("a PostgreSQL connection lost inside a transaction", () =>
     expect(await outcome(lost)).toBe("CONNECTION_CLOSED");
     await expect.poll(() => settled).toEqual(Array(5).fill("CONNECTION_CLOSED"));
   });
+
+  it.each(["commit", "rollback"])("refuses a statement sent after %s, while the next transaction has the connection", async ending => {
+    let resume!: () => void;
+    const paused = new Promise<void>(resolve => { resume = resolve; });
+    let late!: Promise<string>;
+    const first = outcome(client.begin(async tx => {
+      await tx`insert into ${tx(table)} values ('first')`;
+      late = paused.then(() => outcome(tx`insert into ${tx(table)} values ('late')`));
+      if (ending === "rollback") throw Object.assign(new Error("no"), { code: "ROLLED_BACK" });
+    }));
+    expect(await first).toBe(ending === "commit" ? "resolved" : "ROLLED_BACK");
+    await client.begin(async tx => {
+      await tx`insert into ${tx(table)} values ('next')`;
+      resume();
+      expect(await late).toBe("TRANSACTION_ENDED");
+    });
+    expect(await rows()).toEqual(ending === "commit" ? ["first", "next"] : ["next"]);
+  });
+
+  it("keeps overlapping transactions whole while their connections are being ended", async () => {
+    const pool = postgres(url!, { max: 3 }), stress = `${table}_stress`, late: Promise<void>[] = [];
+    await admin`create table ${admin(stress)} (owner int not null, late boolean not null, xid xid8 not null default pg_current_xact_id())`;
+    const settled = { committed: new Set<number>(), failed: 0 };
+    let stop = false;
+    const ender = (async () => {
+      while (!stop) {
+        await sleep(15 + Math.random() * 25);
+        await admin`select pg_terminate_backend(pid) from pg_stat_activity
+          where datname = current_database() and query like ${`%${stress}%`} and pid <> pg_backend_pid() order by random() limit 1`;
+      }
+    })();
+    const run = (owner: number) => pool.begin(async tx => {
+      // Work the callback does not wait for: it goes on after the transaction ended or lost its connection.
+      late.push((async () => {
+        for (let turn = 0; turn < 10; turn++) {
+          await sleep(10);
+          await outcome(tx`insert into ${tx(stress)} (owner, late) values (${owner}, true)`);
+        }
+      })());
+      for (let row = 0; row < 5; row++) {
+        await tx`insert into ${tx(stress)} (owner, late) values (${owner}, false)`;
+        await sleep(Math.random() * 8);
+      }
+    }).then(() => { settled.committed.add(owner); }, () => { settled.failed++; });
+    for (let batch = 0; batch < 20; batch++) await Promise.all(Array.from({ length: 6 }, (_, turn) => run(batch * 6 + turn)));
+    stop = true;
+    await Promise.all([ender, ...late]);
+    const stored = await admin<{ owner: number; own: number; transactions: number }[]>`
+      select owner, count(*) filter (where not late)::int as own, count(distinct xid)::int as transactions from ${admin(stress)} group by owner`;
+    const mixed = await admin`select xid from ${admin(stress)} group by xid having count(distinct owner) > 1`;
+    await pool.end({ timeout: 1 });
+    await admin`drop table ${admin(stress)}`;
+    // An owner outside `committed` can still be stored: its connection may end after PostgreSQL commits and before the
+    // driver hears of it. What is stored must be whole, and from its own transaction only.
+    expect(settled.failed).toBeGreaterThan(5);
+    expect(stored.filter(({ own, transactions }) => own !== 5 || transactions !== 1)).toEqual([]);
+    expect(mixed).toHaveLength(0);
+    expect([...settled.committed].filter(owner => !stored.some(each => each.owner === owner))).toEqual([]);
+  }, 30_000);
 });
