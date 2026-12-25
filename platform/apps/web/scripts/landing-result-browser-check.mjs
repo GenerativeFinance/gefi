@@ -116,10 +116,10 @@ try {
     await page.keyboard.insertText("invalid");
     await page.keyboard.press("Enter");
     const status = page.locator("#try-status");
-    // The first field that needs attention takes focus, as in runway-keep and runway-decimals. The error summary (role
-    // alert) appears with it and links to each field.
+    // The error summary (role alert) links to each field that needs attention.
     const errorSummary = page.getByRole("alert").filter({ hasText: "Nothing was calculated." });
     await errorSummary.waitFor();
+    // Focus goes to the first field that needs attention; the summary is announced as an alert.
     assert.equal(await errorSummary.getAttribute("id"), "try-errors");
     await page.waitForFunction(() => document.activeElement?.id === "try-A-03");
     assert.match(await errorSummary.innerText(), /1 input needs attention/);
