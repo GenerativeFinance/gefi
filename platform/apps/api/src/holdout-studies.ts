@@ -171,13 +171,14 @@ export function createHoldoutStudies(client: TenantClient, { organizationId, sub
       });
     },
 
+    /** Only the person who reserved closes an attempt, so nobody can cancel a colleague's and take the holdout. */
     async recordOutcome(projectId: string, studyId: string, input: { attemptId: string; status: string; reason?: string | null }) {
       const status = HoldoutOutcome.safeParse(input.status), reason = input.reason ?? null;
       if (!status.success || (status.data !== "completed" || reason !== null) && !Reason.safeParse(reason).success) return refuse("outcome_invalid");
       return transaction(projectId, NEEDS.run, async context => {
         await studyOf(context, studyId);
         const events = await eventsOf(context, studyId);
-        if (!events.some(e => e.event === "reserved" && e.attemptId === input.attemptId)) refuse("no_reservation");
+        if (!events.some(e => e.event === "reserved" && e.attemptId === input.attemptId && e.actorId === context.actorId)) refuse("no_reservation");
         if (events.some(e => e.event === "outcome" && e.attemptId === input.attemptId)) refuse("attempt_closed");
         if (status.data === "completed" && !events.some(e => e.event === "labels_read" && e.attemptId === input.attemptId)) refuse("completed_without_labels");
         await append(context, studyId, "outcome", { attemptId: input.attemptId, status: status.data, reason });
@@ -218,7 +219,9 @@ export function createHoldoutStudies(client: TenantClient, { organizationId, sub
         if (!events.some(e => e.event === "cohort_approved") && await ancestorWasRead(context, study)) reasons.push("adaptive_reuse_without_approval");
         const held = holder(events), retired = events.find(e => e.event === "retired");
         return {
-          projectId, studyId, protocol, protocolSha256: study.protocolSha256, labelsSha256: study.labelsSha256, parentId: study.parentId, registeredBy: study.registeredBy,
+          projectId, studyId, protocol, protocolSha256: study.protocolSha256, 
+          // Few entities with simple labels can be guessed from a plain digest, so it is shown only once the labels were read.
+          labelsSha256: firstRead === null ? null : study.labelsSha256, parentId: study.parentId, registeredBy: study.registeredBy,
           attempts: events.filter(e => e.event === "reserved").map(e => ({ attemptId: e.attemptId, requestId: e.requestId, purpose: e.purpose, reproduces: e.reproduces, actorId: e.actorId,
             status: events.find(o => o.event === "outcome" && o.attemptId === e.attemptId)?.status ?? "open",
             labelsRead: events.some(l => l.event === "labels_read" && l.attemptId === e.attemptId) })),
