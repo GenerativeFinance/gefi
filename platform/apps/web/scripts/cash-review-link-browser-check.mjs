@@ -40,7 +40,7 @@ try {
     const recovery = () => page.getByRole("alert", { name: "Recovery" });
     const expectRecovery = async (title) => {
       await recovery().getByRole("heading", { name: title }).waitFor();
-      assert.ok(await recovery().evaluate((el) => el === document.activeElement), "focus moves to the recovery");
+      assert.ok(await page.evaluate(() => document.activeElement === document.body), "a refused link does not take focus on page load (#96)");
       assert.equal(await region().getByTestId("authorized-closing").count(), 0, "no result is shown");
     };
 
@@ -77,7 +77,7 @@ try {
     await expectRecovery(`Model version ${ids.model}-v9 is not in this project's registry`);
     await page.goto(`${base}/reviews/cash?project=${ids.project}&version=${ids.versionId}&run=${missingRun}`);
     await expectRecovery(`Run ${missingRun} is not in this project's history`);
-    journey.push("unlisted project, version and run each → their own recovery, focus on it, no result shown");
+    journey.push("unlisted project, version and run each → their own recovery, announced without taking focus, no result shown");
 
     // A malformed link is refused before any run is requested.
     requested.length = 0;

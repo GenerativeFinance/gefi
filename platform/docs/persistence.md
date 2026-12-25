@@ -167,7 +167,9 @@ The API must connect as `gefi_app`. The append-only and write-scope triggers sti
 
 **Route matrix as `gefi_app`.** Run `tests/route-authorization.test.ts` with `TEST_AUTH_APPLICATION_ROLE=1` and a superuser `TEST_AUTH_DATABASE_URL`. The suite seeds as the superuser, creates the roles, and then serves every route through `gefi_app`. Its last case checks in `pg_stat_activity` that the repository's connections belong to `gefi_app` without `BYPASSRLS`.
 
-The registered CI job still runs this suite as the fixture superuser. Switching the job is a `ci/run.py` change, owned by S02. The other database suites also still connect as the superuser.
+CI runs the route matrix twice: `postgres-route-authorization` as the fixture superuser and `postgres-row-level-security-routes` as `gefi_app`. The other database suites still connect as the superuser.
+
+**Backup and restore as `gefi_operator`.** `postgres-restore` and `postgres-recovery-driver` make their dump and restore as this role. A superuser only creates the empty target database, with `gefi_migrator` as its owner, because `gefi_operator` may not create databases. The recovery driver takes the role in its `operator` option. A backup attempted as `gefi_app` fails: PostgreSQL refuses to dump a table whose rows the role cannot all see. The other suites' restore copies are still made by the superuser.
 
 ## Backup and restore
 
