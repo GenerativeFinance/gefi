@@ -47,9 +47,9 @@ One check:
      belongs to #1253. Whichever of #1253 and this issue merges second adds its deletion-ledger replay here.
 
    The first check has no previous passing record and sets the baseline.
-5. Verifies the audit hash chain with the #1275 verifier. **That verifier does not exist yet**, so every check today
-   ends `blocked` with `audit_chain_verifier_unavailable:#1275`, and never `passed`. A rejected chain gives
-   `audit_chain_invalid:<detail>`.
+5. Verifies every organisation's [audit hash chain](../security/audit-chain.md) (#1275). A rejected chain gives
+   `audit_chain_invalid:<detail>`. A check run without the verifier ends `blocked` with
+   `audit_chain_verifier_unavailable:#1275`, and never `passed`.
 6. Drops the restored copy, whatever the outcome, and records that it is gone.
 
 The record (`gefi.restore-check/v1`) holds the backup id, file digest and size, per-table row counts and digests, the
