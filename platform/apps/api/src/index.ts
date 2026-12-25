@@ -15,6 +15,7 @@ import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
 import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isEvidenceAdoptionRoute, isJobObservationRoute, isProjectEvidenceRoute, isValuationRunRoute, type ApiSecurity, type Principal } from "./authorization.js";
+import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
 import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
@@ -131,6 +132,9 @@ export function createApp(
         if (subject && tenantId) checkBrowserSession(store, c.req, subject, tenantId);
         const principal = subject && tenantId ? currentPrincipal(store, subject, tenantId) : null;
         if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
+        // Before the principal is set: a refused AI request must not add a rejection record for each attempt.
+        const wait = principal && security?.mode === "authenticated" && isQuotaRoute(c.req.method, c.req.path) ? security.quota?.take(principal) : null;
+        if (wait) throw new AccessError(429, "too_many_requests", wait);
         c.set("principal", principal);
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
@@ -145,7 +149,10 @@ export function createApp(
       if(delegated)await next();
     } catch (error) {
       if (error instanceof RequestRollback) return;
-      if (error instanceof AccessError) { c.res = c.json({ error: error.message }, error.status); return; }
+      if (error instanceof AccessError) {
+        c.res = c.json({ error: error.message }, error.status, error.retryAfterSeconds ? { "Retry-After": String(error.retryAfterSeconds) } : undefined);
+        return;
+      }
       const code = (error as { code?: string }).code;
       if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
       if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
