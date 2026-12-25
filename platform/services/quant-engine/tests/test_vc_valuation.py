@@ -50,6 +50,15 @@ class VCTests(unittest.TestCase):
         with self.assertRaisesRegex(NumericalError, "WHOLE_365_DAY_YEARS_REQUIRED"):
             vc_valuation(config)
 
+    def test_displayed_pre_money_is_the_rounded_post_money_less_the_investment(self):
+        # Exit 5005 at 10x: post-money 500.5 shows as 500 (half to even), so pre-money shows as 500 - 101 = 399.
+        # Rounding the exact pre-money 399.5 on its own would show 400.
+        config = copy.deepcopy(CASES[0]["input"])
+        config.update(investmentMinor="101", exitMetricMinor="5005", exitMultiplePpm=1000000)
+        result = vc_valuation(config)
+        self.assertEqual(result["impliedPreMoneyExactMinor"], {"numerator": "799", "denominator": "2"})
+        self.assertEqual((result["impliedPostMoneyMinor"], result["impliedPreMoneyMinor"]), ("500", "399"))
+
     def test_versioned_reference_study_replays(self):
         self.assertEqual(len(replay('vc-valuation-2026-12-04')), 7)
 

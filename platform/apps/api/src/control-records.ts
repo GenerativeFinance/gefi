@@ -1,6 +1,7 @@
 // Stored obligations, controls, tests and remediation cases for one project (#1555). No route calls this yet: a real register needs the
 // reviewed activity and territory scope of #1254. It records reviewers' judgements. It decides no legal applicability and certifies nothing.
 import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { ControlRecordRow, MemoryStore, Repository } from "@gefi/db";
 import { canonical, digest, Id, type Admission } from "@gefi/schemas/domain/common";
 import { advanceCase, Control, controlMatrix, evidenceIndex, Obligation, openCase, type RemediationCase, type ScopeGrant } from "@gefi/schemas/domain/control-register";
@@ -177,7 +178,7 @@ export function createControlRecords(repository: Repository, principal: Verified
         const row: ControlRecordRow = { id: randomUUID(), organizationId, ...base, recordDigest: await recordDigest(base), idempotencyKey: key, inputHash };
         await replay([...rows, row]);
         tx.state.controlRecords.push(row);
-        tx.state.auditEvents.push({ id: randomUUID(), organizationId, actorId: tx.actor.userId, kind: `control.${made.kind}.recorded`, subjectType: "control_register", subjectId: projectId, payload: { projectId, sequence: base.sequence, subject: made.subjectId, outcome: made.outcome }, createdAt: tx.now });
+        appendAuditEvent(tx.state, { organizationId, actorId: tx.actor.userId, kind: `control.${made.kind}.recorded`, subjectType: "control_register", subjectId: projectId, payload: { projectId, sequence: base.sequence, subject: made.subjectId, outcome: made.outcome }, createdAt: tx.now });
       }
       return view(tx, projectId);
     });
