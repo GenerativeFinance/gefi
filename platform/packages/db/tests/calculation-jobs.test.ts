@@ -47,6 +47,7 @@ const MIB = 2 ** 20;
 
 describe.skipIf(!url)("calculation jobs from submission to download", () => {
   let sql: ReturnType<typeof postgres>, runtime: ReturnType<typeof createRuntime>, other: ReturnType<typeof createRuntime>, server: Server, address: string, folder: string;
+  let open: (organization: string, change?: object) => ReturnType<typeof createRuntime>;
   let input: Record<string, unknown>, expected: unknown, refused: Record<string, unknown>;
   const path = `/v1/projects/${PROJECT}/jobs`;
   const call = (who: Person, target: string, body?: unknown, at = runtime) => at.app.request(target, { method: body === undefined ? "GET" : "POST",
@@ -67,7 +68,9 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     for (let n = 0; n < 200; n++) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 100)); }
     throw new Error("condition_never_met");
   };
-  const stops = async (name: string) => (await sql`select actor_id, subject_id, payload from audit_events where kind = 'job.execution_stopped' and subject_id like ${`${PROJECT}:${name}-%`} order by sequence`);
+  /** The run and its attempts have names of their own. */
+  const runOf = async (name: string) => (await sql`select body->'spec'->>'runId' as run from domain_jobs where project_id = ${PROJECT} and id = ${`${PROJECT}:${name}`} and organization_id = ${ORG}`)[0].run as string;
+  const stops = async (name: string) => (await sql`select actor_id, subject_id, payload from audit_events where kind = 'job.execution_stopped' and subject_id like ${`${PROJECT}:${await runOf(name)}-%`} order by sequence`);
 
   beforeAll(async () => {
     if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
@@ -92,7 +95,7 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
       GEFI_CALCULATIONS: JSON.stringify({ capacity: { cpuSlots: 2, memoryBytes: 256 * MIB, gpuCount: 0 }, calculations: [calculation, { ...calculation, id: "short", ceilings: { ...calculation.ceilings, cpuSeconds: 20 }, maxAttempts: 1 }] }),
       GEFI_CALCULATION_WORKERS: JSON.stringify([["worker", "supervisor"], ["second", "secondSupervisor"]].map(([worker, supervisor]) =>
         ({ subject: subject(people[worker as Person][0]), token: token(worker as Person), supervisor: { subject: subject(people[supervisor as Person][0]), token: token(supervisor as Person) } }))) };
-    const open = (organization: string) => { const all = { ...env, GEFI_ORGANIZATION_ID: organization };
+    open = (organization, change = {}) => { const all = { ...env, GEFI_ORGANIZATION_ID: organization, GEFI_CALCULATIONS: env.GEFI_CALCULATIONS.replace(JSON.stringify(calculation), JSON.stringify({ ...calculation, ...change })) };
       return createRuntime(all, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, calculationOptionsFromEnvironment(all)); };
     runtime = open(ORG); other = open(OTHER);
     server = createServer(async (request, response) => {
@@ -117,22 +120,22 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     expect(first.status).toBe(202);
     expect(second).toEqual(first);
     expect(Object.keys(first.body).sort()).toEqual(["admittedAt", "jobId", "scope", "specDigest"]);
-    const name = first.body.jobId as string;
+    const name = first.body.jobId as string, run = await runOf(name);
     expect(await job(name)).toMatchObject({ status: "queued", attempt: 0, result: { status: "none" }, capacityHeld: false });
     expect((await call("viewer", `${path}/${name}/result`)).status).toBe(404);
 
     const done = await pass("main");
-    expect(done, done.errors).toMatchObject({ code: 0, output: { recovered: {}, runs: [{ jobId: name, attemptId: `${name}-a1`, status: "completed", reason: null }] } });
-    expect(await job(name)).toMatchObject({ status: "completed", attempt: 1, result: { status: "accepted", receiptId: `${name}-a1-output` }, capacityHeld: false });
+    expect(done, done.errors).toMatchObject({ code: 0, output: { recovered: {}, runs: [{ jobId: name, attemptId: `${run}-a1`, status: "completed", reason: null }] } });
+    expect(await job(name)).toMatchObject({ status: "completed", attempt: 1, result: { status: "accepted", receiptId: `${run}-a1-output` }, capacityHeld: false });
     const result = await call("viewer", `${path}/${name}/result`);
     expect(result.status).toBe(200);
     expect(result.headers.get("cache-control")).toBe("private, no-store");
     expect(await result.json()).toEqual(expected);
-    expect(await stops(name)).toEqual([{ actor_id: id(15), subject_id: `${PROJECT}:${name}-a1`, payload: { fence: 1, attempt: 1 } }]);
+    expect(await stops(name)).toEqual([{ actor_id: id(15), subject_id: `${PROJECT}:${run}-a1`, payload: { fence: 1, attempt: 1 } }]);
     // The same key again returns the first receipt; the queue is empty; nothing runs twice.
     expect(await submit("whole")).toEqual(first);
     expect((await pass("main")).output.runs).toEqual([]);
-    expect(await sql`select count(*)::int as outputs from domain_run_outputs where run_id = ${name}`).toEqual([{ outputs: 1 }]);
+    expect(await sql`select count(*)::int as outputs from domain_run_outputs where run_id = ${run}`).toEqual([{ outputs: 1 }]);
   }, 60_000);
 
   it("refuses other input under a used key, unknown calculations, large input and people without the rights", async () => {
@@ -143,7 +146,7 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     expect(await submit("extra", { ceilings: { cpuSeconds: 1e6 } })).toEqual({ status: 400, body: { error: "invalid_submission" } });
     expect((await submit("viewer", {}, "viewer")).status).toBe(403);
     expect(await submit("reader", {}, "reader")).toEqual({ status: 404, body: { error: "not_found" } });
-    const name = (await submit("whole")).body.jobId;
+    const name = (await submit("whole")).body.jobId, run = await runOf(name);
     expect((await call("reader", `${path}/${name}/result`)).status).toBe(404);
     expect((await call("stranger", `${path}/${name}/result`, undefined, other)).status).toBe(404);
     // The same key in another organisation is another job, and this organisation's worker never sees it.
@@ -153,14 +156,41 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     expect(await (await internal("worker", `job-dispatches/${PROJECT}`, { command: "pending" })).json()).toEqual({ references: [] });
   });
 
+  it("answers a repeated request also after the calculation was changed or withdrawn", async () => {
+    const first = await submit("deployment");
+    for (const change of [{ leaseSeconds: 6 }, { id: "renamed" }]) {
+      const next = open(ORG, change);
+      try {
+        const repeat = async (key: string, body: object = {}) => { const response = await call("owner", path, { calculation: "main", idempotencyKey: key, input, ...body }, next);
+          return { status: response.status, body: await response.json() }; };
+        expect(await repeat("deployment")).toEqual(first);
+        expect(await repeat("deployment", { input: { other: true } })).toEqual({ status: 409, body: { error: "idempotency_conflict" } });
+        expect((await repeat("deployment", { calculation: "short" })).status).toBe(409);
+      } finally { await Promise.all([next.calculationJobs?.close(), next.repository.close(), next.readiness.close()]); }
+    }
+    expect((await call("owner", `${path}/${first.body.jobId}/cancellation`, {})).status).toBe(200);
+  });
+
+  it("refuses input that cannot be stored or read everywhere, and more than fifty waiting jobs", async () => {
+    let deep: unknown = 1;
+    for (let n = 0; n < 3000; n++) deep = [deep];
+    for (const [key, value] of Object.entries({ nul: { a: "x\0" }, surrogate: { a: "\ud800" }, name: { "\udc00": 1 }, deep: { a: deep }, prototype: JSON.parse('{"__proto__":{"a":1}}') })) {
+      expect(await submit(key, { input: value }), key).toEqual({ status: 422, body: { error: "invalid_calculation_input" } });
+    }
+    const all = []; // This organisation already has one waiting job, from the test above.
+    for (let n = 0; n < 51; n++) all.push((await call("stranger", path, { calculation: "main", idempotencyKey: `waiting-${n}`, input }, other)).status);
+    expect(all).toEqual([...Array(49).fill(202), 429, 429]);
+    expect((await call("stranger", path, { calculation: "main", idempotencyKey: "waiting-0", input }, other)).status).toBe(202);
+  }, 60_000);
+
   it("lets only the worker's own supervisor confirm a stop, and completes nothing before that", async () => {
-    const name = (await submit("trust")).body.jobId as string;
+    const name = (await submit("trust")).body.jobId as string, run = await runOf(name);
     const { references } = await (await internal("worker", `job-dispatches/${PROJECT}`, { command: "pending" })).json() as { references: string[] };
     const { job: { fence } } = await (await internal("worker", `job-dispatches/${PROJECT}`, { command: "deliver", reference: references[0] })).json() as { job: { fence: number } };
     const command = async (body: object) => { const response = await internal("worker", `jobs/${PROJECT}/${name}`, { fence, ...body }); return [response.status, await response.json()] as [number, any]; };
     const [, work] = await command({ command: "assignment" });
     expect(JSON.parse(work.input)).toEqual(input);
-    const content = Buffer.from("{}"), receipt = { id: `${name}-a1-output`, scope: { tenantId: ORG, projectId: PROJECT }, runId: name, attemptId: `${name}-a1`, manifestId: work.manifest.manifestId,
+    const content = Buffer.from("{}"), receipt = { id: `${run}-a1-output`, scope: { tenantId: ORG, projectId: PROJECT }, runId: run, attemptId: `${run}-a1`, manifestId: work.manifest.manifestId,
       modelVersionId: calculated.modelVersionId, createdAt: new Date().toISOString(), artifact: { id: "x", mediaType: "application/json", bytes: 2, sha256: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a" } };
     const publish = (who: Person, change = {}) => internal(who, `jobs/${PROJECT}/${name}/output`, { fence, receipt: { ...receipt, ...change }, content: content.toString("base64") });
     await command({ command: "advance", stage: "evaluating" });
@@ -172,10 +202,10 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     const complete = { command: "advance", stage: "completed", receiptId: receipt.id };
     expect(await command(complete)).toEqual([409, { error: "worker_stop_unconfirmed" }]);
 
-    const confirm = (who: Person, attemptId = `${name}-a1`) => internal(who, `job-supervision/${PROJECT}`, { command: "confirm_stop", jobId: name, attemptId });
+    const confirm = (who: Person, attemptId = `${run}-a1`) => internal(who, `job-supervision/${PROJECT}`, { command: "confirm_stop", jobId: name, attemptId });
     expect((await confirm("worker")).status).toBe(401); // A worker's credential does not open the supervisor's route.
     expect((await confirm("secondSupervisor")).status).toBe(404);
-    expect((await confirm("supervisor", `${name}-a2`)).status).toBe(404);
+    expect((await confirm("supervisor", `${run}-a2`)).status).toBe(404);
     expect(await command(complete)).toEqual([409, { error: "worker_stop_unconfirmed" }]);
     expect((await internal("supervisor", `jobs/${PROJECT}/${name}`, { command: "heartbeat", fence })).status).toBe(401);
     expect((await internal("supervisor", `job-supervision/${PROJECT}`, { command: "recover", jobId: name })).status).toBe(409);
@@ -185,36 +215,36 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
   });
 
   it("gives a job to a new attempt after its host died, and only after the supervisor stopped the old one", async () => {
-    const name = (await submit("host")).body.jobId as string;
+    const name = (await submit("host")).body.jobId as string, run = await runOf(name);
     expect((await pass("main", "die")).code).toBe(9);
     expect(await job(name)).toMatchObject({ status: "running", attempt: 1, capacityHeld: true });
     // A second supervisor directory knows nothing about the attempt, so it must not call it stopped.
     await waitFor(async () => ((await (await internal("supervisor", `job-supervision/${PROJECT}`, { command: "expired" })).json()) as any).attempts.length === 1);
-    expect((await pass("elsewhere")).output).toEqual({ recovered: { [name]: "stop_unconfirmed" }, runs: [] });
+    expect((await pass("elsewhere", "new")).output).toEqual({ recovered: { [name]: "stop_unconfirmed" }, runs: [] });
     expect(await stops(name)).toHaveLength(0);
     const done = await pass("main");
-    expect(done, done.errors).toMatchObject({ output: { recovered: { [name]: "queued" }, runs: [{ jobId: name, attemptId: `${name}-a2`, status: "completed" }] } });
+    expect(done, done.errors).toMatchObject({ output: { recovered: { [name]: "queued" }, runs: [{ jobId: name, attemptId: `${run}-a2`, status: "completed" }] } });
     expect(await (await call("viewer", `${path}/${name}/result`)).json()).toEqual(expected);
-    expect(await sql`select attempt->>'parentAttemptId' as parent from domain_run_attempts where run_id = ${name} order by created_at`).toEqual([{ parent: null }, { parent: `${name}-a1` }]);
+    expect(await sql`select attempt->>'parentAttemptId' as parent from domain_run_attempts where run_id = ${run} order by created_at`).toEqual([{ parent: null }, { parent: `${run}-a1` }]);
     expect((await stops(name)).map(row => row.payload)).toEqual([{ fence: 1, attempt: 1 }, { fence: 3, attempt: 2 }]);
   }, 60_000);
 
   it("publishes nothing for a refused calculation and fails the job when its attempts are spent", async () => {
-    const name = (await submit("refused", { calculation: "short", input: refused })).body.jobId as string;
-    expect((await pass("main")).output.runs).toEqual([{ jobId: name, attemptId: `${name}-a1`, status: "failed", reason: expect.stringMatching(/^worker:[A-Z_]+$/) }]);
+    const name = (await submit("refused", { calculation: "short", input: refused })).body.jobId as string, run = await runOf(name);
+    expect((await pass("main")).output.runs).toEqual([{ jobId: name, attemptId: `${run}-a1`, status: "failed", reason: expect.stringMatching(/^worker:[A-Z_]+$/) }]);
     expect(await job(name)).toMatchObject({ status: "running", capacityHeld: true });
     await waitFor(async () => (await pass("main")).output.recovered[name] === "failed");
     expect(await job(name)).toMatchObject({ status: "failed", capacityHeld: false, result: { status: "none" } });
-    expect(await sql`select id from domain_run_outputs where run_id = ${name}`).toEqual([]);
+    expect(await sql`select id from domain_run_outputs where run_id = ${run}`).toEqual([]);
     expect(await sql`select key from domain_run_output_objects where organization_id = ${ORG}`).toHaveLength(3);
   }, 60_000);
 
   it.skipIf(process.env.TEST_CALCULATION_IMAGE)("stops a running calculation when a person cancels it, and frees its capacity", async () => {
-    const name = (await submit("cancel")).body.jobId as string;
+    const name = (await submit("cancel")).body.jobId as string, run = await runOf(name);
     const running = pass("main", "endless");
     await waitFor(async () => (await job(name)).stage === "evaluating");
     expect(await (await call("owner", `${path}/${name}/cancellation`, {})).json()).toMatchObject({ status: "stopping", capacityHeld: true });
-    expect((await running).output.runs).toEqual([{ jobId: name, attemptId: `${name}-a1`, status: "failed", reason: "cancelled" }]);
+    expect((await running).output.runs).toEqual([{ jobId: name, attemptId: `${run}-a1`, status: "failed", reason: "cancelled" }]);
     expect(await job(name)).toMatchObject({ status: "canceled", capacityHeld: false, result: { status: "none" } });
     expect((await call("viewer", `${path}/${name}/result`)).status).toBe(404);
   }, 60_000);

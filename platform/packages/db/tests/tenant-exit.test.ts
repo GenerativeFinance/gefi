@@ -202,5 +202,16 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
         update verifier_revocations set admission_id = (select id from verifier_admissions a where a.organization_id = verifier_revocations.organization_id)`);
     });
     expect((await leave()).manifest.openAtCutoff).toEqual([{ item: "member", table: "memberships", ids: [id(1, 3)] }]);
-  });
+
+    // More rows than one read of the cursor, each with a value to hold back.
+    await sql.begin(async tx => {
+      await tx`set local session_replication_role = replica`;
+      await tx`insert into domain_dataset_snapshots select (jsonb_populate_record(s, jsonb_build_object('id', 'copy-' || n, 'snapshot_digest', 'copy-' || n))).*
+        from domain_dataset_snapshots s, generate_series(1, 600) n where organization_id = ${LEAVING}`;
+    });
+    const large = await leave();
+    expect(large.manifest.withheldValues.filter(row => row.table === "domain_dataset_snapshots")).toHaveLength(601);
+    const rows = readFileSync(join(large.folder, "tables/domain_dataset_snapshots.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line) as object);
+    expect([rows.length, rows.filter(row => "body" in row).length]).toEqual([601, 0]);
+  }, 30_000);
 });

@@ -6,8 +6,8 @@ A person submits a calculation, an isolated container runs it, and the project's
 
 | Step | Who | What makes it safe |
 |---|---|---|
-| Submit | A member with `jobs:write` and `runs:write` | The server chooses everything except the input: code, image, model version, limits. The answer is a stored receipt (202). The same `idempotencyKey` returns the same receipt, and other input under it is refused (409). |
-| Queue | PostgreSQL | A waiting job is an event in the job's own history, so no message can be lost. The worker asks for references and claims them one at a time. After 15 minutes unclaimed, a job needs an authorised redrive. |
+| Submit | A member with `jobs:write` and `runs:write` | The server chooses everything except the input: code, image, model version, limits. The answer is a stored receipt (202). The same `idempotencyKey` returns the same receipt, also after the settings changed, and other input under it is refused (409). Input is at most 256 KiB, and at most 50 jobs of a project may wait (429). |
+| Queue | PostgreSQL | A waiting job is an event in the job's own history, so no message can be lost. The worker asks for references and claims them one at a time. After 15 minutes unclaimed, a job is no longer offered and needs an authorised redrive. |
 | Run | `client.py` with `supervisor.py` | The worker gets the exact input text and checks its pins again. The container gets no credential, name or network. The lease is renewed three times per period. A cancellation, a refused renewal or a lost connection stops the container. |
 | Confirm the stop | The supervisor | A worker cannot confirm its own stop, and a supervisor can do so only for its own worker. The confirmation is an audit event. Without it the job keeps its capacity and cannot complete or restart. |
 | Publish | The worker | Output bytes are written once, beside the receipt, in PostgreSQL. A receipt commits only while the worker holds the lease. |
@@ -36,14 +36,18 @@ GEFI_WORKER_TOKEN=… GEFI_SUPERVISOR_TOKEN=… python3 platform/services/calcul
   --url http://<private address> --project <id> --state <directory> --environment staging --profile <file>
 ```
 
-Run one client per worker account. **The state directory must survive a restart.** It is the only record of which containers this host started.
+Run one client per worker account. **The state directory must survive a restart.** It is the only record of which containers this host started, and the platform cannot check it:
+
+- Never run two clients with one account, and never restore an older copy of the directory. Either can confirm a stop that did not happen.
+- If the directory is lost, first check by hand that no container of this account still runs.
+- With a new directory the client waits two minutes before it takes its first job.
 
 ## When something fails
 
 | What you see | Meaning |
 |---|---|
 | Job `running` after its container failed | Normal until the lease runs out. Then it gets another attempt, or fails when none is left. |
-| `stop_unconfirmed` for a job | This host cannot show that the container is gone: the engine does not answer, or the attempt is older than the state directory. Look for the container on the host that ran it. Never create a confirmation by hand. |
+| `stop_unconfirmed` for a job | This host cannot show that the container is gone: the engine does not answer (the client keeps trying), or the attempt is older than the state directory. Look for the container on the host that ran it. Never create a confirmation by hand. |
 | `publication_failed` | The platform refused the output or did not answer. If the job was in fact completed, it shows as completed. |
 
 ## Check it

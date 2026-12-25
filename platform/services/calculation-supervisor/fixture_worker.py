@@ -28,6 +28,9 @@ else:
     engine = base.Engine()
 supervisor = runner.Supervisor(state, "staging", PROFILE, engine=engine)
 api = client.Api(url, project, os.environ["GEFI_WORKER_TOKEN"], os.environ["GEFI_SUPERVISOR_TOKEN"])
+since = Path(state) / "since"
+if not since.exists():  # The tests do not wait until a new directory is old enough to claim jobs.
+    since.write_text(repr(__import__("time").time() - (0 if mode == "new" else 2 * client.CLOCK_MARGIN)))
 worker = client.Worker(supervisor, api, workspace_bytes=8 * MIB)
 if mode == "die":  # The host stops in the middle of the calculation.
     start = engine.start
