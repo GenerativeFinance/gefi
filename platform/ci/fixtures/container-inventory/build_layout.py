@@ -459,7 +459,7 @@ WEB_CONTEXT = {
     "apps/api/src/model-results/project-finance-schedule-readback.ts": FILLER,
 }
 QUANT_CONTEXT = {
-    "services/quant-engine/requirements.txt": dict((n, v) for n, _, v in QUANT_APP)["app/requirements.txt"],
+    "services/quant-engine/requirements.lock": dict((n, v) for n, _, v in QUANT_APP)["app/requirements.txt"],
     "services/quant-engine/main.py": dict((n, v) for n, _, v in QUANT_APP)["app/main.py"],
 }
 CONTEXTS = {"api": API_CONTEXT, "web": WEB_CONTEXT, "quant": QUANT_CONTEXT}

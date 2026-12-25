@@ -1,7 +1,7 @@
 FROM python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS build
 WORKDIR /app
-COPY services/quant-engine/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && pip uninstall --yes pip
+COPY services/quant-engine/requirements.lock .
+RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.lock && pip uninstall --yes pip
 # NumPy needs libffi through ctypes and the runtime image lacks it. Its Debian record comes too, so the inventory and scan see it.
 RUN set -eu; mkdir -p /runtime/var/lib/dpkg/status.d; package=libffi8; \
     dpkg-query --listfiles "$package" | while read -r path; do if [ -L "$path" ] || [ -f "$path" ]; then cp --parents --no-dereference "$path" /runtime; fi; done; \
