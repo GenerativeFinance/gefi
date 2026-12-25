@@ -78,7 +78,7 @@ const newIssue = (occurrence: Occurrence, number: number, corrects: number | nul
   ({ key: occurrence.key, period: occurrence.period, number, corrects, reason, attempts: [], outputDigest: null, snapshotDigest: null, notes: [], approvedDigest: null, withdrawn: null, deliveries: [], usageEntries: 0 });
 
 /** When the first month after this one that has a due time is due. A month can have none: no business day, or a skipped time. */
-async function nextDue(schedule: ReportSchedule, period: string): Promise<number | null> {
+export async function nextDue(schedule: ReportSchedule, period: string): Promise<number | null> {
   const [year, month] = period.split("-").map(Number) as [number, number];
   for (let ahead = 0; ahead < 12; ahead++) {
     const next = await occurrenceFor(schedule, new Date(Date.UTC(year, month + ahead, 1)).toISOString().slice(0, 7)).catch((error: Error) => { if (error.message !== "no_business_day") throw error; return null; });
