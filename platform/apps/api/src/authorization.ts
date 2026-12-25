@@ -152,6 +152,10 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
+  if (path === "/v1/access-reviews") {
+    if (method === "POST" && ["owner", "admin"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
   if(path.startsWith('/v1/generative/')) {
     if(method==='GET'&&/^\/v1\/generative\/(drafts\/[^/]+|attempts)$/.test(path)&&['owner','admin','analyst','developer','reviewer','viewer','regulator'].includes(principal.role))return;
     if(method==='POST'&&/^\/v1\/generative\/drafts\/[^/]+\/reviews$/.test(path)&&['owner','admin','analyst','reviewer'].includes(principal.role))return;
