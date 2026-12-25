@@ -7,6 +7,7 @@ import { FactorConfigurationPolicy } from "@/components/m8/factor-configuration-
 import { PaymentQuoteStates } from "@/components/m8/payment-quote-states";
 import { PaymentReadback } from "@/components/m8/payment-readback";
 import { GrowthEquityDefinitionHelp } from "@/components/m8/growth-equity-definition-help";
+import { ModelAssistant } from "@/components/m8/model-assistant";
 import { Shell } from "@/components/m8/shell";
 import { MomentumExclusions } from "@/components/m8/momentum-exclusions";
 import { StatePanel } from "@/components/m8/state-panel";
@@ -89,6 +90,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
     {model.experimentId === "GF-M45" && (
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare recorded development assumptions</Link>
     )}
+    <ModelAssistant modelId={model.id} slug={model.slug} name={model.name} />
     <section className="card col" aria-labelledby="distribution-heading">
       <h2 id="distribution-heading">Distribution</h2>
       <dl className="kvs"><dt>Deployment</dt><dd>Unavailable</dd><dt>Marketplace listing</dt><dd>Unavailable</dd></dl>
