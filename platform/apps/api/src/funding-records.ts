@@ -3,13 +3,14 @@
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { FundingRecordRow, MemoryStore, Repository } from "@gefi/db";
-import { digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
-import { AwardObligation, checkObligations, fundingStage, gapProblems, obligationStates, recordObligation, type ObligationEvent } from "@gefi/schemas/domain/funding-lifecycle";
+import { canonical, digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
+import { AwardObligation, checkObligations, dayIn, fundingStage, gapProblems, obligationStates, recordObligation, type ObligationEvent } from "@gefi/schemas/domain/funding-lifecycle";
 import { Application, exportApplication, previewApplication, recordSubmission, submissionView, type SubmissionEvent } from "@gefi/schemas/domain/funding-workflow";
 import { RunManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
+import { REVIEW as CASH_REVIEW, REVIEW_ROLES } from "./cash-reviews.js";
 import { createDomainAccess, type VerifiedDomainPrincipal } from "./domain-access.js";
 import { resolveProjectGrants } from "./project-admission.js";
 
@@ -34,22 +35,23 @@ const WRITE = [...READ, "evidence:write"] as const;
 const REVIEW = [...READ, "results:review"] as const;
 
 /** Whether one person may review now, read from stored rows so that every viewer gets the same answer. */
-function mayReview(state: MemoryStore, organizationId: string, projectId: string, userId: string) {
+function mayReview(state: MemoryStore, organizationId: string, projectId: string, userId: string, needed: readonly string[] = REVIEW) {
   const subject = state.users.find(user => user.id === userId)?.identitySubject;
   if (!subject) return false;
   let principal: Principal;
   try { principal = currentPrincipal(state, subject, organizationId); } catch { return false; }
   const { projectIds, permissions } = resolveProjectGrants(state, principal, projectId);
-  return projectIds.includes(projectId) && REVIEW.every(permission => permissions.includes(permission));
+  return REVIEW_ROLES.includes(principal.role) && projectIds.includes(projectId) && needed.every(permission => permissions.includes(permission));
 }
 
-/** Digests of this project's cash results that are approved now. A later rejection or a lost reviewer grant removes one. */
+/** Digests of this project's cash results that are approved now, by the rules of the cash service. One counted rejection, in
+ * any review of the result, or a lost reviewer grant removes it. */
 export function approvedCashDigests(state: MemoryStore, organizationId: string, projectId: string): string[] {
-  return state.cashReviews.filter(review => review.organizationId === organizationId && review.projectId === projectId).filter(review => {
-    const counted = state.cashReviewDecisions.filter(decision => decision.reviewId === review.id && mayReview(state, organizationId, projectId, decision.actorId));
-    return !counted.some(decision => decision.decision === "reject") &&
-      review.reviewerIds.every(id => counted.some(decision => decision.actorId === id && decision.decision === "approve"));
-  }).map(review => review.artifactSha256);
+  const reviews = state.cashReviews.filter(review => review.organizationId === organizationId && review.projectId === projectId).map(review => ({ review,
+    counted: state.cashReviewDecisions.filter(decision => decision.reviewId === review.id && mayReview(state, organizationId, projectId, decision.actorId, CASH_REVIEW)) }));
+  const rejected = new Set(reviews.filter(({ counted }) => counted.some(decision => decision.decision === "reject")).map(({ review }) => review.artifactSha256));
+  return reviews.filter(({ review, counted }) => !rejected.has(review.artifactSha256) && review.reviewerIds.every(id => counted.some(decision => decision.actorId === id && decision.decision === "approve")))
+    .map(({ review }) => review.artifactSha256);
 }
 
 /** The gap's runs whose data may not be shared outside the project now. Permission to calculate is not permission to send a
@@ -84,11 +86,9 @@ export function createFundingRecords(repository: Repository, principal: Verified
       return work({ state, access: admission, actor, now: clock() });
     }, projectId);
 
-  const history = (state: MemoryStore, projectId: string, applicationId: string) => {
-    const rows = state.fundingRecords.filter(row => row.organizationId === organizationId && row.applicationId === applicationId).sort((a, b) => a.sequence - b.sequence);
-    if (rows.some(row => row.projectId !== projectId)) throw new AccessError(404, "not_found");
-    return rows;
-  };
+  /** An application id belongs to its project, so using one says nothing about other projects. */
+  const history = (state: MemoryStore, projectId: string, applicationId: string) =>
+    state.fundingRecords.filter(row => row.organizationId === organizationId && row.projectId === projectId && row.applicationId === applicationId).sort((a, b) => a.sequence - b.sequence);
   const rowsOf = <T>(rows: readonly FundingRecordRow[], ...kinds: FundingRecordRow["kind"][]): Stored<T>[] => rows.filter(row => kinds.includes(row.kind)).map(row => ({ row, record: row.record as T }));
   const events = <T>(rows: readonly FundingRecordRow[], kind: FundingRecordRow["kind"]) => rowsOf<{ event: T }>(rows, kind).map(entry => entry.record.event);
 
@@ -103,14 +103,14 @@ export function createFundingRecords(repository: Repository, principal: Verified
     }
     return rows;
   }
-  const recordDigest = (row: Pick<FundingRecordRow, "projectId" | "applicationId" | "sequence" | "kind" | "actorId" | "record" | "previousDigest" | "createdAt">) =>
+  const recordDigest = (row: Pick<FundingRecordRow, "projectId" | "applicationId" | "sequence" | "kind" | "actorId" | "record" | "packageDigest" | "decision" | "previousDigest" | "createdAt">) =>
     digest("funding-record-v1", { projectId: row.projectId, applicationId: row.applicationId, sequence: row.sequence, kind: row.kind, actorId: row.actorId,
-      record: row.record, previousDigest: row.previousDigest, createdAt: row.createdAt.toISOString() });
+      record: row.record, packageDigest: row.packageDigest, decision: row.decision, previousDigest: row.previousDigest, createdAt: row.createdAt.toISOString() });
 
   async function append(tx: Tx, projectId: string, applicationId: string, key: string, inputHash: string, entry: { kind: FundingRecordRow["kind"]; record: unknown; packageDigest?: string; decision?: "approve" | "reject" }) {
     const rows = history(tx.state, projectId, applicationId), last = rows.at(-1);
-    const base = { projectId, applicationId, sequence: rows.length + 1, kind: entry.kind, actorId: tx.actor.userId, record: entry.record, previousDigest: last?.recordDigest ?? null, createdAt: tx.now };
-    tx.state.fundingRecords.push({ id: randomUUID(), organizationId, ...base, recordDigest: await recordDigest(base), packageDigest: entry.packageDigest ?? null, decision: entry.decision ?? null, idempotencyKey: key, inputHash });
+    const base = { projectId, applicationId, sequence: rows.length + 1, kind: entry.kind, actorId: tx.actor.userId, record: entry.record, packageDigest: entry.packageDigest ?? null, decision: entry.decision ?? null, previousDigest: last?.recordDigest ?? null, createdAt: tx.now };
+    tx.state.fundingRecords.push({ id: randomUUID(), organizationId, ...base, recordDigest: await recordDigest(base), idempotencyKey: key, inputHash });
     appendAuditEvent(tx.state, { organizationId, actorId: tx.actor.userId, kind: `funding.${entry.kind}.recorded`, subjectType: "funding_application", subjectId: applicationId,
       payload: { projectId, sequence: base.sequence, ...(entry.packageDigest ? { packageDigest: entry.packageDigest } : {}), ...(entry.decision ? { decision: entry.decision } : {}) }, createdAt: tx.now });
   }
@@ -132,7 +132,9 @@ export function createFundingRecords(repository: Repository, principal: Verified
   /** Why the latest package cannot be exported now. It uses the stored notice check, review and approved cash results. */
   async function readiness(tx: Tx, projectId: string, rows: readonly FundingRecordRow[]) {
     const current = rowsOf<PackageRecord>(rows, "package").at(-1)!, notice = rowsOf<z.infer<typeof NoticeCheck>>(rows, "notice").at(-1);
-    const review = rowsOf<ReviewRecord>(rows, "review").filter(entry => entry.row.sequence > current.row.sequence).at(-1);
+    // Each reviewer's latest decision on this package counts. One standing refusal is not outvoted by another reviewer.
+    const decisions = [...new Map(rowsOf<ReviewRecord>(rows, "review").filter(entry => entry.row.sequence > current.row.sequence).map(entry => [entry.row.actorId, entry])).values()].sort((a, b) => a.row.sequence - b.row.sequence);
+    const review = decisions.find(entry => entry.record.decision === "reject") ?? decisions.at(-1);
     const { application, fundingGap } = current.record, currentRunDigests = approvedCashDigests(tx.state, organizationId, projectId);
     const unshareable = await unshareableSources(tx.state, organizationId, projectId, fundingGap, tx.now);
     if (!notice || !review) {
@@ -145,7 +147,10 @@ export function createFundingRecords(repository: Repository, principal: Verified
       // A reviewer whose grant ended, or who left, no longer supports the export.
       grantFrom: at, grantUntil: mayReview(tx.state, organizationId, projectId, review.row.actorId) ? "9999-12-31T00:00:00.000Z" : at,
     }, notice.record.notice, { now: tx.now.toISOString(), readableProjectIds: tx.access.projectIds, fundingGap, currentRunDigests });
-    if (unshareable.length) return { current, result: { exported: false as const, reasons: [...(result.exported ? [] : result.reasons), ...unshareable].sort() } };
+    // The approval covers the notice facts on record at that moment. Checking the same facts again changes nothing.
+    const reviewed = rowsOf<z.infer<typeof NoticeCheck>>(rows, "notice").filter(entry => entry.row.sequence < review.row.sequence).at(-1);
+    const more = [...unshareable, ...(reviewed && canonical(reviewed.record.notice) === canonical(notice.record.notice) ? [] : ["notice_not_reviewed"])];
+    if (more.length) return { current, result: { exported: false as const, reasons: [...(result.exported ? [] : result.reasons), ...more].sort() } };
     return { current, result };
   }
 
@@ -154,14 +159,22 @@ export function createFundingRecords(repository: Repository, principal: Verified
     return stated ? submissionView(submissions, stated.submissionId) : null;
   };
 
+  /** The obligations on record and what happened under them. A new set, which needs new accepted terms, starts afresh. */
+  function duties(rows: readonly FundingRecordRow[]) {
+    const set = rowsOf<{ obligations: AwardObligation[] }>(rows, "obligations").at(-1), submissions = events<SubmissionEvent>(rows, "submission"), award = latestSubmission(submissions);
+    const terms = submissions.filter(event => event.submissionId === award?.submissionId).filter(event => event.kind === "award_recorded" || event.kind === "award_amended").at(-1)?.acceptedTermsDigest ?? null;
+    return { obligations: set?.record.obligations ?? [], events: events<ObligationEvent>(rows.filter(row => row.sequence > (set?.row.sequence ?? 0)), "obligation"), submissions, award, terms, current: set === undefined || set.record.obligations.every(o => o.termsDigest === terms) };
+  }
+
   async function view(tx: Tx, projectId: string, applicationId: string) {
     const rows = await verified(history(tx.state, projectId, applicationId));
     const { current, result } = await readiness(tx, projectId, rows), reasons = result.exported ? [] : result.reasons;
-    const withdrawn = rowsOf(rows, "withdrawal").at(-1), submission = latestSubmission(events<SubmissionEvent>(rows, "submission"));
-    const obligations = rowsOf<{ obligations: AwardObligation[] }>(rows, "obligations").at(-1)?.record.obligations ?? [];
+    const withdrawn = rowsOf(rows, "withdrawal").at(-1), duty = duties(rows), submission = duty.award;
+    // A changed package after a return is a new draft with its own checks.
+    const redrafted = submission?.state === "returned_for_changes" && duty.submissions.some(event => event.kind === "submission_stated" && event.submissionId === submission.submissionId && event.packageDigest !== current.row.packageDigest);
     return {
-      projectId, applicationId, packageDigest: current.row.packageDigest!, ...fundingStage({ approvalReasons: reasons, withdrawnAt: withdrawn?.row.createdAt.toISOString() ?? null, submission }), reasons,
-      submission, obligations: obligationStates(obligations, events<ObligationEvent>(rows, "obligation"), tx.now.toISOString().slice(0, 10)),
+      projectId, applicationId, packageDigest: current.row.packageDigest!, ...fundingStage({ approvalReasons: reasons, withdrawnAt: withdrawn?.row.createdAt.toISOString() ?? null, submission: redrafted ? null : submission }), reasons,
+      submission, obligations: obligationStates(duty.obligations, duty.events, tx.now.toISOString()), /** False when the funder's accepted terms changed after these obligations were set. */ obligationsCurrent: duty.current,
       history: rows.map(({ sequence, kind, actorId, recordDigest: sha256, createdAt }) => ({ sequence, kind, actorId, sha256, at: createdAt.toISOString() })),
       /** Never derived from an award. Cash changes only with bank evidence, in the cash ledger. */
       cashAvailableChangeMinor: "0" as const,
@@ -178,11 +191,22 @@ export function createFundingRecords(repository: Repository, principal: Verified
       if (!rows.length) throw new AccessError(404, "not_found");
       return rows.map(({ sequence, kind, actorId, recordDigest: sha256, previousDigest, packageDigest, decision, createdAt, record }) => ({ sequence, kind, actorId, sha256, previousDigest, packageDigest, decision, at: createdAt.toISOString(), contentKept: record !== null }));
     }),
-    /** This project's applications, for people who can read it. It ranks nothing and predicts no award. */
+    /** Everything a reviewer needs before deciding: the application, what the recipient would get, the notice and the calculation. */
+    readForReview: (projectId: string, applicationId: string) => run(projectId, REVIEW, async tx => {
+      const rows = await verified(history(tx.state, projectId, applicationId)), { application, fundingGap } = rowsOf<PackageRecord>(rows, "package").at(-1)!.record;
+      return { ...await previewApplication(application), application, fundingGap, notice: rowsOf<z.infer<typeof NoticeCheck>>(rows, "notice").at(-1)?.record ?? null };
+    }),
+    /** This project's applications, for people who can read it. It ranks nothing and predicts no award. One whose content was
+     * deleted is left out, and one whose history does not verify is named without its content. */
     shortlist: (projectId: string) => run(projectId, READ, async tx => {
-      const ids = [...new Set(tx.state.fundingRecords.filter(row => row.organizationId === organizationId && row.projectId === projectId && row.record !== null).map(row => row.applicationId))].sort();
-      const listed = [];
-      for (const id of ids) { const { applicationId, stage, detail, packageDigest } = await view(tx, projectId, id); listed.push({ applicationId, stage, detail, packageDigest }); }
+      const ids = [...new Set(tx.state.fundingRecords.filter(row => row.organizationId === organizationId && row.projectId === projectId).map(row => row.applicationId))].sort();
+      const listed: { applicationId: string; stage: string; detail: string; packageDigest: string | null }[] = [];
+      for (const id of ids) {
+        const problem = await verified(history(tx.state, projectId, id)).then(() => null, (error: Error) => error.message);
+        if (problem === "funding_history_changed") listed.push({ applicationId: id, stage: "unavailable", detail: problem, packageDigest: null });
+        if (problem) continue;
+        const { applicationId, stage, detail, packageDigest } = await view(tx, projectId, id); listed.push({ applicationId, stage, detail, packageDigest });
+      }
       return listed;
     }),
     prepare(projectId: string, key: string, raw: unknown) {
@@ -207,6 +231,7 @@ export function createFundingRecords(repository: Repository, principal: Verified
         const packages = rowsOf<PackageRecord>(rows, "package"), current = packages.at(-1);
         if (!current) throw new AccessError(404, "not_found");
         open(rows);
+        if (!mayReview(tx.state, organizationId, projectId, tx.actor.userId)) throw new AccessError(403, "reviewer_role_required");
         if (packages.some(entry => entry.row.actorId === tx.actor.userId) || current.record.application.applicantId === tx.actor.userId) throw new AccessError(403, "independent_reviewer_required");
         if (input.packageDigest !== current.row.packageDigest) throw new Error("funding_package_changed");
         await save({ kind: "review", record: input, packageDigest: input.packageDigest, decision: input.decision });
@@ -216,6 +241,8 @@ export function createFundingRecords(repository: Repository, principal: Verified
     exportPackage: (projectId: string, applicationId: string, key: string) => { Key.parse(key); return run(projectId, WRITE, async tx => {
       const rows = await verified(history(tx.state, projectId, applicationId));
       open(rows);
+      const submission = latestSubmission(events<SubmissionEvent>(rows, "submission"));
+      if (submission && submission.state !== "returned_for_changes") throw new Error("funding_already_submitted");
       const { current, result } = await readiness(tx, projectId, rows);
       if (!result.exported) return result;
       const inputHash = await digest("funding-request-v1", { projectId, applicationId, input: { export: result.packageDigest } });
@@ -240,7 +267,7 @@ export function createFundingRecords(repository: Repository, principal: Verified
         if (!rows.length) throw new AccessError(404, "not_found");
         open(rows);
         const event = { ...raw, actorId: tx.actor.userId, recordedAt: tx.now.toISOString() }, stored = events<SubmissionEvent>(rows, "submission");
-        const next = recordSubmission(stored, event, rowsOf<{ packageDigest: string; noticeRevision: string }>(rows, "export").map(entry => entry.record), approvedPortals);
+        const next = recordSubmission(stored, event, rowsOf<{ packageDigest: string; noticeRevision: string }>(rows, "export").map(({ row, record }) => ({ packageDigest: record.packageDigest, noticeRevision: record.noticeRevision, exportedAt: row.createdAt.toISOString() })), approvedPortals);
         refuse(next.result);
         await save({ kind: "submission", record: { event: next.events.at(-1) } });
       });
@@ -248,13 +275,12 @@ export function createFundingRecords(repository: Repository, principal: Verified
     setObligations(projectId: string, applicationId: string, key: string, raw: unknown) {
       const input = z.strictObject({ obligations: z.array(AwardObligation).min(1).max(200) }).parse(raw);
       return write(projectId, applicationId, key, WRITE, input, async (_tx, rows, save) => {
-        const submissions = events<SubmissionEvent>(rows, "submission"), award = latestSubmission(submissions);
+        const { submissions, award, terms, current, events: under } = duties(rows);
         if (!award) throw new Error("funding_award_not_on_record");
-        if (rowsOf(rows, "obligation").length) throw new Error("funding_obligations_in_use");
-        const own = submissions.filter(event => event.submissionId === award.submissionId);
-        const terms = own.filter(event => event.kind === "award_recorded" || event.kind === "award_amended").at(-1)?.acceptedTermsDigest ?? null;
+        // Work under the current terms keeps its obligations. Newly accepted terms need a new set, with its own evidence.
+        if (under.length && current) throw new Error("funding_obligations_in_use");
         // The obligations follow the package that was submitted, not a later draft.
-        const stated = own.find(event => event.kind === "submission_stated"), sent = rowsOf<PackageRecord>(rows, "package").find(entry => entry.row.packageDigest === stated!.packageDigest)!;
+        const stated = submissions.filter(event => event.kind === "submission_stated").find(event => event.submissionId === award.submissionId), sent = rowsOf<PackageRecord>(rows, "package").find(entry => entry.row.packageDigest === stated!.packageDigest)!;
         const problems = checkObligations(input.obligations, award.submissionId, award, terms, (await previewApplication(sent.record.application)).preview);
         if (problems.length) throw new Error(`funding_${problems[0]!}`);
         await save({ kind: "obligations", record: input });
@@ -262,8 +288,10 @@ export function createFundingRecords(repository: Repository, principal: Verified
     },
     recordObligation(projectId: string, applicationId: string, key: string, raw: Record<string, unknown>) {
       return write(projectId, applicationId, key, raw["kind"] === "review" ? REVIEW : WRITE, raw, async (tx, rows, save) => {
-        const obligations = rowsOf<{ obligations: AwardObligation[] }>(rows, "obligations").at(-1)?.record.obligations ?? [];
-        const next = recordObligation(obligations, events<ObligationEvent>(rows, "obligation"), { ...raw, actorId: tx.actor.userId, on: tx.now.toISOString().slice(0, 10) });
+        const { obligations, events: under, current } = duties(rows);
+        if (!current) throw new Error("funding_terms_changed");
+        const zone = obligations.find(obligation => obligation.id === raw["obligationId"])?.timeZone ?? "UTC";
+        const next = recordObligation(obligations, under, { ...raw, actorId: tx.actor.userId, on: dayIn(zone, tx.now.toISOString()) });
         refuse(next.result);
         await save({ kind: "obligation", record: { event: next.events.at(-1) } });
       });
