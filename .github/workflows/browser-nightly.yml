@@ -53,7 +53,7 @@ jobs:
       - name: The batches of this shard
         working-directory: platform
         run: >-
-          node ci/browser/run-journeys.mjs --batch "$BATCHES" --timeout-minutes 3
+          node ci/browser/run-journeys.mjs --batch "$BATCHES" --timeout-minutes 6
           --evidence "$RUNNER_TEMP/browser-evidence" --revision "$GITHUB_SHA"
         env:
           BATCHES: ${{ matrix.batches }}

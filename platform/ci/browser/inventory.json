@@ -654,8 +654,8 @@
       "needs": [],
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
-      "batch": "nightly-url-11",
-      "skip_reason": null,
+      "batch": null,
+      "skip_reason": "needs serve-fund-cash-fixture.mts (its own PostgreSQL database, Python and API, and a web app on that API): no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },

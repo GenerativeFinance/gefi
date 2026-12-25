@@ -51,6 +51,8 @@ export function batchRows(names, rows) {
   }
   return found;
 }
+// Two checks need the synthetic failure route, which the server offers only with this flag.
+const RECOVERY = new Set(["route-recovery", "service-recovery"]);
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const APP = resolve(HERE, "../../apps/web");
 const PRELOAD = resolve(HERE, "count-assertions.mjs");
@@ -150,10 +152,10 @@ export function loaders(source) {
   return ["--import", pathToFileURL(createRequire(resolve(APP, "../api/package.json")).resolve("tsx")).href, "--import", PRELOAD];
 }
 
-async function startApp(apiUrl) {
+async function startApp(apiUrl, extra = {}) {
   const port = await freePort();
   const require = createRequire(join(APP, "package.json"));
-  const env = childEnv(process.env, "app", { GEFI_MODE: "demo", NEXT_TELEMETRY_DISABLED: "1" });
+  const env = childEnv(process.env, "app", { GEFI_MODE: "demo", NEXT_TELEMETRY_DISABLED: "1", ...extra });
   if (apiUrl) env.API_INTERNAL_URL = apiUrl;
   const child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", String(port)],
     { cwd: APP, env, stdio: ["ignore", "pipe", "pipe"] });
@@ -237,7 +239,8 @@ export async function main(argv = process.argv.slice(2)) {
       const excluded = exclusion(name, process.env);
       const forced = force === name;
       // The runway journey needs an app that talks to its fixture's API; the others keep the plain one.
-      const own = name === "runway-workspace" && !excluded ? await startApp(down ?? process.env.TEST_RUNWAY_API_URL) : null;
+      const own = excluded ? null : name === "runway-workspace" ? await startApp(down ?? process.env.TEST_RUNWAY_API_URL)
+        : RECOVERY.has(name) ? await startApp(down, { GEFI_RECOVERY_CHECK: "1" }) : null;
       const appUrl = own?.url ?? url;
       let run = { code: null, assertions: 0, failedAssertions: 0, output: "", ms: 0 };
       try {
