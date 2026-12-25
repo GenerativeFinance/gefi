@@ -267,6 +267,13 @@ test("a missing dependency is refused by name, for each producer (#1565)", async
   }
 });
 
+/** A cash run with the approving review that an export needs. */
+async function approvedCashRun() {
+  const run = await cashRun(), { bundle: { subjectDigest } } = await evidenceBundleFile(run);
+  return { ...run, reviews: [{ id: "review-a", scope: "numerical_validation", decision: "approve", reason: "Synthetic", reviewerId: "reviewer",
+    requestedBy: "requester", subjectDigest, decidedAt: "2026-12-23T10:00:00Z" }] };
+}
+
 test("the command reproduces an export archive and refuses an altered one", async () => {
   const path = join(temporary, "export.tar");
   const states = { numerical_validation: "approved", scientific_evaluation: "none", research_use: "none", paper_use: "none" };
@@ -277,9 +284,7 @@ test("the command reproduces an export archive and refuses an altered one", asyn
     return [status, outcome, reason];
   };
   for (const withheld of [null, { snapshotId: "snapshot-a", reason: "rights_expired" }]) {
-    const run = await cashRun(), { bundle: { subjectDigest } } = await evidenceBundleFile(run);
-    const records = { ...run, reviews: [{ id: "review-a", scope: "numerical_validation", decision: "approve", reason: "Synthetic", reviewerId: "reviewer",
-      requestedBy: "requester", subjectDigest, decidedAt: "2026-12-23T10:00:00Z" }] };
+    const records = await approvedCashRun();
     const { bundle } = await evidenceBundleFile(records);
     const { archive } = await buildEvidencePack({ bundle, records, scope: "numerical_validation", states, registerRow: null, withheld });
     assert.deepEqual(command(archive), [0, "identical", undefined]);
@@ -290,7 +295,7 @@ test("the command reproduces an export archive and refuses an altered one", asyn
 });
 
 test("the command reproduces a run by its id, read from the project API (#1265)", async () => {
-  const records = await cashRun();
+  const records = await approvedCashRun();
   const { bundle } = await evidenceBundleFile(records);
   const states = { numerical_validation: "approved", scientific_evaluation: "none", research_use: "none", paper_use: "none" };
   const { archive, sha256 } = await buildEvidencePack({ bundle, records, scope: "numerical_validation", states, registerRow: null, withheld: null });
