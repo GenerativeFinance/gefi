@@ -11,7 +11,12 @@ import { scopedDomainId } from "./domain-access.js";
 import { z } from "zod";
 import { valuationExecution } from "./valuation-runs.js";
 import { runWarnings } from "./run-warnings.js";
+import { ReviewScope, SubjectKind } from "@gefi/schemas/domain/evidence-bundle";
+import { AccessError } from "./authorization.js";
+import { exportEvidence, type EvidenceExportOptions } from "./evidence-exports.js";
 
+const exportPath = z.object({ projectId: Id, kind: SubjectKind, subjectId: Id });
+const exportQuery = z.strictObject({ scope: ReviewScope });
 const datasetPath = z.object({ projectId: Id, datasetId: Id.optional() });
 const datasetQuery = z.strictObject({ after: Id.optional(), snapshotId: Id.optional(),
   use: DataUse.optional(), output: DataPolicy.shape.permittedOutputs.element.optional() });
@@ -77,7 +82,7 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
   };
 }
 
-export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Repository) {
+export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Repository, exports: EvidenceExportOptions = {}) {
   const services = projectEvidenceServices(repository);
   app.get("/v1/projects", c => {
     const principal = c.get("principal");
@@ -106,6 +111,30 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
     } catch (error) {
       if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);
       return c.json({ error: "dataset_metadata_integrity_unavailable" }, 503);
+    }
+  });
+
+  // #1267: one approved result with its records and summary, in an archive a recipient can check offline.
+  app.get("/v1/projects/:projectId/evidence-exports/:kind/:subjectId", async c => {
+    const principal = c.get("principal");
+    if (!principal || repository.kind !== "postgres") return c.json({ error: "evidence_exports_unavailable" }, 503);
+    c.header("Cache-Control", "private, no-store");
+    const path = exportPath.safeParse(c.req.param()), query = exportQuery.safeParse(c.req.query());
+    if (!path.success || !query.success) return c.json({ error: "invalid_evidence_export_request" }, 400);
+    const { projectId, kind, subjectId } = path.data;
+    try {
+      const pack = await exportEvidence(repository, principal, { tenantId: principal.organizationId, projectId }, { kind, id: subjectId }, query.data.scope, exports);
+      return c.body(new Uint8Array(pack.archive), 200, {
+        "Content-Type": "application/x-tar", "Content-Disposition": `attachment; filename="evidence-${pack.bundleDigest.slice(0, 16)}.tar"`,
+        "X-Content-SHA256": pack.sha256, "X-Contents-SHA256": pack.contentsSha256, "X-Bundle-Digest": pack.bundleDigest,
+        ETag: `"sha256-${pack.sha256}"`, "X-Content-Type-Options": "nosniff",
+      });
+    } catch (error) {
+      if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
+      const reason = error instanceof Error ? error.message : "";
+      if (reason === "not_found") return c.json({ error: reason }, 404);
+      if (["evidence_protocol_unavailable", "evidence_output_unavailable"].includes(reason)) return c.json({ error: reason }, 503);
+      return c.json({ error: "evidence_integrity_unavailable" }, 503);
     }
   });
 

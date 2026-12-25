@@ -46,6 +46,6 @@ Other refusals: 409 `evidence_review_stale`, `evidence_review_rejected`, `eviden
 ## Limits
 
 - An approval is not a proof, and it does not promote or deploy a model.
-- The state follows the stored records. Today's dataset rights are not among them, so an export must check those as well.
+- The state follows the stored records. Today's dataset rights are not among them; an [export](evidence-exports.md) checks those as well.
 - Cash results also keep their own reviews on `/v1/financial/cash-runs/:id/reviews`. Those have no scope. They are listed here
   as `unscopedReviews` and approve nothing here.

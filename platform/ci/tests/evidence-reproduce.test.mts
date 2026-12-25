@@ -9,6 +9,7 @@ import { pinnedCashProducer } from "../../apps/api/src/cash-producer.ts";
 import { valuationOptionsFromEnvironment } from "../../apps/api/src/valuation-producer.ts";
 import { bytesDigest, canonical, digest } from "../../packages/schemas/src/domain/common.ts";
 import type { EvidenceRecords } from "../../packages/schemas/src/domain/evidence-bundle.ts";
+import { buildEvidencePack } from "../../packages/schemas/src/domain/evidence-pack.ts";
 import { createdAt, manifestBody } from "../../packages/schemas/src/domain/fixtures.ts";
 import { buildManifest, type RunManifest } from "../../packages/schemas/src/domain/manifests.ts";
 import { CashFlowArtifactV1 } from "../../packages/schemas/src/financial-cash-v1.ts";
@@ -241,4 +242,26 @@ test("the command prints one JSON result and exits 0, 1 or 2", async () => {
   assert.deepEqual(command({ ...file, bundle: { ...file.bundle, bundleDigest: other } }), [1, "different"]);
   assert.deepEqual(command({}), [2, "not_reproducible"]);
   assert.deepEqual(command(await stored(await cashRun({ environmentDigest: other })), "--allow-environment-difference"), [2, "inconclusive"]);
+});
+
+test("the command reproduces an export archive and refuses an altered one", async () => {
+  const path = join(temporary, "export.tar");
+  const states = { numerical_validation: "approved", scientific_evaluation: "none", research_use: "none", paper_use: "none" };
+  const command = (archive: Uint8Array) => {
+    writeFileSync(path, archive);
+    const { status, stdout } = spawnSync("pnpm", ["-s", "evidence:reproduce", path, "--python", executable], { cwd: root, encoding: "utf8" });
+    const { outcome, reason } = JSON.parse(stdout);
+    return [status, outcome, reason];
+  };
+  for (const withheld of [null, { snapshotId: "snapshot-a", reason: "rights_expired" }]) {
+    const run = await cashRun(), { bundle: { subjectDigest } } = await evidenceBundleFile(run);
+    const records = { ...run, reviews: [{ id: "review-a", scope: "numerical_validation", decision: "approve", reason: "Synthetic", reviewerId: "reviewer",
+      requestedBy: "requester", subjectDigest, decidedAt: "2026-12-23T10:00:00Z" }] };
+    const { bundle } = await evidenceBundleFile(records);
+    const { archive } = await buildEvidencePack({ bundle, records, scope: "numerical_validation", states, registerRow: null, withheld });
+    assert.deepEqual(command(archive), [0, "identical", undefined]);
+    const altered = Uint8Array.from(archive);
+    altered[600]! ^= 1;
+    assert.deepEqual(command(altered), [2, "not_reproducible", "bundle_file_invalid"]);
+  }
 });

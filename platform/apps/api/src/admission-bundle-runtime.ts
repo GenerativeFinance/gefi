@@ -7,6 +7,8 @@ import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 const PRODUCER_ROOT = "services/quant-engine";
 /** Registered GF-M experiment protocols in the same checkout. */
 const PROTOCOL_ROOT = "evaluation/gfm_protocols";
+/** The generated model evidence register (#1277). */
+const REGISTER = "docs/financial/model-evidence-register.json";
 
 /**
  * Admission bundle adoption for the checkout at `GEFI_SOURCE_ROOT` (the platform directory this API runs from).
@@ -28,6 +30,12 @@ export async function admissionBundleOptionsFromEnvironment(env: NodeJS.ProcessE
     async readProtocol(experimentId) {
       if (!/^GF-M\d{2}$/.test(experimentId)) return;
       return readFile(resolve(root, PROTOCOL_ROOT, `${experimentId}.json`)).then(bytes => new Uint8Array(bytes), () => undefined);
+    },
+    async readRegisterRow(modelDefinitionId) {
+      const text = await readFile(resolve(root, REGISTER), "utf8").catch(() => undefined);
+      if (text === undefined) return;
+      const { models } = JSON.parse(text) as { models: { definitionId: string }[] };
+      return models.find(row => row.definitionId === modelDefinitionId);
     },
   };
 }

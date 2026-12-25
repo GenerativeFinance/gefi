@@ -4,6 +4,10 @@ import type { AdmissionBundleOptions } from "../../../apps/api/src/admission-bun
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createEvidenceReviews, type ReviewSubject } from "../../../apps/api/src/evidence-reviews.js";
 import { createApp } from "../../../apps/api/src/index.js";
+import { digest } from "../../schemas/src/domain/common.js";
+import { buildEvidenceBundle } from "../../schemas/src/domain/evidence-bundle.js";
+import { readEvidenceExport, verifyEvidenceExport } from "../../schemas/src/domain/evidence-export.js";
+import { readEvidencePack } from "../../schemas/src/domain/evidence-pack.js";
 import type { Repository } from "../src/index.js";
 
 /**
@@ -41,10 +45,20 @@ function open({ repo, org, project, subject, creator, bundles, url }: Fixture) {
       ...(init.body !== undefined && { body: JSON.stringify(init.body) }) });
     return { status: response.status, body: await response.json() };
   };
+  const missing = { status: 404, body: { error: "not_found" } };
+  /** An export (#1267): the archive and its headers, or the refusal. */
+  const download = async (name: Name, scope = "numerical_validation", target = `${subject.kind}/${encodeURIComponent(subject.id)}?scope=${scope}`, projectId = project) => {
+    const response = await app.request(`/v1/projects/${projectId}/evidence-exports/${target}`, { headers: { authorization: `Bearer gho_review${name}` } });
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (response.status !== 200) return { status: response.status, body: JSON.parse(new TextDecoder().decode(bytes)), bytes: new Uint8Array(), headers: response.headers };
+    return { status: 200, body: null, bytes, headers: response.headers };
+  };
+  const refused = async (name: Name, status: number, error: string, scope?: string, target?: string, projectId?: string) =>
+    expect(await download(name, scope, target, projectId), error).toMatchObject({ status, body: { error } });
   const query = `?kind=${subject.kind}&id=${encodeURIComponent(subject.id)}`;
   const grant = (name: string, permissions: string[]) => sql`update domain_project_grants set permissions=${permissions}
     where organization_id=${org} and project_id=${project} and user_id=${idOf(name)}`;
-  return { sql, idOf, accountOf, call, query, grant, base,
+  return { sql, idOf, accountOf, call, query, grant, base, missing, download, refused,
     signIn: async () => { creatorAccount = (await sql`select identity_subject from users where id=${creator}`)[0]!.identity_subject; } };
 }
 
@@ -63,7 +77,7 @@ async function withChangedResult(sql: postgres.Sql, org: string, resultId: strin
 
 export async function writeReviews(fixture: Fixture) {
   const { org, project, subject, repo } = fixture;
-  const { sql, idOf, accountOf, call, query, grant, base, signIn } = open(fixture);
+  const { sql, idOf, accountOf, call, query, grant, base, missing, download, refused, signIn } = open(fixture);
   const READ = ["models:read", "runs:read", "evidence:read", ...(fixture.datasets ? ["datasets:read"] : [])];
   const REVIEWER = [...READ, "results:review"];
   try {
@@ -90,7 +104,6 @@ export async function writeReviews(fixture: Fixture) {
       states: { numerical_validation: "none", scientific_evaluation: "none", research_use: "none", paper_use: "none" } } });
     const { subjectDigest, bundle } = first.body;
     expect(bundle.subject).toMatchObject({ kind: subject.kind, scope: { tenantId: org, projectId: project } });
-    const missing = { status: 404, body: { error: "not_found" } };
     const none = "ee000000-0000-4000-8000-0000000000ff";
     const decide = (name: Name, id: string, decision = "approve", reason = "Figures match", digest = subjectDigest) =>
       call(name, `/${id}/decisions`, { body: { decision, reason, subjectDigest: digest } });
@@ -101,6 +114,8 @@ export async function writeReviews(fixture: Fixture) {
       expect(await call("reader", query), lost).toEqual(missing);
     }
     await grant("reader", READ);
+
+    await refused("reader", 403, "evidence_export_review_missing");
 
     // Every refusal has its own code.
     for (const [reviewers, code] of [[["requester"], "reviewer_is_requester"], [["creator"], "reviewer_is_run_creator"], [["service"], "reviewer_not_a_person"],
@@ -136,6 +151,7 @@ export async function writeReviews(fixture: Fixture) {
     for (const [name, code] of [["requester", "reviewer_is_requester"], ["unassigned", "reviewer_not_assigned"], ["reader", "reviewer_not_authorized"]] as const) {
       expect(await decide(name, id), code).toEqual({ status: 403, body: { error: code } });
     }
+    await refused("reader", 403, "evidence_export_review_pending");
     // A caller without a grant finds nothing, whichever route is asked.
     expect(await call("outsider", query)).toEqual(missing);
     expect(await call("outsider", `/${id}`)).toEqual(missing);
@@ -165,8 +181,23 @@ export async function writeReviews(fixture: Fixture) {
       bundle: { subjectDigest, items: { review: { bound: [{ kind: "review.numerical_validation" }] } } } });
     expect(reviewed.bundle.bundleDigest).not.toBe(bundle.bundleDigest);
 
+    await checkExport(fixture, reviewed.bundle);
+    for (const lost of READ) {
+      await grant("reader", READ.filter(permission => permission !== lost));
+      await refused("reader", 404, "not_found");
+    }
+    await grant("reader", READ);
+    await refused("outsider", 404, "not_found");
+    await refused("reader", 404, "not_found", undefined, undefined, "another-project");
+    await refused("reader", 404, "not_found", undefined, `${otherKind}/${encodeURIComponent(subject.id)}?scope=numerical_validation`);
+    for (const target of ["live", "", "numerical_validation&scope2=paper_use"].map(value => `${subject.kind}/${encodeURIComponent(subject.id)}?scope=${value}`)
+      .concat(`${subject.kind}/${encodeURIComponent(subject.id)}`, `another_kind/${encodeURIComponent(subject.id)}?scope=paper_use`)) {
+      await refused("reader", 400, "invalid_evidence_export_request", undefined, target);
+    }
+
     // An approval lapses with the reviewer's access and returns with it.
     await grant("reviewer", READ);
+    await refused("reader", 403, "evidence_export_review_pending");
     expect(await states()).toMatchObject({ numerical_validation: "pending" });
     expect((await call("reader", `/${id}`)).body).toMatchObject({ state: "pending", decisions: [{ decision: "approve", counted: false }] });
     await grant("reviewer", REVIEWER);
@@ -184,6 +215,9 @@ export async function writeReviews(fixture: Fixture) {
     expect(await request("research-again", ask(["unassigned"], "research_use"))).toEqual({ status: 409, body: { error: "evidence_review_rejected" } });
     const waiting = (await request("paper", ask(["reviewer"], "paper_use"))).body.reviewId as string;
 
+    await refused("reader", 403, "evidence_export_review_rejected", "research_use");
+    await refused("reader", 403, "evidence_export_review_missing", "scientific_evaluation");
+
     // A changed record makes every review of it stale, refuses a decision, and lets go when the record is what it was.
     const [{ result_id: resultId }] = await sql`select result_id from domain_evidence_reviews where id=${id}` as unknown as [{ result_id: string }];
     await withChangedResult(sql, org, resultId, async () => {
@@ -192,6 +226,7 @@ export async function writeReviews(fixture: Fixture) {
       expect(changed).toMatchObject({ states: { numerical_validation: "stale", scientific_evaluation: "none", research_use: "stale", paper_use: "stale" },
         bundle: { items: { review: { absent: { reason: "review_stale" } } } } });
       expect((await call("reader", `/${id}`)).body).toMatchObject({ state: "stale", subjectDigest, currentSubjectDigest: changed.subjectDigest });
+      await refused("reader", 403, "evidence_export_review_stale");
       for (const digest of [subjectDigest, changed.subjectDigest]) {
         expect(await decide("reviewer", waiting, "approve", "Late", digest)).toEqual({ status: 409, body: { error: "evidence_review_stale" } });
       }
@@ -216,10 +251,66 @@ export async function writeReviews(fixture: Fixture) {
     await expect(sql`delete from domain_evidence_reviews where id=${waiting}`).rejects.toMatchObject({ code: "23514" });
     await expect(sql`update domain_evidence_review_decisions set decision='reject' where review_id=${id}`).rejects.toMatchObject({ code: "23514" });
     await expect(sql`delete from domain_evidence_review_decisions where review_id=${id}`).rejects.toMatchObject({ code: "23514" });
+    // Exported once more with every review in place, for the read after the restart to compare.
+    expect((await download("reader")).status).toBe(200);
     expect(await rows()).toBe(untouched);
     const audit = await sql`select e.kind, count(*)::int as n from audit_events e join domain_evidence_reviews r on r.id::text=e.subject_id
       where e.subject_type='evidence_review' and r.subject_id=${subject.id} group by e.kind order by e.kind`;
-    expect(audit.map(row => [row.kind, row.n])).toEqual([["evidence.review.decided", 4], ["evidence.review.requested", 4]]);
+    expect(audit.map(row => [row.kind, row.n])).toEqual([["evidence.review.decided", 4], ["evidence.review.exported", fixture.datasets ? 5 : 3], ["evidence.review.requested", 4]]);
+  } finally {
+    await sql.end();
+  }
+}
+
+/** One approved result as an archive: the same bytes twice, whole for a reader without this service, and only what may leave. */
+async function checkExport(fixture: Fixture, bundle: { bundleDigest: string }) {
+  const { sql, download, idOf } = open(fixture);
+  const { subject, org, project } = fixture;
+  const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+  try {
+    const first = await download("reader"), again = await download("reviewer");
+    expect(first.status).toBe(200);
+    expect(Buffer.from(first.bytes).equals(Buffer.from(again.bytes))).toBe(true);
+    const anchor = first.headers.get("x-contents-sha256")!;
+    expect(await verifyEvidenceExport(first.bytes, { expectedContentsSha256: anchor })).toMatchObject({ ok: true, sha256: first.headers.get("x-content-sha256") });
+    expect([first.headers.get("x-bundle-digest"), first.headers.get("content-type"), first.headers.get("cache-control")]).toEqual([bundle.bundleDigest, "application/x-tar", "private, no-store"]);
+    const read = await readEvidencePack(first.bytes);
+    expect(read.bundle).toEqual(bundle);
+    expect(await buildEvidenceBundle(read.records)).toEqual(bundle);
+    expect(read.records.artifact).toBeDefined();
+    const { files } = await readEvidenceExport(first.bytes);
+    const summary = text(files.get("summary.md")!);
+    for (const line of ["Analysis, not investment advice. Inputs as labelled.", "| `numerical_validation` | approved |", `Run \`${read.bundle.subject.runId}\`, field \``,
+      "`logs`: `logs_not_recorded`", "pnpm evidence:reproduce"]) expect(summary, line).toContain(line);
+    // Only the cash path records an origin for each input so far (#1266).
+    expect(summary).toContain(subject.kind === "cash_run" ? "| caller_supplied, source_snapshot | [^1] |" : "| Input origin not recorded | [^1] |");
+    // The label comes from the checkout's model evidence register; an app without one says so.
+    expect(summary).toContain(`| Model evidence label | ${fixture.bundles ? "Synthetic experiment passed" : "Evidence not loaded"} |`);
+    const events = await sql`select e.actor_id, e.payload from audit_events e join domain_evidence_reviews r on r.id::text=e.subject_id
+      where e.kind='evidence.review.exported' and r.subject_id=${subject.id} order by e.created_at`;
+    expect(events.map(row => [row.actor_id, row.payload.contentsSha256, row.payload.outputWithheld])).toEqual([[idOf("reader"), anchor, false], [idOf("reviewer"), anchor, false]]);
+    if (!fixture.datasets) return;
+
+    // The dataset's rights are read now, not from the run: a later policy keeps the output's bytes and figures out.
+    const { snapshotId: bound, datasetId } = (read.records.manifest as { body: { datasets: { snapshotId: string; datasetId: string }[] } }).body.datasets[0]!;
+    const [policy] = await sql`select * from domain_dataset_policies where organization_id=${org} and dataset_id=${`${project}:${datasetId}`} order by version desc limit 1`;
+    for (const [change, snapshotId, reason] of [[{ revoked: true }, bound, "rights_expired_revoked_or_incompatible"],
+      [{}, null, "current_policy_differs_from_the_run"]] as const) {
+      const next = { ...policy!.policy, ...change, id: `${policy!.policy.id}-export`, version: policy!.version + 1 };
+      const row: Record<string, unknown> = { ...policy, id: `${project}:${datasetId}:${next.version}`, version: next.version, policy: next, policy_digest: await digest("data-policy", next) };
+      const direct = (work: (tx: postgres.TransactionSql) => Promise<unknown>) => sql.begin(async tx => { await tx`set local session_replication_role = replica`; await work(tx); });
+      await direct(tx => tx`insert into domain_dataset_policies ${tx(row)}`);
+      try {
+        const held = await download("reader");
+        const { contents, files: kept } = await readEvidenceExport(held.bytes);
+        expect(contents.members.find(member => member.role === "artifact")).toMatchObject({ inclusion: "digest_only", snapshotId, reason });
+        expect([...kept.keys()].some(path => path.startsWith("artifacts/"))).toBe(false);
+        expect(text(kept.get("summary.md")!)).toContain(`The output is withheld (\`${reason}\``);
+        expect(text(kept.get("summary.md")!)).not.toContain("[^1]");
+      } finally {
+        await direct(tx => tx`delete from domain_dataset_policies where organization_id=${org} and project_id=${project} and id=${row.id as string}`);
+      }
+    }
   } finally {
     await sql.end();
   }
@@ -227,8 +318,14 @@ export async function writeReviews(fixture: Fixture) {
 
 /** The stored digests are recomputed from the restored records, so any state but `stale` shows the evidence came back whole. */
 export async function readReviews(fixture: Fixture) {
-  const { sql, idOf, call, query } = open(fixture);
+  const { sql, idOf, call, query, download, refused } = open(fixture);
   try {
+    // The last export made before the restart, byte for byte, from records read again.
+    const exported = await download("reader");
+    const [recorded] = await sql`select payload from audit_events e join domain_evidence_reviews r on r.id::text=e.subject_id
+      where e.kind='evidence.review.exported' and r.subject_id=${fixture.subject.id} order by e.created_at desc limit 1`;
+    expect([exported.status, exported.headers.get("x-content-sha256")]).toEqual([200, recorded!.payload.archiveSha256]);
+    await refused("reader", 403, "evidence_export_review_rejected", "research_use");
     const before = (await call("reader", query)).body;
     expect(before).toMatchObject({ subject: fixture.subject, states: { numerical_validation: "approved", scientific_evaluation: "none", research_use: "rejected", paper_use: "pending" } });
     expect(before.reviews.map((review: { scope: string; subjectDigest: string; decisions: { decision: string }[] }) =>

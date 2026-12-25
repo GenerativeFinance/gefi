@@ -32,6 +32,8 @@ export type AdmissionBundleOptions = {
   readProducer(path: string): Promise<Uint8Array | undefined>;
   /** The registered protocol of an experiment in that checkout; a review of its result (#1264) binds these bytes. */
   readProtocol?(experimentId: string): Promise<Uint8Array | undefined>;
+  /** One model's row of that checkout's model evidence register; an export (#1267) prints the label it gives. */
+  readRegisterRow?(modelDefinitionId: string): Promise<unknown>;
 };
 
 /**
