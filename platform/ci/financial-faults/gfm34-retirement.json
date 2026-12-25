@@ -1,0 +1,342 @@
+{
+  "model": "GF-M34",
+  "module": "gefi_quant/cap_table_retirement.py",
+  "producerVersion": "cap-table-retirement-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "cap_table_retirement.py",
+      "old": "        raise NumericalError('DATE_ORDER', 'retirementDate')",
+      "new": "        raise NumericalError('DATE_ORDER', 'retirementDate')",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "date-back",
+      "rule": "the date is not earlier than the table",
+      "file": "cap_table_retirement.py",
+      "old": "        raise NumericalError('DATE_ORDER', 'retirementDate')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "date-same",
+      "rule": "the date can be that of the table",
+      "file": "cap_table_retirement.py",
+      "old": "day(c['retirementDate'], 'retirementDate') < day",
+      "new": "day(c['retirementDate'], 'retirementDate') <= day",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_repeat_after_commit_is_idempotent"
+      ]
+    },
+    {
+      "id": "limit",
+      "rule": "the number of instruments has a limit",
+      "file": "cap_table_retirement.py",
+      "old": "not 1 <= len(rows) <= LIMIT",
+      "new": "not rows",
+      "expectedFailingTests": [
+        "test_cap_table_change_limits.RetirementLimits.test_the_number_of_instruments_and_issues"
+      ]
+    },
+    {
+      "id": "reason",
+      "rule": "reasons are known",
+      "file": "cap_table_retirement.py",
+      "old": "            raise NumericalError('UNSUPPORTED_RETIREMENT_REASON', 'retirement.reason')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_invalid_inputs",
+        "test_cap_table_retirement.CapTableRetirementTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "twice",
+      "rule": "an instrument appears once",
+      "file": "cap_table_retirement.py",
+      "old": "            raise NumericalError('DUPLICATE_INSTRUMENT', key)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "issue-limit",
+      "rule": "the number of issues has a limit",
+      "file": "cap_table_retirement.py",
+      "old": "if not isinstance(items, list) or len(items) > LIMIT:",
+      "new": "if not isinstance(items, list):",
+      "expectedFailingTests": [
+        "test_cap_table_change_limits.RetirementLimits.test_the_number_of_instruments_and_issues"
+      ]
+    },
+    {
+      "id": "label",
+      "rule": "only the known kind of issue is used",
+      "file": "cap_table_retirement.py",
+      "old": "        raise NumericalError('UNSUPPORTED_ISSUANCE_LABEL', 'issuanceLabel')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "event-twice",
+      "rule": "an issue appears once",
+      "file": "cap_table_retirement.py",
+      "old": "            raise NumericalError('DUPLICATE_EVENT', 'issuance.eventId')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "issue-date",
+      "rule": "an issue has the date of the change",
+      "file": "cap_table_retirement.py",
+      "old": "            raise NumericalError('ISSUANCE_DATE_MISMATCH', 'issuance.date')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "source-reason",
+      "rule": "shares come from converted instruments",
+      "file": "cap_table_retirement.py",
+      "old": " or retirements[s]['reason'] != 'converted'",
+      "new": "",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "source-none",
+      "rule": "an issue names its instruments",
+      "file": "cap_table_retirement.py",
+      "old": "not isinstance(sources, list) or not sources or",
+      "new": "not isinstance(sources, list) or",
+      "expectedFailingTests": [
+        "test_cap_table_change_limits.RetirementLimits.test_an_issue_names_its_instruments"
+      ]
+    },
+    {
+      "id": "no-issue",
+      "rule": "a conversion issues shares",
+      "file": "cap_table_retirement.py",
+      "old": "            raise NumericalError('CONVERSION_WITHOUT_ISSUANCE', key)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "repeat-conflict",
+      "rule": "a repeat is the same as before",
+      "file": "cap_table_retirement.py",
+      "old": "            raise NumericalError('EVENT_ID_CONFLICT', item['eventId'])",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_repeat_after_commit_is_idempotent"
+      ]
+    },
+    {
+      "id": "partly",
+      "rule": "a repeat is complete",
+      "file": "cap_table_retirement.py",
+      "old": "len(present) != len(items) or unresolved & set(retirements)",
+      "new": "unresolved & set(retirements)",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_repeat_after_commit_is_idempotent"
+      ]
+    },
+    {
+      "id": "partly-open",
+      "rule": "a repeat has no open instrument",
+      "file": "cap_table_retirement.py",
+      "old": "len(present) != len(items) or unresolved & set(retirements)",
+      "new": "len(present) != len(items)",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: a recorded issue is a priced round, and the table refuses a round while any instrument is open. Acceptance is the owner's decision"
+    },
+    {
+      "id": "check-issued",
+      "rule": "new shares are compared",
+      "file": "cap_table_retirement.py",
+      "old": "str(int(totals['outstandingShares']['delta']) - issued)",
+      "new": "'0'",
+      "expectedFailingTests": [
+        "test_cap_table_change_limits.RetirementLimits.test_residuals"
+      ]
+    },
+    {
+      "id": "check-diluted",
+      "rule": "all shares are compared",
+      "file": "cap_table_retirement.py",
+      "old": "str(int(totals['knownFullyDilutedShares']['delta']) - issued)",
+      "new": "'0'",
+      "expectedFailingTests": [
+        "test_cap_table_change_limits.RetirementLimits.test_residuals"
+      ]
+    },
+    {
+      "id": "check-options",
+      "rule": "options do not change",
+      "file": "cap_table_retirement.py",
+      "old": "'optionAndPoolResidualShares': str(option_pool)",
+      "new": "'optionAndPoolResidualShares': '0'",
+      "expectedFailingTests": [
+        "test_cap_table_change_limits.RetirementLimits.test_residuals"
+      ]
+    },
+    {
+      "id": "check-count",
+      "rule": "the open instruments are counted",
+      "file": "cap_table_retirement.py",
+      "old": "str(before['unresolvedInstrumentCount'] - retired_count\n                                       - after['unresolvedInstrumentCount'])",
+      "new": "'0'",
+      "expectedFailingTests": [
+        "test_cap_table_change_limits.RetirementLimits.test_residuals"
+      ]
+    },
+    {
+      "id": "check-cash",
+      "rule": "the cash counter is compared",
+      "file": "cap_table_retirement.py",
+      "old": "str(int(totals['cashRaisedAndExerciseMinor']['delta']) - notional)",
+      "new": "'0'",
+      "expectedFailingTests": [
+        "test_cap_table_change_limits.RetirementLimits.test_residuals"
+      ]
+    },
+    {
+      "id": "check-holders",
+      "rule": "each holder is compared",
+      "file": "cap_table_retirement.py",
+      "old": "ok = not holders and all",
+      "new": "ok = all",
+      "expectedFailingTests": [
+        "test_cap_table_change_limits.RetirementLimits.test_residuals"
+      ]
+    },
+    {
+      "id": "unknown",
+      "rule": "an unknown instrument is reported",
+      "file": "cap_table_retirement.py",
+      "old": "'not_unresolved_in_ledger' if key not in ledger_kinds else",
+      "new": "'to_retire' if key not in ledger_kinds else",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_instrument_record_conflicts_are_retained",
+        "test_cap_table_retirement.CapTableRetirementTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "kind",
+      "rule": "the kind is compared",
+      "file": "cap_table_retirement.py",
+      "old": "'kind_mismatch' if ledger_kinds[key] != row['kind'] else 'to_retire'",
+      "new": "'to_retire'",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_instrument_record_conflicts_are_retained"
+      ]
+    },
+    {
+      "id": "remaining",
+      "rule": "shares wait for the other instruments",
+      "file": "cap_table_retirement.py",
+      "old": "    elif events and remaining:  # slice 1",
+      "new": "    elif False:  # slice 1",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_partial_retirements",
+        "test_cap_table_retirement.CapTableRetirementTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "version",
+      "rule": "the approved version is the current one",
+      "file": "cap_table_retirement.py",
+      "old": "        raise NumericalError('LEDGER_VERSION_CONFLICT', 'approval.expectedLedgerVersion')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_version_conflict_and_digest_mismatch"
+      ]
+    },
+    {
+      "id": "digest",
+      "rule": "the approval is for this preview",
+      "file": "cap_table_retirement.py",
+      "old": "        raise NumericalError('PREVIEW_DIGEST_MISMATCH', 'approval.previewDigest')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_version_conflict_and_digest_mismatch"
+      ]
+    },
+    {
+      "id": "digest-shape",
+      "rule": "a digest has 64 characters",
+      "file": "cap_table_retirement.py",
+      "old": "        raise NumericalError('INVALID_DIGEST', 'approval.previewDigest')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_version_conflict_and_digest_mismatch"
+      ]
+    },
+    {
+      "id": "refusal-code",
+      "rule": "a wrong kind has its own code",
+      "file": "cap_table_retirement.py",
+      "old": "'INSTRUMENT_NOT_UNRESOLVED' if row['status'] == 'not_unresolved_in_ledger' else 'INSTRUMENT_KIND_MISMATCH'",
+      "new": "'INSTRUMENT_NOT_UNRESOLVED'",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_instrument_record_conflicts_are_retained"
+      ]
+    },
+    {
+      "id": "version-next",
+      "rule": "the version goes up by one",
+      "file": "cap_table_retirement.py",
+      "old": "'version': ledger['version'] + 1",
+      "new": "'version': ledger['version']",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_commit_writes_next_version_with_audit_trace"
+      ]
+    },
+    {
+      "id": "audit-step",
+      "rule": "each step has its own state",
+      "file": "cap_table_retirement.py",
+      "old": "_audit(e, runs[k], runs[k + 1])",
+      "new": "_audit(e, runs[0], runs[k + 1])",
+      "expectedFailingTests": [
+        "test_cap_table_retirement.CapTableRetirementTests.test_commit_writes_next_version_with_audit_trace"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "limit",
+      "issue-limit",
+      "source-none",
+      "partly-open",
+      "check-issued",
+      "check-diluted",
+      "check-options",
+      "check-count",
+      "check-cash",
+      "check-holders"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_cap_table_retirement",
+      "test_cap_table_change_limits"
+    ]
+  }
+}

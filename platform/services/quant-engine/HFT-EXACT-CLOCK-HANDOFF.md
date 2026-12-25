@@ -97,3 +97,19 @@ throughput/resources; durable authorized execution/shared per-attempt admission
 and genuine UI availability. No historical data, trained model, queue position,
 fill/PnL, financial approval or microsecond routing capability is established.
 All execution remains research-only; no live order endpoint exists here.
+
+## Version 1.1.0: late snapshots (#178)
+
+In 1.0.0 only level and trade messages are checked for arrival order. A snapshot that arrives after a message with a
+higher sequence number replaces the newer book and restores its reliability, and `outOfOrder` stays 0.
+
+`gefi_quant.hft_exact_clock_110.hft_exact_clock`, version `l2-replay-exact-clock-1.1.0`, treats that snapshot as out of
+order: it is dropped and counted, and the book is unreliable until a current snapshot arrives. A snapshot is late only
+against messages visible at the same cutoff. Inputs and output fields are those of 1.0.0. When no snapshot is late, only
+`modelVersion`, `replayPolicy` and one added limitation differ.
+
+- **Stricter than before.** A venue that restarts its numbering stays unreliable until its numbers pass the highest one
+  seen. A snapshot numbered below buffered updates is dropped too; 1.1.0 does not reorder messages.
+- **Work bound.** A late snapshot needs a second replay, so `estimatedUnits` doubles and must still fit the limit.
+- **Not included.** 1.0.0, its sources, declaration, recorded studies and benchmark are unchanged. 1.1.0 has no
+  declaration yet, because a new one must name an accountable owner, and no API route or experiment result.

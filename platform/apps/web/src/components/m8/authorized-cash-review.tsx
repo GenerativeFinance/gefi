@@ -100,10 +100,10 @@ export function AuthorizedCashReview() {
   const [loadedProject, setLoadedProject] = useState("");
   const [loadedVersion, setLoadedVersion] = useState("");
 
-  /** The reader has used a control here. Focus alone cannot tell: a control disabled while it works loses focus. */
+  /** The reader has used a control here. The pressed button is disabled while it waits, which drops focus to the page. */
   const acted = useRef(false);
 
-  // Move focus to a recovery only after the reader acted. A failure of the automatic
+  // Move focus to a recovery only after the reader acted (or focus is on a control). A failure of the automatic
   // read on page load is announced by the region without taking focus, so the first Tab still reaches the skip link (#96).
   useEffect(() => {
     if (!recovery) return;
