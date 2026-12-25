@@ -26,10 +26,12 @@ Work of the session that took over this pack. `main` was at `63aeb9c7c`.
 | #2112 | `7d8ed36a4` | #1970 with the current `main` | All checks of the financial (105 TypeScript, 3,164 Python), Python and TypeScript lanes, with the evaluation tests and 14 PostgreSQL scripts run outside the lane command |
 | #2147 | `befe80dac` | 21 PRs on top of #2112, one register with 192 declared versions, and a proven replay test for each version | Financial lane (122 TypeScript, 3,278 Python), 2,658 evaluation, 2,205 CI and 64 declaration tests |
 | #2149 | `de0ae7b5a` | Tests for two faults that had been accepted by mistake, and two tools | 3,021 engine and 2,207 CI tests |
+| #2150 | `6767d5b3b` | GF-M51 and GF-M63 mark old prices (1.2.0 of both), and the GF-M06 missing-value variant refuses an overflow (1.1.0). Not declared yet, because a declaration changes the register | 3,027 engine and 2,202 CI tests |
+| #2056 | `aa3886cbf` | Correction: undoing a forecast edit brought back the old sign-off, even that of a person who had since edited the forecast | The 16 tests of its file |
 
 #2147 contains #1211, #1477, #1759, #1847, #1987, #1988, #1990, #2001, #2008, #2011, #2013, #2015, #2017, #2018, #2019, #2022, #2041, #2053, #2081, #2086 and #2089. It includes the replay rows that Session 01 was to add.
 
-**Read in this session, no defect found:** the model changes of #1477, #1759, #1847, #1987, #1988, #1990, #2001, #2008, #2017, #2022, #2041 and #2053. The same kind of assistant wrote and read them, so this is not the independent review that the issues require.
+**Read in this session, no defect found:** the model changes of #1477, #1759, #1847, #1987, #1988, #1990, #2001, #2008, #2017, #2022, #2041, #2053 and #2062. #2056 had the one defect above. The same kind of assistant wrote and read them, so this is not the independent review that the issues require.
 
 **Boundary values:** the 72 versions that are not on `main` were run with up to 400 inputs each that their own schema accepts. None crashed or gave a result outside its schema.
 
@@ -136,7 +138,7 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 | #1234 | #1848 with #1988 is the reference | Policy for publishing |
 | #1236 | #1845 merged; #1950, #1955, #1991, #2042, #2055, #2069, #2071, #2078, #2079, #2083, #2087, #2090, #2092, #2093, #2095, #2116 | GF-M76 (Copilot) has no financial calculation. The other 91 models have at least one list, but 141 of the 271 engine files are not in any list. They are mostly evaluators, extensions and helpers; GF-M68 1.1.0 is one of them. The merge-blocking check (a CI change, agreed with Session 01); acceptance of the 40 other equivalent faults below; where the records live |
 | #1237 | Leakage fixtures held by Session 02 | Remaining entry points |
-| #1238 | #1846 with #1990; #2053 for GF-M01; #2070 for GF-M53 | GF-M51 and GF-M63 still use old data without marking it, also in the 1.1.0 versions from #2036; #2089 for GF-M69 |
+| #1238 | #1846 with #1990; #2053 for GF-M01; #2070 for GF-M53 | #2089 for GF-M69; #2150 for GF-M51 and GF-M63 |
 | #1240 | #1847 with #1989; #2001 | None found beyond review |
 | #1241 | The owner said on 24 December that the archives do not exist | Owner decides whether to close it as not planned |
 | #1243 | Items 1 to 3 are on `main`; #1845, #1950. Claimed by another session | Rounding policy (#1242) |
@@ -176,7 +178,7 @@ These versions cannot be edited, so each needs a new version. #2001 pins each of
 |---|---|---|
 | `cross-sectional-reversion-1.0.0` | A return of `-1` (total loss) causes `ValueError` | `1.1.0` in #2036, merged |
 | `credit-oracle-1.0.0` | Decimal overflow | #1477 |
-| `credit-oracle-missing-1.0.0` | The same | none yet |
+| `credit-oracle-missing-1.0.0` | The same | #2150 |
 | `trade-document-review-1.0.0` | `TypeError` for a list in place of a name | #1977 |
 | `strategy-nonlinear-costs-1.0.0`, `momentum-screener-1.0.0` | Extreme values cause `OverflowError` or a result outside the schema | none yet |
 | `project-finance-sensitivity-1.0.0`, `re-development-appraisal-1.0.0` | Results longer than the schema's 19 digits. The values are correct, and it takes amounts near 10^18 minor units | none; widen the limit in the next version made for another reason |
@@ -220,7 +222,7 @@ Every assigned model now has recorded seeded faults, on `main` or in the PRs lis
 | #116 GF-M03 | #2013 | none found | Annotated filings with rights; minimum sample sizes |
 | #117 GF-M04 | #1859 and #2015 reviewed, ready; #2065 | none found | Real quotes; retrospective-access policy |
 | #118 GF-M05 | #1859 reviewed; #1992 | none found | Licensed voyage data |
-| #119 GF-M06 | #1477 reviewed, ready | Successor for the missing-value variant | Saturate or refuse; lender data |
+| #119 GF-M06 | #1477 reviewed, ready | Declare the version in #2150 | Saturate or refuse; lender data |
 | #120 GF-M07 | #1915, #1859 reviewed, ready | none found | Liquidity rule pack; how shocks combine |
 | #121 GF-M08 | #1888 reviewed, ready | none found | Servicing data |
 | #122 GF-M09 | Fix for #1895; #2017 | Date the alias labels; evaluate the 1.1.0 vendor matching | Vendor data |
@@ -267,7 +269,7 @@ Answered by the repository owner on 24 December 2026. Each is recorded on its is
 | #1759: when is a survey value known? | From its publication date | Recorded there for its author |
 | #1867: correct the 5% level for many cohorts? | Show both; the corrected one decides | Done in #1981 |
 | #1236: does an uncaught fault block a merge? | Yes, unless the owner accepts a written reason | Needs a CI change, agreed with Session 01 |
-| #1238: what happens to old observations? | The caller sets a maximum age; older data is calculated and marked stale | Done for GF-M01 in #2053 and GF-M53 in #2070; for GF-M69 in #2089; GF-M51 and GF-M63 remain |
+| #1238: what happens to old observations? | The caller sets a maximum age; older data is calculated and marked stale | Done for GF-M01 in #2053 and GF-M53 in #2070; for GF-M69 in #2089; for GF-M51 and GF-M63 in #2150 |
 | GF-M39: may a policy end before it starts? | No. The model already refused it | Test added in #1991 |
 | #1241: are the original archives available? | No | Studies that need them are to be recorded as not reproducible |
 | #2019: order of curtailment? | After degradation | Already so |
