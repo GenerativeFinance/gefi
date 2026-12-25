@@ -198,6 +198,10 @@ def check_runs(tables):
         if "content" in row:
             require(sha256(row["content"]) == row["sha256"], f"artifact_changed:{row['id']}")
             contents += 1
+    for row in tables["domain_run_output_objects"]:
+        if "bytes" in row:  # PostgreSQL writes bytes as \\x and hexadecimal. The key ends in their digest.
+            require(row["bytes"].startswith("\\x") and sha256(bytes.fromhex(row["bytes"][2:])) == row["key"][-64:], f"output_changed:{row['key']}")
+            contents += 1
     done, skipped = [], []
     for run in tables["domain_cash_runs"]:
         receipt = outputs[run["receipt_id"]]["receipt"] if run["receipt_id"] else None

@@ -12,6 +12,7 @@ import { createOutputStore, outputKey, type OutputObjects, type OutputServices }
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
+import { postgresOutputObjects } from "../src/output-objects.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 
 const url = process.env.TEST_OUTPUT_STORE_DATABASE_URL;
@@ -253,5 +254,67 @@ describe.skipIf(!url)("run output publication against PostgreSQL", () => {
     expect(Buffer.from((await store(reader).download(scope, kept.id)).bytes)).toEqual(text("keep"));
     expect(await events("run.output_removal_started", lost.name)).toHaveLength(2);
     expect(await events("run.output_removed", lost.name)).toEqual([{ actor_id: id(11), payload: { sha256: lost.wanted.artifact.sha256 } }]);
+  });
+
+  describe("with the bytes in PostgreSQL", () => {
+    let stored: ReturnType<typeof postgresOutputObjects>;
+    const within = (who = worker, bytes: OutputObjects = stored) => createOutputStore(repo, who, { ...services, objects: bytes });
+    const keys = async () => (await sql`select key from domain_run_output_objects order by key`).map(row => row.key);
+    beforeAll(() => { stored = postgresOutputObjects(url!, ORG); });
+    afterAll(async () => { await stored?.close(); });
+
+    it("keeps one object per output, also for simultaneous retries, and a new process reads it back", async () => {
+      const { name, fence } = await claim(), bytes = Buffer.from([0, 255, 10, 13, 0, 39, 92]), wanted = receipt(name, bytes);
+      await Promise.all([within().publish(wanted, fence, bytes), within().publish(wanted, fence, bytes), within().publish(wanted, fence, bytes)]);
+      expect(await keys()).toEqual([outputKey(wanted)]);
+      expect(await receipts(name)).toEqual([`outputs:${wanted.id}`]);
+      expect(await stored.create(outputKey(wanted), bytes)).toBe(false);
+      await complete(name, fence, wanted.id);
+      const restarted = postgresOutputObjects(url!, ORG);
+      try { expect(Buffer.from((await within(reader, restarted).download(scope, wanted.id)).bytes)).toEqual(bytes); }
+      finally { await restarted.close(); }
+      await expect(within(stranger).download(scope, wanted.id)).rejects.toThrow("not_found");
+    });
+
+    it("lets nobody store other bytes under a key, change stored bytes, or reach another organisation's", async () => {
+      const [key] = await keys(), other = postgresOutputObjects(url!, OTHER);
+      try {
+        expect(await other.read(key!)).toBeNull();
+        expect(await other.list("")).toEqual([]);
+        await other.remove(key!);
+        expect(await stored.read(key!)).not.toBeNull();
+        const free = `${key!.slice(0, 130)}${"0".repeat(64)}`;
+        await expect(stored.create(free, text("1.00"))).rejects.toMatchObject({ code: "23514", constraint_name: "domain_run_output_object_digest" });
+        await expect(sql`update domain_run_output_objects set created_at = now() where key = ${key!}`).rejects.toMatchObject({ code: "23514" });
+      } finally { await other.close(); }
+      // The same through a role that row-level security binds, with a query that names no organisation.
+      await sql`create role gefi_output_reader nologin`;
+      try {
+        await sql`grant select, insert on domain_run_output_objects to gefi_output_reader`;
+        const seen = (organization: string) => sql.begin(async tx => {
+          await tx`select set_config('gefi.organization_id', ${organization}, true), set_config('role', 'gefi_output_reader', true)`;
+          return (await tx`select key from domain_run_output_objects`).length;
+        });
+        expect([await seen(ORG), await seen(OTHER), await seen("")]).toEqual([1, 0, 0]);
+        await expect(sql.begin(async tx => {
+          await tx`select set_config('gefi.organization_id', ${OTHER}, true), set_config('role', 'gefi_output_reader', true)`;
+          await tx`insert into domain_run_output_objects(organization_id, key, bytes) values (${ORG}, ${"a".repeat(64) + "/" + "b".repeat(64) + "/" + sha256(text("x"))}, ${text("x")})`;
+        })).rejects.toMatchObject({ code: "42501" });
+      } finally { await sql.unsafe("drop owned by gefi_output_reader; drop role gefi_output_reader"); }
+    });
+
+    it("removes an upload that never got its receipt, and keeps the published ones", async () => {
+      clock = Date.now(); // The database stamps the bytes with its own time; earlier tests moved this clock ahead.
+      const published = await keys(), { name, fence } = await claim(), bytes = text("lost upload"), wanted = receipt(name, bytes);
+      const interrupted: OutputObjects = { ...stored, read: async () => { throw new Error("connection_lost"); } };
+      await expect(within(worker, interrupted).publish(wanted, fence, bytes)).rejects.toThrow("connection_lost");
+      expect(await receipts(name)).toEqual([]);
+      expect(await keys()).toContain(outputKey(wanted));
+      await jobs().cancel(scope, name); stopped.add(name); await jobs().acknowledgeCancel(scope, name, fence);
+      expect(await within().reconcile()).toMatchObject({ referenced: published.length, recent: 1, removed: 0 });
+      clock += GRACE + 60_000;
+      expect(await within().reconcile()).toMatchObject({ referenced: published.length, recent: 0, removed: 1 });
+      expect(await keys()).toEqual(published);
+    });
   });
 });

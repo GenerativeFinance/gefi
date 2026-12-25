@@ -155,6 +155,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
           if (type === "jsonb") return tx.json({ mark: `ORG${org}:${table}.${column}` });
           if (type === "_text") return [`ORG${org}:${table}.${column}`];
           if (type === "_uuid") return [id(org, 9)];
+          if (type === "bytea") return Buffer.from("synthetic");
           if (type === "date") return "2999-01-01";
           if (type === "timestamptz") return "2999-01-01T00:00:00Z";
           if (type === "bool") return true;
@@ -166,7 +167,9 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     const { folder, manifest } = await leave();
     expect(manifest.tables.filter(row => tables.includes(row.name)).map(row => [row.name, row.rows])).toEqual(tables.map(name => [name, 1]));
     // The seeded dataset terms cannot be read, so nothing is assumed about them.
-    expect(manifest.withheldValues).toEqual([expect.objectContaining({ table: "domain_dataset_snapshots", id: id(1, 1000 + tables.indexOf("domain_dataset_snapshots")), column: "body" })]);
+    // Neither are they about stored bytes that no receipt refers to.
+    expect(manifest.withheldValues).toEqual([expect.objectContaining({ table: "domain_dataset_snapshots", id: id(1, 1000 + tables.indexOf("domain_dataset_snapshots")), column: "body" }),
+      expect.objectContaining({ table: "domain_run_output_objects", id: "ORG1:domain_run_output_objects.key", column: "bytes" })]);
     const text = everything(folder);
     expect(text).not.toContain("ORG2");
     expect(text).not.toContain(id(2, 1).slice(0, 14));

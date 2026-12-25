@@ -63,6 +63,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_run_attempts: { section: "runs" },
   domain_run_outputs: { section: "runs" },
   domain_run_output_artifacts: { section: "runs" },
+  domain_run_output_objects: { section: "runs", key: ["key"] },
   domain_cash_policies: { section: "runs" },
   domain_cash_runs: { section: "runs" },
   domain_cash_replays: { section: "runs" },
@@ -241,6 +242,16 @@ async function restricted(sql: Sql, organizationId: string, cutoff: string) {
     const names = manifests.get(row.manifest)!;
     for (const { id } of await sql<{ id: string }[]>`select id::text from artifacts where organization_id = ${organizationId} and id::text = ${row.artifact}`) hold("artifacts", id, "content", names, digest);
     for (const { id } of await sql<{ id: string }[]>`select id from domain_run_output_artifacts where organization_id = ${organizationId} and artifact_id = ${row.artifact}`) hold("domain_run_output_artifacts", id, "content", names, digest);
+  }
+  // A key ends in the digest of its bytes. Bytes without a receipt name no run, so nobody can say which terms cover them.
+  const published = new Map<string, string[]>();
+  for (const row of await sql<{ manifest: string; sha256: string }[]>`select manifest_id as manifest, receipt->'artifact'->>'sha256' as sha256
+    from domain_run_outputs where organization_id = ${organizationId}`) {
+    published.set(row.sha256, [...(published.get(row.sha256) ?? []), ...(manifests.get(row.manifest) ?? [])]);
+  }
+  for (const { key } of await sql<{ key: string }[]>`select key from domain_run_output_objects where organization_id = ${organizationId}`) {
+    const names = published.get(key.slice(-64));
+    if (names?.length !== 0) hold("domain_run_output_objects", key, "bytes", names ?? ["unknown"], digest);
   }
   for (const row of await sql<{ id: string; manifest: string }[]>`select id, manifest_id as manifest from domain_experiment_results
     where organization_id = ${organizationId} and manifest_id = any(${ids})`) hold("domain_experiment_results", row.id, "result", manifests.get(row.manifest)!, "The run's receipt and its audit events.");
