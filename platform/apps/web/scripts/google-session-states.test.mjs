@@ -211,6 +211,22 @@ test("#1231 callback with no pending sign-in leaves the browser session alone (#
   assertRejected(response);
 });
 
+test("#1231 drafts stored in the browser are cleared at sign-out, at an account switch and when a sign-in ends the session", async (t) => {
+  const services = fakeServices(t);
+  const cleared = (response) => response.headers.get("clear-site-data");
+  const first = await signIn(t, services, alice);
+  assert.equal(cleared(first.response), null, "a first sign-in keeps the tab");
+  const again = await signIn(t, services, alice, first.session);
+  assert.equal(cleared(again.response), null, "the same person keeps their drafts");
+  const switched = await signIn(t, services, bob, again.session);
+  assert.equal(cleared(switched.response), '"storage"');
+  const rejected = await finishGoogle(callback({ ...await begin(), state: "wrong", extraCookie: switched.session }), env);
+  assert.equal(cleared(rejected), '"storage"');
+  const signOut = (from) => endGoogleSession(new Request(origin + "/logout", { method: "POST", headers: { Origin: from } }), env);
+  assert.equal(cleared(await signOut(origin)), '"storage"');
+  assert.equal(cleared(await signOut("https://other.example")), null, "another site cannot clear anything");
+});
+
 test("#1231 revoked membership on the next request (#61): the proxy rechecks every request and passes the denial through", async (t) => {
   let revoked = false;
   const services = fakeServices(t, { api: () => revoked
