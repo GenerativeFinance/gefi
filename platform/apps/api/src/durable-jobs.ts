@@ -3,7 +3,7 @@ import { appendAuditEvent } from "@gefi/audit-events";
 import type { DurableJobRow, MemoryStore, Repository } from "@gefi/db";
 import { authorize, canonical, Digest, digest, Id, immutable, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { JobSpec, Measurements, type Capacity, type JobStage, type JobState } from "@gefi/schemas/domain/jobs";
-import { RunManifest, type ResourceCeilings } from "@gefi/schemas/domain/manifests";
+import { Attempt, RunManifest, type ResourceCeilings } from "@gefi/schemas/domain/manifests";
 import type { z } from "zod";
 import type { Principal } from "./authorization.js";
 import { createDomainAccess, scopedDomainId, type DomainGrants, type VerifiedDomainPrincipal } from "./domain-access.js";
@@ -28,6 +28,8 @@ export type JobServices = {
   now?: () => number;
   /** How long a queued event may be sent and claimed. After this only `redrive` can dispatch the job. */
   dispatchDeadlineMs?: number;
+  /** Names the attempt a recovered job continues with. Without it somebody else has to record that attempt first. */
+  retryAttemptId?(spec: Readonly<JobSpec>, attempt: number): string;
 };
 
 const DISPATCH_DEADLINE_MS = 15 * 60_000;
@@ -157,6 +159,17 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
   const dispatched = (state: MemoryStore, reference: string) =>
     state.durableJobs.find(row => pendingDispatch(state, row)?.reference === reference);
 
+  function recordRetry(state: MemoryStore, row: DurableJobRow, job: JobSnapshot) {
+    const createdAt = new Date(now());
+    const attempt = Attempt.parse({ id: services.retryAttemptId!(job.spec, job.attempt + 1), runId: job.spec.runId, manifestId: row.manifestId,
+      parentAttemptId: row.currentAttemptId!.slice(row.projectId.length + 1), createdAt: createdAt.toISOString() });
+    const stored = { id: scopedDomainId(row.projectId, attempt.id), organizationId, projectId: row.projectId, attempt, manifestId: row.manifestId,
+      runId: attempt.runId, parentAttemptId: row.currentAttemptId, createdAt };
+    if (state.runAttempts.some(candidate => candidate.id === stored.id)) throw new Error("job_attempt_mismatch");
+    state.runAttempts.push(stored);
+    return stored;
+  }
+
   function reserveIn(state: MemoryStore, principal: Principal, scope: Scope, row: DurableJobRow, job: JobSnapshot, attemptId: string) {
     const time = now();
     const spec = job.spec;
@@ -278,9 +291,11 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
           const job = structuredClone(row.body as JobSnapshot);
           authorize(access, job.spec.scope, "jobs:work");
           if (pendingDispatch(state, row)!.expired) return { ack: true, status: "expired" };
-          const attempt = state.runAttempts.filter(candidate => candidate.projectId === row.projectId
+          const recorded = state.runAttempts.filter(candidate => candidate.projectId === row.projectId
             && candidate.runId === job.spec.runId && candidate.manifestId === row.manifestId && candidate.parentAttemptId === row.currentAttemptId)
             .sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime() || (left.id < right.id ? -1 : 1))[0];
+          // Recorded in the transaction that claims it, so a crash leaves neither.
+          const attempt = recorded ?? (row.currentAttemptId && services.retryAttemptId ? recordRetry(state, row, job) : undefined);
           if (!attempt) return { ack: false, status: "unavailable" };
           const view = reserveIn(state, principal, job.spec.scope, row, job, attempt.id.slice(row.projectId.length + 1));
           return view.stage === "preparing" ? { ack: true, status: "claimed", job: view } : { ack: true, status: "not_pending" };
@@ -323,6 +338,45 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         if (Date.parse(renewed) <= Date.parse(job.leaseUntil!)) return result(state, row, job);
         job.leaseUntil = renewed;
         return commit(state, row, job, time, "lease_renewed");
+      }, scope.projectId);
+    },
+    /** What the worker has to run: the attempt it holds and the manifest that pins the calculation and its input. */
+    assignment(scope: Scope, id: string, fence: number) {
+      return transaction(async (state, access, principal) => {
+        const { row, job } = target(state, access, scope, id, "jobs:work");
+        requireLease(row, principal, fence, now());
+        if (job.stage === "cancel_requested") throw new Error("cancellation_requested");
+        if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
+        const manifest = RunManifest.parse(state.runManifests.find(candidate => candidate.id === row.manifestId)!.manifest);
+        return immutable({ spec: job.spec, attemptId: row.currentAttemptId!.slice(scope.projectId.length + 1), leaseUntil: job.leaseUntil!,
+          deadline: new Date(Date.parse(job.startedAt!) + job.spec.ceilings.wallSeconds * 1000).toISOString(), measurements: job.measurements, manifest });
+      }, scope.projectId);
+    },
+    /** The supervisor of `workerSubject` states that an attempt's execution has ended. Repeating it changes nothing. */
+    confirmStop(scope: Scope, id: string, attemptId: string, workerSubject: string) {
+      return transaction(async (state, access, principal) => {
+        const { row } = target(state, access, scope, id, "jobs:recover");
+        const key = scopedDomainId(scope.projectId, Id.parse(attemptId));
+        const binding = state.jobAttemptBindings.find(candidate => candidate.id === key && candidate.jobId === row.id);
+        // A worker never confirms its own stop, and a supervisor speaks only for the worker it runs.
+        if (!binding || binding.workerSubject !== workerSubject || principal.subject === workerSubject) throw new Error("not_found");
+        const execution = { attemptId, workerSubject, fence: binding.fence };
+        if (services.executionStopped(state, (row.body as JobSnapshot).spec, attemptId, execution) !== true) {
+          appendAuditEvent(state, { organizationId, actorId: principal.userId, kind: "job.execution_stopped", subjectType: "job_attempt",
+            subjectId: key, payload: { fence: binding.fence, attempt: binding.attempt }, createdAt: new Date(now()) });
+        }
+        return { attemptId, stopped: true as const };
+      }, scope.projectId);
+    },
+    /** Attempts of one worker whose lease has run out while they still hold capacity. */
+    expiredLeases(scope: Scope, workerSubject: string) {
+      return transaction(async (state, access) => {
+        authorize(access, scope, "jobs:recover");
+        return state.durableJobs.filter(row => {
+          const { leaseUntil } = row.body as JobSnapshot;
+          return row.projectId === scope.projectId && row.workerSubject === workerSubject && leaseUntil !== null && now() >= Date.parse(leaseUntil);
+        }).map(row => ({ jobId: (row.body as JobSnapshot).spec.id, attemptId: row.currentAttemptId!.slice(scope.projectId.length + 1),
+          claimedAt: state.jobAttemptBindings.find(binding => binding.id === row.currentAttemptId)!.createdAt.toISOString() }));
       }, scope.projectId);
     },
     activeReceipt(scope: Scope, id: string, fence: number, receiptId: string) {

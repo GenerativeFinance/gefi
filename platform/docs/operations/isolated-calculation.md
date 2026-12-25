@@ -1,6 +1,6 @@
 # Isolated calculation runner (#1521)
 
-`platform/services/calculation-supervisor/supervisor.py` runs one approved calculation in one container that shares nothing with the host. It uses synthetic data only. Nothing in the platform calls it yet, and it has no `production` environment: that needs #1287.
+`platform/services/calculation-supervisor/supervisor.py` runs one approved calculation in one container that shares nothing with the host. It uses synthetic data only. It has no `production` environment: that needs #1287. `client.py` beside it takes jobs from the API, as [Calculation jobs](calculation-jobs.md) describes.
 
 ## What the container gets
 
@@ -51,7 +51,6 @@ This needs Docker and takes about half a minute. It compares 19 frozen reference
 
 ## Not done
 
-- **Connection to the job API.** A client must claim the attempt, read the input, renew the lease and pass the output to the output store of #1525. That code is not on `main` yet.
 - **The hosted profile.** The ceilings are passed in by the caller. The Cloudflare or managed-region limits, and start times there, need the approved staging environment.
 - **Container escape.** The container shares the host's kernel. A calculation from outside the repository would need a stronger boundary, such as a virtual machine.
 - **Repeated starts.** The report compares the first start of a workload with later ones on the same host. It does not clear the host's disk cache.

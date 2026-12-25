@@ -109,10 +109,10 @@ export function isJobObservationRoute(method: string, path: string) {
 /** Who may stop a job, besides needing `jobs:write` on its project. */
 export const JOB_CANCELLER_ROLES: readonly Principal["role"][] = ["owner", "admin", "analyst", "developer"];
 
-/** The jobs of one project: members read them, and those who may submit work may stop it (#1522). */
+/** The jobs of one project: members read them and their results, and those who may submit work may stop it (#1522). */
 export function isJobRoute(method: string, path: string) {
-  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+)?$/.test(path) ||
-    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/cancellation$/.test(path);
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+(?:\/result)?)?$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+\/cancellation)?$/.test(path);
 }
 
 export function isProjectEvidenceRoute(method: string, path: string) {

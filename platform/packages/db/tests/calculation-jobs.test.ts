@@ -1,0 +1,239 @@
+// #1522/#1525: a calculation from submission to download. The real API on PostgreSQL, over HTTP, and the real worker client
+// and supervisor in Python. Synthetic input. Set TEST_CALCULATION_IMAGE (the image's content id) to run the container itself.
+//   TEST_CALCULATION_JOBS_DATABASE_URL=postgres://<superuser>@127.0.0.1:5432/<empty *_test database>
+import { execFile, execFileSync } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { calculationOptionsFromEnvironment } from "../../../apps/api/src/calculation-jobs.js";
+import { createRuntime } from "../../../apps/api/src/runtime.js";
+import { exportTenant } from "../src/tenant-exit.js";
+import { changedPackage, readPackage } from "./exit-package-fixture.js";
+
+const url = process.env.TEST_CALCULATION_JOBS_DATABASE_URL;
+const python = process.env.TEST_CALCULATION_PYTHON ?? "python3";
+const image = process.env.TEST_CALCULATION_IMAGE ?? `sha256:${"a".repeat(64)}`;
+/** In the image, the binary64 back-test. As a plain process, the exact decimal plan: the back-test's last digits differ on Python 3.11. */
+const calculated = process.env.TEST_CALCULATION_IMAGE
+  ? { study: "stat-arb-deterministic-2026-12-04", entry: "stat-arb-backtest", modelVersion: "stat-arb-1.0.0", rounding: "binary64", modelDefinitionId: "GF-M57", modelVersionId: "stat-arb-1-0-0" }
+  : { study: "runway-2026-12-04", entry: "runway", modelVersion: "runway-1.0.0", rounding: "half-even", modelDefinitionId: "GF-M38", modelVersionId: "runway-1-0-0" };
+const supervisorFolder = fileURLToPath(new URL("../../../services/calculation-supervisor", import.meta.url));
+const studies = fileURLToPath(new URL("../../../services/quant-engine/tests/reference_studies/", import.meta.url));
+const id = (n: number) => `15221000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const ORG = id(1), OTHER = id(2), PROJECT = "calculations";
+const subject = (n: number) => `github|152210${n}`;
+const people = { owner: [11, ORG, "owner", ["jobs:write", "jobs:read", "runs:read", "runs:write"]], viewer: [12, ORG, "viewer", ["jobs:read", "runs:read"]],
+  reader: [13, ORG, "analyst", ["jobs:read"]], worker: [14, ORG, "developer", ["jobs:work", "runs:read", "runs:write"]],
+  supervisor: [15, ORG, "developer", ["jobs:recover"]], second: [16, ORG, "developer", ["jobs:work", "runs:read", "runs:write"]],
+  secondSupervisor: [17, ORG, "developer", ["jobs:recover"]], stranger: [18, OTHER, "owner", ["jobs:write", "jobs:read", "runs:read", "runs:write"]] } as const;
+type Person = keyof typeof people;
+const token = (who: Person) => people[who][0].toString(16).padStart(2, "0").repeat(32);
+const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "calculations",
+  verifyIdentity: async request => {
+    const who = Object.keys(people).find(name => request.headers.get("authorization") === `Bearer gho_${name}`) as Person | undefined;
+    if (!who) return { active: false };
+    const iat = Math.floor(Date.now() / 1000);
+    return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject(people[who][0]), aud: "calculations", iat, exp: iat + 60 } };
+  } };
+const MIB = 2 ** 20;
+
+describe.skipIf(!url)("calculation jobs from submission to download", () => {
+  let sql: ReturnType<typeof postgres>, runtime: ReturnType<typeof createRuntime>, other: ReturnType<typeof createRuntime>, server: Server, address: string, folder: string;
+  let input: Record<string, unknown>, expected: unknown, refused: Record<string, unknown>;
+  const path = `/v1/projects/${PROJECT}/jobs`;
+  const call = (who: Person, target: string, body?: unknown, at = runtime) => at.app.request(target, { method: body === undefined ? "GET" : "POST",
+    headers: { Authorization: `Bearer gho_${who}`, "Content-Type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  const internal = (who: Person, target: string, body: unknown) => runtime.app.request(`/internal/v1/${target}`, { method: "POST",
+    headers: { Authorization: `Bearer ${token(who)}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const submit = async (key: string, change: object = {}, who: Person = "owner") => {
+    const response = await call(who, path, { calculation: "main", idempotencyKey: key, input, ...change });
+    return { status: response.status, body: await response.json() as Record<string, any> };
+  };
+  const job = async (name: string) => (await call("viewer", `${path}/${name}`)).json() as Promise<Record<string, any>>;
+  const pass = (state: string, mode = "run") => new Promise<{ code: number; output: any; errors: string }>(resolve => {
+    execFile(python, ["-B", join(supervisorFolder, "fixture_worker.py"), address, PROJECT, join(folder, state), mode],
+      { env: { PATH: process.env.PATH, HOME: process.env.HOME, TEST_CALCULATION_IMAGE: process.env.TEST_CALCULATION_IMAGE, GEFI_WORKER_TOKEN: token("worker"), GEFI_SUPERVISOR_TOKEN: token("supervisor") }, timeout: 60_000 },
+      (error, stdout, stderr) => resolve({ code: error ? Number(error.code) : 0, output: stdout ? JSON.parse(stdout) : null, errors: stderr }));
+  });
+  const waitFor = async (check: () => Promise<boolean>) => {
+    for (let n = 0; n < 200; n++) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 100)); }
+    throw new Error("condition_never_met");
+  };
+  const stops = async (name: string) => (await sql`select actor_id, subject_id, payload from audit_events where kind = 'job.execution_stopped' and subject_id like ${`${PROJECT}:${name}-%`} order by sequence`);
+
+  beforeAll(async () => {
+    if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
+    sql = postgres(url!, { max: 2, onnotice: () => undefined });
+    await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await sql`insert into organizations(id, name, slug) values (${ORG}, 'Calculations', 'calculations'), (${OTHER}, 'Other', 'other')`;
+    await sql`insert into domain_projects(organization_id, id) values (${ORG}, ${PROJECT}), (${OTHER}, ${PROJECT})`;
+    for (const [n, organization, role, permissions] of Object.values(people)) {
+      await sql`insert into users(id, email, display_name, identity_subject) values (${id(n)}, ${n + "@example.test"}, 'Synthetic', ${subject(n)})`;
+      await sql`insert into memberships(organization_id, user_id, role) values (${organization}, ${id(n)}, ${role})`;
+      await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions) values (${organization}, ${PROJECT}, ${id(n)}, ${permissions as unknown as string[]})`;
+    }
+    const cases = JSON.parse(await readFile(join(studies, `${calculated.study}-observed.json`), "utf8")).cases;
+    input = cases[0].input; expected = cases[0].observed;
+    refused = cases.find((row: any) => row.observed.errorCode).input;
+    const sourceSha256 = execFileSync(python, ["-B", "-c", "import supervisor; print(supervisor.source_digest())"], { cwd: supervisorFolder, encoding: "utf8" }).trim();
+    const { study: _study, ...pins } = calculated;
+    const calculation = { id: "main", ...pins, sourceRevision: "a".repeat(40), image, architecture: "amd64", sourceSha256, tolerance: "0", seedPath: null,
+      ceilings: { cpuSeconds: 30, memoryBytes: 128 * MIB, wallSeconds: 120, artifactBytes: 2 * MIB, gpuCount: 0, spendingMicros: "0" },
+      cpuSlots: 1, maxInputBytes: 64 * 1024, maxAttempts: 2, leaseSeconds: 5 };
+    const env = { GEFI_MODE: "demo", DATABASE_URL: url,
+      GEFI_CALCULATIONS: JSON.stringify({ capacity: { cpuSlots: 2, memoryBytes: 256 * MIB, gpuCount: 0 }, calculations: [calculation, { ...calculation, id: "short", ceilings: { ...calculation.ceilings, cpuSeconds: 20 }, maxAttempts: 1 }] }),
+      GEFI_CALCULATION_WORKERS: JSON.stringify([["worker", "supervisor"], ["second", "secondSupervisor"]].map(([worker, supervisor]) =>
+        ({ subject: subject(people[worker as Person][0]), token: token(worker as Person), supervisor: { subject: subject(people[supervisor as Person][0]), token: token(supervisor as Person) } }))) };
+    const open = (organization: string) => { const all = { ...env, GEFI_ORGANIZATION_ID: organization };
+      return createRuntime(all, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, calculationOptionsFromEnvironment(all)); };
+    runtime = open(ORG); other = open(OTHER);
+    server = createServer(async (request, response) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of request) chunks.push(chunk as Buffer);
+      const answer = await runtime.app.fetch(new Request(`http://127.0.0.1${request.url}`, { method: request.method, headers: request.headers as Record<string, string>, body: Buffer.concat(chunks) }));
+      response.writeHead(answer.status, Object.fromEntries(answer.headers)).end(Buffer.from(await answer.arrayBuffer()));
+    });
+    await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+    address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    folder = await mkdtemp(join(tmpdir(), "gefi-calculations-"));
+  }, 60_000);
+  afterAll(async () => {
+    await new Promise(resolve => server ? server.close(resolve) : resolve(null));
+    for (const each of [runtime, other]) if (each) await Promise.all([each.calculationJobs?.close(), each.repository.close(), each.readiness.close()]);
+    await sql?.end();
+    if (folder) await rm(folder, { recursive: true, force: true });
+  });
+
+  it("answers a submission at once with one durable receipt, runs it in the runner and serves the frozen result", async () => {
+    const [first, second] = await Promise.all([submit("whole"), submit("whole")]);
+    expect(first.status).toBe(202);
+    expect(second).toEqual(first);
+    expect(Object.keys(first.body).sort()).toEqual(["admittedAt", "jobId", "scope", "specDigest"]);
+    const name = first.body.jobId as string;
+    expect(await job(name)).toMatchObject({ status: "queued", attempt: 0, result: { status: "none" }, capacityHeld: false });
+    expect((await call("viewer", `${path}/${name}/result`)).status).toBe(404);
+
+    const done = await pass("main");
+    expect(done, done.errors).toMatchObject({ code: 0, output: { recovered: {}, runs: [{ jobId: name, attemptId: `${name}-a1`, status: "completed", reason: null }] } });
+    expect(await job(name)).toMatchObject({ status: "completed", attempt: 1, result: { status: "accepted", receiptId: `${name}-a1-output` }, capacityHeld: false });
+    const result = await call("viewer", `${path}/${name}/result`);
+    expect(result.status).toBe(200);
+    expect(result.headers.get("cache-control")).toBe("private, no-store");
+    expect(await result.json()).toEqual(expected);
+    expect(await stops(name)).toEqual([{ actor_id: id(15), subject_id: `${PROJECT}:${name}-a1`, payload: { fence: 1, attempt: 1 } }]);
+    // The same key again returns the first receipt; the queue is empty; nothing runs twice.
+    expect(await submit("whole")).toEqual(first);
+    expect((await pass("main")).output.runs).toEqual([]);
+    expect(await sql`select count(*)::int as outputs from domain_run_outputs where run_id = ${name}`).toEqual([{ outputs: 1 }]);
+  }, 60_000);
+
+  it("refuses other input under a used key, unknown calculations, large input and people without the rights", async () => {
+    expect(await submit("whole", { input: { other: true } })).toEqual({ status: 409, body: { error: "idempotency_conflict" } });
+    expect(await submit("whole", { calculation: "short" })).toEqual({ status: 409, body: { error: "idempotency_conflict" } });
+    expect(await submit("unknown", { calculation: "nothing" })).toEqual({ status: 404, body: { error: "calculation_unavailable" } });
+    expect(await submit("large", { input: { text: "x".repeat(64 * 1024) } })).toEqual({ status: 413, body: { error: "capacity_or_input_limit" } });
+    expect(await submit("extra", { ceilings: { cpuSeconds: 1e6 } })).toEqual({ status: 400, body: { error: "invalid_submission" } });
+    expect((await submit("viewer", {}, "viewer")).status).toBe(403);
+    expect(await submit("reader", {}, "reader")).toEqual({ status: 404, body: { error: "not_found" } });
+    const name = (await submit("whole")).body.jobId;
+    expect((await call("reader", `${path}/${name}/result`)).status).toBe(404);
+    expect((await call("stranger", `${path}/${name}/result`, undefined, other)).status).toBe(404);
+    // The same key in another organisation is another job, and this organisation's worker never sees it.
+    const foreign = await call("stranger", path, { calculation: "main", idempotencyKey: "whole", input }, other);
+    expect(foreign.status).toBe(202);
+    expect((await foreign.json() as { jobId: string }).jobId).not.toBe(name);
+    expect(await (await internal("worker", `job-dispatches/${PROJECT}`, { command: "pending" })).json()).toEqual({ references: [] });
+  });
+
+  it("lets only the worker's own supervisor confirm a stop, and completes nothing before that", async () => {
+    const name = (await submit("trust")).body.jobId as string;
+    const { references } = await (await internal("worker", `job-dispatches/${PROJECT}`, { command: "pending" })).json() as { references: string[] };
+    const { job: { fence } } = await (await internal("worker", `job-dispatches/${PROJECT}`, { command: "deliver", reference: references[0] })).json() as { job: { fence: number } };
+    const command = async (body: object) => { const response = await internal("worker", `jobs/${PROJECT}/${name}`, { fence, ...body }); return [response.status, await response.json()] as [number, any]; };
+    const [, work] = await command({ command: "assignment" });
+    expect(JSON.parse(work.input)).toEqual(input);
+    const content = Buffer.from("{}"), receipt = { id: `${name}-a1-output`, scope: { tenantId: ORG, projectId: PROJECT }, runId: name, attemptId: `${name}-a1`, manifestId: work.manifest.manifestId,
+      modelVersionId: calculated.modelVersionId, createdAt: new Date().toISOString(), artifact: { id: "x", mediaType: "application/json", bytes: 2, sha256: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a" } };
+    const publish = (who: Person, change = {}) => internal(who, `jobs/${PROJECT}/${name}/output`, { fence, receipt: { ...receipt, ...change }, content: content.toString("base64") });
+    await command({ command: "advance", stage: "evaluating" });
+    await command({ command: "advance", stage: "publishing" });
+    expect((await publish("second")).status).toBe(409); // It holds no lease on this job.
+    expect((await publish("worker", { scope: { tenantId: OTHER, projectId: PROJECT } })).status).toBe(404);
+    expect((await publish("worker")).status).toBe(200);
+    expect((await publish("worker")).status).toBe(200);
+    const complete = { command: "advance", stage: "completed", receiptId: receipt.id };
+    expect(await command(complete)).toEqual([409, { error: "worker_stop_unconfirmed" }]);
+
+    const confirm = (who: Person, attemptId = `${name}-a1`) => internal(who, `job-supervision/${PROJECT}`, { command: "confirm_stop", jobId: name, attemptId });
+    expect((await confirm("worker")).status).toBe(401); // A worker's credential does not open the supervisor's route.
+    expect((await confirm("secondSupervisor")).status).toBe(404);
+    expect((await confirm("supervisor", `${name}-a2`)).status).toBe(404);
+    expect(await command(complete)).toEqual([409, { error: "worker_stop_unconfirmed" }]);
+    expect((await internal("supervisor", `jobs/${PROJECT}/${name}`, { command: "heartbeat", fence })).status).toBe(401);
+    expect((await internal("supervisor", `job-supervision/${PROJECT}`, { command: "recover", jobId: name })).status).toBe(409);
+    for (let n = 0; n < 2; n++) expect((await confirm("supervisor")).status).toBe(200);
+    expect(await stops(name)).toHaveLength(1);
+    expect((await command(complete))[0]).toBe(200);
+  });
+
+  it("gives a job to a new attempt after its host died, and only after the supervisor stopped the old one", async () => {
+    const name = (await submit("host")).body.jobId as string;
+    expect((await pass("main", "die")).code).toBe(9);
+    expect(await job(name)).toMatchObject({ status: "running", attempt: 1, capacityHeld: true });
+    // A second supervisor directory knows nothing about the attempt, so it must not call it stopped.
+    await waitFor(async () => ((await (await internal("supervisor", `job-supervision/${PROJECT}`, { command: "expired" })).json()) as any).attempts.length === 1);
+    expect((await pass("elsewhere")).output).toEqual({ recovered: { [name]: "stop_unconfirmed" }, runs: [] });
+    expect(await stops(name)).toHaveLength(0);
+    const done = await pass("main");
+    expect(done, done.errors).toMatchObject({ output: { recovered: { [name]: "queued" }, runs: [{ jobId: name, attemptId: `${name}-a2`, status: "completed" }] } });
+    expect(await (await call("viewer", `${path}/${name}/result`)).json()).toEqual(expected);
+    expect(await sql`select attempt->>'parentAttemptId' as parent from domain_run_attempts where run_id = ${name} order by created_at`).toEqual([{ parent: null }, { parent: `${name}-a1` }]);
+    expect((await stops(name)).map(row => row.payload)).toEqual([{ fence: 1, attempt: 1 }, { fence: 3, attempt: 2 }]);
+  }, 60_000);
+
+  it("publishes nothing for a refused calculation and fails the job when its attempts are spent", async () => {
+    const name = (await submit("refused", { calculation: "short", input: refused })).body.jobId as string;
+    expect((await pass("main")).output.runs).toEqual([{ jobId: name, attemptId: `${name}-a1`, status: "failed", reason: expect.stringMatching(/^worker:[A-Z_]+$/) }]);
+    expect(await job(name)).toMatchObject({ status: "running", capacityHeld: true });
+    await waitFor(async () => (await pass("main")).output.recovered[name] === "failed");
+    expect(await job(name)).toMatchObject({ status: "failed", capacityHeld: false, result: { status: "none" } });
+    expect(await sql`select id from domain_run_outputs where run_id = ${name}`).toEqual([]);
+    expect(await sql`select key from domain_run_output_objects where organization_id = ${ORG}`).toHaveLength(3);
+  }, 60_000);
+
+  it.skipIf(process.env.TEST_CALCULATION_IMAGE)("stops a running calculation when a person cancels it, and frees its capacity", async () => {
+    const name = (await submit("cancel")).body.jobId as string;
+    const running = pass("main", "endless");
+    await waitFor(async () => (await job(name)).stage === "evaluating");
+    expect(await (await call("owner", `${path}/${name}/cancellation`, {})).json()).toMatchObject({ status: "stopping", capacityHeld: true });
+    expect((await running).output.runs).toEqual([{ jobId: name, attemptId: `${name}-a1`, status: "failed", reason: "cancelled" }]);
+    expect(await job(name)).toMatchObject({ status: "canceled", capacityHeld: false, result: { status: "none" } });
+    expect((await call("viewer", `${path}/${name}/result`)).status).toBe(404);
+  }, 60_000);
+
+  it("gives a leaving organisation its results, and the package's own reader notices a changed one", async () => {
+    const { folder: whole, manifest } = await exportTenant({ url: url!, organizationId: ORG, folder: join(folder, "exit") });
+    expect(manifest.withheldValues).toEqual([]);
+    expect(manifest.tables.find(row => row.name === "domain_run_output_objects")).toMatchObject({ rows: 3, section: "runs" });
+    expect(readPackage(whole)).toMatchObject({ status: 0, report: { ok: true } });
+    const edited = changedPackage(whole, join(folder, "edited"), "domain_run_output_objects", row => ({ ...row, bytes: "\\x7b7d0a" }));
+    expect(readPackage(edited).report.error).toMatch(/^output_changed:/);
+  });
+});
+
+describe("calculation settings", () => {
+  it("needs both variables, distinct credentials and content-pinned images, and never repeats a secret in an error", () => {
+    expect(calculationOptionsFromEnvironment({})).toBeUndefined();
+    expect(() => calculationOptionsFromEnvironment({ GEFI_CALCULATIONS: "{}" })).toThrow("must be set together");
+    const secret = "f".repeat(64);
+    expect(() => calculationOptionsFromEnvironment({ GEFI_CALCULATIONS: "{}", GEFI_CALCULATION_WORKERS: `[{"token":"${secret}"` })).toThrow("is not valid JSON");
+  });
+});

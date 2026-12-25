@@ -114,6 +114,11 @@ TEST_JOB_DISPATCH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/g
 docker exec "$container" createdb -U gefi gefi_output_store_test
 TEST_OUTPUT_STORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_output_store_test" \
   run_suite postgres-output-store tests/output-store.test.ts
+# #1522 a calculation from submission to download, with the real worker client and supervisor. The container itself is
+# checked by check_container.py; here the same worker program runs as a plain process.
+docker exec "$container" createdb -U gefi gefi_calculation_jobs_test
+TEST_CALCULATION_JOBS_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_calculation_jobs_test" \
+  run_suite postgres-calculation-jobs tests/calculation-jobs.test.ts
 # #1526 restored ledger and object store from different moments, compared through a checkpoint. It creates its own copies.
 docker exec "$container" createdb -U gefi gefi_recovery_checkpoint_test
 TEST_RECOVERY_CHECKPOINT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_checkpoint_test" \

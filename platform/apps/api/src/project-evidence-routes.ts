@@ -109,7 +109,9 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
     }
   });
 
-  app.get("/v1/projects/:projectId/:resource/:resourceId/:view?", async c => {
+  app.get("/v1/projects/:projectId/:resource/:resourceId/:view?", async (c, next) => {
+    // Jobs have their own routes, and some are registered after this one.
+    if (c.req.param("resource") === "jobs") return next();
     const principal = c.get("principal");
     if (!principal || repository.kind !== "postgres") return c.json({ error: "project_evidence_unavailable" }, 503);
     c.header("Cache-Control", "private, no-store");
