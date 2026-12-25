@@ -1,1 +1,700 @@
-[]
+[
+ {
+  "n": 1551,
+  "title": "Multi-party review decision with conditions and dissent",
+  "line": "/reviews/record · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "May the downside result RUN-2292 be used in a report, funding submission or export now? On 15 Dec 2026, no: REV-0131 has 1 of 2 approvals, and the bridge condition is open. One dissent travels with the result. Whether an approval of the board cash section is enough for memo RPT-0042 or a funding submission is an owner decision.",
+     "For: R. Lindqvist (analyst, prepared the submission), T. Weber (independent validator), K. Osei (independent reviewer) and A. Okafor (treasurer, owner and committee chair) at Northwind Analytics (demo). M. Haddad is excluded for a conflict of interest."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card heading: the answer comes first, then the reasons, then the next step. The first Tab stop is the date of the next entry. Enter on 1 Feb 2027 changes the condition to expired.",
+     "The history table and the list of who counts have no Tab stops. Once a new review is open, two buttons above them switch between the reviews.",
+     "Tab to Acting as and choose a person. The line below says whether they can decide, and why not.",
+     "Tab to Decision, then Reason, then Record the decision. Focus moves to the result, or to the field to correct.",
+     "Tab to the three example receipts, the closing date, the amount and the currency, then Record a bridge receipt. If more than one condition is in force, choose it first. The new state of the condition is announced.",
+     "Ending access, handing over a place, attaching a term sheet, opening a new review and withdrawing all move focus to a line that says what happened or why it was refused.",
+     "The held buttons, such as Export the record, can be reached with Tab and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the forms sit beside their explanations where there is room, and tables keep their columns.",
+     "390: every table row becomes a card with labelled values. The four main figures come first.",
+     "320: one column. The four main figures stack, and long fingerprints wrap.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The answer, the state of the condition and every refusal are written in words, not shown by colour alone.",
+     "A refusal says why and who can act instead. An error marks only the field that needs correcting.",
+     "The comparison names the one changed item with its old and new value.",
+     "This page has no chart. Every figure is text.",
+     "Controls are at least 44 px high and show a visible focus outline."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Sending, submitting, exporting or sharing the result: Not part of the pilot. The page previews what would travel with the result. Sharing outside the project also needs the recipient approval of #1553 (report copies for one recipient, open).",
+     "Giving a reviewer their access back: The owner grants access in project administration, not from a review. Ending access on this page is a simulation and changes no real access."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Before a reviewed pack for PRJ-014 is shared beyond its original project reviewers. Sharing is unavailable, so this point is not reached and the page is a proposal."
+    ],
+    "items": [
+     "#83 scoped reviews and unchangeable audit history, open",
+     "#1295 second-person review and evidence pack export, open",
+     "#1517 institutional identities and delegated access, open",
+     "#1275 numbered activity record, open",
+     "#98 design of review and human approval decisions, open",
+     "#1264 one review model for cash, valuation and experiment results, open",
+     "Pull request #1861, open: the review rules used here. It stores nothing and has no screen"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "A decision on this page is simulated and lasts until Reset demo. It does not submit, send or publish anything",
+     "Fictional reviewers and records only. The order of work follows the research plan (#1250, open). Real customer data waits for the security review before real customer data (#1287, open)",
+     "A reviewer whose access ended keeps their name on past decisions and gets no access back from this page"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The code revision and the changed states of the submitted record page. Today there is only pull request #1861, which has rules and no page for a submitted record",
+     "Repeatable tests of a duplicate decision, a missing attachment, another revision and an own approval, each with the expected and the observed result. The page runs all four, and a fifth on a replaced review, on a copy",
+     "An accessible browser check at 1440, 1024, 390 and 320 px and 200% zoom, signed off by an independent reviewer. That sign-off does not exist yet. This page cannot prove that a decision was stored"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1552,
+  "title": "Versioned board and committee report builder",
+  "line": "/reports · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Can this memo go to the committee, and if not, what is missing? At the start: not yet, because the downside rests on RUN-2292, and REV-0131 has 1 of 2 approvals.",
+     "For: R. Lindqvist (analyst), who prepares the memo, and M. Haddad (reviewer), who traces and approves it. A. Okafor chairs the committee that reads it, so they do not approve it."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first card gives the answer in words. Tab first reaches the choice of person, then the reason for leaving the downside out.",
+     "Leave it out, Save and Approve move focus to the result, or to the field that needs correcting. A refusal is announced and says who can do it.",
+     "In the memo, choose the audience, the document and the page with Tab and Enter. Previous and Next keep focus, and the page number is announced.",
+     "Every underlined figure or sentence is a button. Enter moves focus to the panel that shows where it comes from. Back to it on the page returns focus to the figure.",
+     "Under Versions, Read moves focus to the title of the page. Reopen and check moves focus to the result.",
+     "Send to the committee and Make the PDF and workbook files can be reached with Tab and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the summary figures stay in one row. The memo page and the source panel stand side by side when there is room, and otherwise the panel moves below the page.",
+     "390: comparison tables become cards with labelled values. The memo page keeps its own small table.",
+     "320: one column. One memo page is shown at a time, with Previous and Next. Amounts stay on one line.",
+     "200% zoom: the page reflows to one column with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Draft, saved, approved, corrected and replaced are written in words. The border and stripes differ as well as the colour.",
+     "The cash chart has a sentence with the same figures, and the table follows on the next pages.",
+     "Problems that block the memo are listed in words with the section and the person who can settle them.",
+     "Each footnote is printed on the same page as its figure, also on the summary and the chart page, and repeated in the source panel.",
+     "A missing value says Missing and its total says Incomplete. An error marks only the field that needs fixing."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Sending or publishing the memo: Nothing is sent or published in the pilot. Copies for people outside: #1553 report copies for one recipients, open.",
+     "PDF and workbook files: No tagged PDF or workbook is made for this memo. The pages are a preview on this page. An amount in another currency blocks the memo; nothing is converted."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Not met. The venture evidence pack for PRJ-014 cannot yet be reopened independently: #1267 evidence pack archive is open, the archive code is only a draft in pull request #1919, and pull request #1930 says nobody has reproduced the result. This whole board is a proposal."
+    ],
+    "items": [
+     "#1551 independent sign-off, conditions and dissent, open. REV-0131 has to be approved before the downside may be included. It covers the board cash section only; whether that is enough for this memo is an owner decision",
+     "#1541 model register matched with public claims, open",
+     "#1525 checked files in private storage, open",
+     "#108 design of reports, risk views and exports, open",
+     "#1267 evidence pack archive, open",
+     "#1295 second-person review and evidence pack export, open",
+     "#190 report generator (GF-M78), open again",
+     "Pull request #1861, open: rules for figures, a table file, a readable report page and a package check. It has no storage, no PDF file and no report approval",
+     "#1460 evidence pack check against the merged contents list, closed on 19 Dec 2026"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Drafts are private to the people working on the report. Nothing is published or sent from this page",
+     "Saving, approving and checking are simulated on this page. No file is made or stored",
+     "The valuation is a model output, not a fair value, an offer or investment advice",
+     "GF-M78 rechecked: one small number study passed, and the product is not runnable or evaluated. It says nothing about this memo"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The code revision, and steps anyone can repeat, showing that a reopened version is refused after a changed byte, a swapped chart, an old approval and a changed audience. #1861 covers the first and the last, for the data file, table file and report page",
+     "A comparison of the PDF, the table file and the data file, with expected and observed totals, signs and dates",
+     "Accessibility checks of the PDF tags and of this screen at the listed widths, with a named reviewer role. Neither exists yet, and this page cannot prove that a file was made"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1553,
+  "title": "Recipient-specific report copy and revocation",
+  "line": "/reports · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "What exactly will S. Brandt see, does the total still agree, and is this exact copy safe to approve? The page then shows what revocation can still stop.",
+     "For: M. Haddad (reviewer), who approves the exact copy. R. Lindqvist (analyst) prepares it. A. Okafor (treasurer and owner) confirms the audience and can revoke access."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card heading: the answer, its reason and the next step come before any figure. The first Tab stop is the choice of copy.",
+     "Read the two views section by section: first the full report with the reason for each withheld figure, then what S. Brandt would see. The Show buttons open the withheld people, vendors and weeks in the full report only.",
+     "Press Enter on “Show Operations to S. Brandt (test)”. The refusal is announced and focus stays on the button.",
+     "R. Lindqvist changes the recipient, last day, purpose or Sales figure. After Save changes, focus moves to the result or to the first entry that needs fixing.",
+     "Confirm audience, Approve this exact copy and Ask for changes move focus to the result, a refusal included.",
+     "Choose a moment and a reader, then press Enter on Test this read. The outcome is announced. Only a test at the present moment is added to the read record. Revoke access asks for a reason first.",
+     "Issue to S. Brandt and Send the notice can be reached with Tab and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the full report and the copy stay side by side, section by section.",
+     "390: a choice above the report switches between what S. Brandt would see and the full report. Tables become cards with labelled values.",
+     "320: one column. The answer stays on top, and the sum keeps its lines in order.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "A withheld figure says Withheld and why in the full report. The copy states only how many figures are left out, never a blank or a blur.",
+     "Switching the view on a narrow screen announces how many figures are shown and withheld.",
+     "The totals check is written in words, with the difference to the cent.",
+     "The end of access has a date, a year, a time and UTC.",
+     "An error marks only the field that needs fixing, and a refusal names who can do it."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Issuing the copy, making a link or sending a notice: Held, also after approval. No copy link, storage or notice exists in GeFi. The owner must first allow sharing outside the workspace.",
+     "FZKML proof of a total: Optional and unavailable. It is not connected to GeFi runs."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Before Northwind's first report for an outside reader. The recipient and passing the data on must be approved first. Neither is approved, so this screen is a proposal."
+    ],
+    "items": [
+     "#1551 independent sign-off, conditions and dissent, open",
+     "#1552 board, committee and risk reports, open",
+     "#1537 source permissions at every step, open",
+     "#1253 data classes, retention and deletion, open",
+     "#1275 numbered activity record, open",
+     "#1287 security review before real customer data, open",
+     "#1250 research plan and order of work, open",
+     "Pull requests #1861 (copy rules) and #1850 (source terms), open. Everything taken from them is marked proposed"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Sharing outside GeFi stays off. The copy is a preview on this page and is not stored",
+     "Giving S. Brandt access is held until the owner decides. Test reads open nothing outside this page",
+     "Fictional names, pay and vendors only. Protected names are marked RESTRICTED"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The code revision that leaves withheld figures out on the server, and a search of real files in all eight places: PDF properties, comments, attachments, hidden sheets, workbook cells, chart data, alternative text and file names. This page searches simulated text only.",
+     "Repeatable tests of an ended copy, revoked access, a reviewer whose assignment ended and a replaced copy, with expected and observed outcomes. In #1861 these rules run only on fictional records.",
+     "Accessible browser checks at the listed widths and a named reviewer. Neither exists yet. Known limits: the check looks at one copy at a time, and the code in #1861 misses values found through net change or a single payment. Keep private evidence outside GitHub."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1554,
+  "title": "Scheduled report definition and delivery history",
+  "line": "/reports · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Will December’s board cash report be issued once, to the right people? The page says when it is due and what blocks it, then what to do about the one delivery whose result is not known.",
+     "For: A. Okafor (treasurer and owner), who sets the cutoff, and R. Lindqvist (analyst), who runs the schedule. M. Haddad approves copies that need a review."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card heading: the due time and what blocks the report come first. The first Tab stop is the report list, then the cutoff and the reason.",
+     "Save this cutoff moves focus to the result, or to the field that needs correcting.",
+     "Under What is scheduled, Enter opens or closes a version of the schedule.",
+     "Under What was made, each report is a button. The table below then lists the people for that report.",
+     "Check the inbox and Send the same copy again both move focus to the result, which names DLV-0093. The duplicate check stands before both buttons.",
+     "Choose Run a missed period, Correct a report or Pause. The duplicate check changes before anything is confirmed. A missing reason moves focus to that field.",
+     "In the December test, choosing a case announces the result. A follow-up button, such as restoring the right, moves focus to the new result.",
+     "Start the real schedule, Send by email, Deliver outside and Charge for usage can be reached with Tab and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the four summary figures stay in one row. The next three reports sit side by side.",
+     "390: tables become cards with labelled values. The due time and its time zone stay together.",
+     "320: one column. The next report and what blocks it stay on top.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Due times name their zone in text: GMT or BST in London, with UTC beside the next three.",
+     "Blocked, undecided, failed and left out are written in words, not shown by colour alone.",
+     "Made, approved, available, opened and failed have their own columns, so a screen reader reads each one with its heading.",
+     "Results and refusals are announced, and focus moves to them.",
+     "An error marks only the field that needs fixing and says which times are allowed.",
+     "There is no chart. The next three reports are a list."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Real schedule, email or outside delivery: Nothing runs on a timer or is sent in the pilot. No policy for outside recipients is approved.",
+     "Charging for usage: A usage entry counts one issued copy. It is not a charge."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "When the institution authorises recurring delivery inside the workspace. That has not happened, so this board is a proposal. All seven issues below were open on 23 Dec 2026."
+    ],
+    "items": [
+     "#1552 board, committee and risk reports, open",
+     "#1553 report copies for one recipient, open",
+     "#1522 background jobs and cancelling them, open",
+     "#1523 cost quotes and limits for each job, open",
+     "#108 design of reports, risk views and exports, open",
+     "#1233 one operation gives one bill, open",
+     "#1275 numbered activity record, open",
+     "Pull request #1871, open and not in the product: rules for due dates, one copy for each period, and deliveries. It starts no job and sends nothing. It can also withdraw an approval, which this page does not show"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "When built, delivery goes only to the institution’s private inbox. Delivery outside it stays unavailable",
+     "Today nothing is scheduled or delivered, and no email is sent. The timer, the report job and the inbox do not exist yet",
+     "The proposed code limits attempts to make a report; this demo uses 3. The limit of 3 delivery tries is only proposed here. Nothing is charged"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The code revision, with repeatable tests for two start signals, a lost answer, clock changes and month-end holidays, each showing one copy for each period",
+     "Observed against expected results for a source right withdrawn halfway and a recipient whose access ended before delivery",
+     "Accessible browser checks at the listed widths and a named reviewer role. Neither exists yet. This page cannot prove that anything was delivered or opened",
+     "Known limits: the official holiday list was not reachable; a new schedule version could issue a period twice in the proposed code; cutoff, approver and delivery limit are in no code"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1555,
+  "title": "Obligation register, controls and remediation case",
+  "line": "/governance · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "What needs action before its date, and what must happen to end the recovery-test gap before the exception ends on 31 Mar 2027?",
+     "For: A. Okafor, treasurer and owner, who leads compliance work in this demo. R. Lindqvist owns the control and makes the fix, M. Haddad retests it, and A. Okafor closes the case"
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first card gives the answer, then the dates in order. Tab to “If nothing more is recorded” and press Enter for the look ahead.",
+     "Tab to CASE-031 or another case and press Enter to show it.",
+     "Type the entry and its date, then press Enter on the button. Focus moves to the result, or to the field to correct. A refusal says who can do it.",
+     "“Continue as” switches the person for the demo and moves focus into the form.",
+     "Press Enter on a clause to open its record and what can be recorded on it.",
+     "Not settled, excluded and accepted exceptions are three cards with their own headings.",
+     "Choose whose view to see above the control matrix. Remove access moves focus to the result.",
+     "The held buttons can be reached and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the clause list sits beside the lists of clauses that are not settled or excluded. The notes may move below the screen.",
+     "390: every table row becomes a card with labelled values. The steps of a case wrap.",
+     "320: one column. The four main figures stack, and the case history is a vertical list.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "There is no score, percentage or total grade. Each state is written in words, not shown by colour alone.",
+     "Expired, Missing and Partial are different words, and an accepted exception never reads as complete.",
+     "An error marks only the field to correct and is announced.",
+     "Results and refusals are announced and take focus.",
+     "Every control is at least 44 px high."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Deciding whether a rulebook applies: Held for a qualified reviewer and counsel. The page only records the judgement of K. Osei. It does not check that a reviewer is qualified.",
+     "Sending the matrix to an outside auditor: Giving an outside person access is held in the pilot. The auditor view is a preview inside the page.",
+     "Storing the register, sending requests, attaching files: None of this exists in the product. The rules are in open pull request #1892, an offline reference. Requests, late cases and the link between a case and its control are proposed here."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts only after a scope of activities and countries is reviewed. That has not happened, so no compliance workflow may be offered and this screen is a proposal."
+    ],
+    "items": [
+     "#1515 provider rights and procurement evidence, open",
+     "#1517 institutional identities and delegated access, open",
+     "#1543 monitoring of model use, open",
+     "#1551 independent sign-off, conditions and dissent, open",
+     "#104 governance cases and audits, closed on 6 Dec 2026",
+     "#1254 contracting entity, countries and counsel review, open",
+     "#1281 threat model and security gates, open",
+     "#1287 security review before real customer data, open",
+     "#1892 pull request with the rules of this screen, open, not on main"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Whether a rule applies, and any formal finding, stays with qualified reviewers. GeFi only records them",
+     "No score, no certificate and no claim that a regulator accepts anything. “Evidence complete” means only that each item asked for is valid, the last test passed, that test or an earlier passed one covered every item where the number is known, and no case is open",
+     "Fictional clauses, rulebooks, people and evidence only. No real rule is named as applying"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The exact code revision, with repeatable runs of the model challenge and the continuity review, observed against expected",
+     "Tests of the limited auditor view (2 clauses) and of removed access (nothing, not even a count), with outcomes",
+     "An accessible browser check at the listed widths and a named reviewer role. Neither exists yet. This page cannot show that a control works"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1556,
+  "title": "Financial error correction case and impact trace",
+  "line": "/governance · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which decisions used the wrong figure, are they contained, and can COR-0009 close? The page also shows how an error differs from a valid older version.",
+     "For: A. Okafor (treasurer and owner), who holds records and closes the case, R. Lindqvist (analyst), who prepares the corrections, and M. Haddad (reviewer), who approves them. These permissions are proposed."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first Tab stop is Go to the corrections. It moves focus to the summary of the corrections.",
+     "Not affected, and other starting points opens a list called Start from. It tests another starting point; the result is announced and focus stays on the list.",
+     "Did each record use the wrong figure opens a table with Yes and No for each record. Each button names its record.",
+     "In Corrections, Enter opens or closes a correction. Approve moves focus to the result, for example Correction approved: RUN-2331. 19 items open.",
+     "What a reader who opens it sees is a list. The answer beside it is announced.",
+     "Try REC-43 again moves focus to the result. Choose an answer opens the form for FND-003, and Record the answer moves focus to the result, or to the entry that is missing.",
+     "Close COR-0009 names every open step when it is refused. The line under it says what stays on hold. Not available here opens five unavailable buttons. Tab reaches them and they say why."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the chain from file to review stays in one row, with the two reports below it.",
+     "390: the chain runs from top to bottom, and tables become cards with labelled values.",
+     "320: one column. As issued, corrected and change stand one below the other.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Error, valid older version, on hold, replaced and corrected are written in words, not shown by colour alone.",
+     "The description of the bar chart says minus for the overspend, and the tables hold the same spending figures.",
+     "Delivery failed, cannot be reached and not acknowledged are three separate words.",
+     "A refusal says who can act and that nothing changed. An error marks only the field that needs fixing.",
+     "Results take focus, so the number of open items is announced after each action."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Contacting the funder about FND-003: A. Okafor must record an answer before closing. Recording it tells nobody",
+     "Real notices, publishing a corrected report, lifting the block on SCH-011 or running it, deleting a copy someone holds: Not part of the pilot. Notices go only to a test inbox played on this page"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Before giving anyone a result they may rely on. No result has been distributed, so this board is a proposal."
+    ],
+    "items": [
+     "#1552 board, committee and risk reports, open",
+     "#1553 report copies for one recipient, open",
+     "#1543 monitoring of model use, open",
+     "#1282 secrets list and incident runbook, open",
+     "#1275 numbered activity record, open",
+     "#1253 data classes, retention and deletion, open",
+     "Pull request #1871, open: rules for tracing, corrections, notices and closing. Not stored and not shown in GeFi"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Notices go only to an isolated test inbox. That inbox is simulated here; GeFi has none yet",
+     "Recipients appear as REC-41 to REC-44 only. Names and contact details are not shown",
+     "The answer for FND-003 is recorded on this page only and never passed to the funder"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The code revision, with the fictional units error traced to exactly 10 records (2 reports and 1 funding package among them) and the control project PRJ-019 unaffected",
+     "Test inbox log of placed, failed, unreachable and acknowledged notices, observed against expected",
+     "Accessible browser checks and a named reviewer. This page cannot prove containment",
+     "A closing record with the ledger check, the owner, the impact report, REG-009 and the reviewer's yes or no for each record. Known limits of the rules in #1871: a record marked not affected needs no correction (this page allows that, never for RUN-2330, and names the contradiction in the headline and the closing record), reports can be approved before their run (this page asks for the run first), a decision not to tell recipients drops their notices from closing, schedules and existing copies are not linked to a hold, and a corrected version cannot be corrected again"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1557,
+  "title": "Auditor activity export and sequence verification",
+  "line": "/admin/activity · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Is this export complete and unchanged, and what does it leave out? The auditor learns the reasons for what is left out. Only the owner sees how many events that is, and where a gap in the activity record is.",
+     "For: P. Renner (demo), read-only auditor, and A. Okafor, treasurer and owner. J. Park, read-only, is told only that no export is available to them."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card: the answer, then what the export does not contain, then the next step.",
+     "In Read EXP-0021, Tab reaches one button for each page. Enter opens the page, focus stays on the button, and the number of rows read is announced.",
+     "Show every row on this page opens a box. Tab moves into it, and the arrow keys scroll it.",
+     "In Has your saved copy changed?, each change is a button. The result is announced, for example “Row 81 is missing.”",
+     "Make the export moves focus to the result. If a date is wrong, focus moves to that date.",
+     "Under Demo conditions, choose A. Okafor. Resume from row 101 moves focus to the result of sending.",
+     "Buttons marked , such as Connect live monitoring, can be reached with Tab and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the four summary figures stay in one row. Filters wrap to more rows.",
+     "390: table rows become cards headed by the row or event number. A missing event has its own card that says Missing.",
+     "320: one column. The answer stays above the filters, and fingerprints wrap.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "A missing, changed or out-of-place event is named in words, not shown by colour alone.",
+     "The two bars in the owner’s view have a text description with the same figures.",
+     "Results of the copy check, sending and new exports are announced.",
+     "An error marks only the date or row number that needs fixing.",
+     "Text for the auditor, including image descriptions, never holds event numbers of the organization or the number left out."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Connecting live monitoring: No destination has been approved. The sending shown here goes to a test system on this page.",
+     "Changing or withdrawing auditor access: The owner decides. No screen for auditor access exists yet, and this one does not change it.",
+     "Downloading, sending or sharing the export: No download has been built. Sending outside GeFi is held."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "When the single writer of numbered activity events and an institution audit request are available. Neither is met: the writer is pull request #1864, numbered activity record, open, and AUD-002 is demo data. The export, copy check and test sending are pull request #1892, also open."
+    ],
+    "items": [
+     "#1517 institutional identities and delegated access, open",
+     "#1555 controls, evidence requests and remediation cases, open",
+     "#1275 numbered activity record, open",
+     "#1253 data classes, retention and deletion, open",
+     "#112 administration design, open",
+     "#1285 backups and disaster recovery, closed on 20 Dec 2026"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "The auditor role is proposed and read-only. This screen changes no activity event and no access",
+     "Sending uses a test system on this page only",
+     "The export holds no names, event contents or real record numbers. Requests are kept without passwords"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The code revision, with the test of 251 events read page by page while new events arrive. Expected: 251 rows on pages of 100, 100 and 51 for a complete history, and 237 on 100, 100 and 37 for P. Renner. No row is skipped, repeated or from another organization.",
+     "Test output of the copy check for a removed, moved and changed row, each found at row 81, and of the record check for missing event 86. The copy check does not examine the activity record it came from.",
+     "An accessible browser check and a named reviewer. Neither exists yet. Known limits: demo fingerprints are not secure, a copy replaced together with its noted fingerprint passes, and events cut from the end are found only with an end number kept elsewhere. If a record becomes protected later, comparing an old copy with a new export shows which events are gone and how many. So a new export then waits for the owner. Gaps between event times could let a careful reader guess that events are missing. This page cannot prove that an export was stored."
+    ],
+    "ordered": false
+   }
+  ]
+ }
+]
