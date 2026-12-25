@@ -19,10 +19,10 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 109,
+    "declaredVersions": 114,
     "registeredStudiesOfCatalogueModels": 72,
-    "studiesResultsUnread": 18,
-    "studiesNoResults": 3,
+    "studiesResultsUnread": 19,
+    "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
     "modelsWithRoutedApiVersion": 10,
@@ -560,6 +560,13 @@
           "sha256": "de9daf9845a19e0dc894f7a8ea26a55a1f81e92cad7e33984a15e404784c2b81",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "fraud-graph-transaction-1.0.0",
+          "file": "fraud-graph-transaction-1.0.0.json",
+          "sha256": "d05b22fae614eabd344b08f3f74cf4252c515e9042d003e8b3dceb101283ff3e",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -824,6 +831,13 @@
           "sha256": "504e672f0ca5176591841d81b9ca8af5c95977b6ed7b9995a3c9221c664083aa",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "kyb-graph-1.1.0",
+          "file": "kyb-graph-1.1.0.json",
+          "sha256": "08b420bf1a3a7fc661ec117a928fba1d829bd2bffa56ee6edf1fd97154f1bc50",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -844,7 +858,7 @@
           "experimentId": "GF-M15",
           "protocolFile": "gfm15-kyb-registry-corrections-v1.json",
           "protocolSha256": "caf1b7896fa974b6c7a4356490c0b97ed8efe3e33e67e7be43e74d3703888a70",
-          "discovery": "no_results",
+          "discovery": "results_unread",
           "outcome": null
         },
         {
@@ -2940,6 +2954,13 @@
           "sha256": "5244145f56e255fd0e402b9dda4108dd1be7f7476aba56979415bb574a6f3c42",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "carry-trade-1.1.0",
+          "file": "carry-trade-1.1.0.json",
+          "sha256": "68f50115b3a9656b55e3d88b5807ccf0bce95f98ec002a32fd3213d6e5bafd0f",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -3043,6 +3064,13 @@
           "version": "pairs-financing-ledger-1.0.0",
           "file": "pairs-financing-ledger-1.0.0.json",
           "sha256": "cd4c7fb6c98c210f7c32b9f215f7271c40edc757650c5709629606b2171ae0db",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "pairs-trading-1.0.0",
+          "file": "pairs-trading-1.0.0.json",
+          "sha256": "a9cb9355c550f407389738f8050c030db5b11fb1207400f5faffef7d9e6e518e",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -4360,6 +4388,13 @@
           "file": "basel-rwa-1.0.0.json",
           "sha256": "cba6fa324da6b5cb5ec4a8a9c6f9c73a131f91c5a3c54e8188d9741e12a5d6ad",
           "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "basel-rwa-1.0.1",
+          "file": "basel-rwa-1.0.1.json",
+          "sha256": "dbddd54dd47a7e8e59616b347183c11884c3892276378923140884429fce3e3e",
+          "relation": "separate_producer",
           "importClosure": "complete"
         },
         {

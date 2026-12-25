@@ -417,6 +417,7 @@ class RunnerTests(unittest.TestCase):
         expected = {
             "test_fund_cash_dispersion_declaration.py": (engine, engine / "tests"),
             "test_lp_treasury_declaration.py": (engine,),
+            "test_s11_version_declarations.py": (engine, engine / "tests"),
             "test_gfm12_decision_authority_110.py": (engine, engine / "tests"),
             "test_vol_arb_width_declaration.py": (engine, engine / "tests"),
         }
@@ -430,6 +431,7 @@ class RunnerTests(unittest.TestCase):
                     self.assertEqual(owners[0][1:], (filename, expected[filename]))
         names = [row["name"] for row in report.call_args.args[1]]
         for check in ("python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests",
+                      "python-s11-version-declaration-tests",
                       "python-gfm12-decision-authority-declaration-tests",
                       "python-vol-arb-width-declaration-tests"):
             self.assertEqual(names.count(check), 1)
@@ -442,7 +444,8 @@ class RunnerTests(unittest.TestCase):
                        "python-secure-aggregation-packet-tests", "python-zk-verifier-conformance-tests",
                        "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                        "python-study-execution-declaration-tests", "python-fund-cash-dispersion-declaration-tests",
-                       "python-lp-treasury-declaration-tests", "python-gfm12-decision-authority-declaration-tests",
+                       "python-lp-treasury-declaration-tests", "python-s11-version-declaration-tests",
+                       "python-gfm12-decision-authority-declaration-tests",
                        "python-vol-arb-width-declaration-tests")
         for name in suite_names:
             for mode in ("missing", "empty", "skipped", "partial"):

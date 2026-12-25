@@ -11,9 +11,9 @@ A snapshot has two parts:
 
 `restore()` verifies the snapshot before writing, in this order: manifest identity, sealed-payload digest,
 authenticated decryption, per-table digests and counts, and blob digests. It then writes into an empty target only.
-Restore never overwrites a live store; the operator switches over after comparison. Inside the target, restore is
-one transaction, and afterwards it re-derives every digest and compares it with the manifest. A mismatch at any step
-raises `BackupError` and leaves the target empty.
+Restore never overwrites a live store; the operator switches over after comparison. It re-derives the target
+digests before committing the database transaction. A failed restore leaves the database empty. Objects
+already written to the isolated target bucket can remain and require that target to be discarded.
 
 Nothing here provisions storage or holds a key. The cipher key comes from the caller, which in deployment is a
 secret bound by the INT-01 owner. It is never stored in source or in the manifest.
@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from . import migrate as mg
-from .blobstore import Bucket, blob_key
+from .blobstore import ZONES, Bucket, blob_key
 
 FORMAT = "gefi.intel-store.snapshot.v1"
 # Foreign-key order: a row is restored only after every row it references.
@@ -104,6 +104,11 @@ def _ledger(conn: sqlite3.Connection) -> list[list]:
     return [list(r) for r in conn.execute(f"SELECT version, name, sha256 FROM {mg.LEDGER} ORDER BY version")]
 
 
+def _required_blob_keys(project_id: str, digest: str, state: str) -> tuple[str, ...]:
+    # A withdrawn record retains any backed-up copy. An active record needs its exact zone.
+    return tuple(blob_key(project_id, zone, digest) for zone in ((state,) if state in ZONES else ZONES))
+
+
 @dataclass(frozen=True)
 class Snapshot:
     manifest: dict
@@ -122,12 +127,13 @@ def snapshot(conn: sqlite3.Connection, bucket: Bucket, cipher: Cipher, *, create
             digests[table] = {"rows": len(rows), "sha256": _table_digest(columns, rows)}
         ledger = _ledger(conn)
         schema = mg.schema_digest(conn)
-        artifacts = conn.execute("SELECT project_id, sha256, bytes FROM artifacts ORDER BY project_id, sha256").fetchall()
+        artifacts = conn.execute("SELECT project_id, sha256, bytes, storage_state FROM artifacts "
+                                 "ORDER BY project_id, sha256").fetchall()
     finally:
         conn.execute("COMMIT")
     blobs, blob_index = {}, []
-    for project_id, digest, size in artifacts:
-        for zone in ("quarantine", "approved"):
+    for project_id, digest, size, state in artifacts:
+        for zone in ZONES:
             key = blob_key(project_id, zone, digest)
             data = bucket.get(key)
             if data is None:
@@ -136,7 +142,7 @@ def snapshot(conn: sqlite3.Connection, bucket: Bucket, cipher: Cipher, *, create
                 raise BackupError("source_blob_corrupt", key)
             blobs[key] = base64.b64encode(data).decode("ascii")
             blob_index.append({"key": key, "sha256": digest, "bytes": size})
-        if not any(b["sha256"] == digest and b["key"].startswith(f"v1/{project_id}/") for b in blob_index):
+        if not any(key in blobs for key in _required_blob_keys(project_id, digest, state)):
             raise BackupError("source_blob_missing", f"{project_id} {digest}")
     payload = _canonical({"format": FORMAT, "tables": tables, "blobs": blobs})
     sealed = cipher.seal(payload)
@@ -175,6 +181,21 @@ def verify(snap: Snapshot, cipher: Cipher, *, expected_manifest_sha256: str) -> 
         raw = base64.b64decode(data["blobs"][entry["key"]], validate=True)
         if len(raw) != entry["bytes"] or _sha(raw) != entry["sha256"]:
             raise BackupError("blob_digest_mismatch", entry["key"])
+    artifacts = data["tables"]["artifacts"]
+    blob_entries = {entry["key"]: (entry["sha256"], entry["bytes"]) for entry in m["blobs"]}
+    columns = artifacts["columns"]
+    permitted = {}
+    try:
+        indices = [columns.index(name) for name in ("project_id", "sha256", "bytes", "storage_state")]
+        for row in artifacts["rows"]:
+            project, digest, size, state = (row[index] for index in indices)
+            if not any(blob_entries.get(key) == (digest, size) for key in _required_blob_keys(project, digest, state)):
+                raise BackupError("blob_reference_mismatch")
+            permitted.update((blob_key(project, zone, digest), (digest, size)) for zone in ZONES)
+    except (ValueError, IndexError, TypeError):
+        raise BackupError("blob_reference_mismatch") from None
+    if any(permitted.get(key) != identity for key, identity in blob_entries.items()):
+        raise BackupError("blob_reference_mismatch")
     return data
 
 
@@ -184,22 +205,27 @@ def restore(snap: Snapshot, cipher: Cipher, target: sqlite3.Connection, bucket: 
     started = time.perf_counter()
     data = verify(snap, cipher, expected_manifest_sha256=expected_manifest_sha256)
     m = snap.manifest
-    if target.execute("SELECT count(*) FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetchone()[0]:
-        raise BackupError("target_not_empty", "restore writes only into an empty database")
     code = [[x.version, x.name, x.sha256] for x in mg.load()]
     if m["migrations"] != code:
         raise BackupError("schema_version_mismatch", "restore with the code revision whose migrations match the manifest")
-    mg.migrate(target, now=m["created_at"])
-    triggers = target.execute("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' ORDER BY name").fetchall()
     target.execute("BEGIN IMMEDIATE")
     try:
+        if target.execute("SELECT count(*) FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetchone()[0]:
+            raise BackupError("target_not_empty", "restore writes only into an empty database")
+        for entry in m["blobs"]:
+            if bucket.head(entry["key"]) is not None:
+                raise BackupError("target_not_empty", f"bucket already holds {entry['key']}")
+        mg.migrate(target, now=m["created_at"])
+        triggers = target.execute("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' ORDER BY name").fetchall()
         # History and append-only triggers would refire on insert; they are dropped and re-created in the same
         # transaction, so the store is never visible without them.
         for name, _ in triggers:
             target.execute(f"DROP TRIGGER {name}")
         for table in TABLES:
             body = data["tables"][table]
-            columns = body["columns"]
+            columns = [row[1] for row in target.execute(f"PRAGMA table_info({table})")]
+            if body["columns"] != columns:
+                raise BackupError("restore_schema_mismatch", table)
             sql = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join('?' for _ in columns)})"
             target.executemany(sql, [tuple(r) for r in body["rows"]])
         for _, sql in triggers:
@@ -216,14 +242,13 @@ def restore(snap: Snapshot, cipher: Cipher, target: sqlite3.Connection, bucket: 
             raw = base64.b64decode(data["blobs"][entry["key"]])
             if not bucket.put(entry["key"], raw, only_if_absent=True, sha256=entry["sha256"]):
                 raise BackupError("target_not_empty", f"bucket already holds {entry['key']}")
+            readback = bucket.get(entry["key"])
+            if readback is None or len(readback) != entry["bytes"] or _sha(readback) != entry["sha256"]:
+                raise BackupError("restore_blob_readback_mismatch", entry["key"])
         target.execute("COMMIT")
     except BaseException:
         target.execute("ROLLBACK")
         raise
-    for entry in m["blobs"]:
-        raw = bucket.get(entry["key"])
-        if raw is None or _sha(raw) != entry["sha256"]:
-            raise BackupError("restore_blob_readback_mismatch", entry["key"])
     return {"format": FORMAT, "manifest_sha256": expected_manifest_sha256, "schema_sha256": m["schema_sha256"],
             "tables": {t: m["tables"][t]["rows"] for t in TABLES}, "blobs": len(m["blobs"]),
             "recovery_seconds": round(time.perf_counter() - started, 6)}

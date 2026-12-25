@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -133,7 +134,7 @@ class WorkflowSidecar(unittest.TestCase):
 
     def test_wildcard_required_download_is_refused_by_the_isolation_check(self):
         workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
-        allowed = "platform-{changes,containers,contracts,financial,python,rust,typescript}"
+        allowed = "platform-{typescript,python,rust,contracts,changes,containers,financial}"
         with self.assertRaisesRegex(ValueError, "^required_download_must_allowlist_artifacts$"):
             self.required_artifacts(workflow.replace(allowed, "platform-*"))
 
@@ -150,3 +151,22 @@ class WorkflowSidecar(unittest.TestCase):
                 self.assertIn(f"intelligence.publish --lane {lane}", workflow)
                 self.assertIn(f"platform-intelligence-{lane}-attempt-", workflow)
         self.assertEqual(workflow.count("steps.intelligence.outcome == 'success'"), len(BASE_LANES))
+
+    def test_required_downloads_each_lane_report_once_and_no_sidecar(self):
+        """#1223: after a rerun, a sidecar of the failed attempt replaced the passing report on #1928."""
+        workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
+        steps = re.split(r"\n      - ", workflow)
+        merged = [step for step in steps if "download-artifact@" in step and "merge-multiple: true" in step]
+        self.assertEqual(len(merged), 1)
+        names = re.search(r"\n +pattern: platform-\{([a-z,]+)\}\n", merged[0]).group(1).split(",")  # no wildcard
+        writers = {}
+        for step in steps:
+            name = re.search(r"upload-artifact@[\s\S]*?\n +name: (platform-\S+)", step)
+            if name and name.group(1) != "platform-required":
+                writers[name.group(1)] = re.findall(r"platform/ci-results/\S+", step)
+        lanes = {name.removeprefix("platform-") for name in writers if not name.startswith("platform-intelligence-")}
+        self.assertEqual(sorted(names), sorted(lanes))
+        paths = [path for lane in names for path in writers[f"platform-{lane}"]]
+        self.assertEqual(len(paths), len(set(paths)), "two artifacts would write the same file")
+        for lane in names:
+            self.assertIn(f"platform/ci-results/{lane}.json", writers[f"platform-{lane}"])

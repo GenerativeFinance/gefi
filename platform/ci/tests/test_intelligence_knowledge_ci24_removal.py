@@ -35,7 +35,7 @@ REMOVALS = {
     "checkpoints": [(CODE + "backfill.py", 'if seal(value)["checkpoint_sha256"] != value["checkpoint_sha256"]:', "if False:", {"negative"})],
     "jsonl": [(CODE + "strict_jsonl.py", "object_pairs_hook=_no_duplicates, ", "", {"negative"})],
     "attribution": [(CODE + "bundle.py", "if theirs.get(field) != attribution.get(field):", "if False:", {"negative"})],
-    "sidecar_isolation": [(WORKFLOW, "pattern: 'platform-{changes,containers,contracts,financial,python,rust,typescript}'",
+    "sidecar_isolation": [(WORKFLOW, "pattern: platform-{typescript,python,rust,contracts,changes,containers,financial}",
                            "pattern: platform-*", {"positive"})],
     "assertion_conflicts": [(CODE + "assertions.py", "if value in observed:", "if False:", {"negative"})],
     "fixture_semantics": [(CODE + "adapters/financial.py", "for name in sorted(present - admitted):", "for name in ():", {"negative"})],

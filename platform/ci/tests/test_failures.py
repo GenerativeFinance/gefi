@@ -647,22 +647,21 @@ class WorkflowWiringTests(unittest.TestCase):
             action = re.search(r"uses: actions/(upload|download)-artifact@", step)
             if not action:
                 continue
-            raw = re.search(r"\n {10}(?:name|pattern): (.+)", step).group(1).strip()
-            brace = re.fullmatch(r"'([^{}']+)\{([^{}]+)\}'", raw)
-            names = [brace.group(1) + part for part in brace.group(2).split(",")] if brace else [raw]
+            name = re.search(r"\n {10}(?:name|pattern): (.+)", step).group(1).strip()
             if action.group(1) == "upload":
                 job = re.findall(r"\n  ([a-z_]+):\n", self.TEXT[:self.TEXT.index(step)])[-1]
                 overwrite = re.search(r"\n {10}overwrite: (\w+)", step)
-                for name in names:
-                    uploads.setdefault(name, []).append((job, overwrite and overwrite.group(1) == "true"))
+                uploads.setdefault(name, []).append((job, overwrite and overwrite.group(1) == "true"))
             else:
-                downloaded.update(names)
+                braces = re.fullmatch(r"([^{}]*)\{([^{}]+)\}([^{}]*)", name)  # the action also expands {a,b}
+                downloaded.update([braces[1] + part + braces[3] for part in braces[2].split(",")] if braces else [name])
         consumed = {artifact for artifact in uploads
                     if artifact in downloaded or any(fnmatch.fnmatchcase(artifact, p) for p in downloaded if p)}
         # The genuine tier's native proof (dispatch only, next to FZKML) keeps its own discipline and is out of scope.
         consumed.discard("native-proof-${{ github.sha }}")
         self.assertGreaterEqual(consumed, {"platform-typescript", "platform-python", "platform-rust", "platform-contracts",
-                                           "platform-containers", "platform-financial", "financial-conformance-summary",
+                                           "platform-containers", "platform-financial", "platform-changes",
+                                           "financial-conformance-summary",
                                            "research-summary"})
         for artifact in sorted(consumed):
             for job, overwrite in uploads[artifact]:
