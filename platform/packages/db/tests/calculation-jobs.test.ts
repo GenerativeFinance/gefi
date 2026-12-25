@@ -257,7 +257,7 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     try {
       expect(await submit("late")).toEqual({ status: 409, body: { error: "organization_frozen" } });
       expect((await submit("leaving")).status).toBe(202); // The receipt of accepted work is still answered.
-      expect((await pass("first")).output.runs).toEqual([{ jobId: name, attemptId: `${name}-a1`, status: "completed", reason: null }]);
+      expect((await pass("first")).output.runs).toEqual([{ jobId: name, attemptId: `${await runOf(name)}-a1`, status: "completed", reason: null }]);
       expect((await call("viewer", `${path}/${name}/result`)).status).toBe(200);
     } finally { await freeze(false); }
   });
