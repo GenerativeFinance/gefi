@@ -1,6 +1,6 @@
 # Saved model definitions (#1542)
 
-`createModelDefinitions` (`apps/api/src/model-definition-versions.ts`) saves versions of a model definition for one project, on migration `0042`. No route or screen uses it yet.
+`createModelDefinitions` (`apps/api/src/model-definition-versions.ts`) saves versions of a model definition for one project, on migration `0051`. No route or screen uses it yet.
 
 **What a definition says.** Typed inputs (currency and minor units or a rate, sign, timing, range, uncertainty, source), formulas from a closed list of operations, constraints, outputs and pinned dependencies. There is no field for code, a script or a file. A formula uses inputs and earlier formulas only, so it cannot loop, and it cannot mix currencies or scales.
 

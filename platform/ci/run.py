@@ -31,6 +31,8 @@ POSTGRES_FIXTURES = {
         "postgres-browser-sessions": "tests/browser-sessions.test.ts",
         "postgres-audit-scope": "tests/audit-scope.test.ts",
         "postgres-audit-chain": "tests/audit-chain.test.ts",
+        "postgres-project-administration": "tests/project-administration.test.ts",
+        "postgres-member-administration": "tests/member-administration.test.ts",
         "postgres-job-dispatch": "tests/job-dispatch.test.ts",
         "postgres-output-store": "tests/output-store.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
@@ -419,7 +421,7 @@ def identity():
 
 
 def producer():
-    """#1223 part A: the run, attempt and job that wrote a report. Informational: no gate decision reads it.
+    """#1223: the run, attempt and job that wrote a report. Required refuses a report of another or an unknown run.
 
     `job` is the workflow job key; `job_id` is the numeric check-run id when the job passes it in CI_CHECK_RUN_ID.
     Outside Actions the run fields are None, and Required shows such a report as producer_unknown.

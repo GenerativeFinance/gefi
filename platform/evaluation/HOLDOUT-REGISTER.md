@@ -14,7 +14,7 @@
 
 ## The durable store
 
-Migration `0040_holdout_studies` and `apps/api/src/holdout-studies.ts` keep the same record in PostgreSQL. The tenant and actor come from the verified principal, and permissions from the project's current grants. `scripts/test-holdout-studies.sh` runs it as the restricted application role, crashes the server once, and replays one sequence of calls against this reference.
+Migration `0049_holdout_studies` and `apps/api/src/holdout-studies.ts` keep the same record in PostgreSQL. The tenant and actor come from the verified principal, and permissions from the project's current grants. `scripts/test-holdout-studies.sh` runs it as the restricted application role, crashes the server once, and replays one sequence of calls against this reference.
 
 - The database itself refuses a second reservation, a read without a reservation, an update and a delete.
 - A label row cannot be read until a transaction that recorded the exposure has committed. Recording it, looking and rolling back shows nothing.
