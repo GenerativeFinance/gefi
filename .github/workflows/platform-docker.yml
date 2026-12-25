@@ -39,6 +39,9 @@ jobs:
       - name: TypeScript configuration and readiness regressions
         working-directory: platform
         run: pnpm --filter @gefi/web test:runtime
+      # #1521: builds the calculation image and runs frozen references and a hostile worker in it. About half a minute.
+      - name: Isolated calculation runner against the real engine
+        run: python3 platform/services/calculation-supervisor/check_container.py --out platform/infra/docker/reports
       - name: Clean Docker builds and bounded service/configuration/outage smoke
         run: python3 platform/scripts/docker-smoke.py
       - name: Preserve resolved paths, builds, startups, negative probes and service logs

@@ -10,6 +10,7 @@
 // only, so it never appears in a process list or a record.
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { verifyRestoredAuditChains } from "./audit-chain";
 import { latestPassing, restoreNotification, runRestoreCheck, type RestoreCheckRecord } from "./restore-check.js";
 
 function args(argv: string[]) {
@@ -35,8 +36,7 @@ async function main() {
   const record = await runRestoreCheck({
     adminUrl, backup: { id: a["backup-id"], file: a["backup-file"], sha256: a["backup-sha256"] },
     previous: latestPassing(records), pgBin: a["pg-bin"],
-    // No #1275 verifier exists yet; until one is wired here, every record is at best `blocked`.
-    verifyAuditChain: undefined,
+    verifyAuditChain: verifyRestoredAuditChains,
   });
   const file = join(a.records, `${record.checkedAt.replace(/[:.]/g, "-")}-${record.backup.id.replace(/[^A-Za-z0-9_-]/g, "-")}.json`);
   await writeFile(file, JSON.stringify(record, null, 2) + "\n", { flag: "wx" });

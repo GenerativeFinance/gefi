@@ -18,7 +18,7 @@ Synthetic data only. Counsel review of the data policy is still outstanding (#12
 correction, submission record, award, withdrawal of the data and a database restore. Funding has no route yet, so that part calls its service. GeFi stores
 no dated 13-week run either, so the test sets the days inside each month.
 
-Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0046_report_records.sql`.
+Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0049_report_records.sql`.
 
 ## What is checked on every use
 

@@ -1,0 +1,326 @@
+{
+  "model": "GF-M36",
+  "module": "gefi_quant/conversion_scenarios.py",
+  "producerVersion": "conversion-scenarios-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "conversion_scenarios.py",
+      "old": "return type(a) is type(b) and a == b",
+      "new": "return type(a) is type(b) and a == b",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "type-same",
+      "rule": "a number is not its text",
+      "file": "conversion_scenarios.py",
+      "old": "return type(a) is type(b) and a == b",
+      "new": "return str(a) == str(b)",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_a_number_is_not_its_text"
+      ]
+    },
+    {
+      "id": "type-bool",
+      "rule": "one is not true",
+      "file": "conversion_scenarios.py",
+      "old": "return type(a) is type(b) and a == b",
+      "new": "return a == b",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_one_is_not_true"
+      ]
+    },
+    {
+      "id": "limit",
+      "rule": "the number of readings has a limit",
+      "file": "conversion_scenarios.py",
+      "old": "if not isinstance(value, list) or not 1 <= len(value) <= MAX_SCENARIOS:",
+      "new": "if not isinstance(value, list) or not value:",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_the_number_of_readings_and_changes"
+      ]
+    },
+    {
+      "id": "primary-name",
+      "rule": "the declared reading keeps its name",
+      "file": "conversion_scenarios.py",
+      "old": "seen_ids, seen_sets, out = {PRIMARY_ID}, [], []",
+      "new": "seen_ids, seen_sets, out = set(), [], []",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "name-twice",
+      "rule": "a reading appears once",
+      "file": "conversion_scenarios.py",
+      "old": "            raise NumericalError('DUPLICATE_SCENARIO', sid)\n        seen_ids.add(sid)",
+      "new": "            pass\n        seen_ids.add(sid)",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "reason-blank",
+      "rule": "a reason has text",
+      "file": "conversion_scenarios.py",
+      "old": "1 <= len(s['rationale'].strip()) <= MAX_RATIONALE",
+      "new": "1 <= len(s['rationale']) <= MAX_RATIONALE",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "override-limit",
+      "rule": "the number of changes has a limit",
+      "file": "conversion_scenarios.py",
+      "old": "or not 1 <= len(s['overrides']) <= MAX_OVERRIDES:",
+      "new": "or not s['overrides']:",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_the_number_of_readings_and_changes"
+      ]
+    },
+    {
+      "id": "financing-field",
+      "rule": "facts of the round stay",
+      "file": "conversion_scenarios.py",
+      "old": "                if name not in FINANCING_FIELDS:\n                    raise NumericalError('SCENARIO_OVERRIDE_FIELD', f'{sid}.{name}')\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "instrument-field",
+      "rule": "facts of an instrument stay",
+      "file": "conversion_scenarios.py",
+      "old": "                if name not in INSTRUMENT_FIELDS:\n                    raise NumericalError('SCENARIO_OVERRIDE_FIELD', f'{sid}.{name}')\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "value-type",
+      "rule": "a new value is simple",
+      "file": "conversion_scenarios.py",
+      "old": "                raise NumericalError('SCENARIO_OVERRIDE_VALUE', f'{sid}.{name}')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "override-twice",
+      "rule": "a field changes once",
+      "file": "conversion_scenarios.py",
+      "old": "                raise NumericalError('DUPLICATE_OVERRIDE', f'{sid}.{name}')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "no-change",
+      "rule": "a change changes something",
+      "file": "conversion_scenarios.py",
+      "old": "                raise NumericalError('SCENARIO_NO_CHANGE', f'{sid}.{name}')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "same-reading",
+      "rule": "the same reading appears once",
+      "file": "conversion_scenarios.py",
+      "old": "        if signature in seen_sets:\n            raise NumericalError('DUPLICATE_SCENARIO', sid)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_the_order_of_changes_does_not_matter",
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "same-order",
+      "rule": "the order of changes does not matter",
+      "file": "conversion_scenarios.py",
+      "old": "signature = sorted(json.dumps(",
+      "new": "signature = list(json.dumps(",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_the_order_of_changes_does_not_matter"
+      ]
+    },
+    {
+      "id": "shared-config",
+      "rule": "each reading starts from the declared one",
+      "file": "conversion_scenarios.py",
+      "old": "config, applied, keys = deepcopy(primary), [], set()",
+      "new": "config, applied, keys = primary, [], set()",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_open_clauses_and_blocked_runs",
+        "test_conversion_reading_limits.ReadingLimits.test_the_order_of_changes_does_not_matter",
+        "test_conversion_scenarios.ConversionScenarioTests.test_day_count_and_maturity_readings_of_a_note",
+        "test_conversion_scenarios.ConversionScenarioTests.test_input_unchanged_and_proof_required_blocked",
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes",
+        "test_conversion_scenarios.ConversionScenarioTests.test_partial_reinterpretation_blocks_and_is_counted",
+        "test_conversion_scenarios.ConversionScenarioTests.test_pre_versus_post_reading_moves_simultaneous_instrument",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "error-name",
+      "rule": "an error names its reading",
+      "file": "conversion_scenarios.py",
+      "old": "error.field if sid == PRIMARY_ID else f'{sid}.{error.field}'",
+      "new": "error.field",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "error-sum",
+      "rule": "errors are added",
+      "file": "conversion_scenarios.py",
+      "old": "error_total += abs(int(row['conversionAmountMinor']) - shares * price)",
+      "new": "error_total = F(0)",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_residuals"
+      ]
+    },
+    {
+      "id": "share-residual",
+      "rule": "the shares are compared",
+      "file": "conversion_scenarios.py",
+      "old": "residual = _frac(conversion['postFinancingShares']) - base - _frac(conversion['newMoneyShares']) - shares_total",
+      "new": "residual = F(0)",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_residuals"
+      ]
+    },
+    {
+      "id": "delta-sign",
+      "rule": "a change is new less declared",
+      "file": "conversion_scenarios.py",
+      "old": "_frac(run['ownership'][k]) - _frac(v)",
+      "new": "_frac(v) - _frac(run['ownership'][k])",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario",
+        "test_conversion_scenarios.ConversionScenarioTests.test_day_count_and_maturity_readings_of_a_note",
+        "test_conversion_scenarios.ConversionScenarioTests.test_pre_versus_post_reading_moves_simultaneous_instrument",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reconciliation_and_share_residual_recomputed_per_run",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "delta-size",
+      "rule": "the largest change has no sign",
+      "file": "conversion_scenarios.py",
+      "old": "max(abs(v) for v in deltas.values())",
+      "new": "max(v for v in deltas.values())",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario"
+      ]
+    },
+    {
+      "id": "rule-only",
+      "rule": "a changed rule is reported",
+      "file": "conversion_scenarios.py",
+      "old": "'bindingRule', 'accruedInterestMinor', 'conversionAmountMinor',",
+      "new": "'conversionAmountMinor',",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_another_rule_with_the_same_price_is_a_difference"
+      ]
+    },
+    {
+      "id": "identical-rule",
+      "rule": "a changed rule is a difference",
+      "file": "conversion_scenarios.py",
+      "old": "identical = not changes and not any",
+      "new": "identical = not any",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_another_rule_with_the_same_price_is_a_difference"
+      ]
+    },
+    {
+      "id": "blocked-side",
+      "rule": "the blocked side is named",
+      "file": "conversion_scenarios.py",
+      "old": "'unavailable_primary_blocked' if primary['conversion'] is None else 'unavailable_scenario_blocked'",
+      "new": "'unavailable_scenario_blocked'",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_blocked_primary_leaves_deltas_unavailable",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "clause-once",
+      "rule": "each open clause counts once",
+      "file": "conversion_scenarios.py",
+      "old": "sorted({(r['blockingCode'], r['blockingField']) for r in runs if r['blockingCode']})",
+      "new": "sorted((r['blockingCode'], r['blockingField']) for r in runs if r['blockingCode'])",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_open_clauses_and_blocked_runs"
+      ]
+    },
+    {
+      "id": "final-blocked",
+      "rule": "a blocked reading needs review",
+      "file": "conversion_scenarios.py",
+      "old": "elif blocked_alternatives or divergent:",
+      "new": "elif divergent:",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "final-divergent",
+      "rule": "a different reading needs review",
+      "file": "conversion_scenarios.py",
+      "old": "elif blocked_alternatives or divergent:",
+      "new": "elif blocked_alternatives:",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "blocked-runs",
+      "rule": "the declared reading counts too",
+      "file": "conversion_scenarios.py",
+      "old": "'blockedRuns': sum(r['conversion'] is None for r in runs)",
+      "new": "'blockedRuns': sum(r['conversion'] is None for r in alternatives)",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.ReadingLimits.test_open_clauses_and_blocked_runs"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "type-same",
+      "type-bool",
+      "limit",
+      "override-limit",
+      "same-order",
+      "error-sum",
+      "share-residual",
+      "rule-only",
+      "identical-rule",
+      "clause-once",
+      "blocked-runs"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_conversion_scenarios",
+      "test_conversion_reading_limits"
+    ]
+  }
+}

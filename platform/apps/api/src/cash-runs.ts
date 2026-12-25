@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { CashReplayRow, CashRunRow, DatasetArtifactHandlingRow, MemoryStore, Repository } from "@gefi/db";
 import { CONTRACT_VERSION } from "@gefi/schemas";
 import { authorize, bytesDigest, canonical, Digest, digest, Id, type Admission, type Scope } from "@gefi/schemas/domain/common";
@@ -484,7 +485,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
           registryVersionId: scopedDomainId(ids.projectId, version.id), receiptId, resultId, attemptId,
           idempotencyKey: key, inputHash, createdBy: actor.userId, createdAt };
         state.cashRuns.push(row);
-        state.auditEvents.push({ id: randomUUID(), organizationId: tenant, actorId: actor.userId, kind: `financial.cash.${status}`,
+        appendAuditEvent(state, { organizationId: tenant, actorId: actor.userId, kind: `financial.cash.${status}`,
           subjectType: "cash_run", subjectId: row.id, payload: { manifestId: row.manifestId, artifactDigest: receipt?.artifact.sha256 ?? null }, createdAt });
         return readRecord(state, actor, access, row);
       });
