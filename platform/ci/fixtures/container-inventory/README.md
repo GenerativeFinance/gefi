@@ -221,6 +221,7 @@ tests fail.
 | Image | Runtime contents | Fixture | Covered by collector | Image-owned (owner item) |
 |---|---|---|---|---|
 | `Dockerfile.api` | Debian, Node packages (pnpm store v9, global pnpm), Node runtime | `api/` | dpkg, node | Node runtime |
+| `Dockerfile.calculation` | Debian, first-party source, CPython | `quant/` | dpkg | CPython runtime |
 | `Dockerfile.quant` | Debian, pip distributions, CPython | `quant/` | dpkg, python | CPython runtime |
 | `Dockerfile.verifier` | Debian (`curl`, `ca-certificates`), `gefi-zk-verifier` release binary | `verifier/` | dpkg | Rust binary, see handoff |
 | `Dockerfile.web` | Debian, Node packages, Node runtime, `.next` build | `web/` | dpkg, node | Node runtime |

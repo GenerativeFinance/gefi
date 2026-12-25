@@ -1,0 +1,175 @@
+{
+ "model": "GF-M19",
+ "module": "gefi_quant/liquidation.py",
+ "producerVersion": "liquidation-1.0.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Faults were written from the producer and its documented rules before its tests were read.",
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "liquidation.py",
+   "old": "\"\"\"GF-M19 supplied recovery scenarios and rank/contested-claim allocation.\"\"\"\n",
+   "new": "\"\"\"GF-M19 supplied recovery scenarios and rank/contested-claim allocation.\"\"\"\n",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "comment-only",
+   "rule": "none: a comment changes the bytes, so a failure here would be a digest pin",
+   "file": "liquidation.py",
+   "old": "\"\"\"GF-M19 supplied recovery scenarios and rank/contested-claim allocation.\"\"\"\n",
+   "new": "\"\"\"GF-M19 supplied recovery scenarios and rank/contested-claim allocation.\"\"\"\n# comment-only control\n",
+   "expectedFailingTests": [],
+   "acceptedEscape": "comment only: no rule changes"
+  },
+  {
+   "id": "recovery-rounds-down",
+   "rule": "asset recovery rounds half to even",
+   "file": "liquidation.py",
+   "old": "gross = checked(round_even(book * recovery, 1000000))",
+   "new": "gross = checked(book * recovery // 1000000)",
+   "expectedFailingTests": [
+    "test_liquidation_exact_allocation.LiquidationExactAllocationTests.test_fractional_recovery_rounds_half_to_even_then_pro_rata",
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "recovery-binary-float",
+   "rule": "asset recovery is exact integer arithmetic",
+   "file": "liquidation.py",
+   "old": "gross = checked(round_even(book * recovery, 1000000))",
+   "new": "gross = checked(round(book * (recovery / 1000000)))",
+   "expectedFailingTests": [
+    "test_liquidation_fault_regressions.LiquidationFaultRegressions.test_recovery_is_exact_above_binary64_precision"
+   ]
+  },
+  {
+   "id": "sale-cost-added",
+   "rule": "sale costs reduce the net recovery",
+   "file": "liquidation.py",
+   "old": "net = checked(gross - sale_cost)",
+   "new": "net = checked(gross + sale_cost)",
+   "expectedFailingTests": [
+    "test_liquidation.LiquidationTests.test_equal_rank_rounding_and_exhausted_estate",
+    "test_liquidation.LiquidationTests.test_hand_recoveries_priority_and_contested_conservation",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "rank-order-reversed",
+   "rule": "a lower supplied rank is paid first",
+   "file": "liquidation.py",
+   "old": "for rank in sorted({c[\"priority\"] for c in claims}):",
+   "new": "for rank in sorted({c[\"priority\"] for c in claims}, reverse=True):",
+   "expectedFailingTests": [
+    "test_liquidation.LiquidationTests.test_hand_recoveries_priority_and_contested_conservation",
+    "test_liquidation_fault_regressions.LiquidationFaultRegressions.test_contested_and_uncontested_claims_share_one_rank_pro_rata",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "contested-paid-not-reserved",
+   "rule": "a contested claim is reserved, not paid",
+   "file": "liquidation.py",
+   "old": "(reserves if c[\"contested\"] else payments)[c[\"id\"]] = allocation[",
+   "new": "payments[c[\"id\"]] = allocation[",
+   "expectedFailingTests": [
+    "test_liquidation.LiquidationTests.test_hand_recoveries_priority_and_contested_conservation",
+    "test_liquidation_fault_regressions.LiquidationFaultRegressions.test_contested_and_uncontested_claims_share_one_rank_pro_rata",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "contested-pool-after-rank",
+   "rule": "contested claims share pro rata inside their own rank",
+   "file": "liquidation.py",
+   "old": "total = sum(c[\"_allowed\"] for c in tier)\n            available = min(remaining, total)",
+   "new": "tier = [c for c in tier if not c[\"contested\"]] or tier\n            total = sum(c[\"_allowed\"] for c in tier)\n            available = min(remaining, total)",
+   "expectedFailingTests": [
+    "test_liquidation_fault_regressions.LiquidationFaultRegressions.test_contested_and_uncontested_claims_share_one_rank_pro_rata"
+   ]
+  },
+  {
+   "id": "estate-costs-at-end",
+   "rule": "estate costs are paid on the valuation date",
+   "file": "liquidation.py",
+   "old": "daily = {start: -costs}",
+   "new": "daily = {end: -costs}",
+   "expectedFailingTests": [
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "interim-minimum-ignores-opening-order",
+   "rule": "the interim gap uses the running minimum balance",
+   "file": "liquidation.py",
+   "old": "minimum = min(minimum, balance)",
+   "new": "minimum = balance",
+   "expectedFailingTests": [
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "realisation-on-distribution-date-refused",
+   "rule": "an asset realised on the distribution date is allowed",
+   "file": "liquidation.py",
+   "old": "if identity in ids or not start <= when <= end:",
+   "new": "if identity in ids or not start <= when < end:",
+   "expectedFailingTests": [
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "unknown-priority-computed",
+   "rule": "an unresolved priority blocks every distribution",
+   "file": "liquidation.py",
+   "old": "    if not unknown:\n        for rank in sorted({c[\"priority\"] for c in claims}):",
+   "new": "    if True:\n        for rank in sorted({c[\"priority\"] for c in claims if c[\"priority\"] is not None}):",
+   "expectedFailingTests": [
+    "test_liquidation.LiquidationTests.test_hand_recoveries_priority_and_contested_conservation",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "negative-estate-distributed",
+   "rule": "a negative estate reports a funding gap",
+   "file": "liquidation.py",
+   "old": "gap = max(0, -cash)",
+   "new": "gap = 0",
+   "expectedFailingTests": [
+    "test_liquidation.LiquidationTests.test_equal_rank_rounding_and_exhausted_estate",
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  },
+  {
+   "id": "share-binary-float",
+   "rule": "pro-rata shares are exact rationals",
+   "file": "liquidation.py",
+   "old": "Fraction(available * c[\"_allowed\"], total) for c in tier",
+   "new": "Fraction(available * c[\"_allowed\"] / total) for c in tier",
+   "expectedFailingTests": [
+    "test_liquidation.LiquidationTests.test_equal_rank_rounding_and_exhausted_estate",
+    "test_liquidation_exact_allocation.LiquidationExactAllocationTests.test_int64_same_rank_claims_rank_remainders_exactly",
+    "test_s02_liquidation_reference_study.LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+   ]
+  }
+ ],
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "recovery-binary-float",
+   "contested-pool-after-rank"
+  ],
+  "caughtOnlyByEvaluationTests": []
+ },
+ "measured": "22 Dec 2026, Python 3.13, local. Before: whole quant-engine discovery (2,240 tests) on main e4ecc3ca. After, and the expected ids: every quant-engine test file that executes the module or starts a process, with this change present; the comment-only control found no digest pin."
+}
