@@ -16,6 +16,11 @@ REQUIRED_RIGHTS = frozenset({"storage", "index", "rag"})
 MAX_EVIDENCE_BYTES = 4 * 1024 * 1024
 
 
+def same_actor(first, second):
+    """GitHub logins and email addresses ignore case, so `alice` and `Alice` are one person."""
+    return isinstance(first, str) and isinstance(second, str) and first.casefold() == second.casefold()
+
+
 class Refused(ValueError):
     """Stable refusal code without submitted content."""
 
@@ -38,7 +43,7 @@ class Policy:
             raise Refused("policy_invalid")
         if any(not isinstance(role, frozenset) or not all(matches(ID, actor) for actor in role) for role in roles):
             raise Refused("policy_invalid")
-        if len(set.union(set(), *roles)) != sum(map(len, roles)):
+        if len({actor.casefold() for role in roles for actor in role}) != sum(map(len, roles)):
             raise Refused("roles_overlap")
 
     @property
@@ -114,6 +119,13 @@ class Ledger:
               sequence INTEGER PRIMARY KEY, project TEXT NOT NULL, id TEXT NOT NULL, revision TEXT NOT NULL,
               candidate_sha256 TEXT NOT NULL, state TEXT NOT NULL, actor TEXT NOT NULL, review_sha256 TEXT
             ) STRICT;
+            CREATE TABLE IF NOT EXISTS knowledge_revoked_content (
+              project TEXT NOT NULL, content_sha256 TEXT NOT NULL, PRIMARY KEY (project, content_sha256)
+            ) STRICT;
+            CREATE TRIGGER IF NOT EXISTS knowledge_revoked_content_no_update BEFORE UPDATE ON knowledge_revoked_content
+              BEGIN SELECT RAISE(ABORT, 'immutable knowledge revocation'); END;
+            CREATE TRIGGER IF NOT EXISTS knowledge_revoked_content_no_delete BEFORE DELETE ON knowledge_revoked_content
+              BEGIN SELECT RAISE(ABORT, 'immutable knowledge revocation'); END;
             CREATE TRIGGER IF NOT EXISTS knowledge_events_no_update BEFORE UPDATE ON knowledge_events
               BEGIN SELECT RAISE(ABORT, 'immutable knowledge event'); END;
             CREATE TRIGGER IF NOT EXISTS knowledge_events_no_delete BEFORE DELETE ON knowledge_events
@@ -152,7 +164,21 @@ class Ledger:
             raise Refused("candidate_missing")
         if row[0] != candidate.sha256:
             raise Refused("candidate_changed")
+        # The row is a mutable summary of the append-only events. When they disagree, the row was edited.
+        events = self.db.execute(
+            "SELECT candidate_sha256, state, actor, review_sha256 FROM knowledge_events"
+            " WHERE project = ? AND id = ? AND revision = ? ORDER BY sequence", identity).fetchall()
+        reviews = [actor for _, state, actor, _ in events if state == "reviewed"]
+        if (not events or any(event[0] != row[0] for event in events) or events[0][1:3] != ("candidate", row[1])
+                or (events[-1][1], events[-1][3]) != (row[2], row[4]) or row[3] != (reviews[-1] if reviews else None)):
+            raise Refused("ledger_state_mismatch")
         return row[1:]
+
+    def _require_content_not_revoked(self, candidate):
+        """Revoked text stays revoked under a new revision or id. A correction needs new text."""
+        if self.db.execute("SELECT 1 FROM knowledge_revoked_content WHERE project = ? AND content_sha256 = ?",
+                           (candidate.project, candidate.content_sha256)).fetchone():
+            raise Refused("content_revoked")
 
     def _event(self, candidate, state, actor, review=None):
         self.db.execute("INSERT INTO knowledge_events (project, id, revision, candidate_sha256, state, actor, review_sha256)"
@@ -169,6 +195,7 @@ class Ledger:
                 (*identity, candidate.sha256, actor)).rowcount
             if not changed:
                 raise Refused("candidate_exists")
+            self._require_content_not_revoked(candidate)
             self._event(candidate, "candidate", actor)
 
     def _review_receipt(self, candidate, policy, reviewer):
@@ -210,8 +237,9 @@ class Ledger:
             if state != "candidate" and (state not in ("reviewed", "admitted")
                                          or self._current(candidate, policy, reviewer, recorded)):
                 raise Refused("transition_refused")
-            if producer == actor:
+            if same_actor(producer, actor):
                 raise Refused("reviewer_is_producer")
+            self._require_content_not_revoked(candidate)
             review = self._review_receipt(candidate, policy, actor)
             self._change(candidate, "reviewed", actor, actor, review)
             return review
@@ -222,7 +250,8 @@ class Ledger:
             producer, state, reviewer, review = self._record(candidate, policy)
             if state != "reviewed":
                 raise Refused("transition_refused")
-            if reviewer != actor or producer == actor or self._review_receipt(candidate, policy, actor) != review:
+            self._require_content_not_revoked(candidate)
+            if reviewer != actor or same_actor(producer, actor) or self._review_receipt(candidate, policy, actor) != review:
                 raise Refused("review_stale")
             self._change(candidate, "admitted", actor, reviewer, review)
 
@@ -230,9 +259,11 @@ class Ledger:
         policy.require("reviewers", actor)
         with self._transaction():
             producer, state, reviewer, review = self._record(candidate, policy)
-            if producer == actor or state not in ("admitted", "reviewed", "superseded"):
+            if same_actor(producer, actor) or state not in ("admitted", "reviewed", "superseded"):
                 raise Refused("transition_refused")
             if successor is None:
+                self.db.execute("INSERT INTO knowledge_revoked_content VALUES (?, ?) ON CONFLICT DO NOTHING",
+                                (candidate.project, candidate.content_sha256))
                 self._change(candidate, "revoked", actor, reviewer, review)
                 return
             if state != "admitted" or successor.id != candidate.id or successor.revision == candidate.revision:
@@ -240,21 +271,26 @@ class Ledger:
             author, successor_state, *recorded = self._record(successor, policy)
             if successor_state != "admitted":
                 raise Refused("successor_invalid")
-            if author == actor:
+            self._require_content_not_revoked(successor)
+            if same_actor(author, actor):
                 raise Refused("reviewer_is_producer")
             if not self._current(successor, policy, *recorded):
                 raise Refused("review_stale")
             self._change(candidate, "superseded", actor, reviewer, review)
 
     def attest(self, candidates: tuple[Candidate, ...], policy: Policy, signer: str) -> list[dict]:
-        """Generate release input. A signer is never a producer or reviewer of any included candidate."""
+        """Generate release input. A signer never produced or reviewed an included candidate, under any policy version."""
         policy.require("signers", signer)
         with self._transaction():
             bindings = []
             for candidate in candidates:
                 producer, state, reviewer, review = self._record(candidate, policy)
-                if state != "admitted" or signer in (producer, reviewer):
+                involved = [row[0] for row in self.db.execute(
+                    "SELECT actor FROM knowledge_events WHERE project = ? AND id = ? AND revision = ?",
+                    self._identity(candidate, policy))]
+                if state != "admitted" or any(same_actor(signer, actor) for actor in involved):
                     raise Refused("not_releasable")
+                self._require_content_not_revoked(candidate)
                 policy.require("reviewers", reviewer)
                 if self._review_receipt(candidate, policy, reviewer) != review:
                     raise Refused("review_stale")
