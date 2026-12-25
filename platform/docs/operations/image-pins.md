@@ -51,7 +51,7 @@ Workflow service containers are test-only database containers, which #1286 puts 
 
 Pinning them changes workflows, which goes through S02 and #970.
 
-## SBOM and scan policy (prepared, not wired)
+## SBOM and scan
 
 ### SBOM
 
@@ -66,23 +66,52 @@ inventory is `inventory.json` plus `image-binding.json`, from `container_invento
 ### Scan policy
 
 `platform/ci/image_scan_policy.py` evaluates one `gefi.image-scan/v1` report against
-`platform/security/dispositions.json`. It applies #1286's default until #1281 records another rule:
+`platform/security/dispositions.json`. It applies the owner's rule of 24 December 2026, recorded on #1281:
 
 | Condition | Result |
 |---|---|
-| High or critical finding | fails, whether or not it has a disposition |
-| Expired or incomplete disposition | fails |
-| Severity unknown | fails |
+| High or critical finding, or one of unstated severity, with a fix | fails, whether or not it has a disposition |
+| The same, but the scanner says there is no fix yet | fails, unless a complete disposition accepts it for 90 days or less. The scan shows it as accepted |
+| The same, in a release that no longer gets fixes, or without a stated fix status | fails |
+| Expired, incomplete or longer disposition | fails |
 | Report for another image digest or commit, or a scanner not pinned by digest | fails |
 | Scanner unavailable or did not complete | `blocked`, never passed |
 | Medium, low or negligible finding | reported; it does not fail the build, as in the JavaScript gate |
 
-### Not done yet
+### Where it runs
 
-These steps need `platform-docker.yml`, which the #971 order holds (#1159, merged on 14 December 2026; then #970, then #1286, both open on 15 December 2026):
+`platform-docker.yml` runs `platform/ci/image_evidence.py` after the container smoke, on the api, web, quant and verifier images that
+smoke built and tested. The `platform-images-<commit>` artifact, kept for 30 days, holds each image's SBOM, scan and inventory, and
+`summary.json` with their digests and the image digest. The digest is that of the image as `docker save` exports it. No image is pushed
+to a registry, so there is no registry digest to compare.
 
-- running the OCI export, inventory, SBOM and a pinned scanner for each built image in the workflow;
-- uploading the results named with the commit and the image digest.
+- **Scanner.** Trivy 0.76.2, pinned by image digest. In March 2026 a compromised account published malicious Trivy images 0.69.4 to
+  0.69.6 ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)), so change the version
+  and digest together, in a reviewed PR.
+- **Network.** Only the vulnerability database download has one. The scans run without.
+- **Not in Required.** The job is a separate check. Adding it to `Platform / Required` is a later decision (#971).
 
-The choice of scanner and its pinned checksum go with that change. No SBOM of a real built image and no real
-scan exist yet. Each image row stays `not_run`.
+### First scan of the real images, 23 December 2026
+
+The api, web and quant Dockerfiles were built locally. The verifier was built without its `apt-get` step, because Debian's package
+server was not reachable. Database of 23 December, 19:14 UTC.
+
+| Image | Critical | High | Severity not stated | Critical or high, with a fix | Without a fix |
+|---|---|---|---|---|---|
+| api | 4 | 128 | 10 | 119 | 13 |
+| web | 3 | 99 | 10 | 89 | 13 |
+| quant | 2 | 105 | 21 | 18 | 89 |
+| verifier | 1 | 29 | 10 | 18 | 12 |
+
+**All four fail the default rule.** Newer base images and packages remove the findings that have a fix. They cannot make the job pass:
+Debian 12 has no fix for the rest, and marks one critical finding, CVE-2023-45853 in `zlib1g`, as one it will not fix. Debian 13 images
+have no critical finding, but about 52 high ones without a fix. The owner decided on 24 December that a finding without a fix may be
+accepted for a limited time. No finding has been accepted yet, so all four images still fail.
+
+The first hosted run, on 24 December ([job](https://github.com/GenerativeFinance/gefi/actions/runs/51464237156/job/159037027614)), gave
+the same counts for api and quant. The verifier, there with its `apt-get` step, had 1 critical and 108 high. The web image was not
+inventoried, because the runner saves layers uncompressed and one of 912 MB was over the size limit, which has since been raised.
+
+The Debian and Python packages in each SBOM were compared with the scanner's own list and are the same. For Node, the scanner also
+lists GeFi's own workspace packages, which the SBOM holds as first-party components. The SBOM does not list what is compiled into a
+binary, such as the Go modules inside `esbuild`; the scan does.

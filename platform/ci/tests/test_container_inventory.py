@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -106,6 +107,56 @@ class Flattening(unittest.TestCase):
         self.assertEqual(names, ["fixture-tool", "libfixture1"])
 
 
+class RealLayerShapes(unittest.TestCase):
+    """What the four built images hold and the first synthetic layouts did not (#1286). Each stopped or falsified a real inventory."""
+
+    def flatten(self, *layers):
+        return inventory.flatten([{"tar": build_layout.layer(entries)} for entries in layers])[0]
+
+    def test_the_root_entry_of_a_layer_is_not_an_unsafe_path(self):
+        self.assertEqual(self.flatten([("./", "dir", None), ("./etc/", "dir", None), ("./etc/a", "file", b"1")]), {"etc/a": b"1"})
+
+    def test_a_directory_listed_again_by_a_later_layer_keeps_what_is_in_it(self):
+        base = [("usr", "dir", None), ("usr/a", "file", b"1")]
+        self.assertEqual(self.flatten(base, [("usr", "dir", None), ("usr/b", "file", b"2")]), {"usr/a": b"1", "usr/b": b"2"})
+
+    def test_a_file_or_link_replaces_a_whole_directory_and_a_directory_replaces_a_file(self):
+        base = [("x/a", "file", b"1"), ("x/b/c", "file", b"2")]  # the directories themselves are not listed
+        self.assertEqual(self.flatten(base, [("x", "file", b"3")]), {"x": b"3"})
+        self.assertEqual(self.flatten(base, [("x", "symlink", "y")]), {})
+        self.assertEqual(self.flatten([("x", "file", b"3")], [("x", "dir", None), ("x/a", "file", b"1")]), {"x/a": b"1"})
+
+    def test_a_whiteout_hides_only_lower_layers_wherever_it_stands(self):
+        base = [("d/old", "file", b"1"), ("e", "file", b"1")]
+        for order in (1, -1):
+            with self.subTest(order=order):
+                top = [("d/new", "file", b"2"), ("d/.wh..wh..opq", "file", b""), ("e", "file", b"2"), (".wh.e", "file", b"")][::order]
+                self.assertEqual(self.flatten(base, top), {"d/new": b"2", "e": b"2"})
+
+    def test_a_long_package_path_is_kept_in_the_candidate_and_short_ones_keep_their_bytes(self):
+        name = "app/node_modules/.pnpm/" + "n" * 120 + "/" + "m" * 120
+        with tarfile.open(fileobj=io.BytesIO(inventory.flat_tar({name: b"1"}))) as candidate:
+            self.assertEqual(candidate.getnames(), [name])
+        short = io.BytesIO()
+        with tarfile.open(fileobj=short, mode="w", format=tarfile.USTAR_FORMAT) as bundle:
+            entry = tarfile.TarInfo("a")
+            entry.size = 1
+            bundle.addfile(entry, io.BytesIO(b"1"))
+        self.assertEqual(inventory.flat_tar({"a": b"1"}), short.getvalue())
+
+    def test_a_package_that_lists_the_old_path_of_a_linked_directory_owns_its_files(self):
+        files = {"var/lib/dpkg/status": b"Package: libold1\nStatus: install ok installed\nArchitecture: amd64\nVersion: 1\n",
+                 "var/lib/dpkg/info/libold1:amd64.list": b"/.\n/lib\n/lib/libold.so.1\n/etc/other\n", "usr/lib/libold.so.1": b"1"}
+        self.assertEqual(inventory.dpkg_packages(files, ["lib"])[0]["files"], ["usr/lib/libold.so.1"])
+        self.assertEqual(inventory.dpkg_packages(files)[0]["files"], [])
+
+    def test_a_lockfile_that_came_with_an_installed_package_is_not_this_images_lockfile(self):
+        files = {"opt/node_modules/a/package.json": build_layout.package_json("a", "1.0.0"),
+                 "opt/node_modules/a/package-lock.json": b'{"lockfileVersion": 1}'}
+        packages, absent = inventory.node_packages(files)
+        self.assertEqual(([(p["name"], p["lockfile"]) for p in packages], absent), ([("a", None)], []))
+
+
 class DigestBinding(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -155,6 +206,14 @@ class DigestBinding(unittest.TestCase):
     def test_a_missing_blob_is_refused(self):
         blob_path(self.layout, self.manifest["layers"][0]["digest"]).unlink()
         self.refused("oci_blob_missing")
+
+    def test_an_uncompressed_layer_of_the_web_image_is_within_the_size_limit(self):
+        # 912,488,960 bytes on the hosted runner of 24 December 2026. A missing blob means the size was accepted.
+        layer = {"mediaType": "application/vnd.oci.image.layer.v1.tar", "digest": "sha256:" + "0" * 64}
+        for size, reason in ((912_488_960, "oci_blob_missing"), (inventory.MAX_BLOB_BYTES + 1, "oci_descriptor_invalid")):
+            with self.subTest(size), self.assertRaises(inventory.InventoryRefused) as caught:
+                inventory.read_blob(FIXTURE/"layout", {**layer, "size": size}, tuple(inventory.LAYER_TYPES))
+            self.assertEqual(caught.exception.reason, reason)
 
     def test_an_index_naming_two_images_or_none_is_refused(self):
         reblob(self.layout, mutate_index=lambda i: i["manifests"].append(dict(i["manifests"][0])))

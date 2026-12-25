@@ -84,7 +84,8 @@ LAYER_TYPES = {
     "application/vnd.docker.image.rootfs.diff.tar": False,
     "application/vnd.docker.image.rootfs.diff.tar.gzip": True,
 }
-MAX_BLOB_BYTES = 512 * 1024 * 1024
+# Docker's older image store, which hosted runners use, saves layers uncompressed. The web image has one of 912 MB.
+MAX_BLOB_BYTES = 4 * 1024 * 1024 * 1024
 LIMITATION = "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
 
 
@@ -169,7 +170,7 @@ def flatten(layers, origins=None):
     """Apply layers in order with OCI whiteouts; return regular files and the entries left out.
 
     When given, ``origins`` is filled with the index of the layer that last wrote each regular file."""
-    files, other = {}, {}
+    files, other, folders = {}, {}, set()
     origins = {} if origins is None else origins
 
     def remove(prefix, keep_self=False):
@@ -178,18 +179,34 @@ def flatten(layers, origins=None):
                 if not (keep_self and path == prefix):
                     del table[path]
 
+    def members(archive):
+        for member in archive:
+            # "./" is the root itself, which real layers list. It holds nothing of its own.
+            if not (member.isdir() and not [part for part in PurePosixPath(member.name).parts if part not in ("/", ".")]):
+                yield member, canonical(member.name)
+
     for number, layer in enumerate(layers):
         with tarfile.open(fileobj=io.BytesIO(layer["tar"]), mode="r:") as archive:
-            for member in archive:
-                path = canonical(member.name)
+            entries = list(members(archive))
+            # A whiteout hides what lower layers wrote, wherever it stands in its own layer, so all of them come first.
+            for _, path in entries:
                 parent, _, base = path.rpartition("/")
                 if base == ".wh..wh..opq":
                     remove(parent, keep_self=True) if parent else (files.clear(), other.clear())
-                    continue
-                if base.startswith(".wh."):
+                elif base.startswith(".wh."):
                     remove((parent + "/" if parent else "") + base[4:])
+            for member, path in entries:
+                if path.rpartition("/")[2].startswith(".wh."):
                     continue
-                remove(path)
+                # A directory entry over an existing directory keeps what is in it. Anything else replaces the whole path.
+                if member.isdir():
+                    files.pop(path, None)
+                    other[path] = "directory"
+                    continue
+                if path in folders or other.get(path) == "directory":
+                    remove(path)
+                files.pop(path, None)
+                other.pop(path, None)
                 if member.isfile():
                     files[path], origins[path] = archive.extractfile(member).read(), number
                 elif member.islnk():
@@ -197,12 +214,11 @@ def flatten(layers, origins=None):
                     if target not in files:
                         raise InventoryRefused("oci_hardlink_target_missing", f"{path} -> {target}")
                     files[path], origins[path] = files[target], number
-                elif member.isdir():
-                    other[path] = "directory"
                 elif member.issym():
                     other[path] = "symlink"
                 else:
                     raise InventoryRefused("oci_entry_unsupported", path)
+                folders.update(str(parent) for parent in PurePosixPath(path).parents)
     for path in [p for p in origins if p not in files]:
         del origins[path]
     return files, {path: kind for path, kind in other.items() if kind != "directory"}
@@ -214,12 +230,23 @@ def flat_tar(files):
         for name in sorted(files):
             info = tarfile.TarInfo(name)
             info.size, info.mode, info.mtime, info.uid, info.gid = len(files[name]), 0o644, 0, 0, 0
+            try:
+                info.tobuf(tarfile.USTAR_FORMAT)
+                bundle.format = tarfile.USTAR_FORMAT
+            except ValueError:  # a name too long for a ustar header, as in a pnpm store
+                bundle.format = tarfile.PAX_FORMAT
             bundle.addfile(info, io.BytesIO(files[name]))
     return output.getvalue()
 
 
-def dpkg_packages(files):
-    """Installed packages from var/lib/dpkg/status, each with its listed regular files."""
+def dpkg_packages(files, links=()):
+    """Installed packages from var/lib/dpkg/status, each with its listed regular files.
+
+    Debian links /bin, /lib and /sbin into /usr, while some packages still list the old path. `links` names those links."""
+    def located(line):
+        path = canonical(line)
+        return f"usr/{path}" if path not in files and path.partition("/")[0] in links else path
+
     status = files.get("var/lib/dpkg/status")
     if status is None:
         return []
@@ -235,7 +262,7 @@ def dpkg_packages(files):
             continue
         name, arch, version = fields["Package"], fields.get("Architecture", "all"), fields.get("Version", "")
         listing = files.get(f"var/lib/dpkg/info/{name}:{arch}.list") or files.get(f"var/lib/dpkg/info/{name}.list") or b""
-        owned = sorted({canonical(line) for line in listing.decode("utf-8", "replace").splitlines() if line.strip() not in ("", "/.")} & set(files))
+        owned = sorted({located(line) for line in listing.decode("utf-8", "replace").splitlines() if line.strip() not in ("", "/.")} & set(files))
         packages.append({"name": name, "architecture": arch, "version": version, "files": owned})
     return sorted(packages, key=lambda p: (p["name"], p["architecture"]))
 
@@ -350,6 +377,9 @@ def node_packages(files):
     for path in sorted(files):  # a project's package-lock.json wins over npm's hidden node_modules/.package-lock.json
         directory, _, base = path.rpartition("/")
         if base == "package-lock.json":
+            # A lockfile inside an installed package came with it and describes its own development tree, not this image.
+            if any("/".join(directory.split("/")[:end]) in packages for end in range(directory.count("/") + 1, 0, -1)):
+                continue
             root, rank = directory, 0
         elif base == ".package-lock.json" and (directory == "node_modules" or directory.endswith("/node_modules")):
             root, rank = directory.removesuffix("node_modules").removesuffix("/"), 1
@@ -550,7 +580,7 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
         for path in set(payload) | set(texts):
             owners[path].append(identity)
 
-    packages = dpkg_packages(files)
+    packages = dpkg_packages(files, [path for path, kind in excluded.items() if kind == "symlink" and re.fullmatch("bin|sbin|lib[a-z0-9]*", path)])
     owned = set()
     for package in packages:
         identity = "deb-" + sha(f"{package['name']}:{package['architecture']}:{package['version']}".encode())[:16]
