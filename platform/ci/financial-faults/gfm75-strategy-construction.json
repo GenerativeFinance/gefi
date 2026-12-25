@@ -1,0 +1,502 @@
+{
+  "model": "GF-M75",
+  "module": "gefi_quant/strategy_construction.py",
+  "producerVersion": "strategy-construction-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "strategy_construction.py",
+      "old": "        raise NumericalError('INVALID_CURRENCY', 'portfolio.currency')",
+      "new": "        raise NumericalError('INVALID_CURRENCY', 'portfolio.currency')",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "currency-form",
+      "rule": "a currency code has three capitals",
+      "file": "strategy_construction.py",
+      "old": "        raise NumericalError('INVALID_CURRENCY', 'portfolio.currency')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "position-limit",
+      "rule": "there are at most 500 positions",
+      "file": "strategy_construction.py",
+      "old": "len(p['positions']) <= 500",
+      "new": "len(p['positions']) <= 501",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "asset-twice",
+      "rule": "an asset appears once",
+      "file": "strategy_construction.py",
+      "old": "            raise NumericalError('DUPLICATE_ASSET', 'portfolio.positions')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "signal-limit",
+      "rule": "there are at most 500 signals",
+      "file": "strategy_construction.py",
+      "old": "len(c['signals']) > 500",
+      "new": "len(c['signals']) > 501",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "look-ahead-boundary",
+      "rule": "a signal from today counts",
+      "file": "strategy_construction.py",
+      "old": "if as_of > decision:",
+      "new": "if as_of >= decision:",
+      "expectedFailingTests": [
+        "test_strategy_construction.StrategyConstructionTests.test_bounds_force_net_outside_band",
+        "test_strategy_construction.StrategyConstructionTests.test_clipping_then_gross_scaling",
+        "test_strategy_construction.StrategyConstructionTests.test_costs_charged_once_on_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_hand_computed_risk_scaling",
+        "test_strategy_construction.StrategyConstructionTests.test_immutability_determinism_and_proof_required",
+        "test_strategy_construction.StrategyConstructionTests.test_infeasible_lower_bounds_retained_with_explanations",
+        "test_strategy_construction.StrategyConstructionTests.test_invalid_inputs",
+        "test_strategy_construction.StrategyConstructionTests.test_irrational_impact_declared_and_turnover",
+        "test_strategy_construction.StrategyConstructionTests.test_lot_rounding_toward_zero_and_cash_identity",
+        "test_strategy_construction.StrategyConstructionTests.test_missing_risk_estimate_and_no_eligible_signal",
+        "test_strategy_construction.StrategyConstructionTests.test_objective_decomposition",
+        "test_strategy_construction.StrategyConstructionTests.test_signal_validation_exclusions_retained",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_asset_without_a_valid_signal_gets_nothing",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_each_step_of_the_weight",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_input_limits",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_limits_that_just_fit",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_net_above_the_band",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_risk_weight",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_room_left",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_rounding_can_leave_the_net_band",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_signal_age_and_horizon",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_target_size_and_trades"
+      ]
+    },
+    {
+      "id": "gross-zero",
+      "rule": "the target size is above zero",
+      "file": "strategy_construction.py",
+      "old": "target_gross <= 0 or max_gross <= 0",
+      "new": "target_gross < 0 or max_gross < 0",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "cost-negative",
+      "rule": "a cost rate is not negative",
+      "file": "strategy_construction.py",
+      "old": "if rate < 0 or impact < 0:",
+      "new": "if rate < 0:",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "cost-rate-negative",
+      "rule": "a proportional cost is not negative",
+      "file": "strategy_construction.py",
+      "old": "if rate < 0 or impact < 0:",
+      "new": "if impact < 0:",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "objective-negative",
+      "rule": "the objective weights are not negative",
+      "file": "strategy_construction.py",
+      "old": "if alpha_scale < 0 or aversion < 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "scale-boundary",
+      "rule": "a size exactly at the limit is not scaled",
+      "file": "strategy_construction.py",
+      "old": "if gross > max_gross else F(1)",
+      "new": "if gross != max_gross else F(1)",
+      "expectedFailingTests": [
+        "test_strategy_construction.StrategyConstructionTests.test_bounds_force_net_outside_band",
+        "test_strategy_construction.StrategyConstructionTests.test_clipping_then_gross_scaling",
+        "test_strategy_construction.StrategyConstructionTests.test_costs_charged_once_on_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_irrational_impact_declared_and_turnover",
+        "test_strategy_construction.StrategyConstructionTests.test_lot_rounding_toward_zero_and_cash_identity",
+        "test_strategy_construction.StrategyConstructionTests.test_objective_decomposition",
+        "test_strategy_construction.StrategyConstructionTests.test_signal_validation_exclusions_retained",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_net_above_the_band",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_risk_weight",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_room_left",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_rounding_can_leave_the_net_band",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_target_size_and_trades"
+      ]
+    },
+    {
+      "id": "clip-lower",
+      "rule": "a weight is raised to its lower limit",
+      "file": "strategy_construction.py",
+      "old": "min(max(raw[a], lower[a]), upper[a])",
+      "new": "min(raw[a], upper[a])",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_net_above_the_band"
+      ]
+    },
+    {
+      "id": "excluded-kept",
+      "rule": "an asset without a signal gets no weight",
+      "file": "strategy_construction.py",
+      "old": "if a in raw else F(0)) for a in ids}",
+      "new": "if a in raw else lower[a]) for a in ids}",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_asset_without_a_valid_signal_gets_nothing"
+      ]
+    },
+    {
+      "id": "proven-gross-boundary",
+      "rule": "limits that just fit are possible",
+      "file": "strategy_construction.py",
+      "old": "if min_gross > max_gross:",
+      "new": "if min_gross >= max_gross:",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_limits_that_just_fit"
+      ]
+    },
+    {
+      "id": "proven-net-boundary",
+      "rule": "a net size that just fits is possible",
+      "file": "strategy_construction.py",
+      "old": "lo_net > max_net or hi_net < min_net",
+      "new": "lo_net >= max_net or hi_net <= min_net",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_limits_that_just_fit"
+      ]
+    },
+    {
+      "id": "proven-net-high",
+      "rule": "forced net size above the band is reported",
+      "file": "strategy_construction.py",
+      "old": "if lo_net > max_net or hi_net < min_net:",
+      "new": "if hi_net < min_net:",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_net_above_the_band"
+      ]
+    },
+    {
+      "id": "net-boundary",
+      "rule": "a net size at the edge is allowed",
+      "file": "strategy_construction.py",
+      "old": "if not min_net <= net <= max_net:\n        explanations",
+      "new": "if not min_net < net < max_net:\n        explanations",
+      "expectedFailingTests": [
+        "test_signal_composition.SignalCompositionTests.test_existing_constructor_sizes_and_charges_once_at_final_trades",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_limits_that_just_fit"
+      ]
+    },
+    {
+      "id": "net-high",
+      "rule": "a net size above the band is refused",
+      "file": "strategy_construction.py",
+      "old": "if not min_net <= net <= max_net:\n        explanations",
+      "new": "if not min_net <= net:\n        explanations",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_net_above_the_band"
+      ]
+    },
+    {
+      "id": "gross-slack",
+      "rule": "the room left is the limit less the size",
+      "file": "strategy_construction.py",
+      "old": "ratio(max_gross - final_gross)",
+      "new": "ratio(final_gross - max_gross)",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_room_left"
+      ]
+    },
+    {
+      "id": "net-slack-low",
+      "rule": "the room above the lower edge is net less the edge",
+      "file": "strategy_construction.py",
+      "old": "'netLowerSlack': ratio(net - min_net)",
+      "new": "'netLowerSlack': ratio(min_net - net)",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_room_left"
+      ]
+    },
+    {
+      "id": "net-slack-high",
+      "rule": "the room below the upper edge is the edge less net",
+      "file": "strategy_construction.py",
+      "old": "'netUpperSlack': ratio(max_net - net)",
+      "new": "'netUpperSlack': ratio(net - max_net)",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_room_left"
+      ]
+    },
+    {
+      "id": "horizon-order",
+      "rule": "a wrong horizon is reported before age",
+      "file": "strategy_construction.py",
+      "old": "'incompatible_horizon' if s[2] != v['horizon']\n",
+      "new": "'incompatible_horizon' if s[2] < v['horizon']\n",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_signal_age_and_horizon"
+      ]
+    },
+    {
+      "id": "age-boundary",
+      "rule": "a signal of exactly the maximum age counts",
+      "file": "strategy_construction.py",
+      "old": "if s[1] > v['max_age'] else",
+      "new": "if s[1] >= v['max_age'] else",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_signal_age_and_horizon"
+      ]
+    },
+    {
+      "id": "vol-multiplied",
+      "rule": "more risk gives less weight",
+      "file": "strategy_construction.py",
+      "old": "v['signals'][a][0] / v['vol'][a]",
+      "new": "v['signals'][a][0] * v['vol'][a]",
+      "expectedFailingTests": [
+        "test_strategy_construction.StrategyConstructionTests.test_bounds_force_net_outside_band",
+        "test_strategy_construction.StrategyConstructionTests.test_clipping_then_gross_scaling",
+        "test_strategy_construction.StrategyConstructionTests.test_costs_charged_once_on_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_hand_computed_risk_scaling",
+        "test_strategy_construction.StrategyConstructionTests.test_infeasible_lower_bounds_retained_with_explanations",
+        "test_strategy_construction.StrategyConstructionTests.test_irrational_impact_declared_and_turnover",
+        "test_strategy_construction.StrategyConstructionTests.test_lot_rounding_toward_zero_and_cash_identity",
+        "test_strategy_construction.StrategyConstructionTests.test_objective_decomposition",
+        "test_strategy_construction.StrategyConstructionTests.test_signal_validation_exclusions_retained",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_each_step_of_the_weight",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_risk_weight",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_room_left",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_rounding_can_leave_the_net_band",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_target_size_and_trades"
+      ]
+    },
+    {
+      "id": "gross-signed",
+      "rule": "the size counts long and short",
+      "file": "strategy_construction.py",
+      "old": "denominator = sum(abs(x) for x in signal.values())",
+      "new": "denominator = sum(x for x in signal.values())",
+      "expectedFailingTests": [
+        "test_signal_composition.SignalCompositionTests.test_existing_constructor_sizes_and_charges_once_at_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_clipping_then_gross_scaling",
+        "test_strategy_construction.StrategyConstructionTests.test_costs_charged_once_on_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_hand_computed_risk_scaling",
+        "test_strategy_construction.StrategyConstructionTests.test_infeasible_lower_bounds_retained_with_explanations",
+        "test_strategy_construction.StrategyConstructionTests.test_irrational_impact_declared_and_turnover",
+        "test_strategy_construction.StrategyConstructionTests.test_lot_rounding_toward_zero_and_cash_identity",
+        "test_strategy_construction.StrategyConstructionTests.test_objective_decomposition",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_each_step_of_the_weight",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_risk_weight",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_room_left",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_rounding_can_leave_the_net_band",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_target_size_and_trades"
+      ]
+    },
+    {
+      "id": "target-ignored",
+      "rule": "the target size is used",
+      "file": "strategy_construction.py",
+      "old": "x * v['target_gross'] / denominator",
+      "new": "x / denominator",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_target_size_and_trades"
+      ]
+    },
+    {
+      "id": "lots-nearest",
+      "rule": "lots are rounded toward zero",
+      "file": "strategy_construction.py",
+      "old": "math.trunc(constrained[a]",
+      "new": "round(constrained[a]",
+      "expectedFailingTests": [
+        "test_strategy_construction.StrategyConstructionTests.test_costs_charged_once_on_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_irrational_impact_declared_and_turnover",
+        "test_strategy_construction.StrategyConstructionTests.test_lot_rounding_toward_zero_and_cash_identity",
+        "test_strategy_construction.StrategyConstructionTests.test_objective_decomposition",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_risk_weight",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_rounding_can_leave_the_net_band",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_target_size_and_trades"
+      ]
+    },
+    {
+      "id": "lots-floor",
+      "rule": "a short position is also rounded toward zero",
+      "file": "strategy_construction.py",
+      "old": "math.trunc(constrained[a]",
+      "new": "math.floor(constrained[a]",
+      "expectedFailingTests": [
+        "test_strategy_construction.StrategyConstructionTests.test_costs_charged_once_on_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_irrational_impact_declared_and_turnover",
+        "test_strategy_construction.StrategyConstructionTests.test_lot_rounding_toward_zero_and_cash_identity",
+        "test_strategy_construction.StrategyConstructionTests.test_objective_decomposition",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_risk_weight",
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_target_size_and_trades"
+      ]
+    },
+    {
+      "id": "cash-sign",
+      "rule": "cash is the value less the positions",
+      "file": "strategy_construction.py",
+      "old": "cash = nav - sum(exposure.values())",
+      "new": "cash = nav + sum(exposure.values())",
+      "expectedFailingTests": [
+        "test_strategy_construction.StrategyConstructionTests.test_lot_rounding_toward_zero_and_cash_identity"
+      ]
+    },
+    {
+      "id": "net-breach-hidden",
+      "rule": "rounding can move the net size out of the band",
+      "file": "strategy_construction.py",
+      "old": "        breaches.append('netExposure')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_rounding_can_leave_the_net_band"
+      ]
+    },
+    {
+      "id": "trade-ignores-held",
+      "rule": "a trade is target less holding",
+      "file": "strategy_construction.py",
+      "old": "q = abs(shares[a] - v['held'][a])",
+      "new": "q = abs(shares[a])",
+      "expectedFailingTests": [
+        "test_strategy_construction.StrategyConstructionTests.test_costs_charged_once_on_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_irrational_impact_declared_and_turnover",
+        "test_strategy_construction.StrategyConstructionTests.test_objective_decomposition"
+      ]
+    },
+    {
+      "id": "impact-linear",
+      "rule": "the price effect grows with the square root",
+      "file": "strategy_construction.py",
+      "old": "impact = v['impact'] * price[a] * q * root",
+      "new": "impact = v['impact'] * price[a] * q * root * root",
+      "expectedFailingTests": [
+        "test_strategy_construction.StrategyConstructionTests.test_costs_charged_once_on_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_irrational_impact_declared_and_turnover",
+        "test_strategy_construction.StrategyConstructionTests.test_objective_decomposition"
+      ]
+    },
+    {
+      "id": "trade-sign",
+      "rule": "a sale is negative",
+      "file": "strategy_construction.py",
+      "old": "'tradeShares': shares[a] - v['held'][a]",
+      "new": "'tradeShares': v['held'][a] - shares[a]",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_target_size_and_trades"
+      ]
+    },
+    {
+      "id": "risk-aversion",
+      "rule": "risk counts with its own weight",
+      "file": "strategy_construction.py",
+      "old": "risk = v['aversion'] * sum",
+      "new": "risk = sum",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_risk_weight"
+      ]
+    },
+    {
+      "id": "alpha-scale",
+      "rule": "the expected gain is scaled",
+      "file": "strategy_construction.py",
+      "old": "alpha = v['alpha_scale'] * sum",
+      "new": "alpha = sum",
+      "expectedFailingTests": [
+        "test_signal_composition.SignalCompositionTests.test_existing_constructor_sizes_and_charges_once_at_final_trades",
+        "test_strategy_construction.StrategyConstructionTests.test_objective_decomposition"
+      ]
+    },
+    {
+      "id": "turnover-two-way",
+      "rule": "turnover counts one way",
+      "file": "strategy_construction.py",
+      "old": "ratio(traded / nav / 2)",
+      "new": "ratio(traded / nav)",
+      "expectedFailingTests": [
+        "test_strategy_construction.StrategyConstructionTests.test_irrational_impact_declared_and_turnover"
+      ]
+    },
+    {
+      "id": "scale-delta",
+      "rule": "the scaling step is shown",
+      "file": "strategy_construction.py",
+      "old": "ratio(constrained[a] - clipped[a])",
+      "new": "ratio(clipped[a] - constrained[a])",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_each_step_of_the_weight"
+      ]
+    },
+    {
+      "id": "clip-delta",
+      "rule": "the limit step is shown",
+      "file": "strategy_construction.py",
+      "old": "_r(clipped[a] - raw[a]) if a in raw",
+      "new": "_r(raw[a] - clipped[a]) if a in raw",
+      "expectedFailingTests": [
+        "test_strategy_construction_limits.StrategyConstructionLimitTests.test_each_step_of_the_weight"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "currency-form",
+      "position-limit",
+      "asset-twice",
+      "signal-limit",
+      "gross-zero",
+      "cost-negative",
+      "cost-rate-negative",
+      "objective-negative",
+      "clip-lower",
+      "excluded-kept",
+      "proven-gross-boundary",
+      "proven-net-boundary",
+      "proven-net-high",
+      "net-high",
+      "gross-slack",
+      "net-slack-low",
+      "net-slack-high",
+      "horizon-order",
+      "age-boundary",
+      "target-ignored",
+      "net-breach-hidden",
+      "trade-sign",
+      "risk-aversion",
+      "scale-delta",
+      "clip-delta"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "horizon-order"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_strategy_construction_limits",
+      "test_strategy_construction",
+      "test_signal_composition"
+    ]
+  }
+}
