@@ -15,6 +15,8 @@ changed interfaces and additions.
 **Claims.** Claims are statements derived from a generation and backed by locators. After an update a claim is:
 
 - `stale_blob` or `missing_path` if its own evidence changed or is gone;
+- `dependency_unanalysed` if its dependency closure reaches a file whose own dependencies were not analysed, because it
+  is outside the selection, too large or does not parse. A change behind that file cannot be ruled out;
 - `dependency_changed` if either generation's dependency closure has a changed file or a changed resolution;
 - `analysis_changed` if the index selection or graph resolver configuration changed;
 - `evidence_missing` or `invalid_evidence_origin` when the original generation cannot establish the justification;
@@ -25,7 +27,7 @@ A claim is never silently carried forward.
 from __future__ import annotations
 
 from .graph import RESOLVER_VERSION, build_graph, verify_graph_identity
-from .index import DEFAULT_EXCLUDE, build_index, record_cache_key, seal, verify_at_tree
+from .index import DEFAULT_EXCLUDE, build_index, language_of, record_cache_key, seal, verify_at_tree
 from .source import FULL_COMMIT, GitTree, SourceError, _git
 from . import symbols as S
 
@@ -147,6 +149,8 @@ def invalidate_claims(repo: str, claims: list[dict], previous: dict, current: di
     whole_new = _whole_tree_entries(repo, current["commit"])
     old_dependencies, old_facts = _dependency_maps(previous["graph"])
     new_dependencies, new_facts = _dependency_maps(current["graph"])
+    unknown_old, unknown_new = (_unanalysed(generation["index"], entries) for generation, entries in
+                                ((previous, whole_old), (current, whole_new)))
     analysis_changed = previous["index"]["config"] != current["index"]["config"] or any(
         previous["graph"].get(field) != current["graph"].get(field) for field in ("resolver", "pythonRoots"))
     verdicts = []
@@ -173,8 +177,19 @@ def invalidate_claims(repo: str, claims: list[dict], previous: dict, current: di
         closure = _closure(old_dependencies, roots) | _closure(new_dependencies, roots)
         changed = sorted(p for p in closure if whole_old.get(p) != whole_new.get(p)
                          or old_facts.get(p) != new_facts.get(p))
-        verdicts.append({"id": claim["id"], "status": "dependency_changed" if changed else "valid", "paths": changed})
+        if not changed:
+            unanalysed = sorted(p for p in closure if p in unknown_old or p in unknown_new)
+            verdicts.append({"id": claim["id"], "status": "dependency_unanalysed" if unanalysed else "valid",
+                             "paths": unanalysed})
+            continue
+        verdicts.append({"id": claim["id"], "status": "dependency_changed", "paths": changed})
     return verdicts
+
+
+def _unanalysed(index: dict, entries: dict[str, str]) -> set[str]:
+    """Source files of the tree whose dependencies are not in this generation's graph."""
+    analysed = {r["path"] for r in index["files"] if r["status"] == "ok"}
+    return {path for path in entries if language_of(path) and path not in analysed}
 
 
 def _whole_tree_entries(repo: str, commit: str) -> dict[str, str]:
