@@ -1,6 +1,7 @@
 # Private storage for run outputs (#1525)
 
-**Status:** `apps/api/src/output-store.ts` is tested code with **no caller in the running platform**. This folder is a disposable
+**Status:** `apps/api/src/output-store.ts` stores the results of [calculation jobs](../../docs/operations/calculation-jobs.md), with the
+bytes in PostgreSQL (`packages/db/src/output-objects.ts`). It is off until a server is configured. This folder is a disposable
 local trial of its R2 side. No bucket was created. Hosting is still the owner's decision (#1256).
 
 ## How it works
