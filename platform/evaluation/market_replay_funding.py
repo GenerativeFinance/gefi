@@ -9,7 +9,7 @@ from gefi_quant.forecast_common import rows
 from gefi_quant.reference_common import decimal, fields, identity, nonnegative, ratio
 
 LIMIT_MS = 2**53 - 1
-VERSION = 'market-replay-funding-reference-1.0.0'
+VERSION = 'market-replay-funding-reference-1.1.0'
 
 
 def schedule_digest(plan):
@@ -72,7 +72,7 @@ def audit_replay_windows(plan, locked_sha256, observations):
         accepted[key] = row
 
     output, factors = [], []
-    exhausted = None
+    exhausted, previous_close, carried_gap = None, None, False
     for key, window in replay.items():
         row = accepted.get(key)
         report = {**window, 'observed': row is not None}
@@ -90,16 +90,21 @@ def audit_replay_windows(plan, locked_sha256, observations):
                 report.update(status='equity_exhausted', equityMinor=str(equity),
                               shortfallMinor=str(max(-equity, 0)))
             else:
+                # A carried account opens with what the last window closed with. A change in between was seen by no window.
+                if window['openingMode'] == 'carry_confirmed_positions' and previous_close not in (None, opening):
+                    report['carriedEquityGapMinor'] = str(opening - previous_close)
+                    carried_gap = True
                 factor = Fraction(closing, opening)
                 factors.append(factor)
                 report.update(status='scored', returnFraction=ratio(factor - 1))
+        previous_close = amount(row['closingEquityMinor'], f'{key}.closingEquityMinor') if row is not None else None
         output.append(report)
-    complete = len(factors) == len(replay)
+    complete = len(factors) == len(replay) and not carried_gap
     return {'version': VERSION, 'studyId': study, 'lockedScheduleSha256': digest,
             'scope': 'synthetic_window_linking', 'calibrationWindows': list(calibration),
             'plannedWindows': len(replay), 'distinctPopulatedWindows': len(accepted),
             'receivedRows': len(observations), 'duplicateRows': duplicates,
-            'status': 'equity_exhausted' if exhausted is not None else 'complete' if complete else 'incomplete',
+            'status': 'equity_exhausted' if exhausted is not None else 'carried_equity_unexplained' if carried_gap else 'complete' if complete else 'incomplete',
             'firstExhaustedWindow': exhausted,
             'linkedWindowReturnFraction': ratio(prod(factors) - 1) if complete else None,
             'windows': output}
