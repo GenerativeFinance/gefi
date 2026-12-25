@@ -34,6 +34,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/reports/scenario-narratives", page: "apps/web/src/app/(workspace)/reports/scenario-narratives/page.tsx", reader: "ScenarioNarrativeReader", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (scenario narrative routes)" },
   { route: "/admin/activity", page: "apps/web/src/app/(workspace)/admin/activity/page.tsx", reader: "AuditActivityReader", call: "GET /v1/audit" },
   { route: "/workspace/datasets", page: "apps/web/src/app/(services)/workspace/datasets/page.tsx", reader: "DatasetRunSelector", call: "/v1/projects/{id}/** (dataset snapshot and valuation routes)" },
+  { route: "/workspace/jobs", page: "apps/web/src/app/(services)/workspace/jobs/page.tsx", reader: "ProjectJobs", call: "GET /v1/projects/{id}/jobs; POST /v1/projects/{id}/jobs/{jobId}/cancellation" },
 ];
 
 /**
