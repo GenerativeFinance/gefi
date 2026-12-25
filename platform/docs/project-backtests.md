@@ -51,6 +51,6 @@ A run starts at once, so there is no queued state. Browser check: `pnpm --filter
 - An input holds at most 2,000 bars, 500 orders and 224 KB, and a calculation stops after ten seconds. There is no cancel button for that reason.
 - The input is stored with the study and is not a project dataset. Withdrawing the approval stops new runs; a dataset revocation does not reach it.
 - Several registered plans on the same feed are not counted against each other. The held-out register (#1547) does that for final data.
-- ADR-0003 still reads as proposed. The owner chose its option C on 24 December 2026 in a working session, but the decision register needs a comment on #1258 to record it.
+- ADR-0003 reads as proposed until #1968 reaches `main`. The owner chose its option C, recorded on #1258 on 23 December 2026.
 
 Tests: `bash scripts/test-backtest-studies.sh` and `evaluation/tests/test_backtest_run.py`.
