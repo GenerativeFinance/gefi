@@ -49,7 +49,7 @@ const REASONS: Record<string, string> = {
   report_source_held: "An error was recorded in that calculation. Use a corrected run.", report_source_unavailable: "That cash run and review do not belong together, or cannot be read.", report_source_unknown: "That cash run is not in this project.",
   report_source_approval_lapsed: "That cash result needs a current approval from every assigned reviewer first.", report_source_rights_lapsed: "The data provider's permission for that run's data has ended.",
   report_redistribution_not_permitted: "The data behind this report may be used inside the project but not passed on.", redistribution_not_permitted: "The data behind this report may no longer be passed on.",
-  report_withheld_value_derivable: "The chosen figures would let the recipient work out a withheld one. Share those too, or fewer.", report_copy_empty: "The chosen figures are not in this report.", report_figure_unknown: "One of the chosen figures is not in this report.",
+  report_withheld_value_derivable: "The chosen figures, with any this reader has from earlier copies, would let them work out a withheld one. Share those too, or fewer.", report_too_many_groups_to_check: "There are too many small groups in these figures to check what they give away. Share fewer figures.", reviewer_role_required: "Your role in this organization does not include reviewing results.", report_copy_empty: "The chosen figures are not in this report.", report_figure_unknown: "One of the chosen figures is not in this report.",
   report_recipient_not_a_member: "The recipient is not a current member of this organization.", report_unchanged: "Nothing in the report would change.", report_audience_changed: "A revision keeps the report's audience.",
   independent_current_reviewers_required: "Choose reviewers who did not prepare this report or its run and who can review results in this project now.", assigned_independent_reviewer_required: "Only an assigned reviewer who did not prepare this can decide.",
   report_stale_revision: "The report was revised after you opened it. Read the new version first.", report_history_changed: "The stored history failed its integrity check. Nothing is shown.", report_content_deleted: "This report's content was deleted after its retention period.",
@@ -60,5 +60,9 @@ const REASONS: Record<string, string> = {
   permission_denied: "Your role does not allow this.", unauthorized: "Sign in again.", control_api_unavailable: "The service could not be reached. Nothing was changed.", report_service_unavailable: "Stored reports are not configured on this server.",
 };
 export const explain = (code: string) => REASONS[code] ?? `The service answered “${code}”.`;
+/** Refusals of one action. The person may still read what is on the page. */
+const ACTION_REFUSED = new Set(["assigned_independent_reviewer_required", "independent_current_reviewers_required", "report_recipient_not_a_member", "report_question_not_yours", "independent_release_required", "reviewer_role_required", "permission_denied"]);
+/** Whether a refusal may mean that the reader has lost access, so that nothing already shown stays on the page. */
+export const endsReading = (status: number, code: string, reading: boolean) => [401, 404, 410, 503].includes(status) || (status === 403 && (reading || !ACTION_REFUSED.has(code)));
 /** Identifiers typed as a list. The owner checks that each one exists and may act. */
 export const idList = (text: string) => [...new Set(text.split(/[\s,]+/).filter(Boolean))];

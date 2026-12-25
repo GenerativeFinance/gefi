@@ -52,6 +52,6 @@ export function registerReportRoutes(app: Hono<AppEnv>, repo: Repository, tenant
   app.get("/v1/report-questions", c => run(c, async (s, who) => c.json(await s.myReportQuestions(who))));
   app.get("/v1/report-copies", c => run(c, async (s, who) => c.json(await s.myReportCopies(who))));
   // An opening is recorded, so it is a POST. A refusal names its reason and carries no content.
-  app.post("/v1/report-copies/:copyId/openings", limit, c => run(c, async (s, who) => { const opened = await s.openReportCopy(who, uuid(c, "copyId"), key(c), await c.req.json()); return c.json(opened, opened.files ? 200 : 409); }));
+  app.post("/v1/report-copies/:copyId/openings", limit, c => run(c, async (s, who) => { const opened = await s.openReportCopy(who, uuid(c, "copyId"), key(c), await c.req.json()); return opened.files ? c.json(opened) : c.json({ ...opened, error: opened.outcome }, 409); }));
   app.post("/v1/report-copies/:copyId/acknowledgment", limit, c => run(c, async (s, who) => c.json(await s.acknowledgeReportNotice(who, uuid(c, "copyId"), key(c)))));
 }

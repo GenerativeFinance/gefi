@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { z } from "zod";
 import { cashCall, formatMinor, projectsResponse } from "@/lib/m8/authorized-cash";
-import { acknowledgedResponse, AUDIENCE, copyResponse, explain, idList, impactResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse, type InboxCopy, type Projection, type Report } from "@/lib/m8/institutional-reports";
+import { endsReading, acknowledgedResponse, AUDIENCE, copyResponse, explain, idList, impactResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse, type InboxCopy, type Projection, type Report } from "@/lib/m8/institutional-reports";
 import { StatePanel } from "./state-panel";
 
 const day = (iso: string) => iso.slice(0, 10);
@@ -36,7 +36,7 @@ export function InstitutionalReports() {
 
   useEffect(() => { void cashCall("/v1/financial/cash-projects", projectsResponse).then(result => { if (result.ok) setProjects(result.data.projectIds); else { setProjects([]); if (result.status !== 403) setError(result.error); } }); }, []);
   /** A refused read clears what was shown: the reader may no longer be allowed to see it. A refused action does not. */
-  const refuse = (code: string, status: number) => { setError(code); setMessage(""); if ([401, 404, 410, 503].includes(status)) { setReport(null); setPreview(null); } };
+  const refuse = (code: string, status: number, reading = true) => { setError(code); setMessage(""); if (endsReading(status, code, reading)) { setReport(null); setPreview(null); } };
 
   async function choose(id: string) {
     const epoch = ++selection.current;
@@ -59,7 +59,7 @@ export function InstitutionalReports() {
     const result = await post(path, reportResponse, body);
     setBusy(false);
     if (selection.current !== epoch) return;
-    if (!result.ok) return refuse(result.error, result.status);
+    if (!result.ok) return refuse(result.error, result.status, false);
     setReport(result.data); setPreview(null); setMessage(done);
     const list = await cashCall(base, reportsResponse);
     if (selection.current === epoch && list.ok) setReports(list.data.reports);
@@ -73,7 +73,7 @@ export function InstitutionalReports() {
     const result = await post(`/v1/projects/${encodeURIComponent(projectId)}/run-impacts/${report!.source.runId}/${kind}`, impactResponse, body);
     setBusy(false);
     if (selection.current !== epoch) return;
-    if (!result.ok) return setError(result.error);
+    if (!result.ok) return refuse(result.error, result.status, false);
     await open(id);
     const { held, reports: affected, fundingApplicationIds } = result.data;
     setMessage(held ? `Error recorded. It affects ${affected.length} ${affected.length === 1 ? "report" : "reports"} and ${fundingApplicationIds.length} funding ${fundingApplicationIds.length === 1 ? "application" : "applications"}.` : "Error cleared.");

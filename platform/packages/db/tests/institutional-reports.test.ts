@@ -90,11 +90,15 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect(conditional.body).toMatchObject({ status: "not_released", blocked: ["report_conditions_open"], review: { conditions: [{ id: "deposit", state: "open", statement: "Deposit received", amount }], dissent: [{ reviewerId: id("audit"), rationale: "Receipts look optimistic" }] } });
     const evidence = { kind: "evidence_for_condition", rationale: "Statement read", conditionId: "deposit", occurredAt: "2026-06-01T00:00:00Z", evidenceDigest: sha("statement") };
     expect((await decide("risk", report.reportId, { ...evidence, amount: { ...amount, minor: "40000" } })).body.blocked).toEqual(["report_reassessment_required"]);
+    // The right amount afterwards does not undo that. The reviewer who set the condition decides again, and it needs new evidence.
+    expect((await decide("risk", report.reportId, { ...evidence, amount })).body.blocked).toEqual(["report_reassessment_required"]);
+    const again = approve(report.subjectDigest, { decision: "approve_with_conditions", rationale: "The first statement was a draft", conditions: [{ id: "deposit", statement: "Deposit received", dueAt: "2098-01-01T00:00:00Z", amount }] });
+    expect((await decide("risk", report.reportId, again)).body.blocked).toEqual(["report_conditions_open"]);
     const met = await decide("risk", report.reportId, { ...evidence, amount });
     expect(met.body).toMatchObject({ status: "released", review: { dissent: [{ reviewerId: id("audit"), decision: "reject" }] } });
     expect((await decide("chair", report.reportId, { kind: "retract", rationale: "I missed a payment" })).body).toMatchObject({ status: "not_released", blocked: ["report_pending"] });
     expect((await decide("chair", report.reportId, approve(report.subjectDigest, { decision: "request_changes", rationale: "Explain June" }))).body.review.dissent).toHaveLength(2);
-    expect((await read(report.reportId)).review.decisions.map((d: { decision: string }) => d.decision)).toEqual(["reject", "approve", "approve_with_conditions", "request_changes"]);
+    expect((await read(report.reportId)).review.decisions.map((d: { decision: string }) => d.decision)).toEqual(["reject", "approve", "approve_with_conditions", "approve_with_conditions", "request_changes"]);
   });
 
   it("refuses a report from an unapproved run, another project's run, a small panel or the preparer's own review", async () => {
@@ -137,7 +141,7 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     for (const label of ["Opening cash", "Total receipts", "Headroom", "Less: cash threshold"]) expect(everything).not.toContain(label);
     expect(everything).toContain("Closing cash");
     expect((await open("bank", copy.copyId)).body).toEqual({ error: "report_copy_not_found" });
-    expect((await open("board", copy.copyId, undefined, "resale")).body).toEqual({ copyId: copy.copyId, outcome: "purpose_mismatch", files: null });
+    expect((await open("board", copy.copyId, undefined, "resale")).body).toEqual({ copyId: copy.copyId, outcome: "purpose_mismatch", files: null, error: "purpose_mismatch" });
     expect((await read(reportId)).copies[0]).toMatchObject({ openings: 1, refusedOpenings: 1 });
     expect((await admin`select count(*)::int n from audit_events where kind = 'report.copy.refused' and actor_id = ${id("bank")}`)[0]!.n).toBe(1);
     // The audit feed follows project access and never repeats an amount.
@@ -156,6 +160,127 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect(await call("finance", "POST", `${path}/${made.body.reportId}/copies`, copyRequest())).toEqual({ status: 409, body: { error: "report_redistribution_not_permitted" } });
   });
 
+  /** Everything stored and served by one copy request, or why it was refused. */
+  const offer = async (reportId: string, allowedFigureIds: string[], change: object = {}) => call("finance", "POST", `${reports}/${reportId}/copies`, copyRequest({ allowedFigureIds, recipientId: id("reader"), ...change }));
+
+  it("does not let two copies give away together what one may not", async () => {
+    const run = await approvedRun(call, "base", "run-two-copies"), { reportId } = await released(run), refused = { status: 409, body: { error: "report_withheld_value_derivable", figureIds: ["payments"] } };
+    expect(await offer(reportId, ["opening", "receipts", "closing", "lowest"])).toEqual(refused);
+    const first = (await offer(reportId, ["opening", "receipts"])).body.copies.at(-1);
+    expect(await offer(reportId, ["closing", "lowest"])).toEqual(refused);
+    // Another report from the same run is no way round it, and another reader is not affected.
+    const { reportId: other } = await released(run, { audience: "risk" });
+    expect((await offer(other, ["closing", "lowest"])).body.figureIds).toContain("payments");
+    expect((await offer(reportId, ["closing", "lowest"], { recipientId: id("bank") })).status).toBe(201);
+    // Revoking an unopened copy frees its figures. Revoking an opened one does not.
+    const revoke = (copyId: string) => call("finance", "POST", `${reports}/${reportId}/copies/${copyId}/revocation`, { reason: "Other figures" });
+    await revoke(first.copyId);
+    const second = (await offer(reportId, ["closing", "lowest"])).body.copies.at(-1);
+    await call("chair", "POST", `${reports}/${reportId}/copies/${second.copyId}/decisions`, { copyDigest: second.copyDigest, decision: "approve", rationale: "Right figures" });
+    expect((await open("reader", second.copyId)).status).toBe(200);
+    await revoke(second.copyId);
+    expect(await offer(reportId, ["opening", "receipts"])).toEqual(refused);
+  });
+
+  const access = (person: Person, on: boolean) => admin`update domain_project_grants set revoked_at = case when ${on}::boolean then null else now() end where user_id = ${id(person)} and project_id = ${PROJECT}`;
+
+  it("lets dissent that was taken back stay back when its author loses access", async () => {
+    const three = { reviewerIds: [id("chair"), id("risk"), id("audit")] }, rejects = (report: { subjectDigest: string }) => approve(report.subjectDigest, { decision: "reject", rationale: "Receipts look optimistic" });
+    const retracted = await create(base, three), replaced = await create(base, { ...three, dissent: "recorded" }), standing = await create(base, three);
+    for (const report of [retracted, replaced, standing]) { await decide("audit", report.reportId, rejects(report)); for (const person of ["chair", "risk"] as const) await decide(person, report.reportId, approve(report.subjectDigest)); }
+    await decide("audit", retracted.reportId, { kind: "retract", rationale: "I misread the file" });
+    await decide("audit", replaced.reportId, approve(replaced.subjectDigest));
+    await access("audit", false);
+    for (const report of [retracted, replaced]) expect(await read(report.reportId)).toMatchObject({ status: "released", review: { dissent: [], approvals: [id("chair"), id("risk")].sort() } });
+    expect((await read(standing.reportId)).blocked).toEqual(["report_rejected"]);
+    await access("audit", true);
+  });
+
+  it("tells a reader again when something else happens after they confirmed a notice", async () => {
+    const run = await approvedRun(call, "base", "run-second-notice"), { reportId } = await released(run), copy = await shared(reportId), impact = `/v1/projects/${PROJECT}/run-impacts/${run.runId}`;
+    const confirm = (key?: string) => call("board", "POST", `/v1/report-copies/${copy.copyId}/acknowledgment`, undefined, key), notice = async () => (await read(reportId)).copies[0].notice?.state ?? null;
+    const hold = { cause: "source_error", materiality: "material", reason: "Checking the receipts" };
+    await open("board", copy.copyId);
+    await call("audit", "POST", `${impact}/holds`, hold);
+    expect((await confirm("first-notice")).body.noticeWaiting).toBe(false);
+    expect(await notice()).toBe("acknowledged");
+    await call("chair", "POST", `${impact}/releases`, { reason: "The receipts are right" });
+    expect(await notice()).toBeNull();
+    // The same error recorded again is a new event, although the reader has not opened the copy since.
+    await call("audit", "POST", `${impact}/holds`, hold);
+    expect(await notice()).toBe("waiting");
+    expect((await confirm()).body.noticeWaiting).toBe(false);
+    await call("chair", "POST", `${impact}/releases`, { reason: "Right again" });
+    expect((await open("board", copy.copyId)).status).toBe(200);
+    await call("finance", "POST", `${reports}/${reportId}/revisions`, { report: request(downside), reason: "Really wrong" });
+    expect(await notice()).toBe("waiting");
+    expect((await call("board", "GET", "/v1/report-copies")).body.copies.find((c: { copyId: string }) => c.copyId === copy.copyId)).toMatchObject({ state: "superseded", noticeWaiting: true });
+    // Sending the first confirmation again confirms nothing new.
+    expect((await confirm("first-notice")).body.noticeWaiting).toBe(true);
+    expect((await confirm()).body.noticeWaiting).toBe(false);
+    expect((await confirm()).body).toEqual({ error: "report_no_notice_waiting" });
+    // A later version is not a new event for this copy: its reader knows it was replaced.
+    await call("finance", "POST", `${reports}/${reportId}/revisions`, { report: request(base), reason: "Back to the first run" });
+    expect(await notice()).toBe("acknowledged");
+  });
+
+  it("lets only a person whose role reviews results record or clear an error", async () => {
+    const run = await approvedRun(call, "base", "run-role"), impact = `/v1/projects/${PROJECT}/run-impacts/${run.runId}`, hold = { cause: "source_error", materiality: "material", reason: "Wrong unit" };
+    expect((await call("risk", "POST", `${impact}/holds`, hold)).status).toBe(200);
+    await admin`update memberships set role = 'viewer' where user_id = ${id("audit")}`;
+    for (const [path, body] of [["releases", { reason: "Fine" }], ["holds", hold]] as const) expect(await call("audit", "POST", `${impact}/${path}`, body)).toEqual({ status: 403, body: { error: "reviewer_role_required" } });
+    await admin`update memberships set role = 'analyst' where user_id = ${id("audit")}`;
+    expect((await call("audit", "POST", `${impact}/releases`, { reason: "Fine" })).body.held).toBe(false);
+  });
+
+  it("answers about a copy as if it did not exist until it is approved, and to anyone but its reader", async () => {
+    const { reportId } = await released(base), unknown = { status: 404, body: { error: "report_copy_not_found" } }, confirm = (person: Person, copyId: string) => call(person, "POST", `/v1/report-copies/${copyId}/acknowledgment`);
+    const waiting = (await call("finance", "POST", `${reports}/${reportId}/copies`, copyRequest())).body.copies.at(-1).copyId;
+    expect([await confirm("board", waiting), await open("board", waiting)]).toEqual([unknown, unknown]);
+    const { copyId } = await shared(reportId);
+    await admin.begin(async sql => { await sql`set local role gefi_operator`; await sql`update domain_report_records set record = null where report_id = ${reportId} and kind = 'issue'`; });
+    expect([await open("bank", copyId), await confirm("bank", copyId)]).toEqual([unknown, unknown]);
+    expect(await open("board", copyId)).toEqual({ status: 410, body: { error: "report_content_deleted" } });
+    // One deleted report does not close the lists it was in.
+    expect((await call("board", "GET", "/v1/report-copies")).status).toBe(200);
+    const listed = await call("reader", "GET", reports);
+    expect(listed.status).toBe(200);
+    expect(listed.body.reports.map((r: { reportId: string }) => r.reportId)).not.toContain(reportId);
+  });
+
+  it("gives the same figures to a new panel, and refuses a revision that changes nothing", async () => {
+    const { reportId } = await released(base), revise = (change: object) => call("finance", "POST", `${reports}/${reportId}/revisions`, { report: request(base, change), reason: "A reviewer left" });
+    expect((await revise({ reviewerIds: [id("risk"), id("chair")] })).body).toEqual({ error: "report_unchanged" });
+    const moved = await revise({ reviewerIds: [id("chair"), id("audit")] });
+    expect(moved.body).toMatchObject({ revision: 2, blocked: ["report_pending"], revisions: [{}, { changes: [] }] });
+    for (const person of ["chair", "audit"] as const) await decide(person, reportId, approve(moved.body.subjectDigest));
+    expect((await read(reportId)).status).toBe("released");
+  });
+
+  it("stops a copy that was rejected, expired or approved by somebody who left, and stops the run's author from reviewing", async () => {
+    const { reportId } = await released(base, { reviewerIds: [id("chair"), id("risk"), id("audit")], dissent: "recorded" }), path = `${reports}/${reportId}/copies`;
+    const made = async (change: object = {}) => (await call("finance", "POST", path, copyRequest(change))).body.copies.at(-1) as { copyId: string; copyDigest: string };
+    const judge = (person: Person, copy: { copyId: string; copyDigest: string }, decision = "approve") => call(person, "POST", `${path}/${copy.copyId}/decisions`, { copyDigest: copy.copyDigest, decision, rationale: "Read" });
+    const refused = await made(); await judge("chair", refused); await judge("risk", refused, "reject");
+    expect((await open("board", refused.copyId)).body).toMatchObject({ outcome: "copy_rejected", files: null });
+    const left = await made(); await judge("audit", left);
+    expect((await open("board", left.copyId)).status).toBe(200);
+    await access("audit", false);
+    expect((await open("board", left.copyId)).body.outcome).toBe("awaiting_copy_approval");
+    await access("audit", true);
+    const short = await made({ expiresAt: new Date(Date.now() + 1500).toISOString() }); await judge("chair", short);
+    expect((await open("board", short.copyId, "before-expiry")).status).toBe(200);
+    await new Promise(resolve => setTimeout(resolve, 1600));
+    expect((await open("board", short.copyId, "before-expiry")).body).toMatchObject({ outcome: "expired", files: null });
+    expect((await open("board", short.copyId)).body).toMatchObject({ outcome: "expired", files: null });
+    // The person who made the run cannot sit on the panel, even when somebody else prepares the report.
+    await admin`update domain_project_grants set permissions = array_append(permissions, 'results:review') where user_id = ${id("finance")} and project_id = ${PROJECT}`;
+    expect((await call("audit", "POST", reports, request(base, { reviewerIds: [id("chair"), id("finance")] }))).body).toEqual({ error: "independent_current_reviewers_required" });
+    await admin`update domain_project_grants set permissions = array_remove(permissions, 'results:review') where user_id = ${id("finance")} and project_id = ${PROJECT}`;
+    // A member of another project of the organization reads neither the report nor its files through it.
+    for (const file of ["", "/files"]) expect(await call("reader", "GET", `/v1/projects/${INTERNAL}/reports/${reportId}${file}`)).toEqual({ status: 404, body: { error: "report_not_found" } });
+  });
+
   it("answers in the shapes the web page reads", async () => {
     const { reportId } = await released(base, { dissent: "recorded" }), copy = await shared(reportId), get = async (person: Person, path: string) => (await call(person, "GET", path)).body;
     const opened = (await open("board", copy.copyId)).body;
@@ -171,6 +296,12 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     const both = await Promise.all([open("board", copy.copyId, key), open("board", copy.copyId, key, undefined, elsewhere)]);
     expect(both.map(r => r.status).sort()).toEqual([200, 200]);
     expect((await read(reportId)).copies[0].openings).toBe(1);
+    // It counts once, and the audit log still shows that the file was handed over twice.
+    expect((await admin`select kind from audit_events where subject_id = ${reportId} and kind in ('report.opening.recorded', 'report.copy.served_again') order by kind`).map(row => row.kind)).toEqual(["report.copy.served_again", "report.opening.recorded"]);
+    // A key belongs to one person: somebody else's use of the same key is a request of its own.
+    const theirs = await shared(reportId, { recipientId: id("bank") });
+    expect((await open("bank", theirs.copyId, key)).status).toBe(200);
+    expect((await read(reportId)).copies.map((c: { openings: number }) => c.openings)).toEqual([1, 1]);
     expect(await open("board", copy.copyId, key, "other-purpose")).toEqual({ status: 409, body: { error: "idempotency_conflict" } });
     const again = "same-report", first = await call("finance", "POST", reports, request(base), again), repeat = await elsewhere("finance", "POST", reports, request(base), again);
     expect(repeat.body.reportId).toBe(first.body.reportId);
@@ -277,6 +408,23 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect(await write(opening)).toBe("accepted");
     expect(await write({ ...opening, actor_id: id("bank") })).toBe("23514");
     expect(await write({ ...opening, created_at: new Date("2099-01-01") })).toBe("23514");
+    // People outside the panel decide nothing, and a backdated opening does not get past the expiry.
+    expect(await write({ kind: "review", subject_digest: (await read(reportId)).subjectDigest, actor_id: id("bank") })).toBe("23514");
+    expect(await write({ kind: "copy_review", copy_id: copy.copyId, subject_digest: copy.copyDigest, outcome: "approve", actor_id: id("bank") })).toBe("23514");
+    const spent = await shared(reportId, { recipientId: id("bank"), expiresAt: new Date(Date.now() + 1200).toISOString() }), turned = await shared(reportId, { recipientId: id("reader") });
+    await call("chair", "POST", `${reports}/${reportId}/copies/${turned.copyId}/decisions`, { copyDigest: turned.copyDigest, decision: "reject", rationale: "On reflection, no" });
+    const latest = async () => { Object.assign(last!, (await admin`select * from domain_report_records where report_id = ${reportId} order by sequence desc limit 1`)[0]); };
+    await latest();
+    await new Promise(resolve => setTimeout(resolve, 1300));
+    expect(await write({ ...opening, copy_id: spent.copyId, subject_digest: spent.copyDigest, actor_id: id("bank"), created_at: new Date("2026-01-01") })).toBe("23514");
+    expect(await write({ ...opening, copy_id: turned.copyId, subject_digest: turned.copyDigest, actor_id: id("reader") })).toBe("23514");
+    const own = await approvedRun(call, "base", "run-direct"), held = await released(own), kept = await shared(held.reportId), impact = `/v1/projects/${PROJECT}/run-impacts/${own.runId}`;
+    const direct = async () => { const [end] = await admin`select * from domain_report_records where report_id = ${held.reportId} order by sequence desc limit 1`; return write({ ...opening, report_id: held.reportId, sequence: end!.sequence + 1, previous_digest: end!.record_digest, copy_id: kept.copyId, subject_digest: kept.copyDigest }); };
+    expect(await direct()).toBe("accepted");
+    await call("audit", "POST", `${impact}/holds`, { cause: "source_error", materiality: "material", reason: "Wrong unit" });
+    expect(await direct()).toBe("23514");
+    await call("chair", "POST", `${impact}/releases`, { reason: "Checked" });
+    expect(await direct()).toBe("accepted");
     expect(await write({ ...opening, subject_digest: sha("other") })).toBe("23514");
     expect(await write({ kind: "review", subject_digest: (await read(reportId)).subjectDigest, actor_id: id("finance") })).toBe("23514");
     await call("chair", "POST", `${reports}/${reportId}/questions`, { kind: "open", figureId: null, question: "Why?", material: false, assigneeId: id("finance"), role: "preparer", dueAt: "2098-01-01T00:00:00Z" });
@@ -305,6 +453,16 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect((await open("board", copy.copyId)).status).toBe(503);
     // Leave the other reports readable.
     await admin.begin(async sql => { await sql`set local session_replication_role = replica`; await sql`delete from domain_report_records where report_id = ${reportId}`; });
+  });
+
+  it("stops when a recorded error was edited to look like a release", async () => {
+    const run = await approvedRun(call, "base", "run-forged"), { reportId } = await released(run), impact = `/v1/projects/${PROJECT}/run-impacts/${run.runId}`, changed = { status: 503, body: { error: "report_history_changed" } };
+    await call("audit", "POST", `${impact}/holds`, { cause: "source_error", materiality: "material", reason: "Wrong unit" });
+    const as = (kind: string) => admin.begin(async sql => { await sql`set local session_replication_role = replica`; await sql`update domain_report_records set kind = ${kind} where report_id = ${`run-${run.runId}`}`; });
+    await as("release");
+    expect([await call("reader", "GET", impact), await call("reader", "GET", `${reports}/${reportId}`), await call("chair", "POST", `${impact}/releases`, { reason: "x" })]).toEqual([changed, changed, changed]);
+    await as("hold");
+    expect(await read(reportId)).toMatchObject({ blocked: ["source_held"] });
   });
 
   it("stops every delivery when the data provider withdraws its permission, and hands the result to the restore test", async () => {
