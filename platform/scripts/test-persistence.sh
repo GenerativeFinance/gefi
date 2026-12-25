@@ -161,6 +161,10 @@ TEST_GENUINE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_g
 docker exec "$container" createdb -U gefi gefi_migration_order_test
 TEST_MIGRATION_ORDER_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_migration_order_test" \
   run_suite postgres-migration-order tests/migration-order.test.ts
+# A connection PostgreSQL ends inside a transaction: the process survives and nothing reaches the next transaction.
+docker exec "$container" createdb -U gefi gefi_connection_loss_test
+TEST_CONNECTION_LOSS_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_connection_loss_test" \
+  run_suite postgres-connection-loss tests/connection-loss.test.ts
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do
