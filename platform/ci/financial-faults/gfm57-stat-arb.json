@@ -1,0 +1,498 @@
+{
+  "model": "GF-M57",
+  "module": "gefi_quant/stat_arb.py",
+  "producerVersion": "stat-arb-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "stat_arb.py",
+      "old": "        if ended:\n            raise NumericalError('RELISTING_NOT_SUPPORTED', field)\n",
+      "new": "        if ended:\n            raise NumericalError('RELISTING_NOT_SUPPORTED', field)\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "relisted",
+      "rule": "a price does not return after a gap",
+      "file": "stat_arb.py",
+      "old": "        if ended:\n            raise NumericalError('RELISTING_NOT_SUPPORTED', field)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "price-zero",
+      "rule": "prices are positive",
+      "file": "stat_arb.py",
+      "old": "        if p <= 0:",
+      "new": "        if p < 0:",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "return-base",
+      "rule": "a return divides by the first price",
+      "file": "stat_arb.py",
+      "old": "b / a - 1 for",
+      "new": "(b - a) / b for",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs",
+        "test_stat_arb.StatArbTests.test_multiple_testing_hand_references"
+      ]
+    },
+    {
+      "id": "bh-boundary",
+      "rule": "a value at its limit is rejected",
+      "file": "stat_arb.py",
+      "old": "if pvalues[i] <= alpha * rank / m:",
+      "new": "if pvalues[i] < alpha * rank / m:",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_benjamini_hochberg"
+      ]
+    },
+    {
+      "id": "bh-first-fail",
+      "rule": "the last value that passes counts",
+      "file": "stat_arb.py",
+      "old": "            cutoff = rank\n",
+      "new": "            cutoff = rank\n        else:\n            break\n",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_benjamini_hochberg"
+      ]
+    },
+    {
+      "id": "few-bars",
+      "rule": "a fit needs ten bars",
+      "file": "stat_arb.py",
+      "old": "if len(bars) < 10:",
+      "new": "if len(bars) < 9:",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_fits"
+      ]
+    },
+    {
+      "id": "fit-freedom",
+      "rule": "two values are fitted",
+      "file": "stat_arb.py",
+      "old": "/ (len(resid) - 2))",
+      "new": "/ len(resid))",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "perfect-fit",
+      "rule": "a perfect fit is not used",
+      "file": "stat_arb.py",
+      "old": "        if sd <= 1e-12:\n            continue\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_fits"
+      ]
+    },
+    {
+      "id": "tail",
+      "rule": "reversal is the low side",
+      "file": "stat_arb.py",
+      "old": "'pValueMeanReversion': normal_cdf(z)",
+      "new": "'pValueMeanReversion': normal_cdf(-z)",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs",
+        "test_stat_arb_limits.SharedRules.test_multiple_testing_controls"
+      ]
+    },
+    {
+      "id": "tail-scale",
+      "rule": "more bars give more certainty",
+      "file": "stat_arb.py",
+      "old": "z = rho * math.sqrt(len(resid))",
+      "new": "z = rho",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs",
+        "test_stat_arb_limits.SharedRules.test_multiple_testing_controls"
+      ]
+    },
+    {
+      "id": "window-late",
+      "rule": "the signal ends at its own bar",
+      "file": "stat_arb.py",
+      "old": "rs = [rets[name][u] for u in range(t - window + 1, t + 1)]",
+      "new": "rs = [rets[name][u] for u in range(t - window + 2, t + 2)]",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_delisting_forced_exit_and_costs",
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs",
+        "test_stat_arb.StatArbTests.test_weight_identities_hand_reference",
+        "test_stat_arb_causal.CausalStatArbTests.test_borrow_refusal_and_delayed_fill_use_actual_fill_bar",
+        "test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket",
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference",
+        "test_stat_arb_limits.HandMadeCases.test_weight_limit",
+        "test_stat_arb_limits.HandMadeCases.test_weights"
+      ]
+    },
+    {
+      "id": "window-scale",
+      "rule": "a longer window has a wider spread",
+      "file": "stat_arb.py",
+      "old": "(f['residualStd'] * math.sqrt(window))",
+      "new": "f['residualStd']",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_weights"
+      ]
+    },
+    {
+      "id": "threshold-boundary",
+      "rule": "a score at the limit counts",
+      "file": "stat_arb.py",
+      "old": "if abs(z) >= threshold:",
+      "new": "if abs(z) > threshold:",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_weights"
+      ]
+    },
+    {
+      "id": "momentum",
+      "rule": "winners are sold",
+      "file": "stat_arb.py",
+      "old": "scores[name] = -z",
+      "new": "scores[name] = z",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs",
+        "test_stat_arb.StatArbTests.test_weight_identities_hand_reference",
+        "test_stat_arb_causal.CausalStatArbTests.test_borrow_refusal_and_delayed_fill_use_actual_fill_bar",
+        "test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket",
+        "test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference",
+        "test_stat_arb_limits.HandMadeCases.test_only_shorts_need_shares",
+        "test_stat_arb_limits.HandMadeCases.test_weights"
+      ]
+    },
+    {
+      "id": "one-name",
+      "rule": "one name is no portfolio",
+      "file": "stat_arb.py",
+      "old": "if len(scores) < 2:",
+      "new": "if len(scores) < 1:",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: a single score less its own mean is zero, so the next check returns no portfolio either way. Acceptance is the owner's decision"
+    },
+    {
+      "id": "not-neutral",
+      "rule": "both sides are equal",
+      "file": "stat_arb.py",
+      "old": "raw = {k: v - mean for k, v in scores.items()}",
+      "new": "raw = dict(scores)",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_delisting_forced_exit_and_costs",
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs",
+        "test_stat_arb.StatArbTests.test_invalid_inputs_proof_and_immutability",
+        "test_stat_arb.StatArbTests.test_mean_reverting_names_survive_controls_more_often",
+        "test_stat_arb.StatArbTests.test_walk_forward_separation_and_nested_selection",
+        "test_stat_arb.StatArbTests.test_weight_identities_hand_reference",
+        "test_stat_arb_causal.CausalStatArbTests.test_first_heldout_delisting_cannot_change_training_or_threshold_scores",
+        "test_stat_arb_causal.CausalStatArbTests.test_full_replay_exposure_and_pnl_identities_and_input_immutability",
+        "test_stat_arb_causal.CausalStatArbTests.test_future_prices_cannot_change_an_earlier_signal_fill_or_pnl",
+        "test_stat_arb_causal.CausalStatArbTests.test_inner_formation_does_not_select_on_validation_survival",
+        "test_stat_arb_limits.HandMadeCases.test_weights",
+        "test_stat_arb_limits.SharedRules.test_chosen_limit",
+        "test_stat_arb_limits.SharedRules.test_multiple_testing_controls",
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "equal-scores",
+      "rule": "equal scores give no portfolio",
+      "file": "stat_arb.py",
+      "old": "    if gross <= 1e-15:\n        return {}\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.HandMadeCases.test_weight_limit",
+        "test_stat_arb_limits.HandMadeCases.test_weights"
+      ]
+    },
+    {
+      "id": "late-return",
+      "rule": "a result comes from the next bar",
+      "file": "stat_arb.py",
+      "old": "r = rets[k][t + 1]",
+      "new": "r = rets[k][t]",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_delisting_forced_exit_and_costs",
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "delist-zero",
+      "rule": "a delisting has its own return",
+      "file": "stat_arb.py",
+      "old": "                r = delist[k]\n",
+      "new": "                r = 0.0\n",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "short-long",
+      "rule": "only short sides are borrowed",
+      "file": "stat_arb.py",
+      "old": "sum(-v for v in w.values() if v < 0)",
+      "new": "sum(abs(v) for v in w.values())",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "delist-carry",
+      "rule": "a delisted name is not carried",
+      "file": "stat_arb.py",
+      "old": "w_prev = {k: v for k, v in w.items() if k not in delisted}",
+      "new": "w_prev = dict(w)",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "trade-first",
+      "rule": "the first purchase costs something",
+      "file": "stat_arb.py",
+      "old": "net = pnl - cost * turnover",
+      "new": "net = pnl - cost * (turnover if w_prev else 0)",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_delisting_forced_exit_and_costs",
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "market-gap",
+      "rule": "the market has every price",
+      "file": "stat_arb.py",
+      "old": "        raise NumericalError('MARKET_GAP', 'market')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "id-twice",
+      "rule": "a name appears once",
+      "file": "stat_arb.py",
+      "old": "            raise NumericalError('DUPLICATE_ID', 'assets.id')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "late-listing",
+      "rule": "every name starts at the first bar",
+      "file": "stat_arb.py",
+      "old": "            raise NumericalError('LISTING_AFTER_START_NOT_SUPPORTED', 'assets.prices')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "no-delist-return",
+      "rule": "a delisting needs its return",
+      "file": "stat_arb.py",
+      "old": "        if None in prices and a['delistingReturn'] is None:\n            raise NumericalError('DELISTING_RETURN_REQUIRED', 'assets.delistingReturn')\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs",
+        "test_stat_arb.StatArbTests.test_invalid_inputs_proof_and_immutability"
+      ]
+    },
+    {
+      "id": "control-name",
+      "rule": "one of three controls",
+      "file": "stat_arb.py",
+      "old": "        raise NumericalError('MULTIPLE_TESTING_CONTROL', 'multipleTesting.control')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_invalid_inputs_proof_and_immutability",
+        "test_stat_arb_limits.SharedRules.test_prices"
+      ]
+    },
+    {
+      "id": "train-test",
+      "rule": "the test follows the training",
+      "file": "stat_arb.py",
+      "old": "            raise NumericalError('TRAIN_TEST_OVERLAP', 'folds')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs",
+        "test_stat_arb.StatArbTests.test_invalid_inputs_proof_and_immutability"
+      ]
+    },
+    {
+      "id": "tests-overlap",
+      "rule": "test periods do not overlap",
+      "file": "stat_arb.py",
+      "old": "            raise NumericalError('TEST_RANGES_OVERLAP', 'folds')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "short-train",
+      "rule": "training needs ten bars before the check",
+      "file": "stat_arb.py",
+      "old": "if tr1 - tr0 <= inner + 10 or",
+      "new": "if",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "short-test",
+      "rule": "a test has at least two bars",
+      "file": "stat_arb.py",
+      "old": " or te1 - te0 < 2 or",
+      "new": " or",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "short-window",
+      "rule": "the first signal has its history",
+      "file": "stat_arb.py",
+      "old": " or tr0 < window:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "last-end",
+      "rule": "the last test end is kept",
+      "file": "stat_arb.py",
+      "old": "        last_test_end = te1\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_periods"
+      ]
+    },
+    {
+      "id": "inner-leak",
+      "rule": "the first fit leaves the check out",
+      "file": "stat_arb.py",
+      "old": "inner_fits = fit_names(listed, rets, market, tr0, tr1 - inner)",
+      "new": "inner_fits = fit_names(listed, rets, market, tr0, tr1)",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "choose-test",
+      "rule": "the limit is chosen before the test",
+      "file": "stat_arb.py",
+      "old": "rows = simulate(inner_fits, rets, market, delist, tr1 - inner, tr1, window, th, cost, borrow)",
+      "new": "rows = simulate(inner_fits, rets, market, delist, te0, te1, window, th, cost, borrow)",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "choose-worst",
+      "rule": "the best limit is chosen",
+      "file": "stat_arb.py",
+      "old": "chosen = max(scored",
+      "new": "chosen = min(scored",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_walk_forward_separation_and_nested_selection",
+        "test_stat_arb_limits.SharedRules.test_chosen_limit"
+      ]
+    },
+    {
+      "id": "choose-tie",
+      "rule": "equal limits take the lowest",
+      "file": "stat_arb.py",
+      "old": "-s['threshold']))",
+      "new": "s['threshold']))",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_chosen_limit"
+      ]
+    },
+    {
+      "id": "fit-test",
+      "rule": "the last fit leaves the test out",
+      "file": "stat_arb.py",
+      "old": "fits = fit_names(listed, rets, market, tr0, tr1)\n",
+      "new": "fits = fit_names(listed, rets, market, tr0, te1)\n",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs",
+        "test_stat_arb.StatArbTests.test_walk_forward_separation_and_nested_selection"
+      ]
+    },
+    {
+      "id": "bonferroni",
+      "rule": "the limit is shared by all names",
+      "file": "stat_arb.py",
+      "old": "<= alpha / max(1, len(ordered))}",
+      "new": "<= alpha}",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_multiple_testing_controls"
+      ]
+    },
+    {
+      "id": "control-other",
+      "rule": "the chosen control is reported",
+      "file": "stat_arb.py",
+      "old": "            if name == control:",
+      "new": "            if name == 'none':",
+      "expectedFailingTests": [
+        "test_stat_arb_limits.SharedRules.test_multiple_testing_controls"
+      ]
+    },
+    {
+      "id": "beta-abs",
+      "rule": "exposure ignores its sign",
+      "file": "stat_arb.py",
+      "old": "sum(abs(v) for v in exposures) / len(exposures)",
+      "new": "sum(exposures) / len(exposures)",
+      "expectedFailingTests": [
+        "test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "relisted",
+      "price-zero",
+      "bh-boundary",
+      "bh-first-fail",
+      "few-bars",
+      "perfect-fit",
+      "window-scale",
+      "threshold-boundary",
+      "one-name",
+      "equal-scores",
+      "market-gap",
+      "id-twice",
+      "late-listing",
+      "tests-overlap",
+      "short-train",
+      "short-test",
+      "short-window",
+      "last-end",
+      "choose-tie",
+      "bonferroni",
+      "control-other"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_stat_arb_limits",
+      "test_stat_arb",
+      "test_stat_arb_causal"
+    ]
+  }
+}

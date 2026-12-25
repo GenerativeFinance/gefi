@@ -1,0 +1,413 @@
+{
+  "model": "GF-M72",
+  "module": "gefi_quant/sentiment_outcomes.py",
+  "producerVersion": "sentiment-outcomes-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "sentiment_outcomes.py",
+      "old": "for i in range(len(words) - k + 1))",
+      "new": "for i in range(len(words) - k + 1))",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "shingle-last",
+      "rule": "the last words count",
+      "file": "sentiment_outcomes.py",
+      "old": "for i in range(len(words) - k + 1))",
+      "new": "for i in range(len(words) - k))",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_any_copy_can_be_held_out",
+        "test_sentiment_limits.SplitRules.test_cutoff",
+        "test_sentiment_limits.SplitRules.test_parts_of_a_text",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_matches_slice1_when_no_near_duplicates_and_fixes_its_edit_leak",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_near_duplicate_group_moves_to_test",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_shingles_and_exact_jaccard_by_hand",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_threshold_compared_exactly",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_transitive_chain_moves_indirect_neighbour"
+      ]
+    },
+    {
+      "id": "shingle-exact",
+      "rule": "as many words as the size give one part",
+      "file": "sentiment_outcomes.py",
+      "old": "if len(words) < k:",
+      "new": "if len(words) <= k + 1:",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_parts_of_a_text"
+      ]
+    },
+    {
+      "id": "jaccard-min",
+      "rule": "the shared part is over both texts",
+      "file": "sentiment_outcomes.py",
+      "old": "F(len(a & b), len(a | b))",
+      "new": "F(len(a & b), min(len(a), len(b)))",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_near_duplicate_group_moves_to_test",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_shingles_and_exact_jaccard_by_hand",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_threshold_compared_exactly"
+      ]
+    },
+    {
+      "id": "threshold-one",
+      "rule": "identical texts can be required",
+      "file": "sentiment_outcomes.py",
+      "old": "if not 0 < threshold <= 1:",
+      "new": "if not 0 < threshold < 1:",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_any_copy_can_be_held_out",
+        "test_sentiment_limits.SplitRules.test_cutoff",
+        "test_sentiment_limits.SplitRules.test_training_leaves_later_texts_out",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_matches_slice1_when_no_near_duplicates_and_fixes_its_edit_leak"
+      ]
+    },
+    {
+      "id": "work",
+      "rule": "the comparison has a limit",
+      "file": "sentiment_outcomes.py",
+      "old": "    if sum(len(d['versions']) for d in licensed) > MAX_COMPARED_VERSIONS:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_outcomes"
+      ]
+    },
+    {
+      "id": "cutoff-boundary",
+      "rule": "the cutoff itself is a test",
+      "file": "sentiment_outcomes.py",
+      "old": "if members[0]['first'] >= cutoff else []\n        out",
+      "new": "if members[0]['first'] > cutoff else []\n        out",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_cutoff"
+      ]
+    },
+    {
+      "id": "holdout",
+      "rule": "a held out issuer is a test",
+      "file": "sentiment_outcomes.py",
+      "old": "reasons = ([] if holdout.isdisjoint(i for m in members for i in m['issuerIds']) else ['holdout_issuer'])",
+      "new": "reasons = []",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_any_copy_can_be_held_out",
+        "test_sentiment_limits.SplitRules.test_the_same_text_on_both_sides_is_refused",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_leakage_guard_is_hard_error",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_matches_slice1_when_no_near_duplicates_and_fixes_its_edit_leak",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_near_duplicate_group_moves_to_test",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_threshold_compared_exactly",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_transitive_chain_moves_indirect_neighbour"
+      ]
+    },
+    {
+      "id": "holdout-first",
+      "rule": "every member can be held out",
+      "file": "sentiment_outcomes.py",
+      "old": "holdout.isdisjoint(i for m in members for i in m['issuerIds'])",
+      "new": "holdout.isdisjoint(members[0]['issuerIds'])",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_any_copy_can_be_held_out"
+      ]
+    },
+    {
+      "id": "best-version",
+      "rule": "the closest versions count",
+      "file": "sentiment_outcomes.py",
+      "old": "            best = max((",
+      "new": "            best = min((",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_matches_slice1_when_no_near_duplicates_and_fixes_its_edit_leak"
+      ]
+    },
+    {
+      "id": "threshold-above",
+      "rule": "a pair at the limit counts",
+      "file": "sentiment_outcomes.py",
+      "old": "if best[0] >= threshold:",
+      "new": "if best[0] > threshold:",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_leakage_guard_is_hard_error",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_near_duplicate_group_moves_to_test",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_threshold_compared_exactly"
+      ]
+    },
+    {
+      "id": "group-any",
+      "rule": "one test text moves the group",
+      "file": "sentiment_outcomes.py",
+      "old": "test = any(x['sideBeforeGrouping'] == 'test' for x in cls)",
+      "new": "test = all(x['sideBeforeGrouping'] == 'test' for x in cls)",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_matches_slice1_when_no_near_duplicates_and_fixes_its_edit_leak",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_near_duplicate_group_moves_to_test",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_threshold_compared_exactly",
+        "test_sentiment_outcomes.NearDuplicateSplitTests.test_transitive_chain_moves_indirect_neighbour"
+      ]
+    },
+    {
+      "id": "late-text",
+      "rule": "training leaves later versions out",
+      "file": "sentiment_outcomes.py",
+      "old": "kept = [v for v in d['versions'] if side == 'test' or v[1] < cutoff]",
+      "new": "kept = list(d['versions'])",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_training_leaves_later_texts_out"
+      ]
+    },
+    {
+      "id": "cutoff-text",
+      "rule": "a version at the cutoff is left out",
+      "file": "sentiment_outcomes.py",
+      "old": "if side == 'test' or v[1] < cutoff]",
+      "new": "if side == 'test' or v[1] <= cutoff]",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_training_leaves_later_texts_out"
+      ]
+    },
+    {
+      "id": "leak-check",
+      "rule": "no text is on both sides",
+      "file": "sentiment_outcomes.py",
+      "old": "        raise NumericalError('CLUSTER_LEAKAGE', 'nearDuplicateSplit')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_the_same_text_on_both_sides_is_refused"
+      ]
+    },
+    {
+      "id": "kind-exact",
+      "rule": "equal texts have their own kind",
+      "file": "sentiment_outcomes.py",
+      "old": "'exact_duplicate_cluster' if len(cls[0]['members']) > 1 else 'singleton'",
+      "new": "'singleton'",
+      "expectedFailingTests": [
+        "test_sentiment_limits.SplitRules.test_any_copy_can_be_held_out"
+      ]
+    },
+    {
+      "id": "total-loss",
+      "rule": "losing everything is possible",
+      "file": "sentiment_outcomes.py",
+      "old": "if r < -1:",
+      "new": "if r <= -1:",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_largest_values"
+      ]
+    },
+    {
+      "id": "start",
+      "rule": "a return starts after the decision",
+      "file": "sentiment_outcomes.py",
+      "old": "if start <= at:",
+      "new": "if start < at:",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NetOutcomeTests.test_look_ahead_horizon_and_invalid_inputs",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "unknown-holding",
+      "rule": "a holding belongs to an issuer",
+      "file": "sentiment_outcomes.py",
+      "old": "            raise NumericalError('UNKNOWN_ISSUER', 'previousPositions.issuerId')",
+      "new": "            continue",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_outcomes"
+      ]
+    },
+    {
+      "id": "sign-zero",
+      "rule": "a score of zero gives no position",
+      "file": "sentiment_outcomes.py",
+      "old": "F((s > 0) - (s < 0))",
+      "new": "F(1 if s >= 0 else -1)",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_a_score_of_zero_gives_no_position"
+      ]
+    },
+    {
+      "id": "rank-mean",
+      "rule": "ranks are centred",
+      "file": "sentiment_outcomes.py",
+      "old": "return {i: x - mean for",
+      "new": "return {i: x for",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NetOutcomeTests.test_rank_rule_demeaned",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "cap-boundary",
+      "rule": "the largest cap is allowed",
+      "file": "sentiment_outcomes.py",
+      "old": "if not 0 < cap <= 10:",
+      "new": "if not 0 < cap < 10:",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_largest_values"
+      ]
+    },
+    {
+      "id": "cap-high",
+      "rule": "a cap is at most ten",
+      "file": "sentiment_outcomes.py",
+      "old": "if not 0 < cap <= 10:",
+      "new": "if not 0 < cap:",
+      "expectedFailingTests": [
+        "test_sentiment_limits.Refusals.test_outcomes"
+      ]
+    },
+    {
+      "id": "rate-boundary",
+      "rule": "the largest cost is allowed",
+      "file": "sentiment_outcomes.py",
+      "old": "if not 0 <= rate <= F(1, 10):",
+      "new": "if not 0 <= rate < F(1, 10):",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_largest_values"
+      ]
+    },
+    {
+      "id": "scale",
+      "rule": "weights add up to the cap",
+      "file": "sentiment_outcomes.py",
+      "old": "(cap * raw[i] / total if total else F(0))",
+      "new": "(cap * raw[i] / len(raw) if total else F(0))",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_a_score_of_zero_gives_no_position"
+      ]
+    },
+    {
+      "id": "flag-ignored",
+      "rule": "flagged issuers can be left out",
+      "file": "sentiment_outcomes.py",
+      "old": "'excluded_flagged' if s['flags'] and policy == 'exclude' else",
+      "new": "'excluded_flagged' if False else",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_a_score_of_zero_gives_no_position",
+        "test_sentiment_limits.OutcomeRules.test_largest_values",
+        "test_sentiment_outcomes.NetOutcomeTests.test_flat_when_everything_excluded",
+        "test_sentiment_outcomes.NetOutcomeTests.test_missing_return_for_positioned_issuer_is_unavailable",
+        "test_sentiment_outcomes.NetOutcomeTests.test_previous_positions_reduce_turnover",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute",
+        "test_sentiment_outcomes.NetOutcomeTests.test_sign_rule_with_both_flagged_policies"
+      ]
+    },
+    {
+      "id": "trade-signed",
+      "rule": "sales count as trades",
+      "file": "sentiment_outcomes.py",
+      "old": "turnover += abs(w - p)",
+      "new": "turnover += w - p",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_largest_values",
+        "test_sentiment_outcomes.NetOutcomeTests.test_flat_when_everything_excluded",
+        "test_sentiment_outcomes.NetOutcomeTests.test_missing_return_for_positioned_issuer_is_unavailable",
+        "test_sentiment_outcomes.NetOutcomeTests.test_previous_positions_reduce_turnover",
+        "test_sentiment_outcomes.NetOutcomeTests.test_rank_rule_demeaned",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute",
+        "test_sentiment_outcomes.NetOutcomeTests.test_sign_rule_with_both_flagged_policies"
+      ]
+    },
+    {
+      "id": "missing-zero",
+      "rule": "a missing return is not zero",
+      "file": "sentiment_outcomes.py",
+      "old": "gross = None if missing else sum((w * returns[i]",
+      "new": "gross = sum((w * returns.get(i, 0)",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NetOutcomeTests.test_missing_return_for_positioned_issuer_is_unavailable",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "missing-any",
+      "rule": "a missing return matters for positions only",
+      "file": "sentiment_outcomes.py",
+      "old": "if weights.get(i, 0) != 0 and i not in returns]",
+      "new": "if i not in returns]",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NetOutcomeTests.test_missing_return_for_positioned_issuer_is_unavailable"
+      ]
+    },
+    {
+      "id": "cost-free",
+      "rule": "the result pays the cost",
+      "file": "sentiment_outcomes.py",
+      "old": "net = None if gross is None else gross - cost",
+      "new": "net = gross",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_largest_values",
+        "test_sentiment_outcomes.NetOutcomeTests.test_flat_when_everything_excluded",
+        "test_sentiment_outcomes.NetOutcomeTests.test_missing_return_for_positioned_issuer_is_unavailable",
+        "test_sentiment_outcomes.NetOutcomeTests.test_previous_positions_reduce_turnover",
+        "test_sentiment_outcomes.NetOutcomeTests.test_rank_rule_demeaned",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute",
+        "test_sentiment_outcomes.NetOutcomeTests.test_sign_rule_with_both_flagged_policies"
+      ]
+    },
+    {
+      "id": "net-absolute",
+      "rule": "the net position keeps its sign",
+      "file": "sentiment_outcomes.py",
+      "old": "'netExposureExact': ratio(sum(weights.values(), F(0)))",
+      "new": "'netExposureExact': ratio(sum((abs(w) for w in weights.values()), F(0)))",
+      "expectedFailingTests": [
+        "test_sentiment_outcomes.NetOutcomeTests.test_rank_rule_demeaned",
+        "test_sentiment_outcomes.NetOutcomeTests.test_reference_study_specs_execute",
+        "test_sentiment_outcomes.NetOutcomeTests.test_sign_rule_with_both_flagged_policies"
+      ]
+    },
+    {
+      "id": "zero-count",
+      "rule": "scores of zero are counted",
+      "file": "sentiment_outcomes.py",
+      "old": "'zeroScore': sum(x == 0 for x in raw.values())",
+      "new": "'zeroScore': 0",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_a_score_of_zero_gives_no_position"
+      ]
+    },
+    {
+      "id": "contribution",
+      "rule": "a position shows what it earned",
+      "file": "sentiment_outcomes.py",
+      "old": "ratio(w * r)})",
+      "new": "ratio(w)})",
+      "expectedFailingTests": [
+        "test_sentiment_limits.OutcomeRules.test_a_score_of_zero_gives_no_position"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "shingle-exact",
+      "work",
+      "cutoff-boundary",
+      "holdout-first",
+      "late-text",
+      "cutoff-text",
+      "leak-check",
+      "kind-exact",
+      "total-loss",
+      "unknown-holding",
+      "sign-zero",
+      "cap-boundary",
+      "cap-high",
+      "rate-boundary",
+      "scale",
+      "zero-count",
+      "contribution"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_sentiment_limits",
+      "test_sentiment_outcomes"
+    ]
+  }
+}

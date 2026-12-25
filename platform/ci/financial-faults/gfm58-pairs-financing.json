@@ -1,0 +1,409 @@
+{
+  "model": "GF-M58",
+  "module": "gefi_quant/pairs_financing.py",
+  "producerVersion": "pairs-financing-ledger-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "pairs_financing.py",
+      "old": "sign = 1 if planned['direction'] == 'long_spread' else -1",
+      "new": "sign = 1 if planned['direction'] == 'long_spread' else -1",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "side",
+      "rule": "a high spread is sold",
+      "file": "pairs_financing.py",
+      "old": "sign = 1 if planned['direction'] == 'long_spread' else -1",
+      "new": "sign = 1",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs",
+        "test_pairs_financing.PairsFinancingTests.test_zero_terms_reproduce_existing_accepted_schedule_and_net_pnl"
+      ]
+    },
+    {
+      "id": "hedge-side",
+      "rule": "the hedge is on the other side",
+      "file": "pairs_financing.py",
+      "old": "'x': -sign * planned['hedgeRatio']}",
+      "new": "'x': sign * planned['hedgeRatio']}",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_first_recall_wins_when_several_bars_are_unavailable",
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_mid_trade_exits_at_recall_close_with_exact_costs",
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_short_leg_unavailable_at_entry_refuses_and_books_nothing",
+        "test_pairs_financing.PairsFinancingTests.test_borrow_recall_earns_prior_interval_then_liquidates_once",
+        "test_pairs_financing.PairsFinancingTests.test_entry_borrow_and_gross_refusal_create_no_cash_or_replacement",
+        "test_pairs_financing.PairsFinancingTests.test_independent_rational_fixed_quantity_notional_and_cost_reference",
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs",
+        "test_pairs_financing.PairsFinancingTests.test_zero_terms_reproduce_existing_accepted_schedule_and_net_pnl",
+        "test_pairs_limits.FinancingRules.test_rates_and_turnover_by_bar"
+      ]
+    },
+    {
+      "id": "exposure-net",
+      "rule": "the limit counts both sides",
+      "file": "pairs_financing.py",
+      "old": "entry_gross = sum(abs(qty[k])*prices[k][lo]",
+      "new": "entry_gross = sum(qty[k]*prices[k][lo]",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_exposure_limit_boundary_is_strictly_greater_than",
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_mid_trade_exits_at_recall_close_with_exact_costs",
+        "test_pairs_financing.PairsFinancingTests.test_borrow_recall_earns_prior_interval_then_liquidates_once",
+        "test_pairs_financing.PairsFinancingTests.test_entry_borrow_and_gross_refusal_create_no_cash_or_replacement",
+        "test_pairs_financing.PairsFinancingTests.test_independent_rational_fixed_quantity_notional_and_cost_reference",
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs",
+        "test_pairs_financing.PairsFinancingTests.test_zero_terms_reproduce_existing_accepted_schedule_and_net_pnl",
+        "test_pairs_limits.FinancingRules.test_rates_and_turnover_by_bar",
+        "test_pairs_limits.FinancingRules.test_slippage_and_refused_trades"
+      ]
+    },
+    {
+      "id": "borrow-long",
+      "rule": "only short sides are borrowed",
+      "file": "pairs_financing.py",
+      "old": "unavailable = [k for k in ('y','x') if qty[k] < 0 and not",
+      "new": "unavailable = [k for k in ('y','x') if not",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_long_leg_unavailability_never_refuses_or_recalls",
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs"
+      ]
+    },
+    {
+      "id": "exposure-ignored",
+      "rule": "the limit is enforced",
+      "file": "pairs_financing.py",
+      "old": "if unavailable or entry_gross > max_gross:",
+      "new": "if unavailable:",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_exposure_limit_boundary_is_strictly_greater_than",
+        "test_pairs_financing.PairsFinancingTests.test_entry_borrow_and_gross_refusal_create_no_cash_or_replacement",
+        "test_pairs_limits.FinancingRules.test_slippage_and_refused_trades"
+      ]
+    },
+    {
+      "id": "exposure-boundary",
+      "rule": "the limit itself is allowed",
+      "file": "pairs_financing.py",
+      "old": "entry_gross > max_gross:",
+      "new": "entry_gross >= max_gross:",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_exposure_limit_boundary_is_strictly_greater_than",
+        "test_pairs_financing.PairsFinancingTests.test_entry_borrow_and_gross_refusal_create_no_cash_or_replacement"
+      ]
+    },
+    {
+      "id": "recall-ignored",
+      "rule": "a recall closes the trade",
+      "file": "pairs_financing.py",
+      "old": "            if recalled:",
+      "new": "            if False:",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_first_recall_wins_when_several_bars_are_unavailable",
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_mid_trade_exits_at_recall_close_with_exact_costs",
+        "test_pairs_financing.PairsFinancingTests.test_borrow_recall_earns_prior_interval_then_liquidates_once",
+        "test_pairs_financing.PairsFinancingTests.test_current_entry_and_recall_availability_recovery_against_real_signal"
+      ]
+    },
+    {
+      "id": "recall-long",
+      "rule": "only short sides are recalled",
+      "file": "pairs_financing.py",
+      "old": "recalled = [k for k in ('y','x') if qty[k] < 0 and not",
+      "new": "recalled = [k for k in ('y','x') if not",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_long_leg_unavailability_never_refuses_or_recalls"
+      ]
+    },
+    {
+      "id": "recall-last",
+      "rule": "the first recall counts",
+      "file": "pairs_financing.py",
+      "old": "                hi, reason = t, 'borrow_recalled'\n                break",
+      "new": "                hi, reason = t, 'borrow_recalled'",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_mid_trade_exits_at_recall_close_with_exact_costs"
+      ]
+    },
+    {
+      "id": "exit-old-price",
+      "rule": "the exit uses its own prices",
+      "file": "pairs_financing.py",
+      "old": "prices[k][hi] for k",
+      "new": "prices[k][lo] for k",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_mid_trade_exits_at_recall_close_with_exact_costs",
+        "test_pairs_financing.PairsFinancingTests.test_borrow_recall_earns_prior_interval_then_liquidates_once",
+        "test_pairs_financing.PairsFinancingTests.test_independent_rational_fixed_quantity_notional_and_cost_reference",
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs",
+        "test_pairs_financing.PairsFinancingTests.test_zero_terms_reproduce_existing_accepted_schedule_and_net_pnl",
+        "test_pairs_limits.FinancingRules.test_rates_and_turnover_by_bar"
+      ]
+    },
+    {
+      "id": "slip-once",
+      "rule": "both ends slip",
+      "file": "pairs_financing.py",
+      "old": "slippage*exit_gross",
+      "new": "0.",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_mid_trade_exits_at_recall_close_with_exact_costs",
+        "test_pairs_financing.PairsFinancingTests.test_borrow_recall_earns_prior_interval_then_liquidates_once",
+        "test_pairs_financing.PairsFinancingTests.test_independent_rational_fixed_quantity_notional_and_cost_reference",
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs"
+      ]
+    },
+    {
+      "id": "exit-turnover",
+      "rule": "turnover counts both ends",
+      "file": "pairs_financing.py",
+      "old": "        rows[hi-start]['turnover'] += exit_gross\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_pairs_limits.FinancingRules.test_rates_and_turnover_by_bar"
+      ]
+    },
+    {
+      "id": "borrow-next",
+      "rule": "borrowing uses the opening price",
+      "file": "pairs_financing.py",
+      "old": "-qty[k]*prices[k][t]*terms[k]['borrowPerBar'][t]",
+      "new": "-qty[k]*prices[k][t+1]*terms[k]['borrowPerBar'][t]",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_mid_trade_exits_at_recall_close_with_exact_costs",
+        "test_pairs_financing.PairsFinancingTests.test_borrow_recall_earns_prior_interval_then_liquidates_once",
+        "test_pairs_financing.PairsFinancingTests.test_independent_rational_fixed_quantity_notional_and_cost_reference",
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs"
+      ]
+    },
+    {
+      "id": "borrow-first",
+      "rule": "borrowing uses the current price",
+      "file": "pairs_financing.py",
+      "old": "-qty[k]*prices[k][t]*terms",
+      "new": "-qty[k]*prices[k][lo]*terms",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_borrow_recall_earns_prior_interval_then_liquidates_once",
+        "test_pairs_financing.PairsFinancingTests.test_independent_rational_fixed_quantity_notional_and_cost_reference",
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs",
+        "test_pairs_limits.FinancingRules.test_rates_and_turnover_by_bar"
+      ]
+    },
+    {
+      "id": "borrow-rate",
+      "rule": "borrowing uses the current rate",
+      "file": "pairs_financing.py",
+      "old": "['borrowPerBar'][t] for",
+      "new": "['borrowPerBar'][lo] for",
+      "expectedFailingTests": [
+        "test_pairs_limits.FinancingRules.test_rates_and_turnover_by_bar"
+      ]
+    },
+    {
+      "id": "funding-rate",
+      "rule": "funding uses the current rate",
+      "file": "pairs_financing.py",
+      "old": "['fundingPerBar'][t] for",
+      "new": "['fundingPerBar'][lo] for",
+      "expectedFailingTests": [
+        "test_pairs_limits.FinancingRules.test_rates_and_turnover_by_bar"
+      ]
+    },
+    {
+      "id": "funding-short",
+      "rule": "only long sides are funded",
+      "file": "pairs_financing.py",
+      "old": "for k in ('y','x') if qty[k] > 0)",
+      "new": "for k in ('y','x'))",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_mid_trade_exits_at_recall_close_with_exact_costs",
+        "test_pairs_financing.PairsFinancingTests.test_borrow_recall_earns_prior_interval_then_liquidates_once",
+        "test_pairs_financing.PairsFinancingTests.test_independent_rational_fixed_quantity_notional_and_cost_reference",
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs",
+        "test_pairs_limits.FinancingRules.test_rates_and_turnover_by_bar"
+      ]
+    },
+    {
+      "id": "row-early",
+      "rule": "a result belongs to the bar it ends on",
+      "file": "pairs_financing.py",
+      "old": "row=rows[t+1-start]",
+      "new": "row=rows[t-start]",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_independent_rational_fixed_quantity_notional_and_cost_reference"
+      ]
+    },
+    {
+      "id": "net-slip",
+      "rule": "the result pays for slippage",
+      "file": "pairs_financing.py",
+      "old": "net=gross-entry_fee-exit_fee-entry_slip-exit_slip-borrow-funding",
+      "new": "net=gross-entry_fee-exit_fee-borrow-funding",
+      "expectedFailingTests": [
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_exposure_limit_boundary_is_strictly_greater_than",
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_first_recall_wins_when_several_bars_are_unavailable",
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_long_leg_unavailability_never_refuses_or_recalls",
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_mid_trade_exits_at_recall_close_with_exact_costs",
+        "test_pairs_delisting_and_borrow_boundaries.BorrowRefusalAndRecall.test_recall_on_scheduled_exit_bar_is_not_a_second_liquidation",
+        "test_pairs_financing.PairsFinancingTests.test_bar_trade_identities_input_immutability_and_unsupported_proof",
+        "test_pairs_financing.PairsFinancingTests.test_borrow_recall_earns_prior_interval_then_liquidates_once",
+        "test_pairs_financing.PairsFinancingTests.test_current_entry_and_recall_availability_recovery_against_real_signal",
+        "test_pairs_financing.PairsFinancingTests.test_entry_borrow_and_gross_refusal_create_no_cash_or_replacement",
+        "test_pairs_financing.PairsFinancingTests.test_future_prices_do_not_change_earlier_rows_and_delay_is_preserved",
+        "test_pairs_financing.PairsFinancingTests.test_independent_rational_fixed_quantity_notional_and_cost_reference",
+        "test_pairs_financing.PairsFinancingTests.test_negative_and_zero_hedges_finance_actual_signed_legs",
+        "test_pairs_limits.FinancingRules.test_rates_and_turnover_by_bar",
+        "test_pairs_limits.FinancingRules.test_slippage_and_refused_trades"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "rule": "trades and bars agree",
+      "file": "pairs_financing.py",
+      "old": "        raise NumericalError('TRADE_BAR_RECONCILIATION','schedule')",
+      "new": "        pass",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: trades and bars add up the same amounts, so they differ by rounding only. The check guards against later changes to the code. Acceptance is the owner's decision"
+    },
+    {
+      "id": "currency",
+      "rule": "a currency has three letters",
+      "file": "pairs_financing.py",
+      "old": "        raise NumericalError('INVALID_CURRENCY','currency')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_missing_zero_negative_bool_duplicate_and_budget_inputs"
+      ]
+    },
+    {
+      "id": "convention",
+      "rule": "one price convention is supported",
+      "file": "pairs_financing.py",
+      "old": "        raise NumericalError('PRICE_CONVENTION','priceConvention')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_financing"
+      ]
+    },
+    {
+      "id": "signal-proof",
+      "rule": "the signal asks for no proof",
+      "file": "pairs_financing.py",
+      "old": "if s['requestedAssurance']!='none':raise NumericalError('SIGNAL_ASSURANCE','signal.requestedAssurance')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_missing_zero_negative_bool_duplicate_and_budget_inputs"
+      ]
+    },
+    {
+      "id": "control-twice",
+      "rule": "a control appears once",
+      "file": "pairs_financing.py",
+      "old": "cp['id'] in ids:",
+      "new": "False:",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_missing_zero_negative_bool_duplicate_and_budget_inputs"
+      ]
+    },
+    {
+      "id": "work-limit",
+      "rule": "the work has a limit",
+      "file": "pairs_financing.py",
+      "old": "if work>MAX_WORK:raise",
+      "new": "if False:raise",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_missing_zero_negative_bool_duplicate_and_budget_inputs"
+      ]
+    },
+    {
+      "id": "available-length",
+      "rule": "availability covers every bar",
+      "file": "pairs_financing.py",
+      "old": "or len(t['borrowAvailable'])!=n or",
+      "new": "or",
+      "expectedFailingTests": [
+        "test_pairs_limits.RequestLimits.test_financing"
+      ]
+    },
+    {
+      "id": "available-type",
+      "rule": "availability is yes or no",
+      "file": "pairs_financing.py",
+      "old": " or any(type(v) is not bool for v in t['borrowAvailable']):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_missing_zero_negative_bool_duplicate_and_budget_inputs"
+      ]
+    },
+    {
+      "id": "rate-length",
+      "rule": "rates cover every bar",
+      "file": "pairs_financing.py",
+      "old": "or len(t[rate])!=n:raise",
+      "new": ":raise",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_missing_zero_negative_bool_duplicate_and_budget_inputs"
+      ]
+    },
+    {
+      "id": "basis-points",
+      "rule": "slippage is in basis points",
+      "file": "pairs_financing.py",
+      "old": "'slippageBps',0,1000)/10000",
+      "new": "'slippageBps',0,1000)/1000",
+      "expectedFailingTests": [
+        "test_pairs_limits.FinancingRules.test_slippage_and_refused_trades"
+      ]
+    },
+    {
+      "id": "refused-counted",
+      "rule": "refused trades are counted apart",
+      "file": "pairs_financing.py",
+      "old": "'refusedTrades':len(trades)-len(realized)",
+      "new": "'refusedTrades':len(trades)",
+      "expectedFailingTests": [
+        "test_pairs_limits.FinancingRules.test_slippage_and_refused_trades"
+      ]
+    },
+    {
+      "id": "fee-half",
+      "rule": "the fee is the one of the signal",
+      "file": "pairs_financing.py",
+      "old": "float(s['costPerUnitGross']),slippage",
+      "new": "float(s['costPerUnitGross'])/2,slippage",
+      "expectedFailingTests": [
+        "test_pairs_financing.PairsFinancingTests.test_zero_terms_reproduce_existing_accepted_schedule_and_net_pnl"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "exit-turnover",
+      "borrow-rate",
+      "funding-rate",
+      "reconcile",
+      "convention",
+      "available-length",
+      "basis-points",
+      "refused-counted"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "exit-turnover",
+      "borrow-rate",
+      "funding-rate",
+      "basis-points",
+      "refused-counted"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_pairs_limits",
+      "test_pairs_financing",
+      "test_pairs_delisting_and_borrow_boundaries"
+    ]
+  }
+}
