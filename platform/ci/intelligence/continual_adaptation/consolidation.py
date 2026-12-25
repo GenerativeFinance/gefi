@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 
 from ..canonical import SHA256, digest
 from .contracts import Refused, bounded, token
+from .paired import SCHEMA as REPORT
 
 EXPERIENCE = "gefi.int12.experience.v1"
 SELECTION = "gefi.int12.practice-selection.v1"
@@ -67,14 +68,30 @@ def consolidate(lessons, *, reproduced_receipts, reviewers, revoked, holdout):
     return {**body, "digest": digest(body)}
 
 
-def select(curriculum, experience, *, per_skill, revoked, holdout):
-    """Choose practice for each repeated gap, weakest skills first, from records that are still clean."""
+def _gap_evidence(curriculum, gap_reports):
+    """The series and task digests behind a curriculum, which leaves them out itself."""
+    reports = {}
+    for report in gap_reports:
+        _sealed(report, REPORT, "gap_report_integrity_failed")
+        reports[report["digest"]] = report
+    if set(reports) != set(curriculum["gap_reports"]):
+        raise Refused("curriculum_gap_reports_mismatch")
+    return {item for report in reports.values()
+            for item in (report["series_digest"], *(row["task_digest"] for row in report["population"]))}
+
+
+def select(curriculum, experience, *, gap_reports, per_skill, revoked, holdout):
+    """Choose practice for each repeated gap, weakest skills first, from records that are still clean.
+
+    `gap_reports` are the evaluation reports the curriculum was built from. They stay with the evaluator.
+    """
     if revoked is None or holdout is None:
         raise Refused("revocation_or_holdout_registry_unavailable")
     bounded(per_skill, 1, 64)
     _sealed(curriculum, "gefi.int12.curriculum.v1", "curriculum_integrity_failed")
     _sealed(experience, EXPERIENCE, "experience_integrity_failed")
-    if {curriculum["digest"], experience["digest"], *curriculum["gap_reports"]} & revoked:
+    if {curriculum["digest"], experience["digest"], *curriculum["gap_reports"],
+            *_gap_evidence(curriculum, gap_reports)} & revoked:
         raise Refused("curriculum_evidence_revoked")
     available = defaultdict(list)
     for record in experience["records"]:
@@ -100,10 +117,11 @@ def select(curriculum, experience, *, per_skill, revoked, holdout):
     return {**body, "digest": digest(body)}
 
 
-def recheck(selection, curriculum, experience, *, revoked, holdout):
+def recheck(selection, curriculum, experience, *, gap_reports, revoked, holdout):
     """Compare an issued selection with what current revocations and holdouts allow."""
     _sealed(selection, SELECTION, "selection_integrity_failed")
-    current = select(curriculum, experience, per_skill=selection["per_skill"], revoked=revoked, holdout=holdout)
+    current = select(curriculum, experience, gap_reports=gap_reports, per_skill=selection["per_skill"],
+                     revoked=revoked, holdout=holdout)
     if (selection["curriculum"], selection["experience"]) != (current["curriculum"], current["experience"]):
         raise Refused("selection_evidence_mismatch")
     stale = selection["digest"] in revoked or selection != current

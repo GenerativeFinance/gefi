@@ -163,6 +163,23 @@ def build() -> list[dict]:
         frozen = sorted(f["submissions"], key=lambda s: s["participant"])
         f["release_shares"] = {"r1": o.release_share(frozen, "r1"), "r2": {"f": "-3", "g": "0"}}
 
+    def release_row(state, noise=2.0):
+        def m(f):
+            replayed_release(f)
+            f["ledger"]["releases"][-1].update(state=state, noise_multiplier=noise)
+        return m
+
+    def cohort_of_two(f):
+        f["roster"], f["submissions"] = f["roster"][:2], f["submissions"][:2]
+
+    def shared_nonce(f):
+        s = by(f, p2)
+        s["nonce"] = by(f, "synthetic-p1")["nonce"]
+        resign(s)
+
+    def scope(field, value):
+        return lambda f: f["ledger"]["scope"].__setitem__(field, value)
+
     return [
         base(),
         case("recipient-dropout-one", recipients("r1", "r3")),
@@ -188,6 +205,18 @@ def build() -> list[dict]:
         case("recipient-dropout-two", recipients("r1")),
         case("recipient-lying-and-one-dropout", lying(("r1",))),
         case("malformed-release-share", malformed_release),
+        case("cancelled-release-replayed", release_row("cancelled_before_dispatch")),
+        case("release-replayed-with-less-noise", release_row("reserved", noise=100.0)),
+        case("ledger-unknown-state", release_row("dispatched")),
+        case("ledger-zero-noise", lambda f: f["ledger"]["releases"][0].__setitem__("noise_multiplier", 0)),
+        case("ledger-delta-above-one", scope("delta", 10.0)),
+        case("cohort-of-two", cohort_of_two),
+        case("roster-duplicate-participant", lambda f: f["roster"].append({**f["roster"][0], "weight": 1000})),
+        case("roster-zero-weight", lambda f: f["roster"][0].__setitem__("weight", 0)),
+        case("roster-weight-can-wrap-field", lambda f: f["roster"][0].__setitem__("weight", o.P)),
+        case("shared-nonce-in-round", shared_nonce),
+        case("share-superscript-digit", set_share("\u00b2", True)),
+        case("release-missing", lambda f: f.pop("release")),
         case("unsupported-contract", lambda f: f.__setitem__("contract", "gefi.oracle.federation-fixture.v0")),
     ]
 

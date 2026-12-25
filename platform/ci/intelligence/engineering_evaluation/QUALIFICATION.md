@@ -71,7 +71,7 @@ from the caller.
 
 | Operation | Who | Effect |
 | --- | --- | --- |
-| `record` | Evaluator | Stores one assessment. Holds or lowers the level, never raises it. Evidence is accepted once. |
+| `record` | Evaluator | Stores one assessment. Holds or lowers the level, never raises it. Evidence is accepted once, with its rows in plan order. |
 | `promote` | Human approver, distinct from the subject, evaluators and revokers | Raises the level, using only the newest clean assessment and no further than it supports. |
 | `withdraw` | Revoker | Revokes an observation, plan or assessment and lowers every subject that depended on it. |
 

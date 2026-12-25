@@ -151,12 +151,14 @@ class SelectionTests(unittest.TestCase):
         self.lessons = [lesson("weak", "credit"), lesson("strong-a", "credit", content="strong"),
                         lesson("strong-b", "credit", content="strong"), lesson("other", "valuation"),
                         lesson("unneeded", "liquidity")]
-        self.curriculum = curriculum([report(1, {"credit", "valuation"}), report(2, {"credit", "valuation"}),
-                                      report(3, {"credit"}), report(4, {"liquidity"})])
+        self.reports = [report(1, {"credit", "valuation"}), report(2, {"credit", "valuation"}),
+                        report(3, {"credit"}), report(4, {"liquidity"})]
+        self.curriculum = curriculum(self.reports)
         self.experience = experience(self.lessons)
 
     def choose(self, per_skill=1, revoked=(), holdout=()):
-        return select(self.curriculum, self.experience, per_skill=per_skill, revoked=set(revoked), holdout=set(holdout))
+        return select(self.curriculum, self.experience, gap_reports=self.reports,
+                      per_skill=per_skill, revoked=set(revoked), holdout=set(holdout))
 
     def test_weakest_skill_first_and_best_reproduced_lesson_first(self):
         result = self.choose()
@@ -170,7 +172,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_a_later_revocation_makes_the_issued_selection_stale(self):
         issued = self.choose()
-        context = {"revoked": set(), "holdout": set()}
+        context = {"gap_reports": self.reports, "revoked": set(), "holdout": set()}
         self.assertEqual(recheck(issued, self.curriculum, self.experience, **context)["state"], "current")
         first = self.lessons[1].practice
         for name, revoked, holdout, source in (
@@ -181,10 +183,12 @@ class SelectionTests(unittest.TestCase):
             ("new holdout", set(), {first.content_digest}, "weak"),
         ):
             with self.subTest(name=name):
-                result = recheck(issued, self.curriculum, self.experience, revoked=revoked, holdout=holdout)
+                result = recheck(issued, self.curriculum, self.experience, gap_reports=self.reports,
+                                 revoked=revoked, holdout=holdout)
                 self.assertEqual(result["state"], "stale")
                 self.assertEqual(result["replacement"]["skills"][0]["practice"][0]["source_id"], source)
-        withdrawn = recheck(issued, self.curriculum, self.experience, revoked={issued["digest"]}, holdout=set())
+        withdrawn = recheck(issued, self.curriculum, self.experience, gap_reports=self.reports,
+                            revoked={issued["digest"]}, holdout=set())
         self.assertEqual((withdrawn["state"], withdrawn["replacement"]), ("stale", None))
 
     def test_a_gap_without_a_clean_lesson_is_kept(self):
@@ -202,18 +206,38 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(chosen["skills"][0]["practice"][0]["source_id"], "weak")
         for revoked, holdout in ((None, set()), (set(), None)):
             with self.assertRaisesRegex(Refused, "revocation_or_holdout_registry_unavailable"):
-                select(self.curriculum, self.experience, per_skill=1, revoked=revoked, holdout=holdout)
+                select(self.curriculum, self.experience, gap_reports=self.reports,
+                       per_skill=1, revoked=revoked, holdout=holdout)
         for wrong in (None, self.experience):
             with self.assertRaisesRegex(Refused, "curriculum_integrity_failed"):
-                select(wrong, self.experience, per_skill=1, revoked=set(), holdout=set())
+                select(wrong, self.experience, gap_reports=self.reports, per_skill=1, revoked=set(), holdout=set())
         with self.assertRaisesRegex(Refused, "curriculum_integrity_failed"):
-            select({**self.curriculum, "skills": []}, self.experience, per_skill=1, revoked=set(), holdout=set())
+            select({**self.curriculum, "skills": []}, self.experience, gap_reports=self.reports,
+                   per_skill=1, revoked=set(), holdout=set())
         with self.assertRaisesRegex(Refused, "experience_integrity_failed"):
-            select(self.curriculum, {**self.experience, "records": []}, per_skill=1, revoked=set(), holdout=set())
+            select(self.curriculum, {**self.experience, "records": []}, gap_reports=self.reports,
+                   per_skill=1, revoked=set(), holdout=set())
         with self.assertRaisesRegex(Refused, "selection_integrity_failed"):
-            recheck({**issued, "per_skill": 2}, self.curriculum, self.experience, revoked=set(), holdout=set())
+            recheck({**issued, "per_skill": 2}, self.curriculum, self.experience, gap_reports=self.reports,
+                    revoked=set(), holdout=set())
         with self.assertRaisesRegex(Refused, "selection_evidence_mismatch"):
-            recheck(issued, self.curriculum, experience(self.lessons[:1]), revoked=set(), holdout=set())
+            recheck(issued, self.curriculum, experience(self.lessons[:1]), gap_reports=self.reports,
+                    revoked=set(), holdout=set())
+
+    def test_withdrawing_a_task_or_a_series_reaches_an_issued_selection(self):
+        issued = self.choose()
+        for identity in (self.reports[0]["population"][0]["task_digest"], self.reports[-1]["series_digest"]):
+            with self.assertRaisesRegex(Refused, "curriculum_evidence_revoked"):
+                recheck(issued, self.curriculum, self.experience, gap_reports=self.reports,
+                        revoked={identity}, holdout=set())
+
+    def test_the_gap_reports_must_be_the_ones_the_curriculum_used(self):
+        edited = {**self.reports[0], "series_digest": "0" * 64}
+        for reports, reason in ((self.reports[1:], "curriculum_gap_reports_mismatch"),
+                                ([*self.reports, report(9, {"credit"})], "curriculum_gap_reports_mismatch"),
+                                ([edited, *self.reports[1:]], "gap_report_integrity_failed")):
+            with self.assertRaisesRegex(Refused, reason):
+                select(self.curriculum, self.experience, gap_reports=reports, per_skill=1, revoked=set(), holdout=set())
 
 
 if __name__ == "__main__":

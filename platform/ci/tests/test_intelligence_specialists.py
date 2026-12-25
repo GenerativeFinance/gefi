@@ -16,7 +16,7 @@ DCF = {"currency": "USD", "flows_minor": ["-1000", "1100"], "periodic_rate": "0.
 
 def ref(name, *, content=None, **changes):
     method = d.TOOLS[name]
-    payload = canonical(content if content is not None else {"method": name})
+    payload = canonical(content if content is not None else {"synthetic_method": name})
     row = d.Reference("reference-" + name, REV, method.role, method.subrole, name, method.scope,
                       MODEL if method.scope == "model" else None, True, True,
                       hashlib.sha256(payload).hexdigest(), payload)

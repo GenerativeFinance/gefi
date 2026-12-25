@@ -32,7 +32,7 @@ IDENTITY = {"revision": SHA, "dirty": False, "source_sha256": "2" * 64, "runtime
 PASS = {"collected": 1, "passed": 1, "failed": 0, "skipped": 0}
 
 
-class NormalizedPublication(unittest.TestCase):
+class Publication(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -40,14 +40,16 @@ class NormalizedPublication(unittest.TestCase):
         self.source = root / "ci-results"
         self.output = root / "bundle"
 
-    def write(self, checks, identity=IDENTITY):
-        with patch.dict(os.environ, ENV, clear=True), patch.object(run, "identity", return_value=identity), \
+    def write(self, checks, identity=IDENTITY, lane="python"):
+        with patch.dict(os.environ, {**ENV, "GITHUB_JOB": lane}, clear=True), patch.object(run, "identity", return_value=identity), \
                 patch.object(run, "RESULTS", self.source), contextlib.redirect_stdout(io.StringIO()):
-            return run.write_report("python", checks)
+            return run.write_report(lane, checks)
 
     def read(self, name):
         return json.loads((self.output / name).read_bytes())
 
+
+class NormalizedPublication(Publication):
     def test_regular_lane_writer_bytes_and_receipts_verify(self):
         checks = [
             {"name": name, "status": "passed", "counts": PASS, "exit_code": 0}
@@ -61,7 +63,7 @@ class NormalizedPublication(unittest.TestCase):
         self.assertEqual(self.read("python.json")["producer"]["job_id"], ENV["CI_JOB_ID"])
         self.assertEqual(receipt["attribution"], ATTRIBUTION)
         self.assertEqual(set(path.name for path in self.output.iterdir()),
-                         {"artifact-manifest.json", "python.json", "coverage.json", "failure-fingerprints.json"})
+                         {"artifact-manifest.json", "assertions.json", "python.json", "coverage.json", "failure-fingerprints.json"})
         for item in receipt["artifacts"]:
             data = (self.output / item["path"]).read_bytes()
             self.assertEqual((item["sha256"], item["bytes"]), (hashlib.sha256(data).hexdigest(), len(data)))
@@ -118,6 +120,37 @@ class NormalizedPublication(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
 
+class FinancialPublication(Publication):
+    ATTRIBUTION = {**ATTRIBUTION, "job": "financial"}
+
+    def lane(self):
+        self.write([{"name": "financial-typescript", "status": "passed", "counts": PASS, "exit_code": 0}], lane="financial")
+        folder = self.source / "financial-conformance"
+        folder.mkdir()
+        return folder
+
+    def test_the_conformance_record_is_bound_to_the_job_and_names_its_files(self):
+        raw = json.dumps({"status": "failed", "stage": "typescript", "sourceRevision": SHA}).encode()
+        (self.lane() / "summary.json").write_bytes(raw)
+        publish(self.source, self.output, "financial", self.ATTRIBUTION)
+        record = self.read("financial-conformance.json")
+        self.assertEqual((record["state"], record["attribution"]), ("failed", self.ATTRIBUTION))
+        self.assertEqual(record["source"]["summary"]["sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertFalse((self.output / "summary.json").exists())
+        self.assertEqual(manifest.verify(self.output, self.ATTRIBUTION)["verdict"], "verified")
+
+    def test_absent_stale_or_malformed_evidence_is_recorded_and_never_passes(self):
+        folder = self.lane()
+        for number, (raw, state) in enumerate(((None, "evidence_missing"), (b"{", "rejected"),
+                (json.dumps({"status": "failed", "stage": "x", "sourceRevision": "3" * 40}).encode(), "rejected"))):
+            with self.subTest(raw=raw):
+                if raw is not None:
+                    (folder / "summary.json").write_bytes(raw)
+                self.output = self.output.with_name(f"bundle-{number}")
+                publish(self.source, self.output, "financial", self.ATTRIBUTION)
+                self.assertEqual(self.read("financial-conformance.json")["state"], state)
+
+
 class WorkflowSidecar(unittest.TestCase):
     def test_required_download_excludes_every_intelligence_sidecar(self):
         workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
@@ -140,7 +173,9 @@ class WorkflowSidecar(unittest.TestCase):
 
     def test_base_lanes_upload_sidecars_without_changing_normalized_artifact_paths(self):
         workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
-        for lane in BASE_LANES:
+        from intelligence.publish import LANES
+        self.assertEqual(LANES, (*BASE_LANES, "financial"))
+        for lane in LANES:
             with self.subTest(lane=lane):
                 start = workflow.index(f"  {lane}:\n")
                 end = workflow.index("\n  ", workflow.index("retention-days: 7", start) + len("retention-days: 7"))
@@ -150,7 +185,11 @@ class WorkflowSidecar(unittest.TestCase):
                 self.assertNotIn("intelligence.publish", normal)
                 self.assertIn(f"intelligence.publish --lane {lane}", workflow)
                 self.assertIn(f"platform-intelligence-{lane}-attempt-", workflow)
-        self.assertEqual(workflow.count("steps.intelligence.outcome == 'success'"), len(BASE_LANES))
+        self.assertEqual(workflow.count("steps.intelligence.outcome == 'success'"), len(LANES))
+        steps = workflow.split("      - name: Stage CI intelligence evidence (informational)\n")[1:]
+        self.assertEqual(len(steps), len(LANES))
+        for step in steps:  # neither the staging step nor its upload can fail a job
+            self.assertEqual(step[:step.index("retention-days: 7")].count("        continue-on-error: true\n"), 2)
 
     def test_required_downloads_each_lane_report_once_and_no_sidecar(self):
         """#1223: after a rerun, a sidecar of the failed attempt replaced the passing report on #1928."""

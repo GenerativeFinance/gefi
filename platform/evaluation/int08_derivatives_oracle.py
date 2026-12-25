@@ -69,7 +69,8 @@ def _d1(f, k, t, vol):
 
 def black76_price(f, k, d, t, vol, kind):
     _check(f, k, d, t, vol, kind)
-    if t == 0 or vol == 0:
+    f, k, d, t, vol = (float(x) for x in (f, k, d, t, vol))
+    if vol * math.sqrt(t) == 0:  # also when the product underflows binary64
         return intrinsic(f, k, d, kind)
     d1, s = _d1(f, k, t, vol)
     d2 = d1 - s
@@ -81,7 +82,8 @@ def black76_price(f, k, d, t, vol, kind):
 def black76_greeks(f, k, d, t, vol, kind):
     """Closed-form forward greeks; None at T = 0 or vol = 0 where the payoff kink has no derivative."""
     _check(f, k, d, t, vol, kind)
-    if t == 0 or vol == 0:
+    f, k, d, t, vol = (float(x) for x in (f, k, d, t, vol))
+    if vol * math.sqrt(t) == 0:
         return None
     d1, s = _d1(f, k, t, vol)
     pdf = norm_pdf(d1)
@@ -168,9 +170,12 @@ def crr_price(f, k, d, t, vol, kind, steps):
     _check(f, k, d, t, vol, kind)
     if not isinstance(steps, int) or isinstance(steps, bool) or steps < 1:
         raise OracleDomainError("steps")
+    f, k, d, t, vol = (float(x) for x in (f, k, d, t, vol))
     if t == 0 or vol == 0:
         return intrinsic(f, k, d, kind)
     u = math.exp(vol * math.sqrt(t / steps))
+    if u == 1.0:
+        raise OracleDomainError("vol too small for a binary64 tree")
     dn = 1.0 / u
     p = (1.0 - dn) / (u - dn)
     j = np.arange(steps + 1, dtype=float)
@@ -184,7 +189,11 @@ def crr_price(f, k, d, t, vol, kind, steps):
 # ---- Implied volatility ------------------------------------------------------------------------------------------
 
 def implied_vol(price, f, k, d, t, kind, max_vol=5.0, price_tol=1e-12, vol_tol=1e-12, max_iter=200):
-    """Bisection on [0, max_vol]. Returns (status, vol). Statuses are oracle-local and refuse, never clamp."""
+    """Bisection on [0, max_vol]. Returns (status, vol). Statuses are oracle-local and refuse, never clamp.
+
+    ``zero_volatility_boundary`` means that the binary64 price equals its lower bound. In the money, small positive
+    volatilities round to that same price, so 0.0 is then one consistent volatility and not an identified one.
+    """
     _check(f, k, d, t, 0.0, kind)
     if isinstance(price, bool) or not isinstance(price, (int, float)) or not math.isfinite(price):
         return "invalid_price", None

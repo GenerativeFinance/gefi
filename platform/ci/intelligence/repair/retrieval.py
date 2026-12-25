@@ -2,7 +2,8 @@
 
 from collections import Counter
 
-from intelligence.repair.history import DIGEST, OBSERVATION, REPAIR, SHA, Target, _matches, verify_observation, verify_repair
+from intelligence.repair.history import (DIGEST, OBSERVATION, REPAIR, SHA, Target, _matches, failing_revisions,
+                                         verify_observation, verify_repair)
 from intelligence.repo_index import index
 
 RANK = {"independently_reproduced_correction": 0, "unsuccessful_repair": 1, "merged_fix": 2, "proposed_fix": 3,
@@ -30,7 +31,8 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
 
     Admission and revocation sets come from the trusted catalog, outside artifact control.
     A stored lesson is anchored to the failure revision. The receipt records its fix revision separately.
-    A correction is withheld as contested when another admitted lesson records the same fix revision failing.
+    A correction is withheld as contested when another admitted lesson records the same fix revision failing,
+    also when that attempt started from another revision.
     `omitted` counts applicable lessons past the limit; contested fixes are found before the limit is applied.
     """
     if not _matches(SHA, revision) or type(limit) is not int or not 1 <= limit <= 20:
@@ -41,7 +43,7 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
     current = locate(revision, target)
     if current is None:
         return {"state": "context_unavailable", "items": [], "correction": None, "contested": [], "omitted": 0, "excluded": {}}
-    items, excluded, seen = [], Counter(), set()
+    items, excluded, seen, failed = [], Counter(), set(), set()
     for lesson in lessons:
         try:
             receipt = lesson["receipt"]
@@ -62,6 +64,8 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
                 observed_revision = body["attribution"]["sha"]
             else:
                 raise ValueError("receipt_invalid")
+            if body["target"] == vars(target):
+                failed |= failing_revisions(body)
             if observed_revision != revision or lesson["locator"] != current or body["target"] != vars(target):
                 excluded["context_mismatch"] += 1
                 continue
@@ -75,7 +79,6 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
         items.append({"state": body["state"], "receipt": receipt, "locator": current})
     items.sort(key=lambda item: (RANK[item["state"]], item["receipt"]["receipt_sha256"]))
     visible = items[:limit]
-    failed = {item["receipt"]["after"]["revision"] for item in items if item["state"] == "unsuccessful_repair"}
     corrections = [item["receipt"] for item in items if item["state"] == "independently_reproduced_correction"]
     contested = {receipt["receipt_sha256"] for receipt in corrections if receipt["after"]["revision"] in failed}
     correction = next((item["receipt"]["receipt_sha256"] for item in visible
