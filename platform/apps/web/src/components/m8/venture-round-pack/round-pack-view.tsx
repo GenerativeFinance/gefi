@@ -4,6 +4,7 @@
 // and a range of further GF-M32 runs. The address names each run, so a reload or a shared link shows those runs and never a
 // newer one. Every figure is read back from the stored output after its digest was checked.
 import { noticeRefusal } from "@/lib/pilot-notice";
+import { guideHref } from "@/lib/site/model-guide-index";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cashForm, emptyCash, emptyPlan, emptyRound, planForm, planInput, roundForm, roundInput, runwayInput, unscaled,
@@ -166,6 +167,9 @@ function usePart<V extends PackVersion>(bench: Workbench | null, versionId: V, i
   return { ...part, phase, answered, send, clear: () => { setPart({ run: null, opened: false }); setPhase({ kind: "idle" }); } };
 }
 
+/** The guide opens beside the page, so typed inputs and results stay as they are (#1533). */
+const GUIDE_OF: Record<string, string> = { valuation: vcVersionId, runway: runwayVersionId, plan: planVersionId };
+
 function PartForm<V extends PackVersion>({ title, id, part, stale, canRun, parsed, button, copy, children }: { title: string; id: string; part: PartState<V>; stale: boolean; canRun: boolean; parsed: Parsed;
   button: string; copy: () => void; children: (errors: FieldError[]) => React.ReactNode }) {
   const [tried, setTried] = useState(false);
@@ -181,6 +185,7 @@ function PartForm<V extends PackVersion>({ title, id, part, stale, canRun, parse
   return (
     <form className="card col" style={{ gap: 14 }} onSubmit={submit} noValidate aria-labelledby={`${id}-h`} data-testid={`${id}-form`}>
       <h2 id={`${id}-h`} className="h3s">{title}</h2>
+      <p className="sm"><Link href={guideHref(GUIDE_OF[id]!, "inputs")} target="_blank">What to enter (opens in a new tab)</Link></p>
       {part.opened && part.run && <div className="st" data-state="G11-S20.reopened"><p>You are viewing a stored run. Its inputs cannot be edited.</p>
         {canRun && <button type="button" className="btn" style={tall} onClick={copy}>Copy these inputs to a new round</button>}</div>}
       <ErrorSummary id={`${id}-errors`} errors={errors} />
@@ -208,7 +213,7 @@ function Results<V extends PackVersion>({ id, title, part, stale, projectId, emp
         {refusal && <div className="st" data-state={refusal.state}><p className="b">{refusal.rule}</p><p>{refusal.message}</p><p className="sm mu">Run status: {run.status}. Code: <code>{refusal.code}</code></p>
           {refusal.field && !part.opened && <button type="button" className="btn" style={tall} onClick={() => focusField(refusal.field!)}>Go to the field to change</button>}</div>}
         {run.output && children(run)}
-        <p className="xs mu any">Stored run <Link href={recordHref(projectId, run.runId)} data-run={run.runId}>{run.runId}</Link> · {run.versionId} · {run.createdAt} · inputs entered by the caller</p>
+        <p className="xs mu any">Stored run <Link href={recordHref(projectId, run.runId)} data-run={run.runId}>{run.runId}</Link> · {run.versionId} · {run.createdAt} · inputs entered by the caller · <Link href={guideHref(run.versionId, "outputs")} target="_blank">What these figures mean (opens in a new tab)</Link></p>
       </>}
     </section>
   );
