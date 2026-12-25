@@ -1,0 +1,324 @@
+{
+  "model": "GF-M33",
+  "module": "gefi_quant/vc_portfolio_net.py",
+  "producerVersion": "vc-portfolio-net-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "vc_portfolio_net.py",
+      "old": "if not isinstance(entries, list) or len(entries) > 2000:",
+      "new": "if not isinstance(entries, list) or len(entries) > 2000:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "entry-limit",
+      "rule": "the number of entries has a limit",
+      "file": "vc_portfolio_net.py",
+      "old": "if not isinstance(entries, list) or len(entries) > 2000:",
+      "new": "if not isinstance(entries, list):",
+      "expectedFailingTests": [
+        "test_vc_net_limits.NetLimits.test_the_number_of_entries"
+      ]
+    },
+    {
+      "id": "entry-twice",
+      "rule": "an entry appears once",
+      "file": "vc_portfolio_net.py",
+      "old": "            raise NumericalError('DUPLICATE_FEE_ENTRY', 'feeLedger.id')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_fee_ledger_validation"
+      ]
+    },
+    {
+      "id": "last-day",
+      "rule": "an entry of the last day counts",
+      "file": "vc_portfolio_net.py",
+      "old": "        if when > asof:",
+      "new": "        if when >= asof:",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_fee_ledger_validation"
+      ]
+    },
+    {
+      "id": "first-day",
+      "rule": "an entry of the first day counts",
+      "file": "vc_portfolio_net.py",
+      "old": "        if when < start:",
+      "new": "        if when <= start:",
+      "expectedFailingTests": [
+        "test_vc_net_limits.NetLimits.test_the_first_day"
+      ]
+    },
+    {
+      "id": "future",
+      "rule": "later entries are refused",
+      "file": "vc_portfolio_net.py",
+      "old": "            raise NumericalError('LOOK_AHEAD', 'feeLedger.date')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_validation_and_propagated_errors",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_fee_ledger_validation",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "currency",
+      "rule": "an entry uses the fund currency",
+      "file": "vc_portfolio_net.py",
+      "old": "            raise NumericalError('FEE_CURRENCY_MISMATCH', 'feeLedger.currency')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_fee_ledger_validation",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "kind",
+      "rule": "kinds are known",
+      "file": "vc_portfolio_net.py",
+      "old": "            raise NumericalError('FEE_KIND', 'feeLedger.kind')",
+      "new": "            continue",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_fee_ledger_validation"
+      ]
+    },
+    {
+      "id": "trace-order",
+      "rule": "entries follow their dates",
+      "file": "vc_portfolio_net.py",
+      "old": "    trace.sort(key=lambda row: (row['date'], row['id']))\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_vc_net_limits.NetLimits.test_entries_follow_their_dates_and_names"
+      ]
+    },
+    {
+      "id": "permission-none",
+      "rule": "a refused permission is reported",
+      "file": "vc_portfolio_net.py",
+      "old": "        flags.append('data_permission_not_approved')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_benchmark_comparability_flags",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "permission-value",
+      "rule": "permissions are known",
+      "file": "vc_portfolio_net.py",
+      "old": "        raise NumericalError('BENCHMARK_PERMISSION', 'benchmark.dataPermission')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_benchmark_comparability_flags"
+      ]
+    },
+    {
+      "id": "benchmark-year",
+      "rule": "the year of a benchmark is checked",
+      "file": "vc_portfolio_net.py",
+      "old": "integer(b['vintage'], 1900, 9999, 'benchmark.vintage')",
+      "new": "None",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_benchmark_comparability_flags"
+      ]
+    },
+    {
+      "id": "unlevel",
+      "rule": "the two parts are compared",
+      "file": "vc_portfolio_net.py",
+      "old": "ratio(dpi + rvpi - tvpi)",
+      "new": "ratio(F(0))",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the two parts and their sum are computed from the same three numbers, so the difference is always zero. Acceptance is the owner's decision"
+    },
+    {
+      "id": "no-invest",
+      "rule": "a position needs an investment",
+      "file": "vc_portfolio_net.py",
+      "old": "[] if any(e['kind'] == 'invest' for e in source['events']) else ['no_invest_event']",
+      "new": "[]",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_cash_flow_coverage_reasons"
+      ]
+    },
+    {
+      "id": "zero-cash",
+      "rule": "an amount of zero is reported",
+      "file": "vc_portfolio_net.py",
+      "old": "if e['kind'] in CASH_KINDS and int(t['baseAmountMinor']) == 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_cash_flow_coverage_reasons",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "zero-writeoff",
+      "rule": "a write-off needs no amount",
+      "file": "vc_portfolio_net.py",
+      "old": "if e['kind'] in CASH_KINDS and int",
+      "new": "if int",
+      "expectedFailingTests": [
+        "test_vc_net_limits.NetLimits.test_a_write_off_needs_no_amount"
+      ]
+    },
+    {
+      "id": "opening",
+      "rule": "opening cash was paid in",
+      "file": "vc_portfolio_net.py",
+      "old": "paid = int(portfolio['openingCashMinor']) + sum(",
+      "new": "paid = sum(",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_cash_and_values",
+        "test_vc_net_limits.AttributionResiduals.test_the_fund_value",
+        "test_vc_net_limits.AttributionResiduals.test_the_net_multiple",
+        "test_vc_net_limits.NetLimits.test_the_first_day",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_full_write_off_leaves_nav_concentration_unavailable",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_infeasible_net_status_keeps_gross_attribution",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_net_chain_reuses_recorded_fee_bridge",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_portfolio_to_fund_identities",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_position_multiples_and_contributions",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_recycled_proceeds_deployment_above_one",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_zero_cost_position_retained_and_ties_kept",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_zero_paid_in_and_zero_invested_are_unavailable",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_carry_equal_to_distributions_boundary",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_empty_ledger_is_explicit_and_equals_gross",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_fee_ledger_validation",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_four_kind_bridge_hand_arithmetic",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_gross_is_unchanged_slice1_output",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_stale_mark_shares"
+      ]
+    },
+    {
+      "id": "clawback-limit",
+      "rule": "money back is at most the carry",
+      "file": "vc_portfolio_net.py",
+      "old": "    if clawback > carry:",
+      "new": "    if clawback >= carry and carry:",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_infeasible_carry_and_clawback_keep_records"
+      ]
+    },
+    {
+      "id": "clawback-over",
+      "rule": "more money back than carry is refused",
+      "file": "vc_portfolio_net.py",
+      "old": "    if clawback > carry:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_infeasible_carry_and_clawback_keep_records"
+      ]
+    },
+    {
+      "id": "carry-limit",
+      "rule": "carry can take every distribution",
+      "file": "vc_portfolio_net.py",
+      "old": "    elif carry - clawback > distributed:",
+      "new": "    elif carry - clawback >= distributed and carry:",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_carry_equal_to_distributions_boundary"
+      ]
+    },
+    {
+      "id": "empty-status",
+      "rule": "an empty list has its own status",
+      "file": "vc_portfolio_net.py",
+      "old": "'computed_provisional' if trace else 'computed_provisional_empty_fee_ledger'",
+      "new": "'computed_provisional'",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_empty_ledger_is_explicit_and_equals_gross",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "expenses",
+      "rule": "expenses are paid in too",
+      "file": "vc_portfolio_net.py",
+      "old": "net_paid = paid + fees + expenses",
+      "new": "net_paid = paid + fees",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_the_net_multiple",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_net_chain_reuses_recorded_fee_bridge",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_four_kind_bridge_hand_arithmetic",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_stale_mark_shares"
+      ]
+    },
+    {
+      "id": "clawback-sign",
+      "rule": "money back raises distributions",
+      "file": "vc_portfolio_net.py",
+      "old": "net_dist = distributed - carry + clawback",
+      "new": "net_dist = distributed - carry - clawback",
+      "expectedFailingTests": [
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_net_chain_reuses_recorded_fee_bridge",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_four_kind_bridge_hand_arithmetic",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_stale_mark_shares"
+      ]
+    },
+    {
+      "id": "fee-net",
+      "rule": "a fee counts over both amounts",
+      "file": "vc_portfolio_net.py",
+      "old": "'managementFees': F(-value * fees, paid * net_paid)",
+      "new": "'managementFees': F(-value * fees, paid * paid)",
+      "expectedFailingTests": [
+        "test_vc_net_limits.AttributionResiduals.test_the_net_multiple",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_net_chain_reuses_recorded_fee_bridge",
+        "test_vc_portfolio_attribution.VcPortfolioAttributionTests.test_reference_study_spec_executes",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_four_kind_bridge_hand_arithmetic",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_stale_mark_shares"
+      ]
+    },
+    {
+      "id": "bridge-residual",
+      "rule": "the steps are compared",
+      "file": "vc_portfolio_net.py",
+      "old": "ratio(net_tvpi - gross_tvpi - sum(components.values()))",
+      "new": "ratio(F(0))",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the steps add up to the difference by algebra, whatever the amounts. Acceptance is the owner's decision"
+    },
+    {
+      "id": "stale-share",
+      "rule": "old values are counted",
+      "file": "vc_portfolio_net.py",
+      "old": "ratio(F(stale, len(positions)))",
+      "new": "ratio(F(len(positions) - stale, len(positions)))",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "entry-limit",
+      "first-day",
+      "trace-order",
+      "unlevel",
+      "zero-writeoff",
+      "bridge-residual"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_vc_portfolio_net",
+      "test_vc_portfolio_attribution",
+      "test_vc_net_limits"
+    ]
+  }
+}

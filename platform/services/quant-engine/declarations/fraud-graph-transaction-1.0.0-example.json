@@ -1,0 +1,192 @@
+{
+  "entry": "gefi_quant.fraud_graph_transaction.score_transaction",
+  "input": {
+    "currency": "EUR",
+    "edges": [
+      {
+        "amountMinor": null,
+        "at": "2027-01-01T09:00:00Z",
+        "from": "account:a1",
+        "id": "e1",
+        "kind": "uses_device",
+        "tenantId": "example-tenant",
+        "to": "device:d1"
+      },
+      {
+        "amountMinor": null,
+        "at": "2027-01-01T10:00:00Z",
+        "from": "account:a2",
+        "id": "e2",
+        "kind": "uses_device",
+        "tenantId": "example-tenant",
+        "to": "device:d1"
+      },
+      {
+        "amountMinor": null,
+        "at": "2027-01-02T00:00:00Z",
+        "from": "account:a1",
+        "id": "e3",
+        "kind": "account_link",
+        "tenantId": "example-tenant",
+        "to": "account:a3"
+      },
+      {
+        "amountMinor": "1500",
+        "at": "2027-01-03T00:00:00Z",
+        "from": "account:a1",
+        "id": "e4",
+        "kind": "payment",
+        "tenantId": "example-tenant",
+        "to": "merchant:m1"
+      },
+      {
+        "amountMinor": "700",
+        "at": "2027-01-04T00:00:00Z",
+        "from": "account:a1",
+        "id": "e5",
+        "kind": "payment",
+        "tenantId": "example-tenant",
+        "to": "account:a2"
+      },
+      {
+        "amountMinor": "900",
+        "at": "2027-01-05T00:00:00Z",
+        "from": "account:a2",
+        "id": "e6",
+        "kind": "payment",
+        "tenantId": "example-tenant",
+        "to": "merchant:m1"
+      },
+      {
+        "amountMinor": "400",
+        "at": "2027-01-05T06:00:00Z",
+        "from": "account:a9",
+        "id": "e7",
+        "kind": "payment",
+        "tenantId": "example-tenant",
+        "to": "merchant:m1"
+      }
+    ],
+    "labels": [
+      {
+        "label": "legit",
+        "labelledAt": "2027-01-04T12:00:00Z",
+        "tenantId": "example-tenant",
+        "transactionId": "e4"
+      },
+      {
+        "label": "fraud",
+        "labelledAt": "2027-01-06T00:00:00Z",
+        "tenantId": "example-tenant",
+        "transactionId": "e5"
+      },
+      {
+        "label": "fraud",
+        "labelledAt": "2027-01-05T12:00:00Z",
+        "tenantId": "example-tenant",
+        "transactionId": "e6"
+      }
+    ],
+    "minorDigits": 2,
+    "requestedAssurance": "none",
+    "ruleBaseline": {
+      "thresholds": {
+        "componentSize": 5,
+        "fanIn": 1,
+        "fanOut": 2,
+        "sharedAccount": 1,
+        "sharedDevice": 1
+      },
+      "weights": {
+        "componentSize": 1,
+        "fanIn": 2,
+        "fanOut": 1,
+        "sharedAccount": 2,
+        "sharedDevice": 3
+      }
+    },
+    "tenantId": "example-tenant",
+    "transactionId": "e7"
+  },
+  "model": "GF-M10",
+  "output": {
+    "admittedEdges": 6,
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "096e0663e20ee4bc45d43ef073c9991edf7aa66628e59c19bc0f2de0b84f71fc",
+    "currency": "EUR",
+    "decision": "none: uncalibrated rule points for review ordering only",
+    "escalation": "not_supported_research_only",
+    "experimentStatus": "not_run",
+    "minorDigits": 2,
+    "model": "GF-M10",
+    "modelVersion": "fraud-graph-transaction-1.0.0",
+    "payerFeatures": {
+      "componentSize": 1,
+      "degree": 0,
+      "entity": "account:a9",
+      "entityType": "account",
+      "fanIn": 0,
+      "fanOut": 0,
+      "outflowMinor": "0",
+      "paymentsOut": 0,
+      "seen": false,
+      "sharedAccountLinks": 0,
+      "sharedDeviceLinks": 0
+    },
+    "payerHistory": "new",
+    "reasonCodes": [],
+    "riskEstimate": "not_supported_uncalibrated_rule_points_only",
+    "ruleBaseline": {
+      "thresholds": {
+        "componentSize": 5,
+        "fanIn": 1,
+        "fanOut": 2,
+        "sharedAccount": 1,
+        "sharedDevice": 1
+      },
+      "weights": {
+        "componentSize": 1,
+        "fanIn": 2,
+        "fanOut": 1,
+        "sharedAccount": 2,
+        "sharedDevice": 3
+      }
+    },
+    "ruleScore": 0,
+    "rules": {
+      "agreement": "every timed score, reason list and payer history must equal evaluate_time_split on the same config, else SCORE_MISMATCH",
+      "computeBound": "sum over sizes of edges * (repetitions + warmup) <= 2000000, else COMPUTE_BOUND before anything runs; a size stops early, and says so, after 30000000000 ns of timed work",
+      "decisionTiming": "perf_counter_ns around payer features + rule for one test payment, on a graph holding exactly the edges strictly before it; graph updates are excluded and timed per edge",
+      "labels": "validated as in fraud-graph-1.0.0 (tenant, known payment, not before the event) but never used in scoring",
+      "payerHistory": "established iff the payer appears in an admitted edge, else new (features of an unseen entity: zero links, componentSize 1)",
+      "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample",
+      "ruleScore": "sum over features k of weights[k] * [feature_k >= thresholds[k]] for the payer account",
+      "serviceLevel": "none claimed: timings depend on machine, load and Python build and are never asserted",
+      "syntheticGraph": "fraud-graph-latency-1.0.0 synthetic_config (declared sizes, split at half the edges)",
+      "transactionScoring": "a payment is scored from the payer features over edges with at strictly before the payment; an edge at the same instant as the payment is not admitted (strictly before), exactly as in evaluate_time_split"
+    },
+    "scoringKernelVersion": "fraud-graph-1.0.0",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "tenantId": "example-tenant",
+    "transaction": {
+      "amountMinor": "400",
+      "at": "2027-01-05T06:00:00Z",
+      "payee": "merchant:m1",
+      "payer": "account:a9",
+      "transactionId": "e7"
+    },
+    "units": {
+      "amounts": "minor currency units (integer string)",
+      "counts": "integers",
+      "degree": "distinct neighbouring entities (undirected, all edge kinds)",
+      "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+      "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample",
+      "rates": "exact ratios in [0,1]",
+      "ruleScore": "integer points",
+      "timestamps": "UTC, YYYY-MM-DDTHH:MM:SSZ"
+    },
+    "withheldEdgesAtOrAfterPayment": 1
+  },
+  "scope": "Observed fraud-graph-transaction-1.0.0 output on the authored synthetic fraud-graph-1.0.0 example edges, scoring their last payment. Not an independent oracle. No latency example is stored because timings are environment-dependent."
+}

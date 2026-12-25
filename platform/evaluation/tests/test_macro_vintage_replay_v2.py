@@ -3,9 +3,13 @@ from fractions import Fraction
 from hashlib import sha256
 from itertools import permutations
 import json
+from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 from macro_vintage_replay import PROTOCOL as V1_PROTOCOL
+import macro_vintage_replay_v2 as replay
 from macro_vintage_replay_v2 import PROTOCOL, calendar, last_target_release, run
 
 TARGETS = ('gdp_growth', 'inflation', 'unemployment')
@@ -92,6 +96,35 @@ class MacroVintageReplayV2Tests(unittest.TestCase):
         self.protocol['stress']['targetIds'] = ['unknown']
         with self.assertRaisesRegex(ValueError, 'undeclared target'):
             run(self.protocol, 'development')
+
+    def test_the_command_reproduces_both_retained_reports(self):
+        # CI fetches shallow history, so Git is replaced by the one object the command may ask for.
+        registered = '496ef20b6cebc678ff5279bdbbe8687964ba057c:platform/evaluation/protocols/gfm01-vintage-replay-v2.json'
+        self.assertEqual(sha256(PROTOCOL.read_bytes()).hexdigest(),
+                         '2871b3978a49a6ca5bbf1088a143cc3b4b8da600750ed029ef405f8028c03b91')
+        git = {('show', registered): PROTOCOL.read_bytes(), ('status', '--porcelain'): '', ('rev-parse', 'HEAD'): 'test'}
+        with tempfile.TemporaryDirectory() as folder:
+            for stage in ('development', 'final'):
+                out = Path(folder) / f'{stage}.json'
+                with self.subTest(stage=stage), mock.patch('builtins.print'), \
+                        mock.patch.object(replay, 'git_output', lambda *args, binary=False: git[args]), \
+                        mock.patch('sys.argv', ['replay', '--stage', stage, '--out', str(out)]):
+                    replay.main()
+                    actual = json.loads(out.read_bytes())
+                    retained = json.loads((PROTOCOL.parent.parent / 'results/gfm01-named-vintage-replay'
+                                           / f'{stage}-attempt-1.json').read_bytes())
+                    for report in (actual, retained):  # these describe the run, not its result
+                        for key in ('sourceRevision', 'environment', 'sourceSha256'):
+                            del report[key]
+                    self.assertEqual(actual, retained)
+
+    def test_the_command_refuses_a_protocol_that_differs_from_the_registered_bytes(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch('sys.stderr'), \
+                mock.patch.object(replay, 'git_output', lambda *args, binary=False: b'{}' if binary else ''), \
+                mock.patch('sys.argv', ['replay', '--stage', 'final', '--out', str(Path(folder) / 'out.json')]):
+            with self.assertRaises(SystemExit):
+                replay.main()
+            self.assertEqual(list(Path(folder).iterdir()), [])
 
     def test_v1_protocol_and_both_attempts_keep_exact_bytes(self):
         results = V1_PROTOCOL.parent.parent / 'results/gfm01-vintage-replay'
