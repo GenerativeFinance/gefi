@@ -1,4 +1,4 @@
-// #1547: the durable final-holdout register (migration 0040). The same rules as evaluation/holdout_register.py, with the
+// #1547: the durable final-holdout register (migration 0049). The same rules as evaluation/holdout_register.py, with the
 // tenant and actor taken from the verified principal and the project's current grants instead of from the caller.
 // The database refuses a second reservation, a read without one, and a label row whose exposure has not committed.
 // No route serves this yet: the start condition of #1547 and the review policy of #1258 belong to the owner.
