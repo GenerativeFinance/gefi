@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/GenerativeFinance/gefi/platform/ci/intelligence/schemas/artifact-manifest.v2.schema.json",
+  "title": "gefi-ci-artifact-manifest/v2",
+  "description": "Closed manifest of one CI job's uploaded evidence directory (#1609). Documentation of the contract that manifest.py enforces in code; manifest.py is authoritative where they differ, and a test keeps the two in step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "lane",
+    "attribution",
+    "artifacts",
+    "manifest_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gefi-ci-artifact-manifest/v2"
+    },
+    "lane": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "sha",
+        "run_id",
+        "run_attempt",
+        "job",
+        "workflow"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$"
+        },
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$"
+        },
+        "run_attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "job": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+        },
+        "job_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[1-9][0-9]{0,19}$"
+        },
+        "workflow": {
+          "type": "string",
+          "pattern": "^\\.github/workflows/[A-Za-z0-9][A-Za-z0-9._-]{0,99}\\.ya?ml$"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4096,
+      "description": "Every regular file in the directory except artifact-manifest.json, sorted by path, unique.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "role",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Relative POSIX path; no '.', '..', empty part, backslash or leading '/'."
+          },
+          "role": {
+            "enum": [
+              "lane-report",
+              "first-failure",
+              "evidence"
+            ],
+            "description": "lane-report is exactly <lane>.json; first-failure is exactly first-failure.json or first-failure/<lane>.json (as failures.py annotate writes it)."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          }
+        }
+      }
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the canonical JSON (sorted keys, no whitespace, UTF-8) of every other field."
+    }
+  }
+}

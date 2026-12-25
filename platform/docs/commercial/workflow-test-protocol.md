@@ -16,7 +16,7 @@ This table states what the protocol does, not the decision's status.
 
 | Input | Source | Register row | What the protocol does until it is answered |
 |---|---|---|---|
-| Workflow under test | #1255 part 1 (by 24 Dec 2026) | 1255-1a | Written for the proposed default, the venture round pack. Every record names the workflow it tested; a different answer changes section 3 only. |
+| Workflow under test | #1255 part 1 (by 24 Dec 2026) | 1255-1a | Written for the venture round pack, the owner's choice. Every record names the workflow it tested; a different answer changes section 3 only. |
 | Results store | #1255 part 2 (default applies from day 1, 15 Dec 2026) | 1255-2d | Records go only to a private store outside this repository. No store is named here. |
 | Real company figures | #1257 row 1, #1287 "go" | 1257-1 | Not allowed while #1287 has not recorded "go". Inputs are fictional fixtures or numbers the partner invents during the session. |
 | Entity and counsel | #1254 questions 1 and 6 | 1254-1, 1254-6 | Sessions are unpaid research sessions. No proposal is sent before counsel reviews the pilot template. |
@@ -34,7 +34,7 @@ Never record a default as a decision. Where a default has applied on its date, w
 
 ## 3. The task
 
-Default workflow, the venture round pack (#1255 part 1 option (a), not decided):
+Default workflow, the venture round pack (#1255 part 1 option (a), chosen by the owner on 23 December 2026, row 1255-1a):
 
 1. Price a priced round with the VC method (GF-M32), from the target exit value, target
    return, holding period and expected future dilution.

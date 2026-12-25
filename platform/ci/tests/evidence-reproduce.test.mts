@@ -277,7 +277,9 @@ test("the command reproduces an export archive and refuses an altered one", asyn
     return [status, outcome, reason];
   };
   for (const withheld of [null, { snapshotId: "snapshot-a", reason: "rights_expired" }]) {
-    const records = await cashRun();
+    const run = await cashRun(), { bundle: { subjectDigest } } = await evidenceBundleFile(run);
+    const records = { ...run, reviews: [{ id: "review-a", scope: "numerical_validation", decision: "approve", reason: "Synthetic", reviewerId: "reviewer",
+      requestedBy: "requester", subjectDigest, decidedAt: "2026-12-23T10:00:00Z" }] };
     const { bundle } = await evidenceBundleFile(records);
     const { archive } = await buildEvidencePack({ bundle, records, scope: "numerical_validation", states, registerRow: null, withheld });
     assert.deepEqual(command(archive), [0, "identical", undefined]);

@@ -1,6 +1,7 @@
 # GF-M56 accrual-factor and GF-M55 vintage/rank-tie decision packet — Refs #168, Refs #167
 
-**Status: blocked on an owner decision (repository owner, #167 and #168). No default is applied.**
+**Status: answered by the owner on 24 December 2026, except question V** (`OWNER-DECISIONS-2026-12-24.md`). `carry-trade-1.1.0` is current
+and GF-M55 takes option T1. The text below is the packet as written before that.
 
 This packet sets out the choices for two pinned producers. It changes neither producer, declaration, retained attempt,
 protocol, fixture nor tolerance. It is written so the owner can answer each question by choosing an option, and so the

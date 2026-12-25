@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { EvidenceReviewDecisionRow, EvidenceReviewRow, MemoryStore, Repository } from "@gefi/db";
 import { GFM_SCOPE } from "@gefi/schemas/domain/admission-bundle";
 import { Id, authorize, bytesDigest, digest, type Admission, type Scope } from "@gefi/schemas/domain/common";
@@ -203,7 +204,7 @@ export function createEvidenceReviews(repository: Repository, principal: Verifie
     return { review, subject: { kind: SubjectKind.parse(review.subjectKind), id: review.subjectId } };
   };
   const audit = (state: MemoryStore, actorId: string, review: EvidenceReviewRow, event: string, payload: Record<string, unknown>) =>
-    state.auditEvents.push({ id: randomUUID(), organizationId: scope.tenantId, actorId, kind: `evidence.review.${event}`, subjectType: "evidence_review",
+    appendAuditEvent(state, { organizationId: scope.tenantId, actorId, kind: `evidence.review.${event}`, subjectType: "evidence_review",
       subjectId: review.id, payload: { scope: review.scope, subjectDigest: review.subjectDigest, ...payload }, createdAt: new Date() });
 
   /** The rules of #1258 row 4, each with its own code. */
