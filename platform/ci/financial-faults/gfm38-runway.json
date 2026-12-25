@@ -1,0 +1,370 @@
+{
+  "model": "GF-M38",
+  "module": "gefi_quant/runway.py",
+  "producerVersion": "runway-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Faults were written from the producer code before its tests were read. escapedBefore counts the faults that passed every test that loads this module before test_runway_escaped_faults.py was added.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "runway.py",
+      "old": "stale = age > limit",
+      "new": "stale = age > limit",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "comment-only",
+      "rule": "none: a comment changes the bytes, so a failure here is a digest pin",
+      "file": "runway.py",
+      "old": "from __future__ import annotations\n",
+      "new": "from __future__ import annotations\n# control\n",
+      "expectedFailingTests": [],
+      "acceptedEscape": "comment only: no rule changes"
+    },
+    {
+      "id": "future-observation",
+      "rule": "the source is not observed after the start",
+      "file": "runway.py",
+      "old": "if age < 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runway.RunwayTests.test_stale_input_policy_and_date_boundaries"
+      ]
+    },
+    {
+      "id": "stale-boundary",
+      "rule": "an observation at the age limit is fresh",
+      "file": "runway.py",
+      "old": "stale = age > limit",
+      "new": "stale = age >= limit",
+      "expectedFailingTests": [
+        "test_financed_startup.FinancedStartupTests.test_delayed_receipts_midmonth_cash_deficits_and_no_double_counting",
+        "test_financed_startup.FinancedStartupTests.test_hand_linked_statements_and_accrual",
+        "test_financed_startup.FinancedStartupTests.test_seeded_financed_accounting_conservation_and_input_immutability",
+        "test_financed_startup.FinancedStartupTests.test_settlement_dates_and_default_truncation_share_projection",
+        "test_financed_startup.FinancedStartupTests.test_versioned_reference_study_replays",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_stale_input_policy_and_date_boundaries",
+        "test_startup.StartupTests.test_cohort_retention_and_cash_crossing_share_series",
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_invalid_policy_missing_driver_and_immutability",
+        "test_startup.StartupTests.test_opening_missing_invoice_is_carried_not_collected",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_churn_extremes_are_bounded_at_the_declared_horizon",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_exact_contribution_cac_and_bounded_lifetime_value",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_invalid_cost_allocation_bound_and_period_order_refuse",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_missing_costs_no_acquisitions_and_zero_revenue_are_explicit",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_zero_acquisition_cost_and_negative_contribution_are_supported"
+      ]
+    },
+    {
+      "id": "stale-block-ignored",
+      "rule": "the block policy refuses stale input",
+      "file": "runway.py",
+      "old": "if stale and config[\"stalePolicy\"] == \"block\":",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runway.RunwayTests.test_stale_input_policy_and_date_boundaries",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "stale-always-blocks",
+      "rule": "the warning policy allows stale input",
+      "file": "runway.py",
+      "old": "if stale and config[\"stalePolicy\"] == \"block\":",
+      "new": "if stale:",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_hand_reconciled_model_cases",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays",
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_allowed_stale_input_carries_a_warning"
+      ]
+    },
+    {
+      "id": "stale-policy-unknown",
+      "rule": "the stale policy is one of two values",
+      "file": "runway.py",
+      "old": "if config[\"stalePolicy\"] not in (\"block\", \"allow_with_warning\"):",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_an_unknown_stale_policy_is_refused_even_for_fresh_input"
+      ]
+    },
+    {
+      "id": "stale-warning-lost",
+      "rule": "stale input carries a warning",
+      "file": "runway.py",
+      "old": "[\"stale_source_observation\"] if stale else []",
+      "new": "[]",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays",
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_allowed_stale_input_carries_a_warning"
+      ]
+    },
+    {
+      "id": "stale-status-lost",
+      "rule": "stale input is labelled stale",
+      "file": "runway.py",
+      "old": "\"stale\" if stale else \"fresh\"",
+      "new": "\"fresh\"",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_hand_reconciled_model_cases",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "scenario-id-any",
+      "rule": "the scenario id has a safe form",
+      "file": "runway.py",
+      "old": "re.fullmatch(r\"[A-Za-z0-9_-]{1,64}\", scenario)",
+      "new": "scenario",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_a_scenario_id_has_a_safe_form"
+      ]
+    },
+    {
+      "id": "fifty-one-hires",
+      "rule": "at most 50 hires",
+      "file": "runway.py",
+      "old": "len(config[\"hires\"]) > 50",
+      "new": "len(config[\"hires\"]) > 51",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_fifty_hires_and_one_hundred_fundings_and_no_more"
+      ]
+    },
+    {
+      "id": "hundred-one-fundings",
+      "rule": "at most 100 fundings",
+      "file": "runway.py",
+      "old": "len(config[\"funding\"]) > 100",
+      "new": "len(config[\"funding\"]) > 101",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_fifty_hires_and_one_hundred_fundings_and_no_more"
+      ]
+    },
+    {
+      "id": "duplicate-hire",
+      "rule": "hire ids are unique",
+      "file": "runway.py",
+      "old": "            raise NumericalError(\"HIRING_ID\", \"hires\")\n        identifiers.add(identity)\n",
+      "new": "            raise NumericalError(\"HIRING_ID\", \"hires\")\n",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_ids_are_unique_within_hires_and_within_fundings_only"
+      ]
+    },
+    {
+      "id": "duplicate-funding",
+      "rule": "funding ids are unique",
+      "file": "runway.py",
+      "old": "            raise NumericalError(\"FUNDING_ID\", \"funding\")\n        identifiers.add(identity)\n",
+      "new": "            raise NumericalError(\"FUNDING_ID\", \"funding\")\n",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_ids_are_unique_within_hires_and_within_fundings_only"
+      ]
+    },
+    {
+      "id": "hire-funding-share-ids",
+      "rule": "a hire and a funding may share an id",
+      "file": "runway.py",
+      "old": "    identifiers = set()\n    for funding in",
+      "new": "    for funding in",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_ids_are_unique_within_hires_and_within_fundings_only"
+      ]
+    },
+    {
+      "id": "open-ended-hire",
+      "rule": "an open-ended hire runs to the horizon",
+      "file": "runway.py",
+      "old": "is not None else end\n",
+      "new": "is not None else month(start, max(1, horizon - 1))\n",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays",
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_the_costs_of_several_hires_add_up",
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "empty-hire",
+      "rule": "a hire lasts at least one day",
+      "file": "runway.py",
+      "old": "if first >= last or",
+      "new": "if first > last or",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_a_hire_overlaps_the_plan_for_at_least_one_day"
+      ]
+    },
+    {
+      "id": "hire-at-horizon",
+      "rule": "a hire starts before the horizon ends",
+      "file": "runway.py",
+      "old": "or first >= end or",
+      "new": "or first > end or",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_a_hire_overlaps_the_plan_for_at_least_one_day"
+      ]
+    },
+    {
+      "id": "hire-ended-at-start",
+      "rule": "a hire ends after the plan starts",
+      "file": "runway.py",
+      "old": "or last <= start:",
+      "new": "or last < start:",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_a_hire_overlaps_the_plan_for_at_least_one_day"
+      ]
+    },
+    {
+      "id": "negative-hire-cost",
+      "rule": "a hire cost is not negative",
+      "file": "runway.py",
+      "old": "        if cost < 0:\n",
+      "new": "        if False:\n",
+      "expectedFailingTests": [
+        "test_runway.RunwayTests.test_invalid_hiring_and_funding"
+      ]
+    },
+    {
+      "id": "full-month-charge",
+      "rule": "a part month is charged by days",
+      "file": "runway.py",
+      "old": "round_even(cost * active, (b - a).days)",
+      "new": "(cost if active else 0)",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_hand_reconciled_model_cases",
+        "test_runway.RunwayTests.test_independent_proration_and_conservation",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays",
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_a_part_month_charge_rounds_half_to_even",
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "thirty-day-month",
+      "rule": "the charge uses the month's own length",
+      "file": "runway.py",
+      "old": "round_even(cost * active, (b - a).days)",
+      "new": "round_even(cost * active, 30)",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_hand_reconciled_model_cases",
+        "test_runway.RunwayTests.test_independent_proration_and_conservation",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays",
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_a_part_month_charge_rounds_half_to_even",
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "charge-floor",
+      "rule": "the charge rounds half to even",
+      "file": "runway.py",
+      "old": "round_even(cost * active, (b - a).days)",
+      "new": "cost * active // (b - a).days",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_a_part_month_charge_rounds_half_to_even"
+      ]
+    },
+    {
+      "id": "last-hire-only",
+      "rule": "period costs add up across hires",
+      "file": "runway.py",
+      "old": "checked(hiring[i] + charge, \"hiringCostMinor\")",
+      "new": "charge",
+      "expectedFailingTests": [
+        "test_runway.RunwayTests.test_versioned_reference_study_replays",
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_the_costs_of_several_hires_add_up"
+      ]
+    },
+    {
+      "id": "cost-is-income",
+      "rule": "a hire cost reduces cash",
+      "file": "runway.py",
+      "old": "str(-charge)",
+      "new": "str(charge)",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_hand_reconciled_model_cases",
+        "test_runway.RunwayTests.test_independent_proration_and_conservation",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays",
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "cost-date-start",
+      "rule": "a hire cost falls on the month's last day",
+      "file": "runway.py",
+      "old": "(b - timedelta(days=1)).isoformat()",
+      "new": "a.isoformat()",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_hand_reconciled_model_cases",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "zero-funding",
+      "rule": "a funding amount is positive",
+      "file": "runway.py",
+      "old": "if value <= 0:",
+      "new": "if value < 0:",
+      "expectedFailingTests": [
+        "test_runway.RunwayTests.test_invalid_hiring_and_funding",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "base-not-validated",
+      "rule": "the base cash input is checked before hires are added",
+      "file": "runway.py",
+      "old": "    project_cash(cash)\n    start",
+      "new": "    start",
+      "expectedFailingTests": [
+        "test_runway_escaped_faults.RunwayEscapedFaults.test_an_incomplete_cash_input_is_refused_by_name"
+      ]
+    },
+    {
+      "id": "input-mutated",
+      "rule": "the caller's cash input is not changed",
+      "file": "runway.py",
+      "old": "cash = deepcopy(config[\"cash\"])",
+      "new": "cash = config[\"cash\"]",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_runway.RunwayTests.test_independent_proration_and_conservation",
+        "test_runway.RunwayTests.test_inputs_are_not_mutated",
+        "test_runway.RunwayTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "measured": "23 Dec 2026, Python 3.13, local, on main f6d2c1396 plus this change: every quant-engine test file that has the module loaded after it runs, or that starts a process.",
+  "escapedBefore": 12,
+  "detection": {
+    "behavioural": 27,
+    "pinOnly": 0,
+    "experimentOnly": 0,
+    "timeoutOnly": 0,
+    "acceptedEscapes": 0
+  }
+}

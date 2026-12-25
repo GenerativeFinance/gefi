@@ -17,31 +17,37 @@ Contradictory claims are not a duplicate case. They stay as separate claims with
 from __future__ import annotations
 
 import re
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import urlsplit
 
 from .metadata import ProjectStore, StoreError, Writer
 
 DECISIONS = ("same_work", "distinct", "newer_revision")
-_TRACKING = re.compile(r"^(utm_[a-z]+|fbclid|gclid|mc_cid|mc_eid)$", re.IGNORECASE)
 _WORD = re.compile(r"[0-9a-z]+")
 
 
 def canonical_url(url: str) -> str:
-    """Normalizes only what cannot change the resource: case of scheme and host, default ports, fragments,
-    tracking parameters, query order and a trailing slash. Paths keep their case."""
-    parts = urlsplit(url.strip())
-    scheme = parts.scheme.lower()
-    if scheme not in ("http", "https") or not parts.hostname:
-        raise StoreError("url_unsupported", url)
-    host = parts.hostname.lower()
-    port = parts.port
-    if port and not ((scheme == "http" and port == 80) or (scheme == "https" and port == 443)):
+    """Normalize the web origin and preserve the exact path, query, and citation fragment."""
+    if not isinstance(url, str) or any(ord(char) < 32 or ord(char) == 127 for char in url):
+        raise StoreError("url_unsupported")
+    url = url.strip(" ")
+    if " " in url or "\\" in url:
+        raise StoreError("url_unsupported")
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        raise StoreError("url_unsupported") from None
+    scheme, host = parts.scheme, parts.hostname
+    if scheme not in ("http", "https") or not host or parts.username is not None or parts.password is not None:
+        raise StoreError("url_unsupported")
+    if ":" in host:
+        host = f"[{host}]"
+    if port is not None and port != {"http": 80, "https": 443}[scheme]:
         host = f"{host}:{port}"
-    query = urlencode(sorted((k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not _TRACKING.match(k)))
-    path = parts.path or "/"
-    if len(path) > 1 and path.endswith("/"):
-        path = path.rstrip("/") or "/"
-    return urlunsplit((scheme, host, path, query, ""))
+    # Slice the original suffix so repeated query keys, encoding, and empty delimiters survive.
+    suffix = url[len(scheme) + len("://") + len(parts.netloc):]
+    path_and_citation = suffix if suffix.startswith("/") else "/" + suffix
+    return f"{scheme}://{host}{path_and_citation}"
 
 
 def shingles(text: str, size: int = 3) -> set[tuple[str, ...]]:

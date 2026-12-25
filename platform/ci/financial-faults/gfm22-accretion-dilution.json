@@ -1,0 +1,117 @@
+{
+  "model": "GF-M22",
+  "module": "gefi_quant/accretion_dilution.py",
+  "producerVersion": "accretion-dilution-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "accretion_dilution.py",
+      "old": "    if result[\"computationStatus\"] != \"computed_provisional\":",
+      "new": "    if result[\"computationStatus\"] != \"computed_provisional\":",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "status-ignored",
+      "rule": "a blocked deal gives no earnings per share",
+      "file": "accretion_dilution.py",
+      "old": "    if result[\"computationStatus\"] != \"computed_provisional\":",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding"
+      ]
+    },
+    {
+      "id": "closing-shares",
+      "rule": "the average share count is used",
+      "file": "accretion_dilution.py",
+      "old": "result[\"weightedAverageUnitsExact\"]",
+      "new": "result[\"closingUnitsExact\"]",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year"
+      ]
+    },
+    {
+      "id": "change-sign",
+      "rule": "a change is new less old",
+      "file": "accretion_dilution.py",
+      "old": "change = proforma - standalone",
+      "new": "change = standalone - proforma",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact"
+      ]
+    },
+    {
+      "id": "relative-base",
+      "rule": "a relative change is against the old value",
+      "file": "accretion_dilution.py",
+      "old": "ratio(change / standalone) if standalone > 0",
+      "new": "ratio(change / proforma) if standalone > 0",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact"
+      ]
+    },
+    {
+      "id": "negative-relative",
+      "rule": "a loss gives no relative change",
+      "file": "accretion_dilution.py",
+      "old": "ratio(change / standalone) if standalone > 0",
+      "new": "ratio(change / standalone) if standalone != 0",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_split_invariance_and_zero_negative_baseline"
+      ]
+    },
+    {
+      "id": "zero-status",
+      "rule": "a zero start has its own status",
+      "file": "accretion_dilution.py",
+      "old": "if standalone == 0",
+      "new": "if False",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_split_invariance_and_zero_negative_baseline"
+      ]
+    },
+    {
+      "id": "breakeven-owned",
+      "rule": "the savings count from the closing date",
+      "file": "accretion_dilution.py",
+      "old": "(standalone * shares - income) / owned",
+      "new": "(standalone * shares - income)",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year"
+      ]
+    },
+    {
+      "id": "breakeven-supplied",
+      "rule": "break-even includes the savings already given",
+      "file": "accretion_dilution.py",
+      "old": "breakeven = supplied + ",
+      "new": "breakeven = ",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "breakeven-owned"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_deal_limits",
+      "test_accretion_dilution",
+      "test_transaction_owner_gaps",
+      "test_transaction_oracle"
+    ]
+  }
+}

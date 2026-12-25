@@ -60,7 +60,11 @@ class ContextMapTests(unittest.TestCase):
         platform = containers.PLATFORM
         built = containers.compose_dockerfiles()
         on_disk = {f"infra/docker/{path.name}" for path in (platform / "infra/docker").glob("Dockerfile*")}
-        self.assertEqual(set(built.values()), on_disk, "every Dockerfile is built by compose and mapped")
+        # Compose starts long-running services. A calculation container lives for one attempt, so its own check builds it (#1521).
+        single_run = {"infra/docker/Dockerfile.calculation"}
+        self.assertIn("infra/docker/Dockerfile.calculation", (platform / "services/calculation-supervisor/check_container.py").read_text())
+        self.assertFalse(single_run & set(built.values()))
+        self.assertEqual(set(built.values()) | single_run, on_disk, "every other Dockerfile is built by compose and mapped")
         mapping = containers.context_map()
         for image, dockerfile in built.items():
             copied = containers.copy_sources((platform / dockerfile).read_text())

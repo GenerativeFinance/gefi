@@ -1,0 +1,482 @@
+{
+  "model": "GF-M66",
+  "module": "gefi_quant/hft_signal.py",
+  "producerVersion": "l2-replay-imbalance-hawkes-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "hft_signal.py",
+      "old": "m[\"timestampNs\"] > until",
+      "new": "m[\"timestampNs\"] > until",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "cutoff-boundary",
+      "rule": "a message at the cutoff is seen",
+      "file": "hft_signal.py",
+      "old": "m[\"timestampNs\"] > until",
+      "new": "m[\"timestampNs\"] >= until",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_input_limits",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_declared_coverage_boundary_zero_labels_and_all_unavailable",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_high_clock_independent_book_label_and_loss"
+      ]
+    },
+    {
+      "id": "duplicate-applied",
+      "rule": "a repeated message is applied once",
+      "file": "hft_signal.py",
+      "old": "            d[\"duplicates\"] += 1; continue",
+      "new": "            d[\"duplicates\"] += 1",
+      "expectedFailingTests": [
+        "test_m66_hft_signal.HftSignalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "late-reliable",
+      "rule": "a late message makes the book unreliable",
+      "file": "hft_signal.py",
+      "old": "d[\"outOfOrder\"] += 1; reliable = False; continue",
+      "new": "d[\"outOfOrder\"] += 1; continue",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_unreliable_books"
+      ]
+    },
+    {
+      "id": "late-applied",
+      "rule": "a late message is left out",
+      "file": "hft_signal.py",
+      "old": "d[\"outOfOrder\"] += 1; reliable = False; continue",
+      "new": "d[\"outOfOrder\"] += 1; reliable = False",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_late_update_is_left_out"
+      ]
+    },
+    {
+      "id": "gap-reliable",
+      "rule": "a gap makes the book unreliable",
+      "file": "hft_signal.py",
+      "old": "d[\"missingMessages\"] += seq - expected; reliable = False",
+      "new": "d[\"missingMessages\"] += seq - expected",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_no_answer_from_an_unusable_later_book",
+        "test_m66_book_reliability.BookReliabilityTests.test_unreliable_books"
+      ]
+    },
+    {
+      "id": "gap-count",
+      "rule": "all missing messages are counted",
+      "file": "hft_signal.py",
+      "old": "d[\"missingMessages\"] += seq - expected",
+      "new": "d[\"missingMessages\"] += 1",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_all_clocks_and_large_gap_count_remain_strings_after_json"
+      ]
+    },
+    {
+      "id": "no-snapshot",
+      "rule": "a book without a snapshot is unreliable",
+      "file": "hft_signal.py",
+      "old": "expected, applied, reliable = None, set(), False",
+      "new": "expected, applied, reliable = None, set(), True",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_unreliable_books"
+      ]
+    },
+    {
+      "id": "level-kept",
+      "rule": "a size of zero removes the level",
+      "file": "hft_signal.py",
+      "old": "if m[\"size\"] == 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_errors_are_averages",
+        "test_m66_book_reliability.BookReliabilityTests.test_no_answer_from_an_unusable_later_book",
+        "test_m66_hft_signal.HftSignalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "level-added",
+      "rule": "a new size replaces the old one",
+      "file": "hft_signal.py",
+      "old": "side[m[\"price\"]] = m[\"size\"]",
+      "new": "side[m[\"price\"]] = side.get(m[\"price\"], 0) + m[\"size\"]",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_new_size_replaces_the_old_one"
+      ]
+    },
+    {
+      "id": "locked-allowed",
+      "rule": "equal bid and ask prices count as crossed",
+      "file": "hft_signal.py",
+      "old": "max(book[\"bid\"]) >= min(book[\"ask\"])",
+      "new": "max(book[\"bid\"]) > min(book[\"ask\"])",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_no_answer_from_an_unusable_later_book",
+        "test_m66_hft_signal.HftSignalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "depth-bids",
+      "rule": "only the best bid levels count",
+      "file": "hft_signal.py",
+      "old": "reverse=True)[:depth]",
+      "new": "reverse=True)",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_high_clock_independent_book_label_and_loss",
+        "test_m66_hft_signal.HftSignalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "depth-asks",
+      "rule": "only the best ask levels count",
+      "file": "hft_signal.py",
+      "old": "sorted(book[\"ask\"].items())[:depth]",
+      "new": "sorted(book[\"ask\"].items())",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_new_size_replaces_the_old_one"
+      ]
+    },
+    {
+      "id": "micro-weights",
+      "rule": "the finer price leans to the thin side",
+      "file": "hft_signal.py",
+      "old": "(best_bid * top_a + best_ask * top_b)",
+      "new": "(best_bid * top_b + best_ask * top_a)",
+      "expectedFailingTests": [
+        "test_m66_hft_signal.HftSignalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "imbalance-sign",
+      "rule": "more bids give a positive imbalance",
+      "file": "hft_signal.py",
+      "old": "bid_size - ask_size, bid_size + ask_size",
+      "new": "ask_size - bid_size, bid_size + ask_size",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_new_size_replaces_the_old_one",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_high_clock_independent_book_label_and_loss",
+        "test_m66_hft_signal.HftSignalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "spread-sign",
+      "rule": "the spread is ask less bid",
+      "file": "hft_signal.py",
+      "old": "\"spread\": best_ask - best_bid",
+      "new": "\"spread\": best_bid - best_ask",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_new_size_replaces_the_old_one"
+      ]
+    },
+    {
+      "id": "hawkes-memory",
+      "rule": "older events still count",
+      "file": "hft_signal.py",
+      "old": "math.exp(-beta * (t - prev)) * (1 + a)",
+      "new": "math.exp(-beta * (t - prev))",
+      "expectedFailingTests": [
+        "test_m66_hawkes_fit.HawkesFitTests.test_estimate_is_a_likelihood_maximum",
+        "test_m66_hawkes_fit.HawkesFitTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "hawkes-tail",
+      "rule": "the expected count stops at the window end",
+      "file": "hft_signal.py",
+      "old": "1 - math.exp(-beta * (end - t))",
+      "new": "1",
+      "expectedFailingTests": [
+        "test_m66_hft_signal.HftSignalTests.test_hawkes_reference_values"
+      ]
+    },
+    {
+      "id": "intensity-self",
+      "rule": "an event does not raise its own intensity",
+      "file": "hft_signal.py",
+      "old": "for s in times if s < t)",
+      "new": "for s in times if s <= t)",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_event_window_and_intensity"
+      ]
+    },
+    {
+      "id": "message-limit",
+      "rule": "there are at most 20,000 messages",
+      "file": "hft_signal.py",
+      "old": "len(rows) <= 20_000",
+      "new": "len(rows) <= 20_001",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "price-zero",
+      "rule": "a price is above zero",
+      "file": "hft_signal.py",
+      "old": "            if row[\"price\"] <= 0:",
+      "new": "            if row[\"price\"] < 0:",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "snapshot-price-twice",
+      "rule": "a snapshot lists a price once",
+      "file": "hft_signal.py",
+      "old": "price <= 0 or price in parsed",
+      "new": "price <= 0",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "snapshot-price-zero",
+      "rule": "a snapshot price is above zero",
+      "file": "hft_signal.py",
+      "old": "price <= 0 or price in parsed",
+      "new": "price < 0 or price in parsed",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "delay-limit",
+      "rule": "there are at most 16 delays",
+      "file": "hft_signal.py",
+      "old": "len(c[\"observationDelaysNs\"]) <= 16",
+      "new": "len(c[\"observationDelaysNs\"]) <= 17",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "sample-limit",
+      "rule": "there are at most 1,000 samples",
+      "file": "hft_signal.py",
+      "old": "len(c[\"sampleTimesNs\"]) <= 1_000",
+      "new": "len(c[\"sampleTimesNs\"]) <= 1_001",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "sample-twice",
+      "rule": "a sample time is used once",
+      "file": "hft_signal.py",
+      "old": "samples != sorted(set(samples))",
+      "new": "samples != sorted(samples)",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "delay-ignored",
+      "rule": "the delay limits what is seen",
+      "file": "hft_signal.py",
+      "old": "cutoff = t - delay",
+      "new": "cutoff = t",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_no_future_feature_leakage_and_delay",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_unavailable_books_and_no_observation_delay",
+        "test_m66_hft_signal.HftSignalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "before-delay",
+      "rule": "a sample before the delay has no data",
+      "file": "hft_signal.py",
+      "old": "if cutoff < 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_unavailable_books_and_no_observation_delay"
+      ]
+    },
+    {
+      "id": "one-sided",
+      "rule": "a book with one side gives no price",
+      "file": "hft_signal.py",
+      "old": "    if not bids or not asks:\n        return None",
+      "new": "    if not bids and not asks:\n        return None",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_no_answer_from_an_unusable_later_book",
+        "test_m66_hft_exact_clock.HftExactClockTests.test_unavailable_books_and_no_observation_delay"
+      ]
+    },
+    {
+      "id": "label-from-sample",
+      "rule": "the later price is taken after the full horizon",
+      "file": "hft_signal.py",
+      "old": "replay(messages, t + horizon)",
+      "new": "replay(messages, cutoff + horizon)",
+      "expectedFailingTests": [
+        "test_m66_hft_signal.HftSignalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "label-unreliable",
+      "rule": "an unreliable later book gives no answer",
+      "file": "hft_signal.py",
+      "old": "if lok and not lx and lf is not None:",
+      "new": "if not lx and lf is not None:",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_no_answer_from_an_unusable_later_book"
+      ]
+    },
+    {
+      "id": "label-crossed",
+      "rule": "a crossed later book gives no answer",
+      "file": "hft_signal.py",
+      "old": "if lok and not lx and lf is not None:",
+      "new": "if lok and lf is not None:",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_no_answer_from_an_unusable_later_book"
+      ]
+    },
+    {
+      "id": "label-one-sided",
+      "rule": "a later book with one side gives no answer",
+      "file": "hft_signal.py",
+      "old": "if lok and not lx and lf is not None:",
+      "new": "if lok and not lx:",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_no_answer_from_an_unusable_later_book"
+      ]
+    },
+    {
+      "id": "change-sign",
+      "rule": "a change is later less earlier",
+      "file": "hft_signal.py",
+      "old": "change = lf[\"mid\"] - f[\"mid\"]",
+      "new": "change = f[\"mid\"] - lf[\"mid\"]",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_high_clock_independent_book_label_and_loss",
+        "test_m66_hft_signal.HftSignalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "error-total",
+      "rule": "the error is an average",
+      "file": "hft_signal.py",
+      "old": "_num(sq_model / used) if used",
+      "new": "_num(sq_model) if used",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_errors_are_averages"
+      ]
+    },
+    {
+      "id": "zero-error-total",
+      "rule": "the comparison error is an average",
+      "file": "hft_signal.py",
+      "old": "_num(sq_zero / used) if used",
+      "new": "_num(sq_zero) if used",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_errors_are_averages"
+      ]
+    },
+    {
+      "id": "hawkes-domain",
+      "rule": "the event model parameters are in range",
+      "file": "hft_signal.py",
+      "old": "            raise NumericalError(\"HAWKES_DOMAIN\", \"hawkes\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_event_window_and_intensity"
+      ]
+    },
+    {
+      "id": "window-start",
+      "rule": "an event before the window is left out",
+      "file": "hft_signal.py",
+      "old": "for t in trades if start <= t <= end]",
+      "new": "for t in trades if t <= end]",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_event_window_and_intensity"
+      ]
+    },
+    {
+      "id": "window-end",
+      "rule": "an event after the window is left out",
+      "file": "hft_signal.py",
+      "old": "for t in trades if start <= t <= end]",
+      "new": "for t in trades if start <= t]",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_event_window_and_intensity"
+      ]
+    },
+    {
+      "id": "stationary-boundary",
+      "rule": "a ratio of one is not stable",
+      "file": "hft_signal.py",
+      "old": "alpha / beta < 1",
+      "new": "alpha / beta <= 1",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_event_window_and_intensity"
+      ]
+    },
+    {
+      "id": "branching",
+      "rule": "the ratio is jump over decay",
+      "file": "hft_signal.py",
+      "old": "\"branchingRatio\": alpha / beta",
+      "new": "\"branchingRatio\": beta / alpha if alpha else 0.0",
+      "expectedFailingTests": [
+        "test_m66_book_reliability.BookReliabilityTests.test_event_window_and_intensity"
+      ]
+    },
+    {
+      "id": "time-unit",
+      "rule": "times are in the chosen unit",
+      "file": "hft_signal.py",
+      "old": "length = (end - start) / unit",
+      "new": "length = end - start",
+      "expectedFailingTests": [
+        "test_m66_hft_exact_clock.HftExactClockTests.test_hawkes_analytic_and_exact_output_clocks",
+        "test_m66_hft_signal.HftSignalTests.test_hawkes_reference_values"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "late-reliable",
+      "late-applied",
+      "gap-reliable",
+      "no-snapshot",
+      "level-added",
+      "depth-asks",
+      "spread-sign",
+      "intensity-self",
+      "message-limit",
+      "price-zero",
+      "snapshot-price-twice",
+      "snapshot-price-zero",
+      "delay-limit",
+      "sample-limit",
+      "sample-twice",
+      "label-unreliable",
+      "label-crossed",
+      "label-one-sided",
+      "error-total",
+      "zero-error-total",
+      "hawkes-domain",
+      "window-start",
+      "window-end",
+      "stationary-boundary",
+      "branching"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_m66_book_reliability",
+      "test_m66_hft_signal",
+      "test_m66_hawkes_fit",
+      "test_m66_hft_exact_clock"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ record, through the guard that #1271 adds, can lift it. `GEFI_MODE=production` s
 |---|---|
 | `packet-2026-12-14-no-candidate.json` | The 14 December 2026 gate packet. There is no candidate yet (#1284), so every row is `not_run` or `blocked` and the decision is **no-go**. This is not a review record. |
 | `p0-record-template.md` | The template for the review record `<date>-p0.md`. Fill it in only at the review (month 5 or 6, mid-April to mid-June 2027). |
+| `external-test-scope.md` | What the external penetration test covers, and what must be ready first. Not commissioned. |
 | `closure-handoff.md` | Each row's owner issue, its missing evidence, and how the row closes. Handed to #93 and #1250. |
 
 The machine check is `assessGateReview` in `platform/packages/schemas/src/domain/gate-review.ts`, tested by
@@ -45,20 +46,17 @@ A record must be written by the people the gate review names. An AI session, or 
 
   Without these, the reason is `candidate_absent:#1284`.
 - **External test findings.** A finding must be `fixed` with a link, or `accepted` with an owner role and an expiry date that has not passed. An `open` finding keeps the decision "no-go".
-- **Approvers.** The roles come from #1258 decision 7. Until that decision is recorded, the list is empty and the reason is `approvers_undecided:#1258`. Each required role needs exactly one dated `go`. Any `no-go` keeps the decision "no-go".
+- **Approvers.** The roles come from #1258 decision 7. With an empty list the reason is `approvers_undecided:#1258`. Each required role needs exactly one dated `go`. Any `no-go` keeps the decision "no-go".
 - **Results.** Results use the `Status` vocabulary in `common.ts`: `not_run`, `blocked`, `failed`, `passed` and `inconclusive`. Nothing upgrades `not_run`, `blocked` or `inconclusive` to `passed`.
 - **Production refusal.** `productionRefusalLifted` is always `false`.
 
-## Approvers needed (not decided)
+## Approvers
 
-#1258 decision 7 is open. The owner answers by 29 December 2026. If there is no answer, #1250 records
-"default applied, not decided". The options are:
+The owner answered #1258 on [23 December 2026](https://github.com/GenerativeFinance/gefi/issues/1258#issuecomment-8008707435):
 
-- (a) the founder alone;
-- (b) the founder and an external security reviewer, whose written findings are attached;
-- (c) the founder and a second engineer.
+- **Decision 7.** The founder and an external security reviewer approve. The reviewer's written findings are attached.
+- **Decision 8.** The owner holds rollback and break-glass access. Each use is logged and reviewed at the next gate review.
+- **Decision 9.** An external penetration test of staging (web, API and identity) takes place before real data, after an
+  internal adversarial review.
 
-The issue's suggested default is (b). It is not applied here, and its date has not arrived. The external test
-(#1258 decision 9) also needs a tester. The owner chooses the tester by month 4.
-
-Nobody is named as an approver in this repository until the owner records the answer.
+No reviewer or tester is named yet, and no test is commissioned. The decision therefore stays no-go.
