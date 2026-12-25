@@ -164,6 +164,16 @@ function reviewView(reviewed: Reviewed, review: EvidenceReviewRow) {
   };
 }
 
+/** The members a caller who may request a review could name now (#1295). The run's creator and the caller cannot review. */
+function eligibleReviewers(state: MemoryStore, scope: Scope, callerId: string, reviewed: Reviewed) {
+  return state.memberships.filter(row => row.organizationId === scope.tenantId && row.userId !== callerId && row.userId !== reviewed.records.createdBy)
+    .flatMap(row => {
+      const authority = reviewAuthority(state, scope, row.userId, reviewed.datasets);
+      const user = state.users.find(candidate => candidate.id === row.userId);
+      return user && authority.authorized && authority.person ? [{ userId: user.id, displayName: user.displayName, role: row.role }] : [];
+    }).sort((left, right) => left.userId.localeCompare(right.userId));
+}
+
 function subjectView(state: MemoryStore, reviewed: Reviewed) {
   const { subject, bundle, reviews } = reviewed;
   return {
@@ -250,7 +260,12 @@ export function createEvidenceReviews(repository: Repository, principal: Verifie
     },
 
     read(subject: ReviewSubject) {
-      return transaction(async (state, access) => subjectView(state, await readable(state, access, subject)), scope.projectId);
+      return transaction(async (state, access, actor) => {
+        const reviewed = await readable(state, access, subject);
+        const mayRequest = access.permissions.includes("evidence:write");
+        return { ...subjectView(state, reviewed), viewer: { userId: actor.userId, role: actor.role, permissions: access.permissions },
+          eligibleReviewers: mayRequest ? eligibleReviewers(state, scope, actor.userId, reviewed) : null };
+      }, scope.projectId);
     },
 
     readReview(reviewId: string) {

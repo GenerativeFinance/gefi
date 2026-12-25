@@ -833,7 +833,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     // #82: the reopened run names the model it was pinned to; this run had no scenario.
     const reopened = await (await unconfigured.request(`${base}/runs/${receipt.runId}`, { headers })).json();
     expect(reopened).toMatchObject({ runId: receipt.runId, manifestId: receipt.manifestId,
-      pin: { status: "pinned", modelId: model, scenarioId: null } });
+      pin: { status: "pinned", modelId: model, scenarioId: null }, inputs: [{ name: "valuation_input" }] });
     const artifact = await unconfigured.request(`${base}/receipts/${receipt.id}/artifact`, { headers });
     expect(artifact.status).toBe(200);
     expect(digest(Buffer.from(await artifact.arrayBuffer()))).toBe(receipt.artifact.sha256);

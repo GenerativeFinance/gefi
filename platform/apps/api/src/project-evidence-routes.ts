@@ -151,8 +151,14 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
       if (resource === "runs" && !view) {
         const { runId, manifest, attempts, modelsReadable } = await runs.run(scope, id);
         const { modelDefinitionId, modelVersionId, sourceRevision, sourceDigest, environmentDigest, requestedAssurance } = manifest.body;
+        const pin = runPin(manifest.body.parameters, modelsReadable);
         return c.json({ runId, manifestId: manifest.manifestId, modelDefinitionId, modelVersionId, sourceRevision,
-          sourceDigest, environmentDigest, requestedAssurance, pin: runPin(manifest.body.parameters, modelsReadable), attempts });
+          sourceDigest, environmentDigest, requestedAssurance, pin, attempts,
+          // #1292: the inputs a pinned valuation run stored, under the permission its model needs. A run on a dataset snapshot
+          // stores only the input's digest, so there is nothing to return.
+          input: pin.status === "pinned" ? manifest.body.parameters.input ?? null : null,
+          // #1266: where each input came from. A version 1 manifest did not record it, so the answer is null, not a guess.
+          inputs: "inputs" in manifest.body ? manifest.body.inputs.map(({ name, origin, asOf }) => ({ name, origin, asOf })) : null });
       }
       if (resource === "attempts" && !view) return c.json(await runs.attemptRecord(scope, id));
       if (resource === "receipts" && !view) return c.json(await runs.receipt(scope, id));

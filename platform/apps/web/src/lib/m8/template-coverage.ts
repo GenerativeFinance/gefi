@@ -10,8 +10,8 @@
 
 export type TemplateArea = "public" | "workspace" | "service";
 
-/** Design module issues: #94 (shared brief), #95–#112 (modules), #328 (public pages) and #1259 (evidence-status board, G11). */
-export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328, 1259];
+/** Design module issues: #94 (shared brief), #95–#112 (modules), #328 (public pages), #1259 (evidence-status board, G11), #1260 (run-record board, G11) and #1261 (venture round pack board, G11). */
+export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328, 1259, 1260, 1261];
 
 export interface CoveredTemplate {
   /** Page file relative to platform/apps/web/src/app. */
@@ -79,6 +79,11 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/use-cases/page.tsx", "/", 328, 683),
   near("(public)/use-cases/[slug]/page.tsx", "/", 328, 683),
   near("(services)/workspace/models/page.tsx", "/workspace", 97, 489, 82),
+  named("(workspace)/reviews/bundle/page.tsx", 98, 2003, 1295),
+  // #1261 board (#1855), built by #1294.
+  named("(workspace)/venture-round-pack/page.tsx", 1261, 2007, 1294),
+  // #1260 board (#1844), built by #1292.
+  named("(services)/workspace/runs/page.tsx", 1260, 1993, 1292),
   named("(workspace)/data/provider-proposals/page.tsx", 100, 947),
   named("(workspace)/data/connector-recovery/page.tsx", 100, 1119), // merged 10 Dec (c97f38c7)
   near("(workspace)/evaluation/allowance-bridge/page.tsx", "/evaluation", 103, 904, 193),
@@ -106,6 +111,8 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/reviews/operation/page.tsx", 105, 572),
   // #1259 board (G11-S01, proposed in PR #1342 as a pending row); built by #1280 PR 1 (PR #1485), which moves the row here.
   named("(public)/resources/evidence-labels/page.tsx", 1259, 1485, 1280),
+  near("(public)/resources/model-guides/page.tsx", "/resources", 111, 2023, 1533),
+  near("(public)/resources/model-guides/[version]/page.tsx", "/resources", 111, 2023, 1533),
 ];
 
 /**
