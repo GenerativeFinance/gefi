@@ -114,6 +114,10 @@ POSTGRES_FIXTURES = {
     "test-approved-runs.sh": {
         "postgres-approved-runs": "tests/approved-runs.test.ts",
     },
+    # #1575: stored revisions, approvals and decisions on suggestions.
+    "test-assisted-records.sh": {
+        "postgres-assisted-records": "tests/assisted-records.test.ts",
+    },
     # #1279: the venture round pack through the project API, each run reproduced from its stored bundle.
     "test-venture-round-pack.sh": {
         "postgres-venture-round-pack": "tests/venture-round-pack.test.ts",
@@ -139,6 +143,15 @@ POSTGRES_EXTRA_PHASES = {
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
 POSTGRES_LIVE_CASES = {
+    "postgres-assisted-records": tuple(f"stored review of suggestions {title}" for title in (
+        "every accepted field is a stored revision with its suggestion and its person; a rejected one is only a decision",
+        "two people accepting from one revision get one new revision and a conflict",
+        "a model can neither accept nor approve, and an editor cannot approve their own paragraph",
+        "changed or missing evidence stops the step and stores nothing",
+        "a missing permission, another project and another tenant are refused alike",
+        "the database refuses an editor's approval, a gap, a missing model version and any rewrite",
+        "history survives a crashed server, and altered content is refused",
+    )),
     "postgres-approved-runs": tuple(f"saved runs on approved definitions {title}" for title in (
         "runs the real calculation once per request and saves what it was approved on",
         "a caller cannot supply the approved request, another input or another version",
