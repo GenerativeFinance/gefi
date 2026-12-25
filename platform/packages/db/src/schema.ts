@@ -988,7 +988,7 @@ export const domainFundingRecords = pgTable("domain_funding_records", {
   inputHash: text("input_hash").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
 }, table => [
-  unique("domain_funding_record_sequence").on(table.organizationId, table.applicationId, table.sequence),
+  unique("domain_funding_record_sequence").on(table.organizationId, table.projectId, table.applicationId, table.sequence),
   unique("domain_funding_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
   foreignKey({ name: "domain_funding_record_project", columns: [table.organizationId, table.projectId],
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
