@@ -7,6 +7,9 @@ const CALLBACK = "/api/auth/google/callback";
 const FLOW_COOKIE = "__Host-gefi-google-flow";
 const SESSION_COOKIE = "__Host-gefi-session";
 const SESSION_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const INVITATION = /^[A-Za-z0-9_-]{43}$/;
+/** Refusals of `POST /v1/invitations/acceptances` that the join page explains (`JOIN_PROBLEMS` in m8/join.ts). */
+const JOIN_REFUSALS = new Set(["not_found", "invitation_identity_mismatch", "account_unavailable", "invitation_expired", "invitation_revoked", "email_in_use"]);
 const FLOW_SECONDS = 600;
 const SESSION_SECONDS = 3600;
 const encoder = new TextEncoder();
@@ -97,18 +100,18 @@ async function unseal(token: string, config: NonNullable<ReturnType<typeof googl
 
 type Session = { id: string; token: string; email: string };
 
-function callSessionApi(config: NonNullable<ReturnType<typeof googleConfig>>, path: string, token: string, id?: string, reason?: string) {
+function callSessionApi(config: NonNullable<ReturnType<typeof googleConfig>>, path: string, token: string, id?: string, body: Record<string, string> = {}) {
   const headers = new Headers({ ...config.apiHeaders, authorization: `Bearer ${token}`, "content-type": "application/json" });
   if (id) headers.set("x-gefi-session", id);
   return fetch(new URL(path, config.apiUrl), {
-    method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000), headers, body: JSON.stringify({ reason }),
+    method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000), headers, body: JSON.stringify(body),
   });
 }
 
 /** True once the API no longer accepts the session: revoked now, or already refused. */
 async function revokeSession(config: NonNullable<ReturnType<typeof googleConfig>>, session: Session, reason: "signed_out" | "replaced") {
   try {
-    const response = await callSessionApi(config, "/v1/browser-sessions/current/revocations", session.token, session.id, reason);
+    const response = await callSessionApi(config, "/v1/browser-sessions/current/revocations", session.token, session.id, { reason });
     await response.body?.cancel();
     return response.ok || response.status === 401;
   } catch {
@@ -116,11 +119,37 @@ async function revokeSession(config: NonNullable<ReturnType<typeof googleConfig>
   }
 }
 
+/**
+ * Accepts the invitation as the person Google has just identified (#1276), who is not a member yet. Returns undefined to go
+ * on to the session, or a code for the join page. An invitation this person has already used goes on too: the answer to
+ * their first try may have been lost, and the session still needs a current membership.
+ */
+async function acceptInvitation(config: NonNullable<ReturnType<typeof googleConfig>>, token: string, invitation: string): Promise<string | undefined> {
+  let error: unknown;
+  try {
+    const response = await callSessionApi(config, "/v1/invitations/acceptances", token, undefined, { token: invitation });
+    if (response.status === 201) { await response.body?.cancel(); return; }
+    error = (await response.json()).error;
+  } catch { return "unanswered"; }
+  if (error === "invitation_used" || error === "already_member") return;
+  return typeof error === "string" && JOIN_REFUSALS.has(error) ? error : "unanswered";
+}
+
 export function googleEnabled(request: Request, env: Env = process.env) {
   return Boolean(googleConfig(request, env));
 }
 
-export async function startGoogle(request: Request, env: Env = process.env) {
+/** Starts sign-in for an invited person. The invitation arrives in a form, so it is in no address and no server log. */
+export async function startInvitedGoogle(request: Request, env: Env = process.env) {
+  if (new URL(request.url).origin !== PRODUCTION_ORIGIN || request.headers.get("origin") !== PRODUCTION_ORIGIN) {
+    return new Response(null, { status: 403, headers: sessionHeaders });
+  }
+  const invitation = (await request.formData().catch(() => undefined))?.get("invitation");
+  if (typeof invitation !== "string" || !INVITATION.test(invitation)) return redirect("/join?error=not_found");
+  return startGoogle(request, env, invitation);
+}
+
+export async function startGoogle(request: Request, env: Env = process.env, invitation?: string) {
   const config = googleConfig(request, env);
   if (!config) return new Response("Google sign-in is unavailable.", { status: 503, headers: sessionHeaders });
   const state = randomValue();
@@ -132,7 +161,7 @@ export async function startGoogle(request: Request, env: Env = process.env) {
     client_id: config.clientId, redirect_uri: config.callback, response_type: "code",
     scope: "openid email", state, nonce, code_challenge: challenge, code_challenge_method: "S256",
   }).toString();
-  const flow = await seal({ state, nonce, verifier }, config, "flow", FLOW_SECONDS);
+  const flow = await seal({ state, nonce, verifier, ...(invitation ? { invitation } : {}) }, config, "flow", FLOW_SECONDS);
   return redirect(target.href, cookie(FLOW_COOKIE, flow, FLOW_SECONDS));
 }
 
@@ -147,7 +176,7 @@ export async function finishGoogle(request: Request, env: Env = process.env, iss
   let clearSession = false;
   const reject = (error?: "mfa" | "access") => signInError(clearSession, error);
   try {
-    const { state, nonce, verifier } = await unseal(flow, config, "flow");
+    const { state, nonce, verifier, invitation } = await unseal(flow, config, "flow");
     if (typeof state !== "string" || typeof nonce !== "string" || typeof verifier !== "string") return reject();
 
     // Only a browser with an authenticated pending flow is trying to replace its current session.
@@ -185,6 +214,10 @@ export async function finishGoogle(request: Request, env: Env = process.env, iss
     const assurance = mfa && [payload[mfa.claim]].flat();
     if (mfa && !assurance!.some(value => typeof value === "string" && mfa.anyOf.includes(value))) return reject("mfa");
 
+    if (typeof invitation === "string") {
+      const problem = await acceptInvitation(config, token, invitation);
+      if (problem) return redirect(`/join?error=${problem}`, cookie(FLOW_COOKIE, "", 0), ...(clearSession ? [cookie(SESSION_COOKIE, "", 0)] : []));
+    }
     const created = await callSessionApi(config, "/v1/browser-sessions", token);
     if (created.status !== 201) {
       await created.body?.cancel();
