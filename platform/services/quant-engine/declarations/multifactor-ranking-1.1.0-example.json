@@ -1,0 +1,383 @@
+{
+  "input": {
+    "asOfDate": "2027-03-01",
+    "evaluation": null,
+    "factors": [
+      {
+        "direction": "higher_better",
+        "id": "value",
+        "weight": "1"
+      }
+    ],
+    "observations": [
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "A0",
+        "sourceId": "s",
+        "value": "0.05"
+      },
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "A1",
+        "sourceId": "s",
+        "value": "0.05"
+      },
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "A2",
+        "sourceId": "s",
+        "value": "0.05"
+      },
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "B0",
+        "sourceId": "s",
+        "value": "0.05"
+      },
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "B1",
+        "sourceId": "s",
+        "value": "0.05"
+      }
+    ],
+    "policy": {
+      "maxObservationAgeDays": 365,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "renormalize_available_weights",
+      "sectorNeutral": true,
+      "standardization": "population_zscore",
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1"
+    },
+    "requestedAssurance": "none",
+    "universe": [
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "A0",
+        "sector": "A"
+      },
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "A1",
+        "sector": "A"
+      },
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "A2",
+        "sector": "A"
+      },
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "B0",
+        "sector": "B"
+      },
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "B1",
+        "sector": "B"
+      }
+    ],
+    "weightsApprovedBy": "committee"
+  },
+  "output": {
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "32c53b159ba4c7ba710b1dc1fb28d0092368a111959a204d9b380bbb73ddf5e9",
+    "coverage": {
+      "lookAheadObservationsExcluded": 0,
+      "ranked": 5,
+      "staleObservationsExcluded": 0,
+      "universe": 5
+    },
+    "evaluation": null,
+    "excluded": [],
+    "experimentStatus": "not_run",
+    "input": {
+      "asOfDate": "2027-03-01",
+      "evaluation": null,
+      "factors": [
+        {
+          "direction": "higher_better",
+          "id": "value",
+          "weight": "1"
+        }
+      ],
+      "observations": [
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "A0",
+          "sourceId": "s",
+          "value": "0.05"
+        },
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "A1",
+          "sourceId": "s",
+          "value": "0.05"
+        },
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "A2",
+          "sourceId": "s",
+          "value": "0.05"
+        },
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "B0",
+          "sourceId": "s",
+          "value": "0.05"
+        },
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "B1",
+          "sourceId": "s",
+          "value": "0.05"
+        }
+      ],
+      "policy": {
+        "maxObservationAgeDays": 365,
+        "minimumFactorCoverage": 1,
+        "missingPolicy": "renormalize_available_weights",
+        "sectorNeutral": true,
+        "standardization": "population_zscore",
+        "winsorizeLowerQuantile": "0",
+        "winsorizeUpperQuantile": "1"
+      },
+      "requestedAssurance": "none",
+      "universe": [
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "A0",
+          "sector": "A"
+        },
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "A1",
+          "sector": "A"
+        },
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "A2",
+          "sector": "A"
+        },
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "B0",
+          "sector": "B"
+        },
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "B1",
+          "sector": "B"
+        }
+      ],
+      "weightsApprovedBy": "committee"
+    },
+    "limitations": [
+      "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+      "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+      "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "meanFactorContribution": {
+      "value": 0.0
+    },
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.1.0",
+    "normalisation": [
+      {
+        "clippedCount": 0,
+        "count": 3,
+        "degenerate": true,
+        "factor": "value",
+        "group": "A",
+        "lowerClip": 0.05,
+        "mean": 0.05,
+        "standardDeviation": 0.0,
+        "upperClip": 0.05
+      },
+      {
+        "clippedCount": 0,
+        "count": 2,
+        "degenerate": true,
+        "factor": "value",
+        "group": "B",
+        "lowerClip": 0.05,
+        "mean": 0.05,
+        "standardDeviation": 0.0,
+        "upperClip": 0.05
+      }
+    ],
+    "permittedUse": "research_screen_only",
+    "probabilityInterpretation": "none",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "rankedOrder": [
+      "A0",
+      "A1",
+      "A2",
+      "B0",
+      "B1"
+    ],
+    "ranking": [
+      {
+        "contributions": {
+          "value": 0.0
+        },
+        "coverage": {
+          "available": 1,
+          "required": 1
+        },
+        "effectiveWeights": {
+          "value": {
+            "denominator": "1",
+            "numerator": "1"
+          }
+        },
+        "id": "A0",
+        "rank": 1,
+        "score": 0.0,
+        "sector": "A",
+        "sources": {
+          "value": "s"
+        }
+      },
+      {
+        "contributions": {
+          "value": 0.0
+        },
+        "coverage": {
+          "available": 1,
+          "required": 1
+        },
+        "effectiveWeights": {
+          "value": {
+            "denominator": "1",
+            "numerator": "1"
+          }
+        },
+        "id": "A1",
+        "rank": 1,
+        "score": 0.0,
+        "sector": "A",
+        "sources": {
+          "value": "s"
+        }
+      },
+      {
+        "contributions": {
+          "value": 0.0
+        },
+        "coverage": {
+          "available": 1,
+          "required": 1
+        },
+        "effectiveWeights": {
+          "value": {
+            "denominator": "1",
+            "numerator": "1"
+          }
+        },
+        "id": "A2",
+        "rank": 1,
+        "score": 0.0,
+        "sector": "A",
+        "sources": {
+          "value": "s"
+        }
+      },
+      {
+        "contributions": {
+          "value": 0.0
+        },
+        "coverage": {
+          "available": 1,
+          "required": 1
+        },
+        "effectiveWeights": {
+          "value": {
+            "denominator": "1",
+            "numerator": "1"
+          }
+        },
+        "id": "B0",
+        "rank": 1,
+        "score": 0.0,
+        "sector": "B",
+        "sources": {
+          "value": "s"
+        }
+      },
+      {
+        "contributions": {
+          "value": 0.0
+        },
+        "coverage": {
+          "available": 1,
+          "required": 1
+        },
+        "effectiveWeights": {
+          "value": {
+            "denominator": "1",
+            "numerator": "1"
+          }
+        },
+        "id": "B1",
+        "rank": 1,
+        "score": 0.0,
+        "sector": "B",
+        "sources": {
+          "value": "s"
+        }
+      }
+    ],
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "sectorMeanScore": {
+      "A": 0.0,
+      "B": 0.0
+    },
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "tieGroups": [
+      [
+        "A0",
+        "A1",
+        "A2",
+        "B0",
+        "B1"
+      ]
+    ]
+  },
+  "scope": "Observed output for an authored synthetic input: five companies with the same value in two sectors, which must all tie. Not an independent oracle, authorized run or investment signal."
+}
