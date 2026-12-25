@@ -12,6 +12,7 @@ record, through the guard that #1271 adds, can lift it. `GEFI_MODE=production` s
 |---|---|
 | `packet-2026-12-14-no-candidate.json` | The 14 December 2026 gate packet. There is no candidate yet (#1284), so every row is `not_run` or `blocked` and the decision is **no-go**. This is not a review record. |
 | `p0-record-template.md` | The template for the review record `<date>-p0.md`. Fill it in only at the review (month 5 or 6, mid-April to mid-June 2027). |
+| `external-test-scope.md` | What the external penetration test covers, and what must be ready first. Not commissioned. |
 | `closure-handoff.md` | Each row's owner issue, its missing evidence, and how the row closes. Handed to #93 and #1250. |
 
 The machine check is `assessGateReview` in `platform/packages/schemas/src/domain/gate-review.ts`, tested by
@@ -51,9 +52,12 @@ A record must be written by the people the gate review names. An AI session, or 
 
 ## Approvers (decided 23 December 2026)
 
-The [owner's answer](https://github.com/GenerativeFinance/gefi/issues/1258#issuecomment-8008707435) to #1258
-decision 7: the founder and an external security reviewer both approve, and the reviewer's written findings are
-attached. Decision 9: an external penetration test of staging before real data, plus an internal adversarial
-review after #1272 to #1274.
+The owner answered #1258 on [23 December 2026](https://github.com/GenerativeFinance/gefi/issues/1258#issuecomment-8008707435):
+
+- **Decision 7.** The founder and an external security reviewer approve. The reviewer's written findings are attached.
+- **Decision 8.** The owner holds rollback and break-glass access. Each use is logged and reviewed at the next gate review.
+- **Decision 9.** An external penetration test of staging (web, API and identity) takes place before real data, after an
+  internal adversarial review.
 
 No reviewer or tester is named, and no test is commissioned or paid for. An AI session cannot fill either role.
+The decision therefore stays no-go.

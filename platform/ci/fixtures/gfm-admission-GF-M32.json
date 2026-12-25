@@ -1,0 +1,504 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M32",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-vc-method-valuation",
+    "modelVersionId": "vc-valuation-1_0_0",
+    "module": "gefi_quant.vc_valuation",
+    "path": "services/quant-engine/gefi_quant/vc_valuation.py",
+    "version": "vc-valuation-1.0.0",
+    "entry": "gefi_quant.vc_valuation.vc_valuation",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-vc_valuation",
+      "sha256": "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
+      "mediaType": "text/x-python",
+      "bytes": 5087
+    }
+  },
+  "source": {
+    "revision": "a402eacaf2b402036bbc7f746d60ec96f9bf2b4a",
+    "digest": "8bb0faeb1dd156edf6e26818f79e6bc3a738ebbf8283b350e510b4c26c25a6bb"
+  },
+  "environment": {
+    "digest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.13.18",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "79376eef6ab506b5e130da4c959a02d646757bb008a27ae2daeb23d1c242549e",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-vc-method-valuation",
+      "modelVersionId": "vc-valuation-1_0_0",
+      "sourceRevision": "a402eacaf2b402036bbc7f746d60ec96f9bf2b4a",
+      "sourceDigest": "8bb0faeb1dd156edf6e26818f79e6bc3a738ebbf8283b350e510b4c26c25a6bb",
+      "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+      "engine": {
+        "id": "gefi_quant-vc_valuation",
+        "sha256": "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
+        "mediaType": "text/x-python",
+        "bytes": 5087
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M32",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M32",
+        "experimentVersion": "v1",
+        "protocolSha256": "de3ae0359922a65c796a4ce5cd3cd0fa763ef53cb0f2543d134dda35ff4e536d",
+        "populationInputSha256": "b55dc831329ad93654732eff5d0d6530f76ce3c059e551d01e926214039a9af2",
+        "population": [
+          "reference-two-round-dilution",
+          "net-debt-bridge",
+          "annual-rate-target",
+          "full-future-dilution",
+          "ownership-above-one",
+          "dilution-after-exit",
+          "moic-with-day-count"
+        ],
+        "referencePlanId": "vc-valuation-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.vc_valuation",
+          "path": "services/quant-engine/gefi_quant/vc_valuation.py",
+          "version": "vc-valuation-1.0.0",
+          "entry": "gefi_quant.vc_valuation.vc_valuation",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_venture.py",
+          "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M32",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "79376eef6ab506b5e130da4c959a02d646757bb008a27ae2daeb23d1c242549e",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 24,
+        "description": "Every hand-derived check of the frozen vc-valuation reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "pre-plus-investment-residual-max",
+        "metricId": "pre-plus-investment-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions with computationStatus computed (reference cases and grid points) of |impliedPreMoneyMinor + input investmentMinor - impliedPostMoneyMinor|, |impliedPreMoneyExactMinor + investmentMinor - impliedPostMoneyExactMinor| and |impliedPostMoneyMinor - half-even(impliedPostMoneyExactMinor)|, exact rationals, never reading prePlusInvestmentResidualMinor"
+      },
+      {
+        "id": "valuation-algebra-residual-max",
+        "metricId": "valuation-algebra-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |exitEnterpriseValueExactMinor - V| and |exitEquityValueExactMinor - Q|, and over computed executions of |impliedPostMoneyExactMinor - Q x R / G| and |Q x requiredExitOwnership - investmentMinor x G|, where from inputs V = exitMetricMinor x exitMultiplePpm / 1e6, Q = max(0, V - exitNetDebtMinor), R = product over dilutionRounds of (1e6 - dilutionPpm) / 1e6, and G = valuePpm / 1e6 for a MOIC target (independent of dates) or ((1e6 + valuePpm) / 1e6)^(days / 365) for an annual-rate target, days = exitDate - valuationDate; exact rationals, never reading targetProceedsResidualExactMinor"
+      },
+      {
+        "id": "ownership-reconciliation-residual-max",
+        "metricId": "ownership-reconciliation-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |targetMoic - G| and |retention - R|, and over computed executions of |requiredCurrentOwnership - investmentMinor / impliedPostMoneyExactMinor| and |requiredExitOwnership - requiredCurrentOwnership x R|, with G and R recomputed from inputs as in valuation-algebra-residual-max; exact rationals"
+      },
+      {
+        "id": "status-classification-violation-count",
+        "metricId": "status-classification-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "executions without errorCode where computationStatus is undefined but neither Q = 0 nor R = 0 (or the reverse), where an undefined output's reason is not no_exit_equity when Q = 0 and full_future_dilution otherwise or its implied valuations are not null, or where a computed output's feasibility is not feasible exactly when investmentMinor / impliedPostMoneyExactMinor <= 1 (infeasible_ownership_above_one otherwise); Q and R as in valuation-algebra-residual-max"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "62b7460b45cccda7cf4d6ac009ffd8a995a96e3ecc623a1d5414977a7d816a9a",
+  "attempt": {
+    "id": "GF-M32-attempt-1",
+    "runId": "GF-M32",
+    "manifestId": "79376eef6ab506b5e130da4c959a02d646757bb008a27ae2daeb23d1c242549e",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-23T13:35:16.677Z"
+  },
+  "receipt": {
+    "id": "GF-M32-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M32",
+    "attemptId": "GF-M32-attempt-1",
+    "manifestId": "79376eef6ab506b5e130da4c959a02d646757bb008a27ae2daeb23d1c242549e",
+    "modelVersionId": "vc-valuation-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M32",
+      "sha256": "dccaa030eced0f42a5fd1f69282599ed588351bbb6e7b2327c8f438ad8f03e4f",
+      "mediaType": "application/json",
+      "bytes": 7006
+    },
+    "createdAt": "2026-12-23T13:35:24.342Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M32-result-1",
+    "experimentId": "GF-M32",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M32",
+      "status": "passed",
+      "sourceRevision": "a402eacaf2b402036bbc7f746d60ec96f9bf2b4a"
+    },
+    "attemptId": "GF-M32-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "79376eef6ab506b5e130da4c959a02d646757bb008a27ae2daeb23d1c242549e",
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "eedc09883bd1644add1d805245b688c5174362a7114d41e57d236280d1111a42",
+    "criteriaDigest": "62b7460b45cccda7cf4d6ac009ffd8a995a96e3ecc623a1d5414977a7d816a9a",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 24,
+        "unit": "checks",
+        "denominator": 24,
+        "interval": null
+      },
+      {
+        "id": "pre-plus-investment-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "valuation-algebra-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "ownership-reconciliation-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "status-classification-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "multiple-sensitivity",
+        "value": 240,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "dilution-sensitivity",
+        "value": 460,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "holding-period-sensitivity",
+        "value": -1797.7323388203017,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "required-exit-ownership-reference",
+        "value": 0.1,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "undefined-or-infeasible-count",
+        "value": 2,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 15,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M32-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-23T13:35:16.677Z",
+    "completedAt": "2026-12-23T13:35:24.342Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M32",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M32-attempt-1",
+    "status": "passed",
+    "sourceRevision": "a402eacaf2b402036bbc7f746d60ec96f9bf2b4a",
+    "manifestId": "79376eef6ab506b5e130da4c959a02d646757bb008a27ae2daeb23d1c242549e",
+    "parentAttemptId": null,
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "eedc09883bd1644add1d805245b688c5174362a7114d41e57d236280d1111a42",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 24,
+        "description": "Every hand-derived check of the frozen vc-valuation reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "pre-plus-investment-residual-max",
+        "metricId": "pre-plus-investment-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions with computationStatus computed (reference cases and grid points) of |impliedPreMoneyMinor + input investmentMinor - impliedPostMoneyMinor|, |impliedPreMoneyExactMinor + investmentMinor - impliedPostMoneyExactMinor| and |impliedPostMoneyMinor - half-even(impliedPostMoneyExactMinor)|, exact rationals, never reading prePlusInvestmentResidualMinor"
+      },
+      {
+        "id": "valuation-algebra-residual-max",
+        "metricId": "valuation-algebra-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |exitEnterpriseValueExactMinor - V| and |exitEquityValueExactMinor - Q|, and over computed executions of |impliedPostMoneyExactMinor - Q x R / G| and |Q x requiredExitOwnership - investmentMinor x G|, where from inputs V = exitMetricMinor x exitMultiplePpm / 1e6, Q = max(0, V - exitNetDebtMinor), R = product over dilutionRounds of (1e6 - dilutionPpm) / 1e6, and G = valuePpm / 1e6 for a MOIC target (independent of dates) or ((1e6 + valuePpm) / 1e6)^(days / 365) for an annual-rate target, days = exitDate - valuationDate; exact rationals, never reading targetProceedsResidualExactMinor"
+      },
+      {
+        "id": "ownership-reconciliation-residual-max",
+        "metricId": "ownership-reconciliation-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |targetMoic - G| and |retention - R|, and over computed executions of |requiredCurrentOwnership - investmentMinor / impliedPostMoneyExactMinor| and |requiredExitOwnership - requiredCurrentOwnership x R|, with G and R recomputed from inputs as in valuation-algebra-residual-max; exact rationals"
+      },
+      {
+        "id": "status-classification-violation-count",
+        "metricId": "status-classification-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "executions without errorCode where computationStatus is undefined but neither Q = 0 nor R = 0 (or the reverse), where an undefined output's reason is not no_exit_equity when Q = 0 and full_future_dilution otherwise or its implied valuations are not null, or where a computed output's feasibility is not feasible exactly when investmentMinor / impliedPostMoneyExactMinor <= 1 (infeasible_ownership_above_one otherwise); Q and R as in valuation-algebra-residual-max"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 24,
+        "unit": "checks",
+        "denominator": 24,
+        "interval": null
+      },
+      {
+        "id": "pre-plus-investment-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "valuation-algebra-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "ownership-reconciliation-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "status-classification-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "multiple-sensitivity",
+        "value": 240,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "dilution-sensitivity",
+        "value": 460,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "holding-period-sensitivity",
+        "value": -1797.7323388203017,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "required-exit-ownership-reference",
+        "value": 0.1,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "undefined-or-infeasible-count",
+        "value": 2,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 15,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "dccaa030eced0f42a5fd1f69282599ed588351bbb6e7b2327c8f438ad8f03e4f"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M32.json",
+    "sha256": "dccaa030eced0f42a5fd1f69282599ed588351bbb6e7b2327c8f438ad8f03e4f",
+    "bytes": 7006,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M32\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 145,\n  \"modelDefinitionId\": \"model-vc-method-valuation\",\n  \"protocolSha256\": \"de3ae0359922a65c796a4ce5cd3cd0fa763ef53cb0f2543d134dda35ff4e536d\",\n  \"population\": {\n    \"study\": \"vc-valuation-2026-12-04\",\n    \"inputSha256\": \"b55dc831329ad93654732eff5d0d6530f76ce3c059e551d01e926214039a9af2\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 15\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of vc-valuation-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 24,\n      \"description\": \"Every hand-derived check of the frozen vc-valuation reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"pre-plus-investment-residual-max\",\n      \"metricId\": \"pre-plus-investment-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over executions with computationStatus computed (reference cases and grid points) of |impliedPreMoneyMinor + input investmentMinor - impliedPostMoneyMinor|, |impliedPreMoneyExactMinor + investmentMinor - impliedPostMoneyExactMinor| and |impliedPostMoneyMinor - half-even(impliedPostMoneyExactMinor)|, exact rationals, never reading prePlusInvestmentResidualMinor\"\n    },\n    {\n      \"id\": \"valuation-algebra-residual-max\",\n      \"metricId\": \"valuation-algebra-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over executions without errorCode of |exitEnterpriseValueExactMinor - V| and |exitEquityValueExactMinor - Q|, and over computed executions of |impliedPostMoneyExactMinor - Q x R / G| and |Q x requiredExitOwnership - investmentMinor x G|, where from inputs V = exitMetricMinor x exitMultiplePpm / 1e6, Q = max(0, V - exitNetDebtMinor), R = product over dilutionRounds of (1e6 - dilutionPpm) / 1e6, and G = valuePpm / 1e6 for a MOIC target (independent of dates) or ((1e6 + valuePpm) / 1e6)^(days / 365) for an annual-rate target, days = exitDate - valuationDate; exact rationals, never reading targetProceedsResidualExactMinor\"\n    },\n    {\n      \"id\": \"ownership-reconciliation-residual-max\",\n      \"metricId\": \"ownership-reconciliation-residual-max\",\n      \"unit\": \"ratio\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over executions without errorCode of |targetMoic - G| and |retention - R|, and over computed executions of |requiredCurrentOwnership - investmentMinor / impliedPostMoneyExactMinor| and |requiredExitOwnership - requiredCurrentOwnership x R|, with G and R recomputed from inputs as in valuation-algebra-residual-max; exact rationals\"\n    },\n    {\n      \"id\": \"status-classification-violation-count\",\n      \"metricId\": \"status-classification-violation-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"executions without errorCode where computationStatus is undefined but neither Q = 0 nor R = 0 (or the reverse), where an undefined output's reason is not no_exit_equity when Q = 0 and full_future_dilution otherwise or its implied valuations are not null, or where a computed output's feasibility is not feasible exactly when investmentMinor / impliedPostMoneyExactMinor <= 1 (infeasible_ownership_above_one otherwise); Q and R as in valuation-algebra-residual-max\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"pre-plus-investment-residual-max\": \"passed\",\n    \"valuation-algebra-residual-max\": \"passed\",\n    \"ownership-reconciliation-residual-max\": \"passed\",\n    \"status-classification-violation-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_venture.py\",\n    \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 24.0,\n      \"unit\": \"checks\",\n      \"denominator\": 24,\n      \"interval\": null\n    },\n    {\n      \"id\": \"pre-plus-investment-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 12,\n      \"interval\": null\n    },\n    {\n      \"id\": \"valuation-algebra-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 13,\n      \"interval\": null\n    },\n    {\n      \"id\": \"ownership-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"ratio\",\n      \"denominator\": 13,\n      \"interval\": null\n    },\n    {\n      \"id\": \"status-classification-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 13,\n      \"interval\": null\n    },\n    {\n      \"id\": \"multiple-sensitivity\",\n      \"value\": 240.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"dilution-sensitivity\",\n      \"value\": 460.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"holding-period-sensitivity\",\n      \"value\": -1797.7323388203017,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"required-exit-ownership-reference\",\n      \"value\": 0.1,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"undefined-or-infeasible-count\",\n      \"value\": 2.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 15,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.13.18\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

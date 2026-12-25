@@ -30,6 +30,6 @@ separate PR that cites it through #1271. It does not promote, deploy or accept c
 
 ## For #1250
 
-- **Approvers.** #1258 decisions 7, 8 and 9 were answered on 23 December 2026. Still needed: the external security reviewer's name, and a tester, scope and budget for the external test.
+- **Approvers.** Decisions 7, 8 and 9 of #1258 are recorded (23 December 2026, see `README.md`). Still missing: the names of the reviewer and the tester, and the order for the test.
 - **Agreements row.** File the missing plan issue for the provider and subprocessor agreements row.
 - **On no-go at the review.** Link the issue filed for each unmet row.

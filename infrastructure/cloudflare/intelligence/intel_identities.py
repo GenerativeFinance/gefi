@@ -122,6 +122,13 @@ def _int(value):
 def validate_identities(spec, isolation):
     """Findings for an identities spec against a (separately validated) isolation spec."""
     out = []
+    try:
+        return _validate_identities(spec, isolation, out)
+    except TypeError:  # a list or object where a name belongs, such as a token ID or a permission group
+        return out + [f("malformed", "$", "a value has the wrong JSON type")]
+
+
+def _validate_identities(spec, isolation, out):
     if not infra._keys(spec, TOP_KEYS, "$", out):
         return out
     if spec.get("schema") != IDENTITIES_SCHEMA:
@@ -313,6 +320,8 @@ def _access(access, workers, out):
         apath = f"{path}.applications[{i}]"
         if not infra._keys(app, APP_KEYS, apath, out):
             continue
+        if not isinstance(app.get("id"), str) or not infra.ID_RE.match(app["id"]):
+            out.append(f("malformed", f"{apath}.id", "expected a lowercase id"))
         key = (app.get("worker"), app.get("subdomain"), app.get("path"))
         if key not in routes:
             out.append(f("access_route", apath, f"{key} is not a route of the isolation spec"))
