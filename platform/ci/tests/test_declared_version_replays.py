@@ -6,8 +6,10 @@ row, a row whose test was renamed, or a row whose evidence moved fails here and 
 import ast
 import copy
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PLATFORM = Path(__file__).resolve().parents[2]
 DECLARATIONS = PLATFORM / 'services/quant-engine/declarations'
@@ -27,11 +29,15 @@ def declared_entries():
 
 
 def has_method(test_id):
+    """Whether unittest collects the test: a test* method written in a TestCase of a test_*.py file."""
     path, _, name = test_id.partition('::')
     file, (cls, _, method) = PLATFORM / path, name.partition('.')
     if not path.startswith(COLLECTED) or not file.is_file():
         return False
+    if not file.match('test_*.py') or not method.startswith('test'):
+        return False
     return any(isinstance(node, ast.ClassDef) and node.name == cls
+               and any(ast.unparse(base) in ('unittest.TestCase', 'TestCase') for base in node.bases)
                and any(isinstance(item, ast.FunctionDef) and item.name == method for item in node.body)
                for node in ast.parse(file.read_text()).body)
 
@@ -91,6 +97,21 @@ class DeclaredVersionReplays(unittest.TestCase):
             with self.subTest(fault=name):
                 self.assertEqual(len(found), 1, found)
                 self.assertIn(expected, found[0])
+
+    def test_only_methods_that_unittest_collects_count(self):
+        source = ('import unittest\n\n\nclass Plain:\n    def test_a(self):\n        pass\n\n\n'
+                  'class Case(unittest.TestCase):\n    def test_a(self):\n        pass\n\n'
+                  '    def not_a_test(self):\n        pass\n')
+        folder = COLLECTED[0]
+        with tempfile.TemporaryDirectory() as root, mock.patch(f'{__name__}.PLATFORM', Path(root)):
+            (Path(root) / folder).mkdir(parents=True)
+            for file in ('test_probe.py', 'helper_probe.py'):
+                (Path(root) / folder / file).write_text(source)
+            self.assertTrue(has_method(f'{folder}test_probe.py::Case.test_a'))
+            for uncollected in ('helper_probe.py::Case.test_a', 'test_probe.py::Case.not_a_test',
+                                'test_probe.py::Plain.test_a', 'helper_probe.py::Plain.not_a_test'):
+                with self.subTest(test=uncollected):
+                    self.assertFalse(has_method(folder + uncollected))
 
 
 if __name__ == '__main__':
