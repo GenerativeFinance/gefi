@@ -1,6 +1,6 @@
 # Decision request · 23 December 2026
 
-This page asks for every answer still missing on #1254 to #1258: 26 open questions, and one where a
+This page asks for every answer still missing on #1254 to #1258: 21 open questions, and one where a
 default already applies. It decides nothing. Status is kept only in [`decisions.md`](decisions.md),
 and the options with their consequences are in [`decision-cards/`](decision-cards/).
 
@@ -15,11 +15,6 @@ decided". That is not approval, and it cannot sign a contract, spend money or au
 
 | Row | Question | Proposed default | Default from | What it holds up |
 |---|---|---|---|---|
-| 1255-1b | Who the first workflow is for | An analyst at a VC, private-market or family-office team, with a different person reviewing | 24 Dec 2026 | Design brief #1261 |
-| 1255-1c | Public wording | The #328 wording in public; R1 wording internal | 24 Dec 2026 | #328, #1288 |
-| 1255-1d | Display labels | The closed label list from #1289, already in code and marked as awaiting this answer | 24 Dec 2026 | #1289 on public pages |
-| 1255-1f | Model owners | One accountable owner for each pack model. **Names are needed**: GF-M31, GF-M32 and GF-M38 have none | 24 Dec 2026 | #1278 |
-| 1255-1g | Next workflow | Fund, GF-M39 to GF-M40. GF-M40 waits on #1247 | 24 Dec 2026 | #1279 |
 | 1255-3a | Roles and result-origin words | Analyst, reviewer, owner; "First-party run", "Reported", "Synthetic fixture", "Demo" | 29 Dec 2026 | #1259 |
 | 1255-3b | What closes a design issue | An exported board and a field-to-source table | 29 Dec 2026 | #1295 |
 | 1255-3c | August queue, Drive PDFs, legacy fields | Archive the queue and PDFs; drop the legacy fields from new boards | 29 Dec 2026 | #1291 PR 2 |
