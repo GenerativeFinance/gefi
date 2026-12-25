@@ -104,6 +104,7 @@ eligibility is a precondition for an acquisition request, not permission to down
 | Rights denied, or this use not granted | `rights_denied`, `use_not_granted:<use>` |
 | Weights not observed, or observed weights differ | `weights_unverified`, `weight_digest_mismatch` |
 | No qualification, one for another entry, or not passed | `qualification_missing`, `qualification_not_for_this_entry`, `qualification_not_passed:<status>` |
+| Passed only in simulation | `qualification_not_measured:simulated`. `MockAdapter` runs no model, so its receipts never open a route |
 
 Registering the same model and revision with different content is refused with `revision_content_conflict`.
 
@@ -146,7 +147,7 @@ energy limit with no energy value is refused (`budget_unenforceable:energy_mj_un
 | Status | When |
 |---|---|
 | `refused` | The runtime is incompatible or the memory estimate does not fit. No task runs. |
-| `contaminated` | The exposure attestation lists the suite or a task digest (no task runs), or a suite canary appears in an output (the run stops). |
+| `contaminated` | The exposure attestation lists the suite or a task digest (no task runs), or a suite canary appears in an output (the run stops). A canary in an output that exhausts the budget still counts. |
 | `failed` | The budget is exhausted (later tasks are `not_run`), or the exact-match score is below the suite threshold. |
 | `inconclusive` | The score passes, but there is no exposure attestation for this entry. |
 | `passed` | An attested-clean run reaches the threshold. |
@@ -158,7 +159,7 @@ The receipt binds the following, and is byte-identical for the same inputs:
 - the suite digest, the budget record and the exposure attestation digest;
 - every task outcome, with its output hash, tokens, latency and energy.
 
-`verify_receipt` recomputes the digest and re-derives the score, and checks that a `passed` status is consistent.
+`verify_receipt` recomputes the digest, re-derives the score and every status, and refuses parts that contradict each other. The digest is not a signature: someone who can rewrite the whole receipt consistently can still forge one.
 `registry_qualification(receipt)` turns a verified receipt into the `qualification` input of `route_decision`.
 
 Latency and energy carry the adapter's `measurement` label, which is `simulated` for `MockAdapter`. Energy is `unavailable` unless every task reported it.
