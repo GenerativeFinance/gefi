@@ -35,3 +35,13 @@ class MBOTests(unittest.TestCase):
         r = mbo(c)
         self.assertEqual(sum(map(int, r["stakeholderPayouts"].values())), 0)
         self.assertIsNone(r["effectiveManagementProceedsShare"])
+
+    def test_rollover_cannot_exceed_the_enterprise_consideration(self):
+        # Loan 200 + equity 100 = consideration 10 + fees 290.
+        c = copy.deepcopy(CASES[0]["input"])
+        c["transaction"].update(entryEnterpriseValueMinor="10", entryFeesMinor="290")
+        c.update(sponsorCashMinor="90", managementRolloverMinor="10")
+        self.assertEqual(mbo(c)["cashSellerConsiderationMinor"], "0")
+        c.update(sponsorCashMinor="89", managementRolloverMinor="11")
+        with self.assertRaisesRegex(NumericalError, "MBO_EQUITY_RECONCILIATION"):
+            mbo(c)

@@ -16,6 +16,7 @@ import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { cashOptionsFromEnvironment } from "../../../apps/api/src/project-admission.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { assertPostgresMigrations } from "../src/migration-state.js";
+import { verifyAuditChains } from "../src/audit-chain.js";
 import { addedColumns, auditContinuity, backfilledColumns, changedTables, postgresRecoveryDriver, reconcileDatabase, tableColumns, targetUrl,
   type Snapshot } from "../src/recovery-driver.js";
 
@@ -140,12 +141,21 @@ describe.runIf(phase && adminUrl && dir)("release recovery drill", () => {
     await assertPostgresMigrations(url());
     // Additive columns are compared out of each row; a value in one on a pre-existing row is a rewrite and fails.
     const added = addedColumns(priorColumns, await tableColumns(url(), tables));
-    expect(await backfilledColumns(url(), added)).toEqual([]);
-    const after = await reconcileDatabase(url(), tables, added);
     const afterPriorReads = load().afterPriorReads as { tableDigests: Record<string, string>; auditRowDigests: string[] };
+    const after = await reconcileDatabase(url(), tables, added);
+    const retained = afterPriorReads.auditRowDigests.length;
+    expect(await backfilledColumns(url(), added, { audit_events: after.auditEventIds.slice(0, retained) })).toEqual([]);
     // The candidate migrations change no row of any pre-existing table (compared with the state the prior release left).
-    expect(after.tableDigests).toEqual(afterPriorReads.tableDigests);
-    expect(after.auditRowDigests).toEqual(afterPriorReads.auditRowDigests);
+    // Migration 0038 adds only the events that seal the earlier audit history (#1275), and every chain verifies.
+    expect({ ...after.tableDigests, audit_events: null }).toEqual({ ...afterPriorReads.tableDigests, audit_events: null });
+    expect(after.auditRowDigests.slice(0, retained)).toEqual(afterPriorReads.auditRowDigests);
+    const sealed = postgres(url(), { max: 1 });
+    try {
+      const appended = after.auditEventIds.slice(retained);
+      expect((await sealed`select id::text from audit_events where kind='audit.chain.sealed' order by created_at, id`).map(row => row.id)).toEqual(appended);
+    } finally { await sealed.end({ timeout: 1 }); }
+    const chains = await verifyAuditChains(url());
+    expect(chains.ok, JSON.stringify(chains)).toBe(true);
     const continuity = auditContinuity(before.snapshot.reconciliation, after);
     expect(continuity.continuous).toBe(true);
     expect(after.migrations.slice(0, before.snapshot.reconciliation.migrations.length)).toEqual(before.snapshot.reconciliation.migrations);

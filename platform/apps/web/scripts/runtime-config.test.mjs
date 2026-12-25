@@ -14,6 +14,39 @@ test("web config cannot silently embed localhost in production", () => {
   assert.equal(readWebConfig({ GEFI_MODE: "production", API_INTERNAL_URL: "http://api:8787" }).apiUrl, "http://api:8787");
 });
 
+const access = { API_ACCESS_CLIENT_ID: "fixture-id.access", API_ACCESS_CLIENT_SECRET: "fixture-access-secret" };
+
+test("the API access token needs both halves and HTTPS, and its value is never in an error (#1283)", () => {
+  const base = { GEFI_MODE: "staging", API_INTERNAL_URL: "https://api.staging.example" };
+  assert.deepEqual(readWebConfig({ ...base, ...access }).apiHeaders,
+    { "cf-access-client-id": "fixture-id.access", "cf-access-client-secret": "fixture-access-secret" });
+  assert.equal("apiHeaders" in readWebConfig(base), false);
+  for (const change of [{ API_ACCESS_CLIENT_ID: undefined }, { API_ACCESS_CLIENT_SECRET: undefined }, { API_ACCESS_CLIENT_ID: "" },
+    { API_ACCESS_CLIENT_ID: "two\nlines" }, { API_INTERNAL_URL: "http://api.staging.example" }]) {
+    assert.throws(() => readWebConfig({ ...base, ...access, ...change }),
+      (error) => /API_ACCESS_CLIENT_SECRET/.test(error.message) && !error.message.includes("fixture"));
+  }
+});
+
+test("only this server's own access token reaches the API, and a sign-in redirect is refused (#1283)", async (t) => {
+  const env = { GEFI_MODE: "staging", API_INTERNAL_URL: "https://api.staging.example", ...access };
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    sent.push([String(url), options.headers, options.redirect]);
+    return Response.json({ ok: true }, { headers: { "set-cookie": "CF_Authorization=fixture", "cf-access-client-secret": "echo" } });
+  });
+  const forged = new Request("https://web.example/api/control/v1/models", { headers: { "CF-Access-Client-Secret": "forged", "CF-Access-Client-Id": "forged" } });
+  const response = await forwardControlRequest(forged, ["v1", "models"], env);
+  assert.equal(response.status, 200);
+  assert.deepEqual([...response.headers.keys()].sort(), ["cache-control", "content-type"]);
+  await forwardControlRequest(forged, ["v1", "models"], { ...env, API_ACCESS_CLIENT_ID: undefined, API_ACCESS_CLIENT_SECRET: undefined });
+  assert.equal(sent[0][0], "https://api.staging.example/v1/models");
+  assert.equal(sent[0][1].get("cf-access-client-secret"), "fixture-access-secret");
+  assert.equal(sent[0][1].get("cf-access-client-id"), "fixture-id.access");
+  assert.equal(sent[0][2], "error");
+  assert.equal(sent[1][1].has("cf-access-client-secret") || sent[1][1].has("cf-access-client-id"), false);
+});
+
 test("each mode is accepted explicitly; staging, like production, needs a non-loopback API address (#1293)", () => {
   assert.deepEqual(readWebConfig({ GEFI_MODE: "demo" }), { mode: "demo", apiUrl: "http://127.0.0.1:8787" });
   assert.deepEqual(readWebConfig({ GEFI_MODE: "staging", API_INTERNAL_URL: "https://api.staging.example" }),
