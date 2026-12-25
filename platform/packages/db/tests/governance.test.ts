@@ -17,6 +17,7 @@ import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { createApp } from '../../../apps/api/src/index';
 import type { GovernanceObservation, GovernanceAdapter, DeploymentRequest, DeploymentReport } from '../../../apps/api/src/governance';
+import { verifyAuditChains } from '../src/audit-chain';
 import type { ApiSecurity } from '../../../apps/api/src/authorization';
 import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 const url = process.env.TEST_GOVERNANCE_DATABASE_URL, restore = process.env.RESTORE_GOVERNANCE_DATABASE_URL;
@@ -854,6 +855,11 @@ describe.skipIf(!url || !restore)('restored governance history', () => {
                 }).id)))]));
             const expected = await source.transaction(tenant.id, async (s) => normalized(s)), actual = await target.transaction(tenant.id, async (s) => { expect(s.governanceReviews.length).toBeGreaterThan(0); expect(s.governanceEvents.some(e => e.kind === 'decision.recorded')).toBe(true); expect(s.releaseAuthorizations.some(r => r.status === 'blocked')).toBe(true); expect(s.releaseAuthorizations.some(r => r.action === 'rollback' && r.status === 'authorized')).toBe(true); expect(s.releaseExecutions.some(e => e.kind === 'completed' && e.action === 'rollback')).toBe(true); expect(s.releaseExecutions.some(e => e.kind === 'identity_mismatch')).toBe(true); return normalized(s); });
             expect(actual).toEqual(expected);
+            for (const database of [url!, restore!]) {
+                const chains = await verifyAuditChains(database);
+                expect(chains.ok, JSON.stringify(chains)).toBe(true);
+                expect(chains.organizations.find(row => row.organizationId === tenant.id)!.intactThrough).toBeGreaterThan(0);
+            }
         }
         finally {
             await source.close();

@@ -40,6 +40,8 @@ import sqlite3
 import threading
 from typing import Mapping
 
+from . import sqlite_store
+
 CONTRACT = "gefi.ci-intel.ingest-envelope.v1"
 MAX_ENVELOPE_BYTES = 4096
 MAX_PAYLOAD_BYTES = 4 * 1024 * 1024
@@ -96,6 +98,10 @@ class Key:
     revoked: bool = False
 
     def __post_init__(self):
+        names = (self.key_id, self.issuer, self.project, self.repository)
+        if (not all(isinstance(name, str) for name in names) or type(self.not_before) is not int
+                or type(self.not_after) not in (int, type(None)) or type(self.revoked) is not bool):
+            raise IngestRefused("keyring_invalid")  # NaN would compare false with every time, so the key never expired
         if (not FIELDS["key_id"].match(self.key_id) or not isinstance(self.secret, bytes)
                 or len(self.secret) < MIN_KEY_BYTES or not _NAME.match(self.issuer) or not _NAME.match(self.project)
                 or not FIELDS["repository"].match(self.repository)
@@ -202,21 +208,23 @@ class NonceStore:
     def __init__(self, path: str):
         self.path = path
         self._local = threading.local()
-        with self._connect() as db:
-            db.execute(self.SCHEMA)
+        try:
+            with self._connect() as db:
+                db.execute(self.SCHEMA)
+        except sqlite3.Error:
+            raise IngestRefused("store_unavailable") from None
 
     def _connect(self) -> sqlite3.Connection:
         db = getattr(self._local, "db", None)
         if db is None:
-            db = sqlite3.connect(self.path, timeout=30, isolation_level=None)
-            db.execute("PRAGMA journal_mode=WAL")
-            self._local.db = db
+            db = self._local.db = sqlite_store.connect(self.path)
         return db
 
     def consume(self, project: str, nonce: str, key_id: str, expires_at: int) -> bool:
         """True if this call consumed the nonce; False if it was already consumed."""
-        db = self._connect()
+        db = None
         try:
+            db = self._connect()
             db.execute("BEGIN IMMEDIATE")
             try:
                 insert_nonce(db, project, nonce, key_id, expires_at)
@@ -226,13 +234,15 @@ class NonceStore:
             db.execute("COMMIT")
             return True
         except sqlite3.Error:
-            if db.in_transaction:
+            if db is not None and db.in_transaction:
                 db.execute("ROLLBACK")
             raise IngestRefused("store_unavailable")
 
     def prune(self, now: int, skew: int) -> int:
-        db = self._connect()
-        return db.execute("DELETE FROM ingest_nonces WHERE expires_at < ?", (now - skew,)).rowcount
+        try:
+            return self._connect().execute("DELETE FROM ingest_nonces WHERE expires_at < ?", (now - skew,)).rowcount
+        except sqlite3.Error:
+            raise IngestRefused("store_unavailable") from None
 
     def close(self) -> None:
         db = getattr(self._local, "db", None)

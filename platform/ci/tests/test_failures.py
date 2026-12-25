@@ -65,6 +65,18 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(found["line"], 88)
         self.assertIsNone(failures.tap_failure("ok 1 - fine\n"))
 
+    def test_tap_keeps_the_text_of_a_multi_line_error(self):
+        tap = ("not ok 1 - {name}\n  ---\n  duration_ms: 1\n  location: '/nowhere/a.test.mjs:21:1'\n  failureType: 'testCodeFailure'\n"
+               "  error: {marker}\n    Expected values to be equal:\n    \n    {values}\n    location: 'inside the error'\n"
+               "  code: 'ERR_ASSERTION'\n  ...\nok 2 - later\n")
+        for marker in ("|-", "|", "|+", ">-"):
+            found = failures.tap_failure(tap.format(name="t", marker=marker, values="1 !== 2"))
+            self.assertEqual((found["message"], found["line"]),
+                             ("Expected values to be equal: 1 !== 2 location: 'inside the error'", 21))
+        self.assertNotEqual(*(failures.tap_failure(tap.format(name="t", marker="|-", values=values))["message"]
+                              for values in ("+ 'a'", "+ 'b'")))
+        self.assertEqual(failures.tap_failure("not ok 1 - t\n  ---\n  failureType: 'x'\n  error: |-\n  ...\n")["message"], "x")
+
     def test_compiler_errors_are_placed_at_their_repository_file_once(self):
         found = failures.compiler_error(TSC, base=run.ROOT / "packages/db")
         self.assertEqual((found["test_id"], found["line"]), ("TS2345", 170))
