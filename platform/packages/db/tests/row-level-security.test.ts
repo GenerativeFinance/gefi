@@ -53,6 +53,35 @@ async function unprotectedTables(sql: postgres.Sql) {
     .map(row => `${row.table}${row.hasOrg ? "" : " (no organization_id and not listed as global)"}`);
 }
 
+/** Functions in public that would look a name up in the caller's temporary schema, or anywhere else the caller chose. */
+async function unpinnedFunctions(sql: postgres.Sql) {
+  const rows = await sql<{ name: string }[]>`select p.proname::text as name from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and not coalesce(p.proconfig @> array['search_path=pg_catalog, public, pg_temp'], false) order by 1`;
+  return rows.map(row => row.name);
+}
+
+/**
+ * Mark a round completed with no evidence of its own. The 0002 trigger refuses that. With `shadow`, the session first makes
+ * temporary tables under the names the trigger reads, holding evidence nobody recorded.
+ */
+async function completeWithoutEvidence(appUrl: string, shadow: boolean) {
+  const app = postgres(appUrl, { max: 1, onnotice: () => {} });
+  try {
+    return await errorCode(() => app.begin(async sql => {
+      await sql`select set_config('gefi.organization_id', ${A}, true)`;
+      if (shadow) await sql.unsafe(`
+        create temp table round_manifests on commit drop as select '${ROUND_A}'::uuid as round_id;
+        create temp table budget_reservations on commit drop as select '${ROUND_A}'::uuid as round_id, 'spent' as status;
+        create temp table aggregation_commitments on commit drop as select '${ROUND_A}'::uuid as round_id, '${HASH}'::text as model_version_hash;
+        create temp table proof_artifacts on commit drop as select '${ROUND_A}'::uuid as round_id, 'aggregation' as kind, true as verified;
+        create temp table client_updates on commit drop as select '${ROUND_A}'::uuid as round_id from generate_series(1, 1000);`);
+      await sql`update public.training_rounds set status = 'completed', completed_at = now() where id = ${ROUND_A}`;
+      await sql`set constraints all immediate`;
+      throw Object.assign(new Error("accepted; rolled back so later cases see the seeded round"), { code: "accepted" });
+    }));
+  } finally { await app.end(); }
+}
+
 const errorCode = async (work: () => Promise<unknown>) => {
   try { await work(); return ""; } catch (error) { return (error as { code?: string }).code ?? "error"; }
 };
@@ -213,7 +242,7 @@ if (url) describe("forced row-level security through the restricted application 
     expect(await unprotectedTables(admin)).toEqual([]);
     const counted = await admin`select count(*)::int as n from pg_class c join pg_namespace n on n.oid=c.relnamespace
       where n.nspname='public' and c.relforcerowsecurity`;
-    expect(counted[0]!.n).toBe(74);
+    expect(counted[0]!.n).toBe(75);
   });
 
   it("the catalogue test fails for a table added without a policy", async () => {
@@ -254,6 +283,28 @@ if (url) describe("forced row-level security through the restricted application 
     });
   });
 
+  it("live: a session cannot put its own tables in front of the ones a trigger reads", async () => {
+    const appUrl = withUser(url!, DATABASE_ROLES.application);
+    expect(await completeWithoutEvidence(appUrl, false)).toBe("23514");
+    // gefi_app may not create a temporary table at all.
+    expect(await completeWithoutEvidence(appUrl, true)).toBe("42501");
+    // If that right is ever given back, the triggers still read the real tables.
+    const database = databaseName(url!);
+    await admin.unsafe(`grant temporary on database "${database}" to gefi_app`);
+    try { expect(await completeWithoutEvidence(appUrl, true)).toBe("23514"); }
+    finally { await admin.unsafe(`revoke temporary on database "${database}" from gefi_app`); }
+    expect(await unpinnedFunctions(admin)).toEqual([]);
+  });
+
+  it("the function check fails for a function added after the role script, and the script repairs it", async () => {
+    await admin`create function rls_probe_unpinned() returns int language sql as 'select 1'`;
+    try {
+      expect(await unpinnedFunctions(admin)).toEqual(["rls_probe_unpinned"]);
+      await admin.unsafe(rolesScript);
+      expect(await unpinnedFunctions(admin)).toEqual([]);
+    } finally { await admin`drop function rls_probe_unpinned()`; }
+  });
+
   it("a later data migration run as the migration owner still reads every organisation's rows", async () => {
     const migrator = postgres(withUser(url!, DATABASE_ROLES.migration), { max: 1, onnotice: () => {} });
     try {
@@ -268,7 +319,10 @@ if (url) describe("forced row-level security through the restricted application 
     await admin.unsafe(`create database "${restoredName}" owner gefi_migrator`);
     execFileSync(process.env.PG_RESTORE ?? "pg_restore", ["--exit-on-error", "--role=gefi_migrator", "-d", withUser(url!, DATABASE_ROLES.operator, restoredName)], { input: dump });
     const restoredAdmin = postgres(withUser(url!, new URL(url!).username, restoredName), { max: 1, onnotice: () => {} });
-    try { expect(await unprotectedTables(restoredAdmin)).toEqual([]); }
+    try {
+      expect(await unprotectedTables(restoredAdmin)).toEqual([]);
+      expect(await unpinnedFunctions(restoredAdmin)).toEqual([]);
+    }
     finally { await restoredAdmin.end(); }
     const probe = await applicationRoleProbe(withUser(url!, DATABASE_ROLES.application, restoredName));
     expect(["23514", "42501"]).toContain(probe.crossInsert);

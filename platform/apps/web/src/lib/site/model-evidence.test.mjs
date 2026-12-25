@@ -303,3 +303,14 @@ test("the legend leads back only to a known model page on this site that opened 
   assert.equal(legendPage.split("<LegendReturn models={MODELS} legendPath={LEGEND_PATH} />").length, 3);
   assert.match(legendPage, /Back to the model catalogue/);
 });
+
+test("every registered experiment links the protocol version that ran, with the digest the register records", () => {
+  const experiments = committed.models.filter((m) => m.experiment);
+  assert.ok(experiments.some((m) => m.experiment.protocolVersion === "v2"));
+  for (const model of experiments) {
+    const item = modelEvidenceFor(model.slug).items.find((i) => i.kind === "experiment");
+    const path = item.record.label.replace(/^platform\//, "");
+    assert.equal(sha256(path), model.experiment.protocolSha256, model.experimentId);
+    assert.ok(item.record.href.endsWith(item.record.label), model.experimentId);
+  }
+});
