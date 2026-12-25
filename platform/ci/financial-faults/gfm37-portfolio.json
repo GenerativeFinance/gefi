@@ -1,0 +1,351 @@
+{
+  "model": "GF-M37",
+  "module": "gefi_quant/follow_on_portfolio.py",
+  "producerVersion": "follow-on-portfolio-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "follow_on_portfolio.py",
+      "old": "        raise NumericalError(sum_code, field)",
+      "new": "        raise NumericalError(sum_code, field)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "weights",
+      "rule": "weights add up to one",
+      "file": "follow_on_portfolio.py",
+      "old": "        raise NumericalError(sum_code, field)",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_invalid_inputs",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "exit-order",
+      "rule": "exits follow the cases",
+      "file": "follow_on_portfolio.py",
+      "old": "        if e[\"scenarioId\"] != sid:\n            raise NumericalError(\"EXIT_SCENARIO_ALIGNMENT\", cid)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_invalid_inputs",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "scenario-twice",
+      "rule": "a case appears once",
+      "file": "follow_on_portfolio.py",
+      "old": "            raise NumericalError(\"DUPLICATE_SCENARIO\", sid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_names_and_sizes"
+      ]
+    },
+    {
+      "id": "profile-twice",
+      "rule": "a profile appears once",
+      "file": "follow_on_portfolio.py",
+      "old": "            raise NumericalError(\"DUPLICATE_PROFILE\", pid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "profile-limit",
+      "rule": "the number of profiles has a limit",
+      "file": "follow_on_portfolio.py",
+      "old": "if not isinstance(declared, list) or len(declared) > 4:",
+      "new": "if not isinstance(declared, list):",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_names_and_sizes"
+      ]
+    },
+    {
+      "id": "company-twice",
+      "rule": "a company appears once",
+      "file": "follow_on_portfolio.py",
+      "old": "            raise NumericalError(\"DUPLICATE_COMPANY\", cid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "company-limit",
+      "rule": "the number of companies has a limit",
+      "file": "follow_on_portfolio.py",
+      "old": "not 1 <= len(companies) <= 4",
+      "new": "not companies",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "nav-all",
+      "rule": "the fund value covers every company",
+      "file": "follow_on_portfolio.py",
+      "old": "if nav < reserve + marks:",
+      "new": "if nav < reserve:",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "nav-equal",
+      "rule": "the fund can hold only cash and companies",
+      "file": "follow_on_portfolio.py",
+      "old": "if nav < reserve + marks:",
+      "new": "if nav <= reserve + marks:",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_a_fund_of_only_cash_and_these_companies"
+      ]
+    },
+    {
+      "id": "reserve-all",
+      "rule": "all cash can be spent",
+      "file": "follow_on_portfolio.py",
+      "old": "if spend > reserve else [])",
+      "new": "if spend >= reserve else [])",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_allocations_nets_and_reserve_depletion",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_concentration_limit_excludes_one_company",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_preference_profile_and_path_sensitivity",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_ranking_and_reserve_constraint_changes_top",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_scenario_regret_and_minimax",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_unavailable_scenario_is_propagated_not_guessed"
+      ]
+    },
+    {
+      "id": "reserve-ignored",
+      "rule": "cash is limited",
+      "file": "follow_on_portfolio.py",
+      "old": "[\"exceeds_reserves\"] if spend > reserve else []",
+      "new": "[]",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_allocations_nets_and_reserve_depletion",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_concentration_limit_excludes_one_company",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_insufficient_reserves_for_competing_needs",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_preference_profile_and_path_sensitivity",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_ranking_and_reserve_constraint_changes_top",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_scenario_regret_and_minimax"
+      ]
+    },
+    {
+      "id": "concentration",
+      "rule": "each company has its limit",
+      "file": "follow_on_portfolio.py",
+      "old": "for a, o in zip(analyses, picks) if not o[\"concentrationOk\"]]",
+      "new": "for a, o in zip(analyses, picks) if False]",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_concentration_limit_excludes_one_company",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "gain-total",
+      "rule": "a gain is over no investment",
+      "file": "follow_on_portfolio.py",
+      "old": "None if p is None else p - q for p, q in zip(proceeds, none)",
+      "new": "None if p is None else p for p, q in zip(proceeds, none)",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_exits_on_one_day_are_added",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_allocations_nets_and_reserve_depletion",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_consistent_exit_assumptions_and_ledger_handoff",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_dated_irr_and_moic_with_mixed_exit_dates",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_ranking_and_reserve_constraint_changes_top",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "irr-dates",
+      "rule": "each company has its exit date",
+      "file": "follow_on_portfolio.py",
+      "old": "cash[a[\"dates\"][j]] = cash.get(a[\"dates\"][j], Fraction(0)) + o[\"increments\"][j]",
+      "new": "cash[analyses[0][\"dates\"][j]] = cash.get(analyses[0][\"dates\"][j], Fraction(0)) + o[\"increments\"][j]",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_dated_irr_and_moic_with_mixed_exit_dates",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "irr-same-day",
+      "rule": "exits of one day are added",
+      "file": "follow_on_portfolio.py",
+      "old": "cash.get(a[\"dates\"][j], Fraction(0)) + o[\"increments\"][j]",
+      "new": "o[\"increments\"][j]",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_exits_on_one_day_are_added"
+      ]
+    },
+    {
+      "id": "best-feasible",
+      "rule": "the best is a possible one",
+      "file": "follow_on_portfolio.py",
+      "old": "max(x[\"nets\"][j] for x in feasible)",
+      "new": "max(x[\"nets\"][j] for x in allocations)",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_scenario_regret_and_minimax"
+      ]
+    },
+    {
+      "id": "regret-sign",
+      "rule": "a regret is the best less this",
+      "file": "follow_on_portfolio.py",
+      "old": "b - n for b, n in zip(best, x[\"nets\"])",
+      "new": "n - b for b, n in zip(best, x[\"nets\"])",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_scenario_regret_and_minimax",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_unavailable_scenario_is_propagated_not_guessed"
+      ]
+    },
+    {
+      "id": "regret-mean",
+      "rule": "the largest regret counts",
+      "file": "follow_on_portfolio.py",
+      "old": "else max(regrets)",
+      "new": "else min(regrets)",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_scenario_regret_and_minimax"
+      ]
+    },
+    {
+      "id": "weight-zero",
+      "rule": "a missing case with weight zero is ignored",
+      "file": "follow_on_portfolio.py",
+      "old": "None if any(n is None and w for n, w in zip(x[\"nets\"], ws)) else",
+      "new": "None if any(n is None for n, w in zip(x[\"nets\"], ws)) else",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_unavailable_scenario_is_propagated_not_guessed"
+      ]
+    },
+    {
+      "id": "minimax-sign",
+      "rule": "the smallest regret ranks first",
+      "file": "follow_on_portfolio.py",
+      "old": "None if x[\"maxRegret\"] is None else -x[\"maxRegret\"]",
+      "new": "x[\"maxRegret\"]",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_scenario_regret_and_minimax"
+      ]
+    },
+    {
+      "id": "path-tie",
+      "rule": "a tie at the end counts",
+      "file": "follow_on_portfolio.py",
+      "old": "            if d1 > 0:",
+      "new": "            if d1 >= 0:",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_where_the_leader_changes"
+      ]
+    },
+    {
+      "id": "path-all",
+      "rule": "every leader is overtaken",
+      "file": "follow_on_portfolio.py",
+      "old": "            t = max(ts)",
+      "new": "            t = min(ts)",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_where_the_leader_changes"
+      ]
+    },
+    {
+      "id": "path-first",
+      "rule": "the earliest change is reported",
+      "file": "follow_on_portfolio.py",
+      "old": "if first is None or t < first:",
+      "new": "if first is None or t > first:",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_preference_profile_and_path_sensitivity",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "path-both",
+      "rule": "changes at one point are all named",
+      "file": "follow_on_portfolio.py",
+      "old": "                who.append(a)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_where_the_leader_changes"
+      ]
+    },
+    {
+      "id": "path-fraction",
+      "rule": "the point is on the path",
+      "file": "follow_on_portfolio.py",
+      "old": "ts.append(d0 / (d0 - d1))",
+      "new": "ts.append(d0 / (d0 + d1) if d0 + d1 else Fraction(1))",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_where_the_leader_changes",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_preference_profile_and_path_sensitivity",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "shortfall",
+      "rule": "the missing cash is reported",
+      "file": "follow_on_portfolio.py",
+      "old": "str(max(0, x[\"spend\"] - reserve))",
+      "new": "\"0\"",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_allocations_nets_and_reserve_depletion",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "depletion",
+      "rule": "the used part is over the cash",
+      "file": "follow_on_portfolio.py",
+      "old": "Fraction(x[\"spend\"], reserve) if reserve else None",
+      "new": "Fraction(x[\"spend\"], nav) if reserve else None",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_allocations_nets_and_reserve_depletion",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_insufficient_reserves_for_competing_needs",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "same-top",
+      "rule": "leaders are compared",
+      "file": "follow_on_portfolio.py",
+      "old": "else row[\"topAllocationIds\"] == reference_top)",
+      "new": "else True)",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_ranking_and_reserve_constraint_changes_top",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_scenario_regret_and_minimax"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "scenario-twice",
+      "profile-limit",
+      "nav-equal",
+      "irr-same-day",
+      "path-tie",
+      "path-all",
+      "path-both"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_follow_on_portfolio",
+      "test_follow_on_limits"
+    ]
+  }
+}

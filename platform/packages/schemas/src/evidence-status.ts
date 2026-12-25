@@ -137,10 +137,10 @@ export const CI_EVIDENCE_STATES = STATUS_MAPPINGS.filter((m) => m.vocabulary ===
 export type CiEvidenceState = `experiment_${EvidenceOutcome}` | "reference_studies_only" | "no_admitted_evidence";
 
 /**
- * The minimal register entry the label is derived from. #1277 (model evidence register) has not merged;
- * per #1289 this issue defines the entry and #1277 conforms to it (or this type follows #1277's merged
- * field names in a versioned change). Project activation is a separate input: it is per project, not
- * per register row.
+ * The minimal register entry the label is derived from. A row of the merged model evidence register
+ * (#1277, `docs/financial/model-evidence-register.json`) nests the same facts under other names;
+ * `registerEntryFromRow` is the one projection from it. Project activation is a separate input: it is
+ * per project, not per register row.
  */
 export const ModelRegisterEntry = z.object({
   /** `domain/models.ts` catalogue availability. */
@@ -156,6 +156,23 @@ export const ModelRegisterEntry = z.object({
   }
 });
 export type ModelRegisterEntry = z.infer<typeof ModelRegisterEntry>;
+
+/** The fields of a `model-evidence-register-v1` row that the label reads. Its other fields are ignored here. */
+const EvidenceRegisterRow = z.object({
+  availability: z.object({ catalogue: z.string() }),
+  evidenceState: z.string(),
+  experiment: z.object({ status: z.string() }).nullable(),
+});
+
+/**
+ * Project one register row onto the entry. Throws when a value is unmapped, when a field the label needs
+ * is absent, or when the experiment's status disagrees with the row's evidenceState.
+ */
+export function registerEntryFromRow(row: unknown): ModelRegisterEntry {
+  const { availability, evidenceState, experiment } = EvidenceRegisterRow.parse(row);
+  return ModelRegisterEntry.parse({ catalogueAvailability: availability.catalogue, evidenceState, latestExperimentOutcome: experiment?.status ?? null });
+}
+
 export type ProjectActivationStatus = "active" | "revoked" | "blocked";
 
 /** The closed list of model display labels. None says available, GA, Beta or production. */
@@ -175,7 +192,7 @@ export type ModelDisplayLabel = (typeof MODEL_DISPLAY_LABELS)[number];
 
 /**
  * #1255 part 1 approves the ladder. No answer is recorded and its default is not applicable before
- * 24 December 2026, so the state is neither "answered" nor "default applied, not decided".
+ * 24 December 2026 (it is from that day on, once #1250 has the dated entry), so the state is neither "answered" nor "default applied, not decided".
  */
 export const MODEL_LABEL_DECISION = Object.freeze({
   issue: 1255,

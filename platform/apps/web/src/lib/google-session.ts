@@ -45,7 +45,7 @@ function googleConfig(request: Request, env: Env, issuers: IssuerConfig = identi
   let web;
   try { web = readWebConfig(env); } catch { return; }
   if (web.mode === "demo" || !web.apiUrl.startsWith("https:")) return;
-  return { clientId, secret, issuer, apiUrl: web.apiUrl, callback: new URL(CALLBACK, PRODUCTION_ORIGIN).href };
+  return { clientId, secret, issuer, apiUrl: web.apiUrl, apiHeaders: web.apiHeaders, callback: new URL(CALLBACK, PRODUCTION_ORIGIN).href };
 }
 
 function cookieValue(header: string | null, name: string) {
@@ -98,7 +98,7 @@ async function unseal(token: string, config: NonNullable<ReturnType<typeof googl
 type Session = { id: string; token: string; email: string };
 
 function callSessionApi(config: NonNullable<ReturnType<typeof googleConfig>>, path: string, token: string, id?: string, reason?: string) {
-  const headers = new Headers({ authorization: `Bearer ${token}`, "content-type": "application/json" });
+  const headers = new Headers({ ...config.apiHeaders, authorization: `Bearer ${token}`, "content-type": "application/json" });
   if (id) headers.set("x-gefi-session", id);
   return fetch(new URL(path, config.apiUrl), {
     method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000), headers, body: JSON.stringify({ reason }),

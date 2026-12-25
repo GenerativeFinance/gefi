@@ -31,6 +31,13 @@ DO $$ DECLARE r record; BEGIN
     EXECUTE format('ALTER FUNCTION %s OWNER TO gefi_migrator', r.name);
   END LOOP;
 END $$;
+-- A schema created by hand (DROP SCHEMA public; CREATE SCHEMA public) belongs to whoever ran it. The dump then asks for
+-- that owner back, which gefi_operator may not grant, so the restore stops. PostgreSQL's own default stays as it is.
+DO $$ BEGIN
+  IF (SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = 'public') NOT IN ('pg_database_owner', 'gefi_migrator') THEN
+    ALTER SCHEMA public OWNER TO gefi_migrator;
+  END IF;
+END $$;
 GRANT USAGE, CREATE ON SCHEMA public TO gefi_migrator;
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'drizzle') THEN
   ALTER SCHEMA drizzle OWNER TO gefi_migrator;

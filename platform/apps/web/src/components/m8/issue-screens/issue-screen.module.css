@@ -1,0 +1,28 @@
+.outer{display:flex;flex-direction:column;gap:10px;min-width:0}
+.states{display:flex;flex-wrap:wrap;gap:6px}
+.states button{height:auto;min-height:44px}
+.states button[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);color:#fff}
+/* Paper tokens are for the document previews inside a screen; they match the public site's tokens. */
+.frame{--pbg:#FAFBFF;--pcard:#FFFFFF;--ptx:#0B0E1A;--pmu:#4A5170;--pmu2:#5B6382;--pln:#E2E5F0;--pln2:#C9CEE0;--pctl:#7180AC;--plink:#4F3FE0;--plinkh:#3B2DC0;
+--pbrands:#EEEBFF;--pok:#047857;--poks:#E6F6EF;--pwa:#92400E;--pwas:#FEF3E2;--pbad:#B91C1C;--pbads:#FDECEC;
+background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:var(--r);overflow:clip;min-width:0;font-size:16px;line-height:normal}
+/* A public page: the same token names with the public site's light values. */
+.light{--bg:#FFFFFF;--s1:#FAFBFF;--s2:#EEF0F6;--s3:#EEEBFF;--ln:#E2E5F0;--ln2:#C9CEE0;--tx:#0B0E1A;--mu:#4A5170;--mu2:#5B6382;--prit:#4F3FE0;--pris:#EEEBFF;
+--control-border:#7180AC;--ok:#047857;--oks:#E6F6EF;--wa:#92400E;--was:#FEF3E2;--bad:#B91C1C;--bads:#FDECEC}
+.context{padding:12px 20px;border-bottom:1px solid var(--ln);min-height:40px}
+.context:empty{display:none}
+.frame :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--wa);outline-offset:2px}
+.light :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline-color:var(--prit)}
+.frame :is(select,input[type="date"]){color-scheme:dark}
+.light :is(select,input[type="date"]){color-scheme:light}
+.num{font-variant-numeric:tabular-nums}
+.table tbody tr:last-child :is(th,td){border-bottom:0!important}
+.table thead th:first-child{border-top-left-radius:9px}
+.table thead th:last-child{border-top-right-radius:9px}
+.frame .paper :is(button,[tabindex]):focus-visible{outline-color:var(--plink)}
+/* On a phone the screen runs edge to edge: the workspace's 14 px side margins would take the room its tables need. */
+@media (max-width:480px){.frame{margin-inline:-14px;border-inline:0;border-radius:0}.frame select{padding-inline:6px!important}
+.frame>div:last-child{padding-inline:12px!important}.context{padding-inline:12px}
+/* Two key figures share a row; an amount such as USD 10,098,000.00 must not break inside its digits. */
+.figure{font-size:17px!important}}
+@media (max-width:374px){.figure{font-size:14px!important}}

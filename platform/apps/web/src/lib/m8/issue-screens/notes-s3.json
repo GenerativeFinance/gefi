@@ -1,0 +1,687 @@
+[
+ {
+  "n": 1540,
+  "title": "Provider and developer comparison with appeal path",
+  "line": "/marketplace (proposed: Data providers and Developers) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Given matched evidence on the same project, which feed and build combination is supported for PRJ-014, or why is a ranking withheld?",
+     "For: R. Lindqvist (analyst) choosing a data feed and model build for PRJ-014; M. Haddad (reviewer) handling a correction or appeal."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab to Data feed and press Enter. The result for that feed is announced.",
+     "The table names the feed and build on every row, so it reads without the chart.",
+     "File the appeal with no reason moves focus to the reason.",
+     "A decision by someone involved moves focus back to Who decides, with the reason it was not accepted. A declared conflict moves focus to Conflict of interest, or to the notice that no reviewer is left.",
+     "After a decision, focus moves to what changed.",
+     "Pairs that cannot be chosen are reachable and say why."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: cards sit side by side where they fit.",
+     "390: each pair becomes a card with labelled values.",
+     "320: one column. The chart stays above the same figures in text.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The chart is hidden from screen readers because the sentence and table give the same figures.",
+     "Withheld is written out and comes with its reason.",
+     "Pairs that cannot be chosen say so in words, not only by colour.",
+     "Each appeal error is linked to the field it concerns, and only that field is marked.",
+     "Every message that changes the study receives focus."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Grant data or execution rights from a listing: A listing is not permission. The project owner grants access elsewhere.",
+     "Sponsored placement: Not permitted to affect scores or order; no mechanism exists.",
+     "Install or deploy a developer build: No install service exists, and the marketplace itself is an open decision (#1255)."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts only after a second permitted provider or implementation has comparable study evidence."
+    ],
+    "items": [
+     "#1538 prerequisite",
+     "#106 marketplace base",
+     "#1234 statistical guard",
+     "#1268",
+     "#1277 (closed)",
+     "#1255"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "A listing grants no data access or execution rights; selecting a combination does not grant either.",
+     "No sponsored, paid or self-declared status can change scores or order.",
+     "Synthetic fixtures only under #1250; customer data follows #1287."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link the implementation or decision record and exact revision for the provider/developer tabs and appeal flow, with the changed states and field sources.",
+     "Reproducible test showing 29 blocks plus one retry counts as 29 and a winner reversal withholds ranking, with observed vs expected and any unresolved limits.",
+     "Accessible browser checks at 1440/1024/390/320 px and 200% zoom, with a named reviewer role; a mockup cannot show an appeal succeeded."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1541,
+  "title": "Decision-first model catalog with register crosswalk",
+  "line": "/explore/models (public) and /models (signed in) · Public · light · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Can this model answer my financial question here, and if Run is unavailable, why?",
+     "For: Public visitors and prospective institutions browsing models; catalogue maintainers, who alone see decisions on older records."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab to Search models. The number of matches is announced as you type.",
+     "Open moves focus to the model’s status line.",
+     "Back to results returns focus to the model you opened.",
+     "Show more moves focus to the first new model.",
+     "Run is reachable when unavailable, and reads its reason.",
+     "Viewing switches between the public page and the signed-in page. Focus stays on the button.",
+     "When signed in, Record the decision moves focus to the answer, or to the field to correct."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: search and filter share one row.",
+     "390: the comparison and the decision list become cards.",
+     "320: one column, and long model names wrap.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Availability and evidence are two separate phrases, never one badge.",
+     "An unavailable Run always states its reason in text.",
+     "The match count is announced after every change.",
+     "Fictional entries say so beside their name, in lists and in messages.",
+     "A refused decision marks only the field to correct."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "New model IDs: Paused from 15 Dec 2026 to 14 Mar 2027 (#1250).",
+     "Run for proposals and older versions: No working version, or already replaced. They cannot run or support claims.",
+     "Matching older records by number: Matching by number alone is refused. A match without the same page address needs a reviewer."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts at the catalogue review, before broader discovery or admitting new models."
+    ],
+    "items": [
+     "#81 Versioned model registry (closed)",
+     "#1255 Founder decisions, including display labels",
+     "#1277 Model evidence register",
+     "#1278 Owner and intended use in declarations",
+     "#1280 Evidence on the public model page",
+     "#1289 Evidence status labels",
+     "#1290 Check on public claims",
+     "#328 Public page redesign"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Catalogue freeze: no new GF-M ID is given out.",
+     "Public cards show approved fields only; unsupported entries cannot run, support claims or borrow another model’s status.",
+     "The 92 models are real entries. Proposals and older versions shown here are fictional."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link the decision record and exact revision for matching the 92 GF-M entries and 308 proposals, with the changed states and field sources.",
+     "Reproducible test that a match on the number alone is refused, that screen 42 is accepted on its page address, title and definition, that a repeated decision is refused, and that a second proposal for the same model needs a reviewer, with observed vs expected and any unresolved limits.",
+     "Accessible browser checks of /models and /explore/models/[slug] at all widths and 200% zoom with a named reviewer role; a mockup cannot prove the public page uses approved fields only."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1542,
+  "title": "Versioned model builder with reconciliation checks",
+  "line": "/models/builder (proposed template view) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Does the draft three-statement plan pass its checks, so that someone else can approve it?",
+     "For: R. Lindqvist (analyst) editing the plan; M. Haddad (reviewer) validating material changes."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first Tab stop is Remove the second depreciation. The result and the reason come just before it in reading order.",
+     "Run checks with a wrong entry moves focus to that field and reads its message.",
+     "After the checks, focus returns to the result.",
+     "A refused save moves focus to the reason. If someone saved first, that is a table of their changes beside yours.",
+     "Approve and Reject say why if you may not decide.",
+     "The diagram is optional, and the same links are written in words."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: inputs share a row and statements sit in two columns.",
+     "390: each table line becomes a card.",
+     "320: one column. The diagram stays hidden until asked for; its links are always written in words.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Withheld results say so in words, with the reason.",
+     "Minus signs are written, not shown by colour alone.",
+     "Every field error is linked to its field.",
+     "The diagram has a full text version."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Replace approved definition without review: Material changes need an independent validator.",
+     "Uploaded code or network access in operators: Arbitrary execution and unapproved network access are disallowed.",
+     "DCF with terminal growth ≥ discount rate: Refused in research-only DCF cases; shown as an explicit refusal."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts after the existing workbench and a supported model version are available."
+    ],
+    "items": [
+     "#1541 register",
+     "#1537",
+     "#1522",
+     "#82",
+     "#97",
+     "#99",
+     "#1263",
+     "#1278"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Approved operators only; no uploaded code execution or unapproved network access.",
+     "A draft cannot replace the approved version without independent review.",
+     "Fictional inputs only; no customer data."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link the implementation record and exact revision for versioned definitions and checks, with the changed states and field sources.",
+     "Reproducible tests: cash roll-forward failure, nonconvergent interest refusal and replay of a saved definition, with observed vs expected and any unresolved limits.",
+     "Accessible browser checks at all widths and 200% zoom with a named reviewer role; a mockup cannot show a review approved."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1543,
+  "title": "Model inventory and overdue validation case",
+  "line": "/governance · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Should Payment delay model v2.1 be paused in the cash plan until its late review is done?",
+     "For: M. Haddad (reviewer acting as validator) and A. Okafor (owner and decision owner) at Northwind Analytics (demo)."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab to Model uses and press Enter to open one. Its status is read with its name.",
+     "Choosing a new check announces what it would mean before you record it.",
+     "Pause this use moves focus to a summary of everything it reaches.",
+     "Esc keeps the use active and returns focus to the reason. Changing the reason also closes the summary.",
+     "Bring it back says which step is missing, one at a time.",
+     "Every result message receives focus."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the pause and return cards sit side by side.",
+     "390: limits and results become labelled cards.",
+     "320: one column. Confirm and Keep it active stack.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Active, late, suspended and not judged are written in words.",
+     "The confirmation lists the reason and every use and result it affects.",
+     "A figure that could not be judged never reads as within limits.",
+     "Details a reader may not see are left out, and the page says so."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Backup without approval: A backup is shown only if it was approved for the same purpose. Otherwise the result is withheld.",
+     "Disclosing another institution's use: Restricted details are never exposed.",
+     "Self-reinstatement by same validator: Reinstatement requires a separate validator."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts before the first institution relies on a model beyond a supervised evaluation."
+    ],
+    "items": [
+     "#1541",
+     "#1538",
+     "#1527",
+     "#83",
+     "#1258",
+     "#1264",
+     "#1275"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "A pause withholds results and cancels waiting ones. This register is proposed and not in the product, so cash runs would not check it.",
+     "Other institutions' identities and restricted details are never shown.",
+     "Arithmetic reconciliation alone grants no predictive approval."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link the decision record and exact revision for the inventory and suspension logic, with the changed states and field sources.",
+     "Reproducible synthetic interventions (delayed labels, shift, revised feed, loss limit) with observed vs expected case and suspension, and any unresolved limits.",
+     "Accessible browser checks and two-institution test with a named reviewer role; a mockup cannot show a claim was suspended."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1544,
+  "title": "Scenario Studio stress and reverse-stress modes",
+  "line": "/scenarios · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "When does cash first fall below the USD 250,000 reserve, and what causes it?",
+     "For: A treasurer at Northwind Analytics (demo), here A. Okafor, with R. Lindqvist preparing scenarios."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab to Mode and press Enter on Baseline, Downside or Reverse stress. The result is announced.",
+     "Changing the reserve, growth or delay announces the new month.",
+     "Tab through the three weights. Their total is announced as you type.",
+     "Compare with a weight that is negative or not a number moves focus to that weight.",
+     "Repeat with the same seed moves focus to the result.",
+     "Where these figures come from opens and closes with Enter.",
+     "Notify lender can be reached and reads why it is unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the settings share a row and the last cards sit side by side.",
+     "390: each table row becomes a card with labelled values. The reserve amount moves below the chart.",
+     "320: one column, with the total below the three weights.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The chart shows amounts in USD, has a text version and an exact table of all 24 months.",
+     "The reserve line is labelled with its amount. Words below the chart say when it is too high to draw.",
+     "Below the reserve, holds and withheld are written in words.",
+     "Each section says in words whether it is recorded, proposed or simulated."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Covenant or lender notifications: Sending is not authorized in the pilot.",
+     "Range for an unfinished simulation: Withheld until every path finishes. The first example has 612 of 1,000.",
+     "Weighted average: Withheld when a weight is missing, negative or the total is not 1.00. The first example totals 1.10."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts when an approved model needs scenarios beyond the pilot comparison."
+    ],
+    "items": [
+     "#1542 builder",
+     "#1530",
+     "#99",
+     "#1239",
+     "#1263",
+     "#1268"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "On this screen, only the RUN-2291 and RUN-2292 results are recorded demo runs. Late payment, other growth rates, reverse stress and weights are proposed and have no screen today. The simulation comes from open pull request #1917. No funding, payment or covenant notice is sent.",
+     "A weighted average is withheld when a weight is missing, negative or the total is not 1.00.",
+     "An unfinished simulation shows no range."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link the implementation record and exact revision for persisted scenarios and reverse stress, with the changed states and field sources.",
+     "Reproducible tests: boundary check on both sides of the first failing step (4.8% and 4.9% at 0.1-point steps), 612-of-1,000 refusal, pinned-build repeat within tolerance, with observed vs expected and any unresolved limits.",
+     "Accessible browser checks at all widths and zoom with a named reviewer role; a mockup cannot show a simulation completed."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1545,
+  "title": "Paper portfolio reconciliation and rebalance proposal",
+  "line": "/portfolio (PF-01) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Does the paper rebalance proposal for PF-01 fix the concentration breach within turnover and cash limits?",
+     "For: A portfolio manager at Northwind Analytics (demo), with R. Lindqvist (analyst) as author and M. Haddad as independent decision maker."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The paper-only notice comes straight after the page introduction, before any figure.",
+     "Tab to MSFT shares to sell. The answer above it is announced as you type.",
+     "Approve without a reason moves focus to the reason.",
+     "Replay on paper moves focus to its result. A finished replay ends with live orders sent: 0.",
+     "Tab to Explain by. Effect, Group and Holding each change one table.",
+     "Send orders can be reached and reads why it is unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: decision and replay sit side by side.",
+     "390: tables become cards with labelled values.",
+     "320: one column. Units stay beside their figures.",
+     "200% zoom: the paper-only notice scrolls away with the page."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Over the limit is written with both figures.",
+     "Paper is stated in words, not by colour.",
+     "Withheld always comes with the reason.",
+     "Proposed, simulated and recorded sections are tagged in words.",
+     "Minus signs are written, not shown only by colour."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Live trading and order routing: Not authorized in the pilot.",
+     "Custody of assets: Not authorized in the pilot.",
+     "Attribution over missing benchmark dates: Blocked until benchmark data exists."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts when the post-pilot portfolio mandate and market-data rights are accepted."
+    ],
+    "items": [
+     "#1538",
+     "#1543",
+     "#1544",
+     "#107",
+     "#115",
+     "#1248"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "PF-01 is paper only: zero live routes or orders.",
+     "No custody, trading or investment intermediation.",
+     "Fills are simulated replays; nothing is sent to a broker."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link the implementation record and exact revision for ledger reconstruction and attribution, with the changed states and field sources.",
+     "Reproducible tests: split and dividend conserve value, partial fill replay, zero live routes, with observed vs expected and any unresolved limits.",
+     "Accessible browser checks at all widths with a named reviewer role; a mockup cannot show an approval or that no order was sent."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1546,
+  "title": "External model contribution and review",
+  "line": "/marketplace/submissions · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Can the submitted version of the adapter (1.1 when the demo opens) be accepted for restricted use, and on what grounds?",
+     "For: An external developer, Contributor-17 (demo), submitting a model; reviewers in rights, validation and release roles."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first Tab stop in the first card is the box “What if the hold were lifted?”. The answer and the reasons come before it, so read down from the card heading to hear them.",
+     "Choose who you are acting as. A step for someone else is refused and says who can do it.",
+     "Record the rights decision moves focus to the first missing choice.",
+     "Ask for changes without a reason moves focus to the box.",
+     "Each rehearsal step moves focus to what changed, or to why nothing changed.",
+     "Publish listing and Install can be reached and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the three questions sit side by side.",
+     "390: checks and versions become cards with labelled values.",
+     "320: one column, with the three questions in order.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The three questions are separate headings, never one score.",
+     "Passed, refused and open are written in words.",
+     "The checks, the rights and the release each keep a reason and a name. Care is read from the record, with the reason shown.",
+     "A refused step always says who can do it.",
+     "An error marks only the field that needs fixing."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Publish listing: Opening the marketplace is an open decision (#1255).",
+     "Install from marketplace: No install service exists.",
+     "Redistribution rights: The DS-031 source terms forbid passing the data on."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts only after a specific missing capability has a sponsor and the catalogue hold is lifted."
+    ],
+    "items": [
+     "#1541",
+     "#1543",
+     "#1515",
+     "#1528",
+     "#1540",
+     "#92",
+     "#106",
+     "#1254"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Discovery is separate from permission to install, evaluate or redistribute.",
+     "No publishing or install from this screen.",
+     "Private code and agreements stay outside public listing metadata."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link the implementation record and exact revision for the contribution lifecycle, with the changed states and field sources.",
+     "Reproducible rehearsal of maintainer departure, disputed licence and recalled build with observed vs expected and any unresolved limits.",
+     "Accessible browser checks with a named reviewer role; a mockup cannot show a version was accepted."
+    ],
+    "ordered": false
+   }
+  ]
+ }
+]

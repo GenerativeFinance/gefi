@@ -161,11 +161,13 @@ The API must connect as `gefi_app`. The append-only and write-scope triggers sti
 
 `organizations` and `users` also carry restrictive `gefi_tenant_no_insert` and `gefi_tenant_no_delete` policies. `gefi_app` can therefore never create or delete an organisation or a user, even under a matching tenant setting. Those are provisioning actions for `gefi_operator`, or `gefi_migrator` in a migration; both bypass row-level security. The repository already refuses changes to `users` and `memberships` with `identity_administration_requires_dedicated_repository`. A user-creation path, such as #1276's admin flow, must run under the operator role.
 
-**Enumeration test.** `tests/row-level-security.test.ts` (`TEST_RLS_DATABASE_URL`, superuser on an empty disposable database) fails when any other table lacks forced row-level security and the policy, so every later tenant table must add its own policy in its migration. The same test checks reads and writes as `gefi_app` across organisations and with no tenant setting, both live and on a `pg_dump`/`pg_restore` copy made by `gefi_operator`. It is listed in `ci/postgres-unregistered.json` until its fixture registration lands (#1216, #971).
+**Enumeration test.** `tests/row-level-security.test.ts` (`TEST_RLS_DATABASE_URL`, superuser on an empty disposable database) fails when any other table lacks forced row-level security and the policy, so every later tenant table must add its own policy in its migration. The same test checks reads and writes as `gefi_app` across organisations and with no tenant setting, both live and on a `pg_dump`/`pg_restore` copy made by `gefi_operator`. CI runs it as the PostgreSQL check `postgres-row-level-security` (`scripts/test-row-level-security.sh`).
 
 **Route matrix as `gefi_app`.** Run `tests/route-authorization.test.ts` with `TEST_AUTH_APPLICATION_ROLE=1` and a superuser `TEST_AUTH_DATABASE_URL`. The suite seeds as the superuser, creates the roles, and then serves every route through `gefi_app`. Its last case checks in `pg_stat_activity` that the repository's connections belong to `gefi_app` without `BYPASSRLS`.
 
-The registered CI job still runs this suite as the fixture superuser. Switching the job is a `ci/run.py` change, owned by S02. The other database suites also still connect as the superuser.
+CI runs the route matrix twice: `postgres-route-authorization` as the fixture superuser and `postgres-row-level-security-routes` as `gefi_app`. The other database suites still connect as the superuser.
+
+**Backup and restore as `gefi_operator`.** `postgres-restore` and `postgres-recovery-driver` make their dump and restore as this role. A superuser only creates the empty target database, with `gefi_migrator` as its owner, because `gefi_operator` may not create databases. The recovery driver takes the role in its `operator` option. A backup attempted as `gefi_app` fails: PostgreSQL refuses to dump a table whose rows the role cannot all see. The other suites' restore copies are still made by the superuser.
 
 ## Backup and restore
 

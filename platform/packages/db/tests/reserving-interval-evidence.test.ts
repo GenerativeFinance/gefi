@@ -118,7 +118,7 @@ describe("Supplemental GF-M92 project evidence", () => {
       const manifest = await buildManifest({
         schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: definition.id, modelVersionId,
         sourceRevision: replay.sourceRevision,
-        sourceDigest: sha256(execFileSync("git", ["ls-tree", "-r", replay.sourceRevision], { cwd: platform })),
+        sourceDigest: sha256(execFileSync("git", ["ls-tree", "-r", replay.sourceRevision], { cwd: platform, maxBuffer: 64 * 1024 * 1024 })),
         environmentDigest, engine, datasets: [], transforms: [], parameters, numericalSemanticsId: protocolId,
         policies: [await digest("policy", { scope: "synthetic-research-fixture" })],
         ceilings: { cpuSeconds: 15, wallSeconds: 15, memoryBytes: 268435456, artifactBytes: 131072, gpuCount: 0, spendingMicros: "0" },

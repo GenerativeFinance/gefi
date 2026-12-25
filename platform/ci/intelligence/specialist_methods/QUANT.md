@@ -11,4 +11,5 @@ Limits: synthetic inputs, European options, one volatility per quote (no surface
 Black-76 is used as arithmetic; no claim is made that it fits a market. Leakage is judged from the declared times, so a
 wrong timestamp is not detected.
 
-Rollback: revert the change. Nothing imports or registers these methods.
+The specialist dispatcher registers these methods in policy version 2 (`specialists/dispatch.py`). Rollback: make version 1 the
+current policy again; both versions stay in the file.

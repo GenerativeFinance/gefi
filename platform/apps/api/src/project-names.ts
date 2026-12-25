@@ -2,6 +2,7 @@
 // so runs, manifests, receipts and evidence (all bound to the id) read back unchanged after any rename.
 import { randomUUID } from "node:crypto";
 import type { Hono } from "hono";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { MemoryStore } from "@gefi/db";
 import { z } from "zod";
 import { Id } from "@gefi/schemas/domain/common";
@@ -48,9 +49,9 @@ export function renameProject(state: MemoryStore, principal: Principal, projectI
   const revision = current.revision + 1;
   state.projectNames.push({ id: randomUUID(), organizationId: principal.organizationId, projectId, revision,
     name: parsed.data.name, actorId: principal.userId, createdAt: now });
-  state.auditEvents.push({ id: randomUUID(), organizationId: principal.organizationId, actorId: principal.userId,
+  appendAuditEvent(state, { organizationId: principal.organizationId, actorId: principal.userId,
     kind: "project.renamed", subjectType: "organization", subjectId: principal.organizationId,
-    payload: { projectId, revision, name: parsed.data.name, previousName: current.name }, createdAt: now } as never);
+    payload: { projectId, revision, name: parsed.data.name, previousName: current.name }, createdAt: now });
   return { status: 200 as const, body: view(state, principal.organizationId, projectId) };
 }
 

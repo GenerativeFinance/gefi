@@ -123,6 +123,10 @@ def dated_input_view(request):
         raise DatedInputError("INVALID_INTEGER", "maxAgeDays")
     _keys(request["calendar"], ("id", "closed"), "calendar")
     _id(request["calendar"]["id"], "calendar.id")
+    for field, values in (("calendar.closed", request["calendar"]["closed"]), ("periods", request["periods"]),
+                          ("universe", request["universe"]), ("rows", request["rows"])):
+        if not isinstance(values, list):
+            raise DatedInputError("INVALID_ARRAY", field)
     closed = {_day(d, "calendar.closed") for d in request["calendar"]["closed"]}
     periods = sorted({_day(d, "periods") for d in request["periods"]})
     if len(periods) != len(request["periods"]) or not periods:

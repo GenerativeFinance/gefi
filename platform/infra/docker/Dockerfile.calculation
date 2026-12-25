@@ -1,0 +1,11 @@
+# One calculation per container, started by services/calculation-supervisor/supervisor.py (#1521). Standard library
+# only: nothing is installed, so the pinned base and the copied files are the whole dependency manifest.
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+ARG SOURCE_SHA256
+LABEL org.gefi.calculation.source-sha256=$SOURCE_SHA256
+WORKDIR /app
+COPY services/calculation-supervisor/worker.py services/calculation-supervisor/entries.json ./
+COPY services/quant-engine/gefi_quant ./gefi_quant
+RUN python -m compileall -q /app
+USER 10001:10001
+ENTRYPOINT ["python", "-E", "-s", "/app/worker.py"]

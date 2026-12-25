@@ -25,6 +25,9 @@ const SOURCE = "gefi_restore_check_source_test";
 const chainOk: AuditChainVerifier = async () => ({ verifier: "stub-chain-verifier", ok: true, detail: "chain intact" });
 const at = (minute: number) => () => new Date(Date.UTC(2026, 11, 14, 12, minute));
 
+/** The rows here have no organisation and the verifier is a stub, so any well-formed chain columns do. */
+const ZEROS = "0".repeat(64);
+
 describe.skipIf(!adminUrl)("scheduled restore check against a restored pg_dump", () => {
   let admin: ReturnType<typeof postgres>, source: ReturnType<typeof postgres>, dir: string, sourceUrl: string;
   let n = 0;
@@ -48,10 +51,10 @@ describe.skipIf(!adminUrl)("scheduled restore check against a restored pg_dump",
     const url = new URL(adminUrl!); url.pathname = `/${SOURCE}`; sourceUrl = url.toString();
     source = postgres(sourceUrl, { max: 1, onnotice: () => undefined });
     await migrate(drizzle(source), { migrationsFolder });
-    await source`insert into audit_events (kind, subject_type, subject_id, payload, created_at) values
-      ('seed', 'fixture', 'synthetic-1', '{"n":1}', '2026-12-01T00:00:00Z'),
-      ('read', 'fixture', 'synthetic-1', '{"n":2}', '2026-12-01T00:01:00Z'),
-      ('read', 'fixture', 'synthetic-2', '{"n":3}', '2026-12-01T00:02:00Z')`;
+    await source`insert into audit_events (kind, subject_type, subject_id, payload, created_at, sequence, previous_hash, hash) values
+      ('seed', 'fixture', 'synthetic-1', '{"n":1}', '2026-12-01T00:00:00Z', 1, ${ZEROS}, ${ZEROS}),
+      ('read', 'fixture', 'synthetic-1', '{"n":2}', '2026-12-01T00:01:00Z', 1, ${ZEROS}, ${ZEROS}),
+      ('read', 'fixture', 'synthetic-2', '{"n":3}', '2026-12-01T00:02:00Z', 1, ${ZEROS}, ${ZEROS})`;
     dir = await mkdtemp(join(tmpdir(), "gefi-restore-check-"));
   }, 60_000);
   afterAll(async () => {
@@ -90,8 +93,8 @@ describe.skipIf(!adminUrl)("scheduled restore check against a restored pg_dump",
   }, 60_000);
 
   it("passes against the previous passing check when audit rows are only appended", async () => {
-    await source`insert into audit_events (kind, subject_type, subject_id, payload, created_at)
-      values ('read', 'fixture', 'synthetic-3', '{"n":4}', '2026-12-01T00:03:00Z')`;
+    await source`insert into audit_events (kind, subject_type, subject_id, payload, created_at, sequence, previous_hash, hash)
+      values ('read', 'fixture', 'synthetic-3', '{"n":4}', '2026-12-01T00:03:00Z', 1, ${ZEROS}, ${ZEROS})`;
     const record = await check(await dump(), 2);
     expect(record).toMatchObject({ status: "passed", baseline: false, previousPassing: { backupId: records[0].backup.id },
       audit: { continuous: true, retained: 3, appended: 1, firstDifference: null }, fellSincePrevious: [] });

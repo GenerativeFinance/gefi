@@ -1,0 +1,425 @@
+{
+  "model": "GF-M73",
+  "module": "gefi_quant/execution_sim.py",
+  "producerVersion": "execution-sim-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "execution_sim.py",
+      "old": "    if result <= 0:\n        raise NumericalError('NONPOSITIVE_PRICE'",
+      "new": "    if result <= 0:\n        raise NumericalError('NONPOSITIVE_PRICE'",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "price-zero",
+      "rule": "a price is above zero",
+      "file": "execution_sim.py",
+      "old": "    if result <= 0:\n        raise NumericalError('NONPOSITIVE_PRICE'",
+      "new": "    if result < 0:\n        raise NumericalError('NONPOSITIVE_PRICE'",
+      "expectedFailingTests": [
+        "test_execution_sim.ExecutionSimTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "cap-over-one",
+      "rule": "at most all of the market volume can be used",
+      "file": "execution_sim.py",
+      "old": "if not 0 < cap <= 1:",
+      "new": "if not 0 < cap:",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs"
+      ]
+    },
+    {
+      "id": "cap-one-refused",
+      "rule": "all of the market volume is allowed",
+      "file": "execution_sim.py",
+      "old": "if not 0 < cap <= 1:",
+      "new": "if not 0 < cap < 1:",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_input_limits",
+        "test_execution_limits.PolicyTests.test_two_calculations_must_agree",
+        "test_execution_limits.PolicyTests.test_worst_case_is_the_highest_cost",
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs",
+        "test_execution_policy.ExecutionPolicyTests.test_falling_prices_wait_and_missing_liquidity_is_incomplete",
+        "test_execution_policy.ExecutionPolicyTests.test_greedy_training_curve_hand_derived",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_policy.ExecutionPolicyTests.test_rising_prices_two_bucket_optimal_is_trade_all_in_bucket_zero",
+        "test_execution_policy.ExecutionPolicyTests.test_square_root_family_hand_computed",
+        "test_execution_stress.ExecutionStressTests.test_after_horizon_violation_counted_not_executed",
+        "test_execution_stress.ExecutionStressTests.test_derived_cases_and_baseline_schedules",
+        "test_execution_stress.ExecutionStressTests.test_error_codes",
+        "test_execution_stress.ExecutionStressTests.test_learned_policy_on_same_cases",
+        "test_execution_stress.ExecutionStressTests.test_proof_required_blocked_and_inputs_not_mutated",
+        "test_execution_stress.ExecutionStressTests.test_reference_study_spec",
+        "test_execution_stress.ExecutionStressTests.test_sell_side_negative_shock",
+        "test_execution_stress.ExecutionStressTests.test_square_root_family_runs",
+        "test_execution_stress.ExecutionStressTests.test_supplied_policy_versus_baselines_and_by_case_kind",
+        "test_execution_stress.ExecutionStressTests.test_tail_cost_quantile_rule_hand_computed",
+        "test_execution_stress.ExecutionStressTests.test_unchanged_shortfall_and_completion_penalty_hand_computed"
+      ]
+    },
+    {
+      "id": "impact-negative",
+      "rule": "a price effect is not negative",
+      "file": "execution_sim.py",
+      "old": "if not 0 <= result < 1:",
+      "new": "if not result < 1:",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "bucket-limit",
+      "rule": "the number of periods has a limit",
+      "file": "execution_sim.py",
+      "old": "1 <= len(buckets) <= MAX_BUCKETS",
+      "new": "1 <= len(buckets) <= MAX_BUCKETS + 1",
+      "expectedFailingTests": [
+        "test_execution_sim.ExecutionSimTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "schedule-limit",
+      "rule": "a schedule has at most 1,000 entries",
+      "file": "execution_sim.py",
+      "old": "1 <= len(s) <= 1000",
+      "new": "1 <= len(s) <= 1001",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "schedule-size",
+      "rule": "an entry has a size limit",
+      "file": "execution_sim.py",
+      "old": " or abs(v) > MAX_SHARES",
+      "new": "",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "permanent-sign",
+      "rule": "buying moves the price up",
+      "file": "execution_sim.py",
+      "old": "mid * (1 + s * gamma * F(done, total_volume))",
+      "new": "mid * (1 + gamma * F(done, total_volume))",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_liquidity_shock_clips_are_counted_not_accepted",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator"
+      ]
+    },
+    {
+      "id": "no-volume",
+      "rule": "a market without volume keeps its price",
+      "file": "execution_sim.py",
+      "old": "if total_volume else mid",
+      "new": "if True else mid",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_missing_and_zero_liquidity_execute_nothing_in_those_buckets",
+        "test_execution_stress.ExecutionStressTests.test_reference_study_spec",
+        "test_execution_stress.ExecutionStressTests.test_unavailable_and_infeasible_scenarios_retained"
+      ]
+    },
+    {
+      "id": "schedule-short",
+      "rule": "missing entries count as zero",
+      "file": "execution_sim.py",
+      "old": "schedule[t] if t < len(schedule) else 0",
+      "new": "schedule[t] if t < len(schedule) else schedule[-1]",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_missing_entries_are_zero"
+      ]
+    },
+    {
+      "id": "negative-traded",
+      "rule": "a negative entry is not traded",
+      "file": "execution_sim.py",
+      "old": "            slice_ = 0\n        mid",
+      "new": "            slice_ = -slice_\n        mid",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_all_breaches_are_added",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator",
+        "test_execution_sim.ExecutionSimTests.test_negative_excess_and_after_horizon_actions"
+      ]
+    },
+    {
+      "id": "temporary-sign",
+      "rule": "a sale gets a lower price",
+      "file": "execution_sim.py",
+      "old": "price = mid * (1 + s * eta * participation)",
+      "new": "price = mid * (1 + eta * participation)",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_liquidity_shock_clips_are_counted_not_accepted",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator"
+      ]
+    },
+    {
+      "id": "cost-sign",
+      "rule": "a cost is positive for buys and sales",
+      "file": "execution_sim.py",
+      "old": "shortfall += s * slice_ * (price - arrival)",
+      "new": "shortfall += slice_ * (price - arrival)",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_liquidity_shock_clips_are_counted_not_accepted",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator",
+        "test_execution_sim.ExecutionSimTests.test_sell_side_reverses_sign_and_cash",
+        "test_execution_stress.ExecutionStressTests.test_reference_study_spec",
+        "test_execution_stress.ExecutionStressTests.test_sell_side_negative_shock"
+      ]
+    },
+    {
+      "id": "cash-sign",
+      "rule": "a sale brings in cash",
+      "file": "execution_sim.py",
+      "old": "flow = -s * slice_ * price if slice_",
+      "new": "flow = -slice_ * price if slice_",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_sim.ExecutionSimTests.test_sell_side_reverses_sign_and_cash"
+      ]
+    },
+    {
+      "id": "no-fill-state",
+      "rule": "a period without a trade says so",
+      "file": "execution_sim.py",
+      "old": "            state = 'no_fill'",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_missing_entries_are_zero"
+      ]
+    },
+    {
+      "id": "late-zero",
+      "rule": "an empty late entry is not listed",
+      "file": "execution_sim.py",
+      "old": "if t >= horizon and v != 0]",
+      "new": "if t >= horizon]",
+      "expectedFailingTests": [
+        "test_execution_sim.ExecutionSimTests.test_negative_excess_and_after_horizon_actions",
+        "test_execution_sim.ExecutionSimTests.test_quantity_conservation_over_deterministic_schedules"
+      ]
+    },
+    {
+      "id": "final-mid-stale",
+      "rule": "the last price includes all trades",
+      "file": "execution_sim.py",
+      "old": "final_mid = impacted(buckets[-1]['mid'], filled)",
+      "new": "final_mid = buckets[-1]['mid']",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_infeasible_capacity_never_reports_completion",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_liquidity_shock_clips_are_counted_not_accepted",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_missing_and_zero_liquidity_execute_nothing_in_those_buckets",
+        "test_execution_policy.ExecutionPolicyTests.test_held_out_isolation_via_access_counters",
+        "test_execution_policy.ExecutionPolicyTests.test_inputs_not_mutated",
+        "test_execution_policy.ExecutionPolicyTests.test_quantity_conservation_across_held_out_runs",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_policy.ExecutionPolicyTests.test_same_seed_identical_and_different_seed_may_differ",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator",
+        "test_execution_sim.ExecutionSimTests.test_temporary_and_permanent_impact_hand_computed"
+      ]
+    },
+    {
+      "id": "opportunity-sign",
+      "rule": "missing a sale in a falling market costs money",
+      "file": "execution_sim.py",
+      "old": "opportunity = s * unfilled",
+      "new": "opportunity = unfilled",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_liquidity_shock_clips_are_counted_not_accepted",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator"
+      ]
+    },
+    {
+      "id": "shortfall-base",
+      "rule": "the traded cost is per traded share",
+      "file": "execution_sim.py",
+      "old": "10000 * shortfall / (arrival * filled)",
+      "new": "10000 * shortfall / (arrival * q)",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_cost_of_a_part_that_was_traded"
+      ]
+    },
+    {
+      "id": "total-base",
+      "rule": "the total cost is per ordered share",
+      "file": "execution_sim.py",
+      "old": "'totalShortfallBps': ratio(10000 * total / (arrival * q))",
+      "new": "'totalShortfallBps': ratio(10000 * total / (arrival * max(filled, 1)))",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator",
+        "test_execution_sim.ExecutionSimTests.test_compare_schedules_across_scenarios",
+        "test_execution_sim.ExecutionSimTests.test_missing_liquidity_is_incomplete_with_opportunity_cost"
+      ]
+    },
+    {
+      "id": "total-without-unfilled",
+      "rule": "the total counts what was not traded",
+      "file": "execution_sim.py",
+      "old": "total = shortfall + opportunity\n    return",
+      "new": "total = shortfall\n    return",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_infeasible_capacity_never_reports_completion",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_liquidity_shock_clips_are_counted_not_accepted",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_missing_and_zero_liquidity_execute_nothing_in_those_buckets",
+        "test_execution_completion_policy.CompletionObjectiveTests.test_terminal_penalty_changes_trained_action_in_hand_case",
+        "test_execution_limits.SimulatorTests.test_differences_from_a_comparison",
+        "test_execution_policy.ExecutionPolicyTests.test_falling_prices_wait_and_missing_liquidity_is_incomplete",
+        "test_execution_policy.ExecutionPolicyTests.test_held_out_isolation_via_access_counters",
+        "test_execution_policy.ExecutionPolicyTests.test_inputs_not_mutated",
+        "test_execution_policy.ExecutionPolicyTests.test_quantity_conservation_across_held_out_runs",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_policy.ExecutionPolicyTests.test_same_seed_identical_and_different_seed_may_differ",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator",
+        "test_execution_sim.ExecutionSimTests.test_compare_schedules_across_scenarios",
+        "test_execution_sim.ExecutionSimTests.test_missing_liquidity_is_incomplete_with_opportunity_cost",
+        "test_execution_stress.ExecutionStressTests.test_after_horizon_violation_counted_not_executed",
+        "test_execution_stress.ExecutionStressTests.test_derived_cases_and_baseline_schedules",
+        "test_execution_stress.ExecutionStressTests.test_learned_policy_on_same_cases",
+        "test_execution_stress.ExecutionStressTests.test_proof_required_blocked_and_inputs_not_mutated",
+        "test_execution_stress.ExecutionStressTests.test_reference_study_spec",
+        "test_execution_stress.ExecutionStressTests.test_supplied_policy_versus_baselines_and_by_case_kind",
+        "test_execution_stress.ExecutionStressTests.test_tail_cost_quantile_rule_hand_computed",
+        "test_execution_stress.ExecutionStressTests.test_unavailable_and_infeasible_scenarios_retained",
+        "test_execution_stress.ExecutionStressTests.test_unchanged_shortfall_and_completion_penalty_hand_computed"
+      ]
+    },
+    {
+      "id": "violation-total",
+      "rule": "all breaches are added",
+      "file": "execution_sim.py",
+      "old": "'totalViolations': sum(counts.values()), 'missingLiquidityBuckets'",
+      "new": "'totalViolations': max(counts.values()), 'missingLiquidityBuckets'",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_all_breaches_are_added"
+      ]
+    },
+    {
+      "id": "twap-extra",
+      "rule": "extra shares go to the first periods",
+      "file": "execution_sim.py",
+      "old": "base + (1 if i < extra else 0)",
+      "new": "base + (1 if i >= h - extra else 0)",
+      "expectedFailingTests": [
+        "test_execution_sim.ExecutionSimTests.test_baseline_rounding_sums_exactly"
+      ]
+    },
+    {
+      "id": "vwap-tie",
+      "rule": "a tie goes to the first period",
+      "file": "execution_sim.py",
+      "old": "(-(ideal[i] - vwap[i]), i))",
+      "new": "(-(ideal[i] - vwap[i]), -i))",
+      "expectedFailingTests": [
+        "test_execution_sim.ExecutionSimTests.test_baseline_rounding_sums_exactly"
+      ]
+    },
+    {
+      "id": "front-over",
+      "rule": "front loading stops at the order size",
+      "file": "execution_sim.py",
+      "old": "min(left, int(cap * v))",
+      "new": "int(cap * v)",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_sim.ExecutionSimTests.test_baseline_rounding_sums_exactly",
+        "test_execution_stress.ExecutionStressTests.test_derived_cases_and_baseline_schedules",
+        "test_execution_stress.ExecutionStressTests.test_unchanged_shortfall_and_completion_penalty_hand_computed"
+      ]
+    },
+    {
+      "id": "forecast-zero",
+      "rule": "a forecast has some volume",
+      "file": "execution_sim.py",
+      "old": "    if sum(forecast) == 0:\n        raise NumericalError('FORECAST_PROFILE_ZERO', 'forecastVolumes')",
+      "new": "    if False:\n        raise NumericalError('FORECAST_PROFILE_ZERO', 'forecastVolumes')",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "scenario-limit",
+      "rule": "there are at most 50 cases",
+      "file": "execution_sim.py",
+      "old": "1 <= len(scenarios) <= 50",
+      "new": "1 <= len(scenarios) <= 51",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "worst-best",
+      "rule": "the worst is the highest cost",
+      "file": "execution_sim.py",
+      "old": "'worstTotalShortfallBps': ratio(max(bps))",
+      "new": "'worstTotalShortfallBps': ratio(min(bps))",
+      "expectedFailingTests": [
+        "test_execution_sim.ExecutionSimTests.test_compare_schedules_across_scenarios"
+      ]
+    },
+    {
+      "id": "difference-worst",
+      "rule": "a difference is supplied less comparison",
+      "file": "execution_sim.py",
+      "old": "ratio(s['_w'] - b['_w'])",
+      "new": "ratio(b['_w'] - s['_w'])",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_differences_from_a_comparison"
+      ]
+    },
+    {
+      "id": "difference-completion",
+      "rule": "a completion difference is supplied less comparison",
+      "file": "execution_sim.py",
+      "old": "ratio(s['_c'] - b['_c'])",
+      "new": "ratio(b['_c'] - s['_c'])",
+      "expectedFailingTests": [
+        "test_execution_limits.SimulatorTests.test_differences_from_a_comparison"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "impact-negative",
+      "schedule-limit",
+      "schedule-size",
+      "schedule-short",
+      "no-fill-state",
+      "shortfall-base",
+      "violation-total",
+      "forecast-zero",
+      "scenario-limit",
+      "difference-worst",
+      "difference-completion"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "no-fill-state"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_execution_limits",
+      "test_execution_sim",
+      "test_execution_stress",
+      "test_execution_policy",
+      "test_execution_completion_policy",
+      "test_execution_completion_limits",
+      "test_paper_book_execution"
+    ]
+  }
+}

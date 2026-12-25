@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { DESIGN_ORDER, ISSUE_SECTIONS, KIND_LABEL, ROADMAP_ISSUE, TAG_LABEL, allDesigns, issueHref } from "@/lib/m8/issue-designs";
+import { FINISHED_BY_SECTION, finishedDesign } from "@/lib/m8/issue-screens/finished";
 
 export const metadata = { title: "Issue designs — GeFi" };
 
 // Design source: "GeFi — Claude Design issues" canvas · #1513 roadmap
 export default function IssueDesignsPage() {
   const total = allDesigns().length;
+  const finished = FINISHED_BY_SECTION.flat().length;
   return (
     <Shell active="" crumbs={["Northwind Analytics", "Design system", "Issue designs"]}>
       <div className="ph">
@@ -16,7 +18,7 @@ export default function IssueDesignsPage() {
           <p>
             Each screen is an issue&apos;s design prompt as a working reference: the primary decision, then the next step, empty,
             loading, denied, stale and recovery states, with keyboard, width and accessibility notes and the evidence the issue still
-            needs. Records are fictional. A screen here does not show that any action succeeded.
+            needs. {finished} of {total} are working screens you can operate; the others show their first reference. Records are fictional. A screen here does not show that any action succeeded.
           </p>
         </div>
         <div className="acts"><Link className="btn" href="/design-system">Design system</Link></div>
@@ -30,7 +32,7 @@ export default function IssueDesignsPage() {
               <div className="ch"><h3 id={`h-sec-${s.key}`}>{i + 1} · {s.name}</h3><span className="xs mu">{s.designs.length} issues</span></div>
               <ul className="col" style={{ gap: "6px", listStyle: "none", margin: 0, padding: 0 }}>
                 {s.designs.map((d) => (
-                  <li key={d.n} className="sm"><span className="mono mu">#{d.n}</span> <Link href={issueHref(d.n)}>{d.title}</Link></li>
+                  <li key={d.n} className="sm"><span className="mono mu">#{d.n}</span> <Link href={issueHref(d.n)}>{finishedDesign(d.n)?.title ?? d.title}</Link>{finishedDesign(d.n) && <> <span className="chip pri">Working screen</span></>}</li>
                 ))}
               </ul>
             </section>

@@ -31,6 +31,28 @@ class DatedInputView(unittest.TestCase):
                 dated_input_view(vector["request"])
             self.assertEqual(caught.exception.code, vector["code"])
 
+    def test_collections_require_json_arrays(self):
+        for field in ("calendar.closed", "periods", "universe", "rows"):
+            for invalid in ({}, "", None, 42, True, {"2026-03-31": True}):
+                with self.subTest(field=field, invalid=invalid):
+                    request = deepcopy(FILE["vectors"][0]["request"])
+                    if field == "calendar.closed":
+                        request["calendar"]["closed"] = invalid
+                    else:
+                        request[field] = invalid
+                    with self.assertRaises(DatedInputError) as caught:
+                        dated_input_view(request)
+                    self.assertEqual((caught.exception.code, caught.exception.field), ("INVALID_ARRAY", field))
+
+    def test_empty_arrays_are_distinct_from_malformed_collections(self):
+        request = deepcopy(FILE["vectors"][0]["request"])
+        request["calendar"]["closed"] = []
+        request.update(rows=[], universe=[])
+        self.assertEqual(dated_input_view(request)["selected"], [])
+        with self.assertRaises(DatedInputError) as caught:
+            dated_input_view({**request, "periods": []})
+        self.assertEqual((caught.exception.code, caught.exception.field), ("DUPLICATE_OR_EMPTY", "periods"))
+
     def test_rows_that_arrive_later_never_change_an_earlier_view(self):
         for vector in FILE["vectors"]:
             view = dated_input_view(vector["request"])

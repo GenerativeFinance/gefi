@@ -474,11 +474,20 @@ def compare(document, expected_ids=None):
     Verdict: `failed` if any case failed; else `evidence_missing` if an expected id has no outcome or nothing ran;
     else `incomplete` if an expected case was skipped or todo; else `passed`.
     """
-    observed = {record["id"]: record["outcome"] for record in document["assertions"]}
-    expected = sorted(observed) if expected_ids is None else sorted(set(expected_ids))
-    bad = [value for value in expected if not isinstance(value, str) or not ID.fullmatch(value)]
-    if bad:
-        raise AssertionInputError(f"expected_id_invalid:{bad[0]!r}")
+    observed = {}
+    for record in document["assertions"]:
+        value, outcome = record["id"], record["outcome"]
+        if not isinstance(value, str) or not ID.fullmatch(value):
+            raise AssertionInputError("observed_id_invalid")
+        if not isinstance(outcome, str) or outcome not in OUTCOMES:
+            raise AssertionInputError("observed_outcome_invalid")
+        if value in observed:
+            raise AssertionInputError("observed_id_conflict" if observed[value] != outcome else "observed_id_duplicate")
+        observed[value] = outcome
+    supplied = list(observed) if expected_ids is None else list(expected_ids)
+    if any(not isinstance(value, str) or not ID.fullmatch(value) for value in supplied):
+        raise AssertionInputError("expected_id_invalid")
+    expected = sorted(set(supplied))
     result = {outcome: [] for outcome in (*OUTCOMES, "missing")}
     for value in expected:
         result[observed.get(value, "missing")].append(value)
@@ -486,7 +495,7 @@ def compare(document, expected_ids=None):
     result["failed"] = sorted(set(result["failed"]) | {i for i in result["unexpected"] if observed[i] == "failed"})
     if result["failed"]:
         verdict = "failed"
-    elif result["missing"] or not observed:
+    elif result["missing"] or not observed or not expected:  # an empty expected list shows nothing
         verdict = "evidence_missing"
     elif result["skipped"] or result["todo"]:
         verdict = "incomplete"

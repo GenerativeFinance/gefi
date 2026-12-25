@@ -43,3 +43,12 @@ class LiquidationTests(unittest.TestCase):
             mutate(c)
             with self.assertRaises(NumericalError):
                 liquidation(c)
+
+    def test_an_asset_id_is_used_once(self):
+        c = copy.deepcopy(CASES[0]["input"])
+        c["assets"].append({**c["assets"][0], "realisationDate": "2026-07-01"})
+        with self.assertRaisesRegex(NumericalError, "ASSET_ID_DATE"):
+            liquidation(c)
+        # Under its own id the second plant counts: 2 x (80 recovered - 10 cost) + 20 cash - 20 costs.
+        c["assets"][1]["id"] = "plant2"
+        self.assertEqual(liquidation(c)["netEstateCashMinor"], "140")

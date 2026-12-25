@@ -1,0 +1,17 @@
+{
+ "about": "Calculations the isolated runner may start (#1521). The worker in the image and the supervisor outside read the same file, and its bytes are part of the image's source digest. An attempt must repeat the rounding and tolerance stated here. seedPath is where the input holds its random seed; null means the calculation draws nothing.",
+ "entries": {
+  "runway": {
+   "module": "runway", "function": "plan_runway", "version": "runway-1.0.0", "seedPath": null,
+   "rounding": "half-even", "tolerance": "0"
+  },
+  "stat-arb-backtest": {
+   "module": "stat_arb", "function": "stat_arb", "version": "stat-arb-1.0.0", "seedPath": null,
+   "rounding": "binary64", "tolerance": "0"
+  },
+  "monte-carlo": {
+   "module": "monte_carlo", "function": "monte_carlo", "version": "monte-carlo-1.0.0", "seedPath": ["seed"],
+   "rounding": "binary64", "tolerance": "0"
+  }
+ }
+}

@@ -10,6 +10,7 @@
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "db:generate": "pnpm --filter @gefi/db generate",
+    "model:cards": "node --import ./apps/api/node_modules/tsx/dist/loader.mjs ci/model-cards.mts",
     "db:migrate": "pnpm --filter @gefi/db migrate",
     "evidence:verify": "node --import ./apps/web/scripts/ts-extension-hook.mjs scripts/verify-evidence-export.mts",
     "evidence:reproduce": "node --import ./apps/api/node_modules/tsx/dist/loader.mjs scripts/evidence-reproduce.mts",

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { MemoryStore, ModelActivationRow, Repository } from "@gefi/db";
 import { authorize, canonical, digest, Id, type Scope } from "@gefi/schemas/domain/common";
 import { evaluate, ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
@@ -176,8 +177,8 @@ export function createModelActivations(repository: Repository, principal: Verifi
     if (!ACTIVATOR_ROLES.includes(actor.role)) throw new AccessError(403, "model_activation_permission_required");
   };
   const audit = (state: MemoryStore, scope: Scope, actor: Principal, kind: string, subjectId: string, payload: Record<string, unknown>) => {
-    state.auditEvents.push({ id: randomUUID(), organizationId: scope.tenantId, actorId: actor.userId, kind: `models.activation.${kind}`,
-      subjectType: "model_activation", subjectId, payload, createdAt: new Date() });
+    appendAuditEvent(state, { organizationId: scope.tenantId, actorId: actor.userId, kind: `models.activation.${kind}`,
+      subjectType: "model_activation", subjectId, payload });
   };
 
   async function projectActivations(state: MemoryStore, scope: Scope) {

@@ -1,0 +1,84 @@
+{
+  "profile": "gfm57-borrow-funding-cases-v1",
+  "experimentId": "GF-M57",
+  "producer": "gefi_quant.stat_arb_causal.stat_arb_causal",
+  "algorithmVersion": "stat-arb-causal-1.0.0",
+  "scope": "public_synthetic_numerical_conformance",
+  "experimentStatus": "not_run",
+  "claim": "Numerical conformance of the unchanged stat-arb-causal-1.0.0 borrow, funding and delisting ledger on declared edits of retained synthetic inputs. No borrow-market, short-availability, financing, cointegration, crowding or market-utility claim.",
+  "base": {
+    "path": "services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/causal-replay.json",
+    "sha256": "edd3233eb0b86b105073fbd5bfe5a96bac5f94fe0ee44777c31f10b737cd4882",
+    "pointer": "inputs/0",
+    "retainedPositionedFills": "The retained output outputs/0 of this input holds exactly two positioned fills in the test window [120,180): fill 123 {a1 short, a2 long} and fill 169 {a0 short, a1 long}, each at gross 1 and fillDelayBars 1. Every case below is placed on those two fills; no new observation chose them."
+  },
+  "provenance": "Committed before the checker and before any observation of the edited cases. Each case is a declared edit of the retained base input; every expectation is derived by hand from the base's retained positioned fills and the producer's declared rules: borrow is checked only for desired short names at the fill bar, a refusal leaves the whole basket flat, membership and fits use only the training prefix, costs are fractions of fixed initial gross capital (borrowCost = borrowPerBar x short gross, fundingCost = fundingPerBar x long gross), net = gross - transaction - borrow - funding, and a delisted holding settles once at its declared return.",
+  "tolerance": {
+    "ledgerAbsolute": "1e-12",
+    "netIdentityAbsolute": "1e-15",
+    "rationale": "The producer computes in binary floats; the checker recomputes each ledger field in exact rationals from the declared decimal inputs and the producer's own weights. 1e-12 is two orders tighter than the 1e-10 ledger tolerance of the retained #834 auditor. The net identity is checked as the exact rational of the producer's net against the exact rational combination of its own gross and cost fields, which differ only by float rounding of three subtractions."
+  },
+  "cases": [
+    {
+      "id": "baseline_retained_input",
+      "edits": [],
+      "expect": {"computed": true}
+    },
+    {
+      "id": "short_borrow_unavailable_at_fill_refuses_basket",
+      "edits": [{"op": "borrow_available", "asset": "a1", "bars": [123], "value": false}],
+      "expect": {
+        "computed": true,
+        "sameFormationAsBaseline": true,
+        "refusal": {"fillBar": 123, "reason": "short_borrow_unavailable", "unavailableBorrowIds": ["a1"]},
+        "flatRows": [123],
+        "nextRowRebalanceFromEmpty": 124,
+        "weightsEqualBaselineExcept": [123]
+      }
+    },
+    {
+      "id": "short_borrow_unavailable_only_at_decision_bar_does_not_refuse",
+      "edits": [{"op": "borrow_available", "asset": "a1", "bars": [122], "value": false}],
+      "expect": {"computed": true, "identicalToBaseline": true, "positionedFills": [123, 169]}
+    },
+    {
+      "id": "long_name_borrow_unavailable_at_fill_does_not_refuse",
+      "edits": [{"op": "borrow_available", "asset": "a2", "bars": [123], "value": false}],
+      "expect": {"computed": true, "identicalToBaseline": true, "positionedFills": [123, 169]}
+    },
+    {
+      "id": "nonzero_funding_and_borrow_costs_reconcile",
+      "edits": [
+        {"op": "parameter", "field": "fundingPerBar", "value": "0.0001"},
+        {"op": "parameter", "field": "borrowPerBar", "value": "0.0003"}
+      ],
+      "expect": {
+        "computed": true,
+        "sameFormationAsBaseline": true,
+        "positionedRowCosts": {"borrowCost": "0.00015", "fundingCost": "0.00005"},
+        "flatRowCostsZero": true,
+        "summaryFundingPositive": true
+      }
+    },
+    {
+      "id": "short_constrained_name_delisted_in_test_settles_once",
+      "edits": [
+        {"op": "delist", "asset": "a0", "fromBar": 170, "delistingReturn": "-0.25"},
+        {"op": "borrow_available", "asset": "a0", "bars": [168], "value": false},
+        {"op": "borrow_available", "asset": "a0", "fromBar": 170, "value": false}
+      ],
+      "expect": {
+        "computed": true,
+        "sameFormationAsBaseline": true,
+        "settlement": {"asset": "a0", "fillBar": 169, "weight": "-0.5", "delistingReturn": "-0.25", "contribution": "0.125"},
+        "neverHeldAfter": {"asset": "a0", "fillBar": 169},
+        "nextRowRebalanceExcludesSettled": 170
+      }
+    },
+    {
+      "id": "proof_required_blocked",
+      "edits": [{"op": "parameter", "field": "requestedAssurance", "value": "proof_required"}],
+      "expect": {"computed": false, "blocked": {"computationStatus": "blocked", "code": "UNSUPPORTED_CAPABILITY", "model": "GF-M57", "modelVersion": "stat-arb-causal-1.0.0"}}
+    }
+  ]
+}

@@ -1,0 +1,577 @@
+{
+  "model": "GF-M21",
+  "module": "gefi_quant/merger.py",
+  "producerVersion": "merger-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "merger.py",
+      "old": "not a <= close < b",
+      "new": "not a <= close < b",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "closing-on-end",
+      "rule": "a deal closes before the period ends",
+      "file": "merger.py",
+      "old": "not a <= close < b",
+      "new": "not a <= close <= b",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_closing_date_and_period"
+      ]
+    },
+    {
+      "id": "closing-first-day",
+      "rule": "a deal can close on the first day",
+      "file": "merger.py",
+      "old": "not a <= close < b",
+      "new": "not a < close < b",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_accretion_dilution.AccretionTests.test_split_invariance_and_zero_negative_baseline",
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_deal_limits.MergerLimits.test_all_the_cash_can_be_used",
+        "test_deal_limits.MergerLimits.test_allocation_is_for_this_deal",
+        "test_deal_limits.MergerLimits.test_buyer_has_shares_and_a_price",
+        "test_deal_limits.MergerLimits.test_cash_and_debt_items",
+        "test_deal_limits.MergerLimits.test_closing_date_and_period",
+        "test_deal_limits.MergerLimits.test_earlier_and_minority_holdings",
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_merger.MergerTests.test_partial_leap_year_weights_and_funding_gap",
+        "test_merger.MergerTests.test_unbalanced_or_unknown_accounting_is_not_plugged",
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_financing_changes_and_asset_policy_do_not_infer_contracts",
+        "test_merger_accrual.MergerAccrualTests.test_funding_failure_keeps_forecast_evidence_and_no_fake_balance_sheet",
+        "test_merger_accrual.MergerAccrualTests.test_incorrect_bridge_is_reported_instead_of_balancing_plug",
+        "test_merger_accrual.MergerAccrualTests.test_invalid_duplicate_dates_money_and_opening_reconciliation",
+        "test_merger_accrual.MergerAccrualTests.test_missing_accounts_or_policy_remain_unavailable",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_other_accrual_and_working_capital_are_explicit_and_both_reconcile",
+        "test_merger_accrual.MergerAccrualTests.test_three_statement_hand_reference_and_retained_earnings",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_forecast.ForecastTests.test_contract_horizon_book_charge_and_funding_constraints",
+        "test_merger_forecast.ForecastTests.test_hand_cash_stock_mixed_and_no_double_fee_or_amortization",
+        "test_merger_forecast.ForecastTests.test_income_tax_assumptions_do_not_invent_cash_tax_receipts",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_oracle.TransactionOracleTests.test_saved_native_workbook_matches_model_and_live_formulas",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "period-long",
+      "rule": "a period is at most 366 days",
+      "file": "merger.py",
+      "old": "not 1 <= (b - a).days <= 366",
+      "new": "not 1 <= (b - a).days <= 367",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_closing_date_and_period"
+      ]
+    },
+    {
+      "id": "policy-ignored",
+      "rule": "only the declared policy is supported",
+      "file": "merger.py",
+      "old": "        or config[\"transactionPolicy\"]\n        != \"new_100pct_acquisition_all_fees_expensed_no_tax_inference\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_policy"
+      ]
+    },
+    {
+      "id": "fraction-before",
+      "rule": "the target counts from the closing date",
+      "file": "merger.py",
+      "old": "Fraction((b - close).days, (b - a).days)",
+      "new": "Fraction((close - a).days, (b - a).days)",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_accretion_dilution.AccretionTests.test_split_invariance_and_zero_negative_baseline",
+        "test_deal_limits.MergerLimits.test_closing_date_and_period",
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "balance-buyer",
+      "rule": "the first balance sheets add up",
+      "file": "merger.py",
+      "old": "        raise NumericalError(\"STANDALONE_BALANCE_SHEET\", \"buyer_target\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_merger.MergerTests.test_unbalanced_or_unknown_accounting_is_not_plugged",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "units-zero",
+      "rule": "a buyer has shares and a price",
+      "file": "merger.py",
+      "old": "        raise NumericalError(\"BUYER_UNITS_PRICE\", \"buyer\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_buyer_has_shares_and_a_price"
+      ]
+    },
+    {
+      "id": "context",
+      "rule": "the price allocation is for the same deal",
+      "file": "merger.py",
+      "old": "        raise NumericalError(\"ALLOCATION_CONTEXT\", \"allocation\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_allocation_is_for_this_deal"
+      ]
+    },
+    {
+      "id": "context-date",
+      "rule": "the price allocation has the closing date",
+      "file": "merger.py",
+      "old": "        or allocation[\"valuationDate\"] != close.isoformat()\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_allocation_is_for_this_deal"
+      ]
+    },
+    {
+      "id": "previous-interest",
+      "rule": "an earlier holding is not supported",
+      "file": "merger.py",
+      "old": "        or allocation[\"previousInterestFairValueMinor\"] != \"0\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_earlier_and_minority_holdings"
+      ]
+    },
+    {
+      "id": "minority",
+      "rule": "a minority holding is not supported",
+      "file": "merger.py",
+      "old": "        allocation[\"noncontrollingFairValueMinor\"] != \"0\"\n        or ",
+      "new": "        ",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_earlier_and_minority_holdings",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "review-ignored",
+      "rule": "an unfinished allocation blocks the deal",
+      "file": "merger.py",
+      "old": "    if ppa[\"computationStatus\"] != \"computed_provisional\":",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_merger.MergerTests.test_unbalanced_or_unknown_accounting_is_not_plugged",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "item-unknown",
+      "rule": "a cash item is one of the assets",
+      "file": "merger.py",
+      "old": " or x not in available",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_cash_and_debt_items"
+      ]
+    },
+    {
+      "id": "item-twice",
+      "rule": "an item is counted once",
+      "file": "merger.py",
+      "old": "            or len(set(ids)) != len(ids)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_cash_and_debt_items"
+      ]
+    },
+    {
+      "id": "cash-exceeded",
+      "rule": "no more cash is used than the buyer has",
+      "file": "merger.py",
+      "old": "        raise NumericalError(\"EXISTING_CASH_EXCEEDED\", \"existingCashUseMinor\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_all_the_cash_can_be_used",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "cash-all",
+      "rule": "all the cash can be used",
+      "file": "merger.py",
+      "old": "    if cash_use > bv[\"cashMinor\"]:",
+      "new": "    if cash_use >= bv[\"cashMinor\"]:",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_all_the_cash_can_be_used"
+      ]
+    },
+    {
+      "id": "financing-fee",
+      "rule": "financing fees are paid too",
+      "file": "merger.py",
+      "old": "int(allocation[\"transactionExpenseMinor\"]) + fin_fee)",
+      "new": "int(allocation[\"transactionExpenseMinor\"]))",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_accretion_dilution.AccretionTests.test_split_invariance_and_zero_negative_baseline",
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_deal_limits.MergerLimits.test_all_the_cash_can_be_used",
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year",
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_merger.MergerTests.test_partial_leap_year_weights_and_funding_gap",
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_financing_changes_and_asset_policy_do_not_infer_contracts",
+        "test_merger_accrual.MergerAccrualTests.test_incorrect_bridge_is_reported_instead_of_balancing_plug",
+        "test_merger_accrual.MergerAccrualTests.test_invalid_duplicate_dates_money_and_opening_reconciliation",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_other_accrual_and_working_capital_are_explicit_and_both_reconcile",
+        "test_merger_accrual.MergerAccrualTests.test_three_statement_hand_reference_and_retained_earnings",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_forecast.ForecastTests.test_hand_cash_stock_mixed_and_no_double_fee_or_amortization",
+        "test_merger_forecast.ForecastTests.test_income_tax_assumptions_do_not_invent_cash_tax_receipts",
+        "test_merger_forecast.ForecastTests.test_partial_leap_period_and_explicit_postclose_cash",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_oracle.TransactionOracleTests.test_saved_native_workbook_matches_model_and_live_formulas",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "gap-ignored",
+      "rule": "missing money blocks the deal",
+      "file": "merger.py",
+      "old": "    if gap:\n",
+      "new": "    if False:\n",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_merger.MergerTests.test_partial_leap_year_weights_and_funding_gap",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "retained-lost",
+      "rule": "money left over stays as cash",
+      "file": "merger.py",
+      "old": "bv[\"cashMinor\"] - cash_use + retained + acq_cash",
+      "new": "bv[\"cashMinor\"] - cash_use + acq_cash",
+      "expectedFailingTests": [
+        "test_deal_limits.MergerLimits.test_all_the_cash_can_be_used",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "acquired-cash-twice",
+      "rule": "bought cash is not also another asset",
+      "file": "merger.py",
+      "old": "        - acq_cash\n        + int(ppa",
+      "new": "        + int(ppa",
+      "expectedFailingTests": [
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "goodwill-lost",
+      "rule": "goodwill is an asset",
+      "file": "merger.py",
+      "old": "        + int(ppa[\"goodwillMinor\"])\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_financing_changes_and_asset_policy_do_not_infer_contracts",
+        "test_merger_accrual.MergerAccrualTests.test_incorrect_bridge_is_reported_instead_of_balancing_plug",
+        "test_merger_accrual.MergerAccrualTests.test_invalid_duplicate_dates_money_and_opening_reconciliation",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_other_accrual_and_working_capital_are_explicit_and_both_reconcile",
+        "test_merger_accrual.MergerAccrualTests.test_three_statement_hand_reference_and_retained_earnings",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "assumed-debt",
+      "rule": "debt taken over is debt",
+      "file": "merger.py",
+      "old": "bv[\"debtMinor\"] + new_debt + assumed_debt",
+      "new": "bv[\"debtMinor\"] + new_debt",
+      "expectedFailingTests": [
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_incorrect_bridge_is_reported_instead_of_balancing_plug",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_other_accrual_and_working_capital_are_explicit_and_both_reconcile",
+        "test_merger_accrual.MergerAccrualTests.test_three_statement_hand_reference_and_retained_earnings",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "deferred-tax",
+      "rule": "deferred tax is a liability",
+      "file": "merger.py",
+      "old": "        + int(allocation[\"deferredTaxLiabilityMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_financing_changes_and_asset_policy_do_not_infer_contracts",
+        "test_merger_accrual.MergerAccrualTests.test_incorrect_bridge_is_reported_instead_of_balancing_plug",
+        "test_merger_accrual.MergerAccrualTests.test_invalid_duplicate_dates_money_and_opening_reconciliation",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_other_accrual_and_working_capital_are_explicit_and_both_reconcile",
+        "test_merger_accrual.MergerAccrualTests.test_three_statement_hand_reference_and_retained_earnings",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "contingent",
+      "rule": "a later payment is a liability",
+      "file": "merger.py",
+      "old": "        + int(allocation[\"contingentFairValueMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_financing_changes_and_asset_policy_do_not_infer_contracts",
+        "test_merger_accrual.MergerAccrualTests.test_incorrect_bridge_is_reported_instead_of_balancing_plug",
+        "test_merger_accrual.MergerAccrualTests.test_invalid_duplicate_dates_money_and_opening_reconciliation",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_other_accrual_and_working_capital_are_explicit_and_both_reconcile",
+        "test_merger_accrual.MergerAccrualTests.test_three_statement_hand_reference_and_retained_earnings",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "equity-fees",
+      "rule": "fees lower equity",
+      "file": "merger.py",
+      "old": "int(allocation[\"stockFairValueMinor\"]) - fees)",
+      "new": "int(allocation[\"stockFairValueMinor\"]))",
+      "expectedFailingTests": [
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_financing_changes_and_asset_policy_do_not_infer_contracts",
+        "test_merger_accrual.MergerAccrualTests.test_incorrect_bridge_is_reported_instead_of_balancing_plug",
+        "test_merger_accrual.MergerAccrualTests.test_invalid_duplicate_dates_money_and_opening_reconciliation",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_other_accrual_and_working_capital_are_explicit_and_both_reconcile",
+        "test_merger_accrual.MergerAccrualTests.test_three_statement_hand_reference_and_retained_earnings",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "units-full-period",
+      "rule": "new shares count from the closing date",
+      "file": "merger.py",
+      "old": "bv[\"units\"] + new_units * fraction",
+      "new": "bv[\"units\"] + new_units",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year",
+        "test_merger.MergerTests.test_partial_leap_year_weights_and_funding_gap",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "synergy-full",
+      "rule": "savings start at the closing date",
+      "file": "merger.py",
+      "old": "amount(config[\"fullPeriodAfterTaxSynergyMinor\"]) * fraction",
+      "new": "amount(config[\"fullPeriodAfterTaxSynergyMinor\"])",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "target-income-full",
+      "rule": "target profit counts from the closing date",
+      "file": "merger.py",
+      "old": "amount(target[\"fullPeriodNetIncomeMinor\"]) * fraction",
+      "new": "amount(target[\"fullPeriodNetIncomeMinor\"])",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "amort-sign",
+      "rule": "the extra write-off lowers profit",
+      "file": "merger.py",
+      "old": "        - amort\n",
+      "new": "        + amort\n",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_accretion_dilution.AccretionTests.test_split_invariance_and_zero_negative_baseline",
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year",
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "interest-lost",
+      "rule": "interest lowers profit",
+      "file": "merger.py",
+      "old": "        - amort\n        - interest\n",
+      "new": "        - amort\n",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "yield-lost",
+      "rule": "cash spent no longer earns interest",
+      "file": "merger.py",
+      "old": "        - amort\n        - interest\n        - lost_yield\n",
+      "new": "        - amort\n        - interest\n",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_accretion_dilution.AccretionTests.test_split_invariance_and_zero_negative_baseline",
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year",
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "income-fees",
+      "rule": "fees lower profit",
+      "file": "merger.py",
+      "old": "        - amort\n        - interest\n        - lost_yield\n        - fees\n",
+      "new": "        - amort\n        - interest\n        - lost_yield\n",
+      "expectedFailingTests": [
+        "test_accretion_dilution.AccretionTests.test_hand_cash_stock_mixed_and_break_even",
+        "test_accretion_dilution.AccretionTests.test_split_invariance_and_zero_negative_baseline",
+        "test_accretion_dilution.AccretionTests.test_stub_period_and_blocked_funding",
+        "test_deal_limits.MergerLimits.test_break_even_saving_when_the_target_is_owned_half_the_year",
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact",
+        "test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax"
+      ]
+    },
+    {
+      "id": "cash-amort",
+      "rule": "the write-off costs no cash",
+      "file": "merger.py",
+      "old": "        + synergy\n        - interest\n",
+      "new": "        + synergy\n        - amort\n        - interest\n",
+      "expectedFailingTests": [
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "cash-fees",
+      "rule": "fees cost cash",
+      "file": "merger.py",
+      "old": "        + synergy\n        - interest\n        - lost_yield\n        - fees\n",
+      "new": "        + synergy\n        - interest\n        - lost_yield\n",
+      "expectedFailingTests": [
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "target-cash-full",
+      "rule": "target cash flow counts from the closing date",
+      "file": "merger.py",
+      "old": "amount(target[\"fullPeriodOperatingCashFlowMinor\"]) * fraction",
+      "new": "amount(target[\"fullPeriodOperatingCashFlowMinor\"])",
+      "expectedFailingTests": [
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "bridge-sign",
+      "rule": "the bridge goes from profit to cash",
+      "file": "merger.py",
+      "old": "ratio(op_cash - income)",
+      "new": "ratio(income - op_cash)",
+      "expectedFailingTests": [
+        "test_merger.MergerTests.test_hand_cash_stock_mixed_sources_balances_and_cash_bridge",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "expense-yield",
+      "rule": "financing cost includes lost interest",
+      "file": "merger.py",
+      "old": "ratio(interest + lost_yield)",
+      "new": "ratio(interest)",
+      "expectedFailingTests": [
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    },
+    {
+      "id": "closing-units",
+      "rule": "the closing share count includes new shares",
+      "file": "merger.py",
+      "old": "\"closingUnitsExact\": ratio(bv[\"units\"] + new_units)",
+      "new": "\"closingUnitsExact\": ratio(weighted_units)",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_s02_merger_reference_study.MergerReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "closing-on-end",
+      "period-long",
+      "policy-ignored",
+      "units-zero",
+      "context",
+      "context-date",
+      "previous-interest",
+      "item-unknown",
+      "item-twice",
+      "cash-all"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_deal_limits",
+      "test_merger",
+      "test_merger_accrual",
+      "test_merger_forecast",
+      "test_s02_merger_reference_study",
+      "test_transaction_oracle",
+      "test_transaction_owner_gaps",
+      "test_accretion_dilution"
+    ]
+  }
+}

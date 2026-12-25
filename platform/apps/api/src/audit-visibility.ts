@@ -15,9 +15,14 @@ export const AUDIT_FEED_LIMIT = 100;
  */
 export function visibleAuditEvents(state: MemoryStore, principal: Principal | null, limit = AUDIT_FEED_LIMIT): AuditEvent[] {
   // Demo mode has no caller; keep its in-memory feed as before, without cash runs.
-  if (!principal) return state.auditEvents.filter(event => event.subjectType !== "cash_run").slice(-limit);
+  if (!principal) return state.auditEvents.filter(event => event.subjectType !== "cash_run").slice(-limit).map(withoutChain);
   const visible = auditVisibility(state, principal);
-  return state.auditEvents.filter(visible).slice(-limit);
+  return state.auditEvents.filter(visible).slice(-limit).map(withoutChain);
+}
+
+/** Gaps in the sequence would show a caller how many events were withheld, so the feed carries no chain fields. */
+function withoutChain({ sequence: _sequence, previousHash: _previousHash, hash: _hash, ...event }: AuditEvent): AuditEvent {
+  return event;
 }
 
 function indexBy<T, K>(rows: readonly T[], key: (row: T) => K) {

@@ -42,13 +42,16 @@ import sqlite3
 import threading
 from typing import Callable, Iterable
 
+from . import sqlite_store
+from .redaction import Redactor
+
 CONTRACT = "gefi.ci-intel.ingest-queue.v1"
 
 REASONS = frozenset({
     "config_invalid", "message_id_invalid", "project_invalid", "payload_too_large", "payload_invalid",
     "idempotency_conflict", "not_dead", "actor_invalid", "reason_invalid", "store_unavailable",
 })
-DEAD_REASONS = frozenset({"retries_exhausted", "poison", "handler_output_invalid", "record_conflict"})
+DEAD_REASONS = frozenset({"retries_exhausted", "poison", "handler_output_invalid", "record_conflict", "worker_lost"})
 
 MESSAGE_ID = re.compile(r"^[A-Za-z0-9._:-]{1,128}\Z")
 PROJECT = re.compile(r"^[a-z0-9][a-z0-9.-]{0,62}\Z")
@@ -74,6 +77,10 @@ CREATE TABLE IF NOT EXISTS dead_letters (
   message_id TEXT PRIMARY KEY, project TEXT NOT NULL, reason TEXT NOT NULL, attempts INTEGER NOT NULL,
   dead_at INTEGER NOT NULL, replays INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS handler_starts (
+  start_id INTEGER PRIMARY KEY AUTOINCREMENT, message_id TEXT NOT NULL, started_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS handler_starts_by_message ON handler_starts (message_id, started_at);
 CREATE TABLE IF NOT EXISTS audit (
   seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
   message_id TEXT NOT NULL, detail TEXT NOT NULL
@@ -124,9 +131,11 @@ class Config:
     backoff_base: int = 30
     backoff_cap: int = 3600
     max_payload_bytes: int = 4 * 1024 * 1024
+    handler_lease: int = 900  # seconds after which a started handler with no outcome counts as a lost worker
 
     def __post_init__(self):
-        values = (self.max_attempts, self.backoff_base, self.backoff_cap, self.max_payload_bytes)
+        values = (self.max_attempts, self.backoff_base, self.backoff_cap, self.max_payload_bytes,
+                  self.handler_lease)
         if any(not isinstance(v, int) or isinstance(v, bool) or v <= 0 for v in values) \
                 or self.backoff_cap < self.backoff_base:
             raise QueueRefused("config_invalid")
@@ -148,14 +157,16 @@ class Queue:
         self.path, self.config = path, config or Config()
         self._crash_hook = crash_hook or (lambda point: None)
         self._local = threading.local()
-        self._db().executescript(SCHEMA)
+        try:
+            self._db().executescript(SCHEMA)
+        except sqlite3.Error:
+            raise QueueRefused("store_unavailable") from None
 
     # --- connection -------------------------------------------------------------------------------------------------
     def _db(self) -> sqlite3.Connection:
         db = getattr(self._local, "db", None)
         if db is None:
-            db = sqlite3.connect(self.path, timeout=30, isolation_level=None)
-            db.execute("PRAGMA journal_mode=WAL")
+            db = sqlite_store.connect(self.path)
             db.execute("PRAGMA foreign_keys=ON")
             self._local.db = db
         return db
@@ -213,15 +224,13 @@ class Queue:
 
         `outcome` is `done`, `retry_scheduled`, `dead` or `lost_race` (another worker committed it first).
         """
-        row = self._db().execute(
-            "SELECT m.message_id, m.project, m.payload, m.attempts, COALESCE(d.replays, 0)"
-            " FROM messages AS m LEFT JOIN dead_letters AS d ON m.message_id = d.message_id"
-            " WHERE m.state = 'pending' AND m.next_attempt_at <= ?"
-            " ORDER BY m.next_attempt_at, m.enqueued_at, m.message_id LIMIT 1", (now,)).fetchone()
-        if row is None:
+        claimed = self._claim(now)
+        if claimed is None:
             return None
-        message_id, project, payload, attempts, replays = row
+        message_id, project, payload, attempts, replays = claimed
         version = (attempts, replays)
+        if attempts >= self.config.max_attempts:
+            return self._dead(message_id, project, version, attempts, "worker_lost", now)
         attempt = attempts + 1
         try:
             produced = handler(project, bytes(payload))
@@ -236,6 +245,41 @@ class Queue:
         if bodies is None:
             return self._dead(message_id, project, version, attempt, "handler_output_invalid", now)
         return self._commit(message_id, project, version, bodies, now)
+
+    def _claim(self, now: int) -> tuple | None:
+        """Pick a due message and record that its handler is starting, before the handler can take the process down.
+
+        A start with no outcome after `handler_lease` was a lost worker and uses up one attempt. At most `max_attempts`
+        starts and attempts exist together, and a message with a start in progress comes after one without, so a message
+        that kills every worker cannot be retried without bound or hold up the others.
+        """
+        with self._transaction() as db:
+            row = db.execute(
+                "SELECT m.message_id, m.project, m.payload, m.attempts, COALESCE(d.replays, 0),"
+                " (SELECT COUNT(*) FROM handler_starts s WHERE s.message_id = m.message_id) AS started,"
+                " (SELECT COUNT(*) FROM handler_starts s WHERE s.message_id = m.message_id AND s.started_at <= ?) AS lost"
+                " FROM messages AS m LEFT JOIN dead_letters AS d ON m.message_id = d.message_id"
+                " WHERE m.state = 'pending' AND m.next_attempt_at <= ? AND (m.attempts + started < ? OR lost > 0)"
+                " ORDER BY started, m.next_attempt_at, m.enqueued_at, m.message_id LIMIT 1",
+                (now - self.config.handler_lease, now, self.config.max_attempts)).fetchone()
+            if row is None:
+                return None
+            message_id, project, payload, attempts, replays, started, lost = row
+            if lost:
+                attempts = min(attempts + lost, self.config.max_attempts)
+                db.execute("DELETE FROM handler_starts WHERE message_id = ? AND started_at <= ?",
+                           (message_id, now - self.config.handler_lease))
+                db.execute("UPDATE messages SET attempts = ?, last_error = 'worker_lost', updated_at = ? WHERE message_id = ?",
+                           (attempts, now, message_id))
+                self._audit(db, now, "system", "worker_lost", message_id, f"starts={lost} attempts={attempts}")
+            if attempts < self.config.max_attempts:
+                db.execute("INSERT INTO handler_starts (message_id, started_at) VALUES (?, ?)", (message_id, now))
+            return message_id, project, payload, attempts, replays
+
+    @staticmethod
+    def _finished(db, message_id: str) -> None:
+        """An outcome was recorded. Any other worker still on this message has lost the race."""
+        db.execute("DELETE FROM handler_starts WHERE message_id = ?", (message_id,))
 
     def _still_ours(self, db, message_id: str, version: tuple[int, int]) -> bool:
         current = db.execute(
@@ -268,6 +312,7 @@ class Queue:
             self._crash_hook("after_checkpoint")
             db.execute("UPDATE messages SET state = 'done', attempts = ?, last_error = NULL, updated_at = ?"
                        " WHERE message_id = ?", (attempt, now, message_id))
+            self._finished(db, message_id)
             self._audit(db, now, "system", "processed", message_id, str(len(bodies)))
         return {"message_id": message_id, "outcome": "done", "records": len(bodies)}
 
@@ -281,6 +326,7 @@ class Queue:
             due = now + self.config.backoff(attempt)
             db.execute("UPDATE messages SET attempts = ?, next_attempt_at = ?, last_error = ?, updated_at = ?"
                        " WHERE message_id = ?", (attempt, due, code, now, message_id))
+            self._finished(db, message_id)
             self._audit(db, now, "system", "retry_scheduled", message_id, f"{code} attempt={attempt} due={due}")
         return {"message_id": message_id, "outcome": "retry_scheduled", "attempt": attempt, "next_attempt_at": due}
 
@@ -296,6 +342,7 @@ class Queue:
                        " ON CONFLICT (message_id) DO UPDATE SET reason = excluded.reason,"
                        " attempts = excluded.attempts, dead_at = excluded.dead_at",
                        (message_id, project, reason, attempt, now))
+            self._finished(db, message_id)
             detail = reason if code is None else f"{reason} {code}"
             self._audit(db, now, "system", "dead_lettered", message_id, detail)
         return {"message_id": message_id, "outcome": "dead", "reason": reason, "attempts": attempt}
@@ -312,6 +359,8 @@ class Queue:
         if not isinstance(actor, str) or not ACTOR.match(actor) or actor == "system":
             raise QueueRefused("actor_invalid")
         if not isinstance(reason, str) or not 8 <= len(reason.strip()) <= 500 or "\n" in reason:
+            raise QueueRefused("reason_invalid")
+        if Redactor().scan(reason) or Redactor().scan(actor):  # the audit log cannot be corrected afterwards
             raise QueueRefused("reason_invalid")
         with self._transaction() as db:
             state = db.execute("SELECT state FROM messages WHERE message_id = ?", (message_id,)).fetchone()
@@ -353,7 +402,9 @@ def _validated(produced) -> list[tuple[str, str]] | None:
                 or not isinstance(record.body, dict):
             return None
         try:
-            bodies.append((record.key, _canonical(record.body)))
+            body = _canonical(record.body)
+            body.encode("utf-8")  # an unpaired surrogate has no UTF-8 form
+            bodies.append((record.key, body))
         except (ValueError, TypeError, RecursionError):
             return None
     if len({key for key, _ in bodies}) != len(bodies):

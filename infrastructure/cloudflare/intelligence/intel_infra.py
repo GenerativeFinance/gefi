@@ -107,6 +107,12 @@ def loads_strict(text: str):
         return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constants)
     except json.JSONDecodeError as exc:
         raise InputError(f"invalid JSON: {exc.msg} at line {exc.lineno} column {exc.colno}") from None
+    except RecursionError:
+        raise InputError("JSON is nested too deeply") from None
+    except InputError:
+        raise
+    except ValueError:  # an integer beyond the interpreter's digit limit
+        raise InputError("a number is too long") from None
 
 
 def strip_jsonc(text: str) -> str:
@@ -432,7 +438,7 @@ def validate_isolation(spec, inv: Inventory):
             out.append(finding("malformed", path, "expected an object"))
             continue
         rtype = res.get("type")
-        if rtype not in RESOURCE_TYPES:
+        if not isinstance(rtype, str) or rtype not in RESOURCE_TYPES:
             out.append(finding("resource_type_forbidden", f"{path}.type", f"{rtype!r} is not one of {sorted(RESOURCE_TYPES)}"))
         _keys(res, D1_KEYS if rtype == "d1" else RESOURCE_KEYS, path, out)
         rid = res.get("id")
@@ -497,7 +503,7 @@ def validate_isolation(spec, inv: Inventory):
             if not _keys(b, BINDING_KEYS, bpath, out):
                 continue
             btype, bname, target = b.get("type"), b.get("binding"), b.get("resource")
-            if btype not in BINDING_TYPES:
+            if not isinstance(btype, str) or btype not in BINDING_TYPES:
                 out.append(finding("binding_type_forbidden", f"{bpath}.type",
                                    f"{btype!r} is not in the allowlist {sorted(BINDING_TYPES)}"))
                 continue

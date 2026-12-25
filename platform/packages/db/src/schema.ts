@@ -253,7 +253,12 @@ export const auditEvents = pgTable("audit_events", {
   subjectId: text("subject_id").notNull(),
   payload: jsonb("payload").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+  // #1275: the per-organisation hash chain. Null only on rows from before migration 0038.
+  sequence: integer("sequence"),
+  previousHash: text("previous_hash"),
+  hash: text("hash"),
+  // Constraint audit_events_chained (0038): PostgreSQL refuses a new row without a sequence.
+}, table => [unique("audit_events_sequence_once").on(table.organizationId, table.sequence)]);
 
 /** Immutable round input contract, retained with accepted-state backups. */
 export const roundManifests = pgTable("round_manifests", {

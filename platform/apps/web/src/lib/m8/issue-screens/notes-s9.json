@@ -1,0 +1,207 @@
+[
+ {
+  "n": 1574,
+  "title": "AI permission panel for the model-risk owner",
+  "line": "/admin · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which financial AI operations may run on which data categories, and what still blocks enabling the adapter?",
+     "For: The model-risk owner for Northwind Analytics (demo), M. Haddad, with A. Okafor (owner) as co-decider on provider approval."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first heading after the figures says that AI assistance is off and how many requirements are missing.",
+     "Tab to “Turn on AI assistance”: it takes focus, is announced as unavailable, and its reason is read with it.",
+     "Tab to “Calculate without AI”: Enter opens the model workspace board, #82.",
+     "The provider choices are disabled, so Tab skips them. Their reasons are read as text.",
+     "Tab through the three operations. Enter opens one; Esc closes it and returns focus to its button.",
+     "Space ticks or clears a data category. The difference from today is announced.",
+     "Tab to “Run the demo cases”: the result is announced when it finishes."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: an open operation shows its description and its data categories side by side.",
+     "390: the requirements table becomes labelled cards; an operation's data categories move below its description.",
+     "320: figures stack in one column and the test cases reflow to four or five a row.",
+     "200% zoom: one column. Field names wrap and the page does not scroll sideways."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Unavailable choices give their reason in visible text, not by grey text alone.",
+     "Missing test cases use a dashed outline and the word “missing”. The grid has a text equivalent.",
+     "Changes and results are announced politely through live regions.",
+     "Controls on the screen are at least 44 px high, with a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Inference provider and region: No approved provider, data class or thresholds; #1257 decides. No fallback provider.",
+     "Enable toggle: Any failing or missing R25 case keeps the feature disabled.",
+     "Assistant approvals, payments, model promotion, permission changes, report release, submissions: Outside the assistant's authority and outside the pilot.",
+     "Fallback provider: An absent approval blocks the call; no alternative provider is offered (acceptance criterion 1)."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts once #1257 names an acceptable provider, data classes and release thresholds; until then every inference capability renders disabled."
+    ],
+    "items": [
+     "#1257 provider, data classes and thresholds",
+     "#1520",
+     "#1524",
+     "#1537",
+     "#1543",
+     "#66",
+     "#1287 customer data handling",
+     "#189 #191 #192",
+     "#1250 pilot sequencing"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Adapter is disabled by default; no inference call is made from this screen and no fallback provider is offered.",
+     "Synthetic fixtures only (DS-031 v3, SNAP-0031-v3); no customer data under #1287.",
+     "The assistant cannot approve, pay, promote a model, change permissions, release a report or submit an application.",
+     "Workers AI region and model approval are HELD pending #1257; content logging and caching off for sensitive requests."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link to the implementation or decision record and exact revision for the adapter gate and registry.",
+     "Reproducible R25 run steps with observed versus expected for all 30 cases, including the 4.48% vs 4.49% boundary, and residual limits.",
+     "Sink test results with synthetic markers and derived-index expiry tests, plus a named reviewer role.",
+     "Accessible browser checks at each width; the mockup alone cannot show any gate or test actually worked.",
+     "Measurements of accuracy, unsupported-answer and abstention counts, cost and reviewer disagreement by prompt and model version, repeated on every material change."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1575,
+  "title": "Cited AI review pattern for analysts",
+  "line": "/models/builder · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Should this one proposed value, explanation or paragraph be accepted into the record, given its cited source?",
+     "For: R. Lindqvist (analyst) reviewing proposals; M. Haddad (reviewer) as second reviewer for report release."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab reaches the five suggestions in order. Each button announces its name, status and whether it is open.",
+     "Enter opens a suggestion in place. Focus stays on its button; Tab moves into the review.",
+     "In the invoice match, Tab reaches Accept and Reject for each field. Reject opens a reason field with focus in it.",
+     "Creating the revision with fields undecided announces an error that names them.",
+     "In the scenario, type a growth rate and press Enter. The new result is announced.",
+     "Saving an out-of-date paragraph announces the sentence to fix.",
+     "Esc closes the open suggestion and returns focus to its button."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: source and proposal sit side by side inside the open suggestion.",
+     "390: source stacks above the proposal; the run comparison becomes labelled cards; each sentence sits above its evidence.",
+     "320: the chart keeps its full width, with its legend below and the monthly table on request. That table scrolls inside its own box.",
+     "200% zoom: one column. Long references wrap and the page does not scroll sideways."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Model text, calculated figures and simulations are labelled in words, not by colour alone.",
+     "The cited line has an outline and the words “Cited line”.",
+     "Errors use role=alert and say what to do next. Decisions are announced politely.",
+     "Chart lines differ in dash pattern as well as colour. The chart has a text equivalent and a monthly table.",
+     "Controls on the screen are at least 44 px high."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Report release to committee: Needs second reviewer and the release flow; not authorized from this pattern.",
+     "Automatic acceptance or bulk accept: Each field needs explicit acceptance creating a new revision.",
+     "Confidence badges: Unsupported claim; issue excludes them.",
+     "Sending or sharing drafts: Pilot does not authorize sending or publishing."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts after the #1574 grounding suite and the deterministic report path pass for the intended scope."
+    ],
+    "items": [
+     "#1574 grounding suite",
+     "#1551 #1552",
+     "#1542",
+     "#98 #99",
+     "#188 #189 #191 #192",
+     "#1250 pilot sequencing"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Proposals stay separate from the record until explicitly accepted; acceptance creates a new input revision only.",
+     "Report release requires a second reviewer and is not performed from this pattern; no sending or publishing.",
+     "Suggested scenarios recalculate through the standard cost and permission flow, never by the model.",
+     "Synthetic fixtures only; no confidence badges."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Link to implementation or decision record and exact revision for /models/builder, /scenarios and /reports/documents.",
+     "Reproducible steps showing normal completion, partial inference, timeout, denied context and completion without AI, with observed versus expected.",
+     "Review log sample showing model and prompt version, evidence refs, decisions and edits without disallowed content, plus a named reviewer role.",
+     "Accessible browser checks at each width; a mockup alone cannot show that acceptance or invalidation worked."
+    ],
+    "ordered": false
+   }
+  ]
+ }
+]

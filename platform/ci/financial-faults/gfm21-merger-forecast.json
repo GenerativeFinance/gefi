@@ -1,0 +1,431 @@
+{
+  "model": "GF-M21",
+  "module": "gefi_quant/merger_forecast.py",
+  "producerVersion": "merger-forecast-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "merger_forecast.py",
+      "old": "        raise NumericalError(\"MERGER_FORECAST_POLICY\", \"forecastPolicy\")",
+      "new": "        raise NumericalError(\"MERGER_FORECAST_POLICY\", \"forecastPolicy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "policy",
+      "rule": "only the known policy is used",
+      "file": "merger_forecast.py",
+      "old": "        raise NumericalError(\"MERGER_FORECAST_POLICY\", \"forecastPolicy\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_parts_belong_together"
+      ]
+    },
+    {
+      "id": "context",
+      "rule": "both parts use one allocation",
+      "file": "merger_forecast.py",
+      "old": "        raise NumericalError(\"STEPUP_TRANSACTION_CONTEXT\", \"stepup\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_parts_belong_together"
+      ]
+    },
+    {
+      "id": "book-values",
+      "rule": "the book values match",
+      "file": "merger_forecast.py",
+      "old": "bookassets != int(tx[\"target\"][\"bookAssetsMinor\"])\n        or bookliabs != int(tx[\"target\"][\"bookLiabilitiesMinor\"])\n        or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_parts_belong_together"
+      ]
+    },
+    {
+      "id": "book-tax",
+      "rule": "book tax is a liability",
+      "file": "merger_forecast.py",
+      "old": " + int(\n        book[\"bookDeferredTaxLiabilityMinor\"]\n    )",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_contract_horizon_book_charge_and_funding_constraints",
+        "test_merger_forecast.ForecastTests.test_hand_cash_stock_mixed_and_no_double_fee_or_amortization",
+        "test_merger_forecast.ForecastTests.test_income_tax_assumptions_do_not_invent_cash_tax_receipts",
+        "test_merger_forecast.ForecastTests.test_partial_leap_period_and_explicit_postclose_cash",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_merger_forecast_limits.MergerForecastLimits.test_a_charge_on_the_day_after_a_period",
+        "test_merger_forecast_limits.MergerForecastLimits.test_a_whole_period_has_one_buyer_income",
+        "test_merger_forecast_limits.MergerForecastLimits.test_loan_fees_lower_income_and_cash",
+        "test_merger_forecast_limits.MergerForecastLimits.test_lost_interest_counts_for_the_owned_part",
+        "test_merger_forecast_limits.MergerForecastLimits.test_periods",
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_loan_belongs_to_the_deal",
+        "test_merger_forecast_limits.ShareResultLimits.test_split_events",
+        "test_merger_forecast_limits.ShareResultLimits.test_the_number_of_loans_counts_for_the_size_limit"
+      ]
+    },
+    {
+      "id": "currency",
+      "rule": "the loan uses the same currency",
+      "file": "merger_forecast.py",
+      "old": "debt.get(\"currency\") != tx[\"currency\"]\n        or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_loan_belongs_to_the_deal"
+      ]
+    },
+    {
+      "id": "digits",
+      "rule": "the loan uses the same unit",
+      "file": "merger_forecast.py",
+      "old": "        or debt.get(\"minorDigits\") != tx[\"minorDigits\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_loan_belongs_to_the_deal"
+      ]
+    },
+    {
+      "id": "opening-cash",
+      "rule": "the loan names no own cash",
+      "file": "merger_forecast.py",
+      "old": "        or debt.get(\"openingCashMinor\") != \"0\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_loan_belongs_to_the_deal"
+      ]
+    },
+    {
+      "id": "arrears",
+      "rule": "a new loan has no unpaid interest",
+      "file": "merger_forecast.py",
+      "old": "facility[\"openingUnpaidInterestMinor\"] != \"0\"\n            or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_loan_belongs_to_the_deal"
+      ]
+    },
+    {
+      "id": "fee-arrears",
+      "rule": "a new loan has no unpaid fees",
+      "file": "merger_forecast.py",
+      "old": "            or facility[\"openingUnpaidFeesMinor\"] != \"0\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_loan_belongs_to_the_deal"
+      ]
+    },
+    {
+      "id": "cash-opening",
+      "rule": "the cash after closing is used",
+      "file": "merger_forecast.py",
+      "old": "debt[\"openingCashMinor\"] = closing[\"closingBalanceSheet\"][\"cashMinor\"]",
+      "new": "debt[\"openingCashMinor\"] = tx[\"buyer\"][\"cashMinor\"]",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_hand_cash_stock_mixed_and_no_double_fee_or_amortization",
+        "test_merger_forecast.ForecastTests.test_income_tax_assumptions_do_not_invent_cash_tax_receipts",
+        "test_merger_forecast.ForecastTests.test_partial_leap_period_and_explicit_postclose_cash",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_merger_forecast_limits.MergerForecastLimits.test_loan_fees_lower_income_and_cash"
+      ]
+    },
+    {
+      "id": "first-start",
+      "rule": "the first period is that of the deal",
+      "file": "merger_forecast.py",
+      "old": "period[\"startDate\"] != tx[\"periodStart\"]\n                    or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_periods"
+      ]
+    },
+    {
+      "id": "first-end",
+      "rule": "the first period ends as the deal",
+      "file": "merger_forecast.py",
+      "old": "                    or period[\"endExclusive\"] != tx[\"periodEndExclusive\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_periods"
+      ]
+    },
+    {
+      "id": "gap",
+      "rule": "periods follow each other",
+      "file": "merger_forecast.py",
+      "old": "            or (prior is not None and a != prior)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_periods"
+      ]
+    },
+    {
+      "id": "horizon",
+      "rule": "a period ends within the horizon",
+      "file": "merger_forecast.py",
+      "old": "            or b > horizonend\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_periods"
+      ]
+    },
+    {
+      "id": "horizon-day",
+      "rule": "the last day of the horizon counts",
+      "file": "merger_forecast.py",
+      "old": "timedelta(days=1)",
+      "new": "timedelta(days=0)",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_contract_horizon_book_charge_and_funding_constraints",
+        "test_merger_forecast.ForecastTests.test_hand_cash_stock_mixed_and_no_double_fee_or_amortization",
+        "test_merger_forecast.ForecastTests.test_income_tax_assumptions_do_not_invent_cash_tax_receipts",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_merger_forecast_limits.MergerForecastLimits.test_a_charge_on_the_day_after_a_period",
+        "test_merger_forecast_limits.MergerForecastLimits.test_loan_fees_lower_income_and_cash",
+        "test_merger_forecast_limits.ShareResultLimits.test_split_events",
+        "test_merger_forecast_limits.ShareResultLimits.test_the_number_of_loans_counts_for_the_size_limit"
+      ]
+    },
+    {
+      "id": "own-cash",
+      "rule": "the loan gets its cash from the model",
+      "file": "merger_forecast.py",
+      "old": "            or dp.get(\"operatingCashFlowMinor\") != \"0\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_loan_belongs_to_the_deal"
+      ]
+    },
+    {
+      "id": "loan-start",
+      "rule": "the loan starts at the closing",
+      "file": "merger_forecast.py",
+      "old": "dp.get(\"startDate\") != ownedstart.isoformat()\n            or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_the_loan_belongs_to_the_deal"
+      ]
+    },
+    {
+      "id": "fraction-whole",
+      "rule": "a part of the first period counts",
+      "file": "merger_forecast.py",
+      "old": "fraction = Fraction((b - ownedstart).days, (b - a).days)",
+      "new": "fraction = Fraction(1)",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_partial_leap_period_and_explicit_postclose_cash",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_merger_forecast_limits.MergerForecastLimits.test_lost_interest_counts_for_the_owned_part"
+      ]
+    },
+    {
+      "id": "charge-start",
+      "rule": "charges before the closing are left out",
+      "file": "merger_forecast.py",
+      "old": "x for x in stepup[\"months\"] if ownedstart <= day(x[\"date\"], \"date\") < b",
+      "new": "x for x in stepup[\"months\"] if a <= day(x[\"date\"], \"date\") < b",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: depreciation must start on or after the valuation date, which must be the closing date, so no charge falls before the closing. Acceptance is the owner's decision"
+    },
+    {
+      "id": "charge-end",
+      "rule": "a charge on the day after the period is the next one",
+      "file": "merger_forecast.py",
+      "old": "<= day(x[\"date\"], \"date\") < b\n",
+      "new": "<= day(x[\"date\"], \"date\") <= b\n",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_a_charge_on_the_day_after_a_period"
+      ]
+    },
+    {
+      "id": "buyer-earnings",
+      "rule": "a whole period has one buyer income",
+      "file": "merger_forecast.py",
+      "old": "        if ownedstart == a and ni != postni:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_a_whole_period_has_one_buyer_income"
+      ]
+    },
+    {
+      "id": "synergy-part",
+      "rule": "synergies count for the owned part",
+      "file": "merger_forecast.py",
+      "old": "amount(period[\"fullPeriodAfterTaxSynergyMinor\"]) * fraction",
+      "new": "amount(period[\"fullPeriodAfterTaxSynergyMinor\"])",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_partial_leap_period_and_explicit_postclose_cash",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "yield-part",
+      "rule": "lost interest counts for the owned part",
+      "file": "merger_forecast.py",
+      "old": "yieldrate, 1000000) * fraction",
+      "new": "yieldrate, 1000000)",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_lost_interest_counts_for_the_owned_part"
+      ]
+    },
+    {
+      "id": "yield-sign",
+      "rule": "lost interest lowers the cash",
+      "file": "merger_forecast.py",
+      "old": "synergy - lostyield + cashshield",
+      "new": "synergy + lostyield + cashshield",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "yield-income",
+      "rule": "lost interest lowers the income",
+      "file": "merger_forecast.py",
+      "old": "\"_ni\": ni + target + synergy - amort - lostyield",
+      "new": "\"_ni\": ni + target + synergy - amort",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "yield-post",
+      "rule": "lost interest lowers the later income",
+      "file": "merger_forecast.py",
+      "old": "\"_postni\": postni + target + synergy - amort - lostyield",
+      "new": "\"_postni\": postni + target + synergy - amort",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "post-income",
+      "rule": "the later income is used",
+      "file": "merger_forecast.py",
+      "old": "\"_postni\": postni + target",
+      "new": "\"_postni\": ni + target",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "units-whole",
+      "rule": "new shares count for the owned part",
+      "file": "merger_forecast.py",
+      "old": "+ _fraction(closing[\"newUnitsExact\"]) * fraction",
+      "new": "+ _fraction(closing[\"newUnitsExact\"])",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_partial_leap_period_and_explicit_postclose_cash",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "fees-both",
+      "rule": "both fees are an expense",
+      "file": "merger_forecast.py",
+      "old": "int(tx[\"allocation\"][\"transactionExpenseMinor\"]) + int(tx[\"financingFeesMinor\"])",
+      "new": "int(tx[\"allocation\"][\"transactionExpenseMinor\"])",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_hand_cash_stock_mixed_and_no_double_fee_or_amortization",
+        "test_merger_forecast.ForecastTests.test_income_tax_assumptions_do_not_invent_cash_tax_receipts",
+        "test_merger_forecast.ForecastTests.test_partial_leap_period_and_explicit_postclose_cash",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays",
+        "test_merger_forecast_limits.MergerForecastLimits.test_loan_fees_lower_income_and_cash"
+      ]
+    },
+    {
+      "id": "fees-again",
+      "rule": "fees are an expense once",
+      "file": "merger_forecast.py",
+      "old": "closingexpense = fees if i == 0 else 0",
+      "new": "closingexpense = fees",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_hand_cash_stock_mixed_and_no_double_fee_or_amortization",
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "loan-fees",
+      "rule": "loan fees lower the income",
+      "file": "merger_forecast.py",
+      "old": "row.pop(\"_ni\") - expense - loanfees - closingexpense",
+      "new": "row.pop(\"_ni\") - expense - closingexpense",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_loan_fees_lower_income_and_cash"
+      ]
+    },
+    {
+      "id": "loan-fees-post",
+      "rule": "loan fees lower the later income",
+      "file": "merger_forecast.py",
+      "old": "postnet = row.pop(\"_postni\") - expense - loanfees",
+      "new": "postnet = row.pop(\"_postni\") - expense",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.MergerForecastLimits.test_loan_fees_lower_income_and_cash"
+      ]
+    },
+    {
+      "id": "paid",
+      "rule": "paid interest is reported",
+      "file": "merger_forecast.py",
+      "old": "\"acquisitionInterestPaidMinor\": str(paid)",
+      "new": "\"acquisitionInterestPaidMinor\": str(interest)",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "shield",
+      "rule": "the tax effect lowers the interest",
+      "file": "merger_forecast.py",
+      "old": "interest * (1000000 - row.pop(\"_interestshield\"))",
+      "new": "interest * (1000000 + row.pop(\"_interestshield\"))",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_income_tax_assumptions_do_not_invent_cash_tax_receipts"
+      ]
+    },
+    {
+      "id": "left",
+      "rule": "the periods left are counted",
+      "file": "merger_forecast.py",
+      "old": "\"uncomputedPeriodCount\": len(prepared) - len(rows)",
+      "new": "\"uncomputedPeriodCount\": len(prepared)",
+      "expectedFailingTests": [
+        "test_merger_forecast.ForecastTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "policy",
+      "context",
+      "book-values",
+      "currency",
+      "digits",
+      "opening-cash",
+      "arrears",
+      "fee-arrears",
+      "first-start",
+      "first-end",
+      "gap",
+      "horizon",
+      "own-cash",
+      "loan-start",
+      "charge-start",
+      "charge-end",
+      "buyer-earnings",
+      "yield-part",
+      "loan-fees",
+      "loan-fees-post"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_merger_forecast",
+      "test_merger_forecast_limits"
+    ]
+  }
+}
