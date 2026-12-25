@@ -37,7 +37,7 @@ services:
       GEFI_MODE: demo
       ZK_VERIFIER_BIND: 0.0.0.0:8092
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--max-time", "2", "http://127.0.0.1:8092/ready"]
+      test: ["CMD", "gefi-zk-verifier", "--health-check"]
       interval: 3s
       timeout: 3s
       retries: 20

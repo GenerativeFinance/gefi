@@ -12,7 +12,7 @@ regular files; they are listed in ``image-binding.json`` as excluded, not packag
 
 Components use the current inventory contract (``ComponentInventory``):
 - the image itself, a ``native_package`` that owns every file no Debian package lists;
-- each installed Debian package (``var/lib/dpkg/status``), embedded in the image, owning the files its
+- each installed Debian package (``var/lib/dpkg/status``, or ``status.d`` in a distroless image), embedded in the image, owning the files its
   ``var/lib/dpkg/info/<package>.list`` names, with ``usr/share/doc/<package>/copyright`` as its required
   license text when the image ships it. A listed file that a layer after the one that last wrote the dpkg status
   replaced keeps its package but is a finding, ``package_file_replaced_by_later_layer``, naming the layer's diff_id;
@@ -40,7 +40,8 @@ producer finding, ``required_notice_unavailable``.
 
 First-party files are split out of the image component when the build context is given (``--context``, the
 directory the Dockerfile's ``COPY`` instructions read, e.g. ``platform``, checked out at the source revision).
-The final build stage's ``COPY`` instructions from the context (no ``--from``) are parsed, with ``WORKDIR``, into
+The final build stage's ``COPY`` instructions from the context are parsed, with ``WORKDIR``, and so are an earlier
+stage's when the final stage takes the directory that holds them (``COPY --from=build /app /app``), into
 rules that map an image path back to a context path. A file no package owns is first-party only if a rule
 maps it, the context path is not excluded by the context's ``.dockerignore``, is not vendored third-party
 source (``vendor/`` or ``node_modules/``), stays inside the context, and holds exactly the image file's bytes.
@@ -84,7 +85,8 @@ LAYER_TYPES = {
     "application/vnd.docker.image.rootfs.diff.tar": False,
     "application/vnd.docker.image.rootfs.diff.tar.gzip": True,
 }
-MAX_BLOB_BYTES = 512 * 1024 * 1024
+# Docker's older image store, which hosted runners use, saves layers uncompressed. The web image has one of 912 MB.
+MAX_BLOB_BYTES = 4 * 1024 * 1024 * 1024
 LIMITATION = "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
 
 
@@ -169,7 +171,7 @@ def flatten(layers, origins=None):
     """Apply layers in order with OCI whiteouts; return regular files and the entries left out.
 
     When given, ``origins`` is filled with the index of the layer that last wrote each regular file."""
-    files, other = {}, {}
+    files, other, folders = {}, {}, set()
     origins = {} if origins is None else origins
 
     def remove(prefix, keep_self=False):
@@ -178,18 +180,34 @@ def flatten(layers, origins=None):
                 if not (keep_self and path == prefix):
                     del table[path]
 
+    def members(archive):
+        for member in archive:
+            # "./" is the root itself, which real layers list. It holds nothing of its own.
+            if not (member.isdir() and not [part for part in PurePosixPath(member.name).parts if part not in ("/", ".")]):
+                yield member, canonical(member.name)
+
     for number, layer in enumerate(layers):
         with tarfile.open(fileobj=io.BytesIO(layer["tar"]), mode="r:") as archive:
-            for member in archive:
-                path = canonical(member.name)
+            entries = list(members(archive))
+            # A whiteout hides what lower layers wrote, wherever it stands in its own layer, so all of them come first.
+            for _, path in entries:
                 parent, _, base = path.rpartition("/")
                 if base == ".wh..wh..opq":
                     remove(parent, keep_self=True) if parent else (files.clear(), other.clear())
-                    continue
-                if base.startswith(".wh."):
+                elif base.startswith(".wh."):
                     remove((parent + "/" if parent else "") + base[4:])
+            for member, path in entries:
+                if path.rpartition("/")[2].startswith(".wh."):
                     continue
-                remove(path)
+                # A directory entry over an existing directory keeps what is in it. Anything else replaces the whole path.
+                if member.isdir():
+                    files.pop(path, None)
+                    other[path] = "directory"
+                    continue
+                if path in folders or other.get(path) == "directory":
+                    remove(path)
+                files.pop(path, None)
+                other.pop(path, None)
                 if member.isfile():
                     files[path], origins[path] = archive.extractfile(member).read(), number
                 elif member.islnk():
@@ -197,12 +215,11 @@ def flatten(layers, origins=None):
                     if target not in files:
                         raise InventoryRefused("oci_hardlink_target_missing", f"{path} -> {target}")
                     files[path], origins[path] = files[target], number
-                elif member.isdir():
-                    other[path] = "directory"
                 elif member.issym():
                     other[path] = "symlink"
                 else:
                     raise InventoryRefused("oci_entry_unsupported", path)
+                folders.update(str(parent) for parent in PurePosixPath(path).parents)
     for path in [p for p in origins if p not in files]:
         del origins[path]
     return files, {path: kind for path, kind in other.items() if kind != "directory"}
@@ -214,29 +231,48 @@ def flat_tar(files):
         for name in sorted(files):
             info = tarfile.TarInfo(name)
             info.size, info.mode, info.mtime, info.uid, info.gid = len(files[name]), 0o644, 0, 0, 0
+            try:
+                info.tobuf(tarfile.USTAR_FORMAT)
+                bundle.format = tarfile.USTAR_FORMAT
+            except ValueError:  # a name too long for a ustar header, as in a pnpm store
+                bundle.format = tarfile.PAX_FORMAT
             bundle.addfile(info, io.BytesIO(files[name]))
     return output.getvalue()
 
 
-def dpkg_packages(files):
-    """Installed packages from var/lib/dpkg/status, each with its listed regular files."""
-    status = files.get("var/lib/dpkg/status")
-    if status is None:
-        return []
+DISTROLESS_RECORD = re.compile(r"var/lib/dpkg/status\.d/(?!.*\.md5sums$)[^/]+")
+
+
+def dpkg_packages(files, links=()):
+    """Installed packages from var/lib/dpkg/status or, in a distroless image, var/lib/dpkg/status.d, each with its listed
+    regular files and the path of its record.
+
+    Debian links /bin, /lib and /sbin into /usr, while some packages still list the old path. `links` names those links."""
+    def located(line):
+        path = canonical(line)
+        return f"usr/{path}" if path not in files and path.partition("/")[0] in links else path
+
+    # A distroless image has one record for each package. It states no installation status and lists files as `<md5>  <path>`.
+    records = [path for path in sorted(files) if path == "var/lib/dpkg/status" or DISTROLESS_RECORD.fullmatch(path)]
     packages = []
-    for stanza in status.decode("utf-8", "replace").split("\n\n"):
+    for record, stanza in ((record, stanza) for record in records for stanza in files[record].decode("utf-8", "replace").split("\n\n")):
         fields, key = {}, None
         for line in stanza.splitlines():
             if line[:1] in (" ", "\t") and key:
                 continue
             key, _, value = line.partition(":")
             fields[key.strip()] = value.strip()
-        if not fields.get("Package") or fields.get("Status", "").split()[-1:] != ["installed"]:
+        single = record != "var/lib/dpkg/status"
+        if not fields.get("Package") or fields.get("Status", "installed" if single else "").split()[-1:] != ["installed"]:
             continue
         name, arch, version = fields["Package"], fields.get("Architecture", "all"), fields.get("Version", "")
-        listing = files.get(f"var/lib/dpkg/info/{name}:{arch}.list") or files.get(f"var/lib/dpkg/info/{name}.list") or b""
-        owned = sorted({canonical(line) for line in listing.decode("utf-8", "replace").splitlines() if line.strip() not in ("", "/.")} & set(files))
-        packages.append({"name": name, "architecture": arch, "version": version, "files": owned})
+        if single:
+            lines = [line.partition("  ")[2] for line in files.get(f"{record}.md5sums", b"").decode("utf-8", "replace").splitlines()]
+        else:
+            listing = files.get(f"var/lib/dpkg/info/{name}:{arch}.list") or files.get(f"var/lib/dpkg/info/{name}.list") or b""
+            lines = listing.decode("utf-8", "replace").splitlines()
+        owned = sorted({located(line) for line in lines if line.strip() not in ("", "/.")} & set(files))
+        packages.append({"name": name, "architecture": arch, "version": version, "files": owned, "record": record})
     return sorted(packages, key=lambda p: (p["name"], p["architecture"]))
 
 
@@ -350,6 +386,9 @@ def node_packages(files):
     for path in sorted(files):  # a project's package-lock.json wins over npm's hidden node_modules/.package-lock.json
         directory, _, base = path.rpartition("/")
         if base == "package-lock.json":
+            # A lockfile inside an installed package came with it and describes its own development tree, not this image.
+            if any("/".join(directory.split("/")[:end]) in packages for end in range(directory.count("/") + 1, 0, -1)):
+                continue
             root, rank = directory, 0
         elif base == ".package-lock.json" and (directory == "node_modules" or directory.endswith("/node_modules")):
             root, rank = directory.removesuffix("node_modules").removesuffix("/"), 1
@@ -422,14 +461,48 @@ def dockerfile_lines(text):
     return lines + ([current] if current.strip() else [])
 
 
+def follow_stage(stage, args, workdir, line):
+    """The context copies of an earlier stage that `COPY --from` brings along, moved to their new place.
+
+    Only a copied path that holds whole context copies is followed. A path below one (a compiled binary in a source
+    tree) is a build output and is not. Anything about a followed stage or copy that is not modelled is unsupported."""
+    copies, unsupported = stage
+    *sources, target = args if len(args) > 1 else ["", ""]
+    into = target.endswith("/")
+    sources = [posixpath.normpath("/" + s).lstrip("/") for s in sources]
+    held = [(source, copy) for source in sources for copy in copies
+            if source == "" or copy[1] == source or copy[1].startswith(source + "/")]
+    if not held:
+        return [], []
+    if unsupported or len(sources) > 1 or any(c in " ".join(args) for c in "$*?[<") or not (target.startswith("/") or workdir):
+        return [], [line]
+    target = posixpath.normpath(posixpath.join(workdir or "/", target)).lstrip("/")
+    followed = []
+    for source, (origins, destination, directory) in held:
+        if destination == source and into and not directory:
+            return [], [line]  # whether that path is a file or a directory decides where it lands
+        below = destination[len(source):].lstrip("/")
+        followed.append((origins, posixpath.normpath(posixpath.join(target, below)) if target or below else "", directory))
+    return followed, []
+
+
 def dockerfile_copies(text):
-    """(sources, destination, into_directory) for each final-stage COPY from the build context, in order."""
+    """(sources, destination, into_directory) for each context COPY that reaches the final stage, in order.
+
+    A final stage that takes a directory from an earlier stage (`COPY --from=build /app /app`) also takes what that
+    stage copied from the context into that directory, so those copies are followed, at their final place."""
     copies, unsupported, workdir = [], [], None
+    stages, number = {}, -1
     for line in dockerfile_lines(text):
         instruction, _, rest = line.partition(" ")
         instruction, rest = instruction.upper(), rest.strip()
         if instruction == "FROM":
             copies, unsupported, workdir = [], [], None
+            words = rest.split()
+            named = words[-1].lower() if len(words) >= 3 and words[-2].upper() == "AS" else None
+            number += 1
+            for name in {str(number), named} - {None}:
+                stages[name] = (copies, unsupported)
         elif instruction == "WORKDIR":
             if "$" in rest or not rest:
                 unsupported.append(line)
@@ -441,8 +514,13 @@ def dockerfile_copies(text):
             words = rest.split()
             flags = [w for w in words if w.startswith("--")]
             args = [w for w in words if not w.startswith("--")]
-            if any(w.startswith("--from=") for w in flags):
-                continue  # a build stage's output, not the context
+            origin = next((w[len("--from="):].lower() for w in flags if w.startswith("--from=")), None)
+            if origin is not None:
+                if origin in stages:
+                    followed = follow_stage(stages[origin], args, workdir, line)
+                    copies.extend(followed[0])
+                    unsupported.extend(followed[1])
+                continue  # anything else from another stage or image is a build output, not the context
             if (any(not COPY_FLAGS.fullmatch(w) for w in flags) or len(args) < 2 or rest.startswith("[") or "<<" in rest
                     or any(c in rest for c in "$*?[")):
                 unsupported.append(line)
@@ -550,7 +628,7 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
         for path in set(payload) | set(texts):
             owners[path].append(identity)
 
-    packages = dpkg_packages(files)
+    packages = dpkg_packages(files, [path for path, kind in excluded.items() if kind == "symlink" and re.fullmatch("bin|sbin|lib[a-z0-9]*", path)])
     owned = set()
     for package in packages:
         identity = "deb-" + sha(f"{package['name']}:{package['architecture']}:{package['version']}".encode())[:16]
@@ -570,7 +648,7 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
         # replaced one keeps the package's attribution but not its provenance, so the replacement is shown, never hidden.
         findings.extend({"component": identity, "reason": "package_file_replaced_by_later_layer", "path": path,
                          "diffId": bound["layers"][origins[path]]["diffId"]}
-                        for path in sorted(set(payload) | set(texts)) if origins[path] > origins["var/lib/dpkg/status"])
+                        for path in sorted(set(payload) | set(texts)) if origins[path] > origins[package["record"]])
         evidence.append({"componentId": identity, "name": package["name"], "version": package["version"],
                          "architecture": package["architecture"], "copyright": copyright_path if texts else None,
                          "copyrightLicenseNames": copyright_licenses(files[copyright_path]) if texts else [],
