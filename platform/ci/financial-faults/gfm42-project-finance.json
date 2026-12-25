@@ -3,7 +3,7 @@
   "module": "gefi_quant/project_finance.py",
   "producerVersion": "project-finance-1.0.0",
   "location": "proposed (#1236 owner decision 2): default applied, not decided",
-  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes. Correction of 25 December 2026: unpaid-interest-lost and unpaid-fees-lost had been accepted as equivalent. They are not: a loan can start with unpaid amounts. test_paid_opening_arrears.py now detects them.",
   "faults": [
     {
       "id": "control",
@@ -668,21 +668,23 @@
     },
     {
       "id": "unpaid-interest-lost",
-      "rule": "unpaid interest carries over",
+      "rule": "interest unpaid at the start and then paid are not charged again",
       "file": "project_finance.py",
       "old": "                openingUnpaidInterestMinor=state[\"unpaidInterestMinor\"],\n",
       "new": "",
-      "expectedFailingTests": [],
-      "acceptedEscape": "equivalent: interest is unpaid only after a missed payment, and that stops the run before another period starts. Accepted by the owner on 24 December 2026"
+      "expectedFailingTests": [
+        "test_paid_opening_arrears.PaidOpeningArrears.test_project_finance"
+      ]
     },
     {
       "id": "unpaid-fees-lost",
-      "rule": "unpaid fees carry over",
+      "rule": "fees unpaid at the start and then paid are not charged again",
       "file": "project_finance.py",
       "old": "                openingUnpaidFeesMinor=state[\"unpaidFeesMinor\"],\n",
       "new": "",
-      "expectedFailingTests": [],
-      "acceptedEscape": "equivalent: fees are unpaid only after a missed payment, and that stops the run before another period starts. Accepted by the owner on 24 December 2026"
+      "expectedFailingTests": [
+        "test_paid_opening_arrears.PaidOpeningArrears.test_project_finance"
+      ]
     },
     {
       "id": "default-continues",

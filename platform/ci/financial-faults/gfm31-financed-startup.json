@@ -1,0 +1,37 @@
+{
+  "model": "GF-M31",
+  "module": "gefi_quant/financed_startup.py",
+  "producerVersion": "financed-startup-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Only the two carry-over rules that turned out to be untested in GF-M42 as well. It is not a complete list for this file. All 2,488 engine tests at 63aeb9c7c passed with either fault.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "financed_startup.py",
+      "old": "                openingUnpaidInterestMinor=state[\"unpaidInterestMinor\"],\n",
+      "new": "                openingUnpaidInterestMinor=state[\"unpaidInterestMinor\"],\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "unpaid-interest-lost",
+      "rule": "interest unpaid at the start and then paid is not charged again",
+      "file": "financed_startup.py",
+      "old": "                openingUnpaidInterestMinor=state[\"unpaidInterestMinor\"],\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_paid_opening_arrears.PaidOpeningArrears.test_financed_startup"
+      ]
+    },
+    {
+      "id": "unpaid-fees-lost",
+      "rule": "fees unpaid at the start and then paid are not charged again",
+      "file": "financed_startup.py",
+      "old": "                openingUnpaidFeesMinor=state[\"unpaidFeesMinor\"],\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_paid_opening_arrears.PaidOpeningArrears.test_financed_startup"
+      ]
+    }
+  ]
+}
