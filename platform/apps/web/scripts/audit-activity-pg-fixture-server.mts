@@ -51,7 +51,7 @@ await insertAuditEvents(admin, events.map(([kind, subjectType, subjectId], i) =>
   payload: { synthetic: true }, createdAt: new Date(Date.UTC(2026, 11, 1, 0, i)) })));
 
 let verifierDown = false;
-const api = createApp(postgresRepository(url), org, { mode: 'authenticated', audience: 'local-browser-fixture', async verifyIdentity(request: Request) {
+const api = createApp(postgresRepository(url), org, { mode: 'authenticated', identityEnvironment: 'dev', audience: 'local-browser-fixture', async verifyIdentity(request: Request) {
   if (verifierDown) throw new Error('synthetic_identity_verifier_outage');
   const sub = subjects[request.headers.get('authorization') ?? ''];
   if (!sub) return { active: false };

@@ -27,7 +27,7 @@ const people={analystA:21,ownerA:22,analystB:23,ownerB:24,orgOwner:25,revokee:26
 type Person=keyof typeof people;
 const subjectOf=(token:string|undefined)=>{const name=token?.replace(/^Bearer gho_/,'') as Person;return people[name]?`github|${people[name]}`:undefined;};
 const envelope=(subject:string)=>{const now=Math.floor(Date.now()/1000);return {active:true,credential_type:'user',claims:{iss:'https://github.com',sub:subject,aud:AUDIENCE,iat:now-1,exp:now+60}};};
-const security={mode:'authenticated' as const,audience:AUDIENCE,verifyIdentity:async(req:Request)=>envelope(subjectOf(req.headers.get('authorization')??undefined)??'github|0')};
+const security={mode:'authenticated' as const,identityEnvironment:'dev',audience:AUDIENCE,verifyIdentity:async(req:Request)=>envelope(subjectOf(req.headers.get('authorization')??undefined)??'github|0')};
 
 const evidence:Record<string,unknown>[]=[];
 const note=(step:string,detail:Record<string,unknown>)=>{evidence.push({step,...detail});};
@@ -60,7 +60,7 @@ async function startApi(databaseUrl:string,organizationId:string){
  const {port}=reservation.address() as AddressInfo;await new Promise<void>(r=>reservation.close(()=>r()));
  const apiDir=fileURLToPath(new URL('../../../apps/api',import.meta.url));
  const child:ChildProcess=spawn(join(apiDir,'node_modules/.bin/tsx'),['src/serve.ts'],{cwd:apiDir,stdio:['ignore','pipe','pipe'],
-  env:{...process.env,GEFI_MODE:'demo',NODE_ENV:'test',PORT:String(port),DATABASE_URL:databaseUrl,GEFI_ORGANIZATION_ID:organizationId,GEFI_IDENTITY_SOCKET:socket,GEFI_IDENTITY_AUDIENCE:AUDIENCE}});
+  env:{...process.env,GEFI_MODE:'demo',NODE_ENV:'test',PORT:String(port),DATABASE_URL:databaseUrl,GEFI_ORGANIZATION_ID:organizationId,GEFI_IDENTITY_ENVIRONMENT:'dev',GEFI_IDENTITY_SOCKET:socket,GEFI_IDENTITY_AUDIENCE:AUDIENCE}});
  let logs='';child.stderr!.on('data',b=>{logs+=b;});child.stdout!.on('data',b=>{logs+=b;});
  const origin=`http://127.0.0.1:${port}`;
  for(let attempt=0;attempt<120;attempt++){

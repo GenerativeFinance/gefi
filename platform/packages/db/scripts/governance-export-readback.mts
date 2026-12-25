@@ -30,7 +30,7 @@ try {
 
     const tokens = { reviewer: 'gho_1', support: 'gho_4' } as const;
     const security: ApiSecurity = {
-        mode: 'authenticated',
+        mode: 'authenticated', identityEnvironment: 'dev',
         audience: 'gefi-fixture',
         verifyIdentity: async (request) => {
             const subjects = new Map([[`Bearer ${tokens.reviewer}`, 'github|102'], [`Bearer ${tokens.support}`, 'github|105']]);

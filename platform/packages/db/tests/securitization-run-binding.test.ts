@@ -87,7 +87,7 @@ if (database) it("retains exact selection/input on the real project refusal path
   const subject = `github|${BigInt("0x" + user.replaceAll("-", ""))}`;
   const project = `waterfall-fixture-${org}`, scope = { tenantId: org, projectId: project };
   const headers = { Authorization: "Bearer gho_waterfallSyntheticFixture", "Content-Type": "application/json" };
-  const security: ApiSecurity = { mode: "authenticated", audience: "waterfall-fixture", verifyIdentity: async request => {
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "waterfall-fixture", verifyIdentity: async request => {
     if (request.headers.get("authorization") !== headers.Authorization) return { active: false };
     return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "waterfall-fixture",
       iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } };
