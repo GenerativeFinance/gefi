@@ -1,0 +1,1528 @@
+{
+  "arithmetic": "exact rationals from retained numerator/denominator strings; float value fields unread",
+  "auditCalls": 0,
+  "dataClass": "synthetic",
+  "empiricalStatus": "not_run",
+  "issue": 177,
+  "limitations": [
+    "synthetic hand-constructed tapes; arithmetic reconciliation only",
+    "no fill-model, queue, venue-latency, market-impact or profitability claim",
+    "adverse-selection cost and unavailable markouts are carried as recorded, not recomputed",
+    "quote prices are read as retained; the Avellaneda-Stoikov price formula is not re-derived here"
+  ],
+  "model": "GF-M65",
+  "producerCalls": 0,
+  "protocolDataClass": "public_synthetic_hand_constructed",
+  "runs": [
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "2"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "2"
+        },
+        "markoutsUnavailable": 0,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "delayed-price-jump",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 6,
+        "events": 5,
+        "fills": 1,
+        "quotes": 8,
+        "refusedQuotes": 2,
+        "trades": 2
+      },
+      "fillPolicy": "touch",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "6",
+          "numerator": "1"
+        },
+        "fillRateTerms": {
+          "acceptedQuoteSize": 6,
+          "filledQuantity": 1
+        },
+        "filledQuantityByQuote": {
+          "touch-q2": 1
+        },
+        "finalCash": {
+          "denominator": "20",
+          "numerator": "2023"
+        },
+        "finalInventory": -1,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "107"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "-2"
+        },
+        "maxAbsInventory": 1,
+        "maxMarkToMidDrawdown": {
+          "denominator": "20",
+          "numerator": "117"
+        },
+        "spreadCapture": {
+          "denominator": "20",
+          "numerator": "-77"
+        },
+        "total": {
+          "denominator": "20",
+          "numerator": "-117"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 1,
+            "eventSeq": 3,
+            "filled": 1,
+            "liveQuotesOnSide": 2,
+            "outcome": "filled",
+            "received": 1,
+            "unfilled": 0
+          },
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 4,
+            "filled": 0,
+            "liveQuotesOnSide": 1,
+            "outcome": "price_not_eligible",
+            "received": 1,
+            "unfilled": 1
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "6",
+          "numerator": "1"
+        },
+        "finalCash": {
+          "denominator": "20",
+          "numerator": "2023"
+        },
+        "finalInventory": -1,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "107"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "-2"
+        },
+        "maxAbsInventory": 1,
+        "maxMarkToMidDrawdown": {
+          "denominator": "20",
+          "numerator": "117"
+        },
+        "spreadCapture": {
+          "denominator": "20",
+          "numerator": "-77"
+        },
+        "total": {
+          "denominator": "20",
+          "numerator": "-117"
+        }
+      },
+      "variant": "touch"
+    },
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "2"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "markoutsUnavailable": 0,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "delayed-price-jump",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 5,
+        "events": 5,
+        "fills": 0,
+        "quotes": 6,
+        "refusedQuotes": 1,
+        "trades": 2
+      },
+      "fillPolicy": "through",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRateTerms": {
+          "acceptedQuoteSize": 5,
+          "filledQuantity": 0
+        },
+        "filledQuantityByQuote": {},
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 0,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "107"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 0,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 3,
+            "filled": 0,
+            "liveQuotesOnSide": 2,
+            "outcome": "strict_through_at_touch",
+            "received": 1,
+            "unfilled": 1
+          },
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 4,
+            "filled": 0,
+            "liveQuotesOnSide": 1,
+            "outcome": "price_not_eligible",
+            "received": 1,
+            "unfilled": 1
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 0,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "107"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 0,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "variant": "through"
+    },
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "markoutsUnavailable": 0,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "instant-cancel-control",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 6,
+        "events": 5,
+        "fills": 0,
+        "quotes": 6,
+        "refusedQuotes": 0,
+        "trades": 2
+      },
+      "fillPolicy": "touch",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRateTerms": {
+          "acceptedQuoteSize": 6,
+          "filledQuantity": 0
+        },
+        "filledQuantityByQuote": {},
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 0,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "107"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 0,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 3,
+            "filled": 0,
+            "liveQuotesOnSide": 1,
+            "outcome": "price_not_eligible",
+            "received": 1,
+            "unfilled": 1
+          },
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 4,
+            "filled": 0,
+            "liveQuotesOnSide": 1,
+            "outcome": "price_not_eligible",
+            "received": 1,
+            "unfilled": 1
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 0,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "107"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 0,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "variant": "touch"
+    },
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "markoutsUnavailable": 0,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "instant-cancel-control",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 6,
+        "events": 5,
+        "fills": 0,
+        "quotes": 6,
+        "refusedQuotes": 0,
+        "trades": 2
+      },
+      "fillPolicy": "through",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRateTerms": {
+          "acceptedQuoteSize": 6,
+          "filledQuantity": 0
+        },
+        "filledQuantityByQuote": {},
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 0,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "107"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 0,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 3,
+            "filled": 0,
+            "liveQuotesOnSide": 1,
+            "outcome": "price_not_eligible",
+            "received": 1,
+            "unfilled": 1
+          },
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 4,
+            "filled": 0,
+            "liveQuotesOnSide": 1,
+            "outcome": "price_not_eligible",
+            "received": 1,
+            "unfilled": 1
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 0,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "107"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 0,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "variant": "through"
+    },
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "2"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "markoutsUnavailable": 0,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "one-sided-saturation",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 7,
+        "events": 7,
+        "fills": 2,
+        "quotes": 10,
+        "refusedQuotes": 3,
+        "trades": 4
+      },
+      "fillPolicy": "touch",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "7",
+          "numerator": "2"
+        },
+        "fillRateTerms": {
+          "acceptedQuoteSize": 7,
+          "filledQuantity": 2
+        },
+        "filledQuantityByQuote": {
+          "touch-q1": 1,
+          "touch-q3": 1
+        },
+        "finalCash": {
+          "denominator": "20",
+          "numerator": "-3937"
+        },
+        "finalInventory": 2,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "95"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "-10"
+        },
+        "maxAbsInventory": 2,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "12"
+        },
+        "spreadCapture": {
+          "denominator": "20",
+          "numerator": "63"
+        },
+        "total": {
+          "denominator": "20",
+          "numerator": "-137"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 1,
+            "eventSeq": 2,
+            "filled": 1,
+            "liveQuotesOnSide": 1,
+            "outcome": "filled",
+            "received": 1,
+            "unfilled": 0
+          },
+          {
+            "eligibleQuotes": 1,
+            "eventSeq": 3,
+            "filled": 1,
+            "liveQuotesOnSide": 1,
+            "outcome": "eligible_quantity_exhausted",
+            "received": 2,
+            "unfilled": 1
+          },
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 4,
+            "filled": 0,
+            "liveQuotesOnSide": 0,
+            "outcome": "no_live_quote_on_side",
+            "received": 1,
+            "unfilled": 1
+          },
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 5,
+            "filled": 0,
+            "liveQuotesOnSide": 0,
+            "outcome": "no_live_quote_on_side",
+            "received": 1,
+            "unfilled": 1
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "7",
+          "numerator": "2"
+        },
+        "finalCash": {
+          "denominator": "20",
+          "numerator": "-3937"
+        },
+        "finalInventory": 2,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "95"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "-10"
+        },
+        "maxAbsInventory": 2,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "12"
+        },
+        "spreadCapture": {
+          "denominator": "20",
+          "numerator": "63"
+        },
+        "total": {
+          "denominator": "20",
+          "numerator": "-137"
+        }
+      },
+      "variant": "touch"
+    },
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "2"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "6"
+        },
+        "markoutsUnavailable": 0,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "one-sided-saturation",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 7,
+        "events": 7,
+        "fills": 2,
+        "quotes": 10,
+        "refusedQuotes": 3,
+        "trades": 4
+      },
+      "fillPolicy": "through",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "7",
+          "numerator": "2"
+        },
+        "fillRateTerms": {
+          "acceptedQuoteSize": 7,
+          "filledQuantity": 2
+        },
+        "filledQuantityByQuote": {
+          "through-q1": 1,
+          "through-q3": 1
+        },
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "-197"
+        },
+        "finalInventory": 2,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "95"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "-10"
+        },
+        "maxAbsInventory": 2,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "12"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "3"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "-7"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 2,
+            "filled": 0,
+            "liveQuotesOnSide": 1,
+            "outcome": "strict_through_at_touch",
+            "received": 1,
+            "unfilled": 1
+          },
+          {
+            "eligibleQuotes": 1,
+            "eventSeq": 3,
+            "filled": 1,
+            "liveQuotesOnSide": 1,
+            "outcome": "eligible_quantity_exhausted",
+            "received": 2,
+            "unfilled": 1
+          },
+          {
+            "eligibleQuotes": 1,
+            "eventSeq": 4,
+            "filled": 1,
+            "liveQuotesOnSide": 1,
+            "outcome": "filled",
+            "received": 1,
+            "unfilled": 0
+          },
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 5,
+            "filled": 0,
+            "liveQuotesOnSide": 0,
+            "outcome": "no_live_quote_on_side",
+            "received": 1,
+            "unfilled": 1
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "7",
+          "numerator": "2"
+        },
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "-197"
+        },
+        "finalInventory": 2,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "95"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "-10"
+        },
+        "maxAbsInventory": 2,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "12"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "3"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "-7"
+        }
+      },
+      "variant": "through"
+    },
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "2"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "markoutsUnavailable": 1,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "post-horizon-stale-fill",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 3,
+        "events": 4,
+        "fills": 1,
+        "quotes": 4,
+        "refusedQuotes": 1,
+        "trades": 1
+      },
+      "fillPolicy": "touch",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "3",
+          "numerator": "1"
+        },
+        "fillRateTerms": {
+          "acceptedQuoteSize": 3,
+          "filledQuantity": 1
+        },
+        "filledQuantityByQuote": {
+          "touch-q2": 1
+        },
+        "finalCash": {
+          "denominator": "4",
+          "numerator": "403"
+        },
+        "finalInventory": -1,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "103"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "maxAbsInventory": 1,
+        "maxMarkToMidDrawdown": {
+          "denominator": "4",
+          "numerator": "13"
+        },
+        "spreadCapture": {
+          "denominator": "4",
+          "numerator": "-13"
+        },
+        "total": {
+          "denominator": "4",
+          "numerator": "-9"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 1,
+            "eventSeq": 3,
+            "filled": 1,
+            "liveQuotesOnSide": 2,
+            "outcome": "filled",
+            "received": 1,
+            "unfilled": 0
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "3",
+          "numerator": "1"
+        },
+        "finalCash": {
+          "denominator": "4",
+          "numerator": "403"
+        },
+        "finalInventory": -1,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "103"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "maxAbsInventory": 1,
+        "maxMarkToMidDrawdown": {
+          "denominator": "4",
+          "numerator": "13"
+        },
+        "spreadCapture": {
+          "denominator": "4",
+          "numerator": "-13"
+        },
+        "total": {
+          "denominator": "4",
+          "numerator": "-9"
+        }
+      },
+      "variant": "touch"
+    },
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "2"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "markoutsUnavailable": 1,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "post-horizon-stale-fill",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 3,
+        "events": 4,
+        "fills": 1,
+        "quotes": 4,
+        "refusedQuotes": 1,
+        "trades": 1
+      },
+      "fillPolicy": "through",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "3",
+          "numerator": "1"
+        },
+        "fillRateTerms": {
+          "acceptedQuoteSize": 3,
+          "filledQuantity": 1
+        },
+        "filledQuantityByQuote": {
+          "through-q2": 1
+        },
+        "finalCash": {
+          "denominator": "4",
+          "numerator": "403"
+        },
+        "finalInventory": -1,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "103"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "maxAbsInventory": 1,
+        "maxMarkToMidDrawdown": {
+          "denominator": "4",
+          "numerator": "13"
+        },
+        "spreadCapture": {
+          "denominator": "4",
+          "numerator": "-13"
+        },
+        "total": {
+          "denominator": "4",
+          "numerator": "-9"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 1,
+            "eventSeq": 3,
+            "filled": 1,
+            "liveQuotesOnSide": 2,
+            "outcome": "filled",
+            "received": 1,
+            "unfilled": 0
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": {
+          "denominator": "3",
+          "numerator": "1"
+        },
+        "finalCash": {
+          "denominator": "4",
+          "numerator": "403"
+        },
+        "finalInventory": -1,
+        "finalMid": {
+          "denominator": "1",
+          "numerator": "103"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "maxAbsInventory": 1,
+        "maxMarkToMidDrawdown": {
+          "denominator": "4",
+          "numerator": "13"
+        },
+        "spreadCapture": {
+          "denominator": "4",
+          "numerator": "-13"
+        },
+        "total": {
+          "denominator": "4",
+          "numerator": "-9"
+        }
+      },
+      "variant": "through"
+    },
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "2"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "markoutsUnavailable": 0,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "all-quotes-refused",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 0,
+        "events": 4,
+        "fills": 0,
+        "quotes": 4,
+        "refusedQuotes": 4,
+        "trades": 2
+      },
+      "fillPolicy": "touch",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": null,
+        "fillRateTerms": {
+          "acceptedQuoteSize": 0,
+          "filledQuantity": 0
+        },
+        "filledQuantityByQuote": {},
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 2,
+        "finalMid": {
+          "denominator": "100",
+          "numerator": "1"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 2,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 2,
+            "filled": 0,
+            "liveQuotesOnSide": 0,
+            "outcome": "no_live_quote_on_side",
+            "received": 1,
+            "unfilled": 1
+          },
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 3,
+            "filled": 0,
+            "liveQuotesOnSide": 0,
+            "outcome": "no_live_quote_on_side",
+            "received": 1,
+            "unfilled": 1
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": null,
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 2,
+        "finalMid": {
+          "denominator": "100",
+          "numerator": "1"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 2,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "variant": "touch"
+    },
+    {
+      "cancelLatencySeconds": {
+        "denominator": "1",
+        "numerator": "2"
+      },
+      "carriedAsRecorded": {
+        "adverseSelectionCost": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "markoutsUnavailable": 0,
+        "note": "archived diagnostic; not recomputed by this readback"
+      },
+      "caseId": "all-quotes-refused",
+      "checks": [
+        "fill_references_live_quote",
+        "fill_price_and_eligibility",
+        "mid_at_fill_causal",
+        "quote_filled_quantity",
+        "quote_state_and_clock",
+        "quote_state_counts",
+        "quote_schedule_before_horizon",
+        "no_crossed_live_quotes",
+        "self_cross_refusal_crossed_live_quote",
+        "trade_received_filled_unfilled",
+        "trade_outcome_causal",
+        "trade_expiries",
+        "cash_ledger",
+        "inventory_ledger",
+        "conservation_residuals",
+        "spread_capture",
+        "total_pnl",
+        "pnl_decomposition",
+        "fill_rate",
+        "tail_inventory_and_drawdown"
+      ],
+      "counts": {
+        "acceptedQuotes": 0,
+        "events": 4,
+        "fills": 0,
+        "quotes": 4,
+        "refusedQuotes": 4,
+        "trades": 2
+      },
+      "fillPolicy": "through",
+      "recomputed": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": null,
+        "fillRateTerms": {
+          "acceptedQuoteSize": 0,
+          "filledQuantity": 0
+        },
+        "filledQuantityByQuote": {},
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 2,
+        "finalMid": {
+          "denominator": "100",
+          "numerator": "1"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 2,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "trades": [
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 2,
+            "filled": 0,
+            "liveQuotesOnSide": 0,
+            "outcome": "no_live_quote_on_side",
+            "received": 1,
+            "unfilled": 1
+          },
+          {
+            "eligibleQuotes": 0,
+            "eventSeq": 3,
+            "filled": 0,
+            "liveQuotesOnSide": 0,
+            "outcome": "no_live_quote_on_side",
+            "received": 1,
+            "unfilled": 1
+          }
+        ]
+      },
+      "retained": {
+        "cashConservationResidual": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "fillRate": null,
+        "finalCash": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "finalInventory": 2,
+        "finalMid": {
+          "denominator": "100",
+          "numerator": "1"
+        },
+        "inventoryConservationResidual": 0,
+        "inventoryPnl": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "maxAbsInventory": 2,
+        "maxMarkToMidDrawdown": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "spreadCapture": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "total": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "variant": "through"
+    }
+  ],
+  "schema": "gefi.gfm65.ledger-readback.v1",
+  "scope": "read-only exact ledger reconciliation of the retained #817 paired paper-quoting report",
+  "sources": {
+    "attemptId": "paired-quote-fixtures-001",
+    "protocol": {
+      "path": "platform/evaluation/protocols/gfm65-paper-quoting-v1.json",
+      "sha256": "e05b1e9ca45fb4400d783eb29e5b2352e15a2106de430942a486e4a7d7872362"
+    },
+    "registrationCommit": "232fbc64ce98761bc9dbce3b092e82ac043b1d7a",
+    "result": {
+      "path": "platform/evaluation/results/gfm65-paper-quoting-v1.json",
+      "sha256": "e9d6294b720f39f2cca10f5d2c9b1c6be374608ce52ebe5440b18b6e3569534b"
+    },
+    "retainedStatus": "passed",
+    "studyId": "GF-M65-PAPER-QUOTING-V1"
+  },
+  "status": "passed",
+  "studyRunnerCalls": 0,
+  "totals": {
+    "cases": 5,
+    "checksPassed": 205,
+    "fills": 7,
+    "mismatches": 0,
+    "quotes": 62,
+    "runs": 10,
+    "trades": 22
+  },
+  "unmeasured": [
+    "empirical execution quality and profitability",
+    "calibrated fill probabilities and market impact",
+    "exchange queues and live latency"
+  ]
+}
