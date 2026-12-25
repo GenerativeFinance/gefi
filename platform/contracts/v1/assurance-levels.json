@@ -1,0 +1,59 @@
+{
+  "schema": "gefi.assurance-levels-view.v1",
+  "synthetic": true,
+  "source": {
+    "module": "platform/apps/api/src/computation-receipt.ts",
+    "document": "platform/docs/decision-packets/1577-assurance-levels.md",
+    "documentStatus": "draft; nothing here is enabled (Refs #1577). The issue starts only when a buyer needs in-place processing and hosted execution has qualified. Neither is recorded, so no route, key or operator exists."
+  },
+  "levels": [
+    {
+      "id": "hosted_execution",
+      "name": "Hosted execution",
+      "restsOn": "GeFi ran the pinned version and stored its input and output.",
+      "doesNotShow": "That the input was right or complete"
+    },
+    {
+      "id": "imported_evidence",
+      "name": "Imported evidence",
+      "restsOn": "Another operator signed the digests with a key GeFi had approved. GeFi did not run the calculation.",
+      "doesNotShow": "That the calculation ran as stated, or on what hardware"
+    },
+    {
+      "id": "self_attestation",
+      "name": "Self-attestation",
+      "restsOn": "Someone stated the result. Nothing shows who, or what was run.",
+      "doesNotShow": "Who, or what was run"
+    }
+  ],
+  "standingGap": "A digest shows which bytes were used. It does not show that the input was complete before it was hashed.",
+  "acceptedReceipt": {
+    "assurance": "imported_evidence",
+    "declaredGapsKept": true,
+    "standingGapAdded": true
+  },
+  "refusalCodes": [
+    "receipt_expired",
+    "receipt_image_not_approved",
+    "receipt_input_changed",
+    "receipt_key_expired",
+    "receipt_key_not_approved",
+    "receipt_key_revoked",
+    "receipt_key_unknown",
+    "receipt_malformed",
+    "receipt_not_yet_valid",
+    "receipt_operator_mismatch",
+    "receipt_output_changed",
+    "receipt_reused_with_other_content",
+    "receipt_scope_mismatch",
+    "receipt_signature_invalid",
+    "receipt_stale",
+    "receipt_unsigned"
+  ],
+  "route": {
+    "outcome": "no_evidence",
+    "supported": false,
+    "reason": "needs one run on each architecture",
+    "documentSentence": "No such pair of runs exists, so no route is supported."
+  }
+}

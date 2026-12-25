@@ -32,7 +32,9 @@
       "package_script": [
         "test:admin-casework-browser"
       ],
-      "needs": [],
+      "needs": [
+        "WEB_TEST_READINESS_STATE"
+      ],
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-01",

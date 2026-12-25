@@ -59,7 +59,7 @@ export const projectModelVersion = z.object({
 export type ProjectRegistry = z.infer<typeof projectRegistry>;
 export type ProjectModelVersion = z.infer<typeof projectModelVersion>;
 
-const EXECUTION_REASONS: Record<string, string> = {
+export const EXECUTION_REASONS: Record<string, string> = {
   valuation_runtime_unavailable: "The valuation runtime is not configured for this service. Ask its operator to configure the reviewed runtime, then check again.",
   valuation_activation_unavailable: "There is no current deterministic activation for this version. Inspect the activation below; a revoked or superseded approval cannot authorize a new run.",
   valuation_version_binding_mismatch: "The runtime does not match this version's engine or configuration. The operator must reconcile the exact declaration before a new run.",

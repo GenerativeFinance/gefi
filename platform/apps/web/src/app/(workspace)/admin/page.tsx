@@ -6,10 +6,17 @@ import Link from "next/link";
 import { WorkspaceAccessPanel } from "@/components/m8/workspace-access-panel";
 import { AdminCasework } from "@/components/m8/admin-casework";
 import { caseSelection } from "@/lib/m8/admin-casework";
+import { ServiceReadinessReader } from "@/components/m8/service-readiness-reader";
+import { AssistantPermissionView } from "@/components/m8/assistant-permission-view";
+import { ADMIN_BUDGET_LINK, ADMIN_BUDGET_NOTE, ADMIN_BUDGET_RULES, ADMIN_BUDGET_RULES_INTRO, ADMIN_BUDGET_RULES_LIMIT, ADMIN_NO_SERVICE, ADMIN_SERVICE_ABILITIES,
+  ADMIN_SERVICE_ABILITIES_NOTE } from "@/lib/m8/admin-service-notes";
 
 // Design source: M8 canvas · D18-Admin
 export default async function AdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const selection = caseSelection((await searchParams).case);
+  const query = await searchParams;
+  const selection = caseSelection(query.case);
+  // "Read again" keeps the selected case in the address; `reading` only marks that the control was used.
+  const kept = typeof query.case === "string" ? [["case", query.case] as const] : [];
   return (
     <Shell active="admin" crumbs={["Northwind Analytics", "Administration"]} role="Platform admin" axes={[
       { icon: "db", label: "Data", value: "Current grants and labelled samples" },
@@ -17,14 +24,34 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       { icon: "shield", label: "Verification", value: "No identity verification inferred" },
       { icon: "flag", label: "Environment", value: "Service boundary checked below" },
     ]}>
-<div className="ph"><div><h1>Administration and effective access</h1><p>Read the current identity and permitted projects separately from sample role proposals. Account changes and administrative writes remain unavailable.</p></div></div>
+<div className="ph"><div><h1>Administration and effective access</h1><p>Read the current identity and permitted projects separately from sample role proposals. This page changes no account, role, invitation or grant.</p></div></div>
 <section className="card col" aria-labelledby="current-admin-access">
 <h2 className="b" id="current-admin-access">Current authorized access · read only</h2>
 <p className="sm">The panel below calls the owner API and rechecks current grants when you select a project, retry or return to the tab. Private identity and project details are withheld while checking. The header is demo navigation; your current project choice appears in the panel. The demo page perspective does not sign you in or grant an admin role.</p>
 <WorkspaceAccessPanel />
-<p className="sm">Available administrative actions: none. Role assignment, suspension, deletion, credentials and notices require their own authorized service interfaces. The sample selectors below cannot change effective access.</p>
+<p className="sm">Available administrative actions on this page: none. The sample selectors below cannot change effective access.</p>
+<h3 className="b sm" id="admin-service-abilities">What the service can do today for an owner or admin</h3>
+<p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_SERVICE_ABILITIES_NOTE}</p>
+<ul className="sm" aria-labelledby="admin-service-abilities" style={{maxWidth: "72ch", paddingLeft: 18}} data-testid="admin-service-abilities">
+{ADMIN_SERVICE_ABILITIES.map((row) => <li key={row.action} style={{overflowWrap: "anywhere"}}><b>{row.action}</b>: <code>{row.routes.join(", ")}</code>. {row.limit}</li>)}
+</ul>
+<h3 className="b sm" id="admin-no-service">What has no service at all</h3>
+<ul className="sm" aria-labelledby="admin-no-service" style={{maxWidth: "72ch", paddingLeft: 18}} data-testid="admin-no-service">
+{ADMIN_NO_SERVICE.map((row) => <li key={row.action}><b>{row.action}: unavailable.</b> {row.reason}</li>)}
+</ul>
+<section className="col" aria-labelledby="admin-budget-heading" id="admin-budget" data-testid="admin-budget" style={{gap: 8}}>
+<h3 className="b sm" id="admin-budget-heading">Budget and usage: unavailable</h3>
+<p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_BUDGET_NOTE.join(" ")} <Link href={ADMIN_BUDGET_LINK.href} style={{minHeight: 44, display: "inline-flex", alignItems: "center"}}>{ADMIN_BUDGET_LINK.label}</Link></p>
+<p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_BUDGET_RULES_INTRO}</p>
+<ol className="sm" style={{maxWidth: "72ch", paddingLeft: 18}}>
+{ADMIN_BUDGET_RULES.map((rule) => <li key={rule}>{rule}</li>)}
+</ol>
+<p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_BUDGET_RULES_LIMIT}</p>
+</section>
 <nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/workspace/access">Open the dedicated access reader</Link><Link className="btn" href="/admin/activity">Read organization activity</Link><Link className="btn" href="/governance/roles">Review roles and what each can do</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
 </section>
+<ServiceReadinessReader kept={kept} again={typeof query.reading === "string"} />
+<AssistantPermissionView />
 <AdminCasework selection={selection} />
 <details className="card col"><summary>Sample account, identity and project-role proposals</summary><p className="sm">These independent fictional states are local design examples, not proposals submitted for the current service user or selected project. There is no approval, invitation or access-change receipt.</p><ModuleWorkbench key="admin" view="admin"/></details>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
