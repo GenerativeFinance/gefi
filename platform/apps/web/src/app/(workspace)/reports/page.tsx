@@ -23,6 +23,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 {value("run") === undefined && <ReportContinuity />}
 <G08Screen screenKey="reports" screen={g08Screen("reports")} initialState={value("state")} embedded={{ title: "Start from the selected result", id: "reports-board" }} />
 <FinancialJourney view="reports" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+<p><Link className="btn" href="/reports/institutional">Open board, committee and risk reports</Link></p>
 <p><Link className="btn" href="/reports/documents">Read source-bound documents</Link></p>
 <p><Link className="btn" href="/reports/scenario-narratives">Inspect retained scenario narratives</Link></p>
 <div id="report-reopen"><ReportReopen /></div>

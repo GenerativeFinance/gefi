@@ -31,6 +31,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/reviews/cash", page: "apps/web/src/app/(workspace)/reviews/cash/page.tsx", reader: "AuthorizedCashReview", call: "GET /v1/financial/cash-runs/{id}/artifact" },
   { route: "/reviews/record", page: "apps/web/src/app/(workspace)/reviews/record/page.tsx", reader: "GovernanceReviewReader", call: "GET /v1/governance/reviews/{id}" },
   { route: "/reports/documents", page: "apps/web/src/app/(workspace)/reports/documents/page.tsx", reader: "GroundedDocumentWorkflow", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (document routes)" },
+  { route: "/reports/institutional", page: "apps/web/src/app/(workspace)/reports/institutional/page.tsx", reader: "InstitutionalReports", call: "/v1/projects/{id}/reports/**, /v1/report-copies/**" },
   { route: "/reports/scenario-narratives", page: "apps/web/src/app/(workspace)/reports/scenario-narratives/page.tsx", reader: "ScenarioNarrativeReader", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (scenario narrative routes)" },
   { route: "/admin/activity", page: "apps/web/src/app/(workspace)/admin/activity/page.tsx", reader: "AuditActivityReader", call: "GET /v1/audit" },
   { route: "/workspace/datasets", page: "apps/web/src/app/(services)/workspace/datasets/page.tsx", reader: "DatasetRunSelector", call: "/v1/projects/{id}/** (dataset snapshot and valuation routes)" },
