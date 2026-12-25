@@ -10,11 +10,38 @@ Passing tests show that the arithmetic and the refusals work as specified, on sy
 
 ## What the owner needs to do
 
-1. **Merge #2112 into the branch of #1970, then merge #1970.** #2112 brings it up to date with `main`. #1970 combines 17 PRs, and #2005, which fixes defects in seven of them, is now part of it. Most declaration PRs below wait for it.
+1. **Merge #2112 into the branch of #1970, then #1970, then #2147.** #2147 combines 21 of the PRs below and regenerates the register once. Use "Create a merge commit".
+   Older note on #2112: #2112 brings it up to date with `main`. #1970 combines 17 PRs, and #2005, which fixes defects in seven of them, is now part of it. Most declaration PRs below wait for it.
 2. **Merge the other fix PRs into the branches they correct** (table below).
 3. **Merge `main` into #1865, #1867, #1891 and #1923.** When reviewed, their only failures were three page-template tests that #1842 corrected.
 4. **Start the cancelled "Platform / Python" job of #1970 again.** It reached its 15-minute limit; no test had failed. #2082 makes three slow test files faster.
 5. **Decide the questions in "Owner decisions".**
+
+## Night of 25 December
+
+Work of the session that took over this pack. `main` was at `63aeb9c7c`.
+
+| PR | Head | What it does | Local tests at that head |
+|---|---|---|---|
+| #2112 | `7d8ed36a4` | #1970 with the current `main` | All checks of the financial (105 TypeScript, 3,164 Python), Python and TypeScript lanes, with the evaluation tests and 14 PostgreSQL scripts run outside the lane command |
+| #2147 | `befe80dac` | 21 PRs on top of #2112, one register with 192 declared versions, and a proven replay test for each version | Financial lane (122 TypeScript, 3,278 Python), 2,658 evaluation, 2,205 CI and 64 declaration tests |
+| #2149 | `de0ae7b5a` | Tests for two faults that had been accepted by mistake, and two tools | 3,021 engine and 2,207 CI tests |
+
+#2147 contains #1211, #1477, #1759, #1847, #1987, #1988, #1990, #2001, #2008, #2011, #2013, #2015, #2017, #2018, #2019, #2022, #2041, #2053, #2081, #2086 and #2089. It includes the replay rows that Session 01 was to add.
+
+**Read in this session, no defect found:** the model changes of #1477, #1759, #1847, #1987, #1988, #1990, #2001, #2008, #2017, #2022, #2041 and #2053. The same kind of assistant wrote and read them, so this is not the independent review that the issues require.
+
+**Boundary values:** the 72 versions that are not on `main` were run with up to 400 inputs each that their own schema accepts. None crashed or gave a result outside its schema.
+
+**Seeded faults:** all 127 records, including those of #2079, #2090, #2092 and #2116, were replayed: 4,924 entries in 8 minutes with three processes. Each recorded detection holds, apart from two test names that depended on test order (corrected in #2149).
+
+| Surviving faults | Result |
+|---|---|
+| GF-M42 `unpaid-interest-lost`, `unpaid-fees-lost` | **Not equivalent.** A loan can start with unpaid amounts, which the fault charges again in every later period. GF-M31 (`financed_startup.py`) had the same untested rule |
+| The 16 in #2090, #2092 and #2116 | The reasons hold, checked against the code. For GF-M70 `budget-check` there is now an argument: with at most four assets the error stays near four tolerances, and the check allows ten. Rounding adds little, because the solver does not converge within its iteration limit when two assets are almost exactly opposite |
+| The other 33 | The reasons were not checked again by reading. No difference in at least 8,000 changed inputs each |
+
+**Mutation tier for Session 01:** replaying every record takes about 23 minutes of processor time. That does not fit the Python lane. A separate check that runs when a model or a record changes, or on a schedule, would fit. The owner has not decided this.
 
 ## Fix PRs
 
@@ -139,7 +166,7 @@ An earlier count in this session said that no test noticed the missed faults. It
 | GF-M56 | 1 | Equivalent | By argument, given in the record in #2095 |
 | GF-M51, GF-M52, GF-M55, GF-M62, GF-M63 | 9 | Equivalent | By argument, given in each record in #2116 |
 
-On 24 December 2026 the owner accepted the 12 in #2069 and #2071. The other 40 are not accepted yet.
+On 24 December 2026 the owner accepted the 12 in #2069 and #2071. **Two of those 12 were wrong** (GF-M42 `unpaid-interest-lost` and `unpaid-fees-lost`): they do change results. #2149 tests them. The other 40 are not accepted yet.
 
 ## Defects in versions already on `main`
 
