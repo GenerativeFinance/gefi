@@ -13,14 +13,16 @@
 // Defects in components another open PR is changing are reported as deferred to that PR, not failed.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { workspaceRoutes } from "./workspace-routes.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-a11y-structure";
 mkdirSync(output, { recursive: true });
 const routes = [
-  // A route group directory such as "(evidence-missing)" is not an address.
-  ...readdirSync(new URL("../src/app/(workspace)/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("(")).map((d) => `/${d.name}`),
+  ...workspaceRoutes(),
+  // An address that matches no route.
+  "/no-such-page",
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();

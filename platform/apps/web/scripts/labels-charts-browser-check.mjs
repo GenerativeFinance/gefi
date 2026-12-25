@@ -11,13 +11,14 @@
 // Text clipping: no text is cut off by an overflow:hidden box without an ellipsis.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { workspaceRoutes } from "./workspace-routes.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-labels-charts";
 mkdirSync(output, { recursive: true });
 const routes = [
-  ...readdirSync(new URL("../src/app/(workspace)/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${d.name}`),
+  ...workspaceRoutes(),
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
@@ -53,6 +54,8 @@ const measure = () => page.evaluate(() => {
     const s = getComputedStyle(el);
     if (s.display === "none" || s.visibility === "hidden") continue;
     if (el.closest(".sr-only,.skip-link")) continue;
+    // The same visually hidden pattern under a CSS-module name: an absolute box clipped to nothing, never drawn.
+    if (s.position === "absolute" && s.clip === "rect(0px, 0px, 0px, 0px)") continue;
     if ((s.overflowX === "hidden" || s.overflowX === "clip") && s.textOverflow !== "ellipsis" && el.scrollWidth > el.clientWidth + 1) clipped.push(name(el));
   }
   return { overflow: document.documentElement.scrollWidth - vw, outside: top, clipped: clipped.slice(0, 8) };
