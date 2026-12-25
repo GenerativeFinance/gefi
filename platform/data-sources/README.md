@@ -22,11 +22,15 @@ withdrawal time.
 | `usda-fgis-grain-inspections` | public | nothing | — | not reviewed |
 | `noaa-marinecadastre-ais` | public | nothing | — | not reviewed |
 
-No legal review has taken place, and #1257 has no owner or counsel answer.
-Its day-45 default (28 January 2027) is not applied early. Every entry
-therefore records `legalReview.status: not_reviewed` and
-`decision.status: not_answered`. The committed ECB, USDA and NOAA records
-stay in the repository while review runs, but grant no use.
+The owner has answered every row of #1257: [rows 1 and 2](https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8008719445)
+on 23 December 2026 and [rows 3 to 6](https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8067552826)
+on 25 December 2026. Every entry records `decision.status: answered` and
+links the answer it rests on.
+
+An answer is not a legal review. Counsel has reviewed neither the answers nor
+any source, so every entry keeps `legalReview.status: not_reviewed`. The
+committed ECB, USDA and NOAA records stay in the repository while review
+runs, but grant no use.
 
 Uses for fixture and generated sources rest on repository practice
 (`usesBasis: repository_owned_synthetic`), not on a legal review. They match
