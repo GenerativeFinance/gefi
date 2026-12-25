@@ -320,6 +320,19 @@
       "last_true_pass": null
     },
     {
+      "script": "content-policy-browser-check.mjs",
+      "package_script": [
+        "test:content-policy-browser"
+      ],
+      "needs": [],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-self-hosted",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "contrast-browser-check.mjs",
       "package_script": [
         "test:contrast-browser"
