@@ -20,6 +20,7 @@ CONFIG_FIELDS = {"projectId", "scenarioId", "currency", "minorDigits", "asOfDate
                  "covenantTests", "indications"}
 DRAW_FIELDS = {"facility", "requestDate", "settlementDelayDays", "settlementOrder", "annualRatePpm", "interestPayments",
                "repayment"}
+EVENT_FIELDS = {"id", "date", "order", "kind", "state", "restriction", "instrument", "amountMinor", "sourceRef"}
 COVENANT_FIELDS = {"id", "testDate", "cfadsMinor", "scheduledDebtServiceMinor", "minimumPpm", "termsEvidenceId"}
 INDICATIONS = ("saved_opportunity", "introduction", "conditional_indication")
 YEAR_PPM = 360 * 1_000_000
@@ -66,7 +67,10 @@ class _Draw:
             raise NumericalError("INPUT_FIELDS", "proposedDraw.facility")
         self.requested = day(draw["requestDate"], "requestDate")
         delay = integer(draw["settlementDelayDays"], 0, 366, "settlementDelayDays")
-        self.settles = self.requested + timedelta(days=delay)
+        try:
+            self.settles = self.requested + timedelta(days=delay)
+        except OverflowError as error:
+            raise NumericalError("DRAW_OUTSIDE_HORIZON", "proposedDraw") from error
         if not as_of <= self.requested <= self.settles < end:
             raise NumericalError("DRAW_OUTSIDE_HORIZON", "proposedDraw")
         self.order = integer(draw["settlementOrder"], 1, 4_999, "settlementOrder")
@@ -96,11 +100,18 @@ class _Draw:
     def _factor(self, when):
         return self.rate * (when - self.settles).days
 
+    def _accrued(self, principal, when):
+        return -(-principal * self._factor(when) // YEAR_PPM)
+
+    def unpaid_interest(self, principal, end):
+        """Interest accrued by the horizon end that no payment covers. A repaid draw has settled all of it."""
+        return 0 if self.repayment else checked(self._accrued(principal, end) - sum(due for _, _, due in self.costs(principal)))
+
     def costs(self, principal):
         """(date, order, amount) of each interest payment, ACT/360 simple."""
         paid, rows = 0, []
         for when, order in self.interest:
-            due = -(-principal * self._factor(when) // YEAR_PPM)
+            due = self._accrued(principal, when)
             rows.append((when, order, due - paid))
             paid = due
         return rows
@@ -121,7 +132,7 @@ class _Draw:
 
 
 def _covenants(tests, draw, principal, as_of, end):
-    """Each test with the draw's own interest since the previous test in its debt service."""
+    """Each test with the draw's own interest and principal repaid since the previous test in its debt service."""
     if not isinstance(tests, list) or len(tests) > 120:
         raise NumericalError("COVENANT_LIMIT", "covenantTests")
     rows, previous, seen = [], None, set()
@@ -133,12 +144,16 @@ def _covenants(tests, draw, principal, as_of, end):
             raise NumericalError("COVENANT_TEST_ORDER", identifier)
         seen.add(identifier)
         cfads = _nonnegative(test["cfadsMinor"], "cfadsMinor")
-        added = sum(due for paid, _, due in draw.costs(principal) if (previous is None or paid > previous) and paid <= when)
-        service = checked(_nonnegative(test["scheduledDebtServiceMinor"], "scheduledDebtServiceMinor") + added)
+
+        def in_window(paid):
+            return (previous is None or paid > previous) and paid <= when
+        added = sum(due for paid, _, due in draw.costs(principal) if in_window(paid))
+        repaid = principal if draw.repayment and in_window(draw.repayment[0]) else 0
+        service = checked(_nonnegative(test["scheduledDebtServiceMinor"], "scheduledDebtServiceMinor") + added + repaid)
         minimum = Fraction(integer(test["minimumPpm"], 0, 10_000_000, "minimumPpm"), 1_000_000)
         coverage = Fraction(cfads, service) if service else None
         rows.append({"id": identifier, "testDate": when.isoformat(), "termsEvidenceId": _id(test["termsEvidenceId"], "termsEvidenceId"),
-                     "cfadsMinor": str(cfads), "debtServiceMinor": str(service), "drawInterestMinor": str(added),
+                     "cfadsMinor": str(cfads), "debtServiceMinor": str(service), "drawInterestMinor": str(added), "drawPrincipalMinor": str(repaid),
                      "coverage": ratio(coverage) if service else None, "minimumPpm": test["minimumPpm"],
                      "status": "no_debt_service" if coverage is None else "breach" if coverage < minimum else "met"})
         previous = when
@@ -197,6 +212,9 @@ def project_funding_requirement(config: dict) -> dict:
     # Caller orders are doubled, which leaves a slot for the draw fee directly after its principal.
     base = []
     for event in events:
+        _fields(event, EVENT_FIELDS, "event")
+        if not all(isinstance(event[key], str) for key in ("kind", "state", "restriction", "instrument")):
+            raise NumericalError("INVALID_EVENT_CLASSIFICATION", "event")
         row = _entry(event, start, end)
         if row["id"].startswith("draw:"):
             raise NumericalError("RESERVED_EVENT_ID", row["id"])
@@ -222,6 +240,10 @@ def project_funding_requirement(config: dict) -> dict:
     unresolved += [{"code": code, "evidenceId": facility["termsEvidenceId"]} for code in facility["drawBlockers"]]
     if int(facility["requestedDrawShortfallMinor"]):
         unresolved.append({"code": "draw_limit", "evidenceId": facility["termsEvidenceId"]})
+    # The schedule shows no payment for this, so its balances alone would look complete.
+    if principal and day(facility["maturityDate"], "maturityDate") < (draw.repayment[0] if draw.repayment else end):
+        unresolved.append({"code": "draw_outstanding_past_maturity", "evidenceId": facility["termsEvidenceId"]})
+    owed = draw.unpaid_interest(principal, end)
     for row in covenants:
         if row["status"] == "breach":
             before = day(row["testDate"], "testDate") <= draw.settles
@@ -235,7 +257,7 @@ def project_funding_requirement(config: dict) -> dict:
         _, short, _ = _replay(base, opening, floor, start, draw, least - 1)
         funded = {"principalMinor": str(least), "financingCostsMinor": str(sum(
                       int(e["amountMinor"]) for e in after["eventReconciliation"] if e["id"].startswith(("draw:fee", "draw:interest")))),
-                  "minimumBalanceMinor": after["minimum"]["balanceMinor"], "closingMinor": after["closingMinor"],
+                  "accruedUnpaidInterestMinor": str(owed), "minimumBalanceMinor": after["minimum"]["balanceMinor"], "closingMinor": after["closingMinor"],
                   "deficits": _shown(left), "oneUnitLess": {"principalMinor": str(least - 1), "firstDeficit": _shown(short)[0]},
                   "settledCashMinor": "0"}
     cash_evidence = _id(config["openingCashEvidenceId"], "openingCashEvidenceId")

@@ -18,8 +18,12 @@ modules, GF-M42 and GF-M48 are unchanged.
   (`deficit_before_draw_settles`). The same holds when repayment reopens the gap (`deficit_after_repayment`).
 - **Draw limits** apply to the recalculated principal, with the terms, conditions and certificate checks of
   `project_draw_availability`.
-- **Covenant tests** add the draw's interest to the debt service of the period in which it is paid. A breach on or
-  before settlement blocks the draw. A later breach is reported.
+- **Covenant tests** add the draw's interest and principal repayment to the debt service of the period in which they are
+  paid. A breach on or before settlement blocks the draw. A later breach is reported.
+- **A draw left outstanding is not silent.** `draw_outstanding_past_maturity` is listed when the facility matures before
+  the repayment, or before the horizon ends with no repayment.
+  `accruedUnpaidInterestMinor` gives the interest accrued up to `endExclusive` that no payment covers. It is not in the
+  balances or in `financingCostsMinor`, and it is not due while the facility runs.
 - **Authorized cash, conditional borrowing and indications stay apart.** A saved opportunity, an introduction and a
   conditional indication each contribute zero settled cash and change no other figure.
 
@@ -40,7 +44,7 @@ From this directory:
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 -m unittest discover -s tests -p test_project_funding_requirement.py -v
 ```
 
-Thirteen tests. One compares the least draw with a separately written ledger that tries every principal, over 300 seeded
+Sixteen tests. One compares the least draw with a separately written ledger that tries every principal, over 300 seeded
 random schedules.
 
 ## Not covered
