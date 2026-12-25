@@ -2,6 +2,7 @@
 // so runs, manifests, receipts and evidence (all bound to the id) read back unchanged after any rename.
 import { randomUUID } from "node:crypto";
 import type { Hono } from "hono";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { MemoryStore } from "@gefi/db";
 import { z } from "zod";
 import { Id } from "@gefi/schemas/domain/common";
@@ -9,9 +10,11 @@ import type { AppEnv } from "./index.js";
 import type { Principal } from "./authorization.js";
 import { resolveProjectGrants } from "./project-admission.js";
 
+export const ProjectName = z.string().transform(value => value.trim())
+  .pipe(z.string().min(1).max(120).refine(value => !/[\u0000-\u001f\u007f]/.test(value), "control characters"));
+
 export const ProjectNameRequest = z.strictObject({
-  name: z.string().transform(value => value.trim())
-    .pipe(z.string().min(1).max(120).refine(value => !/[\u0000-\u001f\u007f]/.test(value), "control characters")),
+  name: ProjectName,
   expectedRevision: z.number().int().min(0),
 });
 
@@ -48,9 +51,9 @@ export function renameProject(state: MemoryStore, principal: Principal, projectI
   const revision = current.revision + 1;
   state.projectNames.push({ id: randomUUID(), organizationId: principal.organizationId, projectId, revision,
     name: parsed.data.name, actorId: principal.userId, createdAt: now });
-  state.auditEvents.push({ id: randomUUID(), organizationId: principal.organizationId, actorId: principal.userId,
+  appendAuditEvent(state, { organizationId: principal.organizationId, actorId: principal.userId,
     kind: "project.renamed", subjectType: "organization", subjectId: principal.organizationId,
-    payload: { projectId, revision, name: parsed.data.name, previousName: current.name }, createdAt: now } as never);
+    payload: { projectId, revision, name: parsed.data.name, previousName: current.name }, createdAt: now });
   return { status: 200 as const, body: view(state, principal.organizationId, projectId) };
 }
 

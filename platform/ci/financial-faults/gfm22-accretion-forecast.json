@@ -1,0 +1,279 @@
+{
+  "model": "GF-M22",
+  "module": "gefi_quant/accretion_forecast.py",
+  "producerVersion": "accretion-forecast-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "accretion_forecast.py",
+      "old": "if not isinstance(events, list) or len(events) > 120:",
+      "new": "if not isinstance(events, list) or len(events) > 120:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "event-limit",
+      "rule": "the number of splits has a limit",
+      "file": "accretion_forecast.py",
+      "old": "if not isinstance(events, list) or len(events) > 120:",
+      "new": "if not isinstance(events, list):",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.ShareResultLimits.test_split_events"
+      ]
+    },
+    {
+      "id": "event-twice",
+      "rule": "one split a day",
+      "file": "accretion_forecast.py",
+      "old": "date <= prior",
+      "new": "date < prior",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.ShareResultLimits.test_split_events"
+      ]
+    },
+    {
+      "id": "factor-reset",
+      "rule": "splits add up over the periods",
+      "file": "accretion_forecast.py",
+      "old": "        factor *= splits.get(start, Fraction(1))",
+      "new": "        factor = splits.get(start, Fraction(1))",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_forecast.AccretionForecastTests.test_hand_multi_period_eps_splits_and_zero_baseline",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "weighted-split",
+      "rule": "all shares split",
+      "file": "accretion_forecast.py",
+      "old": "weighted = _fraction(period[\"weightedAverageUnitsExact\"]) * factor",
+      "new": "weighted = _fraction(period[\"weightedAverageUnitsExact\"])",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_forecast.AccretionForecastTests.test_hand_multi_period_eps_splits_and_zero_baseline",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "change-sign",
+      "rule": "a rise is positive",
+      "file": "accretion_forecast.py",
+      "old": "change = eps - standalone",
+      "new": "change = standalone - eps",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_forecast.AccretionForecastTests.test_hand_multi_period_eps_splits_and_zero_baseline",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "relative",
+      "rule": "a relative change uses the baseline",
+      "file": "accretion_forecast.py",
+      "old": "ratio(change / standalone)",
+      "new": "ratio(change / eps)",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_forecast.AccretionForecastTests.test_hand_multi_period_eps_splits_and_zero_baseline",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "needed-owned",
+      "rule": "the synergy counts for the owned part",
+      "file": "accretion_forecast.py",
+      "old": "(standalone * weighted - income) / owned",
+      "new": "(standalone * weighted - income)",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice"
+      ]
+    },
+    {
+      "id": "needed-round",
+      "rule": "the synergy is rounded up",
+      "file": "accretion_forecast.py",
+      "old": "checked(-(-required.numerator // required.denominator))",
+      "new": "checked(required.numerator // required.denominator)",
+      "expectedFailingTests": [
+        "test_accretion_forecast.AccretionForecastTests.test_hand_multi_period_eps_splits_and_zero_baseline",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "needed-supplied",
+      "rule": "the synergy includes the supplied one",
+      "file": "accretion_forecast.py",
+      "old": "required = supplied + (",
+      "new": "required = (",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_boundary_splits_match_existing_contract_and_do_not_apply_twice",
+        "test_accretion_forecast.AccretionForecastTests.test_hand_multi_period_eps_splits_and_zero_baseline",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "axis-twice",
+      "rule": "an axis value appears once",
+      "file": "accretion_forecast.py",
+      "old": "if result != sorted(set(result)):",
+      "new": "if result != sorted(result):",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.ShareResultLimits.test_an_axis_value_appears_once"
+      ]
+    },
+    {
+      "id": "funding",
+      "rule": "only the known funding is used",
+      "file": "accretion_forecast.py",
+      "old": "        raise NumericalError(\"SENSITIVITY_FUNDING_POLICY\", \"fundingPolicy\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "consideration",
+      "rule": "both parts are the price",
+      "file": "accretion_forecast.py",
+      "old": "int(a[\"cashConsiderationMinor\"]) + int(a[\"stockFairValueMinor\"])",
+      "new": "int(a[\"cashConsiderationMinor\"]) * 2",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_sensitivity_retains_close_financing_and_source_identity",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_independent_grid_cells_and_funding_blocks",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "cash-limit",
+      "rule": "no more cash than there is",
+      "file": "accretion_forecast.py",
+      "old": "min(available, max(0, cashuse + cash - oldcash))",
+      "new": "max(0, cashuse + cash - oldcash)",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_sensitivity_retains_close_financing_and_source_identity",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_independent_grid_cells_and_funding_blocks",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "cash-floor",
+      "rule": "cash used is not negative",
+      "file": "accretion_forecast.py",
+      "old": "min(available, max(0, cashuse + cash - oldcash))",
+      "new": "min(available, cashuse + cash - oldcash)",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_sensitivity_retains_close_financing_and_source_identity",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_independent_grid_cells_and_funding_blocks",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "cash-same",
+      "rule": "less paid needs less cash",
+      "file": "accretion_forecast.py",
+      "old": "cashuse + cash - oldcash",
+      "new": "cashuse + cash",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "shock-all",
+      "rule": "every period gets the change",
+      "file": "accretion_forecast.py",
+      "old": "        for period in candidate[\"periods\"]:\n",
+      "new": "        for period in candidate[\"periods\"][:1]:\n",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "price",
+      "rule": "the price changes",
+      "file": "accretion_forecast.py",
+      "old": "price = initialprice * Fraction(multiplier, 1000000)",
+      "new": "price = initialprice",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_sensitivity_retains_close_financing_and_source_identity",
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_independent_grid_cells_and_funding_blocks",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "blocked-status",
+      "rule": "blocked cells are reported",
+      "file": "accretion_forecast.py",
+      "old": "\"computed_with_blocked_cells\" if blocked else \"computed_provisional\"",
+      "new": "\"computed_provisional\"",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_independent_grid_cells_and_funding_blocks",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "blocked-count",
+      "rule": "computed cells are counted",
+      "file": "accretion_forecast.py",
+      "old": "\"computedCellCount\": len(cells) - blocked",
+      "new": "\"computedCellCount\": len(cells)",
+      "expectedFailingTests": [
+        "test_accretion_dated.DatedAccretionTests.test_versioned_sensitivity_reference_study_replays",
+        "test_accretion_forecast.AccretionForecastTests.test_independent_grid_cells_and_funding_blocks",
+        "test_accretion_forecast.AccretionForecastTests.test_versioned_sensitivity_reference_study_replays"
+      ]
+    },
+    {
+      "id": "debt-limit",
+      "rule": "the second limit counts the loans",
+      "file": "accretion_forecast.py",
+      "old": "        > 5000\n",
+      "new": "        > 5000000\n",
+      "expectedFailingTests": [
+        "test_merger_forecast_limits.ShareResultLimits.test_the_number_of_loans_counts_for_the_size_limit"
+      ]
+    },
+    {
+      "id": "negative-zero",
+      "rule": "a baseline of zero has its own status",
+      "file": "accretion_forecast.py",
+      "old": "                        if standalone == 0\n",
+      "new": "                        if standalone <= 0\n",
+      "expectedFailingTests": [
+        "test_accretion_forecast.AccretionForecastTests.test_negative_baseline_and_posted_break_even"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "event-limit",
+      "event-twice",
+      "axis-twice",
+      "debt-limit"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_accretion_forecast",
+      "test_accretion_dated",
+      "test_merger_forecast_limits"
+    ]
+  }
+}

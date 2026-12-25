@@ -24,8 +24,8 @@ Families (columns):
 A cell is ``(current, required)`` or ``(current, required, link)``:
 
 * current:  ``used``, ``ignored``, ``flagged``, ``refused:<the entry point's own code>``, ``not_applicable`` (the
-  family has no expression in the input format; the adapter says why), or ``not_run`` (this slice has no adapter
-  for the cell yet; never counted as a pass, and every one is in the hand-kept ``NOT_RUN_INVENTORY``);
+  family has no expression in the input format; the adapter says why), or ``not_run`` (not decided in this file;
+  never counted as a pass, and every one is in the hand-kept ``NOT_RUN_INVENTORY``);
 * required: ``used`` (the control), ``refuse`` (the entry point already declares a rule for this fault), or
   ``owner`` (no rule is declared: the decision is one of #1238's open owner questions, never guessed here);
 * link: for a ``refuse`` cell whose current decision differs, the open model issue that owns the fix; for an
@@ -34,8 +34,8 @@ A cell is ``(current, required)`` or ``(current, required, link)``:
 
 Slice 1 covers every family for cash, runway, working capital (period and collections) and fund performance, and
 the two measured cases #1238 names: the euro-area row on the three GF-M01 routes and the duplicated split on the
-GF-M68 prepared and direct routes. The other #1237 entry points and the TypeScript twins are ``not_run`` rows of
-``NOT_RUN_INVENTORY``. Making this table fail a required lane is a later proposal after the 30-PR pilot.
+GF-M68 prepared and direct routes. ``test_provider_integrity_routes.py`` (slice 2) decides this file's ``not_run``
+cells and the other #1237 entry points, and checks that the two files together leave no cell undecided. Making this table fail a required lane is a later proposal after the 30-PR pilot.
 """
 from copy import deepcopy
 import json
@@ -488,17 +488,10 @@ FALLBACK_EXPOSURE = {
     'fund_performance.fund_performance': (False, True),
 }
 
-# Every entry point and family this slice does not run. Hand-listed so that closing a gap is a visible change.
+# Cells of this file's rows that test_provider_integrity_routes.py decides instead. Hand-listed.
 NOT_RUN_INVENTORY = {
     **{route: sorted(M01_PENDING) for route in ('GF-M01 direct nowcast', 'GF-M01 release calendar', 'GF-M01 factor bridge')},
     **{route: sorted(M68_PENDING) for route in ('GF-M68 prepared (point-in-time) route', 'GF-M68 direct screen')},
-    # The remaining #1237 entry points: no provider-integrity adapter yet.
-    **{entry: sorted(FAMILIES) for entry in (
-        'GF-M67 ranking walk-forward', 'GF-M04 ECB vintages', 'GF-M05 source vintage', 'GF-M63 calendar rule replay',
-        'GF-M54 purged replay', 'GF-M52 nested replay', 'GF-M53 event replay', 'GF-M55 release replay',
-        'GF-M51 trend experiment', 'GF-M02 portfolio experiment', 'GF-M61 merger availability')},
-    # TypeScript twins, recorded side by side with Python in a later slice (differences link #113 / #161).
-    **{twin: sorted(FAMILIES) for twin in ('calc runway.ts', 'calc working-capital.ts', 'calc cash-flow.ts')},
 }
 
 
@@ -520,13 +513,11 @@ class ProviderIntegrityTableTests(unittest.TestCase):
         for entry, row in TABLE.items():
             self.assertEqual(sorted(row), sorted(FAMILIES), entry)
 
-    def test_every_leakage_entry_point_is_a_row_or_listed_not_run(self):
-        covered = set(TABLE) | set(NOT_RUN_INVENTORY)
-        for name in leakage.TABLE:
-            self.assertTrue(name in covered or any(name.split(' ')[0] in entry for entry in TABLE), name)
-        for extra in ('cash.project_cash', 'runway.plan_runway', 'working_capital.working_capital_period',
-                      'fund_performance.fund_performance'):
-            self.assertIn(extra, TABLE)
+    def test_the_component_entry_points_are_rows(self):
+        # The #1237 entry points are checked over both slices in test_provider_integrity_routes.py.
+        for entry in ('cash.project_cash', 'runway.plan_runway', 'working_capital.working_capital_period',
+                      'working_capital.schedule_collections', 'fund_performance.fund_performance'):
+            self.assertIn(entry, TABLE)
 
     def test_current_decisions_match_the_table(self):
         for entry, (adapter, decisions) in self.observed.items():
