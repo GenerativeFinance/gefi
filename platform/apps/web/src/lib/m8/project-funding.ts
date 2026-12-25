@@ -71,11 +71,14 @@ const drawResult = z.object({
 }).strict();
 
 // Funding gap cases.
+const INSTRUMENTS = ["operating", "grant", "credit", "equity", "other"] as const;
+const restriction = z.enum(["unrestricted", "restricted"]);
+const place = z.number().int();
 const event = z.object({
-  id: z.string(), date, order: z.number().int(), kind: z.enum(["payment", "receipt"]), state: z.string(), restriction: z.string(), instrument: z.string(),
+  id: z.string(), date, order: place, kind: z.enum(["payment", "receipt"]), state: z.string(), restriction, instrument: z.enum(INSTRUMENTS),
   amountMinor: minor, cashDeltaMinor: minor, sourceRef: z.string(), closingMinor: minor,
 }).strict();
-const at = { date, order: z.number().int(), eventId: z.string().nullable() };
+const at = { date, order: place, eventId: z.string().nullable() };
 const ladder = z.object({
   eventReconciliation: z.array(event), closingMinor: minor, minimum: z.object({ ...at, balanceMinor: minor }).strict(),
   firstReserveBreach: z.object({ ...at, shortfallMinor: minor }).strict().nullable(), minimumTimelyContributionMinor: minor,
@@ -83,7 +86,7 @@ const ladder = z.object({
 const gapInput = z.object({
   start: date, openingSpendableMinor: minor, reserveMinor: minor,
   datedSource: z.object({ ...usd, artifactSha256: digest }).passthrough(), monthlySource: z.object({ ...usd, artifactSha256: digest }).passthrough(),
-  contributionScenarios: z.array(z.object({ id: z.string(), date, amountMinor: minor }).passthrough()).min(1),
+  contributionScenarios: z.array(z.object({ id: z.string(), date, order: place, amountMinor: minor }).passthrough()).min(1),
 }).passthrough();
 const gapResult = z.object({
   version: z.literal("project-funding-gap-reference-1.0.0"), start: date, endExclusive: date, openingSpendableMinor: minor, reserveMinor: minor,
@@ -91,6 +94,23 @@ const gapResult = z.object({
   monthlyOverlap: z.array(z.object({ start: date, endExclusive: date, receiptsMinor: minor, paymentsMinor: minor, netMinor: minor }).strict()).min(1),
   base: ladder, hypotheticalScenarios: z.record(z.string(), ladder), calculationSha256: digest,
 }).strict();
+// A refused input can be wrong in the very fields a computed one must have right (the currency, for example), so it has
+// its own schema. It still names every field the stated cause is read from.
+const GAP_REFUSAL_FIELDS = {
+  SOURCE_CONTEXT_MISMATCH: "monthlySource", LOOK_AHEAD_CUTOFF: "cutoff", AMBIGUOUS_INTRADAY_ORDER: "events", MONTHLY_OVERLAP_MISMATCH: "monthlySlices",
+} as const;
+const gapRefusalCodes = Object.keys(GAP_REFUSAL_FIELDS) as [keyof typeof GAP_REFUSAL_FIELDS, ...(keyof typeof GAP_REFUSAL_FIELDS)[]];
+const refusedSource = z.object({
+  projectId: z.string(), entityId: z.string(), scenarioId: z.string(), cutoff: date, currency: z.string(), minorDigits: z.number().int(),
+  runId: z.string(), artifactSha256: digest,
+}).strict();
+const refusedGapInput = z.object({
+  start: date, datedSource: refusedSource, monthlySource: refusedSource,
+  events: z.array(z.object({
+    id: z.string(), date, order: place, kind: z.enum(["payment", "receipt"]), state: z.string(), restriction, instrument: z.enum(INSTRUMENTS), amountMinor: minor,
+  }).passthrough()),
+  monthlySlices: z.array(z.object({ start: date, endExclusive: date, receiptsMinor: minor, paymentsMinor: minor }).strict()).min(1),
+}).passthrough();
 
 const reportSchema = z.object({
   schema: z.literal("gefi.project-funding-view.v1"), scope: z.literal("public_synthetic_reference_only"),
@@ -213,63 +233,227 @@ function drawCase(record: CaseRecord) {
 }
 
 type Ladder = z.infer<typeof ladder>;
-function shortfalls(steps: Ladder, opening: bigint, reserve: bigint) {
+type LadderStep = Ladder["eventReconciliation"][number];
+const RECEIPT_STATES = ["settled", "scheduled", "conditional", "hypothetical", "unawarded"];
+/** Cash one recorded event adds or takes, under the reference code's rule. An event the rule does not know fails the read. */
+function countedCash(step: LadderStep): bigint {
+  const paid = step.kind === "payment" ? ["due", "settled"].includes(step.state) : RECEIPT_STATES.includes(step.state);
+  if (!paid) return fail();
+  if (step.restriction === "restricted") return 0n;
+  if (step.kind === "payment") return -big(step.amountMinor);
+  return step.state === "settled" || (step.state === "scheduled" && step.instrument === "operating") ? big(step.amountMinor) : 0n;
+}
+function testCash(step: LadderStep): bigint {
+  if (step.kind !== "receipt" || step.state !== "hypothetical" || step.restriction !== "unrestricted") return fail();
+  return big(step.amountMinor);
+}
+type Place = { date: string; order: number };
+const earlier = (a: Place, b: Place) => a.date < b.date || (a.date === b.date && a.order < b.order);
+/** The recorded steps in order, each checked against the one before it, with the recorded lowest point and first breach. */
+function shortfalls(steps: Ladder, opening: bigint, reserve: bigint, start: string, added?: string) {
   let balance = opening;
   let lowest = opening;
-  for (const step of steps.eventReconciliation) {
-    balance += big(step.cashDeltaMinor);
+  let lowestAt: { date: string; order: number; eventId: string | null } = { date: start, order: 0, eventId: null };
+  let firstAt = opening < reserve ? { ...lowestAt, shortfallMinor: (reserve - opening).toString() } : null;
+  let previous: Place = lowestAt;
+  if (new Set(steps.eventReconciliation.map((step) => step.id)).size !== steps.eventReconciliation.length) fail();
+  const rows = steps.eventReconciliation.map((step) => {
+    // Two steps never share a date and place in the day, so the order on the page is the recorded one.
+    if (!earlier(previous, step)) fail();
+    previous = step;
+    const delta = big(step.cashDeltaMinor);
+    // "Counted as cash" must be what the reference code's rule gives for the recorded kind, state and restriction.
+    // The one test amount (added) is the only hypothetical receipt that counts.
+    if (delta !== (step.id === added ? testCash(step) : countedCash(step))) fail();
+    balance += delta;
     if (big(step.closingMinor) !== balance) fail();
-    if (balance < lowest) lowest = balance;
-  }
-  if (big(steps.closingMinor) !== balance || big(steps.minimum.balanceMinor) !== lowest) fail();
+    const here = { date: step.date, order: step.order, eventId: step.id };
+    if (balance < lowest) { lowest = balance; lowestAt = here; }
+    if (firstAt === null && balance < reserve) firstAt = { ...here, shortfallMinor: (reserve - balance).toString() };
+    return {
+      id: step.id, date: step.date, order: step.order, kind: step.kind, instrument: step.instrument, amountMinor: step.amountMinor,
+      cashDeltaMinor: step.cashDeltaMinor, closingMinor: step.closingMinor, belowReserve: balance < reserve,
+    };
+  });
+  const { minimum, firstReserveBreach: breach } = steps;
+  if (big(steps.closingMinor) !== balance || big(minimum.balanceMinor) !== lowest) fail();
+  if (minimum.date !== lowestAt.date || minimum.order !== lowestAt.order || minimum.eventId !== lowestAt.eventId) fail();
   if (big(steps.minimumTimelyContributionMinor) !== most(0n, reserve - lowest)) fail();
-  if ((steps.firstReserveBreach === null) !== (steps.minimumTimelyContributionMinor === "0")) fail();
+  if ((breach === null) !== (firstAt === null) || (breach === null) !== (steps.minimumTimelyContributionMinor === "0")) fail();
+  if (breach && firstAt && (breach.date !== firstAt.date || breach.order !== firstAt.order || breach.eventId !== firstAt.eventId || breach.shortfallMinor !== firstAt.shortfallMinor)) fail();
   return {
-    first: steps.firstReserveBreach && { date: steps.firstReserveBreach.date, amountMinor: steps.firstReserveBreach.shortfallMinor },
+    first: breach && { date: breach.date, amountMinor: breach.shortfallMinor },
     // The largest shortfall is one recorded balance, the lowest. Month-end shortfalls are never added together.
-    largest: steps.firstReserveBreach && { date: steps.minimum.date, amountMinor: steps.minimumTimelyContributionMinor },
+    largest: breach && { date: minimum.date, amountMinor: steps.minimumTimelyContributionMinor },
+    firstAt: breach && { date: breach.date, order: breach.order, eventId: breach.eventId },
+    closingMinor: steps.closingMinor, steps: rows,
   };
 }
 
-function gapCase(record: CaseRecord) {
+/** Python's json.dumps(value, sort_keys=True, separators=(",", ":")) for the plain ASCII records the reference code writes. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const fields = value as Record<string, unknown>;
+    return `{${Object.keys(fields).sort().map((key) => `${JSON.stringify(key)}:${canonical(fields[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+const gapOutcome = z.discriminatedUnion("status", [computed(gapResult), refused(gapRefusalCodes)]);
+type GapResult = z.infer<typeof gapResult>;
+// Why a receipt adds no cash, as the reference code decides it. A receipt in any other state with no cash is not shown.
+const NO_CASH_STATES = ["conditional", "hypothetical", "unawarded"] as const;
+type NoCashReason = (typeof NO_CASH_STATES)[number] | "restricted";
+
+function gapCase(record: CaseRecord, outcome: unknown, result: GapResult) {
   const input = gapInput.parse(unpack(record.input));
-  const { result } = computed(gapResult).parse(unpack(record.outcome));
   const [opening, reserve] = [big(result.openingSpendableMinor), big(result.reserveMinor)];
   if (result.start !== input.start || result.openingSpendableMinor !== input.openingSpendableMinor || result.reserveMinor !== input.reserveMinor) fail();
   if (result.sources.dated.artifactSha256 !== input.datedSource.artifactSha256 || result.sources.monthly.artifactSha256 !== input.monthlySource.artifactSha256) fail();
-  const base = shortfalls(result.base, opening, reserve);
+  // The calculation digest is the reference code's own digest of this result. It is checked, and it is not a stored run.
+  const digested = { ...(outcome as { result: Record<string, unknown> }).result };
+  delete digested.calculationSha256;
+  if (createHash("sha256").update(canonical(digested)).digest("hex") !== result.calculationSha256) fail();
+  const base = shortfalls(result.base, opening, reserve, result.start);
   let carried = opening;
   const monthEnds = result.monthlyOverlap.map((slice) => {
     const within = result.base.eventReconciliation.filter((step) => step.date < slice.endExclusive);
     const balance = within.length ? within[within.length - 1].closingMinor : result.openingSpendableMinor;
     carried += big(slice.netMinor);
     if (big(balance) !== carried || big(slice.receiptsMinor) - big(slice.paymentsMinor) !== big(slice.netMinor)) fail();
-    return { endExclusive: slice.endExclusive, balanceMinor: balance, shortfallMinor: most(0n, reserve - big(balance)).toString() };
+    // The 13 weeks can end inside a month; that last row is then the end of the 13 weeks and not a month end.
+    return { endExclusive: slice.endExclusive, balanceMinor: balance, shortfallMinor: most(0n, reserve - big(balance)).toString(), monthEnd: slice.endExclusive.endsWith("-01") };
   });
+  if (monthEnds[monthEnds.length - 1].endExclusive !== result.endExclusive) fail();
   if (Object.keys(result.hypotheticalScenarios).length !== input.contributionScenarios.length) fail();
   const tests = input.contributionScenarios.map((scenario) => {
     const steps = result.hypotheticalScenarios[scenario.id];
-    const added = steps?.eventReconciliation.find((step) => step.id === scenario.id);
-    if (!steps || !added) return fail();
-    if (added.cashDeltaMinor !== scenario.amountMinor || added.date !== scenario.date) fail();
-    return { id: scenario.id, date: scenario.date, amountMinor: scenario.amountMinor, ...shortfalls(steps, opening, reserve) };
+    const index = steps ? steps.eventReconciliation.findIndex((step) => step.id === scenario.id) : -1;
+    if (!steps || index < 0) return fail();
+    const added = steps.eventReconciliation[index];
+    if (added.cashDeltaMinor !== scenario.amountMinor || added.date !== scenario.date || added.order !== scenario.order) fail();
+    // Before or after the first breach is read from the date and place in the day, and must be where the recorded steps put it.
+    const breach = base.firstAt;
+    const timing = breach === null ? "no_breach" as const : earlier(scenario, breach) ? "before" as const : "after" as const;
+    if (breach && breach.eventId !== null) {
+      const breachIndex = steps.eventReconciliation.findIndex((step) => step.id === breach.eventId);
+      if (breachIndex < 0 || (index < breachIndex) !== (timing === "before")) fail();
+    }
+    if (steps.eventReconciliation.length !== result.base.eventReconciliation.length + 1) fail();
+    // The table "with test cash" is the same events with one receipt added: nothing else may differ but the balances.
+    const event = (step: LadderStep) => canonical({ ...step, closingMinor: null });
+    const others = steps.eventReconciliation.filter((_, position) => position !== index).map(event);
+    if (others.some((text, position) => text !== event(result.base.eventReconciliation[position]))) fail();
+    return { id: scenario.id, date: scenario.date, order: scenario.order, amountMinor: scenario.amountMinor, timing, ...shortfalls(steps, opening, reserve, result.start, scenario.id) };
   });
-  const notCounted = result.base.eventReconciliation.filter((step) => step.kind === "receipt" && step.cashDeltaMinor === "0")
-    .map((step) => {
-      // The page prints the state as a word, so only the producer's three no-cash states are accepted (a zero amount is not one).
-      if (!["conditional", "hypothetical", "unawarded"].includes(step.state)) fail();
-      return { id: step.id, date: step.date, state: step.state, instrument: step.instrument, amountMinor: step.amountMinor };
-    });
-  const same = monthEnds.every((row) => row.shortfallMinor === monthEnds[0].shortfallMinor);
+  const receipts = result.base.eventReconciliation.filter((step) => step.kind === "receipt");
+  const notCounted = receipts.filter((step) => step.cashDeltaMinor === "0").map((step) => {
+    // The page gives the reason in words, so only the reference code's own reasons are accepted: one of its three no-cash
+    // states, or a paid receipt that is restricted (the page says "paid"). Any other receipt with no cash fails the read.
+    const state = NO_CASH_STATES.find((name) => name === step.state);
+    const reason: NoCashReason | undefined = state ?? (step.restriction === "restricted" && step.state === "settled" ? "restricted" : undefined);
+    if (!reason) return fail();
+    return { id: step.id, date: step.date, state: step.state, restriction: step.restriction, instrument: step.instrument, amountMinor: step.amountMinor, reason };
+  });
+  // Funding receipts (not ordinary operating receipts) that do count, so the page can say which figures they change.
+  const counted = receipts.filter((step) => step.cashDeltaMinor !== "0" && step.instrument !== "operating").map((step) => {
+    if (step.state !== "settled" || step.restriction !== "unrestricted") fail();
+    return { id: step.id, date: step.date, instrument: step.instrument, amountMinor: step.amountMinor };
+  });
+  // "The same shortfall" is said only when every period end shows the cash needed itself; "grows" only when it never falls.
+  const same = monthEnds.every((row) => row.shortfallMinor === result.base.minimumTimelyContributionMinor);
+  const grows = monthEnds.every((row, position) => position === 0 || big(row.shortfallMinor) >= big(monthEnds[position - 1].shortfallMinor))
+    && monthEnds[monthEnds.length - 1].shortfallMinor === result.base.minimumTimelyContributionMinor;
+  const allMonthEnds = monthEnds.every((row) => row.monthEnd);
+  const breachStep = base.firstAt && result.base.eventReconciliation.find((step) => step.id === base.firstAt?.eventId);
+  const laterSameDay = breachStep && result.base.eventReconciliation.some((step) => step.date === breachStep.date && step.order > breachStep.order && big(step.cashDeltaMinor) > 0n);
   return {
     id: record.id, label: record.label, openingMinor: result.openingSpendableMinor, reserveMinor: result.reserveMinor, monthEnds, tests, notCounted,
     first: base.first, largest: base.largest, requirementMinor: result.base.minimumTimelyContributionMinor,
     // Placeholder source digests are a single repeated character; the page says so instead of presenting them as evidence.
     placeholderSources: [result.sources.dated.artifactSha256, result.sources.monthly.artifactSha256].every((value) => /^(.)\1{63}$/.test(value)),
-    note: base.largest === null ? "No shortfall is recorded."
-      : same ? "The same shortfall stays open at every month end. It is one amount and is not added up."
-        : "The shortfall grows, so the cash needed is the largest shortfall, not the first one and not the month ends added together.",
+    note: base.first === null ? "No shortfall is recorded."
+      : monthEnds.every((row) => row.shortfallMinor === "0")
+        ? `No period end shows a shortfall. The balance falls below the reserve on ${fundingDay(base.first.date)}${laterSameDay ? ", before a receipt of the same day" : " and recovers before the period ends"}.`
+        : same ? `The same shortfall stays open at every ${allMonthEnds ? "month" : "period"} end. It is one amount and is not added up.`
+          : grows ? `The shortfall grows, so the cash needed is the largest shortfall, not the first one and not the ${allMonthEnds ? "month" : "period"} ends added together.`
+            : "The shortfall is not the same at every period end. The cash needed is the largest shortfall, not the first one and not the period ends added together.",
+    firstAt: base.firstAt, closingMinor: base.closingMinor, steps: base.steps, counted, calculationSha256: result.calculationSha256,
   };
+}
+
+const SCOPE_WORDS = {
+  projectId: ["The two schedules name different projects.", "Project"], entityId: ["The two schedules name different entities.", "Entity"],
+  scenarioId: ["The two schedules name different scenarios.", "Scenario"], cutoff: ["The two schedules have different cutoff dates.", "Cutoff date"],
+  currency: ["The two schedules are in different currencies.", "Currency"], minorDigits: ["The two schedules count a different number of decimal places.", "Decimal places"],
+} as const;
+const SCOPE_KEYS = Object.keys(SCOPE_WORDS) as (keyof typeof SCOPE_WORDS)[];
+type RefusedInput = z.infer<typeof refusedGapInput>;
+/** Gross receipts and payments the dated events give for one period, under the reference code's rule for what counts as cash. */
+function countedGross(events: RefusedInput["events"], from: string, endExclusive: string) {
+  let [receipts, payments] = [0n, 0n];
+  for (const item of events) {
+    if (item.date < from || item.date >= endExclusive || item.restriction === "restricted") continue;
+    if (item.kind === "payment") {
+      if (!["due", "settled"].includes(item.state)) fail();
+      payments += big(item.amountMinor);
+    } else if (item.state === "settled" || (item.state === "scheduled" && item.instrument === "operating")) receipts += big(item.amountMinor);
+    else if (!["scheduled", ...NO_CASH_STATES].includes(item.state)) fail();
+  }
+  return { receipts, payments };
+}
+/**
+ * A refused funding gap case. Two different faults can share one code, so the reason is read from the recorded input and
+ * never from the case label. If the input does not show the cause the code stands for, the whole read fails.
+ */
+function refusedGapCase(record: CaseRecord, code: keyof typeof GAP_REFUSAL_FIELDS, field: string) {
+  const input = refusedGapInput.parse(unpack(record.input));
+  if (field !== GAP_REFUSAL_FIELDS[code]) fail();
+  const { datedSource: dated, monthlySource: monthly, events } = input;
+  const differing = SCOPE_KEYS.filter((key) => dated[key] !== monthly[key]);
+  const shown = (key: keyof typeof SCOPE_WORDS, source: typeof dated) => (key === "cutoff" ? fundingDay(source.cutoff) : String(source[key]));
+  const pairs = new Map<string, string>();
+  let shared: { first: string; second: string; date: string; order: number } | null = null;
+  for (const item of events) {
+    const key = `${item.date} ${item.order}`;
+    const first = pairs.get(key);
+    if (first !== undefined && shared === null) shared = { first, second: item.id, date: item.date, order: item.order };
+    pairs.set(key, item.id);
+  }
+  const row = (reason: string, changed: string) => ({ id: record.id, label: record.label, code, reason, changed });
+  if (code === "SOURCE_CONTEXT_MISMATCH") {
+    if (!differing.length) return fail();
+    return row(differing.map((key) => SCOPE_WORDS[key][0]).join(" "),
+      differing.map((key) => `${SCOPE_WORDS[key][1]}: ${shown(key, dated)} in the dated schedule, ${shown(key, monthly)} in the monthly plan.`).join(" "));
+  }
+  // The reference code checks in this order, so a later reason is only true when the earlier ones do not apply.
+  if (differing.length) return fail();
+  if (code === "LOOK_AHEAD_CUTOFF") {
+    if (!(dated.cutoff > input.start)) return fail();
+    return row("The cutoff date of the schedules is later than the start of the 13 weeks.", `Cutoff ${fundingDay(dated.cutoff)}; start ${fundingDay(input.start)}.`);
+  }
+  if (dated.cutoff > input.start || new Set(events.map((item) => item.id)).size !== events.length) return fail();
+  if (code === "AMBIGUOUS_INTRADAY_ORDER") {
+    if (shared === null) return fail();
+    return row("Two events have the same date and the same place in the day, so their order is not known.",
+      `${shared.first} and ${shared.second}: ${fundingDay(shared.date)}, place ${shared.order} in the day.`);
+  }
+  if (shared !== null) return fail();
+  // The periods must follow each other from the start; otherwise the reference code gives another refusal.
+  if (input.monthlySlices.some((slice, position) => slice.start !== (position ? input.monthlySlices[position - 1].endExclusive : input.start) || slice.endExclusive <= slice.start)) return fail();
+  for (const slice of input.monthlySlices) {
+    const gross = countedGross(events, slice.start, slice.endExclusive);
+    const [receipts, payments] = [big(slice.receiptsMinor), big(slice.paymentsMinor)];
+    if (gross.receipts === receipts && gross.payments === payments) continue;
+    const day = new Date(`${slice.endExclusive}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() - 1);
+    return row(`The receipts and payments in the monthly plan are not the ones the dated events give for the same period.${
+      gross.receipts - gross.payments === receipts - payments ? " The net amount is the same, and that is not enough." : ""}`,
+    `${fundingDay(slice.start)} to ${fundingDay(day.toISOString().slice(0, 10))}: the plan has receipts ${fundingMoney(slice.receiptsMinor)} and payments ${fundingMoney(slice.paymentsMinor)}; `
+      + `the dated events give ${fundingMoney(gross.receipts.toString())} and ${fundingMoney(gross.payments.toString())}.`);
+  }
+  return fail();
 }
 
 export function decodeProjectFunding(raw: unknown) {
@@ -283,10 +467,18 @@ export function decodeProjectFunding(raw: unknown) {
   if (headline.unpaidMinor === "0" || stopped.unpaidMinor !== headline.unpaidMinor) fail();
   const edges = payments.filter((item) => item !== headline && item !== stopped);
   const draws = of("draw", drawCase);
-  const gaps = of("gap", gapCase);
+  // Computed and refused funding gap cases are kept apart: a refused case has no amount, and at least one computed case must exist.
+  const gaps: ReturnType<typeof gapCase>[] = [];
+  const refusedGaps: ReturnType<typeof refusedGapCase>[] = [];
+  for (const record of report.cases.filter((item) => item.kind === "gap")) {
+    const raw = unpack(record.outcome);
+    const outcome = gapOutcome.parse(raw);
+    if (outcome.status === "computed") gaps.push(gapCase(record, raw, outcome.result));
+    else refusedGaps.push(refusedGapCase(record, outcome.code, outcome.field));
+  }
   if (!edges.length || !draws.length || !gaps.length || new Set(edges.map((item) => item.reserveRequiredMinor)).size !== 1) fail();
   return {
-    payment: { ...headline, facts: paymentFacts(headline) }, stopped, edges, edgeReserveMinor: edges[0].reserveRequiredMinor, draws, gaps,
+    payment: { ...headline, facts: paymentFacts(headline) }, stopped, edges, edgeReserveMinor: edges[0].reserveRequiredMinor, draws, gaps, refusedGaps,
     producers: report.producers, plan: report.plan,
     digests: report.cases.map((item) => ({ id: item.id, label: item.label, inputSha256: item.input.sha256, outcomeSha256: item.outcome.sha256 })),
   };

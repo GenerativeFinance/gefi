@@ -130,5 +130,92 @@ class ProjectFundingViewTests(unittest.TestCase):
         self.assertEqual(conditional["monthlyOverlap"], plain["monthlyOverlap"])
 
 
+    def test_a_grant_counts_only_when_it_is_paid_and_not_restricted(self):
+        # The rule of project_funding_gap.py: an unawarded receipt and a restricted receipt both count as 0.
+        # Amounts are the ones in services/quant-engine/tests/fixtures/project-funding-gap.json (200,000 and 40,000).
+        plain = outcome(self.report, "gap-open")["result"]
+        for case_id, state, restriction, amount in (("gap-open-unawarded-grant", "unawarded", "unrestricted", "20000000"),
+                                                    ("gap-open-restricted-grant", "settled", "restricted", "4000000")):
+            result = outcome(self.report, case_id)["result"]
+            receipt = result["base"]["eventReconciliation"][0]
+            self.assertEqual((receipt["instrument"], receipt["state"], receipt["restriction"], receipt["amountMinor"], receipt["cashDeltaMinor"]),
+                             ("grant", state, restriction, amount, "0"), case_id)
+            self.assertEqual(result["base"]["eventReconciliation"][1:], plain["base"]["eventReconciliation"])
+            self.assertEqual(month_ends(result["base"]), month_ends(plain["base"]))
+            for key in ("closingMinor", "minimum", "firstReserveBreach", "minimumTimelyContributionMinor"):
+                self.assertEqual(result["base"][key], plain["base"][key], case_id)
+            self.assertEqual(result["monthlyOverlap"], plain["monthlyOverlap"])
+        counted = outcome(self.report, "gap-open-settled-grant")["result"]
+        receipt = counted["base"]["eventReconciliation"][0]
+        self.assertEqual((receipt["state"], receipt["restriction"], receipt["amountMinor"], receipt["cashDeltaMinor"]), ("settled", "unrestricted", "4000000", "4000000"))
+        # 40,000 of counted cash: every month end and the cash needed move by exactly that amount.
+        self.assertEqual([int(value) - 4000000 for value in month_ends(counted["base"])], [int(value) for value in month_ends(plain["base"])])
+        self.assertEqual(int(plain["base"]["minimumTimelyContributionMinor"]) - int(counted["base"]["minimumTimelyContributionMinor"]), 4000000)
+        self.assertEqual(counted["base"]["firstReserveBreach"], {"date": "2027-04-30", "order": 2, "eventId": "pay-april", "shortfallMinor": "2000000"})
+
+    def test_payroll_before_a_receipt_of_the_same_day(self):
+        # The plan input is the committed quant-engine fixture, and the figures are the hand-worked ones in
+        # services/quant-engine/tests/test_project_funding_gap.py: 15,000 opening - 50,000 payroll = -35,000, which is
+        # 45,000 under the 10,000 reserve; the 120,000 receipt later that day closes both schedules at 85,000.
+        plan = json.loads(PLAN.read_text())
+        self.assertEqual(plan["inputs"]["payrollGap"], json.loads((PLATFORM / "services/quant-engine/tests/fixtures/project-funding-gap.json").read_text()))
+        self.assertEqual(next(case for case in plan["cases"] if case["id"] == "gap-payroll-same-close")["changes"], [])
+        result = outcome(self.report, "gap-payroll-same-close")["result"]
+        base, tests = result["base"], result["hypotheticalScenarios"]
+        self.assertEqual([(step["id"], step["date"], step["order"], step["cashDeltaMinor"], step["closingMinor"]) for step in base["eventReconciliation"]], [
+            ("payroll", "2027-02-01", 2, "-5000000", "-3500000"), ("customer-settlement", "2027-02-01", 5, "12000000", "8500000"),
+            ("unawarded-grant", "2027-02-01", 6, "0", "8500000"), ("restricted-grant", "2027-02-02", 1, "0", "8500000"),
+            ("conditional-credit", "2027-02-02", 2, "0", "8500000")])
+        self.assertEqual((base["closingMinor"], base["minimumTimelyContributionMinor"]), ("8500000", "4500000"))
+        self.assertEqual(base["minimum"], {"date": "2027-02-01", "order": 2, "eventId": "payroll", "balanceMinor": "-3500000"})
+        self.assertEqual(base["firstReserveBreach"], {"date": "2027-02-01", "order": 2, "eventId": "payroll", "shortfallMinor": "4500000"})
+        self.assertEqual(month_ends(base), ["8500000"])
+        self.assertEqual([row["netMinor"] for row in result["monthlyOverlap"]], ["7000000", "0", "0", "0"])
+        self.assertEqual((result["start"], result["endExclusive"], result["monthlyOverlap"][-1]["endExclusive"]), ("2027-02-01", "2027-05-03", "2027-05-03"))
+        self.assertIsNone(tests["timely-credit"]["firstReserveBreach"])
+        self.assertEqual(tests["cent-short-equity"]["firstReserveBreach"], {"date": "2027-02-01", "order": 2, "eventId": "payroll", "shortfallMinor": "1"})
+        # A receipt after payroll closes at the same 130,000 as the timely one and still leaves the 45,000 breach.
+        late = next(step for step in tests["late-grant"]["eventReconciliation"] if step["id"] == "late-grant")
+        self.assertEqual((late["date"], late["order"], late["cashDeltaMinor"]), ("2027-02-01", 3, "4500000"))
+        self.assertEqual(tests["late-grant"]["closingMinor"], tests["timely-credit"]["closingMinor"])
+        self.assertEqual(tests["late-grant"]["closingMinor"], "13000000")
+        self.assertEqual(tests["late-grant"]["firstReserveBreach"], base["firstReserveBreach"])
+
+    def test_inputs_the_calculation_refuses(self):
+        refusals = {
+            "gap-refused-other-project": ("SOURCE_CONTEXT_MISMATCH", "monthlySource"), "gap-refused-other-currency": ("SOURCE_CONTEXT_MISMATCH", "monthlySource"),
+            "gap-refused-plan-mismatch": ("MONTHLY_OVERLAP_MISMATCH", "monthlySlices"), "gap-refused-later-cutoff": ("LOOK_AHEAD_CUTOFF", "cutoff"),
+            "gap-refused-same-order": ("AMBIGUOUS_INTRADAY_ORDER", "events"),
+        }
+        for case_id, (code, field) in refusals.items():
+            self.assertEqual(outcome(self.report, case_id), {"status": "refused", "code": code, "field": field})
+        recorded = {case["id"] for case in self.report["cases"] if case["kind"] == "gap" and json.loads(case["outcome"]["json"])["status"] == "refused"}
+        self.assertEqual(recorded, set(refusals))
+        # Each refused input differs from the payroll input only in the named place, and source digests stay the placeholders.
+        inputs = {case["id"]: json.loads(case["input"]["json"]) for case in self.report["cases"]}
+        base = inputs["gap-payroll-same-close"]
+        changed = {case_id: sorted(key for key in base if inputs[case_id][key] != base[key]) for case_id in refusals}
+        self.assertEqual(changed, {
+            "gap-refused-other-project": ["monthlySource"], "gap-refused-other-currency": ["monthlySource"], "gap-refused-plan-mismatch": ["monthlySlices"],
+            "gap-refused-later-cutoff": ["datedSource", "monthlySource"], "gap-refused-same-order": ["events"],
+        })
+        for case_id in refusals:
+            self.assertEqual((inputs[case_id]["datedSource"]["artifactSha256"], inputs[case_id]["monthlySource"]["artifactSha256"]), ("a" * 64, "b" * 64))
+        slices = inputs["gap-refused-plan-mismatch"]["monthlySlices"][0]
+        self.assertEqual(int(slices["receiptsMinor"]) - int(slices["paymentsMinor"]), 7000000)  # the net agrees; the gross amounts do not
+
+    def test_each_calculation_digest_is_the_digest_of_its_result(self):
+        computed = 0
+        for case in self.report["cases"]:
+            recorded = json.loads(case["outcome"]["json"])
+            if case["kind"] != "gap" or recorded["status"] != "computed":
+                continue
+            result = dict(recorded["result"])
+            digest = result.pop("calculationSha256")
+            self.assertEqual(digest, sha256(json.dumps(result, sort_keys=True, separators=(",", ":")).encode()).hexdigest(), case["id"])
+            computed += 1
+        self.assertEqual(computed, 7)
+
+
 if __name__ == "__main__":
     unittest.main()

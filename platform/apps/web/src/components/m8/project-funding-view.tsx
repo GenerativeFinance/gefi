@@ -7,10 +7,11 @@ const CAPTION = { textAlign: "left", padding: "8px 10px" } as const;
 const WRAP = { whiteSpace: "normal" } as const;
 type Draw = ProjectFunding["draws"][number];
 type Gap = ProjectFunding["gaps"][number];
+type Step = Gap["steps"][number];
 type Shortfall = { date: string; amountMinor: string } | null;
 
 const shortfall = (value: Shortfall) => (value ? `${fundingMoney(value.amountMinor)} on ${fundingDay(value.date)}` : "None");
-/** The last day of a month slice, from its exclusive end: "2027-05-01" → "30 Apr 2027". */
+/** The last day of a period, from its exclusive end: "2027-05-01" → "30 Apr 2027". */
 function lastDay(endExclusive: string) {
   const day = new Date(`${endExclusive}T00:00:00Z`);
   day.setUTCDate(day.getUTCDate() - 1);
@@ -43,6 +44,38 @@ function LoanTerms({ row }: { row: Extract<Draw, { status: "computed" }> }) {
   );
 }
 
+// Closed lists: the decoder accepts no other reason or kind of money, so no raw code reaches the page.
+const NOT_COUNTED: Record<Gap["notCounted"][number]["reason"], string> = {
+  conditional: "is conditional", hypothetical: "is hypothetical", unawarded: "is not awarded", restricted: "is paid but restricted",
+};
+const RECEIPT: Record<Step["instrument"], string> = {
+  credit: "A loan receipt", grant: "A grant receipt", equity: "An equity receipt", operating: "An operating receipt", other: "Another receipt",
+};
+const MONEY: Record<Step["instrument"], string> = { credit: "loan", grant: "grant", equity: "equity", operating: "operating", other: "other" };
+const TIMING: Record<Gap["tests"][number]["timing"], string> = { before: "Before", after: "After", no_breach: "No breach recorded" };
+
+function CashOrder({ label, caption, steps, openingMinor, reserveMinor, added }: { label: string; caption: string; steps: Step[]; openingMinor: string; reserveMinor: string; added?: string }) {
+  return (
+    <div className="tw" tabIndex={0} role="region" aria-label={`${label}: ${caption}`} style={{ minWidth: 0 }}>
+      <table className="tbl fit">
+        <caption className="sm b" style={CAPTION}>{caption}. Opening cash {fundingMoney(openingMinor)}; reserve {fundingMoney(reserveMinor)}.</caption>
+        <thead><tr>
+          <th scope="col">Event</th><th scope="col">Date</th><th scope="col" className="r">Place in the day</th>
+          <th scope="col" className="r">Amount</th><th scope="col" className="r">Counted as cash</th><th scope="col" className="r">Balance after</th>
+        </tr></thead>
+        <tbody>{steps.map((step) => (
+          <tr key={step.id}>
+            <th scope="row" style={WRAP}><code>{step.id}</code><br /><span className="mu">{step.id === added ? "Test cash, hypothetical" : `${MONEY[step.instrument]} ${step.kind}`}</span></th>
+            <td>{fundingDay(step.date)}</td><td className="r num">{step.order}</td>
+            <td className="r num">{fundingMoney(step.amountMinor)}</td><td className="r num">{fundingMoney(step.cashDeltaMinor)}</td>
+            <td className="r num">{fundingMoney(step.closingMinor)}{step.belowReserve && <> <span className="chip bad">Below the reserve</span></>}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
 function GapCase({ gap }: { gap: Gap }) {
   const heading = `project-funding-${gap.id}`;
   return (
@@ -52,33 +85,61 @@ function GapCase({ gap }: { gap: Gap }) {
         Cash needed on time, before any borrowing cost: <b data-testid={`${heading}-requirement`}>{fundingMoney(gap.requirementMinor)}</b>. {gap.note}
       </p>
       <dl className="kvs sm">
-        <dt>First shortfall</dt><dd>{shortfall(gap.first)}</dd>
+        <dt>First shortfall</dt><dd data-testid={`${heading}-first`}>{shortfall(gap.first)}{gap.firstAt && <> ({gap.firstAt.eventId ? <>at <code>{gap.firstAt.eventId}</code>, place {gap.firstAt.order} in the day</> : "at the opening balance"})</>}</dd>
         <dt>Largest shortfall</dt><dd>{shortfall(gap.largest)}</dd>
         <dt>Opening cash and reserve</dt><dd>{fundingMoney(gap.openingMinor)} opening · {fundingMoney(gap.reserveMinor)} reserve</dd>
+        <dt>Balance after the last event</dt><dd>{fundingMoney(gap.closingMinor)}</dd>
       </dl>
-      {gap.notCounted.map((item) => (
-        <p className="sm" key={item.id} data-testid={`${heading}-not-counted`}>
-          A {item.state} {item.instrument === "credit" ? "loan receipt" : "receipt"} of {fundingMoney(item.amountMinor)} on {fundingDay(item.date)} counts as {fundingMoney("0")} of cash. Every figure in this case is the same as without it.
+      {gap.notCounted.length > 0 && (
+        <div className="col sm" style={{ gap: 4, maxWidth: "72ch" }} data-testid={`${heading}-not-counted`}>
+          <ul style={{ paddingLeft: 18 }}>{gap.notCounted.map((item) => (
+            <li key={item.id}>
+              {RECEIPT[item.instrument]} of {fundingMoney(item.amountMinor)} on {fundingDay(item.date)} {NOT_COUNTED[item.reason]}, so the reference code counts it as {fundingMoney("0")} of cash{item.reason === "restricted" ? " for these payments" : ""}.
+            </li>
+          ))}</ul>
+          <p>Every figure in this case is the same as without {gap.notCounted.length === 1 ? "it" : "them"}. This is the rule of the reference code on invented events, not a record of any award or payment.</p>
+        </div>
+      )}
+      {gap.counted.map((item) => (
+        <p className="sm" key={item.id} style={{ maxWidth: "72ch" }} data-testid={`${heading}-counted`}>
+          {RECEIPT[item.instrument]} of {fundingMoney(item.amountMinor)} on {fundingDay(item.date)} is paid and not restricted, so the reference code counts all of it as cash.
+          With it the cash needed is {fundingMoney(gap.requirementMinor)} and the first shortfall is {shortfall(gap.first).replace(/^None$/, "none")}. The receipt is invented: no award or payment is recorded here.
         </p>
       ))}
-      <div className="tw" tabIndex={0} role="region" aria-label={`${gap.label}: balance at each month end`} style={{ minWidth: 0 }}>
+      <CashOrder label={gap.label} caption="Cash in the order it moves" steps={gap.steps} openingMinor={gap.openingMinor} reserveMinor={gap.reserveMinor} />
+      <div className="tw" tabIndex={0} role="region" aria-label={`${gap.label}: balance at each period end`} style={{ minWidth: 0 }}>
         <table className="tbl fit">
-          <caption className="sm b" style={CAPTION}>Balance at each month end</caption>
-          <thead><tr><th scope="col">Month end</th><th scope="col" className="r">Cash balance</th><th scope="col" className="r">Shortfall still open</th></tr></thead>
+          <caption className="sm b" style={CAPTION}>Balance at each period end</caption>
+          <thead><tr><th scope="col">Period end</th><th scope="col" className="r">Cash balance</th><th scope="col" className="r">Shortfall still open</th></tr></thead>
           <tbody>{gap.monthEnds.map((row) => (
-            <tr key={row.endExclusive}><th scope="row">{lastDay(row.endExclusive)}</th><td className="r num">{fundingMoney(row.balanceMinor)}</td><td className="r num">{fundingMoney(row.shortfallMinor)}</td></tr>
+            <tr key={row.endExclusive}><th scope="row" style={WRAP}>{lastDay(row.endExclusive)}{!row.monthEnd && " (end of the 13 weeks, not a month end)"}</th><td className="r num">{fundingMoney(row.balanceMinor)}</td><td className="r num">{fundingMoney(row.shortfallMinor)}</td></tr>
           ))}</tbody>
         </table>
       </div>
       <div className="tw" tabIndex={0} role="region" aria-label={`${gap.label}: test cash`} style={{ minWidth: 0 }}>
         <table className="tbl fit">
-          <caption className="sm b" style={CAPTION}>Test cash added before the first payment. The cash is hypothetical.</caption>
-          <thead><tr><th scope="col">Test cash</th><th scope="col">Added on</th><th scope="col">First shortfall left</th><th scope="col">Largest shortfall left</th></tr></thead>
+          <caption className="sm b" style={CAPTION}>Test cash added at the date and place shown. The cash is hypothetical.</caption>
+          <thead><tr>
+            <th scope="col">Test cash</th><th scope="col">Added on</th><th scope="col">Before or after the first breach</th>
+            <th scope="col">First shortfall left</th><th scope="col">Largest shortfall left</th><th scope="col" className="r">Balance after the last event</th>
+          </tr></thead>
           <tbody>{gap.tests.map((row) => (
-            <tr key={row.id}><th scope="row" className="num">{fundingMoney(row.amountMinor)}</th><td>{fundingDay(row.date)}</td><td>{shortfall(row.first)}</td><td>{shortfall(row.largest)}</td></tr>
+            <tr key={row.id} data-testid={`${heading}-test-${row.id}`}>
+              <th scope="row" style={WRAP}><span className="num">{fundingMoney(row.amountMinor)}</span><br /><code>{row.id}</code></th>
+              <td style={WRAP}>{fundingDay(row.date)}, place {row.order} in the day</td><td>{TIMING[row.timing]}</td>
+              <td style={WRAP}>{shortfall(row.first)}</td><td style={WRAP}>{shortfall(row.largest)}</td><td className="r num">{fundingMoney(row.closingMinor)}</td>
+            </tr>
           ))}</tbody>
         </table>
       </div>
+      <details className="sm">
+        <summary style={{ minHeight: 44, paddingBlock: 12 }}>{gap.label}: cash in order with each test amount added</summary>
+        <div className="col" style={{ gap: 10, minWidth: 0 }}>
+          {gap.tests.map((row) => (
+            <CashOrder key={row.id} label={gap.label} caption={`With ${fundingMoney(row.amountMinor)} of test cash (${row.id})`} steps={row.steps} openingMinor={gap.openingMinor} reserveMinor={gap.reserveMinor} added={row.id} />
+          ))}
+        </div>
+      </details>
     </section>
   );
 }
@@ -204,10 +265,33 @@ function Recorded({ view }: { view: ProjectFunding }) {
           <h3 className="b" id="project-funding-gaps">How much cash closes a shortfall</h3>
           <p className="sm" style={{ maxWidth: "72ch" }}>
             These amounts are before any borrowing cost. Fees, interest, settlement delay and draw limits are not included here. The test cash is hypothetical: nothing was raised or paid.
+            Each case is a set of invented events run through the reference code. A grant, loan or equity receipt in these cases is not a stored award, draw or payment.
             {view.gaps.every((gap) => gap.placeholderSources) && " The source digests inside these inputs are placeholders, not digests of real files."}
           </p>
         </div>
         {view.gaps.map((gap) => <GapCase key={gap.id} gap={gap} />)}
+        {view.refusedGaps.length > 0 && (
+          <section className="col" aria-labelledby="project-funding-refused-gaps" data-testid="project-funding-refused-gaps" style={{ gap: 8, minWidth: 0 }}>
+            <h4 className="b" id="project-funding-refused-gaps">Inputs the reference code refuses</h4>
+            <p className="sm" style={{ maxWidth: "72ch" }}>
+              Each row is the payroll example with the change the row describes. The reference code compares the two schedule descriptions it is given and the events in them.
+              It looks up no project, run or stored record. A refused input gets a reason and no amount.
+            </p>
+            <div className="tw" tabIndex={0} role="region" aria-label="Inputs the reference code refuses" style={{ minWidth: 0 }}>
+              <table className="tbl fit">
+                <caption className="sm b" style={CAPTION}>Refused inputs, what differs in each, and the reason</caption>
+                <thead><tr><th scope="col">Case</th><th scope="col">What the input shows</th><th scope="col">Reason</th><th scope="col">Amount</th></tr></thead>
+                <tbody>{view.refusedGaps.map((row) => (
+                  <tr key={row.id} data-testid={`project-funding-${row.id}`}>
+                    <th scope="row" style={WRAP}>{row.label}</th><td style={WRAP}>{row.changed}</td>
+                    <td style={WRAP}><span className="chip bad">Refused</span> {row.reason} Recorded code: <code style={{ overflowWrap: "anywhere" }}>{row.code}</code>.</td>
+                    <td style={WRAP}>No amount is given</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          </section>
+        )}
       </section>
 
       <details className="sm any">
@@ -221,6 +305,18 @@ function Recorded({ view }: { view: ProjectFunding }) {
           ))}
           <dt>Case plan</dt><dd>{view.plan.path} · <code>{view.plan.sha256}</code></dd>
         </dl>
+        <div className="tw" tabIndex={0} role="region" aria-label="Calculation digests of the funding gap cases" style={{ minWidth: 0 }}>
+          <table className="tbl fit">
+            <caption className="sm b" style={CAPTION}>
+              Calculation digest of each computed funding gap case. The reference code writes it over its own result, and this page checked it against the recorded figures.
+              It is the digest of a synthetic reference result. It does not show a stored or registered run.
+            </caption>
+            <thead><tr><th scope="col">Case</th><th scope="col">Calculation digest</th></tr></thead>
+            <tbody>{view.gaps.map((gap) => (
+              <tr key={gap.id} data-testid={`project-funding-${gap.id}-calculation`}><th scope="row" style={WRAP}>{gap.label}<br /><code>{gap.id}</code></th><td className="any" style={WRAP}><code>{gap.calculationSha256}</code></td></tr>
+            ))}</tbody>
+          </table>
+        </div>
         <div className="tw" tabIndex={0} role="region" aria-label="Input and outcome digests" style={{ minWidth: 0 }}>
           <table className="tbl fit">
             <caption className="sm b" style={CAPTION}>Input and outcome digest of each recorded case</caption>

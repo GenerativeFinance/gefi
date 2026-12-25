@@ -358,6 +358,140 @@
           "sourceRef": "hypothetical-test-cash"
         }
       ]
+    },
+    "payrollGap": {
+      "datedSource": {
+        "projectId": "fictional-project",
+        "entityId": "fictional-entity",
+        "scenarioId": "base",
+        "cutoff": "2027-01-31",
+        "currency": "USD",
+        "minorDigits": 2,
+        "runId": "synthetic-13-week",
+        "artifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "monthlySource": {
+        "projectId": "fictional-project",
+        "entityId": "fictional-entity",
+        "scenarioId": "base",
+        "cutoff": "2027-01-31",
+        "currency": "USD",
+        "minorDigits": 2,
+        "runId": "synthetic-24-month",
+        "artifactSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "start": "2027-02-01",
+      "openingSpendableMinor": "1500000",
+      "reserveMinor": "1000000",
+      "events": [
+        {
+          "id": "payroll",
+          "date": "2027-02-01",
+          "order": 2,
+          "kind": "payment",
+          "state": "due",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "5000000",
+          "sourceRef": "fictional-payroll"
+        },
+        {
+          "id": "customer-settlement",
+          "date": "2027-02-01",
+          "order": 5,
+          "kind": "receipt",
+          "state": "scheduled",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "12000000",
+          "sourceRef": "fictional-invoice"
+        },
+        {
+          "id": "unawarded-grant",
+          "date": "2027-02-01",
+          "order": 6,
+          "kind": "receipt",
+          "state": "unawarded",
+          "restriction": "unrestricted",
+          "instrument": "grant",
+          "amountMinor": "20000000",
+          "sourceRef": "fictional-call"
+        },
+        {
+          "id": "restricted-grant",
+          "date": "2027-02-02",
+          "order": 1,
+          "kind": "receipt",
+          "state": "settled",
+          "restriction": "restricted",
+          "instrument": "grant",
+          "amountMinor": "4000000",
+          "sourceRef": "fictional-terms"
+        },
+        {
+          "id": "conditional-credit",
+          "date": "2027-02-02",
+          "order": 2,
+          "kind": "receipt",
+          "state": "conditional",
+          "restriction": "unrestricted",
+          "instrument": "credit",
+          "amountMinor": "6000000",
+          "sourceRef": "fictional-credit"
+        }
+      ],
+      "monthlySlices": [
+        {
+          "start": "2027-02-01",
+          "endExclusive": "2027-03-01",
+          "receiptsMinor": "12000000",
+          "paymentsMinor": "5000000"
+        },
+        {
+          "start": "2027-03-01",
+          "endExclusive": "2027-04-01",
+          "receiptsMinor": "0",
+          "paymentsMinor": "0"
+        },
+        {
+          "start": "2027-04-01",
+          "endExclusive": "2027-05-01",
+          "receiptsMinor": "0",
+          "paymentsMinor": "0"
+        },
+        {
+          "start": "2027-05-01",
+          "endExclusive": "2027-05-03",
+          "receiptsMinor": "0",
+          "paymentsMinor": "0"
+        }
+      ],
+      "contributionScenarios": [
+        {
+          "id": "timely-credit",
+          "date": "2027-02-01",
+          "order": 1,
+          "instrument": "credit",
+          "amountMinor": "4500000",
+          "sourceRef": "fictional-draw-net-of-fees"
+        },
+        {
+          "id": "cent-short-equity",
+          "date": "2027-02-01",
+          "order": 1,
+          "instrument": "equity",
+          "amountMinor": "4499999",
+          "sourceRef": "fictional-equity-net-of-fees"
+        },
+        {
+          "id": "late-grant",
+          "date": "2027-02-01",
+          "order": 3,
+          "instrument": "grant",
+          "amountMinor": "4500000",
+          "sourceRef": "fictional-delayed-grant"
+        }
+      ]
     }
   },
   "cases": [
@@ -762,6 +896,188 @@
       "base": "deepeningGap",
       "label": "A gap that grows each month",
       "changes": []
+    },
+    {
+      "id": "gap-open-unawarded-grant",
+      "kind": "gap",
+      "base": "openGap",
+      "label": "The same gap with a grant that is not awarded",
+      "changes": [
+        [
+          [
+            "events",
+            5
+          ],
+          {
+            "id": "unawarded-grant",
+            "date": "2027-04-29",
+            "order": 1,
+            "kind": "receipt",
+            "state": "unawarded",
+            "restriction": "unrestricted",
+            "instrument": "grant",
+            "amountMinor": "20000000",
+            "sourceRef": "synthetic-schedule"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "gap-open-restricted-grant",
+      "kind": "gap",
+      "base": "openGap",
+      "label": "The same gap with a paid grant that is restricted",
+      "changes": [
+        [
+          [
+            "events",
+            5
+          ],
+          {
+            "id": "restricted-grant",
+            "date": "2027-04-29",
+            "order": 1,
+            "kind": "receipt",
+            "state": "settled",
+            "restriction": "restricted",
+            "instrument": "grant",
+            "amountMinor": "4000000",
+            "sourceRef": "synthetic-schedule"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "gap-open-settled-grant",
+      "kind": "gap",
+      "base": "openGap",
+      "label": "The same gap with a paid grant that is not restricted",
+      "changes": [
+        [
+          [
+            "events",
+            5
+          ],
+          {
+            "id": "settled-grant",
+            "date": "2027-04-29",
+            "order": 1,
+            "kind": "receipt",
+            "state": "settled",
+            "restriction": "unrestricted",
+            "instrument": "grant",
+            "amountMinor": "4000000",
+            "sourceRef": "synthetic-schedule"
+          }
+        ],
+        [
+          [
+            "monthlySlices",
+            0,
+            "receiptsMinor"
+          ],
+          "4000000"
+        ]
+      ]
+    },
+    {
+      "id": "gap-payroll-same-close",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "Payroll before a receipt of the same day",
+      "changes": []
+    },
+    {
+      "id": "gap-refused-other-project",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "The monthly plan names another project",
+      "changes": [
+        [
+          [
+            "monthlySource",
+            "projectId"
+          ],
+          "another-fictional-project"
+        ]
+      ]
+    },
+    {
+      "id": "gap-refused-other-currency",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "The monthly plan is in another currency",
+      "changes": [
+        [
+          [
+            "monthlySource",
+            "currency"
+          ],
+          "EUR"
+        ]
+      ]
+    },
+    {
+      "id": "gap-refused-plan-mismatch",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "The monthly plan has other gross amounts",
+      "changes": [
+        [
+          [
+            "monthlySlices",
+            0,
+            "receiptsMinor"
+          ],
+          "12000001"
+        ],
+        [
+          [
+            "monthlySlices",
+            0,
+            "paymentsMinor"
+          ],
+          "5000001"
+        ]
+      ]
+    },
+    {
+      "id": "gap-refused-later-cutoff",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "Both schedules were cut off after the start",
+      "changes": [
+        [
+          [
+            "datedSource",
+            "cutoff"
+          ],
+          "2027-02-02"
+        ],
+        [
+          [
+            "monthlySource",
+            "cutoff"
+          ],
+          "2027-02-02"
+        ]
+      ]
+    },
+    {
+      "id": "gap-refused-same-order",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "Two events share one place in the day",
+      "changes": [
+        [
+          [
+            "events",
+            1,
+            "order"
+          ],
+          2
+        ]
+      ]
     }
   ]
 }

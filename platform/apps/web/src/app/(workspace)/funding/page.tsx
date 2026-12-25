@@ -2,6 +2,10 @@ import Link from "next/link";
 import { FundingBrief } from "@/components/m8/funding-brief";
 import { FundingProgramme } from "@/components/m8/funding-programme";
 import { FundingOverview } from "@/components/m8/funding-overview";
+import { FundingScopeView } from "@/components/m8/funding-scope-view";
+import { GrantAwardView } from "@/components/m8/grant-award-view";
+import { GrantEligibilityView } from "@/components/m8/grant-eligibility-view";
+import { GrantNoticeView } from "@/components/m8/grant-notice-view";
 import { DemoStateLinks } from "@/components/m8/g09-board";
 import { boardScreen, boardState, fundingStates, parseSubject, stateParam, type ScreenKey } from "@/lib/m8/g09-decisions";
 import type { InstrumentKey } from "@/lib/m8/funding-programme";
@@ -75,6 +79,12 @@ export default async function FundingPage({ searchParams }: { searchParams: Prom
   offline={{ sponsorship: offline("sponsorship"), bounties: offline("bounties"), claim: offline("claim") }}
 />
 )}
+{/* Reference sections. They read the merged reference rule and recorded output of reference code on invented records,
+    not this demo project's records, so they stay outside the demo-state branch above and say so themselves. */}
+<FundingScopeView />
+<GrantNoticeView />
+<GrantEligibilityView />
+<GrantAwardView />
 <section className="card col" aria-labelledby="funding-states-title">
 <h2 className="b sm" id="funding-states-title">States on this page</h2>
 <p className="xs mu">This page holds six board screens. Live states follow what you do here; demo states use fixed fictional records because the service they need (a request directory, pledge, claim or review record) does not exist.</p>

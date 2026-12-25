@@ -1,0 +1,32 @@
+{
+  "schema": "gefi.grant-eligibility-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "producers": [
+    {"path": "evaluation/grant_eligibility_reference.py", "sourceRevision": "25bf0fdd38b53740d0a6ca279af4517381406266", "sha256": "5bb29271cfb4cdf4a5241ce97e6f452382dbc687e07f282281d46832e8ab9679"},
+    {"path": "evaluation/grant_notice_reference.py", "sourceRevision": "32a0562f1c990478c74fde9405fcf44315eb5fd8", "sha256": "b92f5bc10b23dcb2d99532d45f5fb050ffa4710c5c8e6a2d353bc7d75ae51310"}
+  ],
+  "noticePlan": {"path": "evaluation/fixtures/grant-notice-view-v1.json", "sha256": "27d30b9b703b42dc8f092944803aa4e85ad5e113d67bd550425a46674b452391"},
+  "profiles": {
+    "fixture-profile": {
+      "projectId": "fixture-profile-a", "revision": "profile-v1", "geography": "US", "applicantType": "university",
+      "currency": "USD", "minorDigits": 2, "budgetMinor": "4000000", "matchingMinor": "1000000"
+    }
+  },
+  "cases": [
+    {"id": "all-met", "label": "Every listed condition is met", "atStep": "first-refresh-eu", "notice": {"source": "grants_gov", "noticeId": "SYNTHETIC-US-001", "revision": "original"}, "profile": "fixture-profile", "changes": []},
+    {"id": "matching-one-cent-short", "label": "Matching funds are one cent short", "atStep": "first-refresh-eu", "notice": {"source": "grants_gov", "noticeId": "SYNTHETIC-US-001", "revision": "original"}, "profile": "fixture-profile",
+     "changes": [["revision", "profile-v2"], ["matchingMinor", "999999"]]},
+    {"id": "matching-missing", "label": "The profile gives no matching amount", "atStep": "first-refresh-eu", "notice": {"source": "grants_gov", "noticeId": "SYNTHETIC-US-001", "revision": "original"}, "profile": "fixture-profile",
+     "changes": [["revision", "profile-v3"], ["matchingMinor", null]]},
+    {"id": "currency-differs", "label": "The profile is in another currency", "atStep": "first-refresh-eu", "notice": {"source": "grants_gov", "noticeId": "SYNTHETIC-US-001", "revision": "original"}, "profile": "fixture-profile",
+     "changes": [["revision", "profile-v4"], ["currency", "EUR"]]},
+    {"id": "applicant-type-outside", "label": "The applicant type is not on the notice's list", "atStep": "first-refresh-eu", "notice": {"source": "grants_gov", "noticeId": "SYNTHETIC-US-001", "revision": "original"}, "profile": "fixture-profile",
+     "changes": [["revision", "profile-v5"], ["applicantType", "company"]]},
+    {"id": "notice-replaced", "label": "The notice has a newer revision", "atStep": "amendment", "notice": {"source": "grants_gov", "noticeId": "SYNTHETIC-US-001", "revision": "original"}, "profile": "fixture-profile", "changes": []},
+    {"id": "forecast-notice", "label": "The notice is only a forecast", "atStep": "first-refresh-eu",
+     "notice": {"source": "eu_funding_tenders", "noticeId": "SYNTHETIC-EU-001", "revision": "forecast-1"}, "profile": "fixture-profile", "changes": []}
+  ],
+  "discovery": [
+    {"id": "both-sources", "label": "Both invented notices after the first two refreshes", "atStep": "first-refresh-eu"}
+  ]
+}
