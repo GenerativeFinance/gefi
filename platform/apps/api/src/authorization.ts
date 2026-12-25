@@ -17,8 +17,11 @@ export class AccessError extends Error {
 }
 const envelope = z.object({
   active: z.literal(true), credential_type: z.literal("user"),
-  claims: z.object({ iss: z.string().min(1), sub: z.string().min(1), aud: z.string().min(1), iat: z.number().int(), exp: z.number().int() }),
+  claims: z.object({ iss: z.string().min(1), sub: z.string().min(1), aud: z.string().min(1), iat: z.number().int(), exp: z.number().int(),
+    email: z.string().max(254).nullish().catch(null), email_verified: z.boolean().nullish().catch(null) }),
 });
+/** Who the private verifier says the caller is. Only an invitation uses the email; every other route goes by `subject`. */
+export type VerifiedIdentity = { subject: string; email: string | null; emailVerified: boolean };
 type IssuerEntry = { kind: "oidc" | "github-oauth"; issuer: string; subjectPrefix: string; subjectPattern: string };
 const issuerConfig = identityIssuers as unknown as { environments: Record<string, { issuers: IssuerEntry[] }> };
 /** Accepted issuers for one environment of `identity-issuers.json`, the same file as the gefi-auth verifier's
@@ -36,7 +39,7 @@ export function isPersonSubject(subject: string | null | undefined) {
   return !!subject && Object.values(issuerConfig.environments).some(({ issuers }) => issuers.some(({ subjectPrefix, subjectPattern }) =>
     subject.startsWith(`${subjectPrefix}|`) && new RegExp(subjectPattern).test(subject.slice(subjectPrefix.length + 1))));
 }
-export async function verifiedSubject(request: Request, security: Exclude<ApiSecurity,{mode:"demo"}>): Promise<string> {
+export async function verifiedIdentity(request: Request, security: Exclude<ApiSecurity,{mode:"demo"}>): Promise<VerifiedIdentity> {
   const credential = request.headers.get("authorization") ?? "";
   if (credential.length > 4103 || !/^Bearer (?:gho_[A-Za-z0-9]+|[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)$/.test(credential)) {
     throw new AccessError(401, "unauthorized");
@@ -55,11 +58,15 @@ export async function verifiedSubject(request: Request, security: Exclude<ApiSec
       parsed.data.claims.exp <= now || parsed.data.claims.exp > now+300 || parsed.data.claims.exp <= parsed.data.claims.iat || parsed.data.claims.exp-parsed.data.claims.iat > 300) {
     throw new AccessError(401,"unauthorized");
   }
-  return parsed.data.claims.sub;
+  const { sub, email, email_verified } = parsed.data.claims;
+  return { subject: sub, email: email ?? null, emailVerified: email_verified === true };
+}
+export async function verifiedSubject(request: Request, security: Exclude<ApiSecurity,{mode:"demo"}>): Promise<string> {
+  return (await verifiedIdentity(request, security)).subject;
 }
 export function currentPrincipal(state: MemoryStore, subject: string, organizationId: string): Principal {
   const user = state.users.find(u => u.identitySubject === subject && !u.disabledAt);
-  const membership = user && state.memberships.find(m => m.userId === user.id && m.organizationId === organizationId.toLowerCase());
+  const membership = user && state.memberships.find(m => m.userId === user.id && m.organizationId === organizationId.toLowerCase() && !m.removedAt);
   if (!user || !membership || !["owner","admin","analyst","developer","regulator","viewer","reviewer","support"].includes(membership.role)) throw new AccessError(403,"membership_required");
   return { userId:user.id,organizationId:membership.organizationId,subject,email:user.email,role:membership.role };
 }
@@ -88,6 +95,12 @@ export function isEvidenceReviewRoute(method: string, path: string) {
 /** Project-scoped activation and revocation of one admitted model version capability. */
 export function isModelActivationRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/activations(?:\/[^/]+\/revocations)?$/.test(path);
+}
+
+/** Adding a model version that GeFi has approved to one project, and the list of those versions (#1276). */
+export function isModelVersionRoute(method: string, path: string) {
+  return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+$/.test(path) ||
+    method === "GET" && /^\/v1\/projects\/[^/]+\/approved-model-versions$/.test(path);
 }
 
 /** Operator adoption of a financial-tier admission bundle into one project (owner or admin, plus project grants). */
@@ -124,6 +137,25 @@ export function isBrowserSessionCreateRoute(method: string, path: string) {
   return method === "POST" && path === "/v1/browser-sessions";
 }
 
+/** Project creation, archiving and grants (#1276). These run in the administration transaction, not the ordinary one. */
+export function isProjectAdministrationRoute(method: string, path: string) {
+  return method === "POST" && (path === "/v1/projects" || /^\/v1\/projects\/[^/]+\/(archive|grants\/[^/]+\/revocations)$/.test(path)) ||
+    method === "GET" && /^\/v1\/projects\/[^/]+\/grants$/.test(path) ||
+    method === "PUT" && /^\/v1\/projects\/[^/]+\/grants\/[^/]+$/.test(path);
+}
+
+/** Accepting an invitation (#1276): the one route for a verified identity that is not a member yet. Exact path only. */
+export function isInvitationAcceptanceRoute(method: string, path: string) {
+  return method === "POST" && path === "/v1/invitations/acceptances";
+}
+
+/** Members, roles and invitations (#1276). These run in the member administration transaction. */
+export function isMemberAdministrationRoute(method: string, path: string) {
+  return method === "GET" && (path === "/v1/members" || path === "/v1/invitations") ||
+    method === "PUT" && /^\/v1\/members\/[^/]+$/.test(path) ||
+    method === "POST" && (path === "/v1/invitations" || /^\/v1\/(members\/[^/]+\/removal|invitations\/[^/]+\/revocations)$/.test(path));
+}
+
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
   // #1273: every member opens and ends their own browser session; owners and admins end another member's.
@@ -146,7 +178,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isModelActivationRoute(method, path) || isEvidenceAdoptionRoute(method, path)) {
+  if (isModelActivationRoute(method, path) || isModelVersionRoute(method, path) || isEvidenceAdoptionRoute(method, path) || isProjectAdministrationRoute(method, path) || isMemberAdministrationRoute(method, path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
