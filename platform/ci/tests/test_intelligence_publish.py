@@ -23,6 +23,7 @@ ENV = {
     "GITHUB_RUN_ID": "9007199254740993",
     "GITHUB_RUN_ATTEMPT": "2",
     "GITHUB_JOB": "python",
+    "GITHUB_WORKFLOW_REF": "GenerativeFinance/gefi/.github/workflows/platform-ci.yml@refs/heads/main",
     "CI_JOB_ID": "123456789",
 }
 ATTRIBUTION = manifest.attribution_from_env({**ENV, "CI_CHECK_RUN_ID": ENV["CI_JOB_ID"]})
