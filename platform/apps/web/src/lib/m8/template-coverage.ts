@@ -80,6 +80,8 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/use-cases/[slug]/page.tsx", "/", 328, 683),
   near("(services)/workspace/models/page.tsx", "/workspace", 97, 489, 82),
   named("(workspace)/reviews/bundle/page.tsx", 98, 2003, 1295),
+  // #1261 board (#1855), built by #1294.
+  named("(workspace)/venture-round-pack/page.tsx", 1261, 2007, 1294),
   // #1260 board (#1844), built by #1292.
   named("(services)/workspace/runs/page.tsx", 1260, 1993, 1292),
   named("(workspace)/data/provider-proposals/page.tsx", 100, 947),
@@ -246,8 +248,6 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/learn/paths/page.tsx", 111, 1587),
   named("(workspace)/learn/certificates/page.tsx", 111, 1587),
   named("(workspace)/community/groups/page.tsx", 111, 1587, 25),
-  // #1261 board export; #1294 builds the page and moves this row to ADDED_TEMPLATES.
-  named("(workspace)/venture-round-pack/page.tsx", 1261, 1855, 1294),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */

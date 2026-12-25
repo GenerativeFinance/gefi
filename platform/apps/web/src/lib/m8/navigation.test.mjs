@@ -59,9 +59,9 @@ test('G01-S10: name and address matches come before synonym matches, in page ord
 test('G01-S10: search lists every sidebar destination plus the search-only pages', () => {
   assert.equal(NAV.length, 8);
   assert.equal(DESTINATIONS.length, 21);
-  assert.equal(SEARCH_ONLY.length, 9);
+  assert.equal(SEARCH_ONLY.length, 10);
   assert.equal(SEARCH_PAGES.length, DESTINATIONS.length + SEARCH_ONLY.length);
-  assert.equal(SEARCH_PAGES.filter(page => page.shownIn === 'search').length, 9);
+  assert.equal(SEARCH_PAGES.filter(page => page.shownIn === 'search').length, 10);
   assert.equal(new Set(SEARCH_PAGES.map(page => page.key)).size, SEARCH_PAGES.length);
   // Search-only pages are not sidebar destinations, and every page names one of the sidebar sections.
   for (const page of SEARCH_ONLY) assert.ok(!DESTINATIONS.some(item => item.href === page.href), page.href);

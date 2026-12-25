@@ -87,6 +87,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and the admission bundles of the financial CI lane; identity is fixture bearer tokens, not a login.",
   },
   {
+    id: "venture-round-pack",
+    operation: "Calculate and reopen a venture valuation (GF-M32), its range, a runway (GF-M38) and a customer plan (GF-M31) as stored runs, then request their review",
+    route: "/venture-round-pack",
+    endpoint: "POST /api/control/v1/projects/:id/model-registry/:version/runs · GET /api/control/v1/projects/:id/runs/:run",
+    evidence: "scripts/venture-round-pack-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires the same prepared project as the evidence review: an empty PostgreSQL database, a pinned Python runtime, admission bundles for the three models, and operator-seeded grants. Identities are fixture bearer tokens, not a login.",
+  },
+  {
     id: "evidence-review",
     operation: "Read a result's evidence bundle and reviews, request and record an independent decision for one use, and download and check the approved evidence pack",
     route: "/reviews/bundle",

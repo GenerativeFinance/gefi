@@ -29,6 +29,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/workspace/models", page: "apps/web/src/app/(services)/workspace/models/page.tsx", reader: "ProjectModelRegistry", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/workspace/runs", page: "apps/web/src/app/(services)/workspace/runs/page.tsx", reader: "RunRecordView", call: "GET /v1/projects/{id}/runs/{id}, attempts, receipts, evidence-reviews; POST model-registry runs and replays" },
   { route: "/admin", page: "apps/web/src/app/(workspace)/admin/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
+  { route: "/venture-round-pack", page: "apps/web/src/app/(workspace)/venture-round-pack/page.tsx", reader: "RoundPackView", call: "POST /v1/projects/{id}/model-registry/{version}/runs; GET /v1/projects/{id}/runs, attempts, evidence, receipts" },
   { route: "/reviews/bundle", page: "apps/web/src/app/(workspace)/reviews/bundle/page.tsx", reader: "BundleReviewView", call: "GET, POST /v1/projects/{id}/evidence-reviews; GET /v1/projects/{id}/evidence-exports/{kind}/{id}" },
   { route: "/reviews/cash", page: "apps/web/src/app/(workspace)/reviews/cash/page.tsx", reader: "AuthorizedCashReview", call: "GET /v1/financial/cash-runs/{id}/artifact" },
   { route: "/reviews/record", page: "apps/web/src/app/(workspace)/reviews/record/page.tsx", reader: "GovernanceReviewReader", call: "GET /v1/governance/reviews/{id}" },

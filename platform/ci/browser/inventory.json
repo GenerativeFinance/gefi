@@ -1234,6 +1234,21 @@
       "last_true_pass": null
     },
     {
+      "script": "pilot-shell-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "GEFI_PACK_MODE",
+        "PATH",
+        "PILOT_WEB_PORT"
+      ],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "portfolio-browser-check.mjs",
       "package_script": [
         "test:portfolio-browser"
@@ -1894,6 +1909,17 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-10",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "venture-round-pack-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
       "next_review": null,
       "last_true_pass": null
     },
