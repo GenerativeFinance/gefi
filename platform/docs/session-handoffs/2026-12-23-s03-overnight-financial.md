@@ -1,6 +1,6 @@
 # Overnight Session 03: financial models and financial tests
 
-- **Night of** 23 to 24 December 2026. **Base:** `main` at `a81d26931`. Last updated 24 December 2026.
+- **Night of** 23 to 24 December 2026. **Base:** `main` at `a81d26931`. Last updated 25 December 2026.
 - **Scope:** 55 open issues: #113–#129, #138–#145, #151, #154–#162, #1225–#1245 (15 of them), #1559–#1561, #1563, #1564.
 - **Result: none of the 55 can be closed.** Every fix below is in an open draft PR, and no independent review is recorded.
 
@@ -10,7 +10,7 @@ Passing tests show that the arithmetic and the refusals work as specified, on sy
 
 ## What the owner needs to do
 
-1. **Merge #1970.** It combines 17 PRs, and #2005, which fixes defects in seven of them, is now part of it. Most declaration PRs below wait for it.
+1. **Merge #2112 into the branch of #1970, then merge #1970.** #2112 brings it up to date with `main`. #1970 combines 17 PRs, and #2005, which fixes defects in seven of them, is now part of it. Most declaration PRs below wait for it.
 2. **Merge the other fix PRs into the branches they correct** (table below).
 3. **Merge `main` into #1865, #1867, #1891 and #1923.** When reviewed, their only failures were three page-template tests that #1842 corrected.
 4. **Start the cancelled "Platform / Python" job of #1970 again.** It reached its 15-minute limit; no test had failed. #2082 makes three slow test files faster.
@@ -69,6 +69,8 @@ Each targets the branch of the PR it corrects, except #1988, #1990 and #2011. Th
 | #2092 | #1236 | The same for GF-M57, GF-M58, GF-M71, GF-M72 and GF-M74 |
 | #2093 | #1236 | The same for the extensions of GF-M21, GF-M22, GF-M33, GF-M34, GF-M36, GF-M37 and GF-M69 |
 | #2095 | #1236 | The same for GF-M53, GF-M54, GF-M56 and GF-M61 |
+| #2116 | #1236 | The same for GF-M51, GF-M52, GF-M55, GF-M62 and GF-M63, both versions |
+| #2115 | none | Removes an unused Ruby tool with a published vulnerability, which fails the marketing site check |
 | #2081 | #1236 | GF-M67: equal factor values score zero, `multifactor-ranking-1.1.0` |
 | #2085 | #1236 | GF-M67: no t-statistic for a constant rank correlation, `multifactor-walk-forward-1.1.0`. Based on #2081 |
 | #2086 | #1236 | GF-M87: known findings stay in the overall risk tier, `defi-protocol-risk-1.1.0` |
@@ -105,9 +107,9 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 | #1232 | Example replay inventory held by Session 02 | Owner sets the scope |
 | #1233 | Blocked. No component both allocates compute and meters it | Owner names the component; #1933 now offers one |
 | #1234 | #1848 with #1988 is the reference | Policy for publishing |
-| #1236 | #1845 merged; #1950, #1955, #1991, #2042, #2055, #2069, #2071, #2078, #2079, #2083, #2087, #2090, #2092, #2093, #2095 | Fault lists for GF-M51, GF-M52, GF-M55, GF-M62 and GF-M63, which wait for their new versions in #2036, and for GF-M68 1.1.0 there. GF-M76 (Copilot) has no financial calculation. The other 86 models have at least one list. The merge-blocking check (a CI change, agreed with Session 01); acceptance of the 31 other equivalent faults below; where the records live |
+| #1236 | #1845 merged; #1950, #1955, #1991, #2042, #2055, #2069, #2071, #2078, #2079, #2083, #2087, #2090, #2092, #2093, #2095, #2116 | GF-M76 (Copilot) has no financial calculation. The other 91 models have at least one list, but 141 of the 271 engine files are not in any list. They are mostly evaluators, extensions and helpers; GF-M68 1.1.0 is one of them. The merge-blocking check (a CI change, agreed with Session 01); acceptance of the 40 other equivalent faults below; where the records live |
 | #1237 | Leakage fixtures held by Session 02 | Remaining entry points |
-| #1238 | #1846 with #1990; #2053 for GF-M01; #2070 for GF-M53 | GF-M51 and GF-M63 still use old data without marking it. #2036 is adding new versions of both; #2089 for GF-M69 |
+| #1238 | #1846 with #1990; #2053 for GF-M01; #2070 for GF-M53 | GF-M51 and GF-M63 still use old data without marking it, also in the 1.1.0 versions from #2036; #2089 for GF-M69 |
 | #1240 | #1847 with #1989; #2001 | None found beyond review |
 | #1241 | The owner said on 24 December that the archives do not exist | Owner decides whether to close it as not planned |
 | #1243 | Items 1 to 3 are on `main`; #1845, #1950. Claimed by another session | Rounding policy (#1242) |
@@ -115,7 +117,7 @@ Every fault recorded in #1845, #1950 and #1955 was seeded again: 201 of 201 were
 
 ### Seeded faults
 
-PRs #2042, #2055, #2069, #2071, #2078, #2079, #2083, #2087, #2090, #2092, #2093 and #2095 record 4,151 one-line faults. The quant-engine tests missed 1,846 of them, and evaluation tests caught 218 of those. Every one is now caught except 36 that cannot change a result, as far as this session can show. The owner has accepted 12 of the 36. The faults are chosen, not exhaustive.
+PRs #2042, #2055, #2069, #2071, #2078, #2079, #2083, #2087, #2090, #2092, #2093, #2095 and #2116 record 4,579 one-line faults. The quant-engine tests missed 2,044 of them, and evaluation tests caught 252 of those. Every one is now caught except 45 that cannot change a result, as far as this session can show. The owner has accepted 12 of the 45. The faults are chosen, not exhaustive.
 
 An earlier count in this session said that no test noticed the missed faults. It covered only the quant-engine tests.
 
@@ -135,8 +137,9 @@ An earlier count in this session said that no test noticed the missed faults. It
 | GF-M57, GF-M58 | 3 | Equivalent | By argument, given in each record in #2092 |
 | GF-M21, GF-M33, GF-M34, GF-M36 | 9 | Equivalent | By argument, given in each record in #2093 |
 | GF-M56 | 1 | Equivalent | By argument, given in the record in #2095 |
+| GF-M51, GF-M52, GF-M55, GF-M62, GF-M63 | 9 | Equivalent | By argument, given in each record in #2116 |
 
-On 24 December 2026 the owner accepted the 12 in #2069 and #2071. The other 31 are not accepted yet.
+On 24 December 2026 the owner accepted the 12 in #2069 and #2071. The other 40 are not accepted yet.
 
 ## Defects in versions already on `main`
 
@@ -144,7 +147,7 @@ These versions cannot be edited, so each needs a new version. #2001 pins each of
 
 | Version | Defect | Fix |
 |---|---|---|
-| `cross-sectional-reversion-1.0.0` | A return of `-1` (total loss) causes `ValueError` | `1.1.0` in #2036 |
+| `cross-sectional-reversion-1.0.0` | A return of `-1` (total loss) causes `ValueError` | `1.1.0` in #2036, merged |
 | `credit-oracle-1.0.0` | Decimal overflow | #1477 |
 | `credit-oracle-missing-1.0.0` | The same | none yet |
 | `trade-document-review-1.0.0` | `TypeError` for a list in place of a name | #1977 |
@@ -248,7 +251,7 @@ Still open:
 | Issue | Question |
 |---|---|
 | #1233 | Which component allocates and meters compute. Suggested: the durable job coordinator with the approved cap from #1933 (merged into #1864, not yet on `main`), one job as the billable unit, and the job id as the retry key. Also: what a customer pays after a cancellation or a late invoice, and whether data usage shares the ledger |
-| #1236 | Accept the 31 other equivalent faults listed above; keep the records in `platform/ci/financial-faults/` |
+| #1236 | Accept the 40 other equivalent faults listed above; keep the records in `platform/ci/financial-faults/` |
 | #1229 | Sign off the inventory and turn on enforcement |
 | #1227 | Should a disagreement between references block activation |
 | #1225, #1226 | Which older result layouts count as attempts |
@@ -267,8 +270,12 @@ Still open:
 
 The owner merged #1860, #2070, #2082, #2088, #2091, #2093 and #2094. The nine equivalent faults in #2093 are on `main`, but the owner has not accepted them.
 
-- **#2105 comes first.** #1388 and #2070 each added a declaration, and Git combined their register totals wrongly without a conflict. The financial check fails on `main` until #2105 is merged.
-- **#2107 brings #1970 up to date with `main`.** Merge it into #1970, which also starts a new CI run there. Then merge #1970.
+Later that day the fault lists #2042, #2055, #2069, #2071, #2078, #2083, #2087 and #2095, the fixes #1977, #1980, #1981, #1982, #2065 and #2085, and #1998 and #2036 were merged too. A fix that targeted another PR's branch reaches `main` only with that PR.
+
+- **#2109 is merged.** It corrected the register total and a CI24 test, the two faults on `main` that failed the checks of every open PR.
+- **#2112 brings #1970 up to date with `main`.** Merge it into the branch of #1970, then merge #1970.
+- **#1847 waits for #1970.** Session 01 then adds the missing replay rows for every declared version at once.
+- **Evidence review stack, from the top down:** #2044, #2032, #2025, #1993, #1932, #1926, #1919, #1899, then #1854 into `main`. The upper four contain the current `main`; the conflicts in the lower ones go away as the stack merges down.
 - **#1987** now goes to `main`, because #1870 is merged.
 - #2008, #2017, #2036 and #2053 conflict in the register. They need a refresh after #1970.
 
