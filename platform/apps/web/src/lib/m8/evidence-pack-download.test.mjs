@@ -134,7 +134,8 @@ test("a corrupted or unsafe archive is rejected by the reader", () => {
 });
 
 const runway = { kind: "valuation_run", id: "run-1" };
-const answer = (built, headers = {}) => new Response(built.archive, { headers: { "content-type": "application/x-tar", "x-content-sha256": built.sha256, ...headers } });
+const answer = (built, headers = {}) => new Response(built.archive, { headers: { "content-type": "application/x-tar", "x-content-sha256": built.sha256,
+  ...(built.contentsSha256 && { "x-contents-sha256": built.contentsSha256 }), ...headers } });
 
 test("a pack is offered only when its bytes, contents and bundle are the ones shown", async () => {
   const built = await pack();
@@ -142,7 +143,10 @@ test("a pack is offered only when its bytes, contents and bundle are the ones sh
   const offered = await downloadPack("project-1", runway, "numerical_validation", "b".repeat(64), async (path) => { paths.push(path); return answer(built); });
   assert.deepEqual(paths, ["/v1/projects/project-1/evidence-exports/valuation_run/run-1?scope=numerical_validation"]);
   assert.deepEqual([offered.kind, offered.anchored, sha(offered.bytes), offered.fileName, offered.command],
-    ["verified", false, built.sha256, "evidence-bbbbbbbbbbbbbbbb.tar", "pnpm evidence:verify evidence-bbbbbbbbbbbbbbbb.tar"]);
+    ["verified", true, built.sha256, "evidence-bbbbbbbbbbbbbbbb.tar", `pnpm evidence:verify evidence-bbbbbbbbbbbbbbbb.tar --contents-sha256 ${built.contentsSha256}`]);
+  // An API that sends no contents digest: the pack is offered, and marked as not anchored.
+  const unanchored = await downloadPack("project-1", runway, "numerical_validation", "b".repeat(64), async () => answer({ archive: built.archive, sha256: built.sha256 }));
+  assert.deepEqual([unanchored.kind, unanchored.anchored], ["verified", false]);
 
   const damaged = built.archive.slice();
   damaged[Buffer.from(damaged).toString("latin1").indexOf('{"run":"r1"}') + 8] = "2".charCodeAt(0);
@@ -150,6 +154,8 @@ test("a pack is offered only when its bytes, contents and bundle are the ones sh
     ["bundle_changed", "c".repeat(64), async () => answer(built)],
     ["digest_mismatch", "b".repeat(64), async () => answer({ ...built, archive: damaged })],
     ["refused", "b".repeat(64), async () => answer({ archive: damaged, sha256: sha(damaged) })],
+    ["refused", "b".repeat(64), async () => answer(built, { "x-contents-sha256": "c".repeat(64) })],
+    ["refused", "b".repeat(64), async () => answer(built, { "x-contents-sha256": "not-a-digest" })],
     ["unavailable", "b".repeat(64), async () => { throw new TypeError("network"); }],
     ["unavailable", "b".repeat(64), async () => new Response(new ReadableStream({ pull(controller) { controller.error(new Error("cut")); } }), { headers: { "x-content-sha256": built.sha256 } })],
   ]) {
@@ -158,20 +164,32 @@ test("a pack is offered only when its bytes, contents and bundle are the ones sh
   }
 });
 
-// The page reaches the export route through the web proxy. It passes the byte digest, not the contents digest.
-test("the web proxy passes a whole archive with its byte digest and drops the contents digest", async (t) => {
+// The page reaches the export route through the web proxy.
+test("the web proxy passes a whole archive with its byte digest and its contents digest", async (t) => {
   const built = await pack();
-  t.mock.method(globalThis, "fetch", async () => answer(built, { "x-contents-sha256": built.contentsSha256, etag: `"sha256-${built.sha256}"`,
+  let extra = {};
+  t.mock.method(globalThis, "fetch", async () => answer(built, { ...extra, etag: `"sha256-${built.sha256}"`,
     "content-disposition": 'attachment; filename="evidence-bbbbbbbbbbbbbbbb.tar"' }));
   const path = "v1/projects/project-1/evidence-exports/valuation_run/run-1";
-  const response = await forwardControlRequest(new Request(`http://web.test/api/control/${path}?scope=paper_use`), path.split("/"),
-    { GEFI_MODE: "demo", API_INTERNAL_URL: "http://control.test" });
+  const through = (target = path, method = "GET") => forwardControlRequest(new Request(`http://web.test/api/control/${target}?scope=paper_use`, { method }),
+    target.split("/"), { GEFI_MODE: "demo", API_INTERNAL_URL: "http://control.test" });
+  const response = await through();
   assert.deepEqual(Object.fromEntries(response.headers), { "cache-control": "no-store", "content-type": "application/x-tar",
-    etag: `"sha256-${built.sha256}"`, "x-content-sha256": built.sha256 });
-  assert.equal((await checkArchive(response)).kind, "verified");
+    etag: `"sha256-${built.sha256}"`, "x-content-sha256": built.sha256, "x-contents-sha256": built.contentsSha256 });
+  const received = await checkArchive(response);
+  assert.deepEqual([received.kind, received.contentsSha256], ["verified", built.contentsSha256]);
+
+  // Only the export route's reads, and only a digest.
+  for (const [target, method] of [["v1/projects/project-1/evidence-reviews", "GET"], ["v1/projects/project-1/runs/valuation_run/run-1", "GET"], [path, "POST"]]) {
+    assert.equal((await through(target, method)).headers.has("x-contents-sha256"), false, `${method} ${target}`);
+  }
+  extra = { "x-contents-sha256": "not-a-digest" };
+  assert.equal((await through()).headers.has("x-contents-sha256"), false);
 });
 
 test("the verifier command names the file as the export route does", () => {
-  assert.equal(verifierCommand("0123456789abcdef".repeat(4)), "pnpm evidence:verify evidence-0123456789abcdef.tar");
-  assert.throws(() => verifierCommand("pack.tar; rm -rf ~"));
+  const contents = "c".repeat(64);
+  assert.equal(verifierCommand("0123456789abcdef".repeat(4), contents), `pnpm evidence:verify evidence-0123456789abcdef.tar --contents-sha256 ${contents}`);
+  assert.throws(() => verifierCommand("pack.tar; rm -rf ~", contents));
+  assert.throws(() => verifierCommand("0123456789abcdef".repeat(4), "x; rm -rf ~"));
 });
