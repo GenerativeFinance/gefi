@@ -62,6 +62,22 @@ class MarketReplayFundingTests(unittest.TestCase):
             self.assertEqual(r['windows'][1]['status'], 'excluded_after_equity_exhaustion')
             self.assertIsNone(r['linkedWindowReturnFraction'])
 
+    def test_a_change_in_a_carried_account_between_windows_withholds_the_linked_return(self):
+        plan, (up, down) = fixture(), rows()
+        key = schedule_digest(plan)
+        # 100 to 110, then 55 to 60.50: +21% window by window, while the account went from 100 to 60.50.
+        for opening, closing, gap in (('5500', '6050', '-5500'), ('11001', '12101', '1')):
+            r = audit_replay_windows(plan, key, [up, {**down, 'openingEquityMinor': opening, 'closingEquityMinor': closing}])
+            self.assertEqual((r['status'], r['linkedWindowReturnFraction']), ('carried_equity_unexplained', None))
+            self.assertEqual([w.get('carriedEquityGapMinor') for w in r['windows']], [None, gap])
+            self.assertEqual([w['status'] for w in r['windows']], ['scored', 'scored'])
+
+    def test_separate_cash_starts_may_open_at_any_equity(self):
+        plan, (up, down) = fixture(), rows()
+        plan['replay'][1]['openingMode'] = 'cash_only'
+        r = audit_replay_windows(plan, schedule_digest(plan), [up, {**down, 'openingPositionReceiptId': None, 'openingEquityMinor': '5000', 'closingEquityMinor': '4500'}])
+        self.assertEqual((r['status'], r['linkedWindowReturnFraction']), ('complete', {'numerator': '-1', 'denominator': '100'}))
+
     def test_exact_literal_fee_and_lot_controls_avoid_unfunded_shares(self):
         c = cash()
         r = funded_buy_quantity(c)
