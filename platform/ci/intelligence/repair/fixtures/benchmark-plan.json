@@ -1,0 +1,20 @@
+{
+  "schema": "gefi.ci-intel.repair-benchmark-plan.v1",
+  "scope": "synthetic_holdout_no_training",
+  "budget_candidates": 1,
+  "baseline": "most_recent_candidate",
+  "candidate": "reviewed_correction_with_current_locator",
+  "metrics": ["exact_decision_accuracy", "known_failed_suggestion_count", "wrong_suggestion_count", "unresolved_repair_count"],
+  "human_resolution_time": "unmeasured",
+  "candidate_order": "listed order, newest first",
+  "cases": [
+    {"id": "newest-merge", "candidates": [["new", "merged", "current"], ["gold", "verified", "current"]], "expected": "gold"},
+    {"id": "known-failure", "candidates": [["bad", "failed", "current"], ["gold", "verified", "current"]], "expected": "gold"},
+    {"id": "proposed-only", "candidates": [["new", "proposed", "current"]], "expected": null},
+    {"id": "revoked", "candidates": [["old", "verified", "revoked"]], "expected": null},
+    {"id": "stale-then-valid", "candidates": [["old", "verified", "stale"], ["gold", "verified", "current"]], "expected": "gold"},
+    {"id": "already-correct", "candidates": [["gold", "verified", "current"]], "expected": "gold"},
+    {"id": "negative-only", "candidates": [["bad", "failed", "current"]], "expected": null},
+    {"id": "wrong-symbol", "candidates": [["other", "verified", "other_symbol"], ["gold", "verified", "current"]], "expected": "gold"}
+  ]
+}

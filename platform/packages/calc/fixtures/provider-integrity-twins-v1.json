@@ -1,0 +1,841 @@
+{
+ "schema": "gefi-provider-integrity-twins-v1",
+ "issue": "#1238",
+ "rows": [
+  {
+   "entry": "cash.project_cash",
+   "family": "control",
+   "python": "used",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-01-01",
+    "horizonMonths": 4,
+    "openingCashMinor": "10000",
+    "thresholdMinor": "0",
+    "monthlyReceiptsMinor": "1000",
+    "monthlyPaymentsMinor": "4000",
+    "growthPpm": 0,
+    "collectionDelayDays": 0,
+    "events": []
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-01-01",
+    "horizonMonths": 4,
+    "openingCashMinor": "10000",
+    "thresholdMinor": "0",
+    "monthlyReceiptsMinor": "1000",
+    "monthlyPaymentsMinor": "4000",
+    "growthPpm": 0,
+    "collectionDelayDays": 0,
+    "events": [
+     {
+      "id": "ctl",
+      "date": "2026-02-15",
+      "amountMinor": "-500",
+      "currency": "USD"
+     }
+    ]
+   }
+  },
+  {
+   "entry": "cash.project_cash",
+   "family": "stale",
+   "python": "not_applicable",
+   "reason": "no observation date or age field: freshness is checked by callers (runway sourceObservedOn)"
+  },
+  {
+   "entry": "cash.project_cash",
+   "family": "currency_geography",
+   "python": "refused:CURRENCY_MISMATCH",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-01-01",
+    "horizonMonths": 4,
+    "openingCashMinor": "10000",
+    "thresholdMinor": "0",
+    "monthlyReceiptsMinor": "1000",
+    "monthlyPaymentsMinor": "4000",
+    "growthPpm": 0,
+    "collectionDelayDays": 0,
+    "events": []
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-01-01",
+    "horizonMonths": 4,
+    "openingCashMinor": "10000",
+    "thresholdMinor": "0",
+    "monthlyReceiptsMinor": "1000",
+    "monthlyPaymentsMinor": "4000",
+    "growthPpm": 0,
+    "collectionDelayDays": 0,
+    "events": [
+     {
+      "id": "ctl",
+      "date": "2026-02-15",
+      "amountMinor": "-500",
+      "currency": "EUR"
+     }
+    ]
+   }
+  },
+  {
+   "entry": "cash.project_cash",
+   "family": "conflicting_providers",
+   "python": "refused:EVENT_ID",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-01-01",
+    "horizonMonths": 4,
+    "openingCashMinor": "10000",
+    "thresholdMinor": "0",
+    "monthlyReceiptsMinor": "1000",
+    "monthlyPaymentsMinor": "4000",
+    "growthPpm": 0,
+    "collectionDelayDays": 0,
+    "events": [
+     {
+      "id": "ctl",
+      "date": "2026-02-15",
+      "amountMinor": "-500",
+      "currency": "USD"
+     }
+    ]
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-01-01",
+    "horizonMonths": 4,
+    "openingCashMinor": "10000",
+    "thresholdMinor": "0",
+    "monthlyReceiptsMinor": "1000",
+    "monthlyPaymentsMinor": "4000",
+    "growthPpm": 0,
+    "collectionDelayDays": 0,
+    "events": [
+     {
+      "id": "ctl",
+      "date": "2026-02-15",
+      "amountMinor": "-500",
+      "currency": "USD"
+     },
+     {
+      "id": "ctl",
+      "date": "2026-02-15",
+      "amountMinor": "-900",
+      "currency": "USD"
+     }
+    ]
+   }
+  },
+  {
+   "entry": "cash.project_cash",
+   "family": "altered_history",
+   "python": "not_applicable",
+   "reason": "one projection per call: no earlier origin or vintage in the input to compare against"
+  },
+  {
+   "entry": "cash.project_cash",
+   "family": "missing_observation",
+   "python": "not_applicable",
+   "reason": "receipts and payments are monthly rates, not an observation series; a missing required field is refused by the field check before any value is read"
+  },
+  {
+   "entry": "cash.project_cash",
+   "family": "provider_fallback",
+   "python": "used",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-01-01",
+    "horizonMonths": 4,
+    "openingCashMinor": "10000",
+    "thresholdMinor": "0",
+    "monthlyReceiptsMinor": "1000",
+    "monthlyPaymentsMinor": "4000",
+    "growthPpm": 0,
+    "collectionDelayDays": 0,
+    "events": []
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-01-01",
+    "horizonMonths": 4,
+    "openingCashMinor": "10000",
+    "thresholdMinor": "0",
+    "monthlyReceiptsMinor": "1200",
+    "monthlyPaymentsMinor": "4000",
+    "growthPpm": 0,
+    "collectionDelayDays": 0,
+    "events": []
+   }
+  },
+  {
+   "entry": "runway.plan_runway",
+   "family": "control",
+   "python": "used",
+   "reference": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1000",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2025-12-28",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   },
+   "mutated": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1000",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [
+     {
+      "id": "seed",
+      "date": "2026-02-01",
+      "amountMinor": "5000"
+     }
+    ],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2025-12-28",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   }
+  },
+  {
+   "entry": "runway.plan_runway",
+   "family": "stale",
+   "python": "refused:STALE_INPUT",
+   "reference": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1000",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2025-12-28",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   },
+   "mutated": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1000",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2024-12-31",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   }
+  },
+  {
+   "entry": "runway.plan_runway",
+   "family": "currency_geography",
+   "python": "refused:CURRENCY_MISMATCH",
+   "reference": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1000",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2025-12-28",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   },
+   "mutated": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1000",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": [
+      {
+       "id": "fx",
+       "date": "2026-02-15",
+       "amountMinor": "-500",
+       "currency": "EUR"
+      }
+     ]
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2025-12-28",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   }
+  },
+  {
+   "entry": "runway.plan_runway",
+   "family": "conflicting_providers",
+   "python": "refused:FUNDING_ID",
+   "reference": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1000",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [
+     {
+      "id": "seed",
+      "date": "2026-02-01",
+      "amountMinor": "5000"
+     }
+    ],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2025-12-28",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   },
+   "mutated": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1000",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [
+     {
+      "id": "seed",
+      "date": "2026-02-01",
+      "amountMinor": "5000"
+     },
+     {
+      "id": "seed",
+      "date": "2026-02-01",
+      "amountMinor": "7000"
+     }
+    ],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2025-12-28",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   }
+  },
+  {
+   "entry": "runway.plan_runway",
+   "family": "altered_history",
+   "python": "not_applicable",
+   "reason": "one projection per call: no earlier origin or vintage in the input to compare against"
+  },
+  {
+   "entry": "runway.plan_runway",
+   "family": "missing_observation",
+   "python": "not_applicable",
+   "reason": "recurring receipts and payments are monthly rates, not an observation series"
+  },
+  {
+   "entry": "runway.plan_runway",
+   "family": "provider_fallback",
+   "python": "used",
+   "reference": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1000",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2025-12-28",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   },
+   "mutated": {
+    "cash": {
+     "currency": "USD",
+     "minorDigits": 2,
+     "startDate": "2026-01-01",
+     "horizonMonths": 3,
+     "openingCashMinor": "10000",
+     "thresholdMinor": "5000",
+     "monthlyReceiptsMinor": "1200",
+     "monthlyPaymentsMinor": "3000",
+     "growthPpm": 0,
+     "collectionDelayDays": 0,
+     "events": []
+    },
+    "hires": [],
+    "funding": [],
+    "fundingScenarioId": "base",
+    "sourceObservedOn": "2025-12-26",
+    "maxAgeDays": 7,
+    "stalePolicy": "block"
+   }
+  },
+  {
+   "entry": "working_capital.working_capital_period",
+   "family": "control",
+   "python": "used",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-04-01",
+    "endExclusive": "2026-05-01",
+    "opening": {
+     "receivablesMinor": "1000",
+     "inventoryMinor": "2000",
+     "payablesMinor": "500"
+    },
+    "creditSalesMinor": "3000",
+    "collectionsMinor": "2500",
+    "receivableWriteoffsMinor": "100",
+    "inventoryPurchasesMinor": "1500",
+    "costOfSalesMinor": "1800",
+    "inventoryWritedownsMinor": "50",
+    "creditPurchasesMinor": "1000",
+    "supplierPaymentsMinor": "800"
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-04-01",
+    "endExclusive": "2026-05-01",
+    "opening": {
+     "receivablesMinor": "1000",
+     "inventoryMinor": "2000",
+     "payablesMinor": "500"
+    },
+    "creditSalesMinor": "3000",
+    "collectionsMinor": "2600",
+    "receivableWriteoffsMinor": "100",
+    "inventoryPurchasesMinor": "1500",
+    "costOfSalesMinor": "1800",
+    "inventoryWritedownsMinor": "50",
+    "creditPurchasesMinor": "1000",
+    "supplierPaymentsMinor": "800"
+   }
+  },
+  {
+   "entry": "working_capital.working_capital_period",
+   "family": "stale",
+   "python": "not_applicable",
+   "reason": "period aggregates carry no observation date or age"
+  },
+  {
+   "entry": "working_capital.working_capital_period",
+   "family": "currency_geography",
+   "python": "not_applicable",
+   "reason": "one currency for the whole period: no per-observation currency to disagree with it"
+  },
+  {
+   "entry": "working_capital.working_capital_period",
+   "family": "conflicting_providers",
+   "python": "not_applicable",
+   "reason": "named period aggregates, not keyed rows: a second source cannot be expressed"
+  },
+  {
+   "entry": "working_capital.working_capital_period",
+   "family": "altered_history",
+   "python": "not_applicable",
+   "reason": "one period per call: no earlier origin to compare against"
+  },
+  {
+   "entry": "working_capital.working_capital_period",
+   "family": "missing_observation",
+   "python": "refused:MISSING_OBSERVATION",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-04-01",
+    "endExclusive": "2026-05-01",
+    "opening": {
+     "receivablesMinor": "1000",
+     "inventoryMinor": "2000",
+     "payablesMinor": "500"
+    },
+    "creditSalesMinor": "3000",
+    "collectionsMinor": "2500",
+    "receivableWriteoffsMinor": "100",
+    "inventoryPurchasesMinor": "1500",
+    "costOfSalesMinor": "1800",
+    "inventoryWritedownsMinor": "50",
+    "creditPurchasesMinor": "1000",
+    "supplierPaymentsMinor": "800"
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-04-01",
+    "endExclusive": "2026-05-01",
+    "opening": {
+     "receivablesMinor": "1000",
+     "inventoryMinor": "2000",
+     "payablesMinor": "500"
+    },
+    "creditSalesMinor": "3000",
+    "collectionsMinor": null,
+    "receivableWriteoffsMinor": "100",
+    "inventoryPurchasesMinor": "1500",
+    "costOfSalesMinor": "1800",
+    "inventoryWritedownsMinor": "50",
+    "creditPurchasesMinor": "1000",
+    "supplierPaymentsMinor": "800"
+   }
+  },
+  {
+   "entry": "working_capital.working_capital_period",
+   "family": "provider_fallback",
+   "python": "used",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-04-01",
+    "endExclusive": "2026-05-01",
+    "opening": {
+     "receivablesMinor": "1000",
+     "inventoryMinor": "2000",
+     "payablesMinor": "500"
+    },
+    "creditSalesMinor": "3000",
+    "collectionsMinor": "2500",
+    "receivableWriteoffsMinor": "100",
+    "inventoryPurchasesMinor": "1500",
+    "costOfSalesMinor": "1800",
+    "inventoryWritedownsMinor": "50",
+    "creditPurchasesMinor": "1000",
+    "supplierPaymentsMinor": "800"
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2026-04-01",
+    "endExclusive": "2026-05-01",
+    "opening": {
+     "receivablesMinor": "1000",
+     "inventoryMinor": "2000",
+     "payablesMinor": "500"
+    },
+    "creditSalesMinor": "3000",
+    "collectionsMinor": "2400",
+    "receivableWriteoffsMinor": "100",
+    "inventoryPurchasesMinor": "1500",
+    "costOfSalesMinor": "1800",
+    "inventoryWritedownsMinor": "50",
+    "creditPurchasesMinor": "1000",
+    "supplierPaymentsMinor": "800"
+   }
+  },
+  {
+   "entry": "working_capital.schedule_collections",
+   "family": "control",
+   "python": "used",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1000",
+      "currency": "USD"
+     }
+    ]
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1000",
+      "currency": "USD"
+     },
+     {
+      "id": "ctl",
+      "dueDate": "2026-03-01",
+      "unpaidMinor": "300",
+      "currency": "USD"
+     }
+    ]
+   }
+  },
+  {
+   "entry": "working_capital.schedule_collections",
+   "family": "stale",
+   "python": "not_applicable",
+   "reason": "invoices carry no observation date or age; asOfDate is the decision date"
+  },
+  {
+   "entry": "working_capital.schedule_collections",
+   "family": "currency_geography",
+   "python": "refused:CURRENCY_MISMATCH",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1000",
+      "currency": "USD"
+     }
+    ]
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1000",
+      "currency": "USD"
+     },
+     {
+      "id": "ctl",
+      "dueDate": "2026-03-01",
+      "unpaidMinor": "300",
+      "currency": "EUR"
+     }
+    ]
+   }
+  },
+  {
+   "entry": "working_capital.schedule_collections",
+   "family": "conflicting_providers",
+   "python": "refused:INVOICE_ID",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1000",
+      "currency": "USD"
+     },
+     {
+      "id": "ctl",
+      "dueDate": "2026-03-01",
+      "unpaidMinor": "300",
+      "currency": "USD"
+     }
+    ]
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1000",
+      "currency": "USD"
+     },
+     {
+      "id": "ctl",
+      "dueDate": "2026-03-01",
+      "unpaidMinor": "300",
+      "currency": "USD"
+     },
+     {
+      "id": "ctl",
+      "dueDate": "2026-03-01",
+      "unpaidMinor": "500",
+      "currency": "USD"
+     }
+    ]
+   }
+  },
+  {
+   "entry": "working_capital.schedule_collections",
+   "family": "altered_history",
+   "python": "not_applicable",
+   "reason": "one schedule per call: no earlier origin to compare against"
+  },
+  {
+   "entry": "working_capital.schedule_collections",
+   "family": "missing_observation",
+   "python": "flagged",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1000",
+      "currency": "USD"
+     },
+     {
+      "id": "ctl",
+      "dueDate": "2026-03-01",
+      "unpaidMinor": "300",
+      "currency": "USD"
+     }
+    ]
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1000",
+      "currency": "USD"
+     },
+     {
+      "id": "ctl",
+      "dueDate": null,
+      "unpaidMinor": "300",
+      "currency": "USD"
+     }
+    ]
+   }
+  },
+  {
+   "entry": "working_capital.schedule_collections",
+   "family": "provider_fallback",
+   "python": "used",
+   "reference": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1000",
+      "currency": "USD"
+     }
+    ]
+   },
+   "mutated": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-02-01",
+    "endExclusive": "2026-04-01",
+    "delayDays": 0,
+    "invoices": [
+     {
+      "id": "a",
+      "dueDate": "2026-02-15",
+      "unpaidMinor": "1100",
+      "currency": "USD"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -18,6 +18,8 @@ verified envelope (#1618) → redacted payload (#1617) → Queue.enqueue(message
                                            replay_dead_letter(operator, reason) ─► audit (append-only)
 ```
 
+`intake.Intake` ([INTAKE.md](INTAKE.md)) runs these steps with the nonce and the message in one transaction.
+
 The isolation spec proposed in #1667 has a Cloudflare Queue (`gefi-intel-ingest`) with one consumer and a D1 database.
 Cloudflare Queues deliver at least once, so the consumer must be idempotent by itself; that is what this module
 provides. Its tables use only SQLite features D1 also supports (primary keys, `ON CONFLICT`, triggers, transactions).
@@ -34,8 +36,9 @@ No D1 run has been done.
 | Crash between writes | Records, checkpoint, message state and audit entry are committed in one `BEGIN IMMEDIATE` transaction. A process killed inside it (tested with `os._exit` after the record write and after the checkpoint write) leaves no record and no checkpoint, and the message stays `pending`. |
 | Concurrent workers | The handler runs outside the transaction. Completion, retry and dead-letter writes require a `pending` message with both the same attempt count and the same operator replay count. A worker that loses the race gets `lost_race` and writes nothing, even if operator replay reset the attempt count to a previously used value. |
 | Bounded retries | `Retryable` and unexpected handler errors retry after `backoff(n) = min(cap, base · 2^(n−1))`. At `max_attempts` the message is dead-lettered (`retries_exhausted`). Defaults: 5 attempts, 30 s base, 1 h cap. |
+| A handler that kills its process | The start is committed before the handler runs. A start with no outcome after `handler_lease` (900 s) is a lost worker: it uses one attempt and is audited as `worker_lost`. At `max_attempts` the message is dead-lettered (`worker_lost`). Messages without a start in progress go first, so one bad message does not hold up the others. Set the lease above the longest handler run: a slower worker that is still alive gets `lost_race`. |
 | Poison | `Poison`, invalid handler output (not a list of `Record`s, bad or duplicate keys, NaN, non-JSON) or a record conflict dead-letters at once. |
-| Operator replay | `replay_dead_letter(message_id, actor, reason)` needs a named operator (not `system`) and a one-line reason of 8–500 characters. It resets the attempt budget and is written to the audit log in the same transaction. |
+| Operator replay | `replay_dead_letter(message_id, actor, reason)` needs a named operator (not `system`) and a one-line reason of 8–500 characters. A reason or name that looks like a credential is refused, because the audit log cannot be corrected. It resets the attempt budget and is written to the audit log in the same transaction. |
 | Audit | Every transition is appended to `audit`. Triggers abort any `UPDATE` or `DELETE` on it. |
 
 ## Handler contract

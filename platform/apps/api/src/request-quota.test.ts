@@ -56,13 +56,15 @@ describe("request quota", () => {
       store.models.length = 0;
       store.organizations.push({ id: org, name: "Synthetic", slug: org, createdAt: new Date() });
       store.users.push({ id: "u1", email: "a@synthetic.test", displayName: "A", identitySubject: "github|1", disabledAt: null, createdAt: new Date() });
-      store.memberships.push({ id: "m1", organizationId: org, userId: "u1", role: "owner", createdAt: new Date() });
+      store.memberships.push({ id: "m1", organizationId: org, userId: "u1", role: "owner", createdAt: new Date(), removedAt: null });
       const security: ApiSecurity = { mode: "authenticated", audience: "gefi-api:user:test", identityEnvironment: "dev", quota, verifyIdentity: async () => ({ active: true, credential_type: "user",
         claims: { iss: "https://github.com", sub: "github|1", aud: "gefi-api:user:test", iat: seconds() - 1, exp: seconds() + 60 } }) };
       // The memory repository serves the demo only. This one stands in for PostgreSQL, whose suites cover its transactions.
-      const app = createApp({ kind: "postgres", transaction: async (_tenant: string, work: (state: MemoryStore) => Promise<unknown>) => work(store) } as unknown as Repository, org, security);
+      const app = createApp({ kind: "postgres", transaction: async (_tenant: string, work: (state: MemoryStore) => Promise<unknown>) => work(store),
+        administerMembers: async (_tenant: string, work: (state: MemoryStore, provision: () => Promise<never>) => Promise<unknown>) => work(store, async () => { throw new Error("unused"); }) } as unknown as Repository, org, security);
       const call = (method: string, body?: object) => app.request("/v1/models", { method, headers: { authorization: "Bearer gho_synthetic", "content-type": "application/json" }, body: body && JSON.stringify(body) });
-      return { store, call, ai: () => app.request("/v1/ai/no-such-tool", { method: "POST", headers: { authorization: "Bearer gho_synthetic", "content-type": "application/json" }, body: "{}" }), create: (n: number) => call("POST", { organizationId: org, name: `Model ${n}` }) };
+      const accept = () => app.request("/v1/invitations/acceptances", { method: "POST", headers: { authorization: "Bearer gho_synthetic", "content-type": "application/json" }, body: JSON.stringify({ token: "x" }) });
+      return { store, call, accept, ai: () => app.request("/v1/ai/no-such-tool", { method: "POST", headers: { authorization: "Bearer gho_synthetic", "content-type": "application/json" }, body: "{}" }), create: (n: number) => call("POST", { organizationId: org, name: `Model ${n}` }) };
     };
     const [first, second] = [setup(orgs[0]), setup(orgs[1])];
     const answers = await Promise.all(Array.from({ length: 12 }, (_, n) => first.create(n)));
@@ -73,5 +75,9 @@ describe("request quota", () => {
     const audited = first.store.auditEvents.length, flood = await Promise.all(Array.from({ length: 5 }, () => first.ai()));
     expect([flood.map(answer => answer.status), first.store.auditEvents.length - audited]).toEqual([Array(5).fill(429), 0]);
     expect([(await first.call("GET")).status, (await second.create(1)).status]).toEqual([200, 201]);
+    // Someone who tries invitation codes meets the same limit, and uses none of the institution's.
+    const [quiet, tries] = [setup(orgs[1]), await Promise.all(Array.from({ length: 6 }, () => second.accept()))];
+    expect(tries.map(answer => answer.status === 429)).toEqual([false, false, false, true, true, true]);
+    expect((await quiet.create(2)).status).toBe(201);
   });
 });

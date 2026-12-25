@@ -58,6 +58,8 @@ The validator enforces these rules. Each rule has a finding code, and the test f
   root `wrangler.jsonc` and `playground/apps/api/wrangler.toml`.
 - It collects Worker names (all environments), service targets, D1, R2, Vectorize and Queue names, D1, KV and
   Hyperdrive IDs, route hosts, zone names and `http(s)` hosts in `vars`.
+- Evidence compares the scanned path set with the named commit's tree and hashes the same bytes it parses.
+  A missing, substituted or extra configuration prevents exact attribution.
 - Placeholders such as `REPLACE_WITH_*` and all-zero IDs are skipped.
 - An empty inventory or an unreadable config is a finding, because separation that cannot be shown is not assumed.
 

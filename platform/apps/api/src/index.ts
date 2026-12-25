@@ -2,6 +2,10 @@ import {registerGroundedRoutes,type GroundedOptions} from "./generative/routes.j
 import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
 import { registerProjectNameRoutes } from "./project-names.js";
+import { registerProjectRoutes } from "./project-routes.js";
+import { registerModelVersionRoutes } from "./model-version-routes.js";
+import { registerProjectGrantRoutes } from "./project-grant-routes.js";
+import { registerMemberRoutes } from "./member-routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import { registerCashRoutes } from "./cash-routes.js";
@@ -14,7 +18,7 @@ import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isEvidenceAdoptionRoute, isJobObservationRoute, isProjectEvidenceRoute, isValuationRunRoute, type ApiSecurity, type Principal } from "./authorization.js";
+import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationRunRoute, type ApiSecurity, type Principal, type VerifiedIdentity } from "./authorization.js";
 import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
@@ -24,7 +28,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
 import { z } from "zod";
 import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
-import { memoryRepository, type Repository, type MemoryStore } from "@gefi/db";
+import { appendAuditEvent } from "@gefi/audit-events";
+import { memoryRepository, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
   createBudget,
@@ -54,6 +59,9 @@ export type AppEnv = {
     store: MemoryStore;
     tenantId: string | null;
     principal: Principal | null;
+    /** Set for `POST /v1/invitations/acceptances` only, whose caller has no membership yet. */
+    identity?: VerifiedIdentity;
+    provisionInvitedUser?: ProvisionInvitedUser;
   };
 };
 
@@ -109,7 +117,7 @@ export function createApp(
     const id=randomUUID(),status=c.res.status;
     try {
       await repository.transaction(tenantId,async store=>{
-        store.auditEvents.push({id,organizationId:principal.organizationId,actorId:principal.userId,kind:"ai.request.rejected",subjectType:"tool_call",subjectId:id,payload:{method:c.req.method,path:c.req.path.slice(0,256),httpStatus:status,...(status===413?{requestBodyLimitBytes:256*1024,artifactLimitBytes:4*1024*1024}:{})},createdAt:new Date()});
+        appendAuditEvent(store,{id,organizationId:principal.organizationId,actorId:principal.userId,kind:"ai.request.rejected",subjectType:"tool_call",subjectId:id,payload:{method:c.req.method,path:c.req.path.slice(0,256),httpStatus:status,...(status===413?{requestBodyLimitBytes:256*1024,artifactLimitBytes:4*1024*1024}:{})}});
       });
       c.header("X-GeFi-Audit-ID",id);
     }catch{console.error("tool rejection audit unavailable");}
@@ -122,13 +130,29 @@ export function createApp(
       if(c.req.method==='POST'&&c.req.path==='/v1/billing/webhook'){await next();return;}
       let delegated=false;
       const managedAcceptance=c.req.method==='POST'&&/^\/v1\/federation\/rounds\/[^/]+\/aggregate$/.test(c.req.path);
-      let subject: string | null = null;
+      let subject: string | null = null, identity: VerifiedIdentity | null = null;
       const participantRequest = !demo && c.req.method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(c.req.path) && (c.req.header("authorization") ?? "").startsWith("Participant ");
       if (!demo && !participantRequest) {
         if (!security || security.mode !== "authenticated") throw new AccessError(503,"identity_verifier_required");
-        subject = await verifiedSubject(c.req.raw, security);
+        identity = await verifiedIdentity(c.req.raw, security);
+        subject = identity.subject;
       }
-      await repository.transaction(tenantId, async (store) => {
+      const administers = isProjectAdministrationRoute(c.req.method, c.req.path);
+      if (administers && !repository.administer) throw new AccessError(503, "project_access_unavailable");
+      const joins = isInvitationAcceptanceRoute(c.req.method, c.req.path), membership = joins || isMemberAdministrationRoute(c.req.method, c.req.path);
+      if (membership && !repository.administerMembers) throw new AccessError(503, "member_administration_unavailable");
+      await repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!(tenantId, async (store: MemoryStore, provision?: ProvisionInvitedUser) => {
+        if (joins && identity) {
+          // Not a member yet, so nothing of the institution's: its own allowance must not depend on who tries a code.
+          const wait = security?.mode === "authenticated" ? security.quota?.take({ userId: identity.subject, organizationId: `invitation ${identity.subject}` }) : null;
+          if (wait) throw new AccessError(429, "too_many_requests", wait);
+          c.set("store", store); c.set("tenantId", tenantId); c.set("principal", null);
+          c.set("identity", identity); c.set("provisionInvitedUser", provision);
+          await next();
+          if (c.error) throw c.error;
+          if (c.res.status >= 400) throw new RequestRollback();
+          return;
+        }
         if (subject && tenantId) checkBrowserSession(store, c.req, subject, tenantId);
         const principal = subject && tenantId ? currentPrincipal(store, subject, tenantId) : null;
         if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
@@ -139,7 +163,7 @@ export function createApp(
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -202,8 +226,7 @@ export function createApp(
       createdAt: new Date(),
     };
     store.organizations.push(org);
-    store.auditEvents.push({
-      id: randomUUID(),
+    appendAuditEvent(store, {
       organizationId: org.id,
       actorId: "system",
       kind: "organization.created",
@@ -354,10 +377,14 @@ export function createApp(
   registerGovernanceRoutes(app,repository,tenantId,governance);
   registerCashRoutes(app, repository, tenantId, cash);
   registerProjectModelRoutes(app, repository, cash, bundles, valuations);
+  registerModelVersionRoutes(app, repository, valuations);
   // Before the generic project evidence route, which would otherwise match this path.
   registerJobObservationRoutes(app, repository);
   registerProjectEvidenceRoutes(app, repository);
   registerProjectNameRoutes(app);
+  registerProjectRoutes(app);
+  registerProjectGrantRoutes(app);
+  registerMemberRoutes(app);
   registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---
@@ -493,7 +520,7 @@ export function createApp(
       createdAt: new Date(),
     };
     store.clientUpdates.push(update);
-    if(!demo) store.auditEvents.push({id:randomUUID(),organizationId:tenantId,actorId:body.participantId,kind:"federation.contribution.accepted",subjectType:"client_update",subjectId:update.id,payload:{roundId,signedContextDigest:contextDigest!,contributionDigest:payloadDigest!},createdAt:new Date()});
+    if(!demo) appendAuditEvent(store,{organizationId:tenantId,actorId:body.participantId,kind:"federation.contribution.accepted",subjectType:"client_update",subjectId:update.id,payload:{roundId,signedContextDigest:contextDigest!,contributionDigest:payloadDigest!}});
     store.updateCommitments.push({ id: randomUUID(), roundId, participantId: update.participantId,
       modelVersionHash: round.modelVersionHash, updateCommitment: update.updateCommitment,
       datasetSnapshotCommitment: update.datasetSnapshotCommitment,
