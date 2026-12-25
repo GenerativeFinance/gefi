@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime
 import hashlib
 import json
@@ -14,6 +15,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import threading
 import socket
 import time
 import urllib.request
@@ -277,11 +279,16 @@ def contribution_study_identity(report):
     return {**identity, "snapshot_digest": snapshot_digest}
 
 
+# Suites that run at the same time print their whole output one after the other.
+PRINTING = threading.Lock()
+
+
 def execute(command, cwd=ROOT, timeout=600, env=None):
     try:
         result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=timeout, env=env)
-        print(result.stdout, end="", flush=True)
+        with PRINTING:
+            print(result.stdout, end="", flush=True)
         return result.returncode, result.stdout
     except FileNotFoundError:
         return 127, "required executable missing"
@@ -663,32 +670,38 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    checks.extend(postgres_checks())
-    replay_suite = "financial-replay-consumer.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../ci/tests/" + replay_suite])
-    value = node_test_counts(output, replay_suite)
-    checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
-                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
-    # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
-    review_suite = "review.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
-    value = node_test_counts(output, review_suite)
-    checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
-                          failures.from_output(output)))
-    # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
-    # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
-    stability_suite = "allocation-stability.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
-    value = node_test_counts(output, stability_suite)
-    checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
-                           "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
-                          failures.from_output(output)))
-    checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
-               command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
-               command_check("platform-build", ["pnpm", "build"])]
+    # The database suites mostly wait for servers to start and stop, so the compiler, lint and production build run beside
+    # them. On a slow runner the job was cancelled at its limit during the build, after every suite had passed. These
+    # three stay one after the other: the build writes files the web package's typecheck reads.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        compiled = pool.map(lambda entry: command_check(*entry), (
+            ("typescript-typecheck", ["pnpm", "typecheck"]),
+            ("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
+            ("platform-build", ["pnpm", "build"])))
+        checks += postgres_checks()
+        replay_suite = "financial-replay-consumer.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../ci/tests/" + replay_suite])
+        value = node_test_counts(output, replay_suite)
+        checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
+                       "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
+        # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
+        review_suite = "review.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
+        value = node_test_counts(output, review_suite)
+        checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.from_output(output)))
+        # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
+        # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
+        stability_suite = "allocation-stability.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
+        value = node_test_counts(output, stability_suite)
+        checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
+                               "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
+                              failures.from_output(output)))
+        checks += compiled
     return write_report("typescript", checks)
 
 
@@ -797,24 +810,31 @@ def python_tests():
         ("python-privacy-mechanism-tests", ROOT / "services/privacy-accountant/mechanism/tests", "CI_MECHANISM_PYTHON",
          (ROOT / "services/privacy-accountant/mechanism",)),
     )
-    checks = []
-    for name, folder, pattern, *extra in groups:
-        if not folder.is_dir():
-            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
-            continue
+    def suite(name, folder, pattern, *extra, python=None):
         log = []
-        code, value = run_python_suite(folder, pattern, *extra, log=log)
-        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
-                              failures.unittest_failure("".join(log))))
-    for name, folder, variable, paths in pinned:
+        code, value = run_python_suite(folder, pattern, *extra, python=python, log=log)
+        return explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
+                       failures.unittest_failure("".join(log)))
+
+    def group(entry):
+        name, folder, *_ = entry
+        if not folder.is_dir():
+            return {"name": name, "status": "blocked", "counts": counts(0, 0)}
+        return suite(*entry)
+
+    def pinned_group(entry):
+        name, folder, variable, paths = entry
         python = os.environ.get(variable)
         if not folder.is_dir() or not python or not Path(python).is_file():
-            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"})
-            continue
-        log = []
-        code, value = run_python_suite(folder, "test_*.py", paths, python=python, log=log)
-        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
-                              failures.unittest_failure("".join(log))))
+            return {"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"}
+        return suite(name, folder, "test_*.py", paths, python=python)
+
+    # Each suite is its own process, so two run at a time. One after the other they took 8 to 14 minutes, and on a slow
+    # runner the job was cancelled at its limit after every suite had passed. The evaluation suite alone is about half
+    # of the total, so more than two at a time saves nothing. The report keeps the order of the tables above.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        ordinary, separate = pool.map(group, groups), pool.map(pinned_group, pinned)
+        checks = [*ordinary, *separate]
     return write_report("python", checks)
 
 

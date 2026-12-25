@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from unittest.mock import patch
 import contextlib
@@ -419,6 +421,57 @@ class RunnerTests(unittest.TestCase):
             run.python_tests()
             checks = {check["name"]: check for check in report.call_args.args[1]}
             self.assertEqual(checks["python-privacy-accountant-tests"]["status"], "blocked")
+
+    def test_python_suites_run_two_at_a_time_and_report_in_table_order(self):
+        both = threading.Barrier(2, timeout=30)
+        lock, running, most, started = threading.Lock(), 0, 0, []
+
+        def suite(folder, pattern, *extra, python=None, log=None):
+            nonlocal running, most
+            with lock:
+                running, most = running + 1, max(most, running + 1)
+                started.append((folder, pattern))
+                first = len(started) <= 2
+            if first:
+                both.wait()  # Times out unless a second suite starts while this one runs.
+            failed = pattern in ("test_mechanism_path.py", "test_lp_treasury_declaration.py")
+            if failed:
+                log.append(f"FAIL: test_a ({Path(pattern).stem}.T.test_a)\nAssertionError: 1 != 2\n")
+            with lock:
+                running -= 1
+            return (1, run.counts(1, 0, 1)) if failed else (0, run.counts(1, 1))
+
+        with patch.object(run, "run_python_suite", side_effect=suite), patch.object(run, "write_report", return_value=1) as report:
+            self.assertEqual(run.python_tests(), 1)
+        checks = report.call_args.args[1]
+        self.assertEqual(most, 2)
+        names = [check["name"] for check in checks]
+        self.assertEqual(names[:3], ["python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests"])
+        self.assertEqual(names[-2:], ["python-privacy-accountant-tests", "python-privacy-mechanism-tests"])
+        self.assertEqual([check["name"] for check in checks if check["status"] == "failed"],
+                         ["python-fl-mechanism-tests", "python-lp-treasury-declaration-tests"])
+
+    def test_output_of_suites_running_together_is_not_interleaved(self):
+        lines = []
+
+        class Slow(io.TextIOBase):
+            """Like a pipe: one long write reaches it in pieces, and another thread can run between them."""
+
+            def write(self, text):
+                for line in text.splitlines():
+                    lines.append(line)
+                    time.sleep(0.001)
+                return len(text)
+
+        script = "import sys\nfor n in range(50): print(sys.argv[1])"
+        with contextlib.redirect_stdout(Slow()):
+            workers = [threading.Thread(target=run.execute, args=([sys.executable, "-c", script, letter],)) for letter in "abc"]
+            for worker in workers:
+                worker.start()
+            for worker in workers:
+                worker.join()
+        self.assertEqual(len(lines), 150)
+        self.assertEqual(sum(one != two for one, two in zip(lines, lines[1:])), 2)
 
     def test_quant_declaration_modules_have_exactly_one_counted_group(self):
         engine = run.ROOT / "services/quant-engine"
