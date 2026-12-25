@@ -233,6 +233,9 @@ class CompareTests(Case):
         self.refuses("SETUP_DIFFERS", lambda: compare([runs[0], shorter]))
         for bad in (runs[:1], runs[:3], [runs[0], runs[0]], [runs[0], runs[2]], runs + runs[:1]):
             self.refuses("COMPARISON_INVALID", lambda: compare(bad))
+        result = runs[1]["output"]["result"] | {"status": "incomplete"}
+        unfinished = runs[1] | {"output": runs[1]["output"] | {"result": result}}
+        self.refuses("RUN_INCOMPLETE", lambda: compare([runs[0], unfinished, *runs[2:]]))
 
     def test_entry_point(self):
         given = config()
