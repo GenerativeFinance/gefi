@@ -1,0 +1,774 @@
+[
+ {
+  "n": 82,
+  "title": "Resume a saved runway scenario and compare a draft with its last durable run",
+  "line": "/models · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Is the draft I just edited still comparable with the last stored run, or must I run it again before relying on it?",
+     "For: R. Lindqvist (analyst, Northwind Analytics (demo)) reopening PRJ-014 \"Atlas Runway Plan\" after a reload or a deep link."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab reaches the four scenarios. Each announces whether it is selected.",
+     "In the month list, arrow keys choose a payment month. The change is described below it.",
+     "Run draft moves focus to the outcome, which names the run and what changed.",
+     "Sending the same draft again moves focus to “Already submitted” with the original run ID.",
+     "Compare all scenarios can be reached and announces why it is unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the payment date and the kept warnings sit side by side.",
+     "390: the run comparison becomes one labelled card per run.",
+     "320: scenario choices wrap; the chart keeps its full width with the legend below.",
+     "200% zoom: one column in the order scenario, draft, warnings, comparison."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "“Not run” is written in the figures, the notice and the comparison.",
+     "Chart lines differ in dash pattern as well as colour. The chart has a text equivalent and a table.",
+     "Outcomes receive focus, so they are read even when nothing else moves.",
+     "When access ends, the values are removed from the page, not only hidden."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Advanced scenario comparison: Outside pilot navigation per the #82 design prompt; pilot owner decides under #1250.",
+     "Catalogue entry GF-M64 (cannot run): Capability state is \"Not runnable\"; opening it shows the reason, never a run control."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Existing scope linked from #1513: review only the states still missing on current main, coordinating with the open PR and G02 before any parallel design work."
+    ],
+    "items": [
+     "#58",
+     "#59",
+     "#65",
+     "#66",
+     "#81",
+     "Reconcile #1414 with #1530",
+     "G02 states"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Synthetic pilot data only under #1250/#57; Northwind ledger DS-031 is synthetic.",
+     "Advanced comparisons stay outside pilot navigation and appear only as HELD.",
+     "No export of a stale draft; no sharing or publishing of results from this screen."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Changed state IDs and a field-to-source table for every figure (RUN-2292.closing_cash etc.).",
+     "Browser journey at desktop and 390 px with one success and one revoked-grant or duplicate-submission path, with route/object IDs and source revision.",
+     "Keyboard and state observations from the real app; static screenshots or this mockup are not click evidence."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1280,
+  "title": "Model detail evidence from the register, with equal-weight disagreements",
+  "line": "/explore/models/[slug] · Public · light · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "What does the repository actually record about this model's evidence, and what does each status apply to?",
+     "For: A public reader, such as a procurement reviewer at an institution, checking what evidence the repository records for a catalogue model."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab reaches the three model choices. Each announces whether it is selected.",
+     "Tab moves through the evidence cards. Each label announces its outcome, what it applies to and the model.",
+     "Enter on a label opens its meaning. Focus moves to the start of the legend.",
+     "Back returns focus to the label you followed.",
+     "Run this model can be reached and announces why it is unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the three evidence cards sit side by side at equal width.",
+     "390: cards stack at the same size, experiment first.",
+     "320: study names and record details wrap in full.",
+     "200% zoom: one column in reading order, with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Failed and passed results use the same heading level, size and weight.",
+     "Outcomes are written in words. No tick, badge or colour stands for a result.",
+     "Each record link names the evidence it opens.",
+     "The label you followed is marked in words as well as by its outline."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Combined status for GF-M64: Forbidden by acceptance criteria; #1227 owner decides how disagreements are summarised.",
+     "Running GF-M64: Capability is \"Not runnable\"; out of scope for #1280 and the pilot."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Existing scope linked from #1513; PR 1 lands after open PRs #676, #682, #744 and #789 merge or rebase on it."
+    ],
+    "items": [
+     "#1277 register",
+     "#1278 declarations",
+     "#1289 display labels",
+     "#1290 claims lint",
+     "#1262 bundle format",
+     "#1259 legend board",
+     "#1485 refinement",
+     "#328 page brief",
+     "#1279 runs (PR 2 reproduction evidence)"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "No accuracy, performance or availability claim on the page or cards.",
+     "\"Not runnable\" chip and inventory overrides stay as they are (#328).",
+     "No combined status when an experiment and a study disagree."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Page test output for GF-M32 and GF-M64 on the PR head, with the commit.",
+     "Rendered HTML or screenshots of both pages after PR 1, plus the field-to-source table.",
+     "Generator check-mode output and the failing stale-card test after PR 2; this mockup cannot show either passing.",
+     "Changed state IDs and two walkthroughs: GF-M64 chip to legend and back with focus restored, and a blocked unreadable register row; plus the #1227 link asking its owner to confirm \"pairs shown to readers outside CI\"."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1288,
+  "title": "Privacy page certification and capability disclosures for procurement review",
+  "line": "/privacy · Public · light · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which security and compliance statements on this page are backed by a record, and which are not?",
+     "For: An institution's procurement reviewer assessing whether GeFi can hold Northwind Analytics (demo) data."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab reaches Back to GF-M64 first, then the three filters.",
+     "Each claim announces its name, kind and status. Enter opens it in place.",
+     "Inside a claim, Tab reaches Copy wording. The result is announced.",
+     "View capability truth moves focus to its introduction. Back returns to the claims.",
+     "Request an assurance report can be reached and announces why it is unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: claims use the full width, with the two definitions side by side below.",
+     "390: a claim’s status moves under its name.",
+     "320: record details stack under their labels.",
+     "200% zoom: one column, with no sideways scrolling and no shortened status."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Statuses are plain words. No logo, tick, meter or colour suggests assurance.",
+     "Each claim says whether it is an engineering control or an independent assessment.",
+     "The way back names the model it returns to.",
+     "If copying is blocked, the page says so and the text can be selected."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Any certification status other than Not certified: Requires an evidence reference (auditor, scope, date); none recorded. Programme owner decides via #1254.",
+     "GDPR · EU AI Act alignment statement: Removed until #1254 provides wording; legal text out of scope."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "The certification list is on main (certifications.ts) and /privacy already reads “Not certified”. Opening a claim, the copyable wording and the filters are proposed."
+    ],
+    "items": [
+     "#1254 certification wording (default applies)",
+     "#112 capability-register.ts",
+     "#1209 build id (draft)",
+     "#1290 claims lint",
+     "#328 redesign"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "No certification, audit or assurance claim without an evidence reference.",
+     "No logos, progress meters or status icons that imply assurance.",
+     "Live sign-in readiness is not claimed (#1205)."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "pnpm --filter @gefi/web test output on the PR head, with each new test failing against main's copy.",
+     "The rendered /privacy security section and /programme capability table as text at the PR head.",
+     "The sweep command, commit and full output as posted on #1250; a mockup cannot show any of these.",
+     "Changed state IDs, a field-to-source table, the PR's list of every changed string and its note on draft #1209, and one successful (privacy to capability truth and back) and one blocked (status list missing) walkthrough."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1292,
+  "title": "Run record with twelve evidence items and status labels",
+  "line": "/workspace/runs?project=PRJ-014&run=RUN-2292 · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Where did this exact run's result come from, and which of its twelve evidence items are recorded, missing or failed?",
+     "For: R. Lindqvist (analyst) checking where a result came from, and M. Haddad (reviewer) inspecting it before review."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab reaches the two runs. Each announces its model and whether it is selected.",
+     "Read stored evidence announces whether the file matches its receipt.",
+     "Run again opens a confirmation with focus on its heading. Esc cancels and returns focus.",
+     "After a new run, focus moves to the sentence that names it.",
+     "Each evidence item announces its number, name and status. Enter opens its details.",
+     "Approve this run can be reached and announces that a second person decides."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: reading evidence and running again sit side by side.",
+     "390: each item’s status moves under its name; details stack below their labels.",
+     "320: long versions and digests wrap in full.",
+     "200% zoom: one column, with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Recorded, Not recorded and Check failed are always written out.",
+     "A failed check withholds the figures instead of showing them with a warning.",
+     "When access ends, stored values are removed from the page.",
+     "Confirmation and outcomes take focus, so they are read in order."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Review decision: Requires a second person in #1295; the analyst cannot approve their own run.",
+     "GF-M32 run record: available: #777 merged on 15 Dec 2026, so valuation runs can be recorded. Both runs are shown here."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Existing scope from #1513, starting once the #1260 board, #1262 bundle builder and #1289 labels are merged; #777 has merged, so both models are covered."
+    ],
+    "items": [
+     "#1260 run-record board",
+     "#1262 bundle builder",
+     "#1289 status labels",
+     "#777 GF-M32 producer",
+     "#1438",
+     "#770 run history",
+     "#1265 #1264 #1266 later items"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "No new run except through Run again for a grant that can run; never labelled a reproduction.",
+     "Synthetic inputs only; DS-031 is synthetic.",
+     "No sharing, publishing or export from this view (export comes from #1295)."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Tested source revision and output of src/lib/m8/run-record.test.mjs.",
+     "Browser check run-record-browser-check.mjs at 1440 and 390 px with run, manifest and receipt IDs, digest, and not-found, no-access and repeated-request cases.",
+     "GF-M32 half reported as blocked naming #777 if unmerged; this mockup proves none of these.",
+     "Changed state IDs, a field-to-source table for all twelve items, and one successful (read stored evidence for RUN-2292) and one blocked (another project's run, 404 not_found) walkthrough."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1293,
+  "title": "Staging pilot shell with limited navigation and synthetic-data notice",
+  "line": "/workspace/access · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Have I acknowledged that only synthetic data may be entered, so I can start runs in my project?",
+     "For: A first-time or returning pilot analyst (e.g. R. Lindqvist) using GeFi staging as a design partner."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The synthetic-data notice is read right after the page introduction.",
+     "Enter on I will use synthetic data only announces “Recording”. The button is replaced until GeFi answers.",
+     "On success, focus moves to the confirmation. On failure, it moves to Try again.",
+     "Start a run before confirming moves focus to the reason it did not start.",
+     "Search announces how many pilot pages match.",
+     "On a prototype page, focus starts on the explanation. Tab then reaches the way back."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the notice spans the full width above the project.",
+     "390: pilot pages stay a single list, with search above it.",
+     "320: the notice wraps and is never cut off or covered.",
+     "200% zoom: the notice scrolls with the page, so it cannot hide a focused control."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The notice is plain text in the page, not a message that disappears.",
+     "“Prototype” is written beside the page title.",
+     "A failed acknowledgement says that runs are still off.",
+     "Search results never list pages outside the pilot."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Prototype modules in staging: Not authorized for the pilot; pilot owner decides under #1255.",
+     "Real company figures: Forbidden until #1287 gate review records go."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts after #1255 (pilot wording), #1271 (API staging) and #1273 (session record) merge; demo mode stays unchanged."
+    ],
+    "items": [
+     "#1255 pilot workflow",
+     "#1271 API staging mode",
+     "#1273 session record",
+     "#1290 claims lint",
+     "Staging sign-in origin from #1273, or #1284 (which this issue unblocks)",
+     "#95 shell",
+     "#1434 scope"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Only Projects, the venture round pack, run records, review and export appear in navigation and search.",
+     "\"Synthetic data only. Do not enter real company figures.\" on every workspace and services page.",
+     "Runs refused with 403 pilot_notice_not_acknowledged until acknowledged; no real data before #1287 records go."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Tested revision and output of test, test:runtime, API tests and the claims lint.",
+     "Browser check in each mode at 1440 and 390 px: pilot navigation, a prototype by URL, the notice, the acknowledgement record and a refused run before acknowledgement.",
+     "Checks blocked by an unmerged dependency reported as blocked, naming it; this mockup is not evidence.",
+     "Changed state IDs, a field-to-source table, one successful (acknowledge, then open PRJ-014) and one blocked (run refused with 403 pilot_notice_not_acknowledged) walkthrough, and the PR's list of open PRs touching its files."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1294,
+  "title": "Venture round pack: price the round and check runway to the next round",
+  "line": "/venture-round-pack · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "How does the proposed round change ownership, and does cash last until the next financing date?",
+     "For: R. Lindqvist (analyst) pricing Northwind Analytics' (demo) proposed round with GF-M32 and checking GF-M38 runway."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab moves through the inputs in order. Each announces its unit.",
+     "Run valuation moves focus to the result, or to the refusal, which names the rule.",
+     "From a refusal, Go to the input focuses the field to change. Every value is kept.",
+     "In the grid, Tab reaches each cell. It announces its value and run, or “not run”.",
+     "Enter on a cell shows its figures. A cell without a run offers Run this cell.",
+     "Send pack to investors can be reached and announces why it is unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: inputs on the left, ownership on the right, then cash and the grid at full width.",
+     "390: inputs come first. The grid becomes one card per exit multiple.",
+     "320: amounts keep every digit. Each run ID sits on its own line.",
+     "200% zoom: one column, with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The grid is a table with row and column headers. Narrow cards keep the same labels.",
+     "Cells without a run have a dashed outline and the words “Not run”.",
+     "The ownership path and the cash chart are also given as text.",
+     "Refusals are announced, and the field to change is marked as invalid."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Sending or offering the round: Investment intermediation and sending are not authorized in the pilot.",
+     "GF-M31 and comparables: Out of scope for #1294; no market data or fair-value language."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "GF-M32 now runs from a project (#777 merged 15 Dec 2026), and the pack library is on main. The page itself still waits on #770, #1292 and #1279 and #1255 part 1 confirms the venture round pack as the first workflow."
+    ],
+    "items": [
+     "#777 GF-M32 producer",
+     "#891 dated GF-M38 assumptions",
+     "#770 run history",
+     "#1261 board and northwind-vc.json",
+     "#1292 run record",
+     "#1279 CI reproduction",
+     "#1430",
+     "#1293 navigation"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "No investment intermediation, fair-value or market-data language; synthetic inputs only.",
+     "Grid cells are stored runs or \"Not run\"; nothing interpolated.",
+     "No sending or publishing the pack; export only through #1295 after review."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "pnpm --filter @gefi/web test output with unit tests for each of the four refusals.",
+     "Browser check output (revision, identity path, run IDs created, viewports, refusal path) for the fictional Northwind case, keyboard only.",
+     "Each refusal state and the runway panel as rendered text at the PR head; a mockup cannot show any run succeeded.",
+     "Changed state IDs, a field-to-source table for every KPI and grid cell, one successful (valuation stored) and one blocked (full future dilution refused) walkthrough, and the register, template-coverage and navigation test results or the PR's note that #1293 or #1288 has not merged."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1295,
+  "title": "Second-person bundle review and digest-bound evidence-pack export",
+  "line": "/reviews/bundle · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Does this exact evidence bundle support approving the result, and is the archive I would export the one I approved?",
+     "For: M. Haddad (reviewer) reviewing R. Lindqvist's GF-M32 venture pack result, then exporting the approved pack."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab reads the result, its creator, the requester, the scope and the digest.",
+     "Approve or Reject without a reason moves focus to the Reason field and announces the error.",
+     "If you may not decide, focus moves to the refusal, which names the rule.",
+     "After a decision, focus moves to the recorded decision.",
+     "Download and check moves focus to the outcome: a match, or a withheld file.",
+     "Send to committee can be reached and announces why it is unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: what the result depends on and what is missing sit side by side.",
+     "390: archive contents become one labelled card per item.",
+     "320: the full digest and the check command wrap without scrolling.",
+     "200% zoom: one column in the order evidence, decision, export."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Each refusal has its own title and explanation, never a shared error.",
+     "An unavailable download states its reason in visible text.",
+     "Status is written out: Awaiting decision, Approved, Rejected or Out of date.",
+     "When access ends, the values are removed from the page."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Sending or publishing the evidence pack: Not authorized in the pilot; owner decision under #1250.",
+     "\"Changes requested\" decision: #1264 does not record it; listed as not implemented, not faked."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts after #1264, #1267 and #1292 merge, boards on #98 and #108 are accepted and #1255 part 3 is answered or defaulted."
+    ],
+    "items": [
+     "#1264 bundle review",
+     "#1267 archive and verifier",
+     "#1292 run record",
+     "#98 and #108 boards",
+     "#1255 part 3",
+     "#1276 or operator-seeded grant",
+     "#1294 for pack mount"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Reviewer must be a second person; requester and run creator are refused.",
+     "No sharing or publishing of the pack; download only of the exact approved archive.",
+     "No AI review or AI findings."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Unit test output for bundle-review.ts and evidence-pack-download.ts on the PR head.",
+     "Browser check: revision, identity path, two user roles, run ID, review ID, bundle digest and the verifier's output on the downloaded archive, plus the stale-blocks-export path.",
+     "Proxy response headers for one export; a mockup cannot prove approval or a matching download.",
+     "Every g11-review.md and g11-evidence-pack.md state ID rendered with its test or check step, or listed as not implemented with the missing API field; plus a field-to-source table and one approve-and-export and one stale-blocks-export walkthrough."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1535,
+  "title": "Unambiguous decimal input for runway assumptions",
+  "line": "/explore/models/cash-flow-runway#try · Public · light · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Did GeFi read my growth rate as the number I meant before it calculates anything?",
+     "For: A public visitor trying the runway model, and the analyst using /models/builder, entering a monthly growth rate."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab moves through the six inputs in order. Each announces its label, then how it was read or why it was refused.",
+     "Press Enter in any input to calculate. If an entry is unread, focus moves to the first one and its text is kept.",
+     "After 2,5, Tab reaches Use 2.5%. Enter replaces the text and returns focus to the input.",
+     "After a calculation, focus moves to the result sentence.",
+     "Preview the download explains why it is unavailable while the result is historical."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: inputs and result sit side by side.",
+     "390: inputs stack above the result. Each reading stays directly under its input.",
+     "320: one input per row. Long amounts keep every digit.",
+     "200% zoom: one column, with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Every input shows its reading in text. Colour is never the only sign of an error.",
+     "Refusals say what to type next. The typed text is never removed or rewritten without your action.",
+     "The chart has the same result as a sentence.",
+     "Still untested: phone keypads and comma-decimal keyboards in de-DE and fr-FR."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Saving to a stored model from the public page: Public try-it is demo only; storing belongs to /models/builder under a project grant.",
+     "Automatic locale guessing: Silent reinterpretation is the defect; locale must be declared, not inferred."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "#1535 is closed: the shared reader on main (model-workspace.ts) now checks grouping before removing commas. This board uses the same rules and wording. The live reading under each input and the one-step correction are proposed."
+    ],
+    "items": [
+     "#1230",
+     "#1232",
+     "#1239",
+     "#1249",
+     "#1414",
+     "#1463",
+     "G02-S03 and G10-S07 states"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Synthetic fixtures only; no actual financial values in diagnostics.",
+     "No new result or current-draft download while an input is invalid.",
+     "Demo calculation only; no effect outside this page."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "Implementation or decision record link with exact revision and reproducible test steps, including the oracle run over 1,100 values (2,200 point and comma strings) with zero silent magnitude changes.",
+     "Browser evidence for typing and pasting in en-US, en-GB, de-DE and fr-FR, with untested device and keyboard cases listed and a named reviewer role.",
+     "Observed versus expected for 2.5% → 0.025 and the 3%/20-month Sep 2028 regression; a mockup cannot demonstrate either.",
+     "Changed G02-S03 and G10-S07 state IDs and field sources linked to the implementation, with accessible browser checks of keyboard correction, stale output and recalculation, and the grouped 5,400,000 and trimmed 180000 regression results."
+    ],
+    "ordered": false
+   }
+  ]
+ }
+]

@@ -653,13 +653,15 @@ class WorkflowWiringTests(unittest.TestCase):
                 overwrite = re.search(r"\n {10}overwrite: (\w+)", step)
                 uploads.setdefault(name, []).append((job, overwrite and overwrite.group(1) == "true"))
             else:
-                downloaded.add(name)
+                braces = re.fullmatch(r"([^{}]*)\{([^{}]+)\}([^{}]*)", name)  # the action also expands {a,b}
+                downloaded.update([braces[1] + part + braces[3] for part in braces[2].split(",")] if braces else [name])
         consumed = {artifact for artifact in uploads
                     if artifact in downloaded or any(fnmatch.fnmatchcase(artifact, p) for p in downloaded if p)}
         # The genuine tier's native proof (dispatch only, next to FZKML) keeps its own discipline and is out of scope.
         consumed.discard("native-proof-${{ github.sha }}")
         self.assertGreaterEqual(consumed, {"platform-typescript", "platform-python", "platform-rust", "platform-contracts",
-                                           "platform-containers", "platform-financial", "financial-conformance-summary",
+                                           "platform-containers", "platform-financial", "platform-changes",
+                                           "financial-conformance-summary",
                                            "research-summary"})
         for artifact in sorted(consumed):
             for job, overwrite in uploads[artifact]:
