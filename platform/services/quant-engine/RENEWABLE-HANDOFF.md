@@ -20,3 +20,17 @@ and negative-price cases are documented in the
 The original six-case GF-M44 experiment remains bound to the v1.0.0 producer
 and its original archive. The v1.1 checks exercise the additional financing
 and operating-credit policies.
+
+## Energy ledger (`renewable-energy-ledger-1.0.0`)
+
+`gefi_quant.renewable_energy_ledger` takes the `renewable-1.1.0` input, calls that producer unchanged, and shows what happened to the energy of each period and of the whole schedule. The full `renewable-1.1.0` result is included.
+
+- **Identity:** physical envelope = outage loss + resource loss + degradation loss + curtailment loss + delivered energy. It holds exactly, per period and in total. Delivered energy is the `generationMwh` of `renewable-1.1.0`. A mismatch is refused with `ENERGY_LEDGER_IDENTITY`.
+- **Order:** the losses are taken in the order outage, resource (capacity factor below 100%), degradation, curtailment. Each applies to the energy left by the earlier ones. Another order gives a different split and the same total.
+- **Envelope:** capacity times the hours in operation. Hours before the commercial operation date are not in it, so a construction period shows zeros.
+- **Curtailed-energy value:** curtailed MWh times the blended price of the period, as an exact ratio of minor units. It is a gross value at the supplied price. It is not lost revenue owed and not a compensation amount. A negative price gives a negative value, and the total nets the periods.
+- **Blocked financing:** the result keeps the `renewable-1.1.0` status, and the ledger still covers every supplied period.
+
+Worked by hand: a 100 MW plant for 10 days has an envelope of 24,000 MWh. A 24-hour outage takes 2,400, a 50% capacity factor takes 10,800, one year of 10% degradation takes 1,080 and 25% curtailment takes 2,430. That leaves 7,290 MWh. The [declaration](declarations/renewable-energy-ledger-1.0.0.json) and its [four-period example](declarations/renewable-energy-ledger-1.0.0-example.json) cover construction, first operation inside a period, a negative price and degradation.
+
+Not covered: why energy was curtailed, whether curtailment overlapped with an outage, and any contract term for it. There is no experiment result for this version, and a model owner has not reviewed the order.
