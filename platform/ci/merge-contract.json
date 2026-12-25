@@ -520,6 +520,25 @@
           "reason": "Duplicate of canonical lanes on Node 22 (#968 parity matrix)."
         }
       }
+    },
+    "postgres-image-fallback.yml": {
+      "triggers": [
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/ci/fetch-postgres-image.sh",
+          ".github/workflows/postgres-image-fallback.yml"
+        ]
+      },
+      "jobs": {
+        "docker-hub-unreachable": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Evidence that the database suites' image survives a Docker Hub refusal (#1216). The suites are gated in platform-ci."
+        }
+      }
     }
   }
 }
