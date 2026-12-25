@@ -282,8 +282,9 @@ async function checkExport(fixture: Fixture, bundle: { bundleDigest: string }) {
     const summary = text(files.get("summary.md")!);
     for (const line of ["Analysis, not investment advice. Inputs as labelled.", "| `numerical_validation` | approved |", `Run \`${read.bundle.subject.runId}\`, field \``,
       "`logs`: `logs_not_recorded`", "pnpm evidence:reproduce"]) expect(summary, line).toContain(line);
-    // Only the cash path records an origin for each input so far (#1266).
-    expect(summary).toContain(subject.kind === "cash_run" ? "| caller_supplied, source_snapshot | [^1] |" : "| Input origin not recorded | [^1] |");
+    // An experiment's manifest is v1 and records no origin (#1266).
+    const origin = { cash_run: "caller_supplied, source_snapshot", valuation_run: "caller_supplied", gfm_experiment: "Input origin not recorded" }[subject.kind];
+    expect(summary).toContain(`| ${origin} | [^1] |`);
     // The label comes from the checkout's model evidence register; an app without one says so.
     expect(summary).toContain(`| Model evidence label | ${fixture.bundles ? "Synthetic experiment passed" : "Evidence not loaded"} |`);
     const events = await sql`select e.actor_id, e.payload from audit_events e join domain_evidence_reviews r on r.id::text=e.subject_id

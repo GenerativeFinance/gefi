@@ -45,7 +45,10 @@ pnpm evidence:reproduce export.tar
 ```
 
 `evidence:verify` checks the bytes ([details](evidence-export-verification.md)). `evidence:reproduce` rebuilds the bundle from the
-records, runs the model again and compares the output. It needs the interpreter the original run used to answer `identical`.
+records, runs the model again and compares the output. It needs the interpreter the original run used to answer `identical`. A file missing
+from the checkout is refused by name.
+
+Someone who reproduces the venture round pack follows [this packet](reproductions/README.md).
 
 Reading the archive also renders `summary.md` again from the records and refuses a difference (`export_summary_mismatch`). A use
 shown as approved or rejected must have that decision among the archive's reviews (`export_review_state_mismatch`). Only
@@ -55,4 +58,4 @@ shown as approved or rejected must have that decision among the archive's review
 
 - An export says who approved what for which use. It is not a signature or a proof, and it grants no publication right.
 - The records name people by their GeFi user id, without names or addresses.
-- A valuation run records no origin for its inputs yet (#1266), so its summary says "Input origin not recorded".
+- A run stored before manifest v2 (#1266), and an admitted experiment, record no input origin. Their summary says "Input origin not recorded".

@@ -25,7 +25,7 @@ import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: 
 import { canonical, digest as domainDigest } from "../../schemas/src/domain/common.js";
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { ExperimentResult } from "../../schemas/src/domain/evidence.js";
-import { Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
+import { MANIFEST_V2, Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
 import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const database = process.env.TEST_VALUATION_DATABASE_URL;
@@ -327,6 +327,13 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect(retained.manifest.body.datasets).toEqual([selected.decision.binding]);
         expect(retained.manifest.body.parameters).toMatchObject({ inputSha256: original.contentDigest, datasetValuationDate: "2026-01-01" });
         expect(retained.manifest.body.parameters).not.toHaveProperty("input");
+        // #1266: the input came from the snapshot, so the manifest says so with the snapshot's own as-of.
+        expect(retained.manifest.body).toMatchObject({ manifestVersion: MANIFEST_V2, inputs: [{ name: "valuation_input", origin: "source_snapshot",
+          sha256: original.contentDigest, asOf: original.asOf, dataset: selected.decision.binding }] });
+        // The first run of this case sent the same bytes without the snapshot: they are only what the caller typed in.
+        const typed = await (await run(item.experiment, request)).json();
+        expect(typed.manifest.body).toMatchObject({ manifestVersion: MANIFEST_V2, datasets: [], inputs: [{ name: "valuation_input", origin: "caller_supplied",
+          sha256: original.contentDigest, asOf: null, dataset: null }] });
         expect(retained.result.dataVersions).toEqual([original.id]);
         const readBack = await second.request(retained.artifact.uri, { headers });
         expect(readBack.status).toBe(200);
@@ -647,6 +654,10 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           modelVersion: 2, inputSha256: originalSource.contentDigest, modelSnapshotDigest: sha2, scenario: { scenarioId: scenario.id, inputField: "assetValueMinor",
             amountMinor: input.assetValueMinor, source: "Approved asset value v2" },
         } } } });
+        expect(original.manifest.body.inputs).toEqual([
+          { name: "valuation_input", origin: "source_snapshot", sha256: originalSource.contentDigest, asOf: originalSource.asOf, dataset: original.manifest.body.datasets[0] },
+          { name: "scenario_assumption", origin: "caller_supplied", asOf: null, dataset: null,
+            sha256: await domainDigest("valuation-scenario-assumption-v1", original.manifest.body.parameters.scenario) }]);
         const firstBytes = await (await second.request(original.artifact.uri, { headers })).text();
         expect(digest(firstBytes)).toBe(original.receipt.artifact.sha256);
 

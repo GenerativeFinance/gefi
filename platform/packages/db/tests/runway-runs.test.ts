@@ -13,7 +13,7 @@ import { createProvisionedDatasetRepository, resolveProjectGrants } from "../../
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
 import { valuationOptionsFromEnvironment, type ValuationProducer } from "../../../apps/api/src/valuation-producer.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
-import { verifyManifest, OutputReceipt, Attempt } from "../../schemas/src/domain/manifests.js";
+import { MANIFEST_V2, buildManifest, verifyManifest, OutputReceipt, Attempt } from "../../schemas/src/domain/manifests.js";
 import { canonical, digest } from "../../schemas/src/domain/common.js";
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { postgresRepository } from "../src/repository.js";
@@ -543,6 +543,81 @@ if (!database) {
     }
   };
 
+  // #1266: what a new run records about its input, and a run stored before that change.
+  const originFixture = async () => {
+    const saved = JSON.parse(readFileSync(process.env.TEST_RUNWAY_EVIDENCE!, "utf8"));
+    const repo = postgresRepository(database), sql = postgres(database);
+    try {
+      const producers = (await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_RUNWAY_PYTHON }))!;
+      const producer = producers.get(versionId)!;
+      const security: ApiSecurity = { mode: "authenticated", audience: "runway-test", verifyIdentity: async () => ({ active: true, credential_type: "user",
+        claims: { iss: "https://github.com", sub: subject, aud: "runway-test", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }) };
+      const appWith = (change: Partial<ValuationProducer> = {}) => createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined,
+        new Map([...producers, [versionId, { ...producer, ...change }]]));
+      const post = async (path: string, key: string, body: unknown, app = appWith()) => {
+        const response = await app.request(base + path, { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(body) });
+        return { status: response.status, body: await response.json() };
+      };
+      const rows = async () => (await sql`select (select count(*) from domain_run_manifests) as manifests, (select count(*) from domain_run_attempts) as attempts,
+        (select count(*) from domain_experiment_results) as results, (select count(*) from domain_run_outputs) as outputs, (select count(*) from artifacts) as artifacts,
+        (select count(*) from audit_events) as events`)[0];
+      const legacyRun = await digest("valuation-idempotency-v1", { scope, subject: user, key: "before-v2" });
+      if (!reader) {
+        const current = await verifyManifest(saved.manifest);
+        expect(current.body).toMatchObject({ manifestVersion: MANIFEST_V2, datasets: [], randomness: { kind: "deterministic" }, runtimeProfile: producer.runtimeProfile,
+          inputs: [{ name: "valuation_input", origin: "caller_supplied", sha256: hash(canonical(request.input)), asOf: null, dataset: null }] });
+        expect(producer.dependencies).toMatchObject({ kind: "stdlib_only", modules: ["gefi_quant", "gefi_quant.cash", "gefi_quant.runway", "gefi_quant.runway_worker"].map(name => ({ name })) });
+        // The pack versions declare that they need no dataset (#1278). An undeclared one has no answer, and still runs.
+        expect(["runway-1_0_0", "startup-1_0_0", "vc-valuation-1_0_0", "irrbb-1_0_0"].map(id => producers.get(id)!.dataRequirement)).toEqual(["none", "none", "none", undefined]);
+
+        // Test-only: this version marked as needing a dataset. A run stored earlier is still returned.
+        const needy = appWith({ dataRequirement: "snapshot" });
+        const before = await rows();
+        expect(await post("/runs", "needs-data", request, needy)).toEqual({ status: 409, body: { error: "dataset_binding_required" } });
+        expect(await post("/runs", "fresh-runway", request, needy)).toMatchObject({ status: 200, body: { replayed: true, attempt: { id: saved.attempt.id } } });
+        expect(await rows()).toEqual(before);
+
+        // Stored as the run path did before manifest v2: the same body without the v2 fields, under its own run.
+        const { manifestVersion: _v, protocol: _p, cutoff: _c, split: _s, randomness: _r, dependencies: _d, runtimeProfile: _rp, inputs: _i, ...v1 } = current.body as Record<string, unknown>;
+        const manifest = await buildManifest(v1);
+        await repo.transaction(org, async state => {
+          const createdAt = new Date(), attemptId = randomUUID(), receiptId = randomUUID(), artifactId = randomUUID();
+          const common = { organizationId: org, projectId, manifestId: manifest.manifestId, runId: legacyRun, attemptId: `${projectId}:${attemptId}`, createdAt };
+          const output = JSON.parse(readFileSync(process.env.TEST_RUNWAY_EVIDENCE! + ".artifact.json", "utf8")).output;
+          const content = canonical({ runId: legacyRun, attemptId, manifestId: manifest.manifestId, modelVersionId: versionId, output });
+          const artifact = { id: artifactId, sha256: hash(content), bytes: Buffer.byteLength(content), mediaType: "application/json" };
+          const [first] = state.experimentResults.filter(row => row.runId === saved.receipt.runId);
+          const plan = { ...state.experimentPlans.find(row => row.id === first!.planId)!.plan as object, id: legacyRun, manifestId: manifest.manifestId };
+          const result = first!.result as { wire: object };
+          const planId = `${projectId}:${legacyRun}:valuation-v1`, resultId = randomUUID();
+          state.runManifests.push({ id: manifest.manifestId, organizationId: org, projectId, manifest, createdAt });
+          state.runAttempts.push({ id: common.attemptId, organizationId: org, projectId, manifestId: manifest.manifestId, runId: legacyRun, createdAt, parentAttemptId: null,
+            attempt: { id: attemptId, runId: legacyRun, manifestId: manifest.manifestId, parentAttemptId: null, createdAt: createdAt.toISOString() } } as never);
+          state.experimentPlans.push({ id: planId, organizationId: org, projectId, manifestId: manifest.manifestId, plan, createdAt } as never);
+          state.experimentResults.push({ ...common, id: `${projectId}:${resultId}`, planId, result: { ...result, id: resultId, experimentId: legacyRun, attemptId,
+            manifestId: manifest.manifestId, wire: { ...result.wire, runId: legacyRun }, configurationDigest: await digest("configuration", manifest.body.parameters),
+            artifacts: [{ role: "valuation_result", receiptId }] } } as never);
+          state.artifacts.push({ id: artifactId, organizationId: org, modelId: model, modelVersion: 1, kind: "export", content, sha256: artifact.sha256,
+            mediaType: artifact.mediaType, createdBy: user, createdAt });
+          state.runOutputs.push({ ...common, id: `${projectId}:${receiptId}`, receipt: { id: receiptId, scope, runId: legacyRun, attemptId, manifestId: manifest.manifestId,
+            modelVersionId: versionId, artifact, createdAt: createdAt.toISOString() } } as never);
+        });
+      }
+      // It reads as v1, is returned as it is, and replays to its own bytes.
+      const [stored] = await sql`select m.id, m.manifest from domain_run_manifests m join domain_run_attempts a on a.manifest_id=m.id and a.parent_attempt_id is null where a.run_id=${legacyRun}`;
+      expect((await verifyManifest(stored!.manifest)).body).not.toHaveProperty("manifestVersion");
+      const before = await rows();
+      expect(await post("/runs", "before-v2", request)).toMatchObject({ status: 200, body: { replayed: true, manifest: { manifestId: stored!.id } } });
+      expect(await rows()).toEqual(before);
+      await sql`update domain_project_grants set permissions=${[...permissions, "replay:read", "replay:run"]} where project_id=${projectId} and user_id=${user}`;
+      expect(await post(`/runs/${legacyRun}/replays`, reader ? "legacy-restored" : "legacy", { mode: "exact_replay" })).toMatchObject({ status: 200,
+        body: { replay: { status: "passed", outputMatch: true }, attempt: { manifestId: stored!.id } } });
+    } finally {
+      await sql`update domain_project_grants set permissions=${permissions} where project_id=${projectId} and user_id=${user}`;
+      await Promise.all([repo.close(), sql.end()]);
+    }
+  };
+
   // Both phase receipts must collect the same tests, with each body run once.
   it.skipIf(reader)("runs the pinned producer with current activation and persists a new scoped runway receipt", runFixture, 60_000);
   it.skipIf(!reader)("reads the exact runway receipt in a fresh API process and enforces current grants", runFixture, 60_000);
@@ -550,4 +625,6 @@ if (!database) {
   it.skipIf(!reader)("reads the stored replay after a restore and replays the run again to the same bytes (#1265)", replayFixture, 60_000);
   it.skipIf(reader)("reviews the evidence of the stored runway run (#1264)", reviewFixture, 60_000);
   it.skipIf(!reader)("reads the runway run's reviews after a restore (#1264)", reviewFixture, 60_000);
+  it.skipIf(reader)("records the origin of each input and refuses a version that needs a dataset without one (#1266)", originFixture, 60_000);
+  it.skipIf(!reader)("reads, returns and replays a run stored before manifest v2 after a restore (#1266)", originFixture, 60_000);
 }

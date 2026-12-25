@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import test, { after } from "node:test";
@@ -242,6 +242,27 @@ test("the command prints one JSON result and exits 0, 1 or 2", async () => {
   assert.deepEqual(command({ ...file, bundle: { ...file.bundle, bundleDigest: other } }), [1, "different"]);
   assert.deepEqual(command({}), [2, "not_reproducible"]);
   assert.deepEqual(command(await stored(await cashRun({ environmentDigest: other })), "--allow-environment-difference"), [2, "inconclusive"]);
+});
+
+test("a missing dependency is refused by name, for each producer (#1565)", async () => {
+  // On a copy of the files the command reads, so that the checkout is not touched.
+  const copy = join(temporary, "platform");
+  for (const path of ["apps/api/src", "packages/schemas/src", "packages/schemas/package.json", "contracts", "scripts", "evaluation/gfm-expected-inventory.v1.json", "services/quant-engine/gefi_quant", "services/quant-engine/declarations", "package.json"]) {
+    cpSync(join(root, path), join(copy, path), { recursive: true });
+  }
+  cpSync(join(root, "ci"), join(copy, "ci"), { recursive: true, filter: path => path === join(root, "ci") || (statSync(path).isFile() && /\.(?:mts|json)$/.test(path)) });
+  for (const path of ["apps/api/node_modules", "packages/schemas/node_modules"]) symlinkSync(join(root, path), join(copy, path));
+  const path = join(temporary, "dependency.json");
+  const command = () => { const r = spawnSync(process.execPath, ["--import", join(root, "apps/api/node_modules/tsx/dist/loader.mjs"), "scripts/evidence-reproduce.mts", path, "--python", executable], { cwd: copy, encoding: "utf8" }); if (!r.stdout) throw new Error(r.stderr.slice(0, 1500)); return JSON.parse(r.stdout); };
+  for (const [records, missing] of [[await cashRun(), "gefi_quant/cash.py"], [await valuationRun("startup-1_0_0"), "gefi_quant/startup.py"], [await valuationRun("startup-1_0_0"), "declarations/startup-1.0.0.json"]] as const) {
+    writeFileSync(path, JSON.stringify(await stored(records)));
+    assert.equal(command().outcome, "identical");
+    const file = join(copy, "services/quant-engine", missing);
+    renameSync(file, `${file}.away`);
+    const { outcome, reason, detail } = command();
+    assert.deepEqual([outcome, reason, detail], ["not_reproducible", "producer_unavailable", `missing:services/quant-engine/${missing}`]);
+    renameSync(`${file}.away`, file);
+  }
 });
 
 test("the command reproduces an export archive and refuses an altered one", async () => {
