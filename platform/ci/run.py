@@ -265,6 +265,8 @@ FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-refe
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
                            "gfm-replay", "gfm-admission-bundle", "gfm-manifest-v2", "gfm-research-handoff",
                            "study-protocol-check", "evidence-reproduce", "evidence-benchmark")
+RESEARCH_REFERENCE_SUITES = {"participant-enrollment": "matrix.test.mts", "privacy-evidence-crosswalk": "crosswalk.test.mts",
+                             "reward-dispatch": "matrix.test.mts"}
 FINANCIAL_LANGUAGES = ("typescript", "python")
 CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
 
@@ -707,6 +709,14 @@ def typescript():
         checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
                                "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
                               failures.from_output(output)))
+        # Test-only references in research/ (#63, #64, #90) and the table that maps privacy labels to their tests. Nothing ran
+        # them, and the table had gone stale (#1224).
+        for name, suite in RESEARCH_REFERENCE_SUITES.items():
+            code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                    f"../../research/{name}/{suite}"])
+            value = node_test_counts(output, suite)
+            checks.append(explain({"name": f"research-{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
+                                   "scope": "test-only reference; no privacy, enrolment or payment claim"}, failures.from_output(output)))
         checks += compiled
     return write_report("typescript", checks)
 
