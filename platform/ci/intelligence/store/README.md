@@ -3,7 +3,8 @@
 GEFI-INT-04 (#1596). This directory holds the schema, the migration runner and the project-scoped data layer for the
 intelligence metadata database. That database is separate from every product database. Its intended target is the
 `gefi-intel-metadata` D1 database declared in `infrastructure/cloudflare/intelligence/isolation.v1.json` (#1667). It is
-not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally and in CI.
+not provisioned. Nothing here calls Cloudflare. SQLite stands in for D1 in the tests, and `local_engine.py` repeats the work on
+the D1 and R2 code of the local Workers runtime.
 
 | File | Issue | Purpose |
 |---|---|---|
@@ -16,6 +17,8 @@ not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally 
 | `backup.py` | #1624 | Sealed snapshots with a digest manifest, offline verification, isolated restore drill |
 | `migrations/0003_master_register.sql` | #1622 | Register records, append-only versions, immutable historical-ID crosswalk, staging |
 | `migrations/0004_register_evidence_unlinked.sql` | #1622 | Register evidence may be stored without a resource link |
+| `migrations/0005_register_merge_proposals.sql` | #1622 | Merge proposals from 'Canonical Reconciliation', each waiting for a person's final decision |
+| `migrations/0006_history_cannot_be_replaced.sql` | #1620, #1622, #1623 | Recorded history cannot be replaced, deleted or renamed; one artifact can have several sources |
 | `register.py`, `register_contract.v2.json` | #1622 | Master Register import: header contract, staging, reconciliation by readback |
 | `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
@@ -53,11 +56,21 @@ python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence
 - **Unknown is recorded.** A right can be explicitly `unknown`. The admission policy (#1623) denies both `unknown` and
   an absent row.
 
+## Local D1 and R2 check
+
+`python3 ci/intelligence/store/local_engine.py`, run from `platform/` after `pnpm install`, takes about five seconds. It uses no
+account or network and keeps nothing on disk. It applies every migration to the runtime's D1, runs the hand-written statements in
+`fixtures/store/engine-probes.json` on D1 and SQLite, and compares the schema and every row. It then runs `BlobStore` over the
+runtime's R2, with 16 writers racing for one key. `fixtures/store/local-engine-receipt.json` holds the last run. A test refuses the
+receipt when a migration, a probe or the code has changed since.
+
+A provisioned database or bucket can still differ in its access policy, size limits, replication and concurrency.
+
 ## D1 compatibility assumptions (to confirm at the INT-01 dry run, #1607)
 
 - D1 enforces foreign keys by default. Locally, `migrate.connect()` turns them on.
-- `STRICT` tables, `CHECK`, `GLOB` and triggers with `RAISE(ABORT, …)` are SQLite features D1 supports. No live D1 has
-  confirmed them here, because none is provisioned.
+- `STRICT` tables, `CHECK`, `GLOB` and triggers with `RAISE(ABORT, …)` work in the local runtime's D1 (see above). No live D1
+  has confirmed them, because none is provisioned.
 - Migration files contain no `BEGIN`/`COMMIT`/`PRAGMA`. D1 applies a migration file as one batch, and the local runner
   wraps each file in one transaction. A test checks this.
 - `wrangler d1 migrations apply` keeps its own `d1_migrations` table. This runner's `intel_schema_migrations` ledger
@@ -68,6 +81,9 @@ python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence
 
 - Forward-only. A schema change is a new numbered file, and an applied file must never be edited: the runner refuses
   with `migration_edited`. A database recording a version this code lacks is refused with `migration_unknown`.
+- Recorded history cannot be replaced (`0006`). `INSERT OR REPLACE` would delete a row without firing its delete
+  trigger, so an insert over an existing key is refused as `duplicate` in every table, whatever its conflict clause.
+- A batch receipt binds the values each statement wrote, not only the row names.
 - There are no down migrations. Rollback means restoring the last snapshot taken before the migration (backup and
   restore drill: #1624), then fixing forward.
 - A failed migration leaves the database at the previous version, with no partial tables and no ledger row.
@@ -111,14 +127,17 @@ implies another. Each use needs its chain of rights:
 | redistribution | storage, redistribution |
 
 Admission is deny-by-default. An absent row, an `unknown` decision and a `denied` decision each deny, with reason
-codes `right_absent:<kind>`, `right_unknown:<kind>` and `right_denied:<kind>`. A decision needs a basis and a
+codes `right_absent:<kind>`, `right_unknown:<kind>` and `right_denied:<kind>`. The artifact's own state is checked too:
+a withdrawn artifact is denied for every use and a quarantined one for every use but storage
+(`artifact_not_approved:<state>`). A withdrawal is final. A decision needs a basis and a
 decider. Every decision is appended to `rights_history`, which cannot be edited, and a rights row cannot be deleted.
 
 **Deduplication** never merges or deletes:
 
 - Identical bytes are already one artifact, through content addressing.
 - The same canonical URL at a different revision gives two artifacts. Each has an `artifact_sources` row, and a
-  `same_url_new_revision` candidate pairs them. Canonicalization folds scheme and host case, removes explicit
+  `same_url_new_revision` candidate pairs them. Different bytes at one revision contradict each other and are paired
+  as `same_revision_conflict`. The same bytes at several revisions or URLs are one artifact with several source rows. Canonicalization folds scheme and host case, removes explicit
   default ports and treats an empty path as `/`. The remaining path, query order, encoding and fragment stay
   exact because they may refer to distinct revisions or citations. This can leave equivalent locators for
   semantic or human review. Existing stored identities are kept as recorded.
@@ -168,7 +187,10 @@ traffic. Keep a successful drill record before any operator promotes the restore
    and need separate authorization.
 2. Check out the code revision whose migrations match the manifest.
 3. Restore with the recorded `manifest_sha256` and compare the drill record with the manifest.
-4. Only after comparison does an owner decide whether to switch readers to the restored store.
+4. Replay every withdrawal and every `denied` or `unknown` rights decision recorded after `snapshot_created_at` (in the
+   drill record). The snapshot does not know about them, so a right denied since then reads as `granted` again, and a
+   withdrawn artifact as approved. Restore does not do this step and cannot detect that it was missed.
+5. Only after comparison and replay does an owner decide whether to switch readers to the restored store.
 
 **Proposed targets (not approved; owner decision in #1608):** RPO 24 h (daily snapshot), RTO 4 h, retention of 7
 daily, 4 weekly and 12 monthly snapshots (`backup.PROPOSED_POLICY`). The synthetic drill restores in well under a
@@ -248,8 +270,30 @@ A contract whose `status` is neither `headers_confirmed` nor `synthetic_fixture`
 - **Register records are a separate table from `artifacts`.** A register resource is a citation, not stored bytes.
   Linking a resource to a fetched artifact belongs to the collector slices.
 
+### Merge proposals ('Canonical Reconciliation')
+
+`register.import_reconciliation(store, rows=..., batch_id, source_revision, now)` reads the 'Canonical Reconciliation'
+tab (8 columns; headers in the contract's `reconciliation` section). Import the Resource Register first.
+
+- A row whose `Canonical candidate` equals its own `Agent:Wave:Original ID` is counted as a self-match and nothing is
+  written. In the 23 Dec 2026 audit that was 457 of 463 rows.
+- A row whose candidate names another record becomes a **pending proposal** in `register_merge_proposals`:
+  `from_id` (the row's own record), `to_id` (the candidate), the disposition text as written and the sheet row. The
+  audit found 6 such rows, all "Exact metadata match — review before merge". The sheet defines neither disposition
+  value, so the text is kept, not interpreted.
+- **A proposal is not a merge.** Nothing moves an ID, changes a record or writes a crosswalk entry, before or after
+  a decision. Acting on a `same_work` decision is a separate, later step.
+- `register.decide_merge(writer, from_id, to_id, "same_work" | "distinct", decided_by=...)` records a named
+  person's decision inside a batch. A decision is final (`merge_decision_final`). A pending proposal's text, row and
+  target cannot be rewritten, and no proposal can be deleted. `register.pending_merges(store)` lists what is waiting.
+- **Fails closed.** One unusable row (formula, missing cell, ambiguous ID, the same pair with two dispositions)
+  stops the batch with `reconciliation_row_invalid`. A proposal naming a record that is not a register resource of
+  this project stops it with `reconciliation_unresolved`. Either way nothing is written.
+- Re-importing the same bytes returns `already_imported`. A later export never duplicates a proposal or reopens a
+  decided one (`proposals_existing`).
+
 ## Not in this slice
 
-Any binding, deployment or CI-lane wiring. For the register: linking evidence to resources, importing the
-reconciliation and deduplication tabs as crosswalk entries, and mapping the register's five rights columns
+Any binding, deployment or CI-lane wiring. For the register: linking evidence to resources, acting on `same_work`
+merge decisions, importing the Gemini deduplication and 'Connection Test Reconciliation' tabs, and mapping the register's five rights columns
 (storage/indexing, RAG, commercial reuse, training, redistribution) into `rights.py`.
