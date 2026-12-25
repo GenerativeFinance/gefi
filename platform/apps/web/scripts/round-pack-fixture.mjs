@@ -70,37 +70,41 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
     await sql`insert into users(id,email,display_name,identity_subject) values (${ids[name]},${`${name}@example.test`},${`Synthetic ${name}`},${subject})`;
     await sql`insert into memberships(organization_id,user_id,role) values (${org},${ids[name]},${ROLES[name]})`;
   }
-  // No route creates a project yet (#1276), so an operator adds it and its grants, as here.
+  // The project and its grants are added as an operator would, so these checks do not depend on #1276's routes.
   await sql`insert into domain_projects(organization_id,id) values (${org},${project})`;
   for (const [name, permissions] of Object.entries(GRANTS))
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values (${org},${project},${ids[name]},${permissions})`;
-  const content = '{"fixture":"Northwind Series A"}', createdAt = new Date(), artifact = randomUUID();
-  await repository.transaction(org, async (state) => {
-    state.models.push({ id: model, organizationId: org, projectId: project, name: "Northwind Series A", version: 1, status: "draft", contentHash: hash(content), createdAt, updatedAt: createdAt });
-    state.artifacts.push({ id: artifact, organizationId: org, modelId: model, modelVersion: 1, kind: "version_snapshot", content, sha256: hash(content),
-      mediaType: "application/json", createdBy: ids.analyst, createdAt });
-    state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: hash(content), artifactUri: `/v1/artifacts/${artifact}`, createdAt });
-  });
   const call = async (who, path, init = {}) => app.request(path, { ...init,
     headers: { authorization: people[who].authorization, "content-type": "application/json", ...(init.headers ?? {}) } });
   const definitions = validateRegistry(catalogue);
   const registry = createRegistryModelVersions(repository, { organizationId: org, subject: people.analyst.subject }, {
     resolveGrants: resolveProjectGrants, resolveDefinition: (id) => definitions.find((row) => row.id === id), approveImplementation: () => false });
-  for (const [experiment, versionId] of VERSIONS) {
-    const bytes = readFileSync(resolve(admissions, `${experiment}.json`));
-    const adoption = await call("analyst", `/v1/projects/${project}/model-evidence/admission-bundles`, { method: "POST",
-      headers: { "X-Content-SHA256": hash(bytes) }, body: new Uint8Array(bytes) });
-    assert.equal(adoption.status, 201, `${experiment}: ${await adoption.clone().text()}`);
-    const admitted = await adoption.json(), producer = producers.get(versionId);
-    await registry.append({ tenantId: org, projectId: project }, { schemaVersion: "gefi.domain.v1", id: versionId, definitionId: producer.definitionId,
-      version: producer.tag, engine: producer.engine, configuration: producer.configuration,
-      environment: { id: "valuation-admission-environment", sha256: admitted.environment.digest, bytes: 0, mediaType: "application/json" },
-      acceptedEvidenceIds: [admitted.resultId], capabilities: ["deterministic"] });
-    const activation = await call("analyst", `/v1/projects/${project}/model-registry/${versionId}/activations`, { method: "POST",
-      headers: { "Idempotency-Key": experiment }, body: JSON.stringify({ capability: "deterministic", experimentResultId: admitted.resultId,
-        permittedUse: ["Synthetic fixture"], limitations: ["Caller-supplied inputs"], reason: "Recorded reference cases" }) });
-    assert.equal(activation.status, 201, `${experiment}: ${await activation.clone().text()}`);
-  }
+  /** The operator's part, for which no route exists: one saved model and the three admitted versions, on one project. */
+  const equip = async (project, model) => {
+    const content = '{"fixture":"Northwind Series A"}', createdAt = new Date(), artifact = randomUUID();
+    await repository.transaction(org, async (state) => {
+      state.models.push({ id: model, organizationId: org, projectId: project, name: "Northwind Series A", version: 1, status: "draft", contentHash: hash(content), createdAt, updatedAt: createdAt });
+      state.artifacts.push({ id: artifact, organizationId: org, modelId: model, modelVersion: 1, kind: "version_snapshot", content, sha256: hash(content),
+        mediaType: "application/json", createdBy: ids.analyst, createdAt });
+      state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: hash(content), artifactUri: `/v1/artifacts/${artifact}`, createdAt });
+    });
+    for (const [experiment, versionId] of VERSIONS) {
+      const bytes = readFileSync(resolve(admissions, `${experiment}.json`));
+      const adoption = await call("analyst", `/v1/projects/${project}/model-evidence/admission-bundles`, { method: "POST",
+        headers: { "X-Content-SHA256": hash(bytes) }, body: new Uint8Array(bytes) });
+      assert.equal(adoption.status, 201, `${experiment}: ${await adoption.clone().text()}`);
+      const admitted = await adoption.json(), producer = producers.get(versionId);
+      await registry.append({ tenantId: org, projectId: project }, { schemaVersion: "gefi.domain.v1", id: versionId, definitionId: producer.definitionId,
+        version: producer.tag, engine: producer.engine, configuration: producer.configuration,
+        environment: { id: "valuation-admission-environment", sha256: admitted.environment.digest, bytes: 0, mediaType: "application/json" },
+        acceptedEvidenceIds: [admitted.resultId], capabilities: ["deterministic"] });
+      const activation = await call("analyst", `/v1/projects/${project}/model-registry/${versionId}/activations`, { method: "POST",
+        headers: { "Idempotency-Key": project === ids.project ? experiment : `${project}-${experiment}` }, body: JSON.stringify({ capability: "deterministic", experimentResultId: admitted.resultId,
+          permittedUse: ["Synthetic fixture"], limitations: ["Caller-supplied inputs"], reason: "Recorded reference cases" }) });
+      assert.equal(activation.status, 201, `${experiment}: ${await activation.clone().text()}`);
+    }
+  };
+  await equip(project, model);
   /** Opens a browser session (#1273) and returns the headers the web proxy adds for it. */
   const signIn = async (name) => {
     const claims = { sub: name, nonce: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 };
@@ -136,7 +140,7 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
   const setRevoked = (name, revoked) => sql`update domain_project_grants set revoked_at=case when ${revoked} then now() end
     where organization_id=${org} and project_id=${project} and user_id=${ids[name]}`;
   const close = async () => { server.close(); await Promise.allSettled([sql.end(), repository.close()]); };
-  return { url: `http://127.0.0.1:${server.address().port}`, app: api, sql, call, run, signIn, setGrant, setRevoked, grants: GRANTS, close };
+  return { url: `http://127.0.0.1:${server.address().port}`, app: api, sql, call, run, equip, signIn, setGrant, setRevoked, grants: GRANTS, close };
 }
 
 export const startFromEnvironment = () => startRoundPackApi({ databaseUrl: process.env.GEFI_PACK_DATABASE_URL, python: process.env.GEFI_PACK_PYTHON,
