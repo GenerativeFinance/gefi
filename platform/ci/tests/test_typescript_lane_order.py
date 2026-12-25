@@ -58,13 +58,13 @@ class TypeScriptLaneOrderTests(unittest.TestCase):
             started.set()
             return {"name": name, "status": "failed" if name == failing else "passed", "exit_code": int(name == failing), "counts": None}
 
-        def database_checks():
+        def postgres_checks():
             seen.append(started.wait(10))
             return [{"name": "postgres", "status": "passed", "exit_code": 0, "counts": run.counts(1, 1)}]
 
         with patch.object(run, "execute", lambda *_, **__: (0, "")), patch.object(run, "command_check", command_check), \
                 patch.object(run, "web_check", lambda: {"name": "web-tests", "status": "passed", "counts": run.counts(1, 1)}), \
-                patch.object(run, "database_checks", database_checks), \
+                patch.object(run, "postgres_checks", postgres_checks), \
                 patch.object(run, "write_report", lambda lane, checks: written.update(checks=checks) or 0):
             run.typescript()
         return commands, seen, {check["name"]: check["status"] for check in written["checks"]}
@@ -73,7 +73,8 @@ class TypeScriptLaneOrderTests(unittest.TestCase):
         commands, seen, checks = self.beside_the_database()
         self.assertEqual(seen, [True])
         self.assertEqual(commands, ["typescript-typecheck", "web-lint", "platform-build"])
-        self.assertEqual(list(checks)[-4:], ["postgres", *commands])
+        self.assertEqual(list(checks)[-3:], commands)
+        self.assertLess(list(checks).index("postgres"), list(checks).index("typescript-typecheck"))
 
     def test_a_failure_beside_the_database_suites_is_reported(self):
         for name in ("typescript-typecheck", "web-lint", "platform-build"):
