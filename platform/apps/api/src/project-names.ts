@@ -10,9 +10,11 @@ import type { AppEnv } from "./index.js";
 import type { Principal } from "./authorization.js";
 import { resolveProjectGrants } from "./project-admission.js";
 
+export const ProjectName = z.string().transform(value => value.trim())
+  .pipe(z.string().min(1).max(120).refine(value => !/[\u0000-\u001f\u007f]/.test(value), "control characters"));
+
 export const ProjectNameRequest = z.strictObject({
-  name: z.string().transform(value => value.trim())
-    .pipe(z.string().min(1).max(120).refine(value => !/[\u0000-\u001f\u007f]/.test(value), "control characters")),
+  name: ProjectName,
   expectedRevision: z.number().int().min(0),
 });
 
