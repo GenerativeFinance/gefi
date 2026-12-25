@@ -15,6 +15,8 @@ from macro_vintage_replay import hundredths, quarter, timestamp
 ROOT = Path(__file__).resolve().parent
 PROTOCOL = ROOT / 'protocols/gfm01-named-vintage-replay-v1.json'
 PROTOCOL_REVISION = '496ef20b6cebc678ff5279bdbbe8687964ba057c'
+# The file was registered under this name and later renamed with the same bytes.
+REGISTERED_PATH = 'platform/evaluation/protocols/gfm01-vintage-replay-v2.json'
 
 
 def calendar(protocol, geography, target, last_quarter):
@@ -172,8 +174,7 @@ def main():
     if git_output('status', '--porcelain'):
         parser.error('a clean tree is required for a registered study attempt')
     data = PROTOCOL.read_bytes()
-    registered_path = f'{PROTOCOL_REVISION}:platform/evaluation/protocols/{PROTOCOL.name}'
-    if data != git_output('show', registered_path, binary=True):
+    if data != git_output('show', f'{PROTOCOL_REVISION}:{REGISTERED_PATH}', binary=True):
         parser.error('protocol differs from the registered bytes')
     report = run(json.loads(data), args.stage)
     source_files = (Path(__file__), ROOT / 'macro_vintage_replay.py',
