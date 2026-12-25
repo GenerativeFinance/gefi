@@ -15,5 +15,10 @@ export default async function ScenarioStudioPage({ searchParams }: { searchParam
     <p><Link className="btn" href="/scenarios/observed" prefetch={false}>Compare recorded cash scenarios</Link></p>
     <FinancialJourney view="scenarios" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
     <ScenarioStudioReference />
+    {/* #1560: a labelled link only. The project funding reference is not part of the Atlas Runway Plan journey above. */}
+    <p className="sm" data-testid="project-funding-link">
+      <Link className="btn" href="/evaluation/project-finance-reference#project-funding" prefetch={false} style={{ minHeight: 44 }}>Project funding reference: unpaid debt and what each loan can lend</Link>{" "}
+      <span className="mu">A separate synthetic reference on the Evaluation pages. It is not part of Atlas Runway Plan.</span>
+    </p>
   </Shell>;
 }
