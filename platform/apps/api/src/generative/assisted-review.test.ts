@@ -28,6 +28,17 @@ describe("one field from a document", () => {
       ["value_not_in_span", { ...total, reading: { ...total.reading, minorDigits: 1, amountMinor: "12345" } }, document()], ["proposal_invalid", { ...due, confidence: 0.9 }, document()], ["proposal_invalid", {}, document()]];
     for (const [expected, proposal, access] of cases) expect(await reason(() => checkField(proposal, access)), expected).toBe(expected);
   });
+  it("keeps the currency and scale of an amount, and asks about a scale the currency does not use", async () => {
+    const first: InputRevision = { revision: 1, parent: null, actorId: null, fields: {} };
+    const accept = (text: string, currency: string, minorDigits: number, amountMinor: string, confirmed = false) => decideField(first,
+      { field: "total", start: 0, end: text.length, text, reading: { kind: "money", currency, minorDigits, decimalMark: ".", amountMinor } }, model, { accept: true, confirmed }, "ana", document(text), log().record);
+    expect((await accept("USD 100", "USD", 2, "10000")).fields.total).toMatchObject({ value: "10000", money: { currency: "USD", minorDigits: 2 } });
+    expect((await accept("JPY 100", "JPY", 0, "100")).fields.total).toMatchObject({ value: "100", money: { currency: "JPY", minorDigits: 0 } });
+    expect(await reason(() => accept("USD 100", "USD", 0, "100"))).toBe("reading_needs_confirmation");
+    expect(await reason(() => accept("JPY 100", "JPY", 2, "10000"))).toBe("reading_needs_confirmation");
+    expect(await reason(() => accept("QQQ 100", "QQQ", 2, "10000"))).toBe("reading_needs_confirmation");
+    expect((await accept("USD 100", "USD", 0, "100", true)).fields.total).toMatchObject({ money: { currency: "USD", minorDigits: 0 } });
+  });
   it("makes a new input revision only when a person accepts, and asks about a date with two readings", async () => {
     const first: InputRevision = { revision: 1, parent: null, actorId: null, fields: {} }, { events, record } = log();
     expect(await decideField(first, due, model, { accept: false, confirmed: false }, "ana", document(), record)).toBe(first);
