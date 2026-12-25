@@ -38,8 +38,12 @@ const PLACEHOLDER = /\{\{([A-Za-z0-9_-]{1,128})\/([A-Za-z0-9_-]{1,128})\}\}/g;
 class Unsupported extends Error {}
 const refuse = (reason: string): never => { throw new Unsupported(reason); };
 
-/** Check an answer against current evidence. `retrieved` holds the fingerprints the model was shown. */
-export function checkAnswer(raw: unknown, sources: readonly EvidenceSource[], retrieved: Readonly<Record<string, string>>): AnswerCheck {
+/**
+ * Check an answer against current evidence. `retrieved` holds the fingerprints the model was shown. Two sources that
+ * disagree stop the answer, except where the question is why two runs differ (`between_sources`).
+ */
+export function checkAnswer(raw: unknown, sources: readonly EvidenceSource[], retrieved: Readonly<Record<string, string>>,
+  mayDiffer: "nowhere" | "between_sources" = "nowhere"): AnswerCheck {
   const parsed = AssistantAnswer.safeParse(raw);
   if (!parsed.success) return { status: "refused", reason: "answer_shape_not_permitted" };
   if (parsed.data.status === "abstained") return { status: "abstained", reason: parsed.data.reason };
@@ -49,7 +53,7 @@ export function checkAnswer(raw: unknown, sources: readonly EvidenceSource[], re
     if (!source || !fact) return refuse("citation_not_found");
     if (!Object.hasOwn(retrieved, ref.sourceId) || retrieved[ref.sourceId] !== source.fingerprint) return refuse("source_changed");
     if (fact.value === null) return refuse("evidence_missing");
-    const conflict = sources.some(other => canonical(other.payload.period) === canonical(source.payload.period) && other.payload.facts.some(row =>
+    const conflict = sources.some(other => (other === source || mayDiffer === "nowhere") && canonical(other.payload.period) === canonical(source.payload.period) && other.payload.facts.some(row =>
       row !== fact && row.metric === fact.metric && row.unit === fact.unit && row.currency === fact.currency && row.basis === fact.basis &&
       sameQuantity(row, fact) && row.value !== null && compareDecimals(row.value, fact.value!) !== 0));
     if (conflict) return refuse("sources_conflict");

@@ -153,7 +153,7 @@ describe("inference gate", () => {
     const root = fileURLToPath(new URL("..", import.meta.url));
     const files = (folder: string): string[] => readdirSync(folder).flatMap(name => { const path = `${folder}/${name}`; return statSync(path).isDirectory() ? files(path) : [path]; });
     const users = files(root).filter(path => /\.ts$/.test(path) && /inference-gate|workersAi\(/.test(readFileSync(path, "utf8"))).map(path => path.split("/").at(-1));
-    expect(users.sort()).toEqual(["inference-gate.test.ts", "inference-gate.ts"]);
+    expect(users.filter(name => !name!.endsWith(".test.ts"))).toEqual(["inference-gate.ts"]);
   });
   it("uses one period throughout the fixtures", () => { expect(CASES.every(row => row.sources.every(source => source.payload.period === PERIOD))).toBe(true); });
 });
