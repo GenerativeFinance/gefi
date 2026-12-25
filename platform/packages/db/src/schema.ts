@@ -1086,6 +1086,55 @@ export const domainCashPolicies = pgTable("domain_cash_policies", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** One append-only history per grant application (#1569-#1573). Its rules are triggers in the migration. */
+export const domainFundingRecords = pgTable("domain_funding_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  applicationId: text("application_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record"),
+  recordDigest: text("record_digest").notNull(),
+  previousDigest: text("previous_digest"),
+  packageDigest: text("package_digest"),
+  decision: text("decision"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_funding_record_sequence").on(table.organizationId, table.projectId, table.applicationId, table.sequence),
+  unique("domain_funding_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_funding_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** One append-only history per institutional report, and per run with a recorded error (#1551-#1553, #1556). Its rules are triggers in the migration. */
+export const domainReportRecords = pgTable("domain_report_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  reportId: text("report_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record"),
+  recordDigest: text("record_digest").notNull(),
+  previousDigest: text("previous_digest"),
+  subjectDigest: text("subject_digest"),
+  copyId: uuid("copy_id"),
+  outcome: text("outcome"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_report_record_sequence").on(table.organizationId, table.reportId, table.sequence),
+  unique("domain_report_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_report_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** Internal orchestration records for grounded drafts (#188-#192); shared model/run/result envelopes stay unchanged. */
 export const groundedRecords=pgTable("grounded_records",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),modelId:uuid("model_id").notNull().references(()=>models.id),projectId:text("project_id").notNull(),kind:text("kind").notNull(),body:jsonb("body").notNull(),sha256:text("sha256").notNull(),createdBy:uuid("created_by").notNull().references(()=>users.id),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()

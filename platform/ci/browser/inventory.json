@@ -829,6 +829,19 @@
       "last_true_pass": null
     },
     {
+      "script": "institutional-reports-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "integration-review-browser-check.mjs",
       "package_script": [
         "test:integration-review-browser"

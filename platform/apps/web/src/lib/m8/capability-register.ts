@@ -69,6 +69,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires an empty PostgreSQL database and the owner API; identity is fixture bearer tokens, not a login.",
   },
   {
+    id: "institutional-reports",
+    operation: "Prepare, review, disclose, open, correct and withdraw a stored report built from an approved cash run",
+    route: "/reports/institutional",
+    endpoint: "/api/control/v1/projects/:projectId/reports/** and /api/control/v1/report-copies/**",
+    evidence: "scripts/institutional-reports-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires PostgreSQL and the owner API with the cash producer; identity is fixture bearer tokens, not a login.",
+  },
+  {
     id: "project-model-registry",
     operation: "List the current project's models and versions under current grants; refuse ungranted projects and missing versions",
     route: "/workspace/models",
