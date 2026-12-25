@@ -22,6 +22,11 @@ Counts are merges to `main` that touched the file between 13 and 23 December 202
 1. One change at a time writes a shared file. Use a separate checkout for each branch.
 2. Results apply to the exact commit they ran on. A merge from `main` or a new commit invalidates them.
 3. Before merging several pull requests that touch these files, merge them into a disposable branch and run every test group there. Record the base, each head, the combined commit and the tool versions.
+   `scripts/rehearse_combination.py` does the merge and the record, and names every test or inventory entry that the combination loses:
+
+   ```bash
+   python3 platform/scripts/rehearse_combination.py --base origin/main --head <branch> --head <branch> --out record.json
+   ```
 4. An inventory failure on the combined branch is fixed on the pull request that added the unregistered item. Never relax the expected list to pass.
 
 The missing-owner case has a permanent test (#1712).
