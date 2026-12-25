@@ -1,0 +1,580 @@
+{
+  "model": "GF-M18",
+  "module": "gefi_quant/esg_materiality.py",
+  "producerVersion": "esg-materiality-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "esg_materiality.py",
+      "old": "Fraction(v[n // 2 - 1] + v[n // 2], 2)",
+      "new": "Fraction(v[n // 2 - 1] + v[n // 2], 2)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "median-low",
+      "rule": "the middle of two scores is their average",
+      "file": "esg_materiality.py",
+      "old": "Fraction(v[n // 2 - 1] + v[n // 2], 2)",
+      "new": "Fraction(v[n // 2 - 1])",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "either-unknown",
+      "rule": "one material side is enough",
+      "file": "esg_materiality.py",
+      "old": "return True if True in (f, i) else False if (f, i) == (False, False) else None",
+      "new": "return None if None in (f, i) else f or i",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day"
+      ]
+    },
+    {
+      "id": "either-missing",
+      "rule": "a missing side is not immaterial",
+      "file": "esg_materiality.py",
+      "old": "False if (f, i) == (False, False) else None",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_missing_disclosure_is_never_favourable",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "both-missing",
+      "rule": "a missing side is not material",
+      "file": "esg_materiality.py",
+      "old": "True if (f, i) == (True, True) else None",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_missing_disclosure_is_never_favourable",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "kappa-chance",
+      "rule": "agreement by chance is removed",
+      "file": "esg_materiality.py",
+      "old": "(po - pe) / (1 - pe)",
+      "new": "po",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "kappa-certain",
+      "rule": "full agreement by chance has no value",
+      "file": "esg_materiality.py",
+      "old": "None if pe == 1 else (po - pe) / (1 - pe)",
+      "new": "(po - pe) / (1 - pe) if pe != 1 else Fraction(1)",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_agreement_that_chance_explains"
+      ]
+    },
+    {
+      "id": "period",
+      "rule": "a period ends after it starts",
+      "file": "esg_materiality.py",
+      "old": "        raise NumericalError(\"INVALID_PERIOD\", \"boundary\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "one-day",
+      "rule": "a period can be one day",
+      "file": "esg_materiality.py",
+      "old": "    if end < start:",
+      "new": "    if end <= start:",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day"
+      ]
+    },
+    {
+      "id": "topic-twice",
+      "rule": "a topic appears once",
+      "file": "esg_materiality.py",
+      "old": "            raise NumericalError(\"DUPLICATE_TOPIC\", tid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "all-industries",
+      "rule": "a topic can apply to every industry",
+      "file": "esg_materiality.py",
+      "old": "if \"*\" in t[\"industries\"] or b[\"industry\"] in t[\"industries\"]:",
+      "new": "if b[\"industry\"] in t[\"industries\"]:",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_agreement_that_chance_explains",
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends",
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements",
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day",
+        "test_regulatory_disclosure_limits.EsgLimits.test_reaching_the_limit",
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals",
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity",
+        "test_esg_materiality.EsgMaterialityTests.test_axes_stay_separate_and_framework_changes_result",
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_flags_are_evidence_backed_not_conclusive",
+        "test_esg_materiality.EsgMaterialityTests.test_missing_disclosure_is_never_favourable",
+        "test_esg_materiality.EsgMaterialityTests.test_taxonomy_versioning_units_and_evidence_binding",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "metric-twice",
+      "rule": "a metric appears once",
+      "file": "esg_materiality.py",
+      "old": " or gid(m[\"id\"], \"metric.id\") in metrics",
+      "new": "",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "rule-unknown",
+      "rule": "the rule is known",
+      "file": "esg_materiality.py",
+      "old": "        raise NumericalError(\"COMBINATION_RULE\", \"combination\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "weight-negative",
+      "rule": "weights are not negative",
+      "file": "esg_materiality.py",
+      "old": "min(weights.values()) < 0 or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "delta-range",
+      "rule": "the change in weight is between zero and one",
+      "file": "esg_materiality.py",
+      "old": "            raise NumericalError(\"SENSITIVITY_DELTA\", \"sensitivityDelta\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "delta-unused",
+      "rule": "a change in weight needs weights",
+      "file": "esg_materiality.py",
+      "old": "        raise NumericalError(\"SENSITIVITY_WITHOUT_WEIGHTS\", \"sensitivityDelta\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "factor",
+      "rule": "a conversion is positive",
+      "file": "esg_materiality.py",
+      "old": "            raise NumericalError(\"CONVERSION_FACTOR\", \"factor\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "evidence-twice",
+      "rule": "evidence appears once",
+      "file": "esg_materiality.py",
+      "old": "if eid in ids or e[\"topic\"]",
+      "new": "if e[\"topic\"]",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "axis-unknown",
+      "rule": "evidence has a known side",
+      "file": "esg_materiality.py",
+      "old": " or e[\"axis\"] not in AXES or e[\"kind\"]",
+      "new": " or e[\"kind\"]",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "not-applicable",
+      "rule": "a topic of another industry is left out",
+      "file": "esg_materiality.py",
+      "old": "        if e[\"topic\"] not in applicable:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "period-end",
+      "rule": "the last day is in the period",
+      "file": "esg_materiality.py",
+      "old": "if not start <= when <= end:",
+      "new": "if not start <= when < end:",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends",
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements",
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day",
+        "test_regulatory_disclosure_limits.EsgLimits.test_reaching_the_limit",
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals",
+        "test_esg_materiality.EsgMaterialityTests.test_axes_stay_separate_and_framework_changes_result",
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_flags_are_evidence_backed_not_conclusive",
+        "test_esg_materiality.EsgMaterialityTests.test_missing_disclosure_is_never_favourable",
+        "test_esg_materiality.EsgMaterialityTests.test_taxonomy_versioning_units_and_evidence_binding",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "period-start",
+      "rule": "the first day is in the period",
+      "file": "esg_materiality.py",
+      "old": "if not start <= when <= end:",
+      "new": "if not start < when <= end:",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day"
+      ]
+    },
+    {
+      "id": "statement-value",
+      "rule": "a statement has no value",
+      "file": "esg_materiality.py",
+      "old": "                raise NumericalError(\"STATEMENT_TERMS\", eid)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "claim-value",
+      "rule": "a claim has a direction and no value",
+      "file": "esg_materiality.py",
+      "old": "                    raise NumericalError(\"CLAIM_TERMS\", eid)",
+      "new": "                    pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "measured-direction",
+      "rule": "a measurement has no direction",
+      "file": "esg_materiality.py",
+      "old": "                    raise NumericalError(\"MEASUREMENT_TERMS\", eid)",
+      "new": "                    pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "unit-ignored",
+      "rule": "an unknown unit is not used",
+      "file": "esg_materiality.py",
+      "old": "                    excluded.append({\"evidenceId\": eid, \"reason\": \"unit_inconsistent\"})\n                    continue\n",
+      "new": "                    factor = Fraction(1)\n",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "unit-unconverted",
+      "rule": "a value is converted",
+      "file": "esg_materiality.py",
+      "old": "\"canonical\": value * factor",
+      "new": "\"canonical\": value",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends",
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements",
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_flags_are_evidence_backed_not_conclusive",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "conflict-date",
+      "rule": "only values of one date conflict",
+      "file": "esg_materiality.py",
+      "old": " and a[\"when\"] == bm[\"when\"] and",
+      "new": " and",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "conflict-source",
+      "rule": "one source does not conflict with itself",
+      "file": "esg_materiality.py",
+      "old": " and a[\"sourceId\"] != bm[\"sourceId\"]",
+      "new": "",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements"
+      ]
+    },
+    {
+      "id": "conflict-raw",
+      "rule": "values are compared in one unit",
+      "file": "esg_materiality.py",
+      "old": "and a[\"canonical\"] != bm[\"canonical\"]:",
+      "new": "and a[\"value\"] != bm[\"value\"]:",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_conflicting_measurements"
+      ]
+    },
+    {
+      "id": "trend-one-date",
+      "rule": "a trend needs two dates",
+      "file": "esg_materiality.py",
+      "old": "if len({d for d, _, _ in series}) < 2:",
+      "new": "if len(series) < 1:",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends"
+      ]
+    },
+    {
+      "id": "trend-metric",
+      "rule": "a trend uses one metric",
+      "file": "esg_materiality.py",
+      "old": " for m in measurements if m[\"metric\"] == k[\"metric\"])",
+      "new": " for m in measurements)",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends"
+      ]
+    },
+    {
+      "id": "trend-direction",
+      "rule": "a rise is an increase",
+      "file": "esg_materiality.py",
+      "old": "\"increase\" if l[2] > f[2] else \"decrease\" if l[2] < f[2] else",
+      "new": "\"increase\" if l[2] >= f[2] else \"decrease\" if l[2] < f[2] else",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_claims_and_trends"
+      ]
+    },
+    {
+      "id": "trend-ambiguous",
+      "rule": "unclear trends stay unclear",
+      "file": "esg_materiality.py",
+      "old": "        if len(directions) > 1:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_flags_are_evidence_backed_not_conclusive",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "score-scope",
+      "rule": "a score is about a relevant topic",
+      "file": "esg_materiality.py",
+      "old": "            raise NumericalError(\"ASSESSMENT_SCOPE\", \"assessment\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "score-axis",
+      "rule": "a score cites its own side",
+      "file": "esg_materiality.py",
+      "old": " or ev[\"axis\"] != a[\"axis\"]",
+      "new": "",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_taxonomy_versioning_units_and_evidence_binding",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "score-topic",
+      "rule": "a score cites its own topic",
+      "file": "esg_materiality.py",
+      "old": " or ev[\"topic\"] != a[\"topic\"]",
+      "new": "",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "score-twice",
+      "rule": "a reviewer scores once",
+      "file": "esg_materiality.py",
+      "old": "            raise NumericalError(\"DUPLICATE_ASSESSMENT\", rid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_refusals"
+      ]
+    },
+    {
+      "id": "threshold",
+      "rule": "reaching the limit is material",
+      "file": "esg_materiality.py",
+      "old": "med >= threshold",
+      "new": "med > threshold",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_reaching_the_limit"
+      ]
+    },
+    {
+      "id": "unreviewed",
+      "rule": "unreviewed evidence has no result",
+      "file": "esg_materiality.py",
+      "old": "            elif not given:\n                axes[ax] = {\"status\": \"awaiting_review\", \"score\": None, \"material\": None,",
+      "new": "            elif not given:\n                axes[ax] = {\"status\": \"awaiting_review\", \"score\": None, \"material\": False,",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "undetermined",
+      "rule": "an unknown result is not immaterial",
+      "file": "esg_materiality.py",
+      "old": "\"not_material\" if overall is False else \"undetermined\"",
+      "new": "\"not_material\"",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_missing_disclosure_is_never_favourable",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "coverage-all",
+      "rule": "coverage counts relevant topics",
+      "file": "esg_materiality.py",
+      "old": "if material_map[t][ax][\"evidenceIds\"]), len(applicable)",
+      "new": "if material_map[t][ax][\"evidenceIds\"]), len(topics)",
+      "expectedFailingTests": [
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "composite-partial",
+      "rule": "a total needs both sides",
+      "file": "esg_materiality.py",
+      "old": "if all(material_map[t][ax][\"status\"] == \"assessed\" for ax in AXES)}",
+      "new": "if any(material_map[t][ax][\"status\"] == \"assessed\" for ax in AXES)}",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_agreement_that_chance_explains",
+        "test_regulatory_disclosure_limits.EsgLimits.test_first_day_and_one_day",
+        "test_regulatory_disclosure_limits.EsgLimits.test_reaching_the_limit",
+        "test_esg_materiality.EsgMaterialityTests.test_axes_stay_separate_and_framework_changes_result",
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_flags_are_evidence_backed_not_conclusive",
+        "test_esg_materiality.EsgMaterialityTests.test_missing_disclosure_is_never_favourable",
+        "test_esg_materiality.EsgMaterialityTests.test_taxonomy_versioning_units_and_evidence_binding",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "composite-weight",
+      "rule": "each side has its own weight",
+      "file": "esg_materiality.py",
+      "old": "wf * s[\"financial\"] + (1 - wf) * s[\"impact\"]",
+      "new": "wf * s[\"impact\"] + (1 - wf) * s[\"financial\"]",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity",
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "rank-order",
+      "rule": "the highest score is first",
+      "file": "esg_materiality.py",
+      "old": "(-values[t], t)",
+      "new": "(values[t], t)",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity",
+        "test_esg_materiality.EsgMaterialityTests.test_fixture_case",
+        "test_esg_materiality.EsgMaterialityTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "delta-outside",
+      "rule": "a weight stays between zero and one",
+      "file": "esg_materiality.py",
+      "old": "            if not 0 <= wf <= 1:\n                continue\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity"
+      ]
+    },
+    {
+      "id": "delta-edge",
+      "rule": "a weight can be zero or one",
+      "file": "esg_materiality.py",
+      "old": "if not 0 <= wf <= 1:",
+      "new": "if not 0 < wf < 1:",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity"
+      ]
+    },
+    {
+      "id": "shift-sign",
+      "rule": "the largest move ignores its sign",
+      "file": "esg_materiality.py",
+      "old": "max((abs(v) for v in moved.values())",
+      "new": "max((v for v in moved.values())",
+      "expectedFailingTests": [
+        "test_regulatory_disclosure_limits.EsgLimits.test_weight_sensitivity"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "either-unknown",
+      "kappa-certain",
+      "period",
+      "one-day",
+      "topic-twice",
+      "metric-twice",
+      "rule-unknown",
+      "weight-negative",
+      "delta-range",
+      "delta-unused",
+      "factor",
+      "evidence-twice",
+      "axis-unknown",
+      "period-start",
+      "statement-value",
+      "claim-value",
+      "measured-direction",
+      "conflict-source",
+      "conflict-raw",
+      "trend-one-date",
+      "trend-metric",
+      "trend-direction",
+      "score-scope",
+      "score-topic",
+      "score-twice",
+      "threshold",
+      "delta-outside",
+      "delta-edge",
+      "shift-sign"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_regulatory_disclosure_limits",
+      "test_esg_materiality"
+    ]
+  }
+}

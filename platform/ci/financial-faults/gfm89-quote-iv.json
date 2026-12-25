@@ -1,0 +1,515 @@
+{
+  "model": "GF-M89",
+  "module": "gefi_quant/quote_iv.py",
+  "producerVersion": "quote-iv-black76-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "quote_iv.py",
+      "old": "and 0 <= years <= 50 and 0 <= volatility <= 5):",
+      "new": "and 0 <= years <= 50 and 0 <= volatility <= 5):",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "years-negative",
+      "rule": "inputs stay in their range",
+      "file": "quote_iv.py",
+      "old": "and 0 <= years <= 50 and 0 <= volatility <= 5):",
+      "new": "and years <= 50 and volatility <= 5):",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_price_and_search_ranges"
+      ]
+    },
+    {
+      "id": "intrinsic-put",
+      "rule": "a put is worth strike less forward",
+      "file": "quote_iv.py",
+      "old": "else (strike - forward), 0.0)",
+      "new": "else (forward - strike), 0.0)",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_analytical_limits_parity_and_annualized_units",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse",
+        "test_quote_iv.QuoteIVTests.test_known_volatility_round_trips_supplement_independent_oracle"
+      ]
+    },
+    {
+      "id": "undiscounted",
+      "rule": "the price is discounted",
+      "file": "quote_iv.py",
+      "old": "    intrinsic = discount * max(",
+      "new": "    intrinsic = max(",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_analytical_limits_parity_and_annualized_units"
+      ]
+    },
+    {
+      "id": "expired-vega",
+      "rule": "an expired option has no vega",
+      "file": "quote_iv.py",
+      "old": "        return intrinsic, 0.0\n",
+      "new": "        return intrinsic, 1.0\n",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_an_expired_option_has_no_sensitivity"
+      ]
+    },
+    {
+      "id": "zero-vol-vega",
+      "rule": "at the money there is vega at zero volatility",
+      "file": "quote_iv.py",
+      "old": "/ math.sqrt(2 * math.pi) if forward == strike else 0.0",
+      "new": "/ math.sqrt(2 * math.pi) if False else 0.0",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_zero_volatility_and_expiry_query",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "log-ratio",
+      "rule": "far strikes use the plain logarithm",
+      "file": "quote_iv.py",
+      "old": "if relative > -0.5 else math.log(forward / strike)",
+      "new": "if relative > -0.5 else relative",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_extreme_moneyness_and_zero_time_remain_finite"
+      ]
+    },
+    {
+      "id": "drift",
+      "rule": "the drift term is half the variance",
+      "file": "quote_iv.py",
+      "old": "log_ratio / stddev + stddev / 2",
+      "new": "log_ratio / stddev",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_black_variance_curve.BlackVarianceTests.test_weighted_pool_and_actual_parameter_response",
+        "test_quote_iv.QuoteIVTests.test_analytical_limits_parity_and_annualized_units",
+        "test_quote_iv.QuoteIVTests.test_bounded_failure_and_conditioning_are_not_repaired",
+        "test_quote_iv.QuoteIVTests.test_extreme_moneyness_and_zero_time_remain_finite",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "vega-time",
+      "rule": "vega grows with time",
+      "file": "quote_iv.py",
+      "old": "math.exp(-0.5 * d1 * d1) * root_time /",
+      "new": "math.exp(-0.5 * d1 * d1) /",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "tolerance-range",
+      "rule": "tolerances stay in their range",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"SOLVER_TOLERANCE\", \"solver\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_invalid_roots_dates_nonfinite_values_and_domains"
+      ]
+    },
+    {
+      "id": "solver-range",
+      "rule": "the search range is valid",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"SOLVER_DOMAIN\", \"solver\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_price_and_search_ranges"
+      ]
+    },
+    {
+      "id": "american",
+      "rule": "only European options are priced",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"UNSUPPORTED_CONTRACT\", \"contractType\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "option-type",
+      "rule": "an option is a call or a put",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"OPTION_TYPE\", \"optionType\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_quotes_that_are_not_used"
+      ]
+    },
+    {
+      "id": "expired-before",
+      "rule": "an option has not expired yet",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"EXPIRY_BEFORE_VALUATION\", \"expiryDate\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_quotes_that_are_not_used"
+      ]
+    },
+    {
+      "id": "expiry-today",
+      "rule": "an option can expire today",
+      "file": "quote_iv.py",
+      "old": "if expiry < valuation:",
+      "new": "if expiry <= valuation:",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "day-count",
+      "rule": "the stated time matches the dates",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"DAY_COUNT_MISMATCH\", \"yearFraction\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "quote-domain",
+      "rule": "quotes are positive",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"QUOTE_DOMAIN\", \"forward/strike/discountFactor/bid/ask\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_quotes_that_are_not_used"
+      ]
+    },
+    {
+      "id": "crossed",
+      "rule": "a bid is not above the ask",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"CROSSED_QUOTE\", \"bid/ask\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse",
+        "test_quote_iv.QuoteIVTests.test_partial_exclusions_preserve_input_and_valid_quotes"
+      ]
+    },
+    {
+      "id": "locked",
+      "rule": "a locked quote is used",
+      "file": "quote_iv.py",
+      "old": "if bid > ask:",
+      "new": "if bid >= ask:",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_artifact_integrity_semantic_replay_and_cross_runtime_tolerance",
+        "test_black_variance_curve.BlackVarianceTests.test_distinct_exact_strikes_cannot_silently_collapse_in_market_grid",
+        "test_black_variance_curve.BlackVarianceTests.test_heldout_splits_and_no_extrapolation_are_explicit",
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_black_variance_curve.BlackVarianceTests.test_invalid_configuration_and_queries",
+        "test_black_variance_curve.BlackVarianceTests.test_required_failures_keep_candidate_separate",
+        "test_black_variance_curve.BlackVarianceTests.test_tenor_bound_and_timed_execution_separate_from_immutable_definition",
+        "test_black_variance_curve.BlackVarianceTests.test_weighted_pool_and_actual_parameter_response",
+        "test_black_variance_curve.BlackVarianceTests.test_zero_volatility_and_expiry_query",
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_a_put_is_worth_at_most_its_strike",
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_no_sensitivity_is_too_little",
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_put_call_parity",
+        "test_quote_iv.QuoteIVTests.test_bounded_failure_and_conditioning_are_not_repaired",
+        "test_quote_iv.QuoteIVTests.test_contract_duplicates_and_inconsistent_market_contexts",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse",
+        "test_quote_iv.QuoteIVTests.test_known_volatility_round_trips_supplement_independent_oracle",
+        "test_quote_iv.QuoteIVTests.test_partial_exclusions_preserve_input_and_valid_quotes"
+      ]
+    },
+    {
+      "id": "ask-low",
+      "rule": "an ask is at least the intrinsic value",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"ASK_BELOW_INTRINSIC_BOUND\", \"ask\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "bid-high",
+      "rule": "a bid is at most the upper limit",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"BID_ABOVE_UPPER_BOUND\", \"bid\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_a_put_is_worth_at_most_its_strike",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "mid-bounds",
+      "rule": "the middle is inside the limits",
+      "file": "quote_iv.py",
+      "old": "        raise NumericalError(\"MID_OUTSIDE_PRICE_BOUNDS\", \"bid/ask\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_quotes_that_are_not_used"
+      ]
+    },
+    {
+      "id": "upper-put",
+      "rule": "a put is worth at most its strike",
+      "file": "quote_iv.py",
+      "old": "upper = d * (f if q[\"optionType\"] == \"call\" else k)",
+      "new": "upper = d * f",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_a_put_is_worth_at_most_its_strike"
+      ]
+    },
+    {
+      "id": "expired-mismatch",
+      "rule": "an expired price matches the payoff",
+      "file": "quote_iv.py",
+      "old": "if abs(target-low_price) <= solver[\"priceTolerance\"] else",
+      "new": "if True else",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "upper-price",
+      "rule": "the upper limit has no volatility",
+      "file": "quote_iv.py",
+      "old": "    elif q[\"mid_exact\"] == q[\"upper_exact\"]:\n        status = \"no_finite_implied_volatility\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_a_put_is_worth_at_most_its_strike",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "near-upper",
+      "rule": "near the upper limit nothing is solved",
+      "file": "quote_iv.py",
+      "old": "    elif float(q[\"upper_exact\"]) - target <= solver[\"priceTolerance\"]:\n        status = \"upper_boundary_unidentifiable\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "zero-vol",
+      "rule": "the lower limit means no volatility",
+      "file": "quote_iv.py",
+      "old": "    elif q[\"mid_exact\"] == q[\"lower_exact\"]:\n        candidate, converged, status = 0.0, True, \"zero_volatility_boundary\"\n        upper = 0.0\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_zero_volatility_and_expiry_query",
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_no_sensitivity_is_too_little",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "outside-range",
+      "rule": "a price above the range is refused",
+      "file": "quote_iv.py",
+      "old": "    elif target > high_price:\n        status = \"outside_solver_volatility_bracket\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "price-only",
+      "rule": "both tolerances must hold",
+      "file": "quote_iv.py",
+      "old": " and upper-lower <= solver[\"volatilityTolerance\"]",
+      "new": "",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "volatility-only",
+      "rule": "both tolerances must hold",
+      "file": "quote_iv.py",
+      "old": "if abs(value-target) <= solver[\"priceTolerance\"] and upper",
+      "new": "if upper",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse",
+        "test_quote_iv.QuoteIVTests.test_known_volatility_round_trips_supplement_independent_oracle",
+        "test_quote_iv.QuoteIVTests.test_partial_exclusions_preserve_input_and_valid_quotes"
+      ]
+    },
+    {
+      "id": "iterations",
+      "rule": "the number of steps is limited",
+      "file": "quote_iv.py",
+      "old": "range(1, solver[\"maxIterations\"] + 1)",
+      "new": "range(1, 129)",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_bounded_failure_and_conditioning_are_not_repaired",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "vega-boundary",
+      "rule": "the lowest vega is too low",
+      "file": "quote_iv.py",
+      "old": "vega <= solver[\"minimumVega\"]",
+      "new": "vega < solver[\"minimumVega\"]",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_no_sensitivity_is_too_little"
+      ]
+    },
+    {
+      "id": "ill-status",
+      "rule": "a weak result is named",
+      "file": "quote_iv.py",
+      "old": "        status = \"ill_conditioned\"\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_bounded_failure_and_conditioning_are_not_repaired",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "ill-accepted",
+      "rule": "a weak result is not used",
+      "file": "quote_iv.py",
+      "old": "accepted = converged and not ill",
+      "new": "accepted = converged",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_no_sensitivity_is_too_little",
+        "test_quote_iv.QuoteIVTests.test_bounded_failure_and_conditioning_are_not_repaired",
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "half-spread",
+      "rule": "the uncertainty is half the spread",
+      "file": "quote_iv.py",
+      "old": "/(2*vega) if vega",
+      "new": "/vega if vega",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "id-twice",
+      "rule": "a quote appears once",
+      "file": "quote_iv.py",
+      "old": "            raise NumericalError(\"DUPLICATE_QUOTE_ID\", \"quotes.id\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_invalid_roots_dates_nonfinite_values_and_domains"
+      ]
+    },
+    {
+      "id": "tenor-context",
+      "rule": "one expiry has one forward",
+      "file": "quote_iv.py",
+      "old": "        if len(contexts) > 1:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_put_call_parity",
+        "test_quote_iv.QuoteIVTests.test_contract_duplicates_and_inconsistent_market_contexts"
+      ]
+    },
+    {
+      "id": "contract-twice",
+      "rule": "a contract is quoted once",
+      "file": "quote_iv.py",
+      "old": "rows[index].update(status=\"duplicate_contract_quote\", acceptedForCalibration=False)",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_contract_duplicates_and_inconsistent_market_contexts"
+      ]
+    },
+    {
+      "id": "parity-invalid",
+      "rule": "parity uses valid quotes only",
+      "file": "quote_iv.py",
+      "old": "        if rows[i][\"status\"] != \"validated_pending_parity\" or rows[j][\"status\"] != \"validated_pending_parity\":\n            continue\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_put_call_parity"
+      ]
+    },
+    {
+      "id": "parity-mid",
+      "rule": "parity uses the spread",
+      "file": "quote_iv.py",
+      "old": "left, right = call[\"bid_exact\"] - put[\"ask_exact\"], call[\"ask_exact\"] - put[\"bid_exact\"]",
+      "new": "left, right = call[\"bid_exact\"] - put[\"bid_exact\"], call[\"ask_exact\"] - put[\"ask_exact\"]",
+      "expectedFailingTests": [
+        "test_black_variance_curve.BlackVarianceTests.test_independent_archived_references_and_properties"
+      ]
+    },
+    {
+      "id": "parity-tolerance",
+      "rule": "parity has a tolerance",
+      "file": "quote_iv.py",
+      "old": "left-tolerance <= required <= right+tolerance",
+      "new": "left <= required <= right",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_put_call_parity"
+      ]
+    },
+    {
+      "id": "parity-boundary",
+      "rule": "parity at the tolerance holds",
+      "file": "quote_iv.py",
+      "old": "left-tolerance <= required <= right+tolerance",
+      "new": "left-tolerance < required < right+tolerance",
+      "expectedFailingTests": [
+        "test_bond_and_option_quote_limits.OptionQuoteLimits.test_put_call_parity"
+      ]
+    },
+    {
+      "id": "parity-ignored",
+      "rule": "a failed parity excludes both",
+      "file": "quote_iv.py",
+      "old": "rows[index].update(status=\"put_call_spread_parity_failed\", acceptedForCalibration=False)",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_independent_high_precision_prices_vegas_and_closed_form_inverse"
+      ]
+    },
+    {
+      "id": "status-exclusions",
+      "rule": "exclusions are shown",
+      "file": "quote_iv.py",
+      "old": "\"computed_provisional\" if accepted == len(rows) else",
+      "new": "\"computed_provisional\" if accepted else",
+      "expectedFailingTests": [
+        "test_quote_iv.QuoteIVTests.test_partial_exclusions_preserve_input_and_valid_quotes"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "years-negative",
+      "expired-vega",
+      "solver-range",
+      "option-type",
+      "expired-before",
+      "quote-domain",
+      "mid-bounds",
+      "upper-put",
+      "vega-boundary",
+      "parity-invalid",
+      "parity-tolerance",
+      "parity-boundary"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "years-negative",
+      "mid-bounds"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_bond_and_option_quote_limits",
+      "test_quote_iv",
+      "test_black_variance_curve"
+    ]
+  }
+}
