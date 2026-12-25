@@ -279,7 +279,7 @@ describe.skipIf(!url)("model-use register on PostgreSQL", () => {
     expect(stored.at(-1)).toEqual({ kind: "suspended", actor_id: null });
     expect(await present(expiring.useId)).toEqual({ status: "withheld", reason: "suspended" });
     expect(await as("admin").release(lender, waiting.releaseId)).toMatchObject({ status: "invalidated" });
-    expect((await detail(expiring.useId)).history.at(-1)!.body).toMatchObject({ triggers: [{ kind: "evidence_expired" }] });
+    expect((await detail(expiring.useId)).history.at(-1)!.body).toMatchObject({ triggers: [{ kind: "evidence_expired" }, { kind: "review_missed" }] });
     expect((await detail(excepted.useId)).history.at(-1)!.body).toMatchObject({ triggers: [{ kind: "exception_expired", detail: { exceptionId: "waiver" } }] });
 
     await activationsAs(repository, LENDER).revoke(lender, "revoked", revoked.activation.activationId, { reason: "Synthetic revocation" });
@@ -296,6 +296,32 @@ describe.skipIf(!url)("model-use register on PostgreSQL", () => {
     const renewal = { observationId, ...validity(60) };
     expect(await reason(as("validator").validate(lender, revoked.useId, renewal))).toBe("evidence_already_used");
     await validate(revoked.useId, LENDER, 60);
+  });
+
+  it("suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back", async () => {
+    const use = await liveUse("late-review", { days: 4 });
+    const request = useRequest(LENDER, "late-review", thresholds.predictive!, [PRICING]);
+    const other = await as("developer").register(lender, "late-review-other", request);
+    await validate(other.useId, LENDER, 30);
+    await publish(use, "Before the review date");
+    const due = (await detail(use.useId)).nextReviewAt!, hours = (Date.parse(due) - clock.now().getTime()) / 3_600_000;
+    clock.advance(hours - 1);
+    expect(await present(use.useId)).toMatchObject({ status: "current", claim: "Before the review date" });
+    clock.advance(1);
+    expect(await present(use.useId)).toEqual({ status: "withheld", reason: "suspended" });
+    const late = await detail(use.useId);
+    expect(late.reviewOverdue).toBe(true);
+    expect(late.history.at(-1)).toMatchObject({ kind: "suspended", actorId: null, body: { relation: "origin", triggers: [{ kind: "review_missed", detail: { dueAt: due } }] } });
+    // A missed date says nothing about the version, so its other use keeps its own claim.
+    expect((await detail(other.useId)).history.at(-1)!.kind).toBe("validated");
+
+    const { observationId } = await observe(use.useId);
+    expect(await reason(as("validator").validate(lender, use.useId, { observationId, ...validity() }))).toBe("reinstatement_required");
+    await as("risk").remediate(lender, use.useId, { statement: "Synthetic late review", sourceBaselines: [] });
+    const { observationId: fresh } = await observe(use.useId);
+    const reinstate = (person: Person) => as(person).reinstate(lender, use.useId, { observationId: fresh, ...validity() });
+    expect(await reason(reinstate("validator"))).toBe("separate_validator_required");
+    expect((await reinstate("second")).status).toBe("active");
   });
 
   it("keeps two institutions that use the same build for different purposes apart", async () => {

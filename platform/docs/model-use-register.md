@@ -35,12 +35,14 @@ A realized loss is judged even when labels or the sample are missing. An arithme
 
 - A fault found by monitoring, or a manual suspension, reaches every validated use of that version in the project and
   every use that depends on one. Each gets its own case that names the original.
-- An expired evidence date, an expired exception or an inactive activation reaches that use and its dependents. It is
-  checked at the start of every register operation, so it takes effect on the next read or write.
+- A missed review date, an expired evidence date, an expired exception or an inactive activation reaches that use and its
+  dependents. It is checked at the start of every register operation, so it takes effect on the next read or write.
 - Releases still waiting are invalidated and stay invalidated after reinstatement. Released results, runs and dissent
   are kept.
 - Reinstatement needs a remediation recorded after the last fault, an observation made after that remediation, and a
   person who is not the developer, decision owner, registrant, original validator, remediator or evidence recorder.
+- The owner chose these rules on 24 December 2026: a fault in one use suspends every use of the version, the original
+  validator cannot reinstate, and a missed review date suspends. Validating again before the review date avoids it.
 
 ## Isolation
 
