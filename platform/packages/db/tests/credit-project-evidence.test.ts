@@ -94,7 +94,7 @@ if (database) it("reopens both retained outcomes through authenticated project e
   const headers = { authorization: "Bearer gho_creditfixture" };
   const principal = { organizationId: org, subject };
   const security: ApiSecurity = {
-    mode: "authenticated", audience: "credit-readback-fixture",
+    mode: "authenticated", identityEnvironment: "dev", audience: "credit-readback-fixture",
     async verifyIdentity(request) {
       if (request.headers.get("authorization") !== headers.authorization) return { active: false };
       const now = Math.floor(Date.now() / 1000);

@@ -73,7 +73,7 @@ const modelA = randomUUID(), modelB = randomUUID(), roundA = randomUUID(), round
 const ids = { A: [orgA, modelA, roundA, "project-alpha"], B: [orgB, modelB, roundB, "project-beta"] };
 let admin: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>;
 const security = {
-  mode: "authenticated" as const, audience: "canonical:test",
+  mode: "authenticated" as const, identityEnvironment: "dev", audience: "canonical:test",
   // The verifier's tenant and role claims are deliberately forged (tenant B, owner): only durable membership counts.
   verifyIdentity: async (req: Request) => ({
     active: true, credential_type: "user",

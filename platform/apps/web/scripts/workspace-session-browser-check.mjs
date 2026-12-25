@@ -46,7 +46,7 @@ const workerEnv = {
   GITHUB_OAUTH_CLIENT_ID: "fixture-staging-app",
   GITHUB_OAUTH_CLIENT_SECRET: "fixture-verifier-only",
   AUTH_USER_AUDIENCE: audience,
-  AUTH_ENVIRONMENT: "staging",
+  AUTH_ENVIRONMENT: "dev",
 };
 
 const realFetch = globalThis.fetch;
@@ -252,7 +252,7 @@ try {
 
   const apiOrigin = await startProcess(() => [requireApi.resolve("tsx/cli"), "src/serve.ts"], apiDir, port => ({
     NODE_ENV: "test", PORT: String(port), DATABASE_URL: databaseUrl, GEFI_ORGANIZATION_ID: organizationId,
-    GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: audience,
+    GEFI_IDENTITY_ENVIRONMENT: "dev", GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: audience,
     ...(runway ? { GEFI_VALUATION_PYTHON: process.env.TEST_RUNWAY_PYTHON } : {}),
   }), "/live");
   const webOrigin = await startProcess(port => [requireWeb.resolve("next/dist/bin/next"),

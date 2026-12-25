@@ -65,7 +65,7 @@ if (!database) {
       const producer = producers?.get(versionId);
       if (!producer) throw new Error("liquidation producer missing");
       const security: ApiSecurity = {
-        mode: "authenticated", audience: "scenario-restart-test",
+        mode: "authenticated", identityEnvironment: "dev", audience: "scenario-restart-test",
         verifyIdentity: async req => {
           const subject = subjects[req.headers.get("authorization") ?? ""];
           return subject ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "scenario-restart-test",

@@ -202,7 +202,7 @@ describe.skipIf(!url || !!restoreUrl || !runwayPython)("runway retry lifecycle t
     interrupted.set(versionId, { ...producer, async produce() { throw new Error("worker interrupted"); } });
     const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
     const security: ApiSecurity = {
-      mode: "authenticated", audience: "runway-retry-test",
+      mode: "authenticated", identityEnvironment: "dev", audience: "runway-retry-test",
       verifyIdentity: async req => req.headers.get("authorization") === token
         ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "runway-retry-test",
             iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }

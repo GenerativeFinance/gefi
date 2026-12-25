@@ -58,7 +58,7 @@ it.runIf(database)("the actual project route exposes no portfolio execution and 
     expect(producers?.has(versionId) ?? false).toBe(false);
     const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
     const security: ApiSecurity = {
-      mode: "authenticated", audience: "portfolio-test",
+      mode: "authenticated", identityEnvironment: "dev", audience: "portfolio-test",
       verifyIdentity: async request => {
         const who = (Object.keys(tokens) as (keyof typeof tokens)[]).find(k => tokens[k] === request.headers.get("authorization"));
         return who ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subjects[who], aud: "portfolio-test",
