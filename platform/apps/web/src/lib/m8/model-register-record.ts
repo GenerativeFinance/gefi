@@ -37,6 +37,21 @@ export type RegisterRecord = Readonly<{
   owner: string | null;
 }>;
 
+/**
+ * Pages on this site that read one registered study's committed report (#1549), by study id. Add a study only after
+ * checking that the page reads that exact study; model-register-study-page.test.mjs checks each route exists.
+ */
+export const STUDY_PAGES: Readonly<Record<string, string>> = Object.freeze({
+  "gfm67-ranking-walk-forward": "/evaluation/ranking-backtest",
+});
+
+/** The study id and in-app page of a register item, or null when the item is not a registered study with its own page. */
+export function studyPageFor(item: Readonly<{ kind: string; id: string }>): Readonly<{ studyId: string; href: string }> | null {
+  if (item.kind !== "registered_study") return null;
+  const studyId = item.id.split(" · ")[0];
+  return Object.hasOwn(STUDY_PAGES, studyId) ? { studyId, href: STUDY_PAGES[studyId] } : null;
+}
+
 /** Things #1541 asks an entry to state that the register has no field for. */
 export const UNRECORDED_FIELDS: readonly string[] = ["The decision the model is meant to support", "The datasets it depends on", "A user guide"];
 

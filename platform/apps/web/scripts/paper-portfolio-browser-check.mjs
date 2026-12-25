@@ -383,6 +383,53 @@ try {
     ok(`${width}: shortfall reads withheld and limits not checked; a decimal comma focuses its field; falls of 20% and 5% lose 17,336.40; missing and cash-only turn it off; denied names no holding`);
   }
 
+  // 13. Paper replay reference (#1562): one recorded case at a time, chosen by a GET form that keeps the open step.
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open("/portfolio");
+    const replay = page.getByTestId("market-replay-reference");
+    await replay.getByRole("heading", { name: "Linked return across 2 windows: −1.00%" }).waitFor();
+    assert.match(await replay.innerText(), /It is not PF-01, a registered model, a market result or an order\./);
+    assert.match(await replay.innerText(), /Spread, borrowing, turnover and roll costs have no merged calculation yet/);
+    assert.equal(await replay.getByRole("table", { name: "Each planned window" }).getByRole("row").count(), 3);
+    assert.equal(await replay.locator("button").count(), 1, "the only button shows a recorded case");
+    // Open a step on the page first: it changes the address without a server render, and the form must still carry it.
+    const steps = page.locator("#pf-steps");
+    await steps.getByRole("button", { name: "Manual override" }).click();
+    await page.waitForURL(/[?&]step=override/);
+    const picker = replay.getByLabel("Recorded replay case");
+    await picker.focus();
+    await picker.selectOption("quote-stale");
+    await page.keyboard.press("Tab");
+    assert.equal((await active()).text, "Show this case");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(url => url.searchParams.get("replay") === "quote-stale" && url.searchParams.get("step") === "override");
+    await replay.getByRole("heading", { name: "Quote refused: quote gb-us is 501 ms old and the limit is 500 ms" }).waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === "pf-replay-result");
+    assert.equal(await steps.getByRole("button", { name: "Manual override" }).getAttribute("aria-pressed"), "true", "the open step survives the form");
+    assert.match(await replay.getByTestId("market-replay-reason").innerText(), /Refused.*never looked at.*PARENT_STALE_QUOTE/s);
+    assert.doesNotMatch(await replay.getByRole("table", { name: "Figures for this case" }).innerText(), /1,016|16\.32/);
+    await basics(`${width} replay stale quote`);
+    await open("/portfolio?replay=quote-no-exit&step=override");
+    await replay.getByRole("heading", { name: "Profit withheld: GBP 635.20 is held and has no price" }).waitFor();
+    assert.match(await replay.getByRole("row", { name: /^Profit or loss/ }).innerText(), /Withheld/);
+    await open("/portfolio?replay=quote-fresh");
+    assert.match(await replay.getByTestId("market-replay-control").innerText(), /hand-made control.*not a result/);
+    await open("/portfolio?replay=windows-plan-changed");
+    await replay.getByRole("heading", { name: "Replay refused: the window plan changed after it was locked" }).waitFor();
+    assert.equal(await replay.getByRole("table").count(), 0, "a refused replay shows no table");
+    await open("/portfolio?replay=not-a-case");
+    await replay.getByRole("heading", { name: "Replay case unavailable" }).waitFor();
+    assert.match(await replay.innerText(), /not recorded\. No figures are shown\. Choose a recorded case above\./);
+    assert.equal(await replay.getByRole("table").count(), 0);
+    for (const name of ["Currency cash bridge study", "Quote refusals and fills study", "All evaluation studies"]) {
+      const box = await replay.getByRole("link", { name, exact: true }).boundingBox();
+      assert.ok(box.height >= 44, `${name}: 44 px target`);
+    }
+    await basics(`${width} replay unavailable`);
+    ok(`${width}: replay reference picks a case by keyboard, focuses the result, keeps ?step=override, withholds refused figures and recovers from an unknown case`);
+  }
+
   assert.deepEqual(writes, [], "no non-GET request was sent");
   assert.deepEqual(errors, []);
   writeFileSync(`${output}/checks.json`, JSON.stringify({ base, checks }, null, 2) + "\n");

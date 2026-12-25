@@ -1,3 +1,4 @@
+import { MarketReplayView } from "@/components/m8/market-replay-view";
 import { BoardNav } from "@/components/m8/paper-board-screen";
 import { ModuleWorkbench } from "@/components/m8/module-workbench";
 import { PortfolioSteps } from "@/components/m8/portfolio-steps";
@@ -20,5 +21,6 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pa
     <BoardNav nav={BOARD_NAV} current="overview" />
     <ModuleWorkbench key="portfolio" view="portfolio" portfolioExample={pickState(boardScreen("overview"), params.state)} />
     <PortfolioSteps screens={screens} initial={{ step, drift: pickState(screens.drift, params.drift), override: pickState(screens.override, params.override), receipt: pickState(screens.receipt, params.receipt) }} />
+    <MarketReplayView params={params} />
   </Shell>;
 }

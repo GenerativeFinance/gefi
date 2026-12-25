@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LEGEND_PATH, type ChipTone, type EvidenceChip } from "@/lib/site/model-evidence";
-import { NOT_CONNECTED, REGISTER_HREF, UNRECORDED_FIELDS, runRecords, type RegisterRecord } from "@/lib/m8/model-register-record";
+import { NOT_CONNECTED, REGISTER_HREF, UNRECORDED_FIELDS, runRecords, studyPageFor, type RegisterRecord } from "@/lib/m8/model-register-record";
 
 const TONE: Record<ChipTone, string> = {
   passed: "ok", failed: "bad", inconclusive: "wa", blocked: "wa", not_run: "ol", absent: "ol", unavailable: "wa",
@@ -57,11 +57,15 @@ export function ModelRegisterRecord({ record, showReason = false }: { record: Re
         <table className="tbl">
           <caption>Each item keeps its own outcome</caption>
           <thead><tr><th scope="col">Record</th><th scope="col">Type</th><th scope="col">Outcome</th><th scope="col">Files</th></tr></thead>
-          <tbody>{evidence.items.map((item) => <tr key={`${item.kind}:${item.id}`}>
-            <th scope="row" className="mono">{item.id}</th><td>{item.kindLabel}</td><td><RegisterChip chip={item.chip} /></td>
-            <td><a href={item.record.href} style={TARGET} aria-label={`Open the record of ${item.id}`}>Record</a>
-              {item.result && <>{" "}<a href={item.result.href} style={{ ...TARGET, marginLeft: 12 }}>{item.result.label}</a></>}</td>
-          </tr>)}</tbody>
+          <tbody>{evidence.items.map((item) => {
+            const study = studyPageFor(item);
+            return <tr key={`${item.kind}:${item.id}`}>
+              <th scope="row" className="mono">{item.id}</th><td>{item.kindLabel}</td><td><RegisterChip chip={item.chip} /></td>
+              <td><a href={item.record.href} style={TARGET} aria-label={`Open the record of ${item.id}`}>Record</a>
+                {item.result && <>{" "}<a href={item.result.href} style={{ ...TARGET, marginLeft: 12 }}>{item.result.label}</a></>}
+                {study && <>{" "}<Link href={study.href} style={{ ...TARGET, marginLeft: 12 }} aria-label={`Open study ${study.studyId} on this site`} data-study-page>Open study</Link></>}</td>
+            </tr>;
+          })}</tbody>
         </table>
       </div>
     </>}
