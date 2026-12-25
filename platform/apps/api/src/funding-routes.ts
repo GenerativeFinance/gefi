@@ -1,0 +1,54 @@
+// HTTP routes for stored funding applications (#1569-#1573). Each request builds the service for the verified caller, and the service
+// checks the project grants in its own transaction. Nothing here contacts a funder, submits an application, pays or changes cash:
+// a person submits outside GeFi and records what happened. No submission portal is approved, so a portal visit cannot be recorded.
+import type { Context, Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import type { Repository } from "@gefi/db";
+import { z } from "zod";
+import type { AppEnv } from "./index.js";
+import { AccessError } from "./authorization.js";
+import { createFundingRecords } from "./funding-records.js";
+
+const funding = "/v1/projects/:projectId/funding", application = `${funding}/applications/:applicationId`;
+type Funding = ReturnType<typeof createFundingRecords>;
+const RULE = /^(funding_[a-z0-9_]+(?::[A-Za-z0-9_.-]+)?|project_mismatch|idempotency_conflict)$/;
+
+export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository, tenant: string | null) {
+  const limit = bodyLimit({ maxSize: 256 * 1024, onError: c => c.json({ error: "funding_request_too_large" }, 413) });
+  const run = async (c: Context<AppEnv>, work: (service: Funding, key: string) => Promise<unknown>, status: 200 | 201 = 200) => {
+    c.header("Cache-Control", "private, no-store");
+    const principal = c.get("principal");
+    if (!principal) return c.json({ error: "verified_identity_required" }, 403);
+    if (!tenant || repository.kind !== "postgres") return c.json({ error: "funding_unavailable" }, 503);
+    if (principal.organizationId !== tenant) return c.json({ error: "not_found" }, 404);
+    try {
+      return c.json(await work(createFundingRecords(repository, { organizationId: principal.organizationId, subject: principal.subject }), c.req.header("idempotency-key") ?? ""), status);
+    } catch (error) {
+      if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
+      if (error instanceof z.ZodError || error instanceof SyntaxError) return c.json({ error: "invalid_funding_request" }, 400);
+      const reason = error instanceof Error ? error.message : "";
+      if (reason === "not_found") return c.json({ error: reason }, 404);
+      if (reason === "idempotency_key_required") return c.json({ error: reason }, 400);
+      if (reason === "funding_history_changed") return c.json({ error: reason }, 503);
+      if (reason === "funding_content_deleted") return c.json({ error: reason }, 410);
+      if (RULE.test(reason)) return c.json({ error: reason }, 409);
+      return c.json({ error: "funding_unavailable" }, 503);
+    }
+  };
+  const p = (c: Context<AppEnv>, name: string) => c.req.param(name)!;
+  const keyed = (key: string) => { if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required"); return key; };
+  const body = async (c: Context<AppEnv>) => { const value: unknown = await c.req.json(); if (!value || typeof value !== "object" || Array.isArray(value)) throw new SyntaxError("object_required"); return value as Record<string, unknown>; };
+
+  app.get(`${funding}/shortlist`, c => run(c, service => service.shortlist(p(c, "projectId"))));
+  app.get(application, c => run(c, service => service.inspect(p(c, "projectId"), p(c, "applicationId"))));
+  app.get(`${application}/audit`, c => run(c, service => service.auditTrail(p(c, "projectId"), p(c, "applicationId"))));
+  app.get(`${application}/review-copy`, c => run(c, service => service.readForReview(p(c, "projectId"), p(c, "applicationId"))));
+  app.post(`${funding}/applications`, limit, c => run(c, async (service, key) => service.prepare(p(c, "projectId"), keyed(key), await body(c)), 201));
+  app.post(`${application}/notices`, limit, c => run(c, async (service, key) => service.checkNotice(p(c, "projectId"), p(c, "applicationId"), keyed(key), await body(c)), 201));
+  app.post(`${application}/reviews`, limit, c => run(c, async (service, key) => service.review(p(c, "projectId"), p(c, "applicationId"), keyed(key), await body(c)), 201));
+  app.post(`${application}/exports`, limit, c => run(c, (service, key) => service.exportPackage(p(c, "projectId"), p(c, "applicationId"), keyed(key))));
+  app.post(`${application}/withdrawal`, limit, c => run(c, async (service, key) => service.withdraw(p(c, "projectId"), p(c, "applicationId"), keyed(key), await body(c)), 201));
+  app.post(`${application}/submissions`, limit, c => run(c, async (service, key) => service.recordSubmission(p(c, "projectId"), p(c, "applicationId"), keyed(key), await body(c)), 201));
+  app.post(`${application}/obligations`, limit, c => run(c, async (service, key) => service.setObligations(p(c, "projectId"), p(c, "applicationId"), keyed(key), await body(c)), 201));
+  app.post(`${application}/obligation-events`, limit, c => run(c, async (service, key) => service.recordObligation(p(c, "projectId"), p(c, "applicationId"), keyed(key), await body(c)), 201));
+}
