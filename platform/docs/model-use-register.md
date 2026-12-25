@@ -2,7 +2,7 @@
 
 Issue #1543. The register records who relies on an activated model version, for which purpose and under which
 thresholds, and it stops showing a claim when its support fails. It lives in `apps/api/src/model-use.ts` and migration
-`0041_model_use`. It has no HTTP route, screen or scheduled job yet, and its tests use synthetic data only.
+`0050_model_use`. It has no HTTP route, screen or scheduled job yet, and its tests use synthetic data only.
 
 ## Flow
 

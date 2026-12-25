@@ -150,6 +150,8 @@ Migration `0035_row_level_security` enables and **forces** row-level security on
 
 The API must connect as `gefi_app`. The append-only and write-scope triggers still apply under every role.
 
+**Triggers read the real tables.** The script takes the right to create temporary tables away from `gefi_app`, and sets `search_path = pg_catalog, public, pg_temp` on every function in `public`. Otherwise a session that ran its own SQL could create a temporary table under the name a trigger reads and have its own rows checked instead. Run the script again after any migration that adds or replaces a function. A `pg_restore` copy keeps the function setting, but the right to create temporary tables belongs to the database, so run the script on the copy too.
+
 **Tables without `organization_id`.** Migration `0036_row_level_security_legacy_tables` forces row-level security on the fifteen tables that have no `organization_id`. Each policy derives the tenant from the row the table hangs off. There are no exceptions: `RLS_TEMPORARY_EXCEPTIONS` in `src/row-level-security.ts` is empty, and adding a table to it needs its own review.
 
 | Tables | `gefi_tenant_isolation` (`USING` and `WITH CHECK`) |
@@ -159,9 +161,11 @@ The API must connect as `gefi_app`. The append-only and write-scope triggers sti
 | `model_versions`, `scenarios`, `assumptions`, `calculations`, `training_rounds`, `privacy_budgets`, `budget_reservations` | the `models` row named by `model_id` belongs to the tenant |
 | `round_manifests`, `round_roster`, `client_updates`, `update_commitments`, `aggregation_commitments`, `proof_artifacts` | the round's model (`training_rounds` → `models`) belongs to the tenant |
 
-`organizations` and `users` also carry restrictive `gefi_tenant_no_insert` and `gefi_tenant_no_delete` policies. `gefi_app` can therefore never create or delete an organisation or a user, even under a matching tenant setting. Those are provisioning actions for `gefi_operator`, or `gefi_migrator` in a migration; both bypass row-level security. The repository already refuses changes to `users` and `memberships` with `identity_administration_requires_dedicated_repository`. A user-creation path, such as #1276's admin flow, must run under the operator role.
+`organizations` and `users` also carry restrictive `gefi_tenant_no_insert` and `gefi_tenant_no_delete` policies. `gefi_app` can therefore never create or delete an organisation or a user, even under a matching tenant setting. Those are provisioning actions for `gefi_operator`, or `gefi_migrator` in a migration; both bypass row-level security. The repository refuses changes to `users` from any request, and changes to `memberships` outside the member routes, with `identity_administration_requires_dedicated_repository`.
 
-`domain_holdout_labels` (migration `0040_holdout_studies`, #1547) carries one more restrictive policy, `gefi_holdout_labels_after_exposure`: a label row is readable only after a transaction that recorded the read has committed.
+**The one exception (#1276, migration `0047`).** An invited person's account is created when they first sign in. The function `gefi_invited_user` does this as its owner, `gefi_migrator`, so the API needs no operator credentials. It creates an account only for an open invitation of the current organisation, with the invited email. It finds an existing account by verified identity, never by email. `PUBLIC` may not execute it; `setup-database-roles.sql` grants it to `gefi_app`, so run that script after the migration.
+
+`domain_holdout_labels` (migration `0049_holdout_studies`, #1547) carries one more restrictive policy, `gefi_holdout_labels_after_exposure`: a label row is readable only after a transaction that recorded the read has committed.
 
 **Enumeration test.** `tests/row-level-security.test.ts` (`TEST_RLS_DATABASE_URL`, superuser on an empty disposable database) fails when any other table lacks forced row-level security and the policy, so every later tenant table must add its own policy in its migration. The same test checks reads and writes as `gefi_app` across organisations and with no tenant setting, both live and on a `pg_dump`/`pg_restore` copy made by `gefi_operator`. CI runs it as the PostgreSQL check `postgres-row-level-security` (`scripts/test-row-level-security.sh`).
 

@@ -67,12 +67,17 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
   });
   afterAll(async () => { await repo?.close(); await sql?.end(); });
 
-  it("refuses an identity token without a session id on every route but the create route", async () => {
+  it("refuses an identity token without a session id on every route but the two that come before a session", async () => {
     const routes = (app as unknown as { routes: { method: string; path: string }[] }).routes
       .filter(route => route.method !== "ALL" && route.path.startsWith("/v1/") && route.path !== "/v1/billing/webhook");
     expect(routes.length).toBeGreaterThan(50);
     for (const { method, path } of routes) {
       if (path === "/v1/browser-sessions") continue;
+      // #1276: its caller is not a member yet, so they cannot have a session. It answers nothing without an invitation.
+      if (path === "/v1/invitations/acceptances") {
+        expect(await call(method, path, token(OWNER), undefined, { token: "A".repeat(43) })).toEqual({ status: 404, body: { error: "not_found" } });
+        continue;
+      }
       const concrete = path.replace(/\/:view\?$/, "").replace(/\/:datasetId\?$/, "").replace(/:[A-Za-z]+/g, () => randomUUID());
       expect(await call(method, concrete, token(OWNER), undefined, method === "GET" ? undefined : {}), `${method} ${path}`)
         .toEqual({ status: 401, body: { error: "session_required" } });

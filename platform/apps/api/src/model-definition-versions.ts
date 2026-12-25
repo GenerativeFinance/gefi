@@ -1,4 +1,4 @@
-// #1542: saved model definitions (migration 0042). Versions are never edited: a save names the version it replaces and
+// #1542: saved model definitions (migration 0051). Versions are never edited: a save names the version it replaces and
 // the one it started from, and a save from an out-of-date screen is refused with what changed meanwhile.
 // An approval here says the definition was reviewed. It is not permission to run a model or to use its numbers.
 import type { TenantClient } from "@gefi/db";
