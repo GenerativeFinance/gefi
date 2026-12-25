@@ -152,6 +152,33 @@ test("names a registered study no attempt was read for, and whether it retains n
   assert.equal(studies, withAttempts + noResults + resultsUnread);
 });
 
+test("finds unread results kept under another name only by the protocol digest a retained JSON records", () => {
+  const planned = JSON.stringify({ experimentId: "GF-M43-PL", b: 1, a: 2 }) + "\n";
+  const at = (results: Record<string, unknown>) => discover({ "gfm42-xy-v1.json": PROTOCOL, "gfm43-planned-v1.json": planned },
+    { "gfm42-xy/final-attempt-1.json": final("passed"), ...results });
+  const listed = (results: Record<string, unknown>) => at(results).studiesWithoutAttempts[0];
+  const base = { protocolFile: "gfm43-planned-v1.json", studyId: "gfm43-planned", experimentId: "GF-M43-PL" };
+  const found = (unread: string[]) => ({ ...base, state: "results_unread", unread, foundBy: "protocol_digest" });
+  const none = { ...base, state: "no_results", unread: [] };
+  // The digest of the bytes or of the canonical JSON binds, at any depth of a value, in the folder or in an attempt folder.
+  for (const digest of [sha(planned), sha(canonical(JSON.parse(planned)))]) {
+    assert.deepEqual(listed({ "planned-v1/attempt-1/receipt.json": { protocol: { sha256: digest }, status: "passed" }, "planned-v1/log.txt": "x" }),
+      found(["planned-v1/attempt-1/", "planned-v1/log.txt"]));
+  }
+  assert.deepEqual(listed({ "planned-v1/summary.json": { files: [sha(planned)] } }), found(["planned-v1/summary.json"]));
+  // Its outcome is still not read, and the folder's own name still takes precedence over a binding elsewhere.
+  const bound = at({ "planned-v1/attempt-1/receipt.json": { protocolSha256: sha(planned), status: "passed" } });
+  assert.deepEqual([bound.studies[1].attempts, bound.studies[1].outcome, bound.totals.resultsUnread, bound.totals.noResults], [[], null, 1, 0]);
+  assert.deepEqual(listed({ "gfm43-planned/notes.json": {}, "other/receipt.json": { protocolSha256: sha(planned) } }),
+    { ...base, state: "results_unread", unread: ["gfm43-planned/notes.json"] });
+  // Not a binding: another protocol's digest, a digest inside other text or a key, a file that is not JSON, or a deeper folder.
+  for (const results of [{ "planned-v1/receipt.json": { protocolSha256: sha(PROTOCOL) } }, { "planned-v1/receipt.json": { note: `not ${sha(planned)}` } },
+    { "planned-v1/receipt.json": { [sha(planned)]: 1 } }, { "planned-v1/receipt.json": `{ "protocolSha256": "${sha(planned)}"` },
+    { "planned-v1/receipt.txt": sha(planned) }, { "planned-v1/attempt-1/raw/receipt.json": { protocolSha256: sha(planned) } }]) {
+    assert.deepEqual(listed(results), none, JSON.stringify(results));
+  }
+});
+
 test("lists version-prefixed attempts without a registered study without reading their outcomes", () => {
   const result = discover({ "gfm42-xy-v1.json": PROTOCOL }, {
     "credit-decision-review/v1-attempt-1.json": { status: "passed" },
@@ -267,16 +294,18 @@ test("discovers the repository's registered studies with every retained contract
   assert.equal(result.totals.noResults + result.totals.resultsUnread, result.totals.studies - result.totals.withAttempts);
   for (const listed of result.studiesWithoutAttempts) {
     assert.equal(listed.state, listed.unread.length ? "results_unread" : "no_results", listed.protocolFile);
-    // What is listed as unread exists under the study's own name, and none of it is an attempt file the reader reads.
+    // What is listed as unread exists, under the study's own name unless it was found by the recorded protocol digest,
+    // and none of it is an attempt file the reader reads.
     for (const path of listed.unread) {
       assert.ok(existsSync(join(platform, "evaluation/results", path)), path);
-      assert.ok([listed.studyId, listed.protocolFile.replace(/\.json$/, "")].some(stem => path === `${stem}.json` || path.startsWith(`${stem}/`)), path);
+      assert.ok(listed.foundBy === "protocol_digest" || [listed.studyId, listed.protocolFile.replace(/\.json$/, "")].some(stem => path === `${stem}.json` || path.startsWith(`${stem}/`)), path);
       assert.doesNotMatch(path, /^[^/]+\/(?:(?:development|final)-)?attempt-\d+\.json$/);
     }
   }
   // Retained layouts this reader does not read stay visible until it reads them: an attempt kept as a folder, a
-  // folder named for the protocol version, and a single report named for the protocol file.
+  // folder named for the protocol version or found by the digest its receipt records, and a single report named for the protocol file.
   for (const [studyId, path] of [["gfm10-development-trace", "gfm10-development-trace/attempt-1/"],
+    ["gfm15-kyb-registry-corrections", "kyb-registry-corrections-v1/attempt-1/"],
     ["gfm73-synthetic-execution", "gfm73-synthetic-execution-v1/summary.json"], ["gfm61-merger-availability", "gfm61-merger-availability-v1.json"]]) {
     const listed = result.studiesWithoutAttempts.find(s => s.studyId === studyId);
     assert.ok((result.studies.find(s => s.studyId === studyId)?.attempts.length ?? 0) > 0 || (listed?.state === "results_unread" && listed.unread.includes(path)), studyId);
