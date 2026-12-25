@@ -1,0 +1,452 @@
+{
+  "model": "GF-M86",
+  "module": "gefi_quant/depeg_monitor.py",
+  "producerVersion": "depeg-monitor-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "depeg_monitor.py",
+      "old": "n = round_even(value.numerator * scale, value.denominator)",
+      "new": "n = round_even(value.numerator * scale, value.denominator)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "rounding",
+      "rule": "posted numbers round half to even",
+      "file": "depeg_monitor.py",
+      "old": "n = round_even(value.numerator * scale, value.denominator)",
+      "new": "n = value.numerator * scale // value.denominator",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_prices"
+      ]
+    },
+    {
+      "id": "median-even",
+      "rule": "two middle prices are averaged",
+      "file": "depeg_monitor.py",
+      "old": "(ordered[mid - 1] + ordered[mid]) / 2",
+      "new": "ordered[mid]",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_prices"
+      ]
+    },
+    {
+      "id": "peg-order",
+      "rule": "peg changes are in date order",
+      "file": "depeg_monitor.py",
+      "old": "        raise NumericalError('PEG_HISTORY_ORDER', 'pegHistory')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_peg_history"
+      ]
+    },
+    {
+      "id": "peg-boundary",
+      "rule": "a peg applies from its own second",
+      "file": "depeg_monitor.py",
+      "old": "if x[0] <= as_of]\n    if not effective",
+      "new": "if x[0] < as_of]\n    if not effective",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_peg_history"
+      ]
+    },
+    {
+      "id": "peg-first",
+      "rule": "the latest peg applies",
+      "file": "depeg_monitor.py",
+      "old": "peg_item = effective[-1]",
+      "new": "peg_item = effective[0]",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_peg_currency_change_and_fx_staleness",
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays",
+        "test_digital_asset_limits.DepegLimits.test_peg_history"
+      ]
+    },
+    {
+      "id": "fx-future",
+      "rule": "a later exchange rate is not used",
+      "file": "depeg_monitor.py",
+      "old": "if observed <= as_of and (key",
+      "new": "if (key",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_alert_open_deduplicate_renotify_escalate_hysteresis_resolve",
+        "test_depeg_monitor.DepegMonitorTests.test_hand_reference_aggregation_conversion_and_filters",
+        "test_depeg_monitor.DepegMonitorTests.test_peg_currency_change_and_fx_staleness",
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays",
+        "test_digital_asset_limits.DepegLimits.test_exchange_rate"
+      ]
+    },
+    {
+      "id": "fx-oldest",
+      "rule": "the latest exchange rate is used",
+      "file": "depeg_monitor.py",
+      "old": "observed > fx[key][0]",
+      "new": "observed < fx[key][0]",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_exchange_rate"
+      ]
+    },
+    {
+      "id": "fx-age-boundary",
+      "rule": "a rate at the age limit is used",
+      "file": "depeg_monitor.py",
+      "old": "['ageSeconds'] > max_fx_age",
+      "new": "['ageSeconds'] >= max_fx_age",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_exchange_rate"
+      ]
+    },
+    {
+      "id": "quote-future",
+      "rule": "a later quote is not used",
+      "file": "depeg_monitor.py",
+      "old": "        if observed > as_of:\n            reason = 'excluded_after_cutoff'\n        elif",
+      "new": "        if",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_quotes"
+      ]
+    },
+    {
+      "id": "quote-age-boundary",
+      "rule": "a quote at the age limit is used",
+      "file": "depeg_monitor.py",
+      "old": "elif age > max_quote_age",
+      "new": "elif age >= max_quote_age",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_quotes"
+      ]
+    },
+    {
+      "id": "locked",
+      "rule": "equal bid and ask are not crossed",
+      "file": "depeg_monitor.py",
+      "old": "elif ask < bid",
+      "new": "elif ask <= bid",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_alert_levels",
+        "test_digital_asset_limits.DepegLimits.test_outliers",
+        "test_digital_asset_limits.DepegLimits.test_peg_history",
+        "test_digital_asset_limits.DepegLimits.test_prices",
+        "test_digital_asset_limits.DepegLimits.test_quotes"
+      ]
+    },
+    {
+      "id": "depth-larger",
+      "rule": "depth is the thinner side",
+      "file": "depeg_monitor.py",
+      "old": "min(bid_depth, ask_depth) * rate",
+      "new": "max(bid_depth, ask_depth) * rate",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_hand_reference_aggregation_conversion_and_filters",
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "depth-unconverted",
+      "rule": "depth is in the peg currency",
+      "file": "depeg_monitor.py",
+      "old": "min(bid_depth, ask_depth) * rate",
+      "new": "min(bid_depth, ask_depth)",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_hand_reference_aggregation_conversion_and_filters",
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "spread-boundary",
+      "rule": "a spread at the limit is allowed",
+      "file": "depeg_monitor.py",
+      "old": "if spread > max_spread",
+      "new": "if spread >= max_spread",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_quotes"
+      ]
+    },
+    {
+      "id": "spread-on-bid",
+      "rule": "a spread is against the middle",
+      "file": "depeg_monitor.py",
+      "old": "(ask - bid) / local_mid * 10000",
+      "new": "(ask - bid) / bid * 10000",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays",
+        "test_digital_asset_limits.DepegLimits.test_quotes"
+      ]
+    },
+    {
+      "id": "depth-boundary",
+      "rule": "depth at the minimum is enough",
+      "file": "depeg_monitor.py",
+      "old": "elif depth < min_depth",
+      "new": "elif depth <= min_depth",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_quotes"
+      ]
+    },
+    {
+      "id": "venues-first",
+      "rule": "enough venues are needed before outliers go",
+      "file": "depeg_monitor.py",
+      "old": "if len(eligible) >= min_venues",
+      "new": "if len(eligible) >= 1",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "band-boundary",
+      "rule": "a price at the edge of the band stays",
+      "file": "depeg_monitor.py",
+      "old": "/ reference * 10000 > band",
+      "new": "/ reference * 10000 >= band",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_outliers"
+      ]
+    },
+    {
+      "id": "band-sign",
+      "rule": "an outlier can be above or below",
+      "file": "depeg_monitor.py",
+      "old": "if abs(mid - preliminary) / reference",
+      "new": "if (preliminary - mid) / reference",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_outliers"
+      ]
+    },
+    {
+      "id": "venues-after",
+      "rule": "enough venues are needed after outliers go",
+      "file": "depeg_monitor.py",
+      "old": "covered = len(retained) >= min_venues and",
+      "new": "covered =",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "kind-unknown",
+      "rule": "a reserve document has a known kind",
+      "file": "depeg_monitor.py",
+      "old": "            raise NumericalError('RESERVE_DOCUMENT_KIND', 'reserveDocuments.kind')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_reserve_documents"
+      ]
+    },
+    {
+      "id": "same-day-document",
+      "rule": "a document can appear on its last day",
+      "file": "depeg_monitor.py",
+      "old": "published.date() < period_end",
+      "new": "published.date() <= period_end",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_reserve_documents"
+      ]
+    },
+    {
+      "id": "unpublished-used",
+      "rule": "an unpublished document is not used",
+      "file": "depeg_monitor.py",
+      "old": "(visible if published <= as_of else delayed)",
+      "new": "(visible if published.date() <= as_of.date() else delayed)",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_reserve_documents"
+      ]
+    },
+    {
+      "id": "publication-first",
+      "rule": "the latest period counts, not the latest publication",
+      "file": "depeg_monitor.py",
+      "old": "key=lambda x: (x[0], x[1], x[2]['documentId'])",
+      "new": "key=lambda x: (x[1], x[0], x[2]['documentId'])",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_reserve_documents"
+      ]
+    },
+    {
+      "id": "reserve-boundary",
+      "rule": "a document at the age limit is fresh",
+      "file": "depeg_monitor.py",
+      "old": "if age > max_reserve_age",
+      "new": "if age >= max_reserve_age",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_reserve_documents"
+      ]
+    },
+    {
+      "id": "unavailable-ignored",
+      "rule": "no redemption is a problem",
+      "file": "depeg_monitor.py",
+      "old": "(not redemption['available']) or redemption['gated']",
+      "new": "redemption['gated']",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_redemption_that_is_not_available"
+      ]
+    },
+    {
+      "id": "alert-state-unknown",
+      "rule": "an earlier alert has a known state",
+      "file": "depeg_monitor.py",
+      "old": "            raise NumericalError('ALERT_STATE', 'previousAlert.state')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_previous_alert"
+      ]
+    },
+    {
+      "id": "alert-order",
+      "rule": "an alert is opened before it is sent",
+      "file": "depeg_monitor.py",
+      "old": "if not opened <= notified <= as_of",
+      "new": "if not notified <= as_of",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_previous_alert"
+      ]
+    },
+    {
+      "id": "reference-ignored",
+      "rule": "a gap is against the reference value",
+      "file": "depeg_monitor.py",
+      "old": "deviation = (aggregate - reference) / reference * 10000",
+      "new": "deviation = (aggregate - reference) * 10000",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_prices"
+      ]
+    },
+    {
+      "id": "premium-ignored",
+      "rule": "a price above the peg also counts",
+      "file": "depeg_monitor.py",
+      "old": "magnitude = abs(deviation)",
+      "new": "magnitude = -deviation",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_alert_levels"
+      ]
+    },
+    {
+      "id": "alert-boundary",
+      "rule": "a gap at the limit is an alert",
+      "file": "depeg_monitor.py",
+      "old": "if magnitude >= alert else",
+      "new": "if magnitude > alert else",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_alert_levels"
+      ]
+    },
+    {
+      "id": "warn-boundary",
+      "rule": "a gap at the limit is a warning",
+      "file": "depeg_monitor.py",
+      "old": "if magnitude >= warn else",
+      "new": "if magnitude > warn else",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_alert_levels"
+      ]
+    },
+    {
+      "id": "clear-boundary",
+      "rule": "an alert ends only below the limit",
+      "file": "depeg_monitor.py",
+      "old": "if magnitude < clear else",
+      "new": "if magnitude <= clear else",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_alert_levels"
+      ]
+    },
+    {
+      "id": "renotify-boundary",
+      "rule": "a reminder is sent at the set time",
+      "file": "depeg_monitor.py",
+      "old": "if elapsed >= renotify else",
+      "new": "if elapsed > renotify else",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_alert_levels"
+      ]
+    },
+    {
+      "id": "downgrade-hidden",
+      "rule": "an easing alert becomes a warning",
+      "file": "depeg_monitor.py",
+      "old": "else 'continue_suppressed'), level",
+      "new": "else 'continue_suppressed'), previous['state']",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.DepegLimits.test_alert_levels"
+      ]
+    },
+    {
+      "id": "resolve-silent",
+      "rule": "the end of an alert is sent",
+      "file": "depeg_monitor.py",
+      "old": "('open', 'escalate', 'renotify', 'resolve')",
+      "new": "('open', 'escalate', 'renotify')",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "ages-all",
+      "rule": "only used quotes count for freshness",
+      "file": "depeg_monitor.py",
+      "old": "for r in decisions if r['venueId'] in {v for v, _, _ in retained}]",
+      "new": "for r in decisions]",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_hand_reference_aggregation_conversion_and_filters",
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "unavailable-silent",
+      "rule": "a first loss of data is sent",
+      "file": "depeg_monitor.py",
+      "old": "'notify': previous is None}",
+      "new": "'notify': False}",
+      "expectedFailingTests": [
+        "test_depeg_monitor.DepegMonitorTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "rounding",
+      "median-even",
+      "peg-order",
+      "peg-boundary",
+      "fx-oldest",
+      "fx-age-boundary",
+      "quote-future",
+      "quote-age-boundary",
+      "locked",
+      "spread-boundary",
+      "depth-boundary",
+      "band-boundary",
+      "band-sign",
+      "kind-unknown",
+      "same-day-document",
+      "unpublished-used",
+      "publication-first",
+      "reserve-boundary",
+      "unavailable-ignored",
+      "alert-state-unknown",
+      "alert-order",
+      "reference-ignored",
+      "premium-ignored",
+      "alert-boundary",
+      "warn-boundary",
+      "clear-boundary",
+      "renotify-boundary",
+      "downgrade-hidden"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_digital_asset_limits",
+      "test_depeg_monitor"
+    ]
+  }
+}
