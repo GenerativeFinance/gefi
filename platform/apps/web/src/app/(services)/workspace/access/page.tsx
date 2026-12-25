@@ -28,6 +28,11 @@ export default function WorkspaceAccessPage() {
           </Link>
         </li>
         <li>
+          <Link className="text-cyan-300 underline" href="/workspace/access/people">
+            Manage the people in your organisation
+          </Link>
+        </li>
+        <li>
           <Link className="text-cyan-300 underline" href="/sign-in">
             Sign in with your GeFi account
           </Link>

@@ -28,6 +28,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/workspace/access", page: "apps/web/src/app/(services)/workspace/access/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/workspace/models", page: "apps/web/src/app/(services)/workspace/models/page.tsx", reader: "ProjectModelRegistry", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/workspace/access/project", page: "apps/web/src/app/(services)/workspace/access/project/page.tsx", reader: "ProjectPeople", call: "GET /v1/members, /v1/projects/{id}/grants; PUT grants/{user}; POST grants/{user}/revocations" },
+  { route: "/workspace/access/people", page: "apps/web/src/app/(services)/workspace/access/people/page.tsx", reader: "OrganisationPeople", call: "GET /v1/members, /v1/invitations; PUT members/{user}; POST members/{user}/removal, invitations, invitations/{id}/revocations" },
   { route: "/workspace/runs", page: "apps/web/src/app/(services)/workspace/runs/page.tsx", reader: "RunRecordView", call: "GET /v1/projects/{id}/runs/{id}, attempts, receipts, evidence-reviews; POST model-registry runs and replays" },
   { route: "/admin", page: "apps/web/src/app/(workspace)/admin/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/venture-round-pack", page: "apps/web/src/app/(workspace)/venture-round-pack/page.tsx", reader: "RoundPackView", call: "POST /v1/projects/{id}/model-registry/{version}/runs; GET /v1/projects/{id}/runs, attempts, evidence, receipts" },
