@@ -124,6 +124,8 @@
 /* Unconfirmed public facts (#328): a linked status chip plus owner and date. */
 :where(.site) .pending{display:inline}:where(.site) .app a.pending-chip,.site a.pending-chip{text-decoration:none;min-height:24px;font-size:12px;vertical-align:baseline}.site a.pending-chip:hover{text-decoration:underline}
 :where(.site) .open-items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}:where(.site) .open-items li:target{outline:2px solid var(--wa);background:var(--was)}
+/* Evidence labels (#1280): the row a label link opened is outlined and says so in words. */
+:where(.site) .legend-followed{display:none}:where(.site) .legend-row:target{outline:2px solid var(--pfocus);outline-offset:-2px;background:var(--pbrands)}:where(.site) .legend-row:target .legend-followed{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--plink)}
 /* Public home ways in (G01-S01): label beside value, label above value at narrow widths. */
 :where(.site) .entry-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0}:where(.site) .entry-facts dd{margin:0}
 @media (max-width:360px){:where(.site) .entry-facts{grid-template-columns:minmax(0,1fr);gap:0}:where(.site) .entry-facts dd{margin-bottom:6px}}

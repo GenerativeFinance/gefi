@@ -55,6 +55,9 @@ export function EvidenceChipLink({ chip, axis }: { chip: EvidenceChip; axis?: st
 const CARD: CSSProperties = { background: "var(--pcard)", border: "1px solid var(--pln)", borderRadius: 12, padding: 18, minWidth: 0 };
 const GRID: CSSProperties = { display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fill, minmax(16rem, 1fr))", marginTop: 16 };
 
+/** A link on its own line, at least 44px high. */
+const TARGET: CSSProperties = { display: "inline-flex", alignItems: "center", minHeight: 44 };
+
 /** Header rows for each experiment-versus-study disagreement: both outcomes side by side, the direction named. */
 export function ModelEvidencePairs({ evidence }: { evidence: ModelEvidence }) {
   if (!evidence.pairs.length) return null;
@@ -79,6 +82,10 @@ export function ModelEvidenceSection({ evidence }: { evidence: ModelEvidence }) 
         "Read from the model evidence register (", h("code", { className: "mono" }, MODEL_EVIDENCE_REGISTER.view), "), ",
         h("a", { href: `https://github.com/GenerativeFinance/gefi/blob/main/${REGISTER_PATH}` }, REGISTER_PATH), ". ",
         h("a", { href: LEGEND_PATH }, "What these labels mean"), "."),
+      h("p", { className: "sm mu", "data-register-currency": true, style: { marginTop: 8, maxWidth: 820 } },
+        "This page shows the register from its last build. A result added since then appears after the next build."),
+      evidence.card ? h("p", { className: "sm", "data-model-card": evidence.card.version, style: { marginTop: 8, maxWidth: 820 } },
+        h("a", { href: evidence.card.href, style: TARGET }, `Model card for ${evidence.card.version}: intended use, prohibited use, limits and recorded evidence`)) : null,
       evidence.items.length === 0
         ? h("p", { style: { marginTop: 12 } }, h(EvidenceChipLink, { chip: evidence.headline }))
         : h("ul", { role: "list", style: { ...GRID, listStyle: "none", padding: 0 } },
@@ -89,7 +96,9 @@ export function ModelEvidenceSection({ evidence }: { evidence: ModelEvidence }) 
             h("p", { className: "sm", style: { margin: "10px 0 0" } }, item.meaning),
             h("ul", { className: "xs mu", style: { margin: "8px 0 0", paddingLeft: 18, overflowWrap: "anywhere" } },
               ...item.facts.map((fact) => h("li", { key: fact }, fact))),
-            h("p", { className: "xs", style: { margin: "8px 0 0", overflowWrap: "anywhere" } }, "Record: ", h("a", { href: item.record.href }, item.record.label))))),
+            h("p", { className: "xs", style: { margin: "8px 0 0", overflowWrap: "anywhere" } }, "Record: ", h("a", { href: item.record.href }, item.record.label)),
+            item.result ? h("p", { className: "sm", "data-evidence-result": true, style: { margin: "4px 0 0", overflowWrap: "anywhere" } },
+              h("a", { href: item.result.href, style: TARGET }, item.result.label)) : null))),
       h("p", { className: "xs mu", style: { marginTop: 14, maxWidth: 820 } },
         `The model label ladder is proposed and awaits a decision due ${MODEL_LABEL_DECISION.due} (state: ${MODEL_LABEL_DECISION.state}).`)));
 }
@@ -124,7 +133,10 @@ function table(caption: string, head: string[], rows: ReactNode[][], ids: string
     h("table", { className: "tbl", style: { minWidth: "46rem" } },
       h("caption", { className: "sm mu", style: { textAlign: "left", padding: "10px 16px" } }, caption),
       h("thead", null, h("tr", null, ...head.map((c) => h("th", { key: c, scope: "col" }, c)))),
-      h("tbody", null, ...rows.map((cells, i) => h("tr", { key: ids[i], id: ids[i] }, ...cells.map((c, j) => h("td", { key: j, style: j === 0 ? { minWidth: "13rem" } : undefined }, c)))))));
+      h("tbody", null, ...rows.map((cells, i) => h("tr", { key: ids[i], id: ids[i], tabIndex: -1, className: "legend-row" },
+        ...cells.map((c, j) => h("td", { key: j, style: j === 0 ? { minWidth: "13rem" } : undefined }, c,
+          // Shown by site.css only on the row a chip opened (:target), so it needs no script.
+          j === 0 ? h("span", { className: "legend-followed" }, "The label you followed") : null)))))));
 }
 
 /** The legend page body: every #1289 display label with its meaning, generated from the contract. */

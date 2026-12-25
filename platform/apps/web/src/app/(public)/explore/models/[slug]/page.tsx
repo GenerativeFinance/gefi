@@ -102,8 +102,9 @@ export default async function ModelEntryPage({ params }: Props) {
               ) : strategyConstruction ? (
                 <><b>This is a research specification, not a validated investment strategy.</b> Synthetic arithmetic tests pass; the registered investment experiment has not been run. No live market data, public runner, complete-workload proof or order execution is established.</>
               ) : (
-                <><b>This is a research specification, not a working model.</b> {evidence.sentence}</>
+                <><b>This is a research specification, not a working model.</b></>
               )}
+              <span data-evidence-sentence style={{ display: "block", marginTop: 4 }}>{evidence.sentence}</span>
             </span>
           </div>
           {creditOracle && sampleState === "sample" && (
@@ -279,7 +280,7 @@ export default async function ModelEntryPage({ params }: Props) {
                       ? "Research-only numerical components exist, but no authorized, evaluated vendor-scoring service is available."
                     : workingCapital
                       ? "Public runs are unavailable for this research specification."
-                      : "Run is disabled because this model isn’t built yet."}
+                      : "Run is unavailable on this public page. It describes the model and creates no run. Recorded evidence does not change that."}
                 </p>
               </div>
             </div>
