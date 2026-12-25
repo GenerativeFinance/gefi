@@ -71,6 +71,8 @@ class GitTree:
             path = path_bytes.decode("utf-8", errors="surrogateescape")
             if not self._selected(path):
                 continue
+            if any("\ud800" <= char <= "\udfff" for char in path):
+                raise SourceError("path_not_utf8", path.encode("utf-8", "backslashreplace").decode())
             if kind != "blob":
                 self.skipped[path] = f"not_a_blob:{kind}"  # submodule (commit) entries
             elif mode == "120000":
