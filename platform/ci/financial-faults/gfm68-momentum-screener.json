@@ -1,0 +1,485 @@
+{
+  "model": "GF-M68",
+  "module": "gefi_quant/momentum_screener.py",
+  "producerVersion": "momentum-screener-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "momentum_screener.py",
+      "old": "if d <= when]",
+      "new": "if d <= when]",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "price-after-boundary",
+      "rule": "a price after the boundary is not used",
+      "file": "momentum_screener.py",
+      "old": "if d <= when]",
+      "new": "if (d - when).days <= 1]",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases",
+        "test_m68_screener_limits.ScreenerLimitTests.test_only_one_high_measure_is_no_agreement",
+        "test_m68_window_universe_boundaries.ChronologicalUniverseTests.test_hand_derived_values_at_three_rebalances",
+        "test_m68_window_universe_boundaries.SkipBoundaryTests.test_skip_lookback_minus_one_is_a_one_day_window",
+        "test_m68_window_universe_boundaries.WindowEdgeTests.test_close_one_day_after_each_boundary_is_never_used",
+        "test_m68_window_universe_boundaries.WindowEdgeTests.test_closes_exactly_on_both_boundaries_are_used",
+        "test_m68_window_universe_boundaries.WindowEdgeTests.test_no_forward_fill_at_start"
+      ]
+    },
+    {
+      "id": "tolerance-boundary",
+      "rule": "a price exactly at the limit counts",
+      "file": "momentum_screener.py",
+      "old": "(when - d).days <= tolerance",
+      "new": "(when - d).days < tolerance",
+      "expectedFailingTests": [
+        "test_m68_window_universe_boundaries.SkipBoundaryObservations.test_one_close_can_serve_both_boundaries",
+        "test_m68_window_universe_boundaries.WindowEdgeTests.test_tolerance_exactly_vs_one_more_day_at_end",
+        "test_m68_window_universe_boundaries.WindowEdgeTests.test_tolerance_exactly_vs_one_more_day_at_start",
+        "test_m68_window_universe_boundaries.WindowEdgeTests.test_zero_tolerance_requires_exact_boundary_dates"
+      ]
+    },
+    {
+      "id": "tolerance-ignored",
+      "rule": "an old price is not used",
+      "file": "momentum_screener.py",
+      "old": "if (when - d).days <= tolerance else None",
+      "new": "if True else None",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_market",
+        "test_m68_window_universe_boundaries.WindowEdgeTests.test_tolerance_exactly_vs_one_more_day_at_end",
+        "test_m68_window_universe_boundaries.WindowEdgeTests.test_tolerance_exactly_vs_one_more_day_at_start",
+        "test_m68_window_universe_boundaries.WindowEdgeTests.test_zero_tolerance_requires_exact_boundary_dates"
+      ]
+    },
+    {
+      "id": "percentile-count",
+      "rule": "the best has a place of one",
+      "file": "momentum_screener.py",
+      "old": "(len(ids) - 1) for k, r",
+      "new": "len(ids) for k, r",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases",
+        "test_m68_screener_limits.ScreenerLimitTests.test_only_one_high_measure_is_no_agreement"
+      ]
+    },
+    {
+      "id": "top-zero",
+      "rule": "the top share is above zero",
+      "file": "momentum_screener.py",
+      "old": "0 < top_fraction <= 1",
+      "new": "0 <= top_fraction <= 1",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "security-twice",
+      "rule": "a security appears once",
+      "file": "momentum_screener.py",
+      "old": "            raise NumericalError(\"DUPLICATE_ID\", \"securities.id\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "delisted-today",
+      "rule": "a security delisted today is left out",
+      "file": "momentum_screener.py",
+      "old": "delisted <= as_of",
+      "new": "delisted < as_of",
+      "expectedFailingTests": [
+        "test_m68_window_universe_boundaries.ChronologicalUniverseTests.test_daily_sweep_universe_membership",
+        "test_m68_window_universe_boundaries.DelistingBoundaryTests.test_delist_on_as_of_is_excluded"
+      ]
+    },
+    {
+      "id": "listed-start",
+      "rule": "a security listed on the first day counts",
+      "file": "momentum_screener.py",
+      "old": "elif listed > start:",
+      "new": "elif listed >= start:",
+      "expectedFailingTests": [
+        "test_m68_window_universe_boundaries.ChronologicalUniverseTests.test_daily_sweep_universe_membership",
+        "test_m68_window_universe_boundaries.ListingBoundaryObservations.test_pre_listing_close_is_used_as_start_price",
+        "test_m68_window_universe_boundaries.ListingBoundaryTests.test_listed_on_window_start_is_eligible"
+      ]
+    },
+    {
+      "id": "price-zero",
+      "rule": "a price is above zero",
+      "file": "momentum_screener.py",
+      "old": "        if close <= 0:",
+      "new": "        if close < 0:",
+      "expectedFailingTests": [
+        "test_m68_window_universe_boundaries.ChronologicalUniverseObservations.test_invalid_future_price_fails_an_earlier_run"
+      ]
+    },
+    {
+      "id": "price-future",
+      "rule": "a later price is never used",
+      "file": "momentum_screener.py",
+      "old": "        if when > as_of:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_m68_window_universe_boundaries.DateTypeAdversarialObservations.test_duplicate_price_dates"
+      ]
+    },
+    {
+      "id": "price-twice",
+      "rule": "a price appears once a day",
+      "file": "momentum_screener.py",
+      "old": "            raise NumericalError(\"DUPLICATE_PRICE\", \"prices\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_validation",
+        "test_m68_window_universe_boundaries.DateTypeAdversarialObservations.test_duplicate_price_dates"
+      ]
+    },
+    {
+      "id": "split-zero",
+      "rule": "a split ratio is above zero",
+      "file": "momentum_screener.py",
+      "old": "        if r <= 0:",
+      "new": "        if r < 0:",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "split-future",
+      "rule": "a later split is not used",
+      "file": "momentum_screener.py",
+      "old": "        if when <= as_of:",
+      "new": "        if True:",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: both prices are from before a later split, so both are divided by the same ratio and the return does not change. Acceptance is the owner's decision"
+    },
+    {
+      "id": "split-ex-day",
+      "rule": "a price on the split day is already split",
+      "file": "momentum_screener.py",
+      "old": "if when < ex:",
+      "new": "if when <= ex:",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_splits"
+      ]
+    },
+    {
+      "id": "split-multiplied",
+      "rule": "an old price is divided by the split",
+      "file": "momentum_screener.py",
+      "old": "pa, pb = a[1] / adjusted(sec, a[0])",
+      "new": "pa, pb = a[1] * adjusted(sec, a[0])",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases",
+        "test_m68_screener_limits.ScreenerLimitTests.test_splits"
+      ]
+    },
+    {
+      "id": "split-end-price",
+      "rule": "the later price is also adjusted",
+      "file": "momentum_screener.py",
+      "old": "b[1] / adjusted(sec, b[0])",
+      "new": "b[1]",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_splits"
+      ]
+    },
+    {
+      "id": "split-one-only",
+      "rule": "several splits multiply",
+      "file": "momentum_screener.py",
+      "old": "factor *= r",
+      "new": "factor = r",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_splits"
+      ]
+    },
+    {
+      "id": "dispersion-negative",
+      "rule": "a spread of estimates is not negative",
+      "file": "momentum_screener.py",
+      "old": "            raise NumericalError(\"DISPERSION_DOMAIN\", \"expectations.dispersion\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "lag-ignored",
+      "rule": "an announcement counts after the waiting time",
+      "file": "momentum_screener.py",
+      "old": "when + timedelta(days=lag) > as_of or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "lag-boundary",
+      "rule": "an announcement counts on the last waiting day",
+      "file": "momentum_screener.py",
+      "old": "when + timedelta(days=lag) > as_of",
+      "new": "when + timedelta(days=lag) >= as_of",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_which_announcement_counts"
+      ]
+    },
+    {
+      "id": "announcement-age",
+      "rule": "an old announcement does not count",
+      "file": "momentum_screener.py",
+      "old": " or (as_of - when).days > max_age",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_which_announcement_counts"
+      ]
+    },
+    {
+      "id": "announcement-age-boundary",
+      "rule": "an announcement of exactly the maximum age counts",
+      "file": "momentum_screener.py",
+      "old": "(as_of - when).days > max_age",
+      "new": "(as_of - when).days >= max_age",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_which_announcement_counts"
+      ]
+    },
+    {
+      "id": "announcement-oldest",
+      "rule": "the newest announcement counts",
+      "file": "momentum_screener.py",
+      "old": "current is None or when > current[0]",
+      "new": "current is None or when < current[0]",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_which_announcement_counts"
+      ]
+    },
+    {
+      "id": "leak-same-day",
+      "rule": "an estimate from the announcement day is not used",
+      "file": "momentum_screener.py",
+      "old": "if s[0] < when]",
+      "new": "if s[0] <= when]",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_rebound_evaluation_and_baselines",
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "estimate-oldest",
+      "rule": "the newest estimate counts",
+      "file": "momentum_screener.py",
+      "old": "snap = max(before",
+      "new": "snap = min(before",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_newest_estimate_counts"
+      ]
+    },
+    {
+      "id": "zero-dispersion",
+      "rule": "no spread of estimates gives no surprise",
+      "file": "momentum_screener.py",
+      "old": "            if snap[2] == 0:",
+      "new": "            if False:",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_surprise_that_cannot_be_measured"
+      ]
+    },
+    {
+      "id": "zero-consensus",
+      "rule": "an estimate of zero gives no percentage",
+      "file": "momentum_screener.py",
+      "old": "            if snap[1] == 0:",
+      "new": "            if False:",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_surprise_that_cannot_be_measured"
+      ]
+    },
+    {
+      "id": "surprise-sign",
+      "rule": "a surprise is result less estimate",
+      "file": "momentum_screener.py",
+      "old": "value = (actual - snap[1]) / snap[2]",
+      "new": "value = (snap[1] - actual) / snap[2]",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_rebound_evaluation_and_baselines",
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases",
+        "test_m68_screener_limits.ScreenerLimitTests.test_newest_estimate_counts",
+        "test_m68_screener_limits.ScreenerLimitTests.test_only_one_high_measure_is_no_agreement",
+        "test_m68_screener_limits.ScreenerLimitTests.test_which_announcement_counts"
+      ]
+    },
+    {
+      "id": "percent-negative",
+      "rule": "a loss estimate keeps the direction",
+      "file": "momentum_screener.py",
+      "old": "(actual - snap[1]) / abs(snap[1])",
+      "new": "(actual - snap[1]) / snap[1]",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_surprise_that_cannot_be_measured"
+      ]
+    },
+    {
+      "id": "agree-high-boundary",
+      "rule": "the upper third includes its edge",
+      "file": "momentum_screener.py",
+      "old": "pp >= Fraction(2, 3) and",
+      "new": "pp > Fraction(2, 3) and",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "agree-low-boundary",
+      "rule": "the lower third includes its edge",
+      "file": "momentum_screener.py",
+      "old": "pp <= Fraction(1, 3) and",
+      "new": "pp < Fraction(1, 3) and",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "agree-one",
+      "rule": "both measures must be high",
+      "file": "momentum_screener.py",
+      "old": "and sp >= Fraction(2, 3) else",
+      "new": "or sp >= Fraction(2, 3) else",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_only_one_high_measure_is_no_agreement"
+      ]
+    },
+    {
+      "id": "rank-ascending",
+      "rule": "the highest comes first",
+      "file": "momentum_screener.py",
+      "old": "key=lambda x: (-x[0], x[1]))]\n    combined",
+      "new": "key=lambda x: (x[0], x[1]))]\n    combined",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases",
+        "test_m68_window_universe_boundaries.ChronologicalUniverseTests.test_hand_derived_values_at_three_rebalances"
+      ]
+    },
+    {
+      "id": "top-count",
+      "rule": "the top share is rounded down",
+      "file": "momentum_screener.py",
+      "old": "int(len(combined_order) * top_fraction)",
+      "new": "int(len(combined_order) * top_fraction) + 1",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "sector-share",
+      "rule": "a sector share is of the top group",
+      "file": "momentum_screener.py",
+      "old": "Fraction(max(concentration.values()), len(top))",
+      "new": "Fraction(max(concentration.values()), len(rows))",
+      "expectedFailingTests": [
+        "test_m68_momentum_screener.MomentumTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "market-future",
+      "rule": "a later index value is not used",
+      "file": "momentum_screener.py",
+      "old": "\"market.date\") <= as_of)",
+      "new": "\"market.date\") != as_of)",
+      "expectedFailingTests": [
+        "test_m68_window_universe_boundaries.DateTypeAdversarialObservations.test_market_future_close_not_validated_and_negative_close_accepted"
+      ]
+    },
+    {
+      "id": "market-boundary",
+      "rule": "a return at the limit is not a falling market",
+      "file": "momentum_screener.py",
+      "old": "if ret < threshold",
+      "new": "if ret <= threshold",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_market"
+      ]
+    },
+    {
+      "id": "market-missing",
+      "rule": "a missing index value gives no flag",
+      "file": "momentum_screener.py",
+      "old": "        if a is None or b is None:\n            regime",
+      "new": "        if a is None and b is None:\n            regime",
+      "expectedFailingTests": [
+        "test_m68_screener_limits.ScreenerLimitTests.test_market"
+      ]
+    },
+    {
+      "id": "outcome-same-day",
+      "rule": "a result starts after the ranking day",
+      "file": "momentum_screener.py",
+      "old": "\"evaluation.outcomeStartDate\") <= as_of",
+      "new": "\"evaluation.outcomeStartDate\") < as_of",
+      "expectedFailingTests": [
+        "test_m68_window_universe_boundaries.OutcomeBoundaryTests.test_outcome_start_on_or_before_as_of_refused"
+      ]
+    },
+    {
+      "id": "outcomes-too-few",
+      "rule": "too few results give no comparison",
+      "file": "momentum_screener.py",
+      "old": "len(pairs) < max(3, buckets)",
+      "new": "len(pairs) < buckets",
+      "expectedFailingTests": [
+        "test_m68_window_universe_boundaries.OutcomeBoundaryTests.test_outcome_start_one_day_after_as_of_accepted"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "top-zero",
+      "security-twice",
+      "split-zero",
+      "split-future",
+      "split-ex-day",
+      "split-end-price",
+      "split-one-only",
+      "dispersion-negative",
+      "lag-boundary",
+      "announcement-age",
+      "announcement-age-boundary",
+      "announcement-oldest",
+      "estimate-oldest",
+      "zero-dispersion",
+      "zero-consensus",
+      "percent-negative",
+      "agree-one",
+      "market-boundary",
+      "market-missing"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "split-zero",
+      "split-ex-day",
+      "split-end-price",
+      "split-one-only",
+      "dispersion-negative",
+      "lag-boundary",
+      "announcement-oldest",
+      "estimate-oldest",
+      "zero-consensus",
+      "agree-one",
+      "market-missing"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_m68_screener_limits",
+      "test_m68_momentum_screener",
+      "test_m68_window_universe_boundaries"
+    ]
+  }
+}

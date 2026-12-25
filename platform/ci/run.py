@@ -30,6 +30,11 @@ POSTGRES_FIXTURES = {
         "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-browser-sessions": "tests/browser-sessions.test.ts",
         "postgres-audit-scope": "tests/audit-scope.test.ts",
+        "postgres-audit-chain": "tests/audit-chain.test.ts",
+        "postgres-project-administration": "tests/project-administration.test.ts",
+        "postgres-member-administration": "tests/member-administration.test.ts",
+        "postgres-job-dispatch": "tests/job-dispatch.test.ts",
+        "postgres-output-store": "tests/output-store.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
@@ -41,6 +46,7 @@ POSTGRES_FIXTURES = {
         "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
+        "postgres-spend-cap": "tests/spend-cap.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
         "postgres-migration-order": "tests/migration-order.test.ts",
         "postgres-restore": "src/restore.test.ts",
@@ -97,6 +103,19 @@ POSTGRES_FIXTURES = {
     "test-model-scenario-idempotency.sh": {
         "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
     },
+    # #1543: the model-use register through the restricted application role, then a server restart and a new process.
+    "test-model-use.sh": {
+        "postgres-model-use": "tests/model-use.test.ts",
+        "postgres-model-use-restart": "tests/model-use-restart.test.ts",
+    },
+    # #1547: the durable final-holdout register, through the restricted role and across a server crash.
+    "test-holdout-studies.sh": {
+        "postgres-holdout-studies": "tests/holdout-studies.test.ts",
+    },
+    # #1542: saved model definitions, through the restricted role and across a server crash.
+    "test-model-definitions.sh": {
+        "postgres-model-definitions": "tests/model-definitions.test.ts",
+    },
     "test-project-evidence.sh": {
         "postgres-basel-project-policy": "tests/basel-project-policy.test.ts",
         "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
@@ -115,7 +134,7 @@ POSTGRES_FIXTURES = {
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
-    "postgres-audit-scope",
+    "postgres-audit-scope", "postgres-audit-chain",
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb", "postgres-run-lineage",
@@ -133,6 +152,27 @@ POSTGRES_EXTRA_PHASES = {
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
 POSTGRES_LIVE_CASES = {
+    "postgres-model-definitions": tuple(f"saved model definitions on PostgreSQL {title}" for title in (
+        "two editors saving from one version get one new version and a conflict that says what changed",
+        "an approval covers its content, ends with a material change and returns with the approved content",
+        "an approved version hands a pinned calculation exactly the input it names, and nothing once that changes",
+        "an unsound definition, a missing permission, another project and another tenant are refused",
+        "the database itself refuses rewrites, gaps, forks and an author's own approval",
+        "versions, approvals and conflicts survive a crashed server",
+    )),
+    "postgres-holdout-studies": tuple(f"durable holdout register on PostgreSQL {title}" for title in (
+        "two racing jobs get one reservation, and the winner's second delivery and a crashed server change nothing",
+        "a mismatched retry, a missing permission, another project and another tenant get no labels and no hint",
+        "a colleague cannot cancel a reservation and take the holdout",
+        "a report gives no digest to test guesses against until the labels were read",
+        "a revoked grant stops the next read of labels",
+        "every unsuccessful attempt is kept, and cancelling gives the holdout back only before the labels were read",
+        "a reproduction links to its original and adds no independent evaluation",
+        "overlap is found by entity and date across renames and projects, and names only projects the reader can see",
+        "an adaptive follow-up stays exploratory until a separate reviewer approves a fresh cohort; retirement keeps its reason",
+        "the database itself refuses a second reservation, a skipped exposure and any rewrite",
+        "agrees with the SQLite reference on the same sequence of calls",
+    )),
     "postgres-venture-round-pack": tuple(
         f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
         for experiment in ("GF-M31", "GF-M32", "GF-M38")),
@@ -140,6 +180,10 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-recovery-driver": (
+        "recovery driver as the operator role dumps and restores every organisation without superuser rights and leaves "
+        "the application role confined",
+    ),
     "postgres-route-authorization": (
         "route inventory and two-tenant authorization against PostgreSQL runs the default route matrix as the fixture superuser",
     ),
@@ -152,6 +196,21 @@ POSTGRES_LIVE_CASES = {
         "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
+    ),
+    "postgres-model-use": tuple("model-use register on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "opens a traceable case for delayed labels, distribution shift, a revised feed and a breached loss limit and shows a fallback or nothing",
+        "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
+        "reinstates only after remediation, new evidence and a separate validator",
+        "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
+        "keeps two institutions that use the same build for different purposes apart",
+        "settles races between suspension, reinstatement and release without losing either side",
+        "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
+    )),
+    "postgres-model-use-restart": (
+        "model-use register after a PostgreSQL restart keeps the case, the invalidated release, the runs and the dissent and still "
+        "withholds the claim",
     ),
     "postgres-basel-project-policy": (
         "binds the computed model, permitted pack snapshot and currency in a scoped result, then enforces "
@@ -363,7 +422,7 @@ def identity():
 
 
 def producer():
-    """#1223 part A: the run, attempt and job that wrote a report. Informational: no gate decision reads it.
+    """#1223: the run, attempt and job that wrote a report. Required refuses a report of another or an unknown run.
 
     `job` is the workflow job key; `job_id` is the numeric check-run id when the job passes it in CI_CHECK_RUN_ID.
     Outside Actions the run fields are None, and Required shows such a report as producer_unknown.
@@ -588,7 +647,7 @@ def typescript():
     # assertion that was the first failure of most failed TypeScript jobs. Every later check still runs and is counted.
     checks = [web_check()]
     # Do not invoke workspace placeholder test scripts. Each suite must collect.
-    for package in ("schemas", "db", "api", "calc", "ai-tools"):
+    for package in ("schemas", "audit-events", "db", "api", "calc", "ai-tools"):
         with tempfile.TemporaryDirectory(prefix="gefi-vitest-") as directory:
             output = Path(directory) / "result.json"
             command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]
@@ -715,6 +774,9 @@ def python_tests():
         # basel-rwa-1.0.1, kyb-graph-1.1.0 and fraud-graph-transaction-1.0.0 declarations held to their builder and producers. They need the CI jsonschema environment and import builders and helpers from tests/.
         ("python-s11-version-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_s11_version_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        # The GF-M51, GF-M52, GF-M55 and GF-M62 1.1.0 declarations held to their builder and producers. They need the CI jsonschema environment and import the builder from tests/.
+        ("python-owner-decision-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_owner_decision_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),

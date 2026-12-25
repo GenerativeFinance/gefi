@@ -10,7 +10,7 @@ job's evidence:
 - the manifest verification must be `verified` (an `evidence_missing` one gives `evidence_missing`, anything else
   `rejected`);
 - the document's attribution must equal the manifest's for `repository`, `sha`, `run_id`, `run_attempt` and `job`,
-  and for `job_id` when both name one;
+  and for `job_id` and `workflow` when both name one;
 - every file the document records must be listed in the manifest at `base/<path>` with the same SHA-256 and size;
 - a document that records no file at all is `evidence_missing`;
 - for the financial adapter, the lane report's own `summary_sha256` (#1223), when the manifest lists one, must be the
@@ -87,8 +87,9 @@ def bind(verification, document, base="", source_path=None, lane_report=None):
         for field in COMPARED:
             if theirs.get(field) != attribution.get(field):
                 findings.append({"code": "attribution_mismatch", "field": field})
-        if theirs.get("job_id") and attribution.get("job_id") and theirs["job_id"] != attribution["job_id"]:
-            findings.append({"code": "attribution_mismatch", "field": "job_id"})
+        for field in ("job_id", "workflow"):
+            if theirs.get(field) and attribution.get(field) and theirs[field] != attribution[field]:
+                findings.append({"code": "attribution_mismatch", "field": field})
         listed = {item["path"]: item for item in verification.get("artifacts") or []}
     if not files:
         findings.append({"code": "source_absent"})

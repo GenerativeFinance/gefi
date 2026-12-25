@@ -96,21 +96,37 @@ _D = [
     ("npm_token", r"\bnpm_[A-Za-z0-9]{36}\b", 0),
     ("llm_api_key", r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b", 0),
     ("jwt", r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b", 0),
-    ("authorization", r"(?i)\b(?:authorization|proxy-authorization)\b\s*[:=]\s*\"?(?:bearer|basic|token|digest)?\s*([^\s\"',;]{6,})", 1),
+    # The whole header value: the scheme word can be anything, and a Digest value has several parts.
+    ("authorization", r"(?i)\b(?:proxy-)?authorization\b[\"']?\s*[:=]\s*([\"'])?((?(1)(?:\\.|(?!\1)[^\\\r\n]){4,}|[^\s\"'][^\r\n]{3,}))", 2),
     ("bearer", r"(?i)\bbearer\s+([A-Za-z0-9._~+/=-]{12,})", 1),
-    ("url_userinfo", r"(?i)\b[a-z][a-z0-9+.-]*://([^/\s:@]+:[^/\s@]+|[^/\s:@]{16,})@", 1),
+    # Up to the last `@` before the path. The user name may be empty (`redis://:password@host`).
+    ("url_userinfo", r"(?i)\b[a-z][a-z0-9+.-]{0,30}://((?=[^/\s@]*:|[^/\s:@]{16,}@)[^/\s]*)@", 1),
+    # `name=value` pairs after a `Cookie` or `Set-Cookie` header name, to the end of the line.
+    ("cookie", r"(?i)\bcookie\b[\"']?\s{0,8}:\s{0,8}[\"']?([^\s\"'=;:]{1,128}=[^\r\n\"']{4,})", 1),
+    # `curl -u user:password`. A numeric pair is a container uid and gid, and a URL is handled above.
+    ("cli_credential", r"(?<![\w-])(?:-u|--user|--proxy-user)[ =]{1,8}([\"'])?(?!\d+:\d+(?![\w]))(?![A-Za-z][\w+.-]*://)"
+                       r"((?(1)[^\s\"':]{0,128}:[^\r\n\"']+|[^\s\"':]{0,128}:[^\s\"']+))", 2),
+    ("cli_credential", r"(?i)(?<![\w-])--[a-z0-9-]{0,40}(?:secret|token|passw(?:or)?d|pwd|key|credential)[ \t]{1,8}"
+                       r"([\"'])?((?(1)[^\r\n\"']{4,}|[^\s\"'-][^\s\"']{7,}))", 2),
+    # No pattern for the text before the keyword: an open-ended one takes quadratic time on `a-a-a-...`.
     ("credential_assignment",
-     r"(?i)\b[A-Z0-9_.-]*(?:secret|token|passw(?:or)?d|pwd|api[_-]?key|private[_-]?key|credential|access[_-]?key)"
-     r"[A-Z0-9_.-]*\b[\"']?\s*[:=]\s*[\"']?([^\s\"',;]{8,})", 1),
+     r"(?i)(?:secret|token|passw(?:or)?d|pwd|api[_-]?key|private[_-]?key|credential|access[_-]?key|x-auth)"
+     r"[A-Z0-9_.-]{0,64}[\"']?\s{0,8}[:=]\s{0,8}([\"'])?((?(1)(?:\\.|(?!\1)[^\\\r\n]){8,}|[^\s\"',;]{8,}))", 2),
 ]
 DETECTORS = tuple((name, re.compile(pattern), group) for name, pattern, group in _D)
 _HIGH_ENTROPY = re.compile(r"[A-Za-z0-9+/_=-]{32,}")
+_SERIALIZED_END = re.compile(r'(?<!\\)"|\\[nr]')
+_SCAFFOLD = re.compile(r"(?i)\b(?:bearer|basic|digest|token|apikey)\b|[^A-Za-z0-9]")
 _MARKER = re.compile(r"\[REDACTED:[a-z_]+\]|\[WITHHELD:internal\]")
 
 
 def _is_marker(text: str) -> bool:
-    """A captured credential that is (or contains) a marker is the output of redaction, not a secret."""
-    return "[REDACTED:" in text or "[WITHHELD:" in text
+    """Whether a captured credential is only the output of redaction: markers, scheme words and separators.
+
+    A marker beside other text is not enough. An earlier detector may have replaced only part of the credential.
+    """
+    rest, markers = _MARKER.subn("", text)
+    return markers > 0 and not _SCAFFOLD.sub("", rest)
 
 
 def _entropy(text: str) -> float:
@@ -147,7 +163,8 @@ class Redactor:
         hits = [name for literal in self._literals if literal in text for name in ["known_secret"]]
         for name, pattern, group in DETECTORS:
             for match in pattern.finditer(text):
-                if not _is_marker(match.group(group)):
+                # In serialized JSON a line ends at an escaped line break or at the first unescaped quote.
+                if not _is_marker(_SERIALIZED_END.split(match.group(group), maxsplit=1)[0] or match.group(group)):
                     hits.append(name)
                     break
         for token in _HIGH_ENTROPY.findall(_MARKER.sub(" ", text)):
@@ -156,13 +173,17 @@ class Redactor:
                 break
         return hits
 
-    def redact_text(self, text: str) -> tuple[str, Counter]:
-        """Redact one string. Returns the new text and a count of replacements per detector."""
+    def _redact_literals(self, text: str) -> tuple[str, Counter]:
         found: Counter = Counter()
         for literal in self._literals:
             if literal in text:
                 found["known_secret"] += text.count(literal)
                 text = text.replace(literal, "[REDACTED:known_secret]")
+        return text, found
+
+    def redact_text(self, text: str) -> tuple[str, Counter]:
+        """Redact one string. Returns the new text and a count of replacements per detector."""
+        text, found = self._redact_literals(text)
         for name, pattern, group in DETECTORS:
             def replace(match, name=name, group=group):
                 if _is_marker(match.group(group)):  # already redacted by an earlier, more specific detector
@@ -186,8 +207,9 @@ class Redactor:
         return text, found
 
     def redact_log(self, text: str) -> tuple[str, Counter]:
-        """Redact a log. Private-key blocks span lines, so they are removed first; then each line is redacted."""
-        total: Counter = Counter()
+        """Redact a log. Known secrets and private-key blocks can span lines, so they are removed first; then each
+        line is redacted."""
+        text, total = self._redact_literals(text)
         name, pattern, _ = DETECTORS[0]
 
         def block(match):
@@ -202,15 +224,21 @@ class Redactor:
         return "\n".join(lines), total
 
     def redact_filename(self, name: str) -> tuple[str, Counter]:
-        """Redact each `/`-separated component, producing a name made only of safe characters."""
-        total: Counter = Counter()
+        """Redact each `/`-separated component, producing a relative name made only of safe characters.
+
+        Empty components are dropped, so the name is never absolute. `.` and `..` become `_`.
+        """
+        name, total = self._redact_literals(name)  # a known secret can contain `/`
         parts = []
         for part in name.split("/"):
+            if part in ("", ".", ".."):
+                parts += ["_"] if part else []
+                continue
             clean, found = self.redact_text(part)
             total.update(found)
             clean = re.sub(r"\[REDACTED:([a-z_]+)\]", r"REDACTED-\1", clean)
             parts.append(re.sub(r"[^A-Za-z0-9._-]", "_", clean))
-        return "/".join(parts), total
+        return "/".join(parts) or "_", total
 
 
 def check_policy(policy: Mapping[str, Rule]) -> None:
