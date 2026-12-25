@@ -200,6 +200,9 @@ importers:
       '@gefi/audit-events':
         specifier: workspace:*
         version: link:../audit-events
+      '@gefi/schemas':
+        specifier: workspace:*
+        version: link:../schemas
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(gel@2.2.0)(postgres@3.4.10)

@@ -47,6 +47,8 @@ class TypeScriptLaneOrderTests(unittest.TestCase):
         self.assertEqual(written["lane"], "typescript")
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(sorted((MEASURED["typescript"] | COMMANDS["typescript"]) - set(names)), [])
+        # And the other way: a check the lane runs but Required does not list could disappear without a red result.
+        self.assertEqual(sorted(set(names) - (MEASURED["typescript"] | COMMANDS["typescript"])), [])
 
 
 if __name__ == "__main__":
