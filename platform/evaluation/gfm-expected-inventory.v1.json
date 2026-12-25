@@ -209,14 +209,26 @@
       "referenceChecks": 10,
       "modelExecutions": 29,
       "basis": "registered_text",
-      "derivation": "10 checks on the 2 frozen reference cases. 2 reference executions plus 27: 1 latency policy execution, 3 buy and 3 sell trade prices, 3 inventory limits, 3 initial inventories, 3 liquidity values, 3 volatilities and 8 refusals."
+      "derivation": "10 checks on the 2 frozen reference cases. 2 reference executions plus 27: 1 latency policy execution, 3 buy and 3 sell trade prices, 3 inventory limits, 3 initial inventories, 3 liquidity values, 3 volatilities and 8 refusals.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "9a4ffaf3b8d7f6468b82e55a1c7e08d7d6f6640727da7e906b17100c8d080c1e"
+        }
+      ]
     },
     "GF-M66": {
       "protocolSha256": "4bab5f0674a1de0bf8d69cb3003a5e03e17ac3410cfab406374fa7ed5ac97072",
       "referenceChecks": 19,
       "modelExecutions": 588,
       "basis": "registered_text_and_measurement_code",
-      "derivation": "19 checks on the 5 frozen reference cases. 5 reference executions plus 583: 1 dense execution, 4 depths, 5 arrival mutations, 3 price scales, 2 size scales, 2 time shifts, 4 Hawkes parameter sets and 15 refusals; the causal-window criterion replays each of the 547 emitted rows once. Emitted rows were counted by a separate replay of the registered messages: 8 in the reference cases, 31 in each of dense, 4 depths, 2 arrival duplicates, 3 price scales, 2 size scales and 2 time shifts, 23 without sequence 3, 23 with 3 and 4 swapped, 27 with the late recovery snapshot and 8 in each Hawkes execution."
+      "derivation": "19 checks on the 5 frozen reference cases. 5 reference executions plus 583: 1 dense execution, 4 depths, 5 arrival mutations, 3 price scales, 2 size scales, 2 time shifts, 4 Hawkes parameter sets and 15 refusals; the causal-window criterion replays each of the 547 emitted rows once. Emitted rows were counted by a separate replay of the registered messages: 8 in the reference cases, 31 in each of dense, 4 depths, 2 arrival duplicates, 3 price scales, 2 size scales and 2 time shifts, 23 without sequence 3, 23 with 3 and 4 swapped, 27 with the late recovery snapshot and 8 in each Hawkes execution.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "4f637eaafe111492153c482fa9d515f886f3631100324df931646e80e5cb62b7"
+        }
+      ]
     },
     "GF-M77": {
       "protocolSha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45",
@@ -300,7 +312,13 @@
       "referenceChecks": 27,
       "modelExecutions": 58,
       "basis": "registered_text",
-      "derivation": "27 checks on the 8 frozen reference cases. 8 reference executions plus 50: 18 zero-volatility executions, 5 variants at 3 seeds plus 1 extra stream, 4 convergence path counts, 8 invalid and 4 valid covariances."
+      "derivation": "27 checks on the 8 frozen reference cases. 8 reference executions plus 50: 18 zero-volatility executions, 5 variants at 3 seeds plus 1 extra stream, 4 convergence path counts, 8 invalid and 4 valid covariances.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "6a42f1e8ad59d742b4853e6b46e850af0c67e4fff62e2069922d915ed736d677"
+        }
+      ]
     },
     "GF-M89": {
       "protocolSha256": "4b765a1682461173dfd1f8c997d62a099e0f9b33468110f6c7eb347a2467a09c",
@@ -314,7 +332,13 @@
       "referenceChecks": 54,
       "modelExecutions": 59,
       "basis": "registered_text",
-      "derivation": "54 checks on the 19 frozen reference cases. 19 reference executions plus 40: 4 distribution delays, 3 lock-up extensions on each of 2 cases, 2 outages on each of 14 cases and 2 clustered-call timings."
+      "derivation": "54 checks on the 19 frozen reference cases. 19 reference executions plus 40: 4 distribution delays, 3 lock-up extensions on each of 2 cases, 2 outages on each of 14 cases and 2 clustered-call timings.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "a81a32b4631b6305032e0209110f73c5ef51c0492514868e63f3d4c3b2b27212"
+        }
+      ]
     },
     "GF-M91": {
       "protocolSha256": "c8ece32b913ba21d3c98fec585b13fb1fdec56edac8134ddb5da5e8018058558",
@@ -328,7 +352,13 @@
       "referenceChecks": 25,
       "modelExecutions": 57,
       "basis": "registered_text",
-      "derivation": "25 checks on the 11 frozen reference cases. 11 reference executions plus 46: the 10 cases of the registered additional study, 3 tail factors on each of 2 cases, 9 representation swaps, 1 undocumented recovery and 5 truncations by 2 bases by 2 methods."
+      "derivation": "25 checks on the 11 frozen reference cases. 11 reference executions plus 46: the 10 cases of the registered additional study, 3 tail factors on each of 2 cases, 9 representation swaps, 1 undocumented recovery and 5 truncations by 2 bases by 2 methods.",
+      "revisions": [
+        {
+          "version": "v2",
+          "protocolSha256": "cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6"
+        }
+      ]
     }
   }
 }

@@ -2,7 +2,7 @@
 """Closed artifact manifest and exact run attribution for one CI job's evidence directory (#1609).
 
 A manifest lists every file a job uploads, with its SHA-256 and size, and names the exact repository, commit, run,
-attempt and job that wrote it. "Closed" means the list is complete: a file in the directory that the manifest does not
+attempt and job that wrote it. Version 2 also names the workflow file; a v1 manifest is still read. "Closed" means the list is complete: a file in the directory that the manifest does not
 list is a finding, as is a listed file that is absent or whose bytes differ. The manifest's own digest covers every
 other field, so an edited manifest is detected too.
 
@@ -38,7 +38,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from intelligence import canonical  # noqa: E402
 
-SCHEMA = "gefi-ci-artifact-manifest/v1"
+SCHEMA_V1 = "gefi-ci-artifact-manifest/v1"  # no workflow in the attribution; retained manifests stay verifiable
+SCHEMA = "gefi-ci-artifact-manifest/v2"
 MANIFEST_NAME = "artifact-manifest.json"
 MAX_FILES = 4096
 MAX_FILE_BYTES = 64 * 1024 * 1024
@@ -49,15 +50,16 @@ _SHA1 = re.compile(r"[0-9a-f]{40}")
 _DIGITS = re.compile(r"[1-9][0-9]{0,19}")
 _REPOSITORY = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}")
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
+_WORKFLOW = re.compile(r"\.github/workflows/[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.ya?ml")
 _PATH_PART = re.compile(r"[A-Za-z0-9._@+-]{1,255}")
 
 ATTRIBUTION_REQUIRED = ("repository", "sha", "run_id", "run_attempt", "job")
-ATTRIBUTION_FIELDS = (*ATTRIBUTION_REQUIRED, "job_id")
+ATTRIBUTION_FIELDS = (*ATTRIBUTION_REQUIRED, "job_id", "workflow")
 MANIFEST_FIELDS = ("schema", "lane", "attribution", "artifacts", "manifest_sha256")
 ARTIFACT_FIELDS = ("path", "role", "sha256", "bytes")
 
 # Finding codes. Codes in MISSING make a verdict evidence_missing; every other code makes it rejected.
-MISSING = {"manifest_missing", "artifact_missing", "producer_missing", "lane_report_missing"}
+MISSING = {"manifest_missing", "artifact_missing", "producer_missing", "lane_report_missing", "workflow_unrecorded"}
 
 
 class AttributionError(ValueError):
@@ -81,6 +83,7 @@ def attribution_error(value):
         "run_attempt": lambda v: type(v) is int and 1 <= v <= 1000,
         "job": lambda v: isinstance(v, str) and _NAME.fullmatch(v),
         "job_id": lambda v: v is None or (isinstance(v, str) and _DIGITS.fullmatch(v)),
+        "workflow": lambda v: isinstance(v, str) and _WORKFLOW.fullmatch(v),
     }
     for field, ok in checks.items():
         if field in value and not ok(value[field]):
@@ -106,6 +109,15 @@ def attribution_from_env(env):
         raise AttributionError("attribution_field_invalid:run_attempt")
     value["run_attempt"] = int(attempt)
     value["job_id"] = env.get("CI_CHECK_RUN_ID") or None
+    # OWNER/NAME/.github/workflows/file.yml@refs/...: the file that started the run, which must be this repository's.
+    reference = env.get("GITHUB_WORKFLOW_REF")
+    if not reference:
+        raise AttributionError("attribution_field_missing:workflow")
+    path, at, ref = reference.partition("@")
+    prefix = f"{value['repository']}/"
+    if not path.startswith(prefix) or not at or not ref:
+        raise AttributionError("attribution_field_invalid:workflow")
+    value["workflow"] = path[len(prefix):]
     problem = attribution_error(value)
     if problem:
         raise AttributionError(problem)
@@ -163,7 +175,9 @@ def _file_digest(path):
 
 
 def build(directory, lane, attribution):
-    """The manifest for `directory`. Raises ValueError (or AttributionError) instead of writing a partial one."""
+    """The manifest for `directory`. Raises ValueError (or AttributionError) instead of writing a partial one.
+
+    An attribution without a workflow gives a v1 manifest. `attribution_from_env` always names one."""
     problem = attribution_error(attribution)
     if problem:
         raise AttributionError(problem)
@@ -182,7 +196,7 @@ def build(directory, lane, attribution):
         if sha is None:
             raise ValueError(f"file_too_large:{relative}")
         artifacts.append({"path": relative, "role": role_of(relative, lane), "sha256": sha, "bytes": size})
-    body = {"schema": SCHEMA, "lane": lane, "attribution": dict(attribution), "artifacts": artifacts}
+    body = {"schema": SCHEMA if "workflow" in attribution else SCHEMA_V1, "lane": lane, "attribution": dict(attribution), "artifacts": artifacts}
     return {**body, "manifest_sha256": canonical.digest(body)}
 
 
@@ -193,13 +207,16 @@ def manifest_error(manifest):
     if sorted(manifest) != sorted(MANIFEST_FIELDS):
         missing = sorted(set(MANIFEST_FIELDS) - set(manifest))
         return f"manifest_field_missing:{missing[0]}" if missing else f"manifest_unknown_field:{sorted(set(manifest) - set(MANIFEST_FIELDS))[0]}"
-    if manifest["schema"] != SCHEMA:
+    if manifest["schema"] not in (SCHEMA, SCHEMA_V1):
         return "schema_unsupported"
     if not isinstance(manifest["lane"], str) or not _NAME.fullmatch(manifest["lane"]):
         return "lane_invalid"
     problem = attribution_error(manifest["attribution"])
     if problem:
         return problem
+    if ("workflow" in manifest["attribution"]) != (manifest["schema"] == SCHEMA):
+        return ("attribution_field_missing:workflow" if manifest["schema"] == SCHEMA
+                else "attribution_unknown_field:workflow")
     artifacts = manifest["artifacts"]
     if not isinstance(artifacts, list) or not artifacts or len(artifacts) > MAX_FILES:
         return "artifacts_invalid"
@@ -306,6 +323,8 @@ def verify(directory, expected=None):
     for field, value in sorted(expected.items()):
         if field not in ATTRIBUTION_FIELDS:
             findings.append({"code": "expectation_invalid", "detail": f"unknown field {field}"})
+        elif field == "workflow" and field not in manifest["attribution"]:
+            findings.append({"code": "workflow_unrecorded"})
         elif manifest["attribution"].get(field) != value:
             findings.append({"code": "attribution_mismatch", "field": field})
     present, scan_findings = _scan(root)
@@ -357,6 +376,7 @@ def main(argv=None, env=None):
     check.add_argument("--run-id")
     check.add_argument("--run-attempt", type=int)
     check.add_argument("--job")
+    check.add_argument("--workflow", help="for example .github/workflows/platform-ci.yml; a v1 manifest cannot show it")
     args = parser.parse_args(argv)
     if args.command == "build":
         try:
@@ -371,7 +391,7 @@ def main(argv=None, env=None):
         print(json.dumps({"written": True, "manifest_sha256": manifest["manifest_sha256"], "artifacts": len(manifest["artifacts"])}))
         return 0
     expected = {"sha": args.sha, "repository": args.repository}
-    for field, value in (("run_id", args.run_id), ("run_attempt", args.run_attempt), ("job", args.job)):
+    for field, value in (("run_id", args.run_id), ("run_attempt", args.run_attempt), ("job", args.job), ("workflow", args.workflow)):
         if value is not None:
             expected[field] = value
     result = verify(args.dir, expected)
