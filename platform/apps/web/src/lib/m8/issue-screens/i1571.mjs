@@ -363,7 +363,8 @@ const R = (() => {
       else if (approval.internalFp !== internalFp(a)) out.push("hidden_part_changed");
       if (approval.decision !== "approve") out.push("not_approved");
       if (approval.reviewer === a.preparedBy) out.push("approval_not_independent");
-      if (Date.parse(approval.at) > Date.parse(ctx.at) || !active(approval.reviewer, approval.at) || !active(approval.reviewer, ctx.at))
+      // [demo, owner rule] the right to review must be valid when the reviewer decides. If it ends later, the approval still counts for this exact content
+      if (Date.parse(approval.at) > Date.parse(ctx.at) || !active(approval.reviewer, approval.at))
         out.push("reviewer_grant_inactive");
       approval.conditions
         .filter((c) => !c.met)
@@ -454,7 +455,7 @@ const R = (() => {
     hidden_part_changed: "A part the funder cannot see changed after the approval.",
     approval_not_independent: "The person who prepared the application cannot review it.",
     not_a_reviewer: "This person has no right to review.",
-    reviewer_grant_inactive: "The reviewer’s right to review has ended or has not started.",
+    reviewer_grant_inactive: "The reviewer had no right to review at the time of the decision.",
     condition_outstanding: "A condition of the approval is still open.",
     condition_overdue: "A condition of the approval is overdue.",
     not_found: "There is nothing to show here.",
@@ -681,20 +682,15 @@ const status = (d, f) => {
   const ap = dec && dec.decision === "approve" ? dec : null,
     open = ap ? ap.conditions.filter((q) => !q.met) : [];
 
-  // an approval ends once, with the first event: a new notice revision comes before the end of any right to review. It is only on hold while nothing but a cash run is missing
+  // a new notice revision ends an approval. The end of the reviewer's right does not: the record only shows it. It is only on hold while nothing but a cash run is missing
   const cutN = !!ap && hasC(faults, "notice_changed"),
-    ended =
-      ap && !cutN && hasC(why, "reviewer_grant_inactive") ? day(new Date(Date.parse(R.GRANTS[ap.reviewer].until) - 1).toISOString()) : "",
+    left = ap && !R.active(ap.reviewer, d.at) ? day(new Date(Date.parse(R.GRANTS[ap.reviewer].until) - 1).toISOString()) : "",
+    leftT = left ? "The right to review of " + NM[ap.reviewer] + " ended on " + left + "." : "",
     hold =
       !!ap &&
-      !ended &&
       !!faults.length &&
       faults.every((w) => hasC([w], "gap_source_not_current", "gap_source_other_use", "gap_source_not_shareable")),
-    endT = ended
-      ? "ended on " + ended + ", with the right to review of " + NM[ap.reviewer]
-      : cutN
-        ? "ended when notice revision " + n.revision + " became known"
-        : "",
+    endT = cutN ? "ended when notice revision " + n.revision + " became known" : "",
     // a file is on hold only with the current revision and its current approval; a replaced one stays out of date
     f_ = d.file,
     file = !f_ ? "" : fileOk ? "ready" : f_.rev !== c.rev || !ap || f_.at < ap.at || endT ? "old" : dead ? "late" : hold ? "hold" : "now",
@@ -706,7 +702,8 @@ const status = (d, f) => {
     n,
     dec,
     ap,
-    ended,
+    left,
+    leftT,
     endT,
     file,
     asked,
@@ -732,11 +729,9 @@ const status = (d, f) => {
               ? asked.length
                 ? "sent"
                 : "reask"
-              : ap && !hasC(why, "reviewer_grant_inactive")
+              : ap
                 ? "cond"
-                : ap
-                  ? "right"
-                  : "ask",
+                : "ask",
   };
 };
 // a reason in words, with the thing it is about
@@ -767,7 +762,7 @@ const TXT = (code, x) => {
     budget_does_not_match_request: () => "The lines add up to " + U(linesum(a)) + ", not to the " + U(a.requested) + " requested.",
     condition_outstanding: () => "Condition " + id + " is still open.",
     condition_overdue: () => "Condition " + id + " is overdue.",
-    reviewer_grant_inactive: () => (x && x.dec ? "The right to review of " + NM[x.dec.reviewer] + " has ended." : R.say(code)),
+    reviewer_grant_inactive: () => (x && x.dec ? "The right to review of " + NM[x.dec.reviewer] + " was not valid at the time of the decision." : R.say(code)),
     confidential_line_exposed: () => R.say(code),
     restricted_text: () => R.say(code) + " Found in " + id + ".",
   };
@@ -789,7 +784,7 @@ const LATER = [
   ["2027-01-09T00:00:00Z", "The day after the answer about the match (QST-0011) is due.", "answer about the match is late"],
   [
     "2027-02-01T10:00:00Z",
-    "The right to review of M. Haddad ended after 31 Jan 2027. K. Osei may review from 4 Jan to 31 Mar 2027.",
+    "The right to review of M. Haddad ended after 31 Jan 2027. A new revision needs K. Osei, who may review from 4 Jan to 31 Mar 2027.",
     "right of M. Haddad ended",
   ],
   [T.deadline, "The call closes at 17:00 New York time.", "call closed"],
@@ -985,7 +980,8 @@ const TESTS = [
   ["cop", "The condition is open, last second of 8 Jan 2027", { met: false, c: { at: T.answerDue } }, "condition_outstanding:CND-08"],
   ["cov", "The condition is open on 9 Jan 2027", { met: false, c: { at: "2027-01-09T00:00:00Z" } }, "condition_overdue:CND-08"],
   ["r1", "Last second of M. Haddad’s right, 31 Jan 2027", { c: { at: "2027-01-31T23:59:59Z" } }, ""],
-  ["r2", "M. Haddad’s right has ended, 1 Feb 2027", { c: { at: T.grantEnd } }, "reviewer_grant_inactive"],
+  ["r2", "M. Haddad’s right ends after approving, 1 Feb 2027", { c: { at: T.grantEnd } }, ""],
+  ["r3", "M. Haddad decides after the right ended, 1 Feb 2027", { by: "haddad", c: { at: T.lastSecond } }, "reviewer_grant_inactive"],
   ["d1", "One second before the deadline, K. Osei approved", { by: "osei", c: { at: T.lastSecond } }, ""],
   ["d2", "At the deadline, K. Osei approved", { by: "osei", c: { at: T.deadline } }, "deadline_passed"],
 ];
@@ -1034,7 +1030,8 @@ const TW = {
   cei: "R. Lindqvist lowers the request, then a new review.",
   cop: "A. Okafor answers QST-0011.",
   cov: "A. Okafor answers QST-0011. A late answer still closes it.",
-  r2: "K. Osei reviews the same content.",
+  r2: "The approval still counts for this exact content, and the record shows that the right ended. A new revision needs a reviewer with a current right.",
+  r3: "K. Osei reviews the same content.",
   d2: "Nothing can be done for this call.",
   hid: "A new review, although the funder sees no difference.",
   none: "",
@@ -1364,11 +1361,7 @@ export class Screen extends ScreenLogic {
         if (!X.hold)
           T_(
             "Then a new review",
-            (X.ended
-              ? "The right to review of " + NM[ap.reviewer] + " has ended, so that approval no longer counts. "
-              : ap
-                ? "The approval of revision " + c.rev + " does not cover the corrected content. "
-                : "") + "Asking for a review is possible once the points above are settled.",
+            (ap ? "The approval of revision " + c.rev + " does not cover the corrected content. " : "") + "Asking for a review is possible once the points above are settled.",
             nxN || "No reviewer",
           );
       } else if (AW.length) {
@@ -1384,7 +1377,7 @@ export class Screen extends ScreenLogic {
           can ? "Go to the decision" : "Continue as " + NM[dp] + " (demo)",
           () => (can ? foc("rh1571") : swp(dp, "rh")),
         );
-      } else if (["ask", "right", "reask"].includes(X.kind))
+      } else if (["ask", "reask"].includes(X.kind))
         T_(
           "Ask " + nxN + " to review revision " + c.rev,
           X.kind === "reask"
@@ -1395,9 +1388,7 @@ export class Screen extends ScreenLogic {
                 ", has ended. " +
                 nxN +
                 " has not been asked yet."
-            : X.kind === "right"
-              ? "The right to review of " + NM[ap.reviewer] + " has ended, so that approval no longer counts. The content is unchanged."
-              : c.st === "changes"
+            : c.st === "changes"
                 ? NM[dec.reviewer] + " asked for changes. You can lower or correct an amount first, or ask again."
                 : "No points are left to correct.",
           "R. Lindqvist",
@@ -1441,7 +1432,8 @@ export class Screen extends ScreenLogic {
         c.rev +
         " on " +
         when(dec.at) +
-        "."
+        "." +
+        (X.left ? " " + X.leftT + (X.endT || X.faults.length ? "" : " The approval still counts for this exact content.") : "")
       : "";
     const K_ = X.kind,
       HT = {
@@ -1461,7 +1453,6 @@ export class Screen extends ScreenLogic {
           " is approved, but its condition is " +
           (hasC(why, "condition_overdue") ? "overdue" : "still open") +
           ".",
-        right: "No. The approval of revision " + c.rev + " ended with the right to review of " + (ap ? NM[ap.reviewer] : "") + ".",
         ask:
           "Not yet. " +
           (c.st === "changes"
@@ -1667,7 +1658,7 @@ export class Screen extends ScreenLogic {
         chk(
           "Independent reviewer",
           ["approval_not_independent", "reviewer_grant_inactive"],
-          ap ? NM[ap.reviewer] + " did not prepare it and may still review." : "- No approval yet.",
+          ap ? NM[ap.reviewer] + " did not prepare it and had the right to review when deciding." + (X.left ? " " + X.leftT : "") : "- No approval yet.",
         ),
         chk("Conditions", ["condition_outstanding", "condition_overdue"], ap ? "CND-08 is met." : "- No approval yet."),
       ]
@@ -1697,15 +1688,16 @@ export class Screen extends ScreenLogic {
         const dd = { ...d, at: q[0] },
           Y = status(dd, s.f),
           nw = Y.why.filter((w) => !sofar.includes(w)),
+          keep = !!Y.left && !X.left && !Y.endT && !Y.faults.length,
           who = ["haddad", "osei"].filter((w) => R.active(w, q[0]));
         sofar.push(...nw);
         return {
           a: when(q[0]),
           b: q[1],
-          c: nw.length ? nw.map((w) => TXT(w, Y)).join(" ") : "No new reason",
+          c: nw.length ? nw.map((w) => TXT(w, Y)).join(" ") : keep ? "No new reason. The approval still counts for this exact content." : "No new reason",
           col: nw.length ? AMB : GRY,
           d: who.map((w) => NM[w]).join(" or ") || "Nobody",
-          nw: nw.length,
+          nw: nw.length || keep,
         };
       })
       .filter((q) => q.nw);
@@ -1782,7 +1774,12 @@ export class Screen extends ScreenLogic {
               ["Covers exactly", "Funder’s view " + q.packageFp + ", everything " + q.internalFp],
             ]
           : [],
-      DEC = (q) => kv(DECR(q).map(([k, v]) => (k === "Decision" && X.endT ? [k, v + ". This approval " + X.endT] : [k, v])));
+      DEC = (q) =>
+        kv(
+          DECR(q).map(([k, v]) =>
+            k === "Decision" && (X.endT || X.left) ? [k, v + "." + (X.endT ? " This approval " + X.endT + "." : "") + (X.left ? " " + X.leftT : "")] : [k, v],
+          ),
+        );
     // try amounts
     const pq = R.toCents(s.rq === null ? $(a.requested) : s.rq),
       pm = R.toCents(s.mt === null ? $(a.match) : s.mt),

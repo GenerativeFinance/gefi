@@ -1155,7 +1155,7 @@ function View({ v }: { v: Values }) {
               >
                 <section style={st.panel}>
                   <div style={st.rowBetween}>
-                    <h3 style={st.h15}>Later events that can stop this package</h3>
+                    <h3 style={st.h15}>Later events that matter for this package</h3>
                     <span style={st.pill}>Simulated here</span>
                   </div>
                   {v.lkY ? (
@@ -1186,7 +1186,7 @@ function View({ v }: { v: Values }) {
                       </ul>
                     </>
                   ) : null}
-                  {v.lkN ? <p style={st.smallMuted}>No later event in this demo adds a reason.</p> : null}
+                  {v.lkN ? <p style={st.smallMuted}>No later event in this demo matters for this package.</p> : null}
                 </section>
                 <section style={st.panel}>
                   <div style={st.rowBetween}>
@@ -1226,7 +1226,8 @@ function View({ v }: { v: Values }) {
                       <option value="cop">The condition is open, last second of 8 Jan 2027</option>
                       <option value="cov">The condition is open on 9 Jan 2027</option>
                       <option value="r1">Last second of M. Haddad’s right, 31 Jan 2027</option>
-                      <option value="r2">M. Haddad’s right has ended, 1 Feb 2027</option>
+                      <option value="r2">M. Haddad’s right ends after approving, 1 Feb 2027</option>
+                      <option value="r3">M. Haddad decides after the right ended, 1 Feb 2027</option>
                       <option value="d1">One second before the deadline, K. Osei approved</option>
                       <option value="d2">At the deadline, K. Osei approved</option>
                     </select>
