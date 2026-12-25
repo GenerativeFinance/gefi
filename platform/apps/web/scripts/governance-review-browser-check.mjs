@@ -319,7 +319,7 @@ try {
     await page.getByText("Sample test reference T-14", { exact: true }).waitFor();
     assert.ok(await page.getByRole("button", { name: "Recording unavailable in prototype" }).isDisabled());
     await page.getByText("M8 review prototype · separate fixture", { exact: true }).click();
-    await page.getByRole("link", { name: "Read a submitted review" }).click();
+    await page.getByRole("navigation", { name: "Other review records" }).getByRole("link", { name: "Read a submitted review" }).click();
     const reader = page.getByLabel("Review ID");
     const read = page.getByRole("button", { name: "Read or refresh review record" });
     const packet = page.getByRole("region", {
