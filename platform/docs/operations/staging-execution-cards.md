@@ -6,18 +6,18 @@ publishes or deploys anything.
 
 **Why the cards are templates.**
 
-- **No host, region, registry or secret store.** ADR-0002 (#1256) is not decided. Its default only becomes usable on 29 December 2026, and only as "default applied, not decided", which #1250 records.
+- **No host, region, registry or secret store.** On 23 December 2026 the owner chose web on Pages with the API, workers and PostgreSQL in one managed region (row 1256-1). The provider, the region (1256-5) and the secret store (1256-9) are still open, and no spending is approved.
 - **No IaC tool or provider is named.** The cards stop where the host has to be named.
 
 ## Status of the staging infrastructure tasks
 
 | Task | Item | State | Blocker | What unblocks it |
 |---|---|---|---|---|
-| T6 | #1283 pinned staging IaC: API, quant and verifier by digest; PostgreSQL TLS, encryption and backups | blocked | Host, region and IaC tool are undecided (#1256) | Owner answers #1256, or #1250 records the default on or after 29 Dec 2026 |
-| T7 | #1283 private network rules, secret-name references, time-limited audited operator access | blocked (mapping prepared below) | Same as T6. The break-glass holder is #1258 decision 8 | #1256 and #1258 |
+| T6 | #1283 pinned staging IaC: API, quant and verifier by digest; PostgreSQL TLS, encryption and backups | blocked | The provider, region and IaC tool are undecided (#1256) | Owner names a provider and answers row 1256-5, or #1250 records that row's default on or after 28 Jan 2027 |
+| T7 | #1283 private network rules, secret-name references, time-limited audited operator access | blocked (mapping prepared below) | Same as T6. The break-glass holder is the owner (row 1258-8) | #1256 |
 | T8 | #1283 credential-free format, validate and lint workflow, with its merge-contract entry | blocked | The workflow's commands depend on the IaC tool (T6). New workflows and merge-contract entries go through S02 | T6, then S02 |
 | T9 | #1283 redacted plan procedure and staging-only resource and cost review | card prepared (below); not run | Needs owner credentials and an independent reviewer | Owner credentials; a reviewer other than the author |
-| T10 | #1284 dispatch-only image build record | blocked (spec below; no workflow committed) | The registry is undecided (#1256). The workflow and its merge-contract entry go through S02. The protected environment needs a repository settings change, which is not authorized | #1256, S02, and the owner creating the environment |
+| T10 | #1284 dispatch-only image build record | blocked (spec below; no workflow committed) | The registry follows the provider, which is undecided (#1256). The workflow and its merge-contract entry go through S02. The protected environment needs a repository settings change, which is not authorized | #1256, S02, and the owner creating the environment |
 
 ## Secret-name references (T7), mapped to S04's inventory
 
@@ -34,7 +34,7 @@ It holds names only. No value appears here.
 | Tenant served | `GEFI_ORGANIZATION_ID` | non-secret configuration | |
 | Pulling images by digest from the registry | **not in the inventory** | secret, or workload identity | Gap for S04 and #1282. Workload identity is preferred, so that no stored credential is needed |
 | Restore check against an isolated database (#1285, PR #1303) | **not in the inventory** (`RESTORE_CHECK_ADMIN_URL`) | secret | Gap for S04 and #1282. The value needs create and drop rights for `release-validation-*` databases only |
-| Operator break-glass database access | **not in the inventory** | time-limited credential | #1258 decision 8 names the holder. Each use is logged (#1282) |
+| Operator break-glass database access | **not in the inventory** | time-limited credential | The holder is the owner (row 1258-8). Each use is logged (#1282) and reviewed at the next gate review |
 
 There are three gaps. Nothing was sent to S04. The gaps are listed in the S05 handoff for S04.
 
