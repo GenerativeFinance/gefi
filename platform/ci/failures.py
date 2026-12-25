@@ -226,7 +226,7 @@ def annotate(lane, results=ROOT / "ci-results", out=print):
     """Surface a lane's `first-failure.json` in the job summary, as one annotation and as `first-failure/<lane>.json`.
 
     Diagnostic only: it never changes the lane's outcome, so it always returns 0. The per-lane copy keeps the file
-    distinct when Required merges every `platform-*` artifact into one directory.
+    distinct when Required merges the `platform-<lane>` artifacts into one directory.
     """
     source = Path(results) / "first-failure.json"
     report = Path(results) / f"{lane}.json"
