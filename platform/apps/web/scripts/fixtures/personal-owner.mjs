@@ -1,4 +1,4 @@
-// A fake owner API for the personal routes proposed in docs/personal-workspace.md (#1256). It stands in for the owner
+// A fake owner API for the personal routes described in docs/personal-workspace.md (#1256). It stands in for the owner
 // API so the web page can be checked without one; it is not the owner API and proves nothing about it. Identity is
 // simulated: a bearer word names a person. Everything is held in memory and every figure is synthetic.
 //

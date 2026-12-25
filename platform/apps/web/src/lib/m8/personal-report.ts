@@ -2,6 +2,8 @@
 // the report is rebuilt in the browser from a run version the service returned, and it leaves the page only as a
 // file the owner downloads or a page the owner prints. It is unreviewed, it is for the owner only, and sharing it
 // through GeFi is not available. This module makes no request; the page reads the run through personal-workspace.ts.
+// Where a deployment keeps drafts, a draft is a record of choices kept through personal-stored-report.ts. The helpers
+// at the end of this file only compare and select those choices; the report itself is still rebuilt here each time.
 import {
   HORIZON_MONTHS, INPUT_IDS, NOTICE_VERSION, PERSONAL_DATA_CLASS, PERSONAL_ENGINE, RunVersionView as RunVersionShape, monthLabel,
 } from "@gefi/schemas/domain/personal-workspace";
@@ -300,4 +302,46 @@ export function exportFile(preview: Preview | null, selection: Selection | null,
 /** The run and version to start with: the one the address names when the service's lists hold it, else none. */
 export function preselected(address: { runId: string; version: number | null } | null, runs: readonly Pick<RunVersionView, "displayId">[]) {
   return address && runs.some((run) => run.displayId === address.runId) ? address : null;
+}
+
+// ---------- Stored drafts: the choices only ----------
+
+/** A stored draft, as far as this module needs it: the saved run version it cites and its parts. It holds no figure. */
+export type DraftChoices = { source: { runId: string; version: number; erased: boolean }; contents: readonly string[] };
+
+/** Whether what is chosen now is exactly what a stored draft holds: the same run, the same version and the same parts. */
+export function sameChoices(draft: DraftChoices, selection: Selection | null): boolean {
+  return selection !== null && draft.source.runId === selection.runId && draft.source.version === selection.version
+    && normalContents(draft.contents).join("+") === normalContents(selection.contents).join("+");
+}
+
+export type Reopened = { ok: true; runId: string; version: number; contents: ContentId[] } | { ok: false; reason: string };
+
+/**
+ * The choices of a stored draft, for the page to select. Reopening only selects: the report is still rebuilt from the
+ * run as the service returns it at the preview. A draft whose run is not in the service's list cannot be reopened.
+ */
+export function reopenChoices(draft: DraftChoices, runs: readonly Pick<RunVersionView, "displayId">[]): Reopened {
+  const { runId, version, erased } = draft.source;
+  if (erased) return { ok: false, reason: `The figures of ${runId} were erased, so there is nothing to rebuild this draft from.` };
+  if (!runs.some((run) => run.displayId === runId)) return { ok: false, reason: `${runId} is not in your saved runs, so this draft cannot be reopened.` };
+  return { ok: true, runId, version, contents: normalContents(draft.contents) };
+}
+
+/** The names of a draft's parts, in their fixed order. */
+export const partNames = (contents: readonly string[]): string[] => CONTENT_CHOICES.filter((choice) => contents.includes(choice.id)).map((choice) => choice.name);
+
+/**
+ * Said in place of NOT_STORED_TEXT where the deployment keeps drafts. A draft is a record of choices; the report with
+ * its figures is still rebuilt in the browser and still leaves the page only as a file or a printed page.
+ */
+export const DRAFTS_KEPT_TEXT = "A draft of this report can be kept in My workspace as a record of your choices. The report with its figures is rebuilt in this browser from the saved run each time, and it leaves this page only as a file you download or a page you print.";
+
+/**
+ * What the page says once a download started. The file is always made in the browser. Only where no draft can be kept
+ * in My workspace does it add that no report is stored there.
+ */
+export function downloadNote(fileName: string, draftsKept: boolean): string {
+  const made = `Download started: ${fileName}. The file was made in this browser.`;
+  return draftsKept ? `${made} The download sent nothing to the service.` : `${made} Nothing was sent to the service and no report is stored there.`;
 }

@@ -3,14 +3,17 @@
 // My workspace (#1256): a private report from one saved run. The run and version are chosen from the service's
 // lists, never typed. The audience is "Only you"; a project audience is shown and cannot be chosen. The preview is
 // rebuilt from the version as the service returns it at that moment, every figure sits beside the record it came
-// from, and the owner ticks their own checks before anything can be downloaded or printed. No report is stored:
-// the only thing that leaves this page is a file the owner downloads or a page the owner prints.
+// from, and the owner ticks their own checks before anything can be downloaded or printed. The report with its
+// figures is never stored: it leaves this page only as a file the owner downloads or a page the owner prints.
+// Where the deployment keeps drafts, stored-drafts.tsx lets the owner keep and reopen the choices (run, version,
+// parts) as a draft. That panel appears only after the service returned the list of drafts. Without it this page
+// sends no write and does what it did before; it adds one sentence when the list could not be read.
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ASM_0007_V4, runCashFlow } from "@/lib/m8/fixtures";
 import {
-  CONTENT_CHOICES, DEFAULT_CONTENTS, NOT_STORED_TEXT, PROJECT_AUDIENCE_LABEL, PROJECT_AUDIENCE_REASON, REPORT_AUDIENCE, REPORT_REVIEW,
-  REPORT_SHARING, REPORT_STATE, SELF_CHECKS, buildPersonalReport, exportFile, exportState, normalContents, preselected, selectionKey, superseded,
+  CONTENT_CHOICES, DEFAULT_CONTENTS, DRAFTS_KEPT_TEXT, NOT_STORED_TEXT, PROJECT_AUDIENCE_LABEL, PROJECT_AUDIENCE_REASON, REPORT_AUDIENCE, REPORT_REVIEW,
+  REPORT_SHARING, REPORT_STATE, SELF_CHECKS, buildPersonalReport, downloadNote, exportFile, exportState, normalContents, preselected, selectionKey, superseded,
   type ContentId, type PersonalReport as Report, type Preview, type SelfCheckId,
 } from "@/lib/m8/personal-report";
 import {
@@ -18,6 +21,8 @@ import {
   type Refusal, type RunVersionView,
 } from "@/lib/m8/personal-workspace";
 import css from "./personal.module.css";
+import { DRAFTS_UNREAD_TEXT } from "@/lib/m8/personal-stored-report";
+import { StoredDraftsPanel, useStoredDrafts } from "./stored-drafts";
 
 type Props = { address: { runId: string; version: number | null } | null; onRefusal: (refusal: Refusal) => void };
 type Listed = { kind: "ok"; runs: RunVersionView[] } | { kind: "problem"; reason: string } | null;
@@ -152,6 +157,11 @@ export function PersonalReport({ address, onRefusal }: Props) {
   const [ticked, setTicked] = useState<SelfCheckId[]>([]);
   const [note, setNote] = useState<{ bad: boolean; text: string } | null>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
+  // Focus moves in the same step that shows the preview: an animation frame could come before the heading existed.
+  // A preview retired by a later choice is not shown, so there is no heading then and focus stays on that choice.
+  useLayoutEffect(() => reviewHeading.current?.focus(), [preview]);
+  // Drafts kept in My workspace. `drafts.on` is true only once the service returned the list of drafts.
+  const drafts = useStoredDrafts(onRefusal);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -199,6 +209,7 @@ export function PersonalReport({ address, onRefusal }: Props) {
   const stale = preview !== null && !gate.allowed && gate.code === "stale";
   const shown = preview && !stale ? preview : null;
   const blockedNow = blocked && blocked.key === key ? blocked.reason : null;
+  const draftState = drafts.state(selection);
 
   function choose(next: { runId: string; version: number | null }) {
     setPick(next);
@@ -236,7 +247,6 @@ export function PersonalReport({ address, onRefusal }: Props) {
     if (!built.ok) return refuse(built.reason);
     setTicked([]);
     setPreview({ key: at.key, report: built.report });
-    requestAnimationFrame(() => reviewHeading.current?.focus());
   }
 
   function download() {
@@ -251,7 +261,7 @@ export function PersonalReport({ address, onRefusal }: Props) {
       document.body.append(link);
       link.click();
       link.remove();
-      setNote({ bad: false, text: `Download started: ${file.name}. The file was made in this browser. Nothing was sent to the service and no report is stored there.` });
+      setNote({ bad: false, text: downloadNote(file.name, drafts.on) });
     } catch {
       setNote({ bad: true, text: "Not downloaded. This browser could not prepare the file. Nothing was sent anywhere." });
     } finally {
@@ -284,9 +294,12 @@ export function PersonalReport({ address, onRefusal }: Props) {
       <section className={css.panel} aria-labelledby="personal-report-h" data-testid="personal-report">
         <div className={css.row}>
           <h2 id="personal-report-h" className={css.h2}>Private report</h2>
-          <span className={`${css.pill} ${css.pillUnsaved}`} data-testid="personal-report-state">{REPORT_STATE} · not stored</span>
+          {drafts.on
+            ? <span className={`${css.pill} ${draftState.saved ? css.pillSaved : css.pillUnsaved}`} data-testid="personal-report-state">{draftState.text}</span>
+            : <span className={`${css.pill} ${css.pillUnsaved}`} data-testid="personal-report-state">{REPORT_STATE} · not stored</span>}
         </div>
-        <p data-testid="personal-report-not-stored">{NOT_STORED_TEXT}</p>
+        {drafts.on ? <p data-testid="personal-report-drafts-kept">{DRAFTS_KEPT_TEXT}</p> : <p data-testid="personal-report-not-stored">{NOT_STORED_TEXT}</p>}
+        {drafts.unread && <p className={`${css.message} ${css.warn}`} role="status" data-testid="personal-report-drafts-unread">{DRAFTS_UNREAD_TEXT}</p>}
         <p className={css.muted}>It is {REPORT_REVIEW}. Sharing through GeFi is {REPORT_SHARING}.</p>
 
         {runs.length === 0 ? (
@@ -374,6 +387,9 @@ export function PersonalReport({ address, onRefusal }: Props) {
           </>
         )}
       </section>
+
+      <StoredDraftsPanel drafts={drafts} selection={selection} runs={runs}
+        onSelect={(choices) => { choose({ runId: choices.runId, version: choices.version }); setContents(choices.contents); }} />
 
       {shown && (
         <section className={css.panel} aria-labelledby="personal-report-review" data-testid="personal-report-preview" data-report-print>

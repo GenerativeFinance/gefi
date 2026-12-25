@@ -185,6 +185,13 @@ test("nothing in the report or its wording reads as checked by somebody else, sh
   for (const text of [source, page]) assert.doesNotMatch(text, /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie/);
 });
 
+test("focus moves to the review step in the same step that shows it", () => {
+  const page = readFileSync(new URL("../../components/m8/personal/personal-report.tsx", import.meta.url), "utf8");
+  // An animation frame can come before the heading is on the page, and focus then stays on the preview button.
+  assert.match(page, /useLayoutEffect\(\(\) => reviewHeading\.current\?\.focus\(\), \[preview\]\);/);
+  assert.doesNotMatch(page, /requestAnimationFrame/);
+});
+
 test("the export gate: no preview, a stale preview and unticked checks all block the file", async () => {
   const { v1, v2 } = await savedRun();
   const chosen = { runId: "RUN-0001", version: 1, contents: [...DEFAULT_CONTENTS] };

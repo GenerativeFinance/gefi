@@ -171,10 +171,10 @@ export const CAPABILITIES: Capability[] = [
     id: "personal-workspace",
     operation: "Create My workspace (Only you), save a run of the six-input runway example with consent, list saved runs, reopen one and save a new version; say that saving is not offered when the deployment refuses",
     route: "/workspace/personal",
-    endpoint: "/api/control/v1/personal/** (proposed personal workspace routes; no deployment switches them on)",
+    endpoint: "/api/control/v1/personal/** (personal workspace routes; no deployment switches them on)",
     evidence: "scripts/personal-workspace-browser-check.mjs",
     environment: "local Next.js + synthetic owner upstream",
-    operatorAction: "Not offered on any deployment: personal workspaces are a proposal awaiting the owner under #1256 (docs/personal-workspace.md) and no deployment switches them on, so the page answers that saving is not available. The check runs against a fake owner held to the shared contract, with a simulated identity and synthetic figures only; it does not exercise the owner API or a sign-in.",
+    operatorAction: "Not offered on any deployment: the owner approved personal workspaces for a staging pilot under #1256 (docs/personal-workspace.md; counsel has not reviewed) and no deployment switches them on, so the page answers that saving is not available. The check runs against a fake owner held to the shared contract, with a simulated identity and synthetic figures only; it does not exercise the owner API or a sign-in.",
   },
 ];
 
