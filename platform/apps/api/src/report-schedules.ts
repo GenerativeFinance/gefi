@@ -4,7 +4,7 @@
 import { randomUUID } from "node:crypto";
 import type { MemoryStore, ReportRecordRow } from "@gefi/db";
 import { canonical, digest, Id } from "@gefi/schemas/domain/common";
-import { emptyLedger, generate, occurrenceFor, ReportSchedule, type GenerationFacts, type ScheduleLedger } from "@gefi/schemas/domain/report-schedules";
+import { emptyLedger, generate, nextDue, occurrenceFor, ReportSchedule, type GenerationFacts, type ScheduleLedger } from "@gefi/schemas/domain/report-schedules";
 import { z } from "zod";
 import { AccessError, type Principal } from "./authorization.js";
 import type { CopyRequest, ReportRequest } from "./institutional-reports.js";
@@ -25,7 +25,7 @@ type Terms = z.infer<typeof ScheduleTerms>;
 type VersionRecord = { terms: Terms; reason: string | null };
 type OccurrenceRecord = { period: string; version: number; backfill: boolean; reportId: string; facts: GenerationFacts };
 type Tx = { state: MemoryStore; actor: Principal; now: Date };
-type Entry = { kind: ReportRecordRow["kind"]; record: unknown; subjectDigest?: string; outcome?: string };
+type Entry = { kind: ReportRecordRow["kind"]; record: unknown; subjectDigest?: string; outcome?: string; copyId?: string };
 type ReportView = { revision: number; status: string; blocked: string[]; subjectDigest: string; copies: { copyId: string; recipientId: string; state: string; openings: number; revision: number }[] };
 /** What this service uses of the report service, inside the same transaction. */
 export type ScheduleCore<T extends Tx> = {
@@ -36,6 +36,8 @@ export type ScheduleCore<T extends Tx> = {
   prior(state: MemoryStore, actor: Principal, key: string, inputHash: string): ReportRecordRow | undefined;
   mayReview(state: MemoryStore, userId: string, projectId: string): boolean;
   isMember(state: MemoryStore, userId: string): boolean;
+  /** False once any of its content was deleted. */
+  kept(state: MemoryStore, id: string): boolean;
   view(tx: T, projectId: string, reportId: string): Promise<ReportView>;
   issue(tx: T, projectId: string, key: string, inputHash: string, request: z.infer<typeof ReportRequest>): Promise<{ reportId: string; subjectDigest: string; manifestDigest: string; sourceDigest: string; dataAsOf: string; periodFrom: string; periodTo: string }>;
   copy(tx: T, projectId: string, reportId: string, key: string, inputHash: string, request: z.infer<typeof CopyRequest>): Promise<void>;
@@ -66,6 +68,11 @@ export function reportScheduleMethods<T extends Tx>(core: ScheduleCore<T>) {
     return ledger;
   }
 
+  /** Holidays can fill a month. Refuse that when the schedule is saved, not when somebody later opens the list. */
+  async function requireBusinessDays(scheduleId: string, version: number, terms: Terms) {
+    const rule = await rules(scheduleId, version, terms);
+    for (const month of new Set([terms.firstPeriod, ...terms.holidays.map(day => day.slice(0, 7))])) await occurrenceFor(rule, month).catch((error: Error) => { throw error.message === "no_business_day" ? new Error("report_schedule_no_business_day") : error; });
+  }
   function requirePeople(tx: Tx, projectId: string, terms: Terms) {
     if (terms.reviewerIds.some(id => id === tx.actor.userId || !core.mayReview(tx.state, id, projectId))) throw new AccessError(403, "independent_current_reviewers_required");
     if (terms.recipients.some(r => !core.isMember(tx.state, r.recipientId))) throw new AccessError(403, "report_recipient_not_a_member");
@@ -77,16 +84,16 @@ export function reportScheduleMethods<T extends Tx>(core: ScheduleCore<T>) {
     for (let period = terms.firstPeriod; period <= thisMonth; period = shift(period, 1)) {
       const issued = issues.find(i => i.record.period === period);
       if (issued) {
-        const report = await core.view(tx, projectId, issued.record.reportId), { terms: used } = versions[issued.record.version - 1]!.record;
+        const report = core.kept(tx.state, issued.record.reportId) ? await core.view(tx, projectId, issued.record.reportId) : null, { terms: used } = versions[issued.record.version - 1]!.record;
         const due = await occurrenceFor(await rules(scheduleId, issued.record.version, used), period);
         periods.push({ period, dueAt: due.dueAt, clock: due.clock, state: "issued" as const, scheduleVersion: issued.record.version, reportId: issued.record.reportId, issuedAt: issued.row.createdAt.toISOString(), notes: ledger.issues.find(i => i.period === period)!.notes,
-          report: { revision: report.revision, status: report.status, blocked: report.blocked },
+          report: report && { revision: report.revision, status: report.status, blocked: report.blocked },
           /** "Retrieved" needs a recorded opening. A prepared or available copy is never read as received. */
-          deliveries: used.recipients.map(r => { const copy = report.copies.filter(c => c.recipientId === r.recipientId).at(-1); return { recipientId: r.recipientId, copyId: copy?.copyId ?? null, state: !copy ? "not_prepared" : copy.state === "available" && copy.openings ? "retrieved" : copy.state }; }) });
+          deliveries: !report ? [] : used.recipients.map(r => { const copy = report.copies.filter(c => c.recipientId === r.recipientId).at(-1); return { recipientId: r.recipientId, copyId: copy?.copyId ?? null, state: !copy ? terms.recipients.some(now => now.recipientId === r.recipientId) ? "not_prepared" : "recipient_removed" : copy.state === "available" && copy.openings ? "retrieved" : copy.state }; }) });
         continue;
       }
-      const due = await occurrenceFor(current, period), next = await occurrenceFor(current, shift(period, 1)), now = tx.now.getTime();
-      const state = terms.paused ? "paused" as const : due.dueAt === null ? "clock_time_skipped" as const : now < Date.parse(due.dueAt) ? "not_due" as const : next.dueAt !== null && now >= Date.parse(next.dueAt) ? "missed" as const : "due" as const;
+      const due = await occurrenceFor(current, period), next = await nextDue(current, period), now = tx.now.getTime();
+      const state = terms.paused ? "paused" as const : due.dueAt === null ? "clock_time_skipped" as const : now < Date.parse(due.dueAt) ? "not_due" as const : next !== null && now >= next ? "missed" as const : "due" as const;
       periods.push({ period, dueAt: due.dueAt, clock: due.clock, state, scheduleVersion: versions.length, reportId: null, issuedAt: null, notes: [], report: null, deliveries: [] });
     }
     return { scheduleId, projectId, version: versions.length, terms, periods: periods.slice(-LISTED).reverse(),
@@ -110,14 +117,14 @@ export function reportScheduleMethods<T extends Tx>(core: ScheduleCore<T>) {
         const inputHash = await digest("report-request-v1", { projectId, schedule: terms }), prior = core.prior(tx.state, tx.actor, key, inputHash), scheduleId = prior?.reportId ?? `schedule-${randomUUID()}`;
         if (!prior) {
           requirePeople(tx, projectId, terms);
-          await occurrenceFor(await rules(scheduleId, 1, terms), terms.firstPeriod);
+          await requireBusinessDays(scheduleId, 1, terms);
           await core.append(tx, projectId, scheduleId, key, inputHash, { kind: "schedule", record: { terms, reason: null } satisfies VersionRecord });
         }
         return view(tx, projectId, scheduleId);
       });
     },
     listSchedules: (principal: Principal, projectId: string) => core.inProject(principal, projectId, "read", async tx => {
-      const ids = [...new Set(tx.state.reportRecords.filter(row => row.organizationId === core.tenant && row.projectId === projectId && row.kind === "schedule" && row.record !== null).map(row => row.reportId))].sort(), schedules = [];
+      const ids = [...new Set(tx.state.reportRecords.filter(row => row.organizationId === core.tenant && row.projectId === projectId && row.kind === "schedule" && core.kept(tx.state, row.reportId)).map(row => row.reportId))].sort(), schedules = [];
       for (const id of ids) schedules.push(await view(tx, projectId, id));
       return { projectId, schedules };
     }),
@@ -129,6 +136,14 @@ export function reportScheduleMethods<T extends Tx>(core: ScheduleCore<T>) {
         if (canonical(before) === canonical(input.terms)) throw new Error("report_schedule_unchanged");
         if (before.audience !== input.terms.audience) throw new Error("report_audience_changed");
         requirePeople(tx, projectId, input.terms);
+        await requireBusinessDays(scheduleId, versionsOf(rows).length + 1, input.terms);
+        // Somebody taken off the schedule can no longer open the copies they got through it. What they opened stays on record.
+        const removed = before.recipients.map(r => r.recipientId).filter(id => !input.terms.recipients.some(r => r.recipientId === id));
+        for (const { record: { reportId } } of removed.length ? issuesOf(rows) : []) {
+          if (!core.kept(tx.state, reportId)) continue;
+          for (const { copyId } of (await core.view(tx, projectId, reportId)).copies.filter(c => removed.includes(c.recipientId) && !["revoked", "superseded", "expired"].includes(c.state)))
+            await core.append(tx, projectId, reportId, await digest("report-schedule-removal", { key, copyId }), inputHash, { kind: "revocation", copyId, record: { reason: "Removed from the schedule" } });
+        }
         await core.append(tx, projectId, scheduleId, key, inputHash, { kind: "schedule", record: { terms: input.terms, reason: input.reason } satisfies VersionRecord });
       });
     },
@@ -155,9 +170,10 @@ export function reportScheduleMethods<T extends Tx>(core: ScheduleCore<T>) {
       return core.inProject(principal, projectId, "write", async tx => {
         const rows = await core.verified(tx.state, projectId, scheduleId, "schedule"), issued = issuesOf(rows).find(i => i.record.period === period);
         if (!issued) throw new AccessError(404, "report_period_not_issued");
-        const { reportId, version } = issued.record, report = await core.view(tx, projectId, reportId), refused: { recipientId: string; reason: string; figureIds: string[] }[] = [];
+        const { reportId, version } = issued.record, report = await core.view(tx, projectId, reportId), current = versionsOf(rows).at(-1)!.record.terms.recipients, refused: { recipientId: string; reason: string; figureIds: string[] }[] = [];
         if (report.blocked.length) throw new Error(report.blocked[0]!.startsWith("report_") ? report.blocked[0]! : `report_${report.blocked[0]!}`);
         for (const { validDays, ...reader } of versionsOf(rows)[version - 1]!.record.terms.recipients) {
+          if (!current.some(r => r.recipientId === reader.recipientId)) continue;
           if (report.copies.some(c => c.recipientId === reader.recipientId && c.revision === report.revision)) continue;
           const request = { ...reader, expiresAt: new Date(tx.now.getTime() + validDays * 86_400_000).toISOString() };
           try { await core.copy(tx, projectId, reportId, `${key}:${reader.recipientId}`, await digest("report-request-v1", { reportId, revision: report.revision, reader }), request); }

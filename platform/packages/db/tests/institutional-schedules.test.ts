@@ -128,6 +128,34 @@ describe.skipIf(!url)("scheduled institutional reports on PostgreSQL", () => {
     expect(period((await issue(scheduleId, { period: shift(latest, -1), backfill: true })).body, shift(latest, -1))).toMatchObject({ scheduleVersion: 2, deliveries: [{ recipientId: id("bank") }] });
   });
 
+  it("stops the copies of a reader who is taken off the schedule", async () => {
+    const scheduleId = await create(), { reportId } = period((await issue(scheduleId)).body), change = (body: object, key?: string) => call("finance", "POST", `${schedules}/${scheduleId}/versions`, { terms: terms(body), reason: "Left the board" }, key);
+    await release(reportId);
+    const [first, other] = period((await copies(scheduleId)).body).deliveries;
+    await approveCopy(reportId, first!.copyId); await approveCopy(reportId, other!.copyId);
+    expect(await open("board", first!.copyId)).toBe("served");
+    const removal = [await change({ recipients: [reader("bank")] }, "take-off"), await change({ recipients: [reader("bank")] }, "take-off")];
+    expect(removal.map(r => [r.status, r.body.version])).toEqual([[201, 2], [201, 2]]);
+    expect([await open("board", first!.copyId), await open("bank", other!.copyId)]).toEqual(["revoked", "served"]);
+    expect(await states(scheduleId)).toEqual(["revoked", "retrieved"]);
+    expect((await call("reader", "GET", `${reports}/${reportId}`)).body.copies[0]).toMatchObject({ openings: 1, notice: { state: "waiting" } });
+    // Nor are they given a new copy of a month issued while they were still on it.
+    const fresh = await create(), made = period((await issue(fresh)).body); await release(made.reportId);
+    await call("finance", "POST", `${schedules}/${fresh}/versions`, { terms: terms({ recipients: [reader("bank")] }), reason: "Left the board" });
+    expect((await copies(fresh)).body.refused).toEqual([]);
+    expect(await states(fresh)).toEqual(["recipient_removed", "awaiting_copy_approval"]);
+  });
+
+  it("refuses holidays that fill a month, and lists schedules whose report was deleted", async () => {
+    const [y, m] = shift(latest, 2).split("-").map(Number) as [number, number], holidays = Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => new Date(Date.UTC(y, m - 1, i + 1)).toISOString().slice(0, 10));
+    expect((await call("finance", "POST", schedules, terms({ holidays }))).body).toEqual({ error: "report_schedule_no_business_day" });
+    const scheduleId = await create();
+    expect((await call("finance", "POST", `${schedules}/${scheduleId}/versions`, { terms: terms({ holidays }), reason: "Closed" })).body).toEqual({ error: "report_schedule_no_business_day" });
+    const { reportId } = period((await issue(scheduleId)).body);
+    await admin.begin(async sql => { await sql`set local role gefi_operator`; await sql`update domain_report_records set record = null where report_id = ${reportId}`; });
+    expect(period(await read(scheduleId))).toMatchObject({ state: "issued", reportId, report: null, deliveries: [] });
+  });
+
   it("stops a period on a recorded error and delivers the corrected version again", async () => {
     const scheduleId = await create({ recipients: [reader("board")] }), { reportId } = period((await issue(scheduleId)).body);
     await release(reportId);

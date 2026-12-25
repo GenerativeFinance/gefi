@@ -103,9 +103,9 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
 
   it("stops the application when the call closes, its deadline passes or a reviewer leaves", async () => {
     await checkNotice("notice-withdrawn", { state: "withdrawn" });
-    expect(await exporting("while-withdrawn")).toEqual(["notice_not_open"]);
+    expect(await exporting("while-withdrawn")).toEqual(["notice_not_open", "notice_not_reviewed"]);
     await checkNotice("notice-earlier", { deadline: "2026-01-20T12:00:00Z" });
-    expect(await exporting("after-deadline")).toEqual(["deadline_passed"]);
+    expect(await exporting("after-deadline")).toEqual(["deadline_passed", "notice_not_reviewed"]);
     await checkNotice("notice-again");
     await admin`update domain_project_grants set revoked_at = now() where user_id = ${id("chair")} and project_id = ${PROJECT}`;
     // One lost reviewer affects the run, the report, the reader's copy and the application together.
@@ -175,7 +175,7 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
     await funding("finance").recordSubmission(PROJECT, "grant-1", "stated", { id: "stated", kind: "submission_stated", submissionId: "s1", packageDigest: secondPackage, noticeRevision: "r1", replaces: null, ...external });
     await funding("audit").recordSubmission(PROJECT, "grant-1", "checked", { id: "checked", kind: "acknowledgment_checked", submissionId: "s1", packageDigest: secondPackage, matches: true, discrepancy: null, ...external });
     await funding("finance").recordSubmission(PROJECT, "grant-1", "award", { id: "award", kind: "award_recorded", submissionId: "s1", ...external, amount: { currency: "USD", minor: need }, restrictions: ["Pilot only"], outstandingConditions: [], acceptedTermsDigest: sha("terms") });
-    const obligation = { id: "o1", submissionId: "s1", termsDigest: sha("terms"), clause: "Report on the pilot", kind: "milestone", milestoneId: "m1", dueOn: "2097-09-01", ownerId: id("finance"), reviewerId: id("chair"), requiredEvidence: ["milestone-report"] };
+    const obligation = { id: "o1", submissionId: "s1", termsDigest: sha("terms"), clause: "Report on the pilot", kind: "milestone", milestoneId: "m1", dueOn: "2097-09-01", timeZone: "UTC", ownerId: id("finance"), reviewerId: id("chair"), requiredEvidence: ["milestone-report"] };
     await funding("finance").setObligations(PROJECT, "grant-1", "obligations", { obligations: [obligation] });
     await funding("finance").recordObligation(PROJECT, "grant-1", "evidence", { id: "e1", kind: "evidence", obligationId: "o1", evidenceId: "milestone-report", sha256: sha("milestone"), occurredOn: new Date().toISOString().slice(0, 10) });
     expect(await funding("chair").recordObligation(PROJECT, "grant-1", "accepted", { id: "e2", kind: "review", obligationId: "o1", decision: "accept", reason: "Read" }))

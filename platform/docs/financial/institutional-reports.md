@@ -8,9 +8,10 @@ Synthetic data only. Counsel review of the data policy is still outstanding (#12
 1. A project member builds a report from one approved cash run. The request names the run and the panel, never a figure.
 2. At least two people who prepared neither the report nor the run decide on that exact version. Dissent, conditions and changed decisions stay with it.
 3. A member prepares a copy for one named reader. A panel reviewer who is neither its preparer nor its reader approves the exact copy.
-4. The reader opens it without gaining access to the project. Each opening is recorded, and so is each refusal.
-5. A person who can review results may record an error in a run. Every report, copy and funding application that uses it stops at once. Someone else must lift the hold.
+4. The reader opens it without gaining access to the project. Each opening is recorded, and so is each refusal. A repeated request with the same key counts as one opening, and the audit log records each time the file was handed over.
+5. A person who can review results may record an error in a run. Every report, copy and funding application that uses it stops at once. Someone else must lift the hold. Both need a role that reviews results.
 6. A corrected version keeps the earlier one, lists exact differences, ends the earlier copies and asks each reader who opened one to confirm the notice.
+   A confirmation answers one event. A later error or correction, or opening the copy again, needs a new one. The same figures can go to a new panel, for example when a reviewer has left.
 7. Anyone who prepares or reviews reports can ask a question about a version or one figure. An important question stops approval and release
    until the person asked, who cannot be the one who asked it, answers it with evidence. A corrected version asks it again.
 
@@ -25,6 +26,7 @@ A schedule names the audience, reviewers, readers, their figures, the due time a
 - A person issues each month from an approved run that covers it. The database allows one report per schedule and month.
 - A month that is early, paused, stale or not covered by the run is refused and leaves nothing behind. A missed month needs an explicit late issue.
 - Each reader's copy is prepared and approved separately. One refused reader stops nobody else. "Opened" needs a recorded opening.
+- A reader taken off the schedule can no longer open the copies they got through it, and gets no new ones.
 - A correction is a new version of the same month's report, and needs new copies.
 - Nothing runs by itself and nothing is emailed. That needs the job queue (#1522).
 
@@ -35,22 +37,26 @@ Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`
 ## What is checked on every use
 
 The run's bytes and digest, every figure, the run's own approval, dataset rights, the panel's current access, holds, withdrawal, the copy's approval, expiry,
-the reader's membership and purpose. The stored history is hashed again before anything is shown.
+the reader's membership and purpose. The stored history, and that of any recorded error, is hashed again before anything is shown.
 
 Calculating with a dataset does not allow passing the result on. A copy needs the dataset policy to permit `marketplace_redistribution` of
 `aggregate_metrics`, the same right that publishing a result's evidence needs. Without it the report stays inside its project.
 
-A copy is refused when the shown figures would reveal a withheld one. The preparer is told which.
+A copy is refused when the shown figures would reveal a withheld one. The check includes what the same reader has, or can still open, from other copies of the
+same run. The preparer is told which figure it is. It does not compare different runs, so a corrected run may show more than the first one did.
+
+The database repeats the order of the history, the panel, expiry, rejection and error rules. It cannot check who a direct writer claims to be, or whether a
+person still has access; the service does.
 
 ## Limits
 
 - Only cash runs feed a report, for at most 24 months. Valuation, portfolio and risk-model results have no path yet.
-- Nothing is emailed or scheduled. Recurring delivery (#1554) is not stored yet.
+- Nothing is emailed, and no report is issued automatically.
 - A file that was opened cannot be recalled. The notice records only that its reader confirmed it.
 - A database restored from before a withdrawal does not know about that withdrawal. Recorded deletions and withdrawals must be applied again before it serves anyone (#1539).
 - A question can only be asked about a report. Other work in a project has no question list yet.
 - Nobody is notified outside the page. The list of open questions carries no question text or amount.
-- Audit events are written directly until the chained writer (#1864) is merged.
+- A run with no dataset behind it has no provider terms to check, so its report can be shared. Publishing evidence follows the same rule.
 
 ## Run the checks
 

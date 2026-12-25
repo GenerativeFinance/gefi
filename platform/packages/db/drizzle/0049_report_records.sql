@@ -1,5 +1,6 @@
 -- #1551-#1553, #1556: one append-only history per institutional report, and one per run with a recorded error.
--- Nothing here sends or publishes. The triggers repeat the rules a direct writer could skip.
+-- Nothing here sends or publishes. The triggers repeat the rules a direct writer could skip, except
+-- who that writer claims to be and whether a person still has access: the service checks both.
 CREATE TABLE "domain_report_records" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"organization_id" uuid NOT NULL REFERENCES "organizations"("id"),
@@ -79,6 +80,9 @@ BEGIN
   IF NEW.kind = 'review' AND NEW.subject_digest IS DISTINCT FROM issue.subject_digest THEN
     RAISE EXCEPTION 'a review names the current revision' USING ERRCODE = '23514';
   END IF;
+  IF NEW.kind IN ('review','copy_review') AND NOT coalesce(issue.record->'reviewerIds' ? NEW.actor_id::text, false) THEN
+    RAISE EXCEPTION 'only a member of the panel decides' USING ERRCODE = '23514';
+  END IF;
   IF NEW.kind IN ('review','copy_review') AND EXISTS (SELECT 1 FROM domain_report_records author WHERE author.organization_id = NEW.organization_id
       AND author.report_id = NEW.report_id AND author.kind = 'issue' AND author.actor_id = NEW.actor_id) THEN
     RAISE EXCEPTION 'a report review needs a person who did not prepare it' USING ERRCODE = '23514';
@@ -96,11 +100,17 @@ BEGIN
       RAISE EXCEPTION 'only the named recipient opens a copy' USING ERRCODE = '23514';
     END IF;
     IF NEW.kind = 'opening' AND NEW.outcome = 'served' AND (copy.sequence < issue.sequence
-      OR NEW.created_at >= (copy.record->'policy'->>'expiresAt')::timestamptz
+      OR greatest(NEW.created_at, now()) >= (copy.record->'policy'->>'expiresAt')::timestamptz
       OR EXISTS (SELECT 1 FROM domain_report_records stop WHERE stop.organization_id = NEW.organization_id AND stop.report_id = NEW.report_id
         AND (stop.kind = 'withdrawal' OR (stop.kind = 'revocation' AND stop.copy_id = NEW.copy_id)))
       OR NOT EXISTS (SELECT 1 FROM domain_report_records ok WHERE ok.organization_id = NEW.organization_id AND ok.report_id = NEW.report_id
-        AND ok.kind = 'copy_review' AND ok.copy_id = NEW.copy_id AND ok.outcome = 'approve')) THEN
+        AND ok.kind = 'copy_review' AND ok.copy_id = NEW.copy_id AND ok.outcome = 'approve')
+      -- A reviewer whose latest decision is a rejection, or an open error in the run, stops it too.
+      OR EXISTS (SELECT 1 FROM (SELECT DISTINCT ON (actor_id) outcome FROM domain_report_records WHERE organization_id = NEW.organization_id
+        AND report_id = NEW.report_id AND kind = 'copy_review' AND copy_id = NEW.copy_id ORDER BY actor_id, sequence DESC) latest WHERE latest.outcome = 'reject')
+      OR EXISTS (SELECT 1 FROM domain_report_records held WHERE held.organization_id = NEW.organization_id AND held.project_id = NEW.project_id
+        AND held.kind = 'hold' AND held.subject_digest = issue.record->>'sourceDigest' AND NOT EXISTS (SELECT 1 FROM domain_report_records later
+          WHERE later.organization_id = held.organization_id AND later.report_id = held.report_id AND later.sequence > held.sequence))) THEN
       RAISE EXCEPTION 'a copy is served only while it is approved and current' USING ERRCODE = '23514';
     END IF;
   END IF;

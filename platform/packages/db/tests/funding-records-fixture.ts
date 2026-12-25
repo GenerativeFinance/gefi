@@ -13,7 +13,7 @@ export type Person = typeof PEOPLE[number];
 export const personId = (org: string, person: Person) => `15690000-0000-4000-8000-0000000${org.at(-1)}00${(PEOPLE.indexOf(person) + 1).toString().padStart(2, "0")}`;
 const subject = (org: string, person: Person) => `synthetic|funding|${org.at(-1)}|${person}`;
 const PERMISSIONS: Record<Person, string[]> = {
-  preparer: ["runs:read", "evidence:read", "evidence:write", "results:review"], reviewer: ["runs:read", "evidence:read", "results:review"], cash: ["runs:read", "evidence:read", "results:review"],
+  preparer: ["runs:read", "evidence:read", "evidence:write", "results:review"], reviewer: ["runs:read", "evidence:read", "results:review"], cash: ["runs:read", "evidence:read", "models:read", "results:review"],
   finance: ["runs:read", "evidence:read", "evidence:write"], viewer: ["runs:read", "evidence:read"], outsider: [],
 };
 export const hash = (c: string) => c.repeat(64);
@@ -62,4 +62,4 @@ export const fundingPackage = (id: string, change: object = {}, org = ORG) => ({
   claims: [{ id: "c1", text: "The reserve falls short on 1 February 2027", sourceDigest: gap.calculationSha256, ownerId: "finance", disclosure: "permitted", generated: false, reviewed: true }], attachments: [], requiredAttachmentIds: [], ...change } });
 export const notice = (change: object = {}) => ({ notice: { id: "call-1", revision: "r1", state: "open", deadline: "2027-01-20T12:00:00Z", currency: gap.sources.dated.currency, ceilingMinor: "5000000", ...change }, sourceDigest: hash("d") });
 export const approval = (packageDigest: string, change: object = {}) => ({ packageDigest, decision: "approve", reason: "Reconciled to the approved calculation", conditions: [], dissent: ["The timing leaves no slack"], ...change });
-export const external = { externalReference: "REF-1", evidenceDigest: hash("e"), occurredAt: "2027-01-05T08:00:00Z", sourceTimeZone: "America/New_York" };
+export const external = { externalReference: "REF-1", evidenceDigest: hash("e"), occurredAt: NOW, sourceTimeZone: "America/New_York" };

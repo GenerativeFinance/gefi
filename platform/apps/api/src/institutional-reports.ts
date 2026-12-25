@@ -147,13 +147,21 @@ export function institutionalReportMethods(core: ReportCore) {
     const rows = history(state, reportId);
     if (!rows.length || rows[0]!.kind !== first || (projectId !== null && rows[0]!.projectId !== projectId)) throw new AccessError(404, "report_not_found");
     if (rows.some(row => row.record === null)) throw new Error("report_content_deleted");
+    return linked(rows);
+  }
+  async function linked(rows: ReportRecordRow[]) {
     let previous: string | null = null;
     for (const [index, row] of rows.entries()) {
-      if (row.sequence !== index + 1 || row.previousDigest !== previous || await recordDigest(row) !== row.recordDigest) throw new Error("report_history_changed");
+      // Deleted content cannot be hashed again, but its place in the history still can be checked.
+      if (row.sequence !== index + 1 || row.previousDigest !== previous || (row.record !== null && await recordDigest(row) !== row.recordDigest)) throw new Error("report_history_changed");
       previous = row.recordDigest;
     }
     return rows;
   }
+  /** The recorded errors of one run, checked the same way: an edited hold must not look like a release. */
+  const holdsOf = (state: MemoryStore, runId: string) => linked(history(state, holdHistory(runId)));
+  /** Reports whose content was not deleted. One deleted record ends the whole report, and must not end a list of others. */
+  const kept = (state: MemoryStore, reportId: string) => history(state, reportId).every(row => row.record !== null);
 
   type Entry = { kind: ReportRecordRow["kind"]; record: unknown; subjectDigest?: string; copyId?: string; outcome?: string };
   async function append(tx: { state: MemoryStore; actor: Principal; now: Date }, projectId: string, reportId: string, key: string, inputHash: string, entry: Entry) {
@@ -163,7 +171,7 @@ export function institutionalReportMethods(core: ReportCore) {
     tx.state.reportRecords.push({ id: randomUUID(), organizationId: tenant, ...base, recordDigest: await recordDigest(base), idempotencyKey: key, inputHash });
     audit(tx, reportId, `${entry.kind}.recorded`, { projectId, sequence: base.sequence, ...(entry.copyId ? { copyId: entry.copyId } : {}), ...(entry.outcome ? { outcome: entry.outcome } : {}) });
   }
-  /** The one place that writes audit events, to move to the chained writer (#1864). No amount, label or reason is copied in. */
+  /** The one place that writes audit events. No amount, label or reason is copied in. */
   const audit = (tx: { state: MemoryStore; actor: Principal; now: Date }, reportId: string, kind: string, payload: Record<string, unknown>) =>
     appendAuditEvent(tx.state, { organizationId: tenant, actorId: tx.actor.userId, kind: `report.${kind}`, subjectType: "institutional_report", subjectId: reportId, payload, createdAt: tx.now });
 
@@ -196,7 +204,9 @@ export function institutionalReportMethods(core: ReportCore) {
     const projection = buildProjection(definition, figures, [await cashReview(source, projectId)], tx.now.toISOString());
     if (projection.label !== "REVIEWED") throw new Error("report_source_not_approved");
     const rendered = await renderPackage(projection), previous = earlier.at(-1);
-    if (previous && previous.record.manifestDigest === rendered.manifestDigest) throw new Error("report_unchanged");
+    // The same figures may go to a new panel, for example when a reviewer has left.
+    const panelOf = (r: z.infer<typeof ReportRequest>) => canonical([[...r.reviewerIds].sort(), r.approvalsRequired, r.dissent, r.cashReviewId]);
+    if (previous && previous.record.manifestDigest === rendered.manifestDigest && panelOf(previous.record) === panelOf(request)) throw new Error("report_unchanged");
     const before = new Map(previous?.record.figures.map(f => [f.id, f.minor])), after = new Map(figures.map(f => [f.id, f.minor]));
     const changes = previous ? [...new Set([...before.keys(), ...after.keys()])].filter(id => before.get(id) !== after.get(id))
       .map((figureId): Change => ({ figureId, label: (figures.find(f => f.id === figureId) ?? previous.record.figures.find(f => f.id === figureId))!.label, currency: definition.currency, originalMinor: before.get(figureId) ?? null, revisedMinor: after.get(figureId) ?? null })) : [];
@@ -219,13 +229,15 @@ export function institutionalReportMethods(core: ReportCore) {
     reviewers: issue.reviewerIds.map(id => ({ grantId: id, reviewerId: id, scope: projectId, from: at.toISOString(), until: "9999-12-31T00:00:00.000Z", conflict: null })) });
 
   type DecisionRecord = { event: ReviewEvent; rationale: string };
-  /** The panel's record. An approval counts only while that person may still review here; their dissent always stays. */
+  /** The panel's record. An approval counts only while that person may still review here; the dissent they
+   * left standing stays, and one they took back or replaced does not return. */
   async function panelReview(state: MemoryStore, issue: Stored<IssueRecord>, rows: readonly ReportRecordRow[], everything = false) {
     let record = await panel(issue.record, issue.row.projectId, issue.row.createdAt);
-    for (const { row, record: { event } } of rowsOf<DecisionRecord>(rows, "review")) {
-      if (row.subjectDigest !== issue.row.subjectDigest) continue;
-      const approval = event.kind !== "decide" || event.decision === "approve" || event.decision === "approve_with_conditions";
-      if (!everything && approval && !core.canReview(state, row.actorId, issue.row)) continue;
+    const own = rowsOf<DecisionRecord>(rows, "review").filter(({ row }) => row.subjectDigest === issue.row.subjectDigest);
+    const last = new Map(own.filter(({ record: { event } }) => event.kind !== "evidence_for_condition").map(({ row, record: { event } }) => [row.actorId, event]));
+    const dissents = (event: ReviewEvent | undefined) => event?.kind === "decide" && event.decision !== "approve" && event.decision !== "approve_with_conditions";
+    for (const { row, record: { event } } of own) {
+      if (!everything && !core.canReview(state, row.actorId, issue.row) && !(dissents(event) && dissents(last.get(row.actorId)))) continue;
       record = recordReview(record, event).record;
     }
     return record;
@@ -252,6 +264,7 @@ export function institutionalReportMethods(core: ReportCore) {
     if (!source.ok) blocked.push(source.reason);
     else if (source.sha256 !== record.sourceDigest || source.inputDigest !== record.assumptionsDigest ||
       amounts(cashReportFigures(source.content, source.sha256, source.inputDigest, source.limitations).figures) !== amounts(record.figures)) blocked.push("source_changed");
+    for (const id of new Set([holdHistory(record.runId), ...tx.state.reportRecords.filter(r => r.organizationId === tenant && r.projectId === row.projectId && r.kind === "hold" && r.subjectDigest === record.sourceDigest).map(r => r.reportId)])) await linked(history(tx.state, id));
     if (heldRunDigests(tx.state, tenant, row.projectId).has(record.sourceDigest)) blocked.push("source_held");
     const withdrawn = rowsOf<z.infer<typeof Reason>>(rows, "withdrawal").at(-1);
     if (withdrawn) blocked.push("report_withdrawn");
@@ -274,6 +287,31 @@ export function institutionalReportMethods(core: ReportCore) {
     if (tx.now.getTime() >= Date.parse(policy.expiresAt)) return "expired";
     return memberOf(tx.state, policy.recipientId) ? "available" : "recipient_not_a_member";
   }
+  /** An opened copy cannot be taken back, so its reader has to be told when it stops being current. They confirm one event: a later
+   * event, or opening the copy again in between, needs a new confirmation. */
+  function noticeOf(tx: { state: MemoryStore }, now: Evaluation, rows: readonly ReportRecordRow[], copy: Stored<CopyRecord>) {
+    const own = rows.filter(row => row.copyId === copy.row.copyId), served = own.filter(row => row.kind === "opening" && row.outcome === "served").at(-1);
+    const events = [rows.find(row => row.kind === "issue" && row.sequence > copy.row.sequence), rows.find(row => row.kind === "withdrawal"), own.find(row => row.kind === "revocation")].filter(row => row !== undefined);
+    // A hold has its own history, so it is placed by time.
+    const hold = now.blocked.includes("source_held") ? tx.state.reportRecords.filter(row => row.organizationId === tenant && row.projectId === copy.row.projectId && row.kind === "hold" && row.subjectDigest === now.issue.record.sourceDigest).map(row => row.createdAt.getTime()) : [];
+    if (!served || (!events.length && !hold.length)) return null;
+    const after = Math.max(served.sequence, ...events.map(row => row.sequence)), acknowledged = own.filter(row => row.kind === "acknowledgment").at(-1);
+    const current = acknowledged && acknowledged.sequence > after && hold.every(at => acknowledged.createdAt.getTime() >= at) ? acknowledged : undefined;
+    return { state: current ? "acknowledged" as const : "waiting" as const, at: current?.createdAt.toISOString() ?? null };
+  }
+  /** Figures of this run that the recipient has, or can still open, from any copy in the project. */
+  function figuresHeldBy(tx: Tx, projectId: string, recipientId: string, sourceDigest: string) {
+    const all = tx.state.reportRecords.filter(row => row.organizationId === tenant && row.projectId === projectId), ids = new Set<string>();
+    for (const { row, record } of rowsOf<CopyRecord | null>(all, "copy")) {
+      if (record?.policy.recipientId !== recipientId) continue;
+      const rows = all.filter(r => r.reportId === row.reportId), issue = rowsOf<IssueRecord | null>(rows, "issue").filter(i => i.row.sequence < row.sequence).sort((a, b) => a.row.sequence - b.row.sequence).at(-1);
+      if (issue?.record?.sourceDigest !== sourceDigest) continue;
+      const opened = rows.some(r => r.copyId === row.copyId && r.kind === "opening" && r.outcome === "served");
+      const over = tx.now.getTime() >= Date.parse(record.policy.expiresAt) || rows.some(r => r.kind === "withdrawal" || (r.kind === "revocation" && r.copyId === row.copyId) || (r.kind === "issue" && r.sequence > row.sequence));
+      if (opened || !over) for (const section of record.projection.sections) for (const shown of section.rows) ids.add(shown.figureId);
+    }
+    return [...ids];
+  }
   const memberOf = (state: MemoryStore, userId: string) => state.users.some(user => user.id === userId && !user.disabledAt) && state.memberships.some(m => m.organizationId === tenant && m.userId === userId);
 
   async function view(tx: Tx, projectId: string, reportId: string) {
@@ -285,13 +323,11 @@ export function institutionalReportMethods(core: ReportCore) {
     };
     const copies = rowsOf<CopyRecord>(rows, "copy").map(copy => {
       const own = rows.filter(row => row.copyId === copy.row.copyId), served = own.filter(row => row.kind === "opening" && row.outcome === "served");
-      const state = copyState(tx, now, rows, copy), acknowledged = own.find(row => row.kind === "acknowledgment");
-      const recalled = ["revoked", "superseded"].includes(state) || now.blocked.some(b => b === "source_held" || b === "report_withdrawn");
+      const state = copyState(tx, now, rows, copy);
       return { copyId: copy.row.copyId!, copyDigest: copy.row.subjectDigest!, recipientId: copy.record.policy.recipientId, purpose: copy.record.policy.purpose, expiresAt: copy.record.policy.expiresAt, preparedBy: copy.row.actorId, state,
         revision: issues.filter(i => i.row.sequence < copy.row.sequence).length,
         withheld: copy.record.projection.sections.reduce((n, s) => n + s.withheld, 0), openings: served.length, refusedOpenings: own.filter(row => row.kind === "opening" && row.outcome !== "served").length, firstOpenedAt: served[0]?.createdAt.toISOString() ?? null,
-        /** An opened copy cannot be taken back, so its reader has to be told. */
-        notice: !recalled || !served.length ? null : { state: acknowledged ? "acknowledged" as const : "waiting" as const, at: acknowledged?.createdAt.toISOString() ?? null } };
+        notice: noticeOf(tx, now, rows, copy) };
     });
     return {
       reportId, projectId, audience: issue.record.audience, revision: issue.record.revision, subjectDigest: issue.row.subjectDigest!, manifestDigest: issue.record.manifestDigest,
@@ -322,9 +358,8 @@ export function institutionalReportMethods(core: ReportCore) {
   async function ownCopy(tx: { state: MemoryStore; actor: Principal; now: Date }, row: ReportRecordRow) {
     const rows = await verified(tx.state, null, row.reportId), copy = copyOf(rows, row.copyId!), now = await evaluate(tx, rows), state = copyState(tx, now, rows, copy);
     const own = rows.filter(r => r.copyId === row.copyId), opened = own.some(r => r.kind === "opening" && r.outcome === "served");
-    const recalled = ["revoked", "superseded"].includes(state) || now.blocked.some(b => b === "source_held" || b === "report_withdrawn");
     return { rows, copy, state, summary: { copyId: row.copyId!, audience: copy.record.projection.definition.audience, periodFrom: copy.record.projection.definition.periodFrom, periodTo: copy.record.projection.definition.periodTo,
-      purpose: copy.record.policy.purpose, expiresAt: copy.record.policy.expiresAt, state, opened, noticeWaiting: opened && recalled && !own.some(r => r.kind === "acknowledgment") } };
+      purpose: copy.record.policy.purpose, expiresAt: copy.record.policy.expiresAt, state, opened, noticeWaiting: noticeOf(tx, now, rows, copy)?.state === "waiting" } };
   }
 
   /** Prepare one named reader's copy of the current version. */
@@ -335,7 +370,7 @@ export function institutionalReportMethods(core: ReportCore) {
     if (!memberOf(tx.state, input.recipientId)) throw new AccessError(403, "report_recipient_not_a_member");
     if (input.allowedFigureIds.some(id => !issue.record.figures.some(f => f.id === id))) throw new Error("report_figure_unknown");
     const copyId = randomUUID(), policy = { ...input, revision: copyId, audience: issue.record.audience };
-    const prepared = await prepareCopy(issue.record.projection, issue.record.figures, policy, tx.now.toISOString());
+    const prepared = await prepareCopy(issue.record.projection, issue.record.figures, policy, tx.now.toISOString(), figuresHeldBy(tx, rows[0]!.projectId, input.recipientId, issue.record.sourceDigest));
     if (prepared.status === "refused") throw Object.assign(new Error(`report_${prepared.reason}`), { figureIds: prepared.figureIds });
     if (!prepared.projection.sections.some(s => s.rows.length)) throw new Error("report_copy_empty");
     const record: CopyRecord = { policy: prepared.policy, projection: prepared.projection, files: textFiles(prepared.package) };
@@ -343,7 +378,7 @@ export function institutionalReportMethods(core: ReportCore) {
   }
 
   const schedules = reportScheduleMethods<Tx>({
-    tenant, verified, append, view, isMember: memberOf, inProject: (principal, projectId, access, work) => inProject(principal, projectId, access === "read" ? READ : WRITE, work),
+    tenant, verified, append, view, kept, isMember: memberOf, inProject: (principal, projectId, access, work) => inProject(principal, projectId, access === "read" ? READ : WRITE, work),
     prior: (state, actor, key, inputHash) => { if (!Key.safeParse(key).success) throw new Error("idempotency_key_required"); return priorWrite(state, actor, key, inputHash); },
     mayReview: (state, userId, projectId) => core.canReview(state, userId, { projectId }),
     async issue(tx, projectId, key, inputHash, request) {
@@ -366,7 +401,7 @@ export function institutionalReportMethods(core: ReportCore) {
       });
     },
     listReports: (principal: Principal, projectId: string) => inProject(principal, projectId, READ, async tx => {
-      const ids = [...new Set(tx.state.reportRecords.filter(row => row.organizationId === tenant && row.projectId === projectId && row.kind === "issue" && row.record !== null).map(row => row.reportId))].sort(), reports = [];
+      const ids = [...new Set(tx.state.reportRecords.filter(row => row.organizationId === tenant && row.projectId === projectId && row.kind === "issue" && kept(tx.state, row.reportId)).map(row => row.reportId))].sort(), reports = [];
       for (const id of ids) { const { reportId, audience, revision, status, blocked, preparedAt } = await view(tx, projectId, id); reports.push({ reportId, audience, revision, status, blocked, preparedAt }); }
       return { projectId, reports };
     }),
@@ -413,6 +448,7 @@ export function institutionalReportMethods(core: ReportCore) {
       const items: (InboxItem & { reportId: string; projectId: string })[] = [], now = new Date().toISOString();
       const mine = state.reportRecords.filter(row => row.organizationId === tenant && row.kind === "question" && (row.record as { assigneeId?: string } | null)?.assigneeId === actor.userId);
       for (const reportId of new Set(mine.map(row => row.reportId))) {
+        if (!kept(state, reportId)) continue;
         const { projectId } = mine.find(row => row.reportId === reportId)!, visibility = visibilityIn(state, projectId);
         if (!visibility.some(v => v.subjectId === actor.userId)) continue;
         const rows = await verified(state, projectId, reportId);
@@ -466,7 +502,7 @@ export function institutionalReportMethods(core: ReportCore) {
     },
     /** Copies addressed to the caller. It names no other recipient, report or project. */
     myReportCopies: (principal: Principal) => core.tx(principal, async (state, actor) => {
-      const rows = state.reportRecords.filter(row => row.organizationId === tenant && row.kind === "copy" && (row.record as CopyRecord | null)?.policy.recipientId === actor.userId && shared(state, row.copyId!)), copies = [];
+      const rows = state.reportRecords.filter(row => row.organizationId === tenant && row.kind === "copy" && (row.record as CopyRecord | null)?.policy.recipientId === actor.userId && shared(state, row.copyId!) && kept(state, row.reportId)), copies = [];
       for (const row of rows) { const { summary } = await ownCopy({ state, actor, now: new Date() }, row); copies.push(summary); }
       return { copies };
     }),
@@ -478,16 +514,17 @@ export function institutionalReportMethods(core: ReportCore) {
         const tx = { state, actor, now: new Date() }, row = findCopy(state, copyId);
         if (!row) return null;
         const inputHash = await digest("report-request-v1", { copyId, input });
-        const { copy, state: current } = await ownCopy(tx, row);
-        // Recorded, then answered exactly as an unknown copy is.
-        if (copy.record.policy.recipientId !== actor.userId) { audit(tx, row.reportId, "copy.refused", { projectId: row.projectId, copyId, outcome: "not_the_recipient" }); return null; }
+        // Recorded, then answered exactly as an unknown copy is, whatever state the copy is in.
+        if ((row.record as CopyRecord | null)?.policy.recipientId !== actor.userId) { audit(tx, row.reportId, "copy.refused", { projectId: row.projectId, copyId, outcome: "not_the_recipient" }); return null; }
         if (!shared(state, copyId)) return null;
+        const { copy, state: current } = await ownCopy(tx, row);
         const prior = priorWrite(state, actor, key, inputHash);
         const allowed = current !== "available" ? current : copy.record.policy.purpose !== input.purpose ? "purpose_mismatch" : "served";
         // A retry never turns a recorded refusal into an uncounted opening, and never outlives a withdrawal.
         const outcome = prior && prior.outcome !== "served" ? prior.outcome! : allowed;
         if (!prior) await append(tx, row.projectId, row.reportId, key, inputHash, { kind: "opening", copyId, record: { purpose: input.purpose }, subjectDigest: row.subjectDigest!, outcome });
         else if (outcome !== prior.outcome) audit(tx, row.reportId, "copy.refused", { projectId: row.projectId, copyId, outcome });
+        else if (outcome === "served") audit(tx, row.reportId, "copy.served_again", { projectId: row.projectId, copyId });
         return { copyId, outcome, files: outcome === "served" ? copy.record.files : null };
       });
       if (!result) throw new AccessError(404, "report_copy_not_found");
@@ -497,7 +534,7 @@ export function institutionalReportMethods(core: ReportCore) {
       if (!Key.safeParse(key).success) throw new Error("idempotency_key_required");
       return core.tx(principal, async (state, actor) => {
         const tx = { state, actor, now: new Date() }, row = findCopy(state, copyId);
-        if (!row || (row.record as CopyRecord | null)?.policy.recipientId !== actor.userId) throw new AccessError(404, "report_copy_not_found");
+        if (!row || (row.record as CopyRecord | null)?.policy.recipientId !== actor.userId || !shared(state, copyId)) throw new AccessError(404, "report_copy_not_found");
         const inputHash = await digest("report-request-v1", { copyId, acknowledge: true }), prior = priorWrite(state, actor, key, inputHash);
         if (!prior) {
           if (!(await ownCopy(tx, row)).summary.noticeWaiting) throw new Error("report_no_notice_waiting");
@@ -521,21 +558,22 @@ export function institutionalReportMethods(core: ReportCore) {
     return sha256;
   }
   async function impact(tx: Tx, projectId: string, runId: string) {
-    const sha256 = runDigest(tx.state, projectId, runId), own = tx.state.reportRecords.filter(row => row.organizationId === tenant && row.projectId === projectId && row.record !== null), reports = [];
+    const sha256 = runDigest(tx.state, projectId, runId), own = tx.state.reportRecords.filter(row => row.organizationId === tenant && row.projectId === projectId && kept(tx.state, row.reportId)), reports = [];
     for (const reportId of [...new Set(rowsOf<IssueRecord>(own, "issue").filter(e => e.record.sourceDigest === sha256).map(e => e.row.reportId))].sort()) {
       const report = await view(tx, projectId, reportId);
       reports.push({ reportId, usesRunNow: report.source.artifactSha256 === sha256, status: report.status, blocked: report.blocked, copies: report.copies.map(({ copyId, recipientId, state, openings, notice }) => ({ copyId, recipientId, state, openings, notice })) });
     }
     const applications = [...new Set(tx.state.fundingRecords.filter(row => row.organizationId === tenant && row.projectId === projectId && row.kind === "package" && row.record !== null && canonical(row.record).includes(sha256)).map(row => row.applicationId))].sort();
-    const holds = history(tx.state, holdHistory(runId)).map(row => ({ kind: row.kind, actorId: row.actorId, record: row.record, at: row.createdAt.toISOString() }));
+    const holds = (await holdsOf(tx.state, runId)).map(row => ({ kind: row.kind, actorId: row.actorId, record: row.record, at: row.createdAt.toISOString() }));
     return { projectId, runId, artifactSha256: sha256, held: heldRunDigests(tx.state, tenant, projectId).has(sha256), reports, fundingApplicationIds: applications, holds };
   }
   function hold(principal: Principal, projectId: string, runId: string, key: string, kind: "hold" | "release", input: unknown) {
     if (!Key.safeParse(key).success) throw new Error("idempotency_key_required");
     return inProject(principal, projectId, REVIEW, async tx => {
+      if (!core.canReview(tx.state, tx.actor.userId, { projectId })) throw new AccessError(403, "reviewer_role_required");
       const sha256 = runDigest(tx.state, projectId, runId), inputHash = await digest("report-request-v1", { projectId, runId, kind, input });
       if (!priorWrite(tx.state, tx.actor, key, inputHash)) {
-        const last = history(tx.state, holdHistory(runId)).at(-1), held = last?.kind === "hold";
+        const last = (await holdsOf(tx.state, runId)).at(-1), held = last?.kind === "hold";
         if (held === (kind === "hold")) throw new Error(held ? "report_source_held" : "report_source_not_held");
         if (kind === "release" && last!.actorId === tx.actor.userId) throw new AccessError(403, "independent_release_required");
         await append(tx, projectId, holdHistory(runId), key, inputHash, { kind, record: input, subjectDigest: sha256 });
