@@ -1,6 +1,6 @@
 import { deployDatabase } from "../src/deploy-database.js";
 
-// Run in the API image, from /app/apps/api: `./node_modules/.bin/tsx ../../packages/db/scripts/deploy-database.ts migrate|setup`
+// Run in the API image, from /app/apps/api: `node node_modules/tsx/dist/cli.mjs ../../packages/db/scripts/deploy-database.ts migrate|setup`
 const step = process.argv[2];
 const url = process.env.DATABASE_URL;
 if ((step !== "migrate" && step !== "setup") || process.argv.length !== 3 || !url) {

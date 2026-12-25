@@ -11,7 +11,7 @@ been planned against a real project. Applying it creates paid resources and need
 - **The API, both workers, the identity relay and the tunnel** run in one Cloud Run worker pool with one instance
   (`runtime.tf`). They talk over loopback. Issue #1283 asks for a private address that is not loopback; loopback is
   stricter, because nothing outside the instance can open a connection. A Cloudflare Tunnel, opened from the inside, is the
-  only way in. If the relay or the API stops, both stop and the container restarts (`start-api.sh`).
+  only way in. If the relay or the API stops, both stop and the container restarts (`start-api.mjs`).
 - **PostgreSQL 17** on Cloud SQL (`database.tf`): private address only, TLS required, daily backups in the region, seven days
   of point-in-time recovery, deletion protection, pgAudit. One zone by default.
 - **The network** (`network.tf`) refuses all incoming connections. Outgoing, it allows the database, the `gefi-auth` host
