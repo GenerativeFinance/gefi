@@ -34,6 +34,9 @@ const FIGURE = /\p{N}|[%‰]|\b(?:zero|one|two|three|four|five|six|seven|eight|n
 const LINK = /[a-z][a-z0-9+.-]*:\/\/|www\.|\]\(|<[^>]*>|data:|mailto:/i;
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}]/u;
 const PLACEHOLDER = /\{\{([A-Za-z0-9_-]{1,128})\/([A-Za-z0-9_-]{1,128})\}\}/g;
+// What may not touch a placeholder: a sign, an operator, a bracket that reads as a loss, or a scale. Each changes the figure.
+const CHANGES_BEFORE = /(?:[\p{Pd}\p{Sm}(*/^]|\b(?:minus|negative|less))\s*$/iu;
+const CHANGES_AFTER = /^(?:[\p{L}\p{M}'’]|\s*(?:[\p{Sm}*/^]|(?:k|m|mm|mn|mio|bn|b|tn|t|x|bps?|grand|lakhs?|crores?|tenths?|hundredths?|thousandths?|(?:m|b|tr)illionths?)\b))/iu;
 
 class Unsupported extends Error {}
 const refuse = (reason: string): never => { throw new Unsupported(reason); };
@@ -59,7 +62,8 @@ export function checkAnswer(raw: unknown, sources: readonly EvidenceSource[], re
     if (conflict) return refuse("sources_conflict");
     return { source, fact: fact as FactValue & { value: string } };
   };
-  const shown = (fact: FactValue) => `${fact.value} ${fact.unit}`;
+  // A forecast or scenario figure says so wherever it is shown, or it would read as a reported one.
+  const shown = (fact: FactValue) => `${fact.value} ${fact.unit}${fact.basis === "forecast" || fact.basis === "scenario" ? ` [${fact.basis}]` : ""}`;
   try {
     const statements = parsed.data.claims.map(claim => {
       if (claim.kind === "value") {
@@ -69,7 +73,7 @@ export function checkAnswer(raw: unknown, sources: readonly EvidenceSource[], re
         if (claim.basis !== fact.basis) refuse("basis_mismatch");
         // Same digits, not just the same number: a rounded or reformatted figure is a changed figure.
         if (!DECIMAL.test(claim.value) || claim.value !== fact.value) refuse("value_altered");
-        return `${fact.metric}: ${shown(fact)} (${fact.basis})`;
+        return `${fact.metric}: ${fact.value} ${fact.unit} (${fact.basis})`;
       }
       if (claim.kind === "comparison") {
         const left = resolve(claim.left), right = resolve(claim.right);
@@ -81,6 +85,9 @@ export function checkAnswer(raw: unknown, sources: readonly EvidenceSource[], re
       if (LINK.test(claim.text)) refuse("external_reference");
       const cited = new Set(claim.cites.map(ref => `${ref.sourceId}/${ref.factId}`)), used = new Set([...claim.text.matchAll(PLACEHOLDER)].map(match => `${match[1]}/${match[2]}`));
       if (FIGURE.test(claim.text.replace(PLACEHOLDER, " "))) refuse("uncited_figure");
+      for (const match of claim.text.matchAll(PLACEHOLDER)) {
+        if (CHANGES_BEFORE.test(claim.text.slice(0, match.index)) || CHANGES_AFTER.test(claim.text.slice(match.index + match[0].length))) refuse("figure_altered");
+      }
       if (cited.size !== used.size || [...used].some(key => !cited.has(key))) refuse("citation_not_used");
       return claim.text.replace(PLACEHOLDER, (_, sourceId: string, factId: string) => shown(resolve({ sourceId, factId }).fact));
     });
