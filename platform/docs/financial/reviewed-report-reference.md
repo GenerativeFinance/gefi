@@ -31,7 +31,8 @@ The code is `review-decisions.ts` and `reviewed-reports.ts` in `platform/package
 - Values with too few contributors are withheld even when the policy lists them.
 - The entity's own figure needs no contributor count. A total cannot be called the entity's own when any of its parts has a count. A figure listed without its parts cannot be checked this way, so that label depends on whoever supplies it.
 - A copy is refused when the shown sums give a withheld value away, or give the sum or difference of a group of people smaller than the minimum. The check covers declared components only. It adds people across figures, so a person counted in two of them counts twice.
-- It does not cover what a recipient already knows, what several copies reveal together, or what a sign reveals: a total of zero over amounts that cannot be negative shows that every part is zero.
+- It does not cover what a recipient already knows, what copies of different runs reveal together, or what a sign reveals: a total of zero over amounts that cannot be negative shows that every part is zero.
+- The caller names the figures the same recipient has from earlier copies, and the check counts them.
 - `readCopy` trusts the files it is given. The caller checks them with `verifyPackage`.
 - A second person approves the exact copy. Each read checks the recipient, purpose, expiry, revocation, source permission and both approvals again.
 - Copies already downloaded are outside our control. `correctionRecipients` lists who needs a notice.

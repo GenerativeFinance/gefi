@@ -212,6 +212,16 @@ describe("recipient copies", () => {
     expect(await attempt([rest, p1, p2, mine, other20, mixed, elsewhere], ["mixed", "rest", "elsewhere"])).toEqual(["withheld_value_derivable", ["p1", "p2"]]);
   });
 
+  it("counts what the recipient already has from earlier copies", async () => {
+    const sections = [{ id: "s", title: "S", figureIds: weeks.map(w => w.id), showTotal: false }], rest = weeks.slice(1).map(w => w.id);
+    const attempt = (earlier: string[]) => prepareCopy(project({ sections }), figures, { ...policy, allowedFigureIds: rest }, now, earlier);
+    expect((await attempt([])).status).toBe("prepared");
+    // The quarter, less twelve weeks, is the thirteenth.
+    expect(await attempt(["quarter"])).toEqual({ status: "refused", reason: "withheld_value_derivable", figureIds: ["week-1"] });
+    expect((await attempt(["quarter", "week-1"])).status).toBe("prepared");
+    expect((await attempt(["not-a-figure"])).status).toBe("prepared");
+  });
+
   it("refuses when there are too many small groups to check", async () => {
     // A ten by ten table of single people where only the row and column sums are shown.
     const people = Array.from({ length: 100 }, (_, i) => fig(`p${i}`, "1", { contributors: 1 }));
