@@ -96,6 +96,7 @@ The tests live in `platform/ci/tests`, so the existing `python-ci-tests` check c
 
 Each base lane stages a dedicated bundle in the runner temporary directory after its ordinary upload.
 The informational artifact is named `platform-intelligence-<lane>-attempt-<n>` and retained for seven days.
+`Platform / Required` does not download it: it holds a copy of the lane report of its own attempt.
 It contains the exact normalized `<lane>.json`, `coverage.json`, `failure-fingerprints.json`, and
 `artifact-manifest.json`. The publisher reads only the normalized lane report and limits it to 64 MiB.
 Coverage uses the lane's existing required check names. Counted checks with missing counts, zero passes,
