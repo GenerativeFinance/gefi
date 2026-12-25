@@ -75,6 +75,10 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
       case "project":
         // Creation, archiving and grants name members and their permissions: the administrators' view (#1276).
         return admin;
+      case "member":
+      case "invitation":
+        // The same readers as GET /v1/members and /v1/invitations.
+        return admin;
       case "organization":
         return id === actor.organizationId;
       case "model":

@@ -258,8 +258,7 @@ current server-side membership, not the demo identity.
 Today's complete route allowlist is in `authorization.ts`. Known reads require
 membership. Model/tool mutations require owner/admin/analyst/developer. Federation
 administration requires owner/admin/developer. User credentials cannot submit
-participant updates. Organization provisioning and membership/role administration
-are not public API routes. Unknown routes/methods default to denial; future feature
+participant updates. Organization provisioning is not a public API route. Unknown routes/methods default to denial; future feature
 modules must register a reviewed policy instead of acquiring blanket access.
 
 For isolated tests/demos, memory must be explicitly injected or `{mode:"demo"}`
@@ -284,11 +283,39 @@ the same transaction. Only owners and admins see those events in `GET /v1/audit`
   a project that does not exist.
 - `grant_exceeds_actor` covers permissions the caller's own grant lacks, and an expiry later than the caller's own.
 - `last_project_administrator` refuses a change that would leave no active owner or admin with a grant that never expires.
-  Archiving the project needs no successor. Disabling a user or changing a role happens outside these routes and is not
-  checked: if the last such person is lost that way, an operator has to add a grant.
+  Archiving the project needs no successor. The member routes below do not refuse for this reason, and name the project
+  instead. An operator then has to add a grant, as after disabling a user.
 - These routes run in `Repository.administer`, which may write projects and grants. The ordinary transaction still
   refuses them, and neither may write memberships or users.
-- Members, roles and invitations are not implemented yet (#1276, second part).
+
+### Members and invitations (#1276)
+
+Owners and admins manage who belongs to the organisation. There is no open sign-up: an account is created only when an
+invited person first signs in (owner decision, 24 December 2026).
+
+| Route | Effect | Refusals |
+| --- | --- | --- |
+| `GET /v1/members` | Current members with email, name and role | |
+| `PUT /v1/members/:userId`, `{role}` | Changes the role from the next request on | 400 `validation_failed`; 403 `role_exceeds_actor`; 404 `not_found`; 409 `last_owner_required` |
+| `POST /v1/members/:userId/removal` | Ends the membership, every project grant and every browser session in one transaction | 403 `role_exceeds_actor`; 404 `not_found`; 409 `last_owner_required` |
+| `GET /v1/invitations` | Every invitation with its status: `open`, `accepted`, `revoked` or `expired` | |
+| `POST /v1/invitations`, `{email, role}` | 201 with a token, shown once. It works once, for 7 days. | 400 `validation_failed`; 403 `role_exceeds_actor`; 409 `already_member`, `invitation_open` |
+| `POST /v1/invitations/:invitationId/revocations` | Withdraws an invitation nobody has used | 403 `role_exceeds_actor`; 404 `not_found`; 409 `invitation_used` |
+| `POST /v1/invitations/acceptances`, `{token}` | 201: the signed-in person joins with the invited role | 400 `validation_failed`; 403 `invitation_identity_mismatch`, `account_unavailable`; 404 `not_found`; 409 `invitation_used`, `invitation_expired`, `invitation_revoked`, `already_member`, `email_in_use` |
+
+- **Accepting** is the one route for a signed-in person who is not a member. It needs no browser session, because opening
+  one needs a membership. The identity provider must have proved the invited address (`email_verified`). GitHub tokens
+  never do, so nobody joins with one. The account is then bound to the verified issuer and subject, not to the address.
+- **`email_in_use`:** the address belongs to an account with another identity. It is never handed over; an operator decides.
+- **GeFi sends no email.** The administrator passes the link on. PostgreSQL stores only the SHA-256 of the token.
+- An invitation stops working when its inviter can no longer give that role.
+- `role_exceeds_actor`: only an owner may invite, change or remove an owner. `last_owner_required` counts owners who are
+  not disabled.
+- A removal or role change is never refused because of projects. The answer lists `projectsWithoutAdministrator`.
+- **A removed member keeps a row** with the role `removed` and `removed_at`. No version of the API accepts that role, so an
+  older one refuses the person after a rollback too. Inviting them again reopens the row, but not their grants or sessions.
+- Audit events name people by user id only, because an audit event is never deleted.
+- These routes run in `Repository.administerMembers`. No other transaction may write memberships or invitations.
 
 ### Access review
 

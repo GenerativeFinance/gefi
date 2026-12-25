@@ -13,7 +13,7 @@ import { createApp } from "../../../apps/api/src/index";
 // #1517: one access review over two fixture organisations with similarly named projects. Fictional people only.
 const url = process.env.TEST_ACCESS_REVIEW_DATABASE_URL;
 const org = randomUUID(), other = randomUUID();
-const names = ["owner", "contractor", "dormant", "reviewer", "regulator", "disabled", "unlinked", "outsider"] as const;
+const names = ["owner", "contractor", "dormant", "reviewer", "regulator", "disabled", "unlinked", "outsider", "left"] as const;
 type Person = typeof names[number];
 const ids = Object.fromEntries(names.map(name => [name, randomUUID()])) as Record<Person, string>;
 const day = 86_400_000, ago = (days: number) => new Date(Date.now() - days * day).toISOString(), ahead = (days: number) => ago(-days);
@@ -41,6 +41,7 @@ describe.skipIf(!url)("access review against PostgreSQL", () => {
     }
     const roles: [Person, string][] = [["owner", "owner"], ["contractor", "admin"], ["dormant", "analyst"], ["reviewer", "reviewer"], ["regulator", "regulator"], ["disabled", "analyst"], ["unlinked", "viewer"]];
     for (const [name, role] of roles) await db`insert into memberships(organization_id,user_id,role) values(${org},${ids[name]},${role})`;
+    await db`insert into memberships(organization_id,user_id,role,removed_at) values(${org},${ids.left},'removed',${ago(2)})`;
     await db`insert into memberships(organization_id,user_id,role) values(${other},${ids.outsider},'owner'),(${other},${ids.owner},'analyst')`;
     for (const [organization, id, name, archived] of [[org, "bridge", "Harbour Bridge", null], [org, "bridge-2", "harbour-bridge", null], [org, "closed", "Closed", ago(1)],
       [org, "temporary", "Temporary", null], [other, "bridge", "Harbour bridge", null]] as const) {
@@ -71,6 +72,7 @@ describe.skipIf(!url)("access review against PostgreSQL", () => {
     expect(flags("reviewer")).toEqual([["no_recorded_activity"], [["bridge", ["expires_soon"]]]]);
     expect(flags("regulator")).toEqual([["no_recorded_activity"], [["bridge", ["external_without_expiry"]]]]);
     expect(flags("disabled")).toEqual([["disabled_with_grants", "no_recorded_activity"], [["bridge", []]]]);
+    expect(person("left")).toBeUndefined(); // Removed from the organisation.
     expect(flags("unlinked")).toEqual([["no_linked_identity", "no_recorded_activity"], []]);
     expect(body.review.projects).toEqual([
       { projectId: "bridge", name: "Harbour Bridge", similarlyNamed: ["bridge-2"], findings: ["similar_name"] },
