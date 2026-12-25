@@ -621,7 +621,22 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    checks.extend(postgres_checks())
+    # The database suites mostly wait for servers to start and stop, so the compiler, lint and production build run beside
+    # them. On a slow runner the job was cancelled at its limit during the build, after every suite had passed. These
+    # three stay one after the other: the build writes files the web package's typecheck reads.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        compiled = pool.map(lambda entry: command_check(*entry), (
+            ("typescript-typecheck", ["pnpm", "typecheck"]),
+            ("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
+            ("platform-build", ["pnpm", "build"])))
+        checks += database_checks()
+        checks += compiled
+    return write_report("typescript", checks)
+
+
+def database_checks():
+    """The PostgreSQL suites and the three suites that run after them, in report order."""
+    checks = postgres_checks()
     replay_suite = "financial-replay-consumer.test.mts"
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../ci/tests/" + replay_suite])
@@ -644,10 +659,7 @@ def typescript():
     checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
                            "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
                           failures.from_output(output)))
-    checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
-               command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
-               command_check("platform-build", ["pnpm", "build"])]
-    return write_report("typescript", checks)
+    return checks
 
 
 def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):
