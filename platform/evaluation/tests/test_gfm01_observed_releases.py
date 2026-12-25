@@ -120,3 +120,14 @@ class Gfm01ObservedReleaseTests(unittest.TestCase):
                 inner = request.get('nowcast', request)
                 inner['requestedAssurance'] = 'proof_required'
                 outputs.validate(call(request))
+
+    def test_examples_replay_and_match_the_hand_checked_estimate(self):
+        directory = Path(__file__).resolve().parents[2] / 'services/quant-engine/declarations'
+        for version, call in [(NOWCAST_VERSION, nowcast_observed), (CALENDAR_VERSION, nowcast_observed_calendar),
+                              (FACTOR_VERSION, factor_nowcast_observed)]:
+            with self.subTest(version=version):
+                example = json.loads((directory / f'{version}-example.json').read_bytes())
+                output = call(deepcopy(example['input']))
+                self.assertEqual(output, example['output'])
+                if version != FACTOR_VERSION:  # the 'original' case of the shared matrix above
+                    self.assertEqual(output.get('forecast', output)['estimate'], '12.550000000000')

@@ -16,8 +16,11 @@ origin remains unavailable to the calculation. An invalid later record still
 fails tape validation. The common refusal fields use the zero-based row index
 (`releases.<i>.geography` or `releases.<i>.period`).
 
-This policy serves observed releases. A forward-looking survey needs its own
-declared convention and owner approval before use. Data rights and authenticated
+This policy serves observed releases. A survey value counts as known from its
+publication date, not from the date of the survey (owner decision of 24 December
+2026, recorded on #1759), so `publishedAt` carries the publication date. A survey
+published before its reference month is still refused: these versions have no
+convention for forward-looking values. Data rights and authenticated
 publication timestamps remain requirements of the calling workflow. No
 production registration, release, or additional forecast qualification is
 implied. Legacy producers, declarations and evaluation receipts remain pinned

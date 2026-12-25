@@ -148,6 +148,13 @@ class MacroFreshnessTests(unittest.TestCase):
             missing = deepcopy(example['input']); del missing.get('nowcast', missing)['maxAgeDays']
             self.assertFalse(Draft202012Validator(declaration['inputSchema']).is_valid(missing))
 
+    def test_examples_replay(self):
+        for version, run in ((NOWCAST_VERSION, nowcast_with_freshness), (FACTOR_VERSION, factor_nowcast_with_freshness),
+                             (CALENDAR_VERSION, nowcast_calendar_with_freshness)):
+            with self.subTest(version=version):
+                example = json.loads((DECLARATIONS / f'{version}-example.json').read_text())
+                self.assertEqual(json.loads(json.dumps(run(deepcopy(example['input'])))), example['output'])
+
 
 if __name__ == '__main__':
     unittest.main()
