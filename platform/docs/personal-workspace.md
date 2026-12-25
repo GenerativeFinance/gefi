@@ -13,8 +13,8 @@ may be entered anywhere. The owner answered the eight questions below on 25 Dec 
 | Cookie sign-in for a person without an organization: `apps/web/src/lib/google-session.ts` | Built and tested with a simulated Google and a simulated owner API. Never run against Google |
 | Pages: `/workspace/personal`, `/sign-in` | Built. Erasing a run is in the API and has no button on the page yet |
 
-A screen that cannot reach the personal routes must say that saving is not offered on this deployment. It must never show
-"Saved to My workspace" without a server record.
+A screen says that saving is not offered only when the deployment answered so. When the service did not answer, it says that
+My workspace could not be checked and offers to check again. It never shows "Saved to My workspace" without a server record.
 
 ## Scope
 
@@ -84,6 +84,7 @@ belongs in the #1287 review.
 |---|---|---|
 | `authenticated_mode_required` | 409 | Demo mode. Nothing private is stored |
 | `personal_workspace_unavailable` | 503 | No durable store on this deployment |
+| `personal_store_failed` | 503 | The store refused or failed for this request. Nothing was stored; the same request may work later |
 | `personal_workspace_not_offered` | 403 | The switch is off, or the deployment runs in production mode |
 | `workspace_limit_reached` | 403 | The cap is reached |
 | `session_required`, `session_revoked` | 401 | Sign in again |

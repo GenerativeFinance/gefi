@@ -474,13 +474,13 @@ describe("the guard of /v1/personal", () => {
     const { call, store } = setup();
     store.control.failAudit = true;
     const refused = await call("POST", "/v1/personal/workspace", "Bearer gho_A", { noticeVersion: NOTICE_VERSION });
-    expect([refused.status, refused.json]).toEqual([503, { error: "personal_workspace_unavailable" }]);
+    expect([refused.status, refused.json]).toEqual([503, { error: "personal_store_failed" }]);
     expect(store.person("github|9001").workspace).toBeNull();
     store.control.failAudit = false;
     expect((await call("POST", "/v1/personal/workspace", "Bearer gho_A", { noticeVersion: NOTICE_VERSION })).status).toBe(201);
     store.control.failAudit = true;
     const save1 = await call("POST", "/v1/personal/runs", "Bearer gho_A", save());
-    expect([save1.status, save1.json]).toEqual([503, { error: "personal_workspace_unavailable" }]);
+    expect([save1.status, save1.json]).toEqual([503, { error: "personal_store_failed" }]);
     expect(save1.text).not.toContain("RUN-0001");
     expect(store.person("github|9001").runs).toEqual([]);
     // Reading still works: a read writes no event.

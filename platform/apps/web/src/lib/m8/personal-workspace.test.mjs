@@ -63,6 +63,11 @@ test("state mapping: what each answer means for the page", () => {
     assert.equal(outcome.kind, "refused", code);
     assert.match(outcome.reason, /Nothing (new )?was saved/, code);
   }
+  // A store that failed for one save: named by the service, so nothing was stored. Reading says "could not answer", not "no store".
+  const failed = personalOutcome("write", 503, "personal_store_failed");
+  assert.equal(failed.kind, "refused");
+  assert.match(failed.reason, /Nothing was saved\. You can try again\./);
+  assert.equal(personalOutcome("workspace", 503, "personal_store_failed").reason, "The workspace service could not answer just now.");
   assert.equal(kind("write", 400, "invalid_request"), "refused");
   assert.equal(kind("write", 413, "payload_too_large"), "refused");
   // Anything else is not confirmed. For a write the page says a record may or may not be stored.
@@ -92,7 +97,7 @@ const asked = (status, code) => personalOutcome("workspace", status, code);
 const STANDING = [[409, "authenticated_mode_required"], [503, "personal_workspace_unavailable"], [403, "personal_workspace_not_offered"],
   [403, "workspace_limit_reached"], [503, "runtime_not_configured"], [404, ""], [403, ""], [403, "membership_required"], [409, ""]];
 /** No answer, or one that says nothing about the offer. */
-const NOT_ANSWERED = [asked(503, "control_api_unavailable"), asked(503, ""), asked(503, "something_new"), asked(500, ""), asked(502, ""), asked(504, ""),
+const NOT_ANSWERED = [asked(503, "control_api_unavailable"), asked(503, "personal_store_failed"), asked(503, ""), asked(503, "something_new"), asked(500, ""), asked(502, ""), asked(504, ""),
   asked(429, ""), { kind: "unconfirmed", status: null, reason: "My workspace could not be read just now. Nothing is shown rather than something out of date." }];
 
 test("title, reason and Check again agree: a service that did not answer is not called unavailable, and a standing answer is not worded as an outage", () => {
@@ -379,8 +384,13 @@ test("the fake owner over HTTP: every answer fits the shared shapes, through the
       assert.equal((await listRuns(undefined, who)).kind, "not_offered");
     }
   }
+  // A store that fails for a while: a save is refused with nothing stored, and reading can be tried again.
+  fake.owner.setMode("store_failed");
+  const failed = await saveRun(at(0.08), true, undefined, personalKeys(storage()), a);
+  assert.deepEqual([failed.kind, failed.code], ["refused", "personal_store_failed"]);
+  assert.equal(askingAgainCanHelp(closedRefusal(await readWorkspace(undefined, a))), true);
   fake.owner.setMode("on");
-  assert.equal((await listRuns(undefined, a)).data.runs.length, 2, "nothing was stored while saving was not offered");
+  assert.equal((await listRuns(undefined, a)).data.runs.length, 2, "nothing was stored while saving was not offered or failed");
 
   // Every answer seen above, against the shared shapes.
   assert.ok(answers.length > 60);
@@ -402,7 +412,7 @@ test("the fake owner over HTTP: every answer fits the shared shapes, through the
     seen.add(body.error);
   }
   for (const code of ["session_required", "not_found", "version_conflict", "unchanged_inputs", "notice_required", "idempotency_conflict",
-    "personal_workspace_not_offered", "personal_workspace_unavailable", "authenticated_mode_required"]) assert.ok(seen.has(code), `${code} was exercised`);
+    "personal_workspace_not_offered", "personal_workspace_unavailable", "personal_store_failed", "authenticated_mode_required"]) assert.ok(seen.has(code), `${code} was exercised`);
   assert.deepEqual(Object.keys(PEOPLE), ["person-a", "person-b"]);
 });
 

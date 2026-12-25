@@ -147,8 +147,10 @@ function FirstVisit({ view, onCreated, onRefusal }: { view: PersonalView; onCrea
     if (outcome.kind === "ok") return onCreated(outcome.data);
     if (outcome.kind === "signed_out" || outcome.kind === "not_offered") return onRefusal(outcome);
     if (outcome.kind === "unconfirmed") return setProblem("My workspace was not confirmed as created: the request was cut off or the answer could not be read. Choosing Create again is safe, because there is one workspace for each person.");
-    setProblem(outcome.kind === "refused" && outcome.code === "notice_required"
+    const code = outcome.kind === "refused" ? outcome.code : "";
+    setProblem(code === "notice_required"
       ? "My workspace was not created: the synthetic-data notice has changed since this page was loaded. Reload the page and read the notice."
+      : code === "personal_store_failed" ? "My workspace was not created: the workspace service could not store it just now. You can choose Create again."
       : "My workspace was not created: the workspace service refused the request.");
   }
   return (

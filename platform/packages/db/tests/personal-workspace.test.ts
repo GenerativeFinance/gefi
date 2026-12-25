@@ -1106,7 +1106,7 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
       CREATE TRIGGER pw_fixture_refuse_audit BEFORE INSERT ON audit_events FOR EACH ROW EXECUTE FUNCTION pw_fixture_refuse_audit()`);
     try {
       const failed = await call("POST", "/v1/personal/runs", "Bearer gho_A", saveBody({ ...SIX, "A-01": 31 }));
-      expect([failed.status, failed.json]).toEqual([503, { error: "personal_workspace_unavailable" }]);
+      expect([failed.status, failed.json]).toEqual([503, { error: "personal_store_failed" }]);
       expect(failed.text).not.toMatch(/RUN-|recordId/);
       const version = await call("POST", "/v1/personal/runs", "Bearer gho_A", saveBody({ ...SIX, "A-01": 32 }, { runId: "RUN-0001", version: 2 }));
       expect(version.status).toBe(503);
@@ -1722,14 +1722,14 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
       CREATE TRIGGER pw_fixture_refuse_report_audit BEFORE INSERT ON audit_events FOR EACH ROW EXECUTE FUNCTION pw_fixture_refuse_report_audit()`);
     try {
       const saved = await call("POST", "/v1/personal/reports", "Bearer gho_P", draft("RUN-0002", 1));
-      expect([saved.status, saved.json]).toEqual([503, { error: "personal_workspace_unavailable" }]);
+      expect([saved.status, saved.json]).toEqual([503, { error: "personal_store_failed" }]);
       expect(saved.text).not.toMatch(/RPT-|recordId/);
       const version = await call("POST", "/v1/personal/reports/RPT-0001/versions", "Bearer gho_P", { ...draft("RUN-0002", 1), basedOn: 3 });
-      expect([version.status, version.json]).toEqual([503, { error: "personal_workspace_unavailable" }]);
+      expect([version.status, version.json]).toEqual([503, { error: "personal_store_failed" }]);
       const check = await call("POST", "/v1/personal/reports/RPT-0001/versions/2/self-check", "Bearer gho_Q", CHECKS);
-      expect([check.status, check.json]).toEqual([503, { error: "personal_workspace_unavailable" }]);
+      expect([check.status, check.json]).toEqual([503, { error: "personal_store_failed" }]);
       const erasure = await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_Q", ERASE);
-      expect([erasure.status, erasure.json]).toEqual([503, { error: "personal_workspace_unavailable" }]);
+      expect([erasure.status, erasure.json]).toEqual([503, { error: "personal_store_failed" }]);
       expect([await rowsOfPerson(P), await rowsOfPerson(Q), (await admin`select count(*)::int as n from audit_events where organization_id = ${REPORT_ORG}`)[0]!.n]).toEqual(before);
       // Reading writes no event and still works; the unchecked version is still unchecked and the run still holds its figures.
       expect((await call("GET", "/v1/personal/reports/RPT-0001", "Bearer gho_Q")).json.reports.map((report: ReportVersionView) => report.export))

@@ -113,9 +113,9 @@ export function registerPersonalRoutes(app: Hono<AppEnv>, { repository, tenantId
       // The sign-in already opened a session (personal or organisation); the database refused the second. Nothing was stored.
       else if ((error as Error)?.message === "personal_sign_in_already_used") refuse(409, "sign_in_already_used");
       // The store refused or failed, for example the audit event could not be written. Nothing was saved, and the
-      // answer says so in place of the handler's.
+      // answer says so in place of the handler's. It is not "no store on this deployment": the next request may work.
       else if ((PERSONAL_STORE_ERRORS as readonly string[]).includes((error as Error)?.message) || /^[0-9A-Z]{5}$/.test((error as { code?: string })?.code ?? ""))
-        refuse(503, "personal_workspace_unavailable");
+        refuse(503, "personal_store_failed");
       else throw error;
     } finally {
       states.delete(c);

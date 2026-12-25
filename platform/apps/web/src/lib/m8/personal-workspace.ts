@@ -70,6 +70,7 @@ const SAVE_REFUSALS: Partial<Record<PersonalErrorCode, string>> = {
   unchanged_inputs: "These inputs equal the latest saved version, so there is nothing new to save. Nothing was saved.",
   notice_required: "The synthetic-data notice has changed since this page was loaded. Reload the page, read the notice and save again. Nothing was saved.",
   run_limit_reached: "My workspace keeps at most 200 saved versions and that limit is reached. Nothing was saved.",
+  personal_store_failed: "The workspace service could not store this just now. Nothing was saved. You can try again.",
 };
 
 /** Why this deployment does not offer saving. One sentence, no promise that it will change. */
@@ -96,7 +97,7 @@ export function personalOutcome(kind: Kind, status: number, code: string): Refus
   const known = Object.hasOwn(PERSONAL_ERRORS, code) ? (code as PersonalErrorCode) : null;
   if (known && NOT_OFFERED_CODES.includes(known)) return { kind: "not_offered", status, code, reason: notOfferedReason(status, code) };
   const refusal = known && kind === "write" ? SAVE_REFUSALS[known] : undefined;
-  if (refusal && status === 409) return { kind: "refused", status, code, reason: refusal };
+  if (known && refusal && status === PERSONAL_ERRORS[known]) return { kind: "refused", status, code, reason: refusal };
   // A write that ended in a 503 the service did not name (the proxy timed out, or a gateway answered) may have
   // reached the service before the answer was lost, so it is not confirmed either way. Only a named refusal, or a
   // website with no service behind it (nothing was forwarded), says that nothing was stored.

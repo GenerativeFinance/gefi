@@ -130,6 +130,8 @@ export const PERSONAL_ERRORS = {
   authenticated_mode_required: 409,
   /** The deployment has no durable store for personal workspaces. */
   personal_workspace_unavailable: 503,
+  /** The store refused or failed for this one request. Nothing was stored, and the same request may work later. */
+  personal_store_failed: 503,
   /** The deployment has not switched personal workspaces on, or runs in production mode. */
   personal_workspace_not_offered: 403,
   workspace_limit_reached: 403,

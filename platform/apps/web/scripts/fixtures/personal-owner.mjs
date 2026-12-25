@@ -21,6 +21,7 @@ export const MODES = {
   on: null,
   demo: [409, "authenticated_mode_required"],
   no_store: [503, "personal_workspace_unavailable"],
+  store_failed: [503, "personal_store_failed"],
   off: [403, "personal_workspace_not_offered"],
 };
 

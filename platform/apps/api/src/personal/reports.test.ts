@@ -629,7 +629,7 @@ describe("the audit trail", () => {
     for (const [method, path, body] of [["POST", "/v1/personal/reports", draft("RUN-0001", 1)], ["POST", "/v1/personal/reports/RPT-0001/versions", { ...draft("RUN-0001", 1), basedOn: 1 }],
       ["POST", "/v1/personal/reports/RPT-0001/versions/1/self-check", CHECKS], ["POST", "/v1/personal/runs/RUN-0001/erasure", ERASE]] as const) {
       const answer = await call(method, path, "Bearer gho_A", body);
-      expect([answer.status, answer.json], path).toEqual([503, { error: "personal_workspace_unavailable" }]);
+      expect([answer.status, answer.json], path).toEqual([503, { error: "personal_store_failed" }]);
       expect(answer.text, path).not.toMatch(/RPT-|recordId|erased/);
       expect([JSON.stringify(store.person("github|9001")), store.audit.length], path).toEqual([stored, events]);
     }
