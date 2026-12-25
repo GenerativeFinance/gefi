@@ -195,9 +195,10 @@ describe("modelDisplayLabel", () => {
     expect(() => modelDisplayLabel({ ...entry("reference_studies_only"), latestExperimentOutcome: "passed" })).toThrow(/disagrees/);
   });
 
-  it("carries the #1255 part 1 reference and does not record an answer or a default early", () => {
+  it("carries the owner's #1255 part 1 answer, and any other state would need its own record", () => {
     expect(MODEL_LABEL_DECISION.issue).toBe(1255);
     expect(MODEL_LABEL_DECISION.part).toBe(1);
+    expect(MODEL_LABEL_DECISION.state).toBe("answered");
     if (MODEL_LABEL_DECISION.state === "answered") expect(MODEL_LABEL_DECISION.reference).toMatch(/^https:\/\/github\.com\/GenerativeFinance\/gefi\/issues\/1255#issuecomment-\d+$/);
     else if (MODEL_LABEL_DECISION.state === "default applied, not decided") {
       // The register's rule (decisions.md): a default may be recorded on its date, not only after it, and cites #1250.

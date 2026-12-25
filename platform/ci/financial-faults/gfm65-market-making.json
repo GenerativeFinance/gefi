@@ -1,0 +1,613 @@
+{
+  "model": "GF-M65",
+  "module": "gefi_quant/market_making.py",
+  "producerVersion": "avellaneda-stoikov-replay-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "market_making.py",
+      "old": "mid - inventory * gamma",
+      "new": "mid - inventory * gamma",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "reservation-sign",
+      "rule": "holding stock lowers the price",
+      "file": "market_making.py",
+      "old": "mid - inventory * gamma",
+      "new": "mid + inventory * gamma",
+      "expectedFailingTests": [
+        "test_m65_market_making_stochastic.StochasticMarketMakingTests.test_inventory_skew_reduces_terminal_inventory_dispersion"
+      ]
+    },
+    {
+      "id": "spread-no-variance",
+      "rule": "the spread widens with volatility",
+      "file": "market_making.py",
+      "old": "spread = gamma * sigma * sigma * tau + ",
+      "new": "spread = ",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_price_jump_with_delayed_cancel_rejects_self_cross_and_shows_stale_fill",
+        "test_m65_market_making.MarketMakingTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "spread-no-liquidity",
+      "rule": "the spread widens when trading is thin",
+      "file": "market_making.py",
+      "old": " + (2 / gamma) * math.log1p(gamma / k)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_price_jump_with_delayed_cancel_rejects_self_cross_and_shows_stale_fill",
+        "test_m65_market_making.MarketMakingTests.test_reference_cases",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_new_buy_quote_never_meets_an_own_sell_quote",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_no_quote_at_a_price_of_zero",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "time-left-negative",
+      "rule": "no time is left after the horizon",
+      "file": "market_making.py",
+      "old": "max(float(p[\"horizon\"] - now), 0.0)",
+      "new": "float(p[\"horizon\"] - now)",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: quotes are refreshed only before the horizon, so the time left is always above zero. Acceptance is the owner's decision"
+    },
+    {
+      "id": "bid-rounded-up",
+      "rule": "a buy price is rounded down",
+      "file": "market_making.py",
+      "old": "_round(reservation - spread / 2, p[\"tick\"], False)",
+      "new": "_round(reservation - spread / 2, p[\"tick\"], True)",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_reference_cases",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_new_buy_quote_never_meets_an_own_sell_quote",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_no_quote_at_a_price_of_zero",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "ask-rounded-down",
+      "rule": "a sell price is rounded up",
+      "file": "market_making.py",
+      "old": "_round(reservation + spread / 2, p[\"tick\"], True)",
+      "new": "_round(reservation + spread / 2, p[\"tick\"], False)",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_price_jump_with_delayed_cancel_rejects_self_cross_and_shows_stale_fill",
+        "test_m65_market_making.MarketMakingTests.test_reference_cases",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_older_of_two_equal_quotes_fills_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "minimum-spread",
+      "rule": "quotes are at least one tick apart",
+      "file": "market_making.py",
+      "old": "            ask = bid + p[\"tick\"]",
+      "new": "            pass",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: inputs are at most 1,000,000, so each quote is at least 0.0000006 from the reservation price. That is more than the rounding error at any allowed price, so the sell price always rounds to a higher tick than the buy price. Acceptance is the owner's decision"
+    },
+    {
+      "id": "latency-ignored",
+      "rule": "cancelling takes time",
+      "file": "market_making.py",
+      "old": "q[\"cancelAt\"] = now + latency",
+      "new": "q[\"cancelAt\"] = now",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_price_jump_with_delayed_cancel_rejects_self_cross_and_shows_stale_fill",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_later_price_is_taken_after_exactly_the_set_time",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_new_buy_quote_never_meets_an_own_sell_quote",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_older_of_two_equal_quotes_fills_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_quote_ends_at_its_cancel_time",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "cancel-boundary",
+      "rule": "a quote ends at its cancel time",
+      "file": "market_making.py",
+      "old": "q[\"cancelAt\"] <= now:",
+      "new": "q[\"cancelAt\"] < now:",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_quote_ends_at_its_cancel_time"
+      ]
+    },
+    {
+      "id": "cancel-restarted",
+      "rule": "a second quote does not delay the first cancel",
+      "file": "market_making.py",
+      "old": "            if q[\"cancelAt\"] is None:\n",
+      "new": "            if True:\n",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_quote_ends_at_its_cancel_time"
+      ]
+    },
+    {
+      "id": "bid-limit",
+      "rule": "buying stays within the stock limit",
+      "file": "market_making.py",
+      "old": "inventory + live_bids + p[\"size\"] > p[\"limit\"]",
+      "new": "inventory + p[\"size\"] > p[\"limit\"]",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "bid-limit-boundary",
+      "rule": "stock may reach the limit",
+      "file": "market_making.py",
+      "old": "inventory + live_bids + p[\"size\"] > p[\"limit\"]",
+      "new": "inventory + live_bids + p[\"size\"] >= p[\"limit\"]",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_one_sided_fills_hit_inventory_saturation",
+        "test_m65_market_making.MarketMakingTests.test_price_jump_with_delayed_cancel_rejects_self_cross_and_shows_stale_fill",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_new_buy_quote_never_meets_an_own_sell_quote",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "ask-limit",
+      "rule": "selling stays within the stock limit",
+      "file": "market_making.py",
+      "old": "inventory - live_asks - p[\"size\"] < -p[\"limit\"]",
+      "new": "inventory - p[\"size\"] < -p[\"limit\"]",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first"
+      ]
+    },
+    {
+      "id": "ask-limit-boundary",
+      "rule": "stock may reach the negative limit",
+      "file": "market_making.py",
+      "old": "inventory - live_asks - p[\"size\"] < -p[\"limit\"]",
+      "new": "inventory - live_asks - p[\"size\"] <= -p[\"limit\"]",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "price-zero",
+      "rule": "a price is above zero",
+      "file": "market_making.py",
+      "old": "if price <= 0:",
+      "new": "if price < 0:",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_no_quote_at_a_price_of_zero"
+      ]
+    },
+    {
+      "id": "cross-bid",
+      "rule": "a buy quote does not meet an own sell quote",
+      "file": "market_making.py",
+      "old": "any(price >= o for o in opposite)",
+      "new": "any(price > o for o in opposite)",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_new_buy_quote_never_meets_an_own_sell_quote"
+      ]
+    },
+    {
+      "id": "cross-ask",
+      "rule": "a sell quote does not meet an own buy quote",
+      "file": "market_making.py",
+      "old": "any(price <= o for o in opposite)",
+      "new": "any(price < o for o in opposite)",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_variants_and_determinism"
+      ]
+    },
+    {
+      "id": "touch-as-through",
+      "rule": "an equal price fills under the touch rule",
+      "file": "market_making.py",
+      "old": "(q[\"price\"] <= e[\"price\"] if ours == \"ask\"",
+      "new": "(q[\"price\"] < e[\"price\"] if ours == \"ask\"",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_later_price_is_taken_after_exactly_the_set_time",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_older_of_two_equal_quotes_fills_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_trade_smaller_than_the_quote"
+      ]
+    },
+    {
+      "id": "touch-bid",
+      "rule": "an equal price fills a buy quote under the touch rule",
+      "file": "market_making.py",
+      "old": "else q[\"price\"] >= e[\"price\"]) if policy",
+      "new": "else q[\"price\"] > e[\"price\"]) if policy",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule"
+      ]
+    },
+    {
+      "id": "through-ask",
+      "rule": "an equal price does not fill under the through rule",
+      "file": "market_making.py",
+      "old": "else (q[\"price\"] < e[\"price\"] if",
+      "new": "else (q[\"price\"] <= e[\"price\"] if",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_reference_cases",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule"
+      ]
+    },
+    {
+      "id": "through-bid",
+      "rule": "an equal price does not fill a buy quote under the through rule",
+      "file": "market_making.py",
+      "old": "else q[\"price\"] > e[\"price\"]))]",
+      "new": "else q[\"price\"] >= e[\"price\"]))]",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule"
+      ]
+    },
+    {
+      "id": "fill-side",
+      "rule": "a buyer takes the sell quote",
+      "file": "market_making.py",
+      "old": "ours = \"ask\" if e[\"side\"] == \"buy\" else \"bid\"",
+      "new": "ours = \"ask\" if e[\"side\"] == \"sell\" else \"bid\"",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_one_sided_fills_hit_inventory_saturation",
+        "test_m65_market_making.MarketMakingTests.test_price_jump_with_delayed_cancel_rejects_self_cross_and_shows_stale_fill",
+        "test_m65_market_making.MarketMakingTests.test_reference_cases",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_later_price_is_taken_after_exactly_the_set_time",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_older_of_two_equal_quotes_fills_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_trade_smaller_than_the_quote"
+      ]
+    },
+    {
+      "id": "worst-first",
+      "rule": "the best price fills first",
+      "file": "market_making.py",
+      "old": "q[\"price\"] if ours == \"ask\" else -q[\"price\"]",
+      "new": "-q[\"price\"] if ours == \"ask\" else q[\"price\"]",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "newest-first",
+      "rule": "the older of two equal quotes fills first",
+      "file": "market_making.py",
+      "old": ", q[\"postedAt\"]))",
+      "new": ", -q[\"postedAt\"]))",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_older_of_two_equal_quotes_fills_first"
+      ]
+    },
+    {
+      "id": "overfill",
+      "rule": "a trade fills no more than its quantity",
+      "file": "market_making.py",
+      "old": "qty = min(remaining, q[\"remaining\"])",
+      "new": "qty = q[\"remaining\"]",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_trade_smaller_than_the_quote"
+      ]
+    },
+    {
+      "id": "cash-sign",
+      "rule": "buying costs money",
+      "file": "market_making.py",
+      "old": "cash -= signed * q[\"price\"]",
+      "new": "cash += signed * q[\"price\"]",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_one_sided_fills_hit_inventory_saturation",
+        "test_m65_market_making.MarketMakingTests.test_price_jump_with_delayed_cancel_rejects_self_cross_and_shows_stale_fill",
+        "test_m65_market_making.MarketMakingTests.test_reference_cases",
+        "test_m65_market_making.MarketMakingTests.test_variants_and_determinism",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "fill-at-trade-price",
+      "rule": "a fill is at the quoted price",
+      "file": "market_making.py",
+      "old": "cash -= signed * q[\"price\"]",
+      "new": "cash -= signed * e[\"price\"]",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_one_sided_fills_hit_inventory_saturation",
+        "test_m65_market_making.MarketMakingTests.test_price_jump_with_delayed_cancel_rejects_self_cross_and_shows_stale_fill",
+        "test_m65_market_making.MarketMakingTests.test_reference_cases",
+        "test_m65_market_making.MarketMakingTests.test_variants_and_determinism",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_equal_price_fills_only_under_the_touch_rule",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "remaining-kept",
+      "rule": "a fill uses up the trade",
+      "file": "market_making.py",
+      "old": "q[\"remaining\"] -= qty; remaining -= qty",
+      "new": "q[\"remaining\"] -= qty",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_older_of_two_equal_quotes_fills_first",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_seller_takes_the_highest_quote_first"
+      ]
+    },
+    {
+      "id": "mid-from-trade",
+      "rule": "a trade does not move the middle price",
+      "file": "market_making.py",
+      "old": "\"midAtFill\": mid})",
+      "new": "\"midAtFill\": e[\"price\"]})",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "requote-at-horizon",
+      "rule": "no new quotes at the horizon",
+      "file": "market_making.py",
+      "old": "now < p[\"horizon\"]",
+      "new": "now <= p[\"horizon\"]",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_no_new_quotes_at_the_horizon"
+      ]
+    },
+    {
+      "id": "drawdown-from-last",
+      "rule": "the fall is from the highest value",
+      "file": "market_making.py",
+      "old": "max(peak, mark)",
+      "new": "mark",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_starting_stock_follows_the_price"
+      ]
+    },
+    {
+      "id": "initial-inventory-mark",
+      "rule": "starting stock is valued at the first price",
+      "file": "market_making.py",
+      "old": "p[\"cash\"] + p[\"inventory\"] * start_mid",
+      "new": "p[\"cash\"] + p[\"inventory\"] * final_mid",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_starting_stock_follows_the_price"
+      ]
+    },
+    {
+      "id": "capture-sign",
+      "rule": "spread earned on a sale is price less middle",
+      "file": "market_making.py",
+      "old": "(f[\"price\"] - f[\"midAtFill\"]) * f[\"quantity\"] for f in fills)",
+      "new": "(f[\"midAtFill\"] - f[\"price\"]) * f[\"quantity\"] for f in fills)",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_price_jump_with_delayed_cancel_rejects_self_cross_and_shows_stale_fill",
+        "test_m65_market_making.MarketMakingTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "markout-too-late",
+      "rule": "the later price is taken at the set time",
+      "file": "market_making.py",
+      "old": "if t <= horizon]",
+      "new": "if True]",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_later_price_is_taken_after_exactly_the_set_time"
+      ]
+    },
+    {
+      "id": "markout-early-boundary",
+      "rule": "a price exactly at the set time counts",
+      "file": "market_making.py",
+      "old": "if t <= horizon]",
+      "new": "if t < horizon]",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_reference_cases",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_later_price_is_taken_after_exactly_the_set_time"
+      ]
+    },
+    {
+      "id": "markout-assumed",
+      "rule": "a missing later price is reported",
+      "file": "market_making.py",
+      "old": "if horizon > marks[-1][0]:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_later_price_is_taken_after_exactly_the_set_time"
+      ]
+    },
+    {
+      "id": "adverse-sign",
+      "rule": "a rise after a sale is a cost",
+      "file": "market_making.py",
+      "old": "sign = 1 if f[\"side\"] == \"bid\" else -1",
+      "new": "sign = -1 if f[\"side\"] == \"bid\" else 1",
+      "expectedFailingTests": [
+        "test_m65_market_making.MarketMakingTests.test_reference_cases",
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_later_price_is_taken_after_exactly_the_set_time"
+      ]
+    },
+    {
+      "id": "fill-rate-suppressed",
+      "rule": "only posted quotes count in the fill rate",
+      "file": "market_making.py",
+      "old": "in (\"filled\", \"cancelled\", \"unfilled_at_end\"))\n",
+      "new": "in (\"filled\", \"cancelled\", \"unfilled_at_end\", \"suppressed_inventory_limit\"))\n",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_buyer_takes_the_cheapest_quote_first"
+      ]
+    },
+    {
+      "id": "initial-inventory-limit",
+      "rule": "starting stock is within the limit",
+      "file": "market_making.py",
+      "old": "        raise NumericalError(\"INITIAL_INVENTORY_LIMIT\", \"initialInventory\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "parameter-domain",
+      "rule": "the parameters are in range",
+      "file": "market_making.py",
+      "old": "        raise NumericalError(\"PARAMETER_DOMAIN\", \"market_making\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "event-limit",
+      "rule": "there are at most 20,000 events",
+      "file": "market_making.py",
+      "old": "<= 20_000",
+      "new": "<= 20_001",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "side-unknown",
+      "rule": "a trade has a known side",
+      "file": "market_making.py",
+      "old": "                raise NumericalError(\"TRADE_SIDE\", \"events.side\")",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "time-backwards",
+      "rule": "time does not go back",
+      "file": "market_making.py",
+      "old": " or row[\"time\"] < last[\"time\"]",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "same-sequence",
+      "rule": "a sequence number is used once",
+      "file": "market_making.py",
+      "old": "row[\"seq\"] <= last[\"seq\"]",
+      "new": "row[\"seq\"] < last[\"seq\"]",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "price-negative",
+      "rule": "an event price is above zero",
+      "file": "market_making.py",
+      "old": "row[\"price\"] <= 0 or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "variant-limit",
+      "rule": "there are at most eight variants",
+      "file": "market_making.py",
+      "old": "<= 8:",
+      "new": "<= 9:",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_variant_limits"
+      ]
+    },
+    {
+      "id": "variant-twice",
+      "rule": "a variant name is used once",
+      "file": "market_making.py",
+      "old": "v[\"id\"] in ids or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_variant_limits"
+      ]
+    },
+    {
+      "id": "fill-policy-unknown",
+      "rule": "the fill rule is known",
+      "file": "market_making.py",
+      "old": " or v[\"fillPolicy\"] not in FILL_POLICIES",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_variant_limits"
+      ]
+    },
+    {
+      "id": "latency-negative",
+      "rule": "a delay is not negative",
+      "file": "market_making.py",
+      "old": "            raise NumericalError(\"VARIANT_DOMAIN\", \"cancelLatencySeconds\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m65_quote_lifecycle.QuoteLifecycleTests.test_variant_limits"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "time-left-negative",
+      "minimum-spread",
+      "cancel-boundary",
+      "cancel-restarted",
+      "bid-limit",
+      "ask-limit",
+      "ask-limit-boundary",
+      "price-zero",
+      "cross-bid",
+      "touch-as-through",
+      "touch-bid",
+      "through-bid",
+      "worst-first",
+      "newest-first",
+      "overfill",
+      "remaining-kept",
+      "requote-at-horizon",
+      "drawdown-from-last",
+      "initial-inventory-mark",
+      "markout-too-late",
+      "markout-assumed",
+      "fill-rate-suppressed",
+      "initial-inventory-limit",
+      "parameter-domain",
+      "event-limit",
+      "side-unknown",
+      "time-backwards",
+      "same-sequence",
+      "price-negative",
+      "variant-limit",
+      "variant-twice",
+      "fill-policy-unknown",
+      "latency-negative"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_m65_quote_lifecycle",
+      "test_m65_market_making",
+      "test_m65_market_making_stochastic"
+    ]
+  }
+}
