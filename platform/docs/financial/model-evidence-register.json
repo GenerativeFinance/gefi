@@ -19,7 +19,7 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 150,
+    "declaredVersions": 192,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
@@ -49,6 +49,48 @@
           "version": "macro-factor-bridge-1.0.0",
           "file": "macro-factor-bridge-1.0.0.json",
           "sha256": "02199f3c07854c20d568373da37d2efe56a3b0d1bade3becf996592199a2b900",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "macro-factor-bridge-1.1.0",
+          "file": "macro-factor-bridge-1.1.0.json",
+          "sha256": "dd5d3241a24bf7a10f3d67aac7a52634a36994fe072e9184163a19f87575c50c",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "macro-factor-bridge-2.0.0",
+          "file": "macro-factor-bridge-2.0.0.json",
+          "sha256": "bda80442f3151dd9497e332ed60f12ab452f9fcdd2bfbf0c486c5b80b99ce19a",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "macro-nowcast-1.1.0",
+          "file": "macro-nowcast-1.1.0.json",
+          "sha256": "e0c5d1e35ad5c6d086ba212e78853e69523929cd1749a5ff2afc0d6e4681b702",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "macro-nowcast-2.0.0",
+          "file": "macro-nowcast-2.0.0.json",
+          "sha256": "053e5677a7cf0ba05c363dac0859c003e171766a83b8876a4b99c48186e9fe75",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "macro-release-calendar-1.1.0",
+          "file": "macro-release-calendar-1.1.0.json",
+          "sha256": "24cc639672872303e2f8d754de08cb7305af05905789790851b5669934b89429",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "macro-release-calendar-2.0.0",
+          "file": "macro-release-calendar-2.0.0.json",
+          "sha256": "02ce9ffc59b5329e86903bb3bd0eb20e494e783fd4f31d735700603ff2b14c8f",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -183,6 +225,13 @@
           "sha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "sentiment-calibration-1.0.0",
+          "file": "sentiment-calibration-1.0.0.json",
+          "sha256": "03a5660d6e9136278192d07069ed4b3683dd84afd7adc1fedf4424d19cb00374",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [],
@@ -211,6 +260,13 @@
           "version": "yield-curve-1.0.0",
           "file": "yield-curve-1.0.0.json",
           "sha256": "7bbbf40bda96045178dec14b25114ef61d72b75edadd7af3263c60871ad1ce00",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "yield-curve-forecast-1.0.0",
+          "file": "yield-curve-forecast-1.0.0.json",
+          "sha256": "9ddf470ed5da0ffd3086c7cce63f48aebf87523333144a810b140af9eff842f1",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -319,6 +375,13 @@
           "sha256": "2f961bd5a04eb5b5725396acabfa248d5983e2ffb20af993937b78e9196978c1",
           "relation": "no_registered_experiment",
           "importClosure": "not_pinned"
+        },
+        {
+          "version": "credit-oracle-bounded-1.0.0",
+          "file": "credit-oracle-bounded-1.0.0.json",
+          "sha256": "a167372b5d6757fefccc9ef3f8c43a198384e45edd7f761ed039a9fb64500e1c",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         },
         {
           "version": "credit-oracle-missing-1.0.0",
@@ -514,6 +577,20 @@
           "importClosure": "complete"
         },
         {
+          "version": "vendor-identity-eval-1.0.0",
+          "file": "vendor-identity-eval-alias-replay-1.0.0.json",
+          "sha256": "21602f59b876c9dc81fd51f6b33dc60ebc8d079f97dca298c5ee512b164f6c31",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "vendor-identity-eval-1.0.0",
+          "file": "vendor-identity-eval-merges-1.0.0.json",
+          "sha256": "d5533243ecaec9d41f9b8d3c736191b16bbb48c3c75b23db7328ac3ce72b9492",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "vendor-identity-review-1.0.0",
           "file": "vendor-identity-review-1.0.0.json",
           "sha256": "6637e73cc5119a9f90f88b242efb6c8cb82f5697b3e36efd25200b942a51cea5",
@@ -590,6 +667,13 @@
           "importClosure": "complete"
         },
         {
+          "version": "fraud-graph-escalation-1.0.0",
+          "file": "fraud-graph-escalation-1.0.0.json",
+          "sha256": "ea6edc89030c4ccf11e81e8495ea480ca2e28ed54e8d5021c3c1761507771f9d",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "fraud-graph-transaction-1.0.0",
           "file": "fraud-graph-transaction-1.0.0.json",
           "sha256": "d05b22fae614eabd344b08f3f74cf4252c515e9042d003e8b3dceb101283ff3e",
@@ -653,6 +737,41 @@
           "sha256": "c3578a9d0e8766666e4adde69e7d10fab66f8de2712debe498e40e103dcc4a2e",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "tm-grounding-eval-1.0.0",
+          "file": "tm-grounding-eval-1.0.0.json",
+          "sha256": "c0deb1664766494d5c6ec2c0747c1b51c40423ac7bcd0af8761fa52738d8b908",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "tm-grounding-eval-1.1.0",
+          "file": "tm-grounding-eval-1.1.0.json",
+          "sha256": "5412b9ee76b31fb0fe3dc638425722aa4e046e2b25ef4d88f69fc0733b8b1be8",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "tm-review-metrics-1.0.0",
+          "file": "tm-review-metrics-checker-robustness-1.0.0.json",
+          "sha256": "c67cfed5a3322bc4d77d249026b7fb06aefda46d3006a592c068801c736134c6",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "tm-review-metrics-1.0.0",
+          "file": "tm-review-metrics-review-log-1.0.0.json",
+          "sha256": "b2a335d1c0caaee6e3dfabca13827b0489d99fed1a421cec37518baee32816ec",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "tm-review-metrics-1.0.0",
+          "file": "tm-review-metrics-typology-1.0.0.json",
+          "sha256": "4ff62549851e37ccd6896bdab7cddf531ffa9826ce01129e53e8dd1e48135a01",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [],
@@ -688,6 +807,48 @@
           "version": "claim-anomaly-1.1.0",
           "file": "claim-anomaly-1.1.0.json",
           "sha256": "73123b23aa4bf77c0377d97e337a3b41c6dde6c7df925aa3534cb2a8ba9a2ee1",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "claim-image-eval-1.0.0",
+          "file": "claim-image-eval-hash-robustness-1.0.0.json",
+          "sha256": "d3829bee3a99732cdf364485b2350a1ac912aec11a72797bef5b2fc3cc2b13d9",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "claim-image-eval-1.0.0",
+          "file": "claim-image-eval-localisation-1.0.0.json",
+          "sha256": "035bb5f1692829438762a07994664a6e5fca26ddcc44e099ab2d21093825502e",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "claim-image-eval-1.1.0",
+          "file": "claim-image-eval-hash-robustness-1.1.0.json",
+          "sha256": "d30e467e51ece84f110ca52f19ecc5aeba22dd459ab8cbf920f36af48cb15686",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "claim-image-eval-1.1.0",
+          "file": "claim-image-eval-localisation-1.1.0.json",
+          "sha256": "9cdbeb9cd27e138e77fce7b7af863ae2895729c01ad5a7978ba3eed828779e35",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "claim-score-eval-1.0.0",
+          "file": "claim-score-eval-1.0.0.json",
+          "sha256": "b0f23d238db4c4b553570939fa0b5efd1b6ceed27d523819a4b9779201dbf6e6",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "claim-score-eval-1.1.0",
+          "file": "claim-score-eval-1.1.0.json",
+          "sha256": "efd51eb4ec2e1fdcd3c93aaa70abe3008f76f3232c59fd3ded4729932ac5d36d",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -894,6 +1055,41 @@
       "referencePlans": [],
       "declaredVersions": [
         {
+          "version": "payment-arrivals-1.1.0",
+          "file": "payment-arrivals-1.1.0.json",
+          "sha256": "0fd1df0d9fae4b2e77e7659441497068739a82566b276f5428b2be063dc270f3",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "payment-calendar-1.0.0",
+          "file": "payment-calendar-arrivals-1.0.0.json",
+          "sha256": "c28eea0e2bcc0f7ad23638433fb3aa5ebc4a519aa831e18ffef9906450f57399",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "payment-calendar-1.0.0",
+          "file": "payment-calendar-schedule-1.0.0.json",
+          "sha256": "755ee96a7f8b6f55a0457e7d10951679d5b4acb3fe131f2015665a462b16b673",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "payment-route-eval-1.0.0",
+          "file": "payment-route-eval-availability-1.0.0.json",
+          "sha256": "b006063ba3e5bb71f3c7d5e4bc34fbbdc93c1c94ecd4f5bcbf9d6aee134ecbed",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "payment-route-eval-1.0.0",
+          "file": "payment-route-eval-settlement-1.0.0.json",
+          "sha256": "bd80441230e453f7f7a9e1bacb76670581b7615074f52f0fdbfd75d794f50aa4",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "payment-router-1.0.0",
           "file": "payment-router-1.0.0.json",
           "sha256": "83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518",
@@ -971,6 +1167,55 @@
           "sha256": "08b420bf1a3a7fc661ec117a928fba1d829bd2bffa56ee6edf1fd97154f1bc50",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "kyb-review-metrics-1.0.0",
+          "file": "kyb-review-metrics-control-1.0.0.json",
+          "sha256": "2603d179570c4e5f52b573daa568ee50f866cc656c6fa3991e8ed4de705d78e8",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-review-metrics-1.0.0",
+          "file": "kyb-review-metrics-paths-1.0.0.json",
+          "sha256": "dbcb2831515fa699098b45030f8bff7940c8225f93e2ce4111f6a15f74d73c92",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-review-metrics-1.0.0",
+          "file": "kyb-review-metrics-reviewers-1.0.0.json",
+          "sha256": "0add423edf26da950240a1fadd248ae58614c2947e858419236b3a92c208faf0",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-source-freshness-1.0.0",
+          "file": "kyb-source-freshness-assessment-1.0.0.json",
+          "sha256": "b8c048864c9a222209a89f1185793e4d663f400a043e80f391469196161eda06",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-source-freshness-1.0.0",
+          "file": "kyb-source-freshness-cases-1.0.0.json",
+          "sha256": "53cd7f3eb33519824a04ceeb0c6b1e3de24423d61bd5a80f129222ce1ad2ac44",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-source-freshness-1.1.0",
+          "file": "kyb-source-freshness-assessment-1.1.0.json",
+          "sha256": "c7c02ab2ea8492d1320bb14844f45ebe1c5c2f280a1b6a5ebf28fe5214b6d08a",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-source-freshness-1.1.0",
+          "file": "kyb-source-freshness-cases-1.1.0.json",
+          "sha256": "f2b8d5f2a65485abe0ce713dab2536d9bff89bcad968f7ac2f92fb22085191a4",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -1028,6 +1273,13 @@
           "version": "tax-residency-1.0.0",
           "file": "tax-residency-1.0.0.json",
           "sha256": "071ccf95b7fd8140ef90fbe26208050fdddc1f5356274dd148dd17939b105744",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "tax-residency-1.1.0",
+          "file": "tax-residency-1.1.0.json",
+          "sha256": "1749531b9d95d907fca56b5b90a3d1c5359f524b01d47acfacc0e1230d4207b3",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -2197,9 +2449,23 @@
           "importClosure": "not_pinned"
         },
         {
+          "version": "fund-cash-forecast-error-1.1.0",
+          "file": "fund-cash-forecast-error-1.1.0.json",
+          "sha256": "c295b2248ebffc2ea97f065d5f43ff874f4b4f533613ac4a6887d153dd6d1a56",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "fund-cash-model-1.0.0",
           "file": "fund-cash-model-1.0.0.json",
           "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "fund-cash-reconciliation-1.1.0",
+          "file": "fund-cash-reconciliation-1.1.0.json",
+          "sha256": "18679a61faaf80ca88753ad8c4e79b277ab8806207a32be7e9b0feacb823ba62",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         },
@@ -2211,9 +2477,23 @@
           "importClosure": "complete"
         },
         {
+          "version": "fund-cash-scenarios-1.0.0",
+          "file": "fund-cash-scenarios-forecast-error-1.0.0.json",
+          "sha256": "c306365701f2892e6613b289f18db0ce5ae8f09e0dca177887763284ed0c0b82",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "fund-cash-stress-1.0.0",
           "file": "fund-cash-stress-1.0.0.json",
           "sha256": "2a2af28c91276997f196739446e70f4a959f99cf7c0e244a954acadafeb25d03",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "fund-cash-stress-1.0.0",
+          "file": "fund-cash-stress-reconciliation-1.0.0.json",
+          "sha256": "bd395c84fc77ba710f179aeacaa73db6921c3804349ccd63fb4319295f047c6b",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -2487,6 +2767,13 @@
           "sha256": "a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405",
           "relation": "revision_of_admitted",
           "importClosure": "incomplete"
+        },
+        {
+          "version": "renewable-energy-ledger-1.0.0",
+          "file": "renewable-energy-ledger-1.0.0.json",
+          "sha256": "fccf29a88f1c6d83dee44a77cd0c0f1ba9933bbd174860e31eab053e3a9a8620",
+          "relation": "separate_producer",
+          "importClosure": "complete"
         },
         {
           "version": "renewable-ppa-project-1.0.0",
@@ -3856,6 +4143,13 @@
           "version": "multifactor-ranking-1.0.0",
           "file": "multifactor-ranking-1.0.0.json",
           "sha256": "c1f188f1843426ffe2b8123403085e3f9e9fe73e1fa8cb200d1547ff479fa0b6",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "multifactor-ranking-1.1.0",
+          "file": "multifactor-ranking-1.1.0.json",
+          "sha256": "ca24f670f501ac39b04bfb4414eff7ccef3449066c9e79e7dae9747f5ee22c5f",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
