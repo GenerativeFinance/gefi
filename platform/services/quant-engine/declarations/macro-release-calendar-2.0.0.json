@@ -1,0 +1,657 @@
+{
+  "declaration": "model-version-declaration",
+  "experimentId": "GF-M01",
+  "modelDefinitionId": "model-macro-nowcast",
+  "capability": "prediction",
+  "issue": 1244,
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/macro_observed_releases.py",
+    "sha256": "39757f9d932da39c3d05271cb25d89d1c4353181b02e9b7db5c29b7a82a60f9a",
+    "version": "macro-release-calendar-2.0.0",
+    "modelVersionId": "macro-release-calendar-2_0_0",
+    "module": "gefi_quant.macro_observed_releases",
+    "entry": "gefi_quant.macro_observed_releases.nowcast_observed_calendar",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/forecast_common.py",
+        "sha256": "ef8438dcbc7be2adc02c7bb952f5ee4d3058a35b41af9f8ef7192551f1590fb9"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/macro_factor_bridge.py",
+        "sha256": "3f55459f55188a29315943ecb73cc80be16ff3be43c9b4c1ea4ed027e8478bf2"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/macro_nowcast.py",
+        "sha256": "d7ffb6374ec10786abd5c30c293794f082cec3fc7ec6330c5807766821f52f23"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "owner": "Quant research",
+  "permittedUse": [
+    "Caller-authorized research on timestamped observed releases within the same geography."
+  ],
+  "prohibitedUses": [
+    "Official forecasts, investment recommendations or claims of calibrated coverage.",
+    "Pre-reference observations and forward-looking surveys."
+  ],
+  "dataRequirement": {
+    "kind": "snapshot",
+    "asOfRequired": true
+  },
+  "units": "Supplied GDP/inflation percent or unemployment percent_of_labour_force, explicit transformation/annualisation; no automatic transformation.",
+  "horizon": "One target quarter. Use only releases published at or before the declared origin.",
+  "rounding": "Exact rationals rendered to 12 decimal places, half-even.",
+  "missingValues": "Unavailable estimates and intervals remain null. Insufficient training is refused.",
+  "limitations": [
+    "Publication timestamps and snapshot rights require independent verification.",
+    "No new experiment or production activation was performed with this version."
+  ],
+  "runtimeRequirements": {
+    "python": "3.12.14"
+  },
+  "runtimeValidation": [
+    "All rows must match target geography, including releases after the requested origin.",
+    "Monthly indicators must be published during or after the reference month. Quarterly observations use the last month of their quarter.",
+    "Semantic domain checks, vintage ordering and as-of selection run in Python."
+  ],
+  "evidence": {
+    "productAvailability": "planned",
+    "registeredExperimentStatus": "not_run",
+    "historical": {
+      "version": "macro-release-calendar-1.0.0",
+      "path": "services/quant-engine/gefi_quant/macro_release_calendar.py",
+      "sha256": "1f3ed8cc3af4658d00da509e3e23739e3772a6913c27de00a0bb1d45d2f231e6"
+    },
+    "revised": {
+      "experimentStatus": "not_run"
+    }
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "calendarVersion": {
+        "const": "macro-release-calendar-2.0.0"
+      },
+      "nowcast": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "kind": {
+                "enum": [
+                  "gdp_growth",
+                  "inflation",
+                  "unemployment"
+                ]
+              },
+              "geography": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "transform": {
+                "enum": [
+                  "qoq_saar",
+                  "qoq",
+                  "yoy",
+                  "level"
+                ]
+              },
+              "annualisationFactor": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "enum": [
+                  1,
+                  4,
+                  null
+                ]
+              },
+              "compounding": {
+                "enum": [
+                  "compound",
+                  "none"
+                ]
+              },
+              "unit": {
+                "enum": [
+                  "percent",
+                  "percent_of_labour_force"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "geography",
+              "transform",
+              "annualisationFactor",
+              "compounding",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "indicators": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "geography": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "frequency": {
+                  "const": "monthly"
+                },
+                "transform": {
+                  "enum": [
+                    "level",
+                    "mom",
+                    "yoy",
+                    "diffusion_index"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "geography",
+                "frequency",
+                "transform"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seriesId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "geography": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "period": {
+                  "type": "string",
+                  "pattern": "^(?!0000)[0-9]{4}(?:Q[1-4]|-(?:0[1-9]|1[0-2]))$"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,18})?$"
+                },
+                "publishedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                },
+                "vintage": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                }
+              },
+              "required": [
+                "seriesId",
+                "geography",
+                "period",
+                "value",
+                "publishedAt",
+                "vintage"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 5000
+          },
+          "origin": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "previousOrigin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetPeriod": {
+            "type": "string",
+            "pattern": "^(?!0000)[0-9]{4}Q[1-4]$"
+          },
+          "trainingPeriods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?!0000)[0-9]{4}Q[1-4]$"
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "uniqueItems": true
+          },
+          "intervalLevel": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,18})?$"
+          },
+          "requestedAssurance": {
+            "enum": [
+              "none",
+              "proof_required"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "indicators",
+          "releases",
+          "origin",
+          "previousOrigin",
+          "targetPeriod",
+          "trainingPeriods",
+          "intervalLevel",
+          "requestedAssurance"
+        ],
+        "additionalProperties": false,
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    "required": [
+      "calendarVersion",
+      "nowcast"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "calendarVersion": {
+        "const": "macro-release-calendar-2.0.0"
+      },
+      "forecast": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "const": "GF-M01"
+              },
+              "modelVersion": {
+                "const": "macro-nowcast-2.0.0"
+              },
+              "configurationSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              },
+              "computationStatus": {
+                "const": "blocked"
+              },
+              "code": {
+                "const": "UNSUPPORTED_CAPABILITY"
+              }
+            },
+            "required": [
+              "model",
+              "modelVersion",
+              "configurationSha256",
+              "experimentStatus",
+              "assurance",
+              "sourceIdentityStatus",
+              "computationStatus",
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "const": "GF-M01"
+              },
+              "modelVersion": {
+                "const": "macro-nowcast-2.0.0"
+              },
+              "configurationSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              },
+              "computationStatus": {
+                "enum": [
+                  "completed",
+                  "unavailable"
+                ]
+              },
+              "unavailableReason": {
+                "enum": [
+                  null,
+                  "NO_TARGET_QUARTER_INDICATOR_DATA"
+                ]
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "gdp_growth",
+                      "inflation",
+                      "unemployment"
+                    ]
+                  },
+                  "geography": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "transform": {
+                    "enum": [
+                      "qoq_saar",
+                      "qoq",
+                      "yoy",
+                      "level"
+                    ]
+                  },
+                  "unit": {
+                    "enum": [
+                      "percent",
+                      "percent_of_labour_force"
+                    ]
+                  },
+                  "period": {
+                    "type": "string",
+                    "pattern": "^(?!0000)[0-9]{4}Q[1-4]$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "geography",
+                  "transform",
+                  "unit",
+                  "period"
+                ],
+                "additionalProperties": false
+              },
+              "origin": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+              },
+              "targetAlreadyReleasedAtOrigin": {
+                "type": "boolean"
+              },
+              "horizon": {
+                "type": "object",
+                "properties": {
+                  "indicatorMonthsAvailable": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "required": [
+                  "indicatorMonthsAvailable"
+                ],
+                "additionalProperties": false
+              },
+              "estimate": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "interval": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "lower": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "upper": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "method": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "level",
+                      "lower",
+                      "upper",
+                      "method"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "benchmark": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "const": "last_release"
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "coefficients": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                }
+              },
+              "informationSet": {
+                "type": "object",
+                "properties": {
+                  "observationsUsed": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "laterPublicationsIgnored": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "trainingRows": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "trainingPeriodsExcluded": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "observationsUsed",
+                  "laterPublicationsIgnored",
+                  "trainingRows",
+                  "trainingPeriodsExcluded"
+                ],
+                "additionalProperties": false
+              },
+              "news": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "previousEstimate": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "revision": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "indicatorContributions": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                        }
+                      },
+                      "reestimationEffect": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "method": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "previousEstimate",
+                      "revision",
+                      "indicatorContributions",
+                      "reestimationEffect",
+                      "method"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "previousEstimate": {
+                        "type": "null"
+                      },
+                      "revision": {
+                        "type": "null"
+                      },
+                      "unavailableReason": {
+                        "const": "INDICATOR_DATA_MISSING_AT_AN_ORIGIN"
+                      }
+                    },
+                    "required": [
+                      "previousEstimate",
+                      "revision",
+                      "unavailableReason"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "model",
+              "modelVersion",
+              "configurationSha256",
+              "experimentStatus",
+              "assurance",
+              "sourceIdentityStatus",
+              "computationStatus",
+              "unavailableReason",
+              "target",
+              "origin",
+              "targetAlreadyReleasedAtOrigin",
+              "horizon",
+              "estimate",
+              "interval",
+              "benchmark",
+              "coefficients",
+              "informationSet",
+              "news",
+              "limitations"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "required": [
+      "calendarVersion",
+      "forecast"
+    ],
+    "additionalProperties": false
+  }
+}
