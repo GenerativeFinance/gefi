@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
+from unittest import mock
 
 from intelligence.repo_index import index as I
 from intelligence.repo_index.fixture_repo import git, make_repo
@@ -212,8 +213,19 @@ class Determinism(Fixture):
         git(self.repo, "add", "a.ts")
         self.assertEqual(self.build(c)["digest"], before)
 
+    def test_a_git_hook_environment_cannot_redirect_the_index(self):
+        [c] = make_repo(self.repo, [{"a.py": "x = 1\n"}])
+        other = os.path.join(self.tmp.name, "other")
+        [elsewhere] = make_repo(other, [{"z.py": "y = 1\n"}])
+        with mock.patch.dict(os.environ, {"GIT_DIR": os.path.join(other, ".git")}):
+            self.assertEqual([r["path"] for r in self.build(c)["files"]], ["a.py"])
+            with self.assertRaisesRegex(SourceError, "commit_unknown"):
+                self.build(elsewhere)
+
     def test_digest_covers_content_and_configuration(self):
         [c] = make_repo(self.repo, [{"a.ts": "export const a = 1;\n", "sub/b.ts": "export const b = 1;\n"}])
+        self.assertEqual(self.build(c, include=("sub",))["files"], self.build(c, include=("sub/",))["files"])
+        self.assertEqual(self.build(c, include=("su",))["files"], [])
         whole, part = self.build(c), self.build(c, include=("sub/",))
         self.assertNotEqual(whole["digest"], part["digest"])
         self.assertEqual([r["path"] for r in part["files"]], ["sub/b.ts"])
