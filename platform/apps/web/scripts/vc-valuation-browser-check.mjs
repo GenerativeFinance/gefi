@@ -47,7 +47,27 @@ try {
     await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Dated dilution rounds");
     await page.keyboard.press("Tab");
     await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Registered valuation ranges");
+    // #1542: one assumption at a time, with the rows that have no valuation.
+    const oneAtATime = result.getByRole("region", { name: "Valuation by changed assumption" });
+    await page.keyboard.press("Tab");
+    await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Valuation by changed assumption");
+    if (width <= 390) {
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
+    }
+    for (const label of ["Return target a year", "Exit multiple", "Dilution in the two later rounds", "Exit date"]) {
+      await oneAtATime.getByRole("rowheader", { name: label, exact: true }).waitFor();
+    }
+    const sensitivityRow = name => normalized(oneAtATime.getByRole("row", { name }));
+    assert.match(await sensitivityRow(/^10% /), /USD 37\.26 USD \+13\.15 Calculated/);
+    assert.match(await sensitivityRow(/^30% USD/), /USD 16\.16 USD −7\.95 Calculated/);
+    assert.match(await sensitivityRow(/^150% /), /Not a valuation Not available Infeasible .*pre-money USD −0\.39/);
+    assert.match(await sensitivityRow(/^20%, then 100% /), /Not available Not available Undefined/);
+    assert.match(await sensitivityRow(/^2030-06-01 /), /Not available Not available Refused .*whole 365-day years/);
+    const oneAtATimeText = await normalized(oneAtATime);
+    assert.doesNotMatch(await normalized(result.getByTestId("vc-one-at-a-time")), /approv/i);
     await selector.selectOption("annual-rate-target");
+    assert.equal(await normalized(oneAtATime), oneAtATimeText);
     assert.match(await normalized(terms), /20% annual · ACT\/365 fixed, whole years.*7776\/3125 exact/);
     assert.match(await normalized(money), /Pre-money USD 23\.11.*Post-money USD 24\.11/);
 

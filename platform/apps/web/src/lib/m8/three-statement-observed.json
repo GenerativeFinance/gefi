@@ -1,0 +1,92 @@
+{
+  "schema": "gefi.three-statement-view.v1",
+  "scope": "public_synthetic_reference_only",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/three_statement.py",
+    "sourceRevision": "2cccac364394da8207878b9885fe03c902203324",
+    "sha256": "4398f229bfd797d6ef7c83dc1b81f56906b07a6111f2ea6e4366ba5ae9258b28",
+    "version": "three-statement-reference-1.0.0"
+  },
+  "plan": {
+    "path": "evaluation/fixtures/three-statement-view-v1.json",
+    "sha256": "2b4c440a6539bdd178b2031b3d551040b39d0db2f0179ab19f387f56364e7bf5"
+  },
+  "cases": [
+    {
+      "id": "worked-case",
+      "label": "Worked case",
+      "changed": [],
+      "input": {
+        "json": "{\n  \"modelId\": \"synthetic-maker\",\n  \"currency\": \"USD\",\n  \"minorDigits\": 0,\n  \"opening\": {\n    \"cashMinor\": \"10000\",\n    \"receivablesMinor\": \"10000\",\n    \"inventoryMinor\": \"5000\",\n    \"ppeMinor\": \"30000\",\n    \"payablesMinor\": \"5000\",\n    \"termDebtMinor\": \"20000\",\n    \"revolverMinor\": \"0\",\n    \"paidInCapitalMinor\": \"20000\",\n    \"retainedEarningsMinor\": \"10000\"\n  },\n  \"sources\": {\n    \"newDebtMinor\": \"40000\",\n    \"newEquityMinor\": \"10000\",\n    \"cashUsedMinor\": \"2000\"\n  },\n  \"uses\": {\n    \"repayDebtMinor\": \"20000\",\n    \"assetPurchaseMinor\": \"30000\",\n    \"feesMinor\": \"2000\"\n  },\n  \"terms\": {\n    \"monthsPerPeriod\": 12,\n    \"receivableDays\": 36,\n    \"inventoryDays\": 36,\n    \"payableDays\": 36,\n    \"openingPpePeriods\": 3,\n    \"assetLifePeriods\": 5,\n    \"interestBps\": 1000,\n    \"interestBasis\": \"average\",\n    \"taxBps\": 2500,\n    \"minimumCashMinor\": \"0\",\n    \"revolverLimitMinor\": \"100000\",\n    \"maxIterations\": 200\n  },\n  \"periods\": [\n    {\n      \"id\": \"Y1\",\n      \"revenueMinor\": \"120000\",\n      \"costOfSalesMinor\": \"60000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"10000\",\n      \"debtRepaymentMinor\": \"10000\"\n    },\n    {\n      \"id\": \"Y2\",\n      \"revenueMinor\": \"150000\",\n      \"costOfSalesMinor\": \"80000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"0\",\n      \"debtRepaymentMinor\": \"10000\"\n    }\n  ]\n}\n",
+        "sha256": "f4609c7f36fc1dee99b3801a0b8da0a945a6b77c6a59b297e32dc704345a0131"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"three-statement-reference-1.0.0\",\n    \"modelId\": \"synthetic-maker\",\n    \"currency\": \"USD\",\n    \"minorDigits\": 0,\n    \"sourcesAndUsesMinor\": \"52000\",\n    \"opening\": {\n      \"cashMinor\": \"8000\",\n      \"receivablesMinor\": \"10000\",\n      \"inventoryMinor\": \"5000\",\n      \"ppeMinor\": \"60000\",\n      \"payablesMinor\": \"5000\",\n      \"termMinor\": \"40000\",\n      \"revolverMinor\": \"0\",\n      \"paidInMinor\": \"30000\",\n      \"retainedMinor\": \"8000\"\n    },\n    \"periods\": [\n      {\n        \"id\": \"Y1\",\n        \"income\": {\n          \"revenueMinor\": \"120000\",\n          \"costOfSalesMinor\": \"60000\",\n          \"operatingExpenseMinor\": \"30000\",\n          \"depreciationMinor\": \"16000\",\n          \"operatingProfitMinor\": \"14000\",\n          \"interestMinor\": \"3500\",\n          \"taxMinor\": \"2625\",\n          \"netIncomeMinor\": \"7875\"\n        },\n        \"cashFlow\": {\n          \"openingCashMinor\": \"8000\",\n          \"netIncomeMinor\": \"7875\",\n          \"depreciationMinor\": \"16000\",\n          \"workingCapitalMinor\": \"-2000\",\n          \"operationsMinor\": \"21875\",\n          \"investingMinor\": \"-10000\",\n          \"debtRepaymentMinor\": \"-10000\",\n          \"revolverMinor\": \"0\",\n          \"financingMinor\": \"-10000\",\n          \"closingCashMinor\": \"9875\"\n        },\n        \"balanceSheet\": {\n          \"cashMinor\": \"9875\",\n          \"receivablesMinor\": \"12000\",\n          \"inventoryMinor\": \"6000\",\n          \"ppeMinor\": \"54000\",\n          \"payablesMinor\": \"6000\",\n          \"termMinor\": \"30000\",\n          \"revolverMinor\": \"0\",\n          \"paidInMinor\": \"30000\",\n          \"retainedMinor\": \"15875\",\n          \"totalAssetsMinor\": \"81875\",\n          \"totalLiabilitiesAndEquityMinor\": \"81875\"\n        },\n        \"interestIterations\": 0\n      },\n      {\n        \"id\": \"Y2\",\n        \"income\": {\n          \"revenueMinor\": \"150000\",\n          \"costOfSalesMinor\": \"80000\",\n          \"operatingExpenseMinor\": \"30000\",\n          \"depreciationMinor\": \"18000\",\n          \"operatingProfitMinor\": \"22000\",\n          \"interestMinor\": \"2500\",\n          \"taxMinor\": \"4875\",\n          \"netIncomeMinor\": \"14625\"\n        },\n        \"cashFlow\": {\n          \"openingCashMinor\": \"9875\",\n          \"netIncomeMinor\": \"14625\",\n          \"depreciationMinor\": \"18000\",\n          \"workingCapitalMinor\": \"-3000\",\n          \"operationsMinor\": \"29625\",\n          \"investingMinor\": \"0\",\n          \"debtRepaymentMinor\": \"-10000\",\n          \"revolverMinor\": \"0\",\n          \"financingMinor\": \"-10000\",\n          \"closingCashMinor\": \"29500\"\n        },\n        \"balanceSheet\": {\n          \"cashMinor\": \"29500\",\n          \"receivablesMinor\": \"15000\",\n          \"inventoryMinor\": \"8000\",\n          \"ppeMinor\": \"36000\",\n          \"payablesMinor\": \"8000\",\n          \"termMinor\": \"20000\",\n          \"revolverMinor\": \"0\",\n          \"paidInMinor\": \"30000\",\n          \"retainedMinor\": \"30500\",\n          \"totalAssetsMinor\": \"88500\",\n          \"totalLiabilitiesAndEquityMinor\": \"88500\"\n        },\n        \"interestIterations\": 0\n      }\n    ],\n    \"assumptions\": [\n      \"Tax is paid in the period it is charged; a loss earns no credit and is not carried forward.\",\n      \"New capital spending is depreciated from the following period.\",\n      \"A year has 360 days.\",\n      \"No dividends, leases, deferred tax or foreign currency.\"\n    ]\n  }\n}\n",
+        "sha256": "3507a69c978e6527b16879acb528889dfe1a4bd7feb7b57e3055633f2bd74c57"
+      }
+    },
+    {
+      "id": "credit-line-needed",
+      "label": "Credit line needed",
+      "changed": [
+        "terms.minimumCashMinor"
+      ],
+      "input": {
+        "json": "{\n  \"modelId\": \"synthetic-maker\",\n  \"currency\": \"USD\",\n  \"minorDigits\": 0,\n  \"opening\": {\n    \"cashMinor\": \"10000\",\n    \"receivablesMinor\": \"10000\",\n    \"inventoryMinor\": \"5000\",\n    \"ppeMinor\": \"30000\",\n    \"payablesMinor\": \"5000\",\n    \"termDebtMinor\": \"20000\",\n    \"revolverMinor\": \"0\",\n    \"paidInCapitalMinor\": \"20000\",\n    \"retainedEarningsMinor\": \"10000\"\n  },\n  \"sources\": {\n    \"newDebtMinor\": \"40000\",\n    \"newEquityMinor\": \"10000\",\n    \"cashUsedMinor\": \"2000\"\n  },\n  \"uses\": {\n    \"repayDebtMinor\": \"20000\",\n    \"assetPurchaseMinor\": \"30000\",\n    \"feesMinor\": \"2000\"\n  },\n  \"terms\": {\n    \"monthsPerPeriod\": 12,\n    \"receivableDays\": 36,\n    \"inventoryDays\": 36,\n    \"payableDays\": 36,\n    \"openingPpePeriods\": 3,\n    \"assetLifePeriods\": 5,\n    \"interestBps\": 1000,\n    \"interestBasis\": \"average\",\n    \"taxBps\": 2500,\n    \"minimumCashMinor\": \"20000\",\n    \"revolverLimitMinor\": \"100000\",\n    \"maxIterations\": 200\n  },\n  \"periods\": [\n    {\n      \"id\": \"Y1\",\n      \"revenueMinor\": \"120000\",\n      \"costOfSalesMinor\": \"60000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"10000\",\n      \"debtRepaymentMinor\": \"10000\"\n    },\n    {\n      \"id\": \"Y2\",\n      \"revenueMinor\": \"150000\",\n      \"costOfSalesMinor\": \"80000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"0\",\n      \"debtRepaymentMinor\": \"10000\"\n    }\n  ]\n}\n",
+        "sha256": "d1bd89db7d32732eef6ccb04a6f514c9d7ac261615736f018a1ec780a8edd40c"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"three-statement-reference-1.0.0\",\n    \"modelId\": \"synthetic-maker\",\n    \"currency\": \"USD\",\n    \"minorDigits\": 0,\n    \"sourcesAndUsesMinor\": \"52000\",\n    \"opening\": {\n      \"cashMinor\": \"8000\",\n      \"receivablesMinor\": \"10000\",\n      \"inventoryMinor\": \"5000\",\n      \"ppeMinor\": \"60000\",\n      \"payablesMinor\": \"5000\",\n      \"termMinor\": \"40000\",\n      \"revolverMinor\": \"0\",\n      \"paidInMinor\": \"30000\",\n      \"retainedMinor\": \"8000\"\n    },\n    \"periods\": [\n      {\n        \"id\": \"Y1\",\n        \"income\": {\n          \"revenueMinor\": \"120000\",\n          \"costOfSalesMinor\": \"60000\",\n          \"operatingExpenseMinor\": \"30000\",\n          \"depreciationMinor\": \"16000\",\n          \"operatingProfitMinor\": \"14000\",\n          \"interestMinor\": \"4026\",\n          \"taxMinor\": \"2494\",\n          \"netIncomeMinor\": \"7480\"\n        },\n        \"cashFlow\": {\n          \"openingCashMinor\": \"8000\",\n          \"netIncomeMinor\": \"7480\",\n          \"depreciationMinor\": \"16000\",\n          \"workingCapitalMinor\": \"-2000\",\n          \"operationsMinor\": \"21480\",\n          \"investingMinor\": \"-10000\",\n          \"debtRepaymentMinor\": \"-10000\",\n          \"revolverMinor\": \"10520\",\n          \"financingMinor\": \"520\",\n          \"closingCashMinor\": \"20000\"\n        },\n        \"balanceSheet\": {\n          \"cashMinor\": \"20000\",\n          \"receivablesMinor\": \"12000\",\n          \"inventoryMinor\": \"6000\",\n          \"ppeMinor\": \"54000\",\n          \"payablesMinor\": \"6000\",\n          \"termMinor\": \"30000\",\n          \"revolverMinor\": \"10520\",\n          \"paidInMinor\": \"30000\",\n          \"retainedMinor\": \"15480\",\n          \"totalAssetsMinor\": \"92000\",\n          \"totalLiabilitiesAndEquityMinor\": \"92000\"\n        },\n        \"interestIterations\": 4\n      },\n      {\n        \"id\": \"Y2\",\n        \"income\": {\n          \"revenueMinor\": \"150000\",\n          \"costOfSalesMinor\": \"80000\",\n          \"operatingExpenseMinor\": \"30000\",\n          \"depreciationMinor\": \"18000\",\n          \"operatingProfitMinor\": \"22000\",\n          \"interestMinor\": \"3026\",\n          \"taxMinor\": \"4744\",\n          \"netIncomeMinor\": \"14230\"\n        },\n        \"cashFlow\": {\n          \"openingCashMinor\": \"20000\",\n          \"netIncomeMinor\": \"14230\",\n          \"depreciationMinor\": \"18000\",\n          \"workingCapitalMinor\": \"-3000\",\n          \"operationsMinor\": \"29230\",\n          \"investingMinor\": \"0\",\n          \"debtRepaymentMinor\": \"-10000\",\n          \"revolverMinor\": \"-10520\",\n          \"financingMinor\": \"-20520\",\n          \"closingCashMinor\": \"28710\"\n        },\n        \"balanceSheet\": {\n          \"cashMinor\": \"28710\",\n          \"receivablesMinor\": \"15000\",\n          \"inventoryMinor\": \"8000\",\n          \"ppeMinor\": \"36000\",\n          \"payablesMinor\": \"8000\",\n          \"termMinor\": \"20000\",\n          \"revolverMinor\": \"0\",\n          \"paidInMinor\": \"30000\",\n          \"retainedMinor\": \"29710\",\n          \"totalAssetsMinor\": \"87710\",\n          \"totalLiabilitiesAndEquityMinor\": \"87710\"\n        },\n        \"interestIterations\": 0\n      }\n    ],\n    \"assumptions\": [\n      \"Tax is paid in the period it is charged; a loss earns no credit and is not carried forward.\",\n      \"New capital spending is depreciated from the following period.\",\n      \"A year has 360 days.\",\n      \"No dividends, leases, deferred tax or foreign currency.\"\n    ]\n  }\n}\n",
+        "sha256": "87fb8be97dc91253beb93644dd877afee4b77787fa645dc40e5b74ceb2092eb7"
+      }
+    },
+    {
+      "id": "credit-line-too-small",
+      "label": "Credit line too small",
+      "changed": [
+        "terms.minimumCashMinor",
+        "terms.revolverLimitMinor"
+      ],
+      "input": {
+        "json": "{\n  \"modelId\": \"synthetic-maker\",\n  \"currency\": \"USD\",\n  \"minorDigits\": 0,\n  \"opening\": {\n    \"cashMinor\": \"10000\",\n    \"receivablesMinor\": \"10000\",\n    \"inventoryMinor\": \"5000\",\n    \"ppeMinor\": \"30000\",\n    \"payablesMinor\": \"5000\",\n    \"termDebtMinor\": \"20000\",\n    \"revolverMinor\": \"0\",\n    \"paidInCapitalMinor\": \"20000\",\n    \"retainedEarningsMinor\": \"10000\"\n  },\n  \"sources\": {\n    \"newDebtMinor\": \"40000\",\n    \"newEquityMinor\": \"10000\",\n    \"cashUsedMinor\": \"2000\"\n  },\n  \"uses\": {\n    \"repayDebtMinor\": \"20000\",\n    \"assetPurchaseMinor\": \"30000\",\n    \"feesMinor\": \"2000\"\n  },\n  \"terms\": {\n    \"monthsPerPeriod\": 12,\n    \"receivableDays\": 36,\n    \"inventoryDays\": 36,\n    \"payableDays\": 36,\n    \"openingPpePeriods\": 3,\n    \"assetLifePeriods\": 5,\n    \"interestBps\": 1000,\n    \"interestBasis\": \"average\",\n    \"taxBps\": 2500,\n    \"minimumCashMinor\": \"20000\",\n    \"revolverLimitMinor\": \"10000\",\n    \"maxIterations\": 200\n  },\n  \"periods\": [\n    {\n      \"id\": \"Y1\",\n      \"revenueMinor\": \"120000\",\n      \"costOfSalesMinor\": \"60000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"10000\",\n      \"debtRepaymentMinor\": \"10000\"\n    },\n    {\n      \"id\": \"Y2\",\n      \"revenueMinor\": \"150000\",\n      \"costOfSalesMinor\": \"80000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"0\",\n      \"debtRepaymentMinor\": \"10000\"\n    }\n  ]\n}\n",
+        "sha256": "c4566aeac100f2bbbb123221679e88b7004fe9fe06d3963be9fd04cc9aae261f"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"refused\",\n  \"code\": \"REVOLVER_LIMIT_EXCEEDED\",\n  \"field\": \"Y1\"\n}\n",
+        "sha256": "31920c204d987d1fcad70b788e408d98b79c3de0a0bd335aa820ce471c38a57b"
+      }
+    },
+    {
+      "id": "interest-never-settles",
+      "label": "Interest never settles",
+      "changed": [
+        "terms.minimumCashMinor",
+        "terms.interestBps",
+        "terms.revolverLimitMinor"
+      ],
+      "input": {
+        "json": "{\n  \"modelId\": \"synthetic-maker\",\n  \"currency\": \"USD\",\n  \"minorDigits\": 0,\n  \"opening\": {\n    \"cashMinor\": \"10000\",\n    \"receivablesMinor\": \"10000\",\n    \"inventoryMinor\": \"5000\",\n    \"ppeMinor\": \"30000\",\n    \"payablesMinor\": \"5000\",\n    \"termDebtMinor\": \"20000\",\n    \"revolverMinor\": \"0\",\n    \"paidInCapitalMinor\": \"20000\",\n    \"retainedEarningsMinor\": \"10000\"\n  },\n  \"sources\": {\n    \"newDebtMinor\": \"40000\",\n    \"newEquityMinor\": \"10000\",\n    \"cashUsedMinor\": \"2000\"\n  },\n  \"uses\": {\n    \"repayDebtMinor\": \"20000\",\n    \"assetPurchaseMinor\": \"30000\",\n    \"feesMinor\": \"2000\"\n  },\n  \"terms\": {\n    \"monthsPerPeriod\": 12,\n    \"receivableDays\": 36,\n    \"inventoryDays\": 36,\n    \"payableDays\": 36,\n    \"openingPpePeriods\": 3,\n    \"assetLifePeriods\": 5,\n    \"interestBps\": 30000,\n    \"interestBasis\": \"average\",\n    \"taxBps\": 2500,\n    \"minimumCashMinor\": \"20000\",\n    \"revolverLimitMinor\": \"9000000000000000000\",\n    \"maxIterations\": 200\n  },\n  \"periods\": [\n    {\n      \"id\": \"Y1\",\n      \"revenueMinor\": \"120000\",\n      \"costOfSalesMinor\": \"60000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"10000\",\n      \"debtRepaymentMinor\": \"10000\"\n    },\n    {\n      \"id\": \"Y2\",\n      \"revenueMinor\": \"150000\",\n      \"costOfSalesMinor\": \"80000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"0\",\n      \"debtRepaymentMinor\": \"10000\"\n    }\n  ]\n}\n",
+        "sha256": "e6682183f673d212a00c770fb22e668644a38c4afcde2603cd3dd61b42b53ab4"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"refused\",\n  \"code\": \"INTEREST_LOOP_NOT_CONVERGED\",\n  \"field\": \"Y1\"\n}\n",
+        "sha256": "f25dfc7bcda0b73e60b44662301b74677ee9e72dae5aae794a234d215c42d37c"
+      }
+    },
+    {
+      "id": "money-does-not-match",
+      "label": "Money raised does not match",
+      "changed": [
+        "sources.newEquityMinor"
+      ],
+      "input": {
+        "json": "{\n  \"modelId\": \"synthetic-maker\",\n  \"currency\": \"USD\",\n  \"minorDigits\": 0,\n  \"opening\": {\n    \"cashMinor\": \"10000\",\n    \"receivablesMinor\": \"10000\",\n    \"inventoryMinor\": \"5000\",\n    \"ppeMinor\": \"30000\",\n    \"payablesMinor\": \"5000\",\n    \"termDebtMinor\": \"20000\",\n    \"revolverMinor\": \"0\",\n    \"paidInCapitalMinor\": \"20000\",\n    \"retainedEarningsMinor\": \"10000\"\n  },\n  \"sources\": {\n    \"newDebtMinor\": \"40000\",\n    \"newEquityMinor\": \"9999\",\n    \"cashUsedMinor\": \"2000\"\n  },\n  \"uses\": {\n    \"repayDebtMinor\": \"20000\",\n    \"assetPurchaseMinor\": \"30000\",\n    \"feesMinor\": \"2000\"\n  },\n  \"terms\": {\n    \"monthsPerPeriod\": 12,\n    \"receivableDays\": 36,\n    \"inventoryDays\": 36,\n    \"payableDays\": 36,\n    \"openingPpePeriods\": 3,\n    \"assetLifePeriods\": 5,\n    \"interestBps\": 1000,\n    \"interestBasis\": \"average\",\n    \"taxBps\": 2500,\n    \"minimumCashMinor\": \"0\",\n    \"revolverLimitMinor\": \"100000\",\n    \"maxIterations\": 200\n  },\n  \"periods\": [\n    {\n      \"id\": \"Y1\",\n      \"revenueMinor\": \"120000\",\n      \"costOfSalesMinor\": \"60000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"10000\",\n      \"debtRepaymentMinor\": \"10000\"\n    },\n    {\n      \"id\": \"Y2\",\n      \"revenueMinor\": \"150000\",\n      \"costOfSalesMinor\": \"80000\",\n      \"operatingExpenseMinor\": \"30000\",\n      \"capexMinor\": \"0\",\n      \"debtRepaymentMinor\": \"10000\"\n    }\n  ]\n}\n",
+        "sha256": "368953ca437af0bb6f6c5fc9fa3a8c112eeac61bd4a36e09dce9e5aa6c59aa75"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"refused\",\n  \"code\": \"SOURCES_USES_BREAK\",\n  \"field\": \"sources\"\n}\n",
+        "sha256": "48069f3a5585bdd5703c33325f18b66cb96355d224f97c47e68c299035bce65c"
+      }
+    }
+  ]
+}

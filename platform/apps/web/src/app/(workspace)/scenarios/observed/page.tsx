@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import {
+  breachLines,
   cashObservations,
   incompatibleCashObservations,
   type CashObservation,
@@ -158,6 +159,27 @@ export default async function ObservedScenarios({
             {selectedRuntime} · Source revision{" "}
             <code>{cashObservations.sourceRevision}</code>.
           </p>
+          <div className="col" data-testid="first-breach">
+            <h3 className="b">When cash first falls below the threshold</h3>
+            <ul className="col" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {breachLines(
+                { id: first.id, run: left, thresholdMinor: first.input.thresholdMinor },
+                { id: second.id, run: right, thresholdMinor: second.input.thresholdMinor },
+              ).map((line) => (
+                <li key={line.role} className="any">
+                  <b>
+                    {line.role}, {line.id}:
+                  </b>{" "}
+                  {line.text}
+                </li>
+              ))}
+            </ul>
+            <p className="sm mu">
+              Cash equal to the threshold is not below it. The zero-cash date is
+              a separate test, shown in the table. These are numerical test
+              cases, not a treasury plan.
+            </p>
+          </div>
           <div
             className="tw"
             tabIndex={0}

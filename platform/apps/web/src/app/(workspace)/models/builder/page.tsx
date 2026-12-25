@@ -1,4 +1,5 @@
 import { FinancialJourney } from "@/components/m8/financial-journey";
+import { ThreeStatementView } from "@/components/m8/three-statement-view";
 import { DeveloperViewLinks } from "@/components/m8/developer-view-links";
 import { demoResearchAvailability, MODELS } from "@/lib/m8/model-workspace";
 export const metadata = {"title": "Atlas cash-flow & runway \u2014 GeFi"};
@@ -33,6 +34,7 @@ export default async function ModelBuilderPage({searchParams}: {searchParams: Pr
 
 </div>
 <FinancialJourney view="builder" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+<ThreeStatementView params={params} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <nav className="otabs" aria-label="Model sections"><span  role="link" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Overview</span><span  className="on" aria-current="page" role="link" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Build</span><span  role="link" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Runs 3</span><Link href="/scenarios">Scenarios 2</Link><Link href="/evidence">Evidence</Link><span  role="link" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Versions</span><span  role="link" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Releases</span></nav>
 <ol className="steps" aria-label="Builder steps" style={{listStyle: "none", margin: "0", padding: "0"}}>

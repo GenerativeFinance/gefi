@@ -377,6 +377,56 @@ try {
     await page.getByRole("link", { name: "Open model", exact: true }).count(),
     0,
   );
+  // #1542: the recorded three-statement reference sits beside the runway journey and keeps the selected run.
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/models/builder?model=MDL-0007&source=demo&run=RUN-2291");
+    const reference = page.getByTestId("three-statement-reference");
+    const cash = reference.getByRole("region", { name: "How cash moves from opening to closing" });
+    const choose = reference.getByLabel("Recorded three-statement case");
+    const show = reference.getByRole("button", { name: "Show this case" });
+    const row = async (region, name) => (await region.getByRole("row", { name }).innerText()).replace(/\s+/g, " ").trim();
+    await reference.getByText(/It is not MDL-0007, the run selected above or your company/).waitFor();
+    assert.equal(await row(cash, /^Closing cash/), "Closing cash USD 9,875 USD 29,500");
+    const checksTable = reference.getByRole("region", { name: "Three-statement checks" });
+    assert.match(await row(checksTable, /^Balance sheet balances/), /Passes Year 1 difference USD 0; Year 2 difference USD 0$/);
+    await reference.getByText("The three statements", { exact: true }).press("Enter");
+    assert.equal(await row(reference.getByRole("region", { name: "Balance sheet at year end" }), /^Total assets/), "Total assets USD 81,875 USD 88,500");
+    for (const control of [choose, show]) assert.ok((await control.boundingBox()).height >= 44);
+
+    for (const [id, heading] of [["interest-never-settles", /never settles/], ["credit-line-too-small", /more than the credit line/], ["money-does-not-match", /does not equal money used/]]) {
+      await choose.selectOption(id);
+      await show.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForURL((url) => url.searchParams.get("statements") === id);
+      await reference.getByRole("heading", { name: heading }).waitFor();
+      await page.waitForFunction(() => document.activeElement?.id === "three-statement-result");
+      assert.equal(await page.locator("select[name=statements]").count(), 1, "choosing a case leaves one form");
+      assert.equal(new URL(page.url()).searchParams.get("run"), "RUN-2291");
+      assert.equal(await cash.count(), 0);
+      assert.equal(await reference.getByRole("region", { name: "Money raised and money used" }).count(), 0);
+      assert.equal(await reference.getByText("The three statements", { exact: true }).count(), 0);
+    }
+    for (const query of ["statements=missing", "statements=worked-case&statements=credit-line-needed"]) {
+      await page.goto(`${base}/models/builder?${query}`);
+      await reference.getByRole("heading", { name: "Three-statement case unavailable" }).waitFor();
+      assert.equal(await reference.getByRole("table").count(), 0);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    await choose.selectOption("credit-line-needed");
+    await show.click();
+    await reference.getByRole("heading", { name: /^Credit line needed\. Yes/ }).waitFor();
+    assert.equal(await row(cash, /^Closing cash/), "Closing cash USD 20,000 USD 28,710");
+    // Choosing a case keeps the way back from the worked example.
+    await page.goto(base + "/models/builder?model=MDL-0007&source=demo&run=RUN-2291&from-run=RUN-2292&from-view=scenarios");
+    await page.getByTestId("worked-example-banner").waitFor();
+    await choose.selectOption("credit-line-needed");
+    await show.click();
+    await reference.getByRole("heading", { name: /^Credit line needed\. Yes/ }).waitFor();
+    await page.getByTestId("worked-example-banner").waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("from-run"), "RUN-2292");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+  }
   await page.goto(base + "/models/builder?model=MDL-0009");
   await page
     .getByRole("heading", { name: "Atlas DCF valuation is unavailable" })

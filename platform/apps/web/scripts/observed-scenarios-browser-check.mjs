@@ -60,7 +60,7 @@ async function verifyDownload(
 }
 
 try {
-  for (const width of [1440, 768, 390]) {
+  for (const width of [1440, 768, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -73,6 +73,18 @@ try {
     });
     const submit = page.getByRole("button", { name: "Compare recorded cases" });
     await closing.waitFor();
+    // #1544: the first breach and that day's cash come before the tables.
+    const breaches = page.getByTestId("first-breach").getByRole("listitem");
+    const breachText = async () =>
+      (await breaches.allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim());
+    assert.deepEqual(await breachText(), [
+      "Baseline, constant-burn: Cash first falls below its USD 0.00 threshold on 30 April 2026, to USD −20.00. That day USD 10.00 came in and USD 40.00 went out.",
+      "Comparison, growth-differs-from-static: Cash does not fall below its USD 0.00 threshold in the recorded period.",
+    ]);
+    assert.ok(
+      (await breaches.first().boundingBox()).y <
+        (await assumptions.boundingBox()).y,
+    );
     assert.match(
       await closing.getByRole("row", { name: /2026-04-01/ }).innerText(),
       /-2000\s+5250\s+7250/,
@@ -132,6 +144,10 @@ try {
         .waitFor();
       assert.equal(await closing.count(), 0);
       await assumptions.waitFor();
+      // The earlier breach leads, and both lines stay when the periods cannot be compared.
+      const refusedLines = await breachText();
+      assert.match(refusedLines[0], /^Comparison, delayed-collection: .*31 January 2026/);
+      assert.match(refusedLines[1], /^Baseline, constant-burn: .*30 April 2026/);
       await verifyDownload(
         page,
         "constant-burn",
