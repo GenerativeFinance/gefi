@@ -1991,7 +1991,8 @@ function View({ v }: { v: Values }) {
                           groupMinor, inTransitMinor, conversionMinor
                           <br />
                           <span style={st.muted}>
-                            Rules proposed in open pull request #1881 (group_cash.py, revision 43a39ed92). Not on main.
+                            Rules of #1881 (group_cash.py, revision 43a39ed92), on main since 25 Dec 2026 as an offline
+                            reference.
                           </span>
                         </li>
                         <li style={st.logEntry}>

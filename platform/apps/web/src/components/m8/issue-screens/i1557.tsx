@@ -883,8 +883,9 @@ function View({ v }: { v: Values }) {
                         rows.position, createdAt, actorRole, kind, result, subjectRef
                         <br />
                         <span style={st.muted}>
-                          Fictional sample. The file format gefi-audit-export-v1 is proposed in pull request #1892, audit export reference,
-                          open and not merged. Demo fingerprints replace SHA-256.
+                          Fictional sample. The file format gefi-audit-export-v1 comes from pull request #1892, audit export
+                          reference, merged as an offline reference that nothing in the product calls. Demo fingerprints replace
+                          SHA-256.
                         </span>
                       </li>
                       <li style={st.logEntry}>
@@ -893,7 +894,8 @@ function View({ v }: { v: Values }) {
                         manifest.frozenAt, policyRevision, filter, coverage, exclusions, start, end
                         <br />
                         <span style={st.muted}>
-                          Calculated here with the same rules as #1892. When events are left out, the file carries no event numbers.
+                          Calculated here with the same rules as #1892, an offline reference on main. When events are left out,
+                          the file carries no event numbers.
                         </span>
                       </li>
                       <li style={st.logEntry}>
@@ -901,7 +903,9 @@ function View({ v }: { v: Values }) {
                         <br />
                         verifyExport: position, sequence, row_changed, end_mismatch, manifest_changed
                         <br />
-                        <span style={st.muted}>Proposed in #1892. It checks the file, not the activity record it came from.</span>
+                        <span style={st.muted}>
+                          Merged in #1892 as an offline reference. It checks the file, not the activity record it came from.
+                        </span>
                       </li>
                       <li style={st.logEntry}>
                         <strong>Access AGR-002, policy AUDP-r2 and the requests</strong>
@@ -1597,8 +1601,10 @@ function View({ v }: { v: Values }) {
                         sequence, previousHash, event_missing, event_changed, head_missing
                         <br />
                         <span style={st.muted}>
-                          Proposed in pull request #1864, numbered activity record, open and not merged. Events on the main branch have no
-                          number or link.
+                          On main since pull request #1864, numbered activity record. Events recorded since then have a number
+                          and a link. Older events have neither: their count and one fingerprint for all of them are kept. GET
+                          /v1/audit leaves out the numbers and links, so a page cannot show them. The check is a tool for
+                          operators.
                         </span>
                       </li>
                       <li style={st.logEntry}>
@@ -1607,8 +1613,9 @@ function View({ v }: { v: Values }) {
                         source.firstSequence, source.lastSequence, exclusions
                         <br />
                         <span style={st.muted}>
-                          Fictional sample, counted here. 251 events is also the test size in pull request #1892, audit export reference,
-                          open and not merged. Its file never holds the counts.
+                          Fictional sample, counted here. 251 events is also the test size in pull request #1892, audit export
+                          reference, merged as an offline reference that nothing in the product calls. Its file never holds the
+                          counts.
                         </span>
                       </li>
                       <li style={st.logEntry}>
@@ -1617,8 +1624,8 @@ function View({ v }: { v: Values }) {
                         source_gap_before
                         <br />
                         <span style={st.muted}>
-                          Proposed in #1892. An edited event whose own fingerprint was left alone passes there, so this design runs the
-                          check from #1864 first.
+                          Merged in #1892 as an offline reference. An edited event whose own fingerprint was left alone passes
+                          there, so this design runs the check from #1864 first.
                         </span>
                       </li>
                       <li style={st.logEntry}>
@@ -1627,9 +1634,9 @@ function View({ v }: { v: Values }) {
                         acknowledged, unavailable, acknowledgment_lost, checkpoint_invalid, sink_gap, sink_conflict
                         <br />
                         <span style={st.muted}>
-                          Proposed in #1892 with a test system in memory. Batches of 50 and 3 tries are demo values. It does not wait
-                          between tries or check access while sending. This design adds one check: rows are sent only while the export is
-                          open to its auditor.
+                          Merged in #1892 as an offline reference, with a test system in memory. Batches of 50 and 3 tries are
+                          demo values. It does not wait between tries or check access while sending. This design adds one check:
+                          rows are sent only while the export is open to its auditor.
                         </span>
                       </li>
                       <li style={st.logEntry}>
@@ -1648,7 +1655,8 @@ function View({ v }: { v: Values }) {
                         access.outcome
                         <br />
                         <span style={st.muted}>
-                          Proposed. In #1892 a refused attempt to make an export leaves no record; this design adds one.
+                          Proposed here. In #1892, an offline reference on main, a refused attempt to make an export leaves no
+                          record; this design adds one.
                         </span>
                       </li>
                     </ul>

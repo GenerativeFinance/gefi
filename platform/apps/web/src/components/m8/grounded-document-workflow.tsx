@@ -5,7 +5,7 @@ import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {z} from 'zod';
 import {canonical} from '@gefi/schemas/domain/common';
 import {workspaceAccess,type WorkspaceAccess} from '@/lib/m8/workspace-access';
-import {attemptsResponse,documentCall,documentCapabilities,DocumentError,DocumentSelection,documentRecovery,sourceScopeDeclarations,factLabel,factValue,generationRequest,generationResponse,verifyDocument,verifyExport,type DocumentAttempt,type VerifiedDocument} from '@/lib/m8/grounded-document';
+import {attemptsResponse,documentCall,documentCapabilities,DocumentError,DocumentSelection,documentRecovery,exportBindingRecovery,exportNotice,sourceScopeDeclarations,factLabel,factValue,generationRequest,generationResponse,verifyDocument,verifyExport,type DocumentAttempt,type VerifiedDocument} from '@/lib/m8/grounded-document';
 import styles from './grounded-document.module.css';
 import {MemoRevisionComparison} from './memo-revision-comparison';
 
@@ -94,7 +94,10 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
   const [busy,setBusy]=useState<string|null>('Checking access'),[issue,setIssue]=useState<ReturnType<typeof documentRecovery>|null>(null),[notice,setNotice]=useState('');
   const [reason,setReason]=useState(''),[recipient,setRecipient]=useState(''),[approvedOnly,setApprovedOnly]=useState(true),[requestText,setRequestText]=useState(''),[fieldError,setFieldError]=useState('');
   const requests=useRef(new DocumentSelection()),mutation=useRef(false),requested=useRef<Scope>({projectId:initialProject,draftId:initialDraft}),focusedDocument=useRef('');
-  const reasonField=useRef<HTMLTextAreaElement>(null),recipientField=useRef<HTMLInputElement>(null),requestField=useRef<HTMLTextAreaElement>(null),draftField=useRef<HTMLInputElement>(null);
+  const reasonField=useRef<HTMLTextAreaElement>(null),recipientField=useRef<HTMLInputElement>(null),requestField=useRef<HTMLTextAreaElement>(null),draftField=useRef<HTMLInputElement>(null),feedback=useRef<HTMLParagraphElement>(null);
+  const [downloads,setDownloads]=useState(0);
+  // The pressed button is replaced while the document is checked again, so focus goes to the result of the download.
+  useEffect(()=>{if(downloads)feedback.current?.focus();},[downloads]);
   const updateUrl=(next:Scope)=>{const url=new URL(window.location.href);url.searchParams.delete('project');url.searchParams.delete('draft');if(next.projectId)url.searchParams.set('project',next.projectId);if(next.draftId)url.searchParams.set('draft',next.draftId);window.history.pushState(window.history.state,'',url);};
   const refresh=useCallback(async(next:Scope=requested.current)=>{
     requested.current=next;const operation=requests.current.begin();setBusy('Checking current access and sources');setLoaded(null);setAttempts([]);setIssue(null);setNotice('');setFieldError('');
@@ -133,7 +136,7 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
     if(!loaded||!access||mutation.current)return;
     if(kind==='review'&&!reason.trim()){setFieldError('Explain the review decision before recording it.');reasonField.current?.focus();return;}
     if(kind==='export'&&!/^github\|[1-9][0-9]*$/.test(recipient)){setFieldError('Enter the recipient’s complete enrolled subject, for example github|12345.');recipientField.current?.focus();return;}
-    mutation.current=true;const captured=loaded,actor=access,operation=requests.current.begin();setBusy(kind==='review'?'Recording independent review':'Checking export authorization');setLoaded(null);setIssue(null);setNotice('');setFieldError('');
+    mutation.current=true;const captured=loaded,actor=access,recipientSubject=recipient,requireApproval=approvedOnly,operation=requests.current.begin();setBusy(kind==='review'?'Recording independent review':'Checking export authorization');setLoaded(null);setIssue(null);setNotice('');setFieldError('');
     try{
       const fresh=await verifyDocument(await documentCall('drafts/'+captured.data.id,operation.signal),{id:captured.data.id,projectId:captured.data.context.projectId,organizationId:actor.organizationId});
       if(!operation.current())return;if(fresh.data.digest!==captured.data.digest)throw new DocumentError(409,'stale_source_citation');
@@ -143,11 +146,11 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
         const reviewed=await verifyDocument(await documentCall('drafts/'+fresh.data.id,operation.signal),{id:fresh.data.id,projectId:fresh.data.context.projectId,organizationId:actor.organizationId});
         if(!operation.current())return;setLoaded(reviewed);setNotice('The service recorded the review event for this exact revision. No financial or legal approval is inferred.');setReason('');
       }else{
-        const file=await verifyExport(await documentCall('drafts/'+fresh.data.id+'/exports',operation.signal,{recipientSubject:recipient,approvedOnly}),fresh,approvedOnly);if(!operation.current())return;
+        const file=await verifyExport(await documentCall('drafts/'+fresh.data.id+'/exports',operation.signal,{recipientSubject,approvedOnly:requireApproval}),fresh,requireApproval,{tenantId:actor.organizationId,recipientSubject});if(!operation.current())return;
         const url=URL.createObjectURL(new Blob([file.text],{type:'application/json'})),anchor=document.createElement('a');anchor.href=url;anchor.download=file.filename;anchor.click();URL.revokeObjectURL(url);
-        setLoaded(fresh);setNotice(`Downloaded the authorized package for ${fresh.data.id}. File SHA-256 ${file.fileDigest}. Saved record SHA-256 ${file.recordDigest}. Distribution to the recipient was not performed.`);
+        setLoaded(fresh);setNotice(exportNotice(fresh.data,file));setDownloads(n=>n+1);
       }
-    }catch(error){if(operation.current()){setLoaded(null);setIssue(documentRecovery(error));if(error instanceof DocumentError&&[401,403].includes(error.status)){setAccess(null);setAttempts([]);setRequestText('');setReason('');setRecipient('');}}}
+    }catch(error){if(operation.current()){setLoaded(null);setIssue(error instanceof DocumentError&&error.code==='document_export_mismatch'?exportBindingRecovery:documentRecovery(error));if(error instanceof DocumentError&&[401,403].includes(error.status)){setAccess(null);setAttempts([]);setRequestText('');setReason('');setRecipient('');}}}
     finally{mutation.current=false;if(operation.current())setBusy(null);}
   }
 
@@ -173,14 +176,15 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
         <label className="col">Saved document identity<input className="btn" ref={draftField} value={draftInput} onChange={event=>setDraftInput(event.target.value)} disabled={!access||!scope.projectId||!!busy} autoComplete="off" spellCheck={false} aria-describedby="document-form-feedback"/></label>
         <button className="btn p" disabled={!access||!scope.projectId||!!busy}>Open document</button>
       </form>
-    </details><p id="document-form-feedback" className="sm any" role="status">{fieldError||busy||notice}</p>
+    </details><p id="document-form-feedback" ref={feedback} tabIndex={-1} className="sm any" role="status">{fieldError||busy||notice}</p>
     <div><button className="btn" type="button" onClick={()=>void refresh()} disabled={!!busy}>Check access and sources again</button></div>
     {issue&&<section className="call wa col" role="alert"><h2>{issue.title}</h2><p>{issue.detail}</p><p><Link href="/workspace/access">Workspace access</Link></p></section>}
     {loaded&&<><DocumentBody document={loaded}/>{loaded.data.capability==='ic-credit-memo-generator'&&access&&<MemoRevisionComparison key={loaded.data.id} document={loaded} tenantId={access.organizationId} refresh={()=>void refresh()}/>}<section className="card col" aria-labelledby="document-review"><h2 id="document-review">Review this exact revision</h2><p className="sm mu">Only an authorized reviewer independent of the author can record a decision. After an interrupted request, reload before retrying: a server event may already exist. This reader does not assign a financial or legal approval.</p>
       <label className="col">Decision reason<textarea className="btn" ref={reasonField} value={reason} maxLength={2048} onChange={event=>setReason(event.target.value)} aria-describedby="document-form-feedback"/></label>
       <div className="row" style={{flexWrap:'wrap'}}><button className="btn p" type="button" disabled={!!busy||strings(loaded.data.specific.approvalBlockedReasons).length>0} onClick={()=>void act('review','approve')}>Record approval</button><button className="btn d" type="button" disabled={!!busy} onClick={()=>void act('review','reject')}>Record rejection</button></div>
     </section><section className="card col" aria-labelledby="document-export"><h2 id="document-export">Download an authorized package</h2><p className="sm mu">The service rechecks the exact revision, source access, review and enrolled recipient. The JSON package includes figures, citations and limitations. It is downloaded here; no message is sent.</p>
-      <label className="col">Enrolled recipient subject<input className="btn" ref={recipientField} value={recipient} onChange={event=>setRecipient(event.target.value)} autoComplete="off" spellCheck={false} aria-describedby="document-form-feedback"/></label>
+      <ul className="sm" id="document-export-limits"><li>The package holds every figure in this revision. This service has no version for one recipient that leaves figures out.</li><li>The recipient must already have read access to this project.</li><li>Ending a person’s access stops later downloads. It cannot recall a file that was already downloaded, and the service does not record this download.</li></ul>
+      <label className="col">Enrolled recipient subject<input className="btn" ref={recipientField} value={recipient} onChange={event=>setRecipient(event.target.value)} autoComplete="off" spellCheck={false} aria-describedby="document-export-limits document-form-feedback"/></label>
       <label className="row"><input type="checkbox" checked={approvedOnly} onChange={event=>setApprovedOnly(event.target.checked)}/> Require an approved revision</label>
       {!approvedOnly&&<p className="sm" style={{color:'var(--wa)'}}>A permitted unapproved package is labeled DRAFT. Downloading it does not approve it.</p>}
       <button className="btn p" type="button" disabled={!!busy} onClick={()=>void act('export')}>Check authorization and download JSON</button>

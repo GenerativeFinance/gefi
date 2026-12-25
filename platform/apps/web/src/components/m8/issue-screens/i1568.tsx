@@ -2282,8 +2282,9 @@ function View({ v }: { v: Values }) {
                           None on main
                           <br />
                           <span style={st.muted}>
-                            Proposed. The size and interest rule follows open pull request #1980 at bbeca1406, checked on 24 Dec 2026. The
-                            percentage fee and the comparison exist only here.
+                            Proposed. The size and interest rule follows #1980 at bbeca1406, checked on 24 Dec 2026. That was
+                            merged into the branch of open pull request #1865, not into main. The percentage fee and the
+                            comparison exist only here.
                           </span>
                         </li>
                         <li style={st.logEntry}>

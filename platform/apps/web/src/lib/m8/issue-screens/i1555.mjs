@@ -3,7 +3,7 @@
 import { ScreenLogic, SCREEN_TABS } from "./screen-logic.mjs";
 
 /* Board 1555: obligations, controls, cases. Fictional data. Synchronous, no outside code.
- * controlState, matrix, openCase and advance follow control-register.ts at 81f0d7739 (open pull request #1892), checked by check.mjs.
+ * controlState, matrix, openCase and advance follow control-register.ts at 81f0d7739 (#1892, merged as an offline reference), checked by check.mjs.
  * Everything marked PROPOSED goes further than that reference. */
 const G1555 = (() => {
   const PPL = {

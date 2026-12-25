@@ -4,6 +4,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+.sources th,
+.sources td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.table .note td {
+  white-space: normal;
+  font-weight: 600;
+}
+
 @media print {
   :global(.app):has(.report) :not(.report):not(.report *):not(:has(.report)) {
     display: none !important;
@@ -32,17 +44,25 @@
     padding: 1rem;
   }
 
-  .table {
+  .table,
+  .sources {
     overflow: visible !important;
   }
 
-  .table table {
+  .table table,
+  .sources table {
     width: 100%;
     min-width: 0 !important;
   }
 
-  .table tr {
+  .table tr,
+  .sources tr {
     break-inside: avoid;
+  }
+
+  /* A note stays on the page of the month it describes. */
+  .table .note {
+    break-before: avoid;
   }
 
   .table th,
@@ -60,7 +80,8 @@
 
 @media print {
   /* Repeat the column headings on every printed page. */
-  .table thead {
+  .table thead,
+  .sources thead {
     display: table-header-group;
   }
 

@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   cashReportSettings,
+  cashReportText,
   prepareCashReport,
   type CashReport,
   type MatchedCashReceipt,
 } from "@/lib/m8/cash-report";
 import {
   REPORT_CONTENTS,
+  crossingNotes,
+  figureSources,
   formatAmount,
   formatMinor,
   growthText,
@@ -75,7 +78,7 @@ export function CashReportBuilder({
     let url: string | undefined;
     try {
       url = URL.createObjectURL(
-        new Blob([JSON.stringify(report, null, 2) + "\n"], {
+        new Blob([cashReportText(report)], {
           type: "application/json",
         }),
       );
@@ -104,6 +107,7 @@ export function CashReportBuilder({
     report && typeof report.assumptions.thresholdMinor === "string"
       ? report.assumptions.thresholdMinor
       : undefined;
+  const notes = report ? crossingNotes(report.result, threshold) : [];
 
   return (
     <section className="col" aria-label="Private cash report">
@@ -280,18 +284,76 @@ export function CashReportBuilder({
                   </tr>
                 </thead>
                 <tbody>
-                  {report.result.periods.map((period) => (
-                    <tr key={period.startDate}>
-                      <th scope="row">{monthLabel(period.startDate)}</th>
-                      <td className="r">{amount(period.openingMinor)}</td>
-                      <td className="r">{amount(period.inflowsMinor)}</td>
-                      <td className="r">{amount(period.outflowsMinor)}</td>
-                      <td className="r">{amount(period.closingMinor)}</td>
-                    </tr>
-                  ))}
+                  {report.result.periods.map((period) => {
+                    const beside = notes.filter((note) => note.startDate === period.startDate);
+                    const noteId = `cr-note-${period.startDate}`;
+                    return (
+                      <Fragment key={period.startDate}>
+                        <tr>
+                          <th scope="row" aria-describedby={beside.length ? noteId : undefined}>
+                            {monthLabel(period.startDate)}
+                          </th>
+                          <td className="r">{amount(period.openingMinor)}</td>
+                          <td className="r">{amount(period.inflowsMinor)}</td>
+                          <td className="r">{amount(period.outflowsMinor)}</td>
+                          <td className="r">{amount(period.closingMinor)}</td>
+                        </tr>
+                        {beside.length > 0 && (
+                          <tr className={styles.note}>
+                            <td colSpan={5} id={noteId}>
+                              {monthLabel(period.startDate)}: {beside.map((note) => note.text).join(" ")}
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+            {notes.filter((note) => note.startDate === null).map((note) => (
+              <p className="sm" key={note.id}>{note.text} That date is in none of the months above.</p>
+            ))}
+            <section className="col" aria-labelledby="cr-sources" style={{ minWidth: 0 }}>
+              <h4 id="cr-sources">Where these figures come from</h4>
+              <div
+                className={"tw " + styles.sources}
+                tabIndex={0}
+                role="region"
+                aria-label="Sources of the key figures"
+              >
+                <table className="tbl">
+                  <caption>
+                    Read from the output artifact of run {report.source.runId}, artifact SHA-256{" "}
+                    {report.source.artifact.sha256}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Figure</th>
+                      <th scope="col">Artifact field</th>
+                      <th scope="col">Unit</th>
+                      <th scope="col">Rule</th>
+                      <th scope="col">Exact value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {figureSources(report.result, threshold).map((source) => (
+                      <tr key={source.figure}>
+                        <th scope="row">{source.figure}</th>
+                        <td>
+                          {source.fields.length
+                            ? source.fields.map((field) => <div key={field}><code>{field}</code></div>)
+                            : "No field: the artifact does not hold it"}
+                        </td>
+                        <td>{source.unit}</td>
+                        <td>{source.rule}</td>
+                        <td>{source.exact}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
             <section className="col" aria-labelledby="cr-method">
               <h4 id="cr-method">Method and limitations</h4>
               <ul>

@@ -1956,8 +1956,8 @@ function View({ v }: { v: Values }) {
                           None yet
                           <br />
                           <span style={st.muted}>
-                            The idea comes from #1933, which sits inside open pull request #1864, revision 018c8e758. Proposed code, not on
-                            main.
+                            The idea comes from #1933, on main since 25 Dec 2026 with #1864, revision 018c8e758. Tested on its
+                            own. Nothing in the running product calls it.
                           </span>
                         </li>
                         <li style={st.logEntry}>

@@ -286,13 +286,42 @@ export const reviewResponse = z.object({
   reviewId: z.uuid(), runId: z.uuid(), projectId: z.string(), bindingDigest: sha,
   binding: z.object({ artifact: z.object({ sha256: sha }) }),
   reviewerIds: z.array(z.uuid()), reason: z.string(), effectiveStatus: reviewStatus, requestedBy: z.string().optional(), createdAt: z.string().optional(),
-  decisions: z.array(z.object({ reviewerId: z.uuid(), decision: z.enum(["approve", "reject"]), reason: z.string(), counted: z.boolean() })),
+  decisions: z.array(z.object({ reviewerId: z.uuid(), decision: z.enum(["approve", "reject"]), reason: z.string(), counted: z.boolean(), createdAt: z.string().optional() })),
   export: z.object({ uri: z.string(), sha256: sha }).nullable(),
 });
 export const reviewsResponse = z.object({
   reviews: z.array(z.object({ reviewId: z.uuid(), effectiveStatus: reviewStatus, createdAt: z.string() })),
 });
 export type CashReview = z.infer<typeof reviewResponse>;
+/**
+ * Why a pending cash review is short. The owner reports a decision as not counted when the reviewer's account,
+ * membership, role or project access no longer allows it. Such a decision stays recorded and can count again.
+ * An undecided reviewer who lost access cannot be detected from this response.
+ */
+export function cashReviewStanding(review: Pick<CashReview, "effectiveStatus" | "reviewerIds" | "decisions">) {
+  if (review.effectiveStatus !== "pending") return null;
+  const notCounted = review.decisions.filter((item) => !item.counted);
+  if (!notCounted.length) return null;
+  const undecided = review.reviewerIds.filter((id) => !review.decisions.some((item) => item.reviewerId === id)).length;
+  const rejections = notCounted.filter((item) => item.decision === "reject").length;
+  const names = (rows: typeof notCounted) => rows.map((item) => item.reviewerId).join(", ");
+  const recorded = rejections
+    ? `${rejections === 1 ? "a rejection is" : `${rejections} rejections are`} recorded and not counted now`
+    : `${notCounted.length === 1 ? "an approval is" : `${notCounted.length} approvals are`} recorded and not counted now`;
+  return {
+    open: undecided > 0,
+    headline: undecided
+      ? `Pending · ${recorded}, and ${undecided} assigned reviewer${undecided === 1 ? " has" : "s have"} not decided`
+      : `Pending · every assigned reviewer has decided, but ${recorded}`,
+    detail: [
+      `The service does not count ${notCounted.length === 1 ? "this reviewer" : "these reviewers"} now: ${names(notCounted)}. It does not say why.`,
+      rejections ? `The rejection by ${names(notCounted.filter((item) => item.decision === "reject"))} stays recorded. If it counts again, the review becomes rejected.` : "",
+      undecided ? "Approval cannot complete while a recorded decision is not counted, even if every other reviewer approves."
+        : "No further decision can be recorded, because a recorded decision cannot be changed.",
+      "Restore the reviewer's account, membership, role or project access so that the decision counts again, or request a new review.",
+    ].filter(Boolean),
+  };
+}
 export type CashPeriod = z.infer<typeof artifactResponse>["result"]["periods"][number];
 
 /** Exact signed minor units → "−1,234.56 USD" (no floating point). */

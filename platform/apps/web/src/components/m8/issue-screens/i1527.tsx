@@ -1795,7 +1795,8 @@ function View({ v }: { v: Values }) {
                           onTime, failures, unknown, due, onTimeRange
                           <br />
                           <span style={st.muted}>
-                            Proposed code of #1939 at 917613909, an open draft, checked on 24 Dec 2026. Tested on its own, not part of the
+                            Proposed code of #1939 at 917613909, checked on 24 Dec 2026. Not on main: it was merged into another
+                            branch, and open pull request #2113 would bring it to main. Tested on its own, not part of the
                             running product.
                           </span>
                         </li>

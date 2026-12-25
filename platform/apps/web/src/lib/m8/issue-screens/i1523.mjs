@@ -655,7 +655,7 @@ const TM = (t, h) => {
   const x = R.at(new Date(t).getUTCDate(), h);
   return x > t && x - t < 3600000 ? x : t + 60000;
 };
-// the proposed code lets the analyst ask to cancel; that the budget owner may ask too is a rule of this board
+// the code lets the analyst ask to cancel; that the budget owner may ask too is a rule of this board
 const CANCEL = (w, who, t) => {
   const r = R.cancel(w, who === "okafor" ? "lindqvist" : who, t);
   if (!r.refused && !r.repeat) w.log[w.log.length - 1].who = who;
@@ -1875,7 +1875,7 @@ export class Screen extends ScreenLogic {
                 ["Model", "MDL-0007 v1.3"],
                 ["Dataset", "DS-031 v3, snapshot SNAP-0031-v3"],
                 ["Purpose", "Synthetic evaluation, a test on demo data"],
-                ["Region", q.region + ". The data terms allow only the US. The proposed code does not compare the two"],
+                ["Region", q.region + ". The data terms allow only the US. The code does not compare the two"],
                 [
                   "Limits, whole run",
                   N0(q.spec.cpuSeconds) +

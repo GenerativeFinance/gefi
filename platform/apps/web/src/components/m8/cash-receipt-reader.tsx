@@ -5,6 +5,7 @@ import { checkCashReceipt } from "@/lib/m8/cash-receipt";
 import { formatMinor } from "@/lib/m8/authorized-cash";
 import { cashReferenceHref, cashReferenceLabel } from "@/lib/m8/cash-reference";
 import { CashReportBuilder } from "./cash-report-builder";
+import { CashReportReopen } from "./cash-report-reopen";
 
 type Check = Awaited<ReturnType<typeof checkCashReceipt>>;
 
@@ -308,6 +309,7 @@ export function CashReceiptReader() {
             </p>
           )}
           {run && <CashReportBuilder record={run} receipt={result} />}
+          {run && <CashReportReopen record={run} receipt={result} />}
         </>
       )}
     </section>

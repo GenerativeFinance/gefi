@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { canonical } from '@gefi/schemas/domain/common';
-import { readReviewRecord } from './governance-review.ts';
+import { approvalsNotCounted, readReviewRecord, reviewNextActor, reviewerStanding } from './governance-review.ts';
 import { effectiveDecision, reviewHistory, scopeChanges, withdrawnReleases } from './governance-review-history.ts';
 
 const hash = v => createHash('sha256').update(v).digest('hex');
@@ -138,4 +138,42 @@ test('a logged release event is named by its authorization and not shown twice',
   assert.deepEqual(history.map(e => e.label), ['Review requested', 'Approval recorded', 'Release authorized · promote to research', 'Release dispatched', 'Execution outcome · completed']);
   assert.ok(history.every(e => e.source === 'event'));
   assert.equal(history.length, packet.events.length);
+});
+
+/** Two assigned reviewers; `second` is the second reviewer's decision, if any. */
+function twoReviewers(effectiveStatus, second) {
+  const packet = executed();
+  packet.releases = []; packet.events.pop();
+  packet.review.reviewerIds.push(randomUUID());
+  packet.effectiveStatus = effectiveStatus;
+  if (second) packet.events.push({ ...packet.events[1], id: randomUUID(), actorId: packet.review.reviewerIds[1], reason: 'Second check', payload: { decision: second, scopeHash: packet.review.scopeHash }, createdAt: '2026-12-09T10:04:00.000Z' });
+  return packet;
+}
+
+test('approval by everyone that the service still reports as pending is not shown as undecided', async () => {
+  const record = await read(twoReviewers('pending', 'approve'));
+  assert.equal(approvalsNotCounted(record), true);
+  assert.equal(effectiveDecision(record).state, 'none');
+  assert.equal(effectiveDecision(record).heading, 'Every assigned reviewer approved, but the service does not count all of them now');
+  assert.match(effectiveDecision(record).detail, /does not say which reviewer is not counted, or why.*If that reviewer counts again, so does the recorded approval/);
+  assert.match(reviewNextActor(record), /counts again.*Otherwise, request a new review/);
+  assert.doesNotMatch(reviewNextActor(record), /record a scoped decision/);
+});
+
+test('one missing decision stays an ordinary pending review, listed reviewer by reviewer', async () => {
+  const record = await read(twoReviewers('pending'));
+  assert.equal(approvalsNotCounted(record), false);
+  assert.equal(effectiveDecision(record).heading, 'No decision yet');
+  assert.match(reviewNextActor(record), /record a scoped decision/);
+  assert.deepEqual(reviewerStanding(record), [
+    { reviewerId: record.review.reviewerIds[0], decision: 'approve', at: '2026-12-09T10:01:00.000Z' },
+    { reviewerId: record.review.reviewerIds[1], decision: null, at: null },
+  ]);
+});
+
+test('one approval does not outvote a rejection', async () => {
+  const record = await read(twoReviewers('rejected', 'reject'));
+  assert.equal(effectiveDecision(record).state, 'rejected');
+  assert.equal(approvalsNotCounted(record), false);
+  assert.deepEqual(reviewerStanding(record).map(row => row.decision), ['approve', 'reject']);
 });

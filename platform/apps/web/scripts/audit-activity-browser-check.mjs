@@ -37,9 +37,28 @@ const noOverflow = async (page, width) => {
   assert.ok(scroll <= client + 1, `${width}: no horizontal page scroll (${scroll} > ${client})`);
 };
 
+/** #1557: the limits section is the same in every state, asks the server for nothing and states no figure about hidden events. */
+const limits = async (page) => {
+  const section = page.getByTestId("audit-activity-limits");
+  await section.getByRole("heading", { level: 2, name: "What this list can and cannot show", exact: true }).waitFor();
+  const text = await section.innerText();
+  for (const part of ["not shown to anyone here, including owners and administrators", "does not say how many events it left out", "does not show whether or when that was done",
+    "only when it is compared with an earlier saved report", "does not show that every action was recorded", "nothing in the product calls"]) assert.ok(text.includes(part), part);
+  assert.doesNotMatch(text, /[a-f0-9]{64}|\b\d+ (hidden |withheld )?events?\b|\bsequence\b|\bintact\b/i);
+  const held = await section.getByTestId("audit-activity-unavailable").getByRole("listitem").allInnerTexts();
+  assert.deepEqual(held.map((item) => item.split(". ")[0]), ["Export this activity", "Give an auditor read-only access", "Connect monitoring"]);
+  assert.ok(held.every((item) => item.split(". ")[1]), "each missing function has a visible reason");
+  assert.equal(await section.locator("button, input, select, form").count(), 0, "a missing function is text, not a control");
+  for (const [name, file] of [["Read how the operator check works", "docs/security/audit-chain.md"], ["Read the export reference", "docs/financial/control-audit-handoff-reference.md"]]) {
+    const link = section.getByRole("link", { name, exact: true });
+    assert.ok((await link.getAttribute("href")).endsWith(`/platform/${file}`));
+    assert.ok((await link.boundingBox()).height >= 44, name);
+  }
+};
+
 try {
   await verifier("up");
-  for (const width of [1440, 1024, 390]) {
+  for (const width of [1440, 1024, 390, 320]) {
     // Entry: /admin links to the reader by name, and following that link by keyboard opens it.
     {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -73,6 +92,7 @@ try {
       await table.focus();
       assert.equal(await table.evaluate((el) => el === document.activeElement), true);
       assert.deepEqual(responses, [200]);
+      await limits(page);
       await noOverflow(page, width);
       await page.screenshot({ path: `${output}/allowed-${width}.png` });
       observed.push({ width, state: "allowed", status: responses[0], events: rows.length });
@@ -85,6 +105,7 @@ try {
       assert.match(await area.innerText(), /Events may exist that you cannot see/);
       assert.equal(await area.locator("table").count(), 0);
       assert.deepEqual(responses, [200]);
+      await limits(page);
       await noOverflow(page, width);
       observed.push({ width, state: "empty", status: responses[0] });
       await context.close();
@@ -108,6 +129,7 @@ try {
       assert.equal(await area.locator("table").count(), 0);
       assert.doesNotMatch(await area.innerText(), /No activity you can view/);
       assert.deepEqual(responses, [403, 403]);
+      await limits(page);
       await noOverflow(page, width);
       observed.push({ width, state: "forbidden-role-next-step", statuses: responses });
       await context.close();
@@ -117,11 +139,13 @@ try {
       const outsider = await open(width, "Bearer gho_FixtureOutsider");
       await outsider.area.getByRole("heading", { name: "You are not a member of this organization" }).waitFor();
       assert.match(await outsider.area.innerText(), /HTTP 403 · membership_required/);
+      await limits(outsider.page);
       observed.push({ width, state: "forbidden-membership", status: outsider.responses[0] });
       await outsider.context.close();
       const anonymous = await open(width, null);
       await anonymous.area.getByRole("heading", { name: "Sign in to read activity" }).waitFor();
       assert.match(await anonymous.area.innerText(), /HTTP 401 · unauthorized/);
+      await limits(anonymous.page);
       observed.push({ width, state: "unauthorized", status: anonymous.responses[0] });
       await anonymous.context.close();
     }
@@ -143,13 +167,14 @@ try {
       await area.getByTestId("audit-activity-status").filter({ hasText: "3 events you can view." }).waitFor();
       assert.equal(await area.getByRole("heading", { name: "Organization activity you can view" }).evaluate((el) => el === document.activeElement), true);
       assert.deepEqual(responses, [503, 503, 200]);
+      await limits(page);
       await noOverflow(page, width);
       observed.push({ width, state: "unavailable-then-recovered", statuses: responses });
       await context.close();
     }
   }
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ browser: browser.version(), widths: [1440, 1024, 390], observed, errors }));
+  console.log(JSON.stringify({ browser: browser.version(), widths: [1440, 1024, 390, 320], observed, errors }));
 } finally {
   await verifier("up").catch(() => {});
   await browser.close();

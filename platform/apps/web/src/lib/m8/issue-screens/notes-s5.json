@@ -456,7 +456,7 @@
     "items": [
      "Deciding whether a rulebook applies: Held for a qualified reviewer and counsel. The page only records the judgement of K. Osei. It does not check that a reviewer is qualified.",
      "Sending the matrix to an outside auditor: Giving an outside person access is held in the pilot. The auditor view is a preview inside the page.",
-     "Storing the register, sending requests, attaching files: None of this exists in the product. The rules are in open pull request #1892, an offline reference. Requests, late cases and the link between a case and its control are proposed here."
+     "Storing the register, sending requests, attaching files: None of this exists in the product. The rules are on main as an offline reference (#1892) that nothing in the product calls. Storage for the register is proposed in open pull request #2063. Requests, late cases and the link between a case and its control are proposed here."
     ],
     "ordered": false
    },
@@ -474,7 +474,7 @@
      "#1254 contracting entity, countries and counsel review, open",
      "#1281 threat model and security gates, open",
      "#1287 security review before real customer data, open",
-     "#1892 pull request with the rules of this screen, open, not on main"
+     "#1892 pull request with the rules of this screen, merged on 24 Dec 2026 as an offline reference"
     ],
     "ordered": false
    },
@@ -664,7 +664,7 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "When the single writer of numbered activity events and an institution audit request are available. Neither is met: the writer is pull request #1864, numbered activity record, open, and AUD-002 is demo data. The export, copy check and test sending are pull request #1892, also open."
+     "When the single writer of numbered activity events and an institution audit request are available. Not met as a whole. The writer is on main since 25 Dec 2026 (#1864). No institution audit request exists: AUD-002 is demo data. The export, copy check and test sending are on main only as an offline reference (#1892), with no storage, route or screen."
     ],
     "items": [
      "#1517 institutional identities and delegated access, open",

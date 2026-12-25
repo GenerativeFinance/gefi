@@ -30,7 +30,7 @@ export default function AuthorizedCashReviewPage() {
       </p>
       <p className="sm mu">
         An approved review attests the exact recorded result bytes only. It is not a proof, a model evaluation or a
-        deployment promotion. <Link href="/reviews">Return to the demo review packet</Link>
+        deployment promotion, and it does not approve a report, memo or funding application. <Link href="/reviews">Return to the demo review packet</Link>
       </p>
       <AuthorizedCashReview />
     </Shell>

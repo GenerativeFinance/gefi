@@ -7,6 +7,7 @@ import { FactorConfigurationPolicy } from "@/components/m8/factor-configuration-
 import { FundReconciliationView } from "@/components/m8/fund-reconciliation-view";
 import { PaymentQuoteStates } from "@/components/m8/payment-quote-states";
 import { PaymentReadback } from "@/components/m8/payment-readback";
+import { KybCorrectionView } from "@/components/m8/kyb-correction-view";
 import { GrowthEquityDefinitionHelp } from "@/components/m8/growth-equity-definition-help";
 import { Shell } from "@/components/m8/shell";
 import { MomentumExclusions } from "@/components/m8/momentum-exclusions";
@@ -23,6 +24,7 @@ import { ModelRegisterRecord, RegisterRunReason } from "@/components/m8/model-re
 import { catalogueReturn } from "@/lib/m8/model-register-filter";
 import { registerRecordFor } from "@/lib/m8/model-register-record";
 import { FUND_MODEL_SLUG } from "@/lib/m8/fund-reconciliation-view";
+import { ReportFiguresView } from "@/components/m8/report-figures-view";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Partial<Record<"settlement" | "quote" | "comparison" | "q" | "family" | "evidence" | "fund", string | string[]>>> };
 
@@ -65,6 +67,8 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
     {/* The VC page has no "Executable version unavailable" panel, so the record itself gives the reason there. */}
     <ModelRegisterRecord record={record} showReason={vc} />
     {model.slug === FUND_MODEL_SLUG && <FundReconciliationView params={await searchParams} />}
+    {model.slug === "board-lp-report-generator" && <ReportFiguresView params={await searchParams} />}
+    {model.slug === "kyb-graph" && <KybCorrectionView />}
     {model.experimentId === "GF-M09" && <VendorAlertReadback />}
     {model.experimentId === "GF-M12" && <Link className="btn" href="/models/claim-fraud-vision/screening">Inspect retained claim screening states</Link>}
     {model.slug === "renewable-project-modeler" && <section className="card col" aria-labelledby="renewable-recorded-results">

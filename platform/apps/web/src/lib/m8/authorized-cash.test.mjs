@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { exportMismatch, formatMinor, recoveryFor, sha256Hex, reviewResponse, recordedCashContext } from "./authorized-cash.ts";
+import { cashReviewStanding, exportMismatch, formatMinor, recoveryFor, sha256Hex, reviewResponse, recordedCashContext } from "./authorized-cash.ts";
 
 test("retained result context survives loss of current execution availability and uses recorded units", () => {
   const listed = { runId: crypto.randomUUID(), modelId: crypto.randomUUID(), scenarioId: crypto.randomUUID(), status: "passed" };
@@ -448,4 +448,37 @@ test("#1559 an amount copied into the form is the exact entry text", async () =>
   }
   for (const bad of ["-1", "1.5", "01", ""]) assert.throws(() => cashAmountText(bad, 2));
   assert.throws(() => cashAmountText("1", 7));
+});
+
+test("#1551 a decision the owner does not count explains why a pending review is short", () => {
+  const [one, two, three] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  const decision = (reviewerId, value, counted) => ({ reviewerId, decision: value, reason: "r", counted });
+  const standing = (reviewerIds, decisions, effectiveStatus = "pending") => cashReviewStanding({ effectiveStatus, reviewerIds, decisions });
+  assert.equal(standing([one, two], []), null);
+  assert.equal(standing([one, two], [decision(one, "approve", true)]), null, "an ordinary wait");
+  assert.equal(standing([one], [decision(one, "reject", true)], "rejected"), null);
+
+  const approval = standing([one, two], [decision(one, "approve", false), decision(two, "approve", true)]);
+  assert.equal(approval.open, false);
+  assert.equal(approval.headline, "Pending · every assigned reviewer has decided, but an approval is recorded and not counted now");
+  assert.ok(approval.detail[0].includes(one) && !approval.detail[0].includes(two), "only the uncounted reviewer is named");
+  assert.match(approval.detail.join(" "), /counts again, or request a new review/);
+
+  const rejection = standing([one], [decision(one, "reject", false)]);
+  assert.match(rejection.headline, /a rejection is recorded and not counted now/);
+  assert.match(rejection.detail.join(" "), /stays recorded\. If it counts again, the review becomes rejected/);
+
+  const partial = standing([one, two, three], [decision(one, "approve", false)]);
+  assert.equal(partial.open, true, "undecided reviewers keep the decision form");
+  assert.match(partial.headline, /2 assigned reviewers have not decided/);
+  assert.match(partial.detail.join(" "), /Approval cannot complete while a recorded decision is not counted/);
+});
+
+test("the review projection keeps the decision time when the owner sends it", () => {
+  const sha = "a".repeat(64), reviewerId = crypto.randomUUID();
+  const base = { reviewId: crypto.randomUUID(), runId: crypto.randomUUID(), projectId: "p", bindingDigest: sha, binding: { artifact: { sha256: sha } },
+    reviewerIds: [reviewerId], reason: "r", export: null, effectiveStatus: "pending" };
+  const read = (extra) => reviewResponse.parse({ ...base, decisions: [{ reviewerId, decision: "approve", reason: "r", counted: false, ...extra }] }).decisions[0].createdAt;
+  assert.equal(read({ createdAt: "2026-12-20T10:00:00.000Z" }), "2026-12-20T10:00:00.000Z");
+  assert.equal(read({}), undefined);
 });

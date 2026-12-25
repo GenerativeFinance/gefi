@@ -161,7 +161,7 @@
     "title": "Held or unavailable here",
     "paragraphs": [],
     "items": [
-     "Ending access, erasing and confirming the exit: GeFi cannot remove a member, erase records or confirm an exit yet. Only a permission for a single project can end today. The security review (#1287) has not approved real customer data, and the rules for deletion (#1253) and member removal (#1276) are not in the product. The owner decides after the review.",
+     "Ending access, erasing and confirming the exit: This page cannot do any of these. On main, an owner or administrator can remove a member through the API (#2054), which also ends that person’s project permissions and sessions. GeFi cannot erase records or confirm an exit yet. The security review (#1287) has not approved real customer data, and the rules for deletion (#1253) are not in the product. The owner decides after the review.",
      "Offline copies: CPY-0041 cannot be erased from here. It stays as an exception with an owner and a date.",
      "Handing the package to anyone outside: There is no download. The export and its reader are proposed code. No person outside GeFi has tried the reader.",
      "Releasing a hold: HLD-02 has a review day. That day does not end it. Decided by the owner on 25 Dec 2026: one authorized person places or releases a legal hold, and a second authorized person confirms it. Neither can do it alone. Legal counsel has not reviewed this. Who is authorized for a real organisation is not named yet, and GeFi has no function for a hold.",
@@ -277,7 +277,7 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Starts once a supervisor can prove when an attempt has stopped (#1521). That is not met yet, so this screen is a proposal. Code for stored jobs exists, but no page for people uses it. The code for messages, receipts and result files is proposed and tested on its own. It is not part of the running product."
+     "Starts once a supervisor can prove when an attempt has stopped (#1521). A supervisor is on main (#2012), but it is not connected to stored jobs. So this is not met yet, and this screen is a proposal. Code for stored jobs exists, but no page for people uses it. The code for messages, receipts and result files is on main and tested on its own. Nothing in the running product calls it."
     ],
     "items": [
      "#1521 one reference calculation in an isolated container, with proof of stop, open",
@@ -383,7 +383,7 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Starts once every run keeps one fixed id through all its attempts (#1522). Invented prices only. The rules are proposed code, tested on its own, not part of the running product."
+     "Starts once every run keeps one fixed id through all its attempts (#1522). Invented prices only. The rules are on main as code that was tested on its own (#1933). Nothing in the running product calls it."
     ],
     "items": [
      "#1522 background jobs and cancelling them, open",
@@ -709,7 +709,7 @@
      "#101 capability matrix and evidence inspector, open",
      "#1250 research plan and order of work, open",
      "#1287 security review before real customer data, open",
-     "Pull request #2049 (receipt check), open, not on main"
+     "Pull request #2049 (receipt check), merged on 25 Dec 2026. Code with tests only: no route, store or screen"
     ],
     "ordered": false
    },
@@ -821,7 +821,7 @@
      "#1253 data classes, retention and deletion, open",
      "#1254 contracting entity, countries and counsel review, open",
      "#1520 where institutional data is processed and stored, open",
-     "Pull request #1948 (withdrawal tests and comparison of the ways), open, not on main"
+     "Pull request #1948 (withdrawal tests and comparison of the ways), merged on 25 Dec 2026: tests and one document"
     ],
     "ordered": false
    },

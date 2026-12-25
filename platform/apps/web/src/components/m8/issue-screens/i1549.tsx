@@ -2281,7 +2281,8 @@ function View({ v }: { v: Values }) {
                           estimate_minor, limit_minor
                           <br />
                           <span style={st.muted}>
-                            Demo prices per run from board #1540. Quotes exist only as a draft, open change #1933.
+                            Demo prices per run from board #1540. The quote rules are on main as tested code (#1933). Nothing in
+                            the running product calls them.
                           </span>
                         </li>
                         <li style={st.logEntry}>

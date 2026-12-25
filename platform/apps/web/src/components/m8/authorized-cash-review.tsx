@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { z } from "zod";
 import {
   cashCall,
+  cashReviewStanding,
   checkCitations,
   checkSupportingEvidence,
   CLAIM_LABEL,
@@ -13,6 +14,7 @@ import {
   privacyAnswers,
   receiptRecord,
   explanationResponse,
+  recordedTime,
   recordedValue,
   recordedCashContext,
   contextsResponse,
@@ -793,6 +795,7 @@ export function AuthorizedCashReview() {
 
   const closing = run?.periods.at(-1);
   const exportAvailable = run && review && approvedCashExport(review, { projectId, runId: run.runId, receiptSha: run.receiptSha });
+  const standing = review && cashReviewStanding(review);
   const counted = review?.decisions.filter((decision) => decision.counted && decision.decision === "approve").length ?? 0;
 
   return (
@@ -993,26 +996,28 @@ export function AuthorizedCashReview() {
           ) : (
             <>
               <p className="sm" data-testid="review-status" ref={reviewStatus} tabIndex={-1}>
-                <b>{statusText[review.effectiveStatus]}</b> · review <code>{review.reviewId}</code>
+                <b>{standing?.headline ?? statusText[review.effectiveStatus]}</b> · review <code>{review.reviewId}</code>
               </p>
+              {standing && <div className="col sm" data-testid="review-not-counted">{standing.detail.map((line) => <p key={line}>{line}</p>)}</div>}
               <p className="xs mu">Status as of the last owner response; it is re-read before every download.</p>
               <ul className="sm" aria-label="Assigned reviewers">
                 {review.reviewerIds.map((id) => {
                   const decision = review.decisions.find((item) => item.reviewerId === id);
                   return (
                     <li key={id}>
-                      <code>{id}</code> · {decision ? `${decision.decision}${decision.counted ? "" : " (not counted: authority no longer current)"} · ${decision.reason}` : "no decision yet"}
+                      <code>{id}</code> · {decision ? `${decision.decision}${decision.counted ? "" : " (not counted: authority no longer current)"} · ${recordedTime(decision.createdAt)} · ${decision.reason}` : "no decision yet"}
                     </li>
                   );
                 })}
               </ul>
-              {review.effectiveStatus === "pending" && (
+              {review.effectiveStatus === "pending" && standing?.open !== false && (
                 <form key={review.reviewId} className="col" data-unsent="review-decision" onSubmit={(event) => void decide(event)}>
-                  <fieldset className="col sm">
+                  <fieldset className="col sm" aria-describedby="cash-decision-limits">
                     <legend>Record your decision (assigned reviewers only)</legend>
                     <label className="row" style={TARGET}><input type="radio" name="decision" value="approve" required /> Approve this exact result</label>
                     <label className="row" style={TARGET}><input type="radio" name="decision" value="reject" /> Reject</label>
                     <label className="col">Decision reason<input className="btn" style={TARGET} name="decisionReason" required maxLength={2048} /></label>
+                    <p id="cash-decision-limits">Approve is unconditional. This service has no conditional approval: a condition written in the reason is kept as text and is not checked. If a condition must be met first, do not approve yet.</p>
                   </fieldset>
                   <button type="submit" className="btn" style={TARGET} disabled={busy}>Record decision</button>
                 </form>
@@ -1025,6 +1030,12 @@ export function AuthorizedCashReview() {
                 </button>
               ) : review.effectiveStatus === "pending" ? (
                 <>
+                  {standing && (
+                    <button type="button" className="btn" style={TARGET} disabled={busy}
+                      onClick={(event) => ask("request a new review", event.currentTarget, () => { setReview(null); setAsking(true); }, REVIEW_FORMS)}>
+                      Request a new review
+                    </button>
+                  )}
                   <p className="sm">Approved export unavailable while review is pending.</p>
                   <button type="button" className="btn" style={TARGET} disabled={busy} onClick={() => void checkExportApproval()}>
                     Check approval for export

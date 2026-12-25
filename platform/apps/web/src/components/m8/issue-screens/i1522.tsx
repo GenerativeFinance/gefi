@@ -735,7 +735,7 @@ function View({ v }: { v: Values }) {
               <section style={st.panel}>
                 <div style={st.rowBetween}>
                   <h3 style={st.h15}>What if I launch it again because the answer got lost?</h3>
-                  <span style={st.pill}>Proposed code, simulated here</span>
+                  <span style={st.pill}>Tested code, simulated here</span>
                 </div>
                 <p id="la1522" tabIndex={-1} role="status" style={st.answer}>
                   {v.laT}
@@ -813,7 +813,7 @@ function View({ v }: { v: Values }) {
               <section style={st.panel}>
                 <div style={st.rowBetween}>
                   <h3 style={st.h15}>Can an old attempt still change the result?</h3>
-                  <span style={st.pill}>Proposed code, simulated here</span>
+                  <span style={st.pill}>Tested code, simulated here</span>
                 </div>
                 <p id="tr1522" tabIndex={-1} role="status" style={st.answer}>
                   {v.trT}
@@ -980,7 +980,7 @@ function View({ v }: { v: Values }) {
                 {v.paO ? (
                   <>
                     <p style={st.smallMuted}>
-                      Both at the very same moment cannot be tried on this page. The recorded test of the proposed code did try it.
+                      Both at the very same moment cannot be tried on this page. The recorded test of the code did try it.
                     </p>
                     {v.wide ? (
                       <table className={css.table} style={st.table}>
@@ -1047,7 +1047,7 @@ function View({ v }: { v: Values }) {
               <section style={st.panel}>
                 <div style={st.rowBetween}>
                   <h3 style={st.h15}>What happens to a message that does not get through?</h3>
-                  <span style={st.pill}>Proposed code, simulated here</span>
+                  <span style={st.pill}>Tested code, simulated here</span>
                 </div>
                 <div
                   style={{
@@ -1182,8 +1182,8 @@ function View({ v }: { v: Values }) {
                           <li>The rules still allow the job.</li>
                           <li>Attempts, time and use limit are not used up. This is not the budget in USD.</li>
                           <li>
-                            The waiting messages and the undelivered list are in the same region. This rule is proposed and not connected to
-                            any real list.
+                            The waiting messages and the undelivered list are in the same region. This rule is on main as tested
+                            code and not connected to any real list.
                           </li>
                         </ul>
                         <label style={st.fieldLabel}>
@@ -1408,8 +1408,8 @@ function View({ v }: { v: Values }) {
                           jobReceipt, idempotency_conflict, dispatch event
                           <br />
                           <span style={st.muted}>
-                            Proposed code of #1922, now inside open pull request #1864 at 018c8e758, checked on 24 Dec 2026. Tested on its
-                            own, not part of the running product.
+                            #1922, on main since 25 Dec 2026 with #1864, at revision 018c8e758, checked on 24 Dec 2026. Tested
+                            on its own. Nothing in the running product calls it.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1417,14 +1417,16 @@ function View({ v }: { v: Values }) {
                           <br />
                           output store
                           <br />
-                          <span style={st.muted}>Proposed code of #1924, now inside open pull request #1864.</span>
+                          <span style={st.muted}>
+                            #1924, on main with #1864. Tested on its own. Nothing in the running product calls it.
+                          </span>
                         </li>
                         <li style={st.logEntry}>
                           <strong>Same region for both lists</strong>
                           <br />
                           processing location rule
                           <br />
-                          <span style={st.muted}>Proposed code of #1925, now inside open pull request #1864. An offline rule only.</span>
+                          <span style={st.muted}>#1925, on main with #1864. Tested on its own. No job uses it.</span>
                         </li>
                         <li style={st.logEntry}>
                           <strong>Ten jobs and pause points</strong>
@@ -1442,9 +1444,9 @@ function View({ v }: { v: Values }) {
                           None yet
                           <br />
                           <span style={st.muted}>
-                            Proposed on this page only. The code answers deliveries but keeps no list. It asks a supervisor one yes or no
-                            question about the stop. That supervisor is open work (#1521; pull request #2012 at 4500b3ee8, not connected to
-                            jobs).
+                            Proposed on this page only. The code answers deliveries but keeps no list. It asks a supervisor one
+                            yes or no question about the stop. A supervisor is on main since 25 Dec 2026 (#2012), but it is not
+                            connected to jobs, and #1521 is still open.
                           </span>
                         </li>
                         <li style={st.logEntry}>

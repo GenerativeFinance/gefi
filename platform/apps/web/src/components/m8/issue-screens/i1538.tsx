@@ -1493,8 +1493,9 @@ function View({ v }: { v: Values }) {
                           purpose: target
                           <br />
                           <span style={st.muted}>
-                            The same rule, run on its own for the outcomes. An evaluation request that must name its outcome release is
-                            proposed in open pull request #1956, revision bce9d2ce1, checked on 24 Dec 2026.
+                            The same rule, run on its own for the outcomes. An evaluation request that must name its outcome
+                            release is on main as an offline reference (#1956, evaluation_study.py), revision bce9d2ce1, checked
+                            on 24 Dec 2026. No project route runs it.
                           </span>
                         </li>
                         <li style={st.logEntry}>

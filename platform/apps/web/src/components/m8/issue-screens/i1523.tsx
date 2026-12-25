@@ -1728,8 +1728,8 @@ function View({ v }: { v: Values }) {
                   <span style={st.pill}>Unavailable today</span>
                 </div>
                 <p style={st.text}>
-                  GeFi has no cost sheet, no stored budget and no real prices. The rules shown here are proposed code. It was tested on its
-                  own and is not part of the running product.
+                  GeFi has no cost sheet, no stored budget and no real prices. The rules shown here are on main as code that was
+                  tested on its own. Nothing in the running product calls it.
                 </p>
                 <ul style={st.bulletList}>
                   <li>
@@ -1804,7 +1804,7 @@ function View({ v }: { v: Values }) {
                       </dl>
                     </div>
                     <div style={st.stack8min}>
-                      <h4 style={st.h14}>Open limits of the proposed code</h4>
+                      <h4 style={st.h14}>Open limits of the code</h4>
                       <ul style={st.bulletList}>
                         <li>One cost line for an attempt is enough to settle. It cannot know that lines are missing.</li>
                         <li>It does not check that the person who approves is not the one who asked.</li>
@@ -1909,8 +1909,8 @@ function View({ v }: { v: Values }) {
                           RateCard, Quote.lines, costPerResult
                           <br />
                           <span style={st.muted}>
-                            #1933, now inside open pull request #1864 at 018c8e758, checked on 24 Dec 2026. Not on main. This page repeats
-                            its rules.
+                            #1933, on main since 25 Dec 2026 with #1864, at revision 018c8e758, checked on 24 Dec 2026. Nothing
+                            in the running product calls it. This page repeats its rules.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1947,7 +1947,8 @@ function View({ v }: { v: Values }) {
                           spendingMicros, capacity_reserved
                           <br />
                           <span style={st.muted}>
-                            On main, a81d26931, checked on 24 Dec 2026 (durable-jobs.ts). Nothing on main supplies a budget rule.
+                            On main, a81d26931, checked on 24 Dec 2026 (durable-jobs.ts). The budget rule of #1933 is on main
+                            too (spend-cap.ts), but no running job uses it.
                           </span>
                         </li>
                         <li style={st.logEntry}>
