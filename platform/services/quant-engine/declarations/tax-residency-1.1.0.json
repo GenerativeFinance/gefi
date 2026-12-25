@@ -1153,6 +1153,7 @@
   "errors": {
     "modelCodes": [
       "CASE_COUNT",
+      "DATE_RANGE",
       "DAY_COUNT_TESTS",
       "DUPLICATE_CASE_ID",
       "DUPLICATE_FACT_ID",
@@ -1199,7 +1200,7 @@
       "tests": [
         {
           "path": "services/quant-engine/declaration-tests/test_tax_residency_110.py",
-          "sha256": "02baa2dc0c6f7a918aec8418bbee9bc07578fa772347139a2e9c5fdff686a496"
+          "sha256": "d54e7aa0ae037ee73a4066c430b92ba7caa9a537a3fd37741bdccf80e5f3b87a"
         }
       ]
     }
@@ -1609,7 +1610,7 @@
   },
   "issue": 129,
   "limitations": [
-    "tax-residency-1.1.0 adds presenceOutsideDeclaredJurisdictions and changes nothing else. Presence it lists is reported, not assessed: it enters no day-count test, tie-breaker or outcome, and nothing is concluded about that jurisdiction. The GF-M16 registered result was produced by tax-residency-1.0.0 and is not re-run here; this version's experimentStatus is not_run.",
+    "tax-residency-1.1.0 adds presenceOutsideDeclaredJurisdictions and changes no other output. With partialDaysCount false, a stay in a declared jurisdiction that arrives on 9999-12-31 or departs on 0001-01-01 is refused as DATE_RANGE (facts.presence), where 1.0.0 raises an untyped OverflowError. Presence it lists is reported, not assessed: it enters no day-count test, tie-breaker or outcome, and nothing is concluded about that jurisdiction. The GF-M16 registered result was produced by tax-residency-1.0.0 and is not re-run here; this version's experimentStatus is not_run.",
     "Not tax advice. This is an indication computed from caller-declared rule sets and caller-supplied facts; it is not a legal conclusion, does not state any real jurisdiction's law or treaty, and requires review by a qualified professional. Residency is assessed separately from reportability, which is not assessed.",
     "Rule sets are caller-declared configuration. This version ships no jurisdiction or treaty rule pack, and the registered matrix uses fictional jurisdictions AA/BB under hypothetical rule set SYN-AB; any real ruling must come from an approved, effective-dated pack reviewed by a qualified professional.",
     "Exactly two jurisdictions per rule set, day-count tests only for the domestic stage, and one fixed tie-breaker order; domestic tests other than day counts belong to tax-residency-tests-1.0.0, a separate producer.",
@@ -2712,7 +2713,7 @@
     "modelVersionId": "tax-residency-1_1_0",
     "module": "gefi_quant.tax_residency_110",
     "path": "services/quant-engine/gefi_quant/tax_residency_110.py",
-    "sha256": "3bcc82fafbb8271a1776b1b091125b1150d34e1d807bfbd41ce06bd50049f985",
+    "sha256": "921304b26740530f8a71d52133e249782eee1c8fb9739ee2d220ec352201288e",
     "version": "tax-residency-1.1.0"
   },
   "proof": "unsupported_complete_workload",

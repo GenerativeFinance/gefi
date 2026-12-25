@@ -79,11 +79,14 @@ def declaration():
                     'meaning': 'Model-local unit tests only. No registered protocol, attempt or admission covers this '
                                'version.'}}
     d['limitations'] = [
-        f'tax-residency-1.1.0 adds {FIELD} and changes nothing else. Presence it lists is reported, not assessed: it '
+        f'tax-residency-1.1.0 adds {FIELD} and changes no other output. With partialDaysCount false, a stay in a declared '
+        'jurisdiction that arrives on 9999-12-31 or departs on 0001-01-01 is refused as DATE_RANGE (facts.presence), '
+        'where 1.0.0 raises an untyped OverflowError. Presence it lists is reported, not assessed: it '
         'enters no day-count test, tie-breaker or outcome, and nothing is concluded about that jurisdiction. The GF-M16 '
         'registered result was produced by tax-residency-1.0.0 and is not re-run here; this version\'s '
         'experimentStatus is not_run.',
         *d['limitations']]
+    d['errors']['modelCodes'] = sorted(d['errors']['modelCodes'] + ['DATE_RANGE'])
     d['issue'] = 129
     example = replaced(json.loads((DECLARATIONS / f'{PARENT}-example.json').read_bytes()), PARENT, v110.VERSION)
     example['entry'] = d['producer']['entry']
