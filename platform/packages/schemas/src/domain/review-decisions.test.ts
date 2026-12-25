@@ -105,16 +105,42 @@ describe("conditions", () => {
     expect(use("2027-04-06T00:00:00Z").conditions).toMatchObject([{ state: "open" }]);
   });
 
+  it("lets only the reviewer who set a condition clear a reassessment", () => {
+    // Someone else then records evidence with an earlier date, as if the late event had never happened.
+    send(evidence({ occurredAt: "2027-04-01T00:00:00Z" }));
+    expect(send(evidence({ id: "second", at: "2027-04-03T00:00:00Z", actorId: "reviewer-1", grantId: "grant-1" }))).toBe("recorded");
+    expect(use("2027-04-04T00:00:00Z")).toMatchObject({ allowed: false, status: "reassessment_required" });
+    // A new decision in the same instant as the evidence still counts as later.
+    expect(send({ ...conditional(2), id: "again", at: "2027-04-03T00:00:00Z", conditions: [{ ...bridge, dueAt: "2027-05-01T00:00:00Z" }] })).toBe("recorded");
+    expect(use("2027-04-04T00:00:00Z").conditions).toMatchObject([{ state: "open" }]);
+    expect(send(decide(2, "approve", { id: "plain", at: "2027-04-05T00:00:00Z" }))).toBe("recorded");
+    expect(use("2027-04-06T00:00:00Z").status).toBe("approved");
+  });
+
   it("refuses unknown conditions, future events and mismatched forms", () => {
     expect(send(evidence({ conditionId: "other" }))).toBe("condition_unknown");
     expect(send(evidence({ at: "2027-03-01T00:00:00Z" }))).toBe("condition_unknown");
     expect(send(decide(3, "approve_with_conditions"))).toBe("conditions_mismatch");
     expect(send(decide(3, "approve", { conditions: [bridge] }))).toBe("conditions_mismatch");
     expect(send(conditional(3))).toBe("conditions_mismatch");
+    expect(send(decide(3, "approve_with_conditions", { conditions: [{ ...bridge, id: "late", dueAt: "2027-01-31T00:00:00Z" }] }))).toBe("conditions_mismatch");
   });
 });
 
 describe("lifecycle", () => {
+  it("accepts a decision only while the grant runs", async () => {
+    record = await open({}, {}, [grant(1, { from: "2027-02-01T12:00:01Z" }), grant(2, { until: "2027-02-02T12:00:00Z" }), grant(3)]);
+    expect([send(decide(1, "approve")), send(decide(2, "approve")), send(decide(1, "approve"))]).toEqual(["grant_inactive", "grant_inactive", "recorded"]);
+  });
+
+  it("leaves grants and revisions to an administrator", async () => {
+    const newer = await open({ revision: 2 });
+    expect(send({ id: "m", kind: "reassign", at: at(), actorId: "reviewer-1", fromGrantId: "grant-2", to: grant(4) })).toBe("actor_not_permitted");
+    expect(send({ id: "s", kind: "supersede", at: at(), actorId: "reviewer-1", bySubjectDigest: newer.subjectDigest })).toBe("actor_not_permitted");
+    const revoke = (id: string) => ({ id, kind: "revoke_grant", at: at(), actorId: "admin", grantId: "grant-1" });
+    expect([send(revoke("r1")), send(revoke("r2"))]).toEqual(["recorded", "grant_inactive"]);
+  });
+
   it("keeps a revoked reviewer's past decision and refuses new ones", () => {
     send(decide(1, "approve")); send(decide(2, "approve"));
     expect(send({ id: "revoke", kind: "revoke_grant", at: at(), actorId: "reviewer-3", grantId: "grant-1" })).toBe("actor_not_permitted");

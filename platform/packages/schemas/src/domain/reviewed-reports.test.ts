@@ -7,9 +7,9 @@ import { buildProjection, correctionRecipients, grantCopy, prepareCopy, readCopy
 const hash = (c: string) => c.repeat(64);
 const now = "2027-02-10T00:00:00Z";
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
-async function review(runDigest: string, approve = true): Promise<ReviewRecord> {
+async function review(runDigest: string, approve = true, subject = {}): Promise<ReviewRecord> {
   const record = await openReview({ administrators: ["admin"], policy: { revision: "p1", approvalsRequired: 1, dissent: "blocks" },
-    subject: { runDigest, assumptionsDigest: hash("b"), evidenceDigest: hash("c"), scope: "committee", attachments: [], requiredAttachments: [], preparerIds: ["preparer"], revision: 1 },
+    subject: { runDigest, assumptionsDigest: hash("b"), evidenceDigest: hash("c"), scope: "committee", attachments: [], requiredAttachments: [], preparerIds: ["preparer"], revision: 1, ...subject },
     reviewers: [{ grantId: "g1", reviewerId: "reviewer-1", scope: "committee", from: "2027-01-01T00:00:00Z", until: "2027-12-31T00:00:00Z", conflict: null }] });
   return approve ? recordReview(record, { id: "d1", kind: "decide", at: "2027-02-01T00:00:00Z", actorId: "reviewer-1", grantId: "g1", subjectDigest: record.subjectDigest, decision: "approve", rationaleRef: "n1", conditions: [] }).record : record;
 }
@@ -44,6 +44,15 @@ describe("frozen projection", () => {
     expect(project({}, figures.map(f => f.id === "quarter" ? { ...f, assumptionsDigest: hash("f") } : f)).blocked).toEqual(["assumptions_changed:quarter"]);
   });
 
+  it("uses the newest review of a run, in whatever order the reviews arrive", async () => {
+    const newer = await review(hash("a"), false, { revision: 2 });
+    for (const reviews of [[run, newer], [newer, run]]) expect(project({}, figures, reviews).blocked).toContain("run_pending:quarter");
+    const refused = await review(hash("a"), false), approved = await review(hash("a"), true, { revision: 2 });
+    for (const reviews of [[refused, approved], [approved, refused]]) expect(project({}, figures, reviews).label).toBe("REVIEWED");
+    const sameRevision = await review(hash("a"), false, { evidenceDigest: hash("e") });
+    for (const reviews of [[run, sameRevision], [sameRevision, run]]) expect(project({}, figures, reviews).label).toBe("DRAFT");
+  });
+
   it("shows an omission and refuses a complete-looking total", () => {
     const p = project({}, [...weeks, quarter, payroll, { ...vendor, minor: null, omission: "Statement not received" }]);
     expect(p.sections[1]).toMatchObject({ total: null, totalStatus: "incomplete", rows: [{ figureId: "payroll" }, { omission: "Statement not received" }] });
@@ -58,6 +67,15 @@ describe("frozen projection", () => {
     expect(() => project({ sections: [{ id: "s", title: "S", figureIds: ["quarter", "week-1"], showTotal: true }] })).toThrow("total_double_counts");
     expect(() => project({ sections: [{ id: "s", title: "S", figureIds: ["absent"], showTotal: true }] })).toThrow("figure_unknown");
     expect(() => project({}, [...figures, vendor])).toThrow("figure_duplicate");
+    // Both sums hold week 2, so adding them would count it twice.
+    const shared = [...figures, fig("early", "-200001", { components: ["week-1", "week-2"] }), fig("later", "-200003", { components: ["week-2", "week-3"] })];
+    expect(() => project({ sections: [{ id: "s", title: "S", figureIds: ["early", "later"], showTotal: true }] }, shared)).toThrow("total_double_counts");
+    expect(() => project({}, [...figures, fig("sum", "-1300078", { components: ["quarter"] })])).toThrow("component_invalid");
+    expect(() => project({}, [...figures, fig("sum", "-200000", { components: ["week-1", "week-1"] })])).toThrow("component_invalid");
+    expect(() => project({}, [...figures, fig("payments", "-5309641", { components: ["payroll", "vendor"], contributors: 3 })])).toThrow("contributors_exceed_parts");
+    expect(() => project({ sections: [definition.sections[0]!, definition.sections[0]!] })).toThrow("section_duplicate");
+    expect(() => project({ sections: [{ id: "s", title: "S", figureIds: ["quarter", "quarter"], showTotal: false }] })).toThrow("figure_repeated");
+    expect(() => project({}, [...weeks, quarter, payroll, { ...vendor, label: "half \ud83d" }])).toThrow();
     expect(() => project({}, [...weeks, quarter, payroll, { ...vendor, minor: null }])).toThrow();
   });
 });
@@ -87,6 +105,13 @@ describe("package", () => {
     const bars = await charted(24);
     // The largest amount, -599.99, has the full 300 units; item-23, -369.99, has 184.9.
     expect([count(bars, "<rect "), bars.includes('width="300" height="16" fill="#fff"'), bars.includes('width="184.9" height="16" fill="#fff"'), count(await charted(25), "<rect ")]).toEqual([24, true, true, 0]);
+  });
+
+  it("shortens a long chart label without splitting a character", async () => {
+    const list = [...weeks, quarter, { ...payroll, label: `${"a".repeat(32)}\u{1F600} and more` }, vendor];
+    const { files, manifestDigest } = await renderPackage(project({}, list));
+    expect(text(files.find(f => f.path === "report.html")!.bytes)).toContain(`${"a".repeat(32)}\u{1F600}\u2026`);
+    expect(await verifyPackage(files, { manifestDigest, audience: "board" })).toEqual([]);
   });
 
   it("says what is missing and never runs or loads anything", async () => {
@@ -158,6 +183,55 @@ describe("recipient copies", () => {
     expect((await attempt(["pair"], two, list)).status).toBe("prepared");
   });
 
+  it("refuses sums and differences that describe too few people, even when nobody declared them", async () => {
+    const attempt = async (list: Figure[], allowedFigureIds: string[]) => {
+      const sections = [{ id: "s", title: "S", figureIds: list.map(f => f.id), showTotal: false }];
+      const copy = await prepareCopy(project({ sections }, list), list, { ...policy, allowedFigureIds }, now);
+      return copy.status === "prepared" ? "prepared" : [copy.reason, copy.figureIds];
+    };
+    const rest = fig("rest", "1000"), p1 = fig("p1", "70", { contributors: 1 }), p2 = fig("p2", "30", { contributors: 1 });
+    const all = fig("all", "1100", { contributors: 22, components: ["rest", "p1", "p2"] });
+    // 1,100 less 1,000 is what two people were paid.
+    expect(await attempt([rest, p1, p2, all], ["all", "rest"])).toEqual(["withheld_value_derivable", ["p1", "p2"]]);
+    expect(await attempt([rest, p1, p2, all], ["all"])).toBe("prepared");
+    const five = [rest, { ...p1, contributors: 3 }, { ...p2, contributors: 2 }, { ...all, contributors: 25 }];
+    expect(await attempt(five, ["all", "rest"])).toBe("prepared");
+    // Taking away two shown parts, not one, leaves the same two people.
+    const other = fig("other", "500"), wide = fig("wide", "1600", { contributors: 42, components: ["rest", "other", "p1", "p2"] });
+    expect(await attempt([rest, other, p1, p2, wide], ["wide", "rest", "other"])).toEqual(["withheld_value_derivable", ["p1", "p2"]]);
+    // The entity's own amount beside them hides nothing.
+    const mine = fig("mine", "9", { contributors: null }), mixed = fig("mixed", "1109", { contributors: 22, components: ["rest", "p1", "p2", "mine"] });
+    expect(await attempt([rest, p1, p2, mine, mixed], ["mixed", "rest"])).toEqual(["withheld_value_derivable", ["p1", "p2", "mine"]]);
+    // Two sums that differ by one person on each side give away how those two differ.
+    const x = fig("x", "1070", { contributors: 21, components: ["rest", "p1"] }), y = fig("y", "1030", { contributors: 21, components: ["rest", "p2"] });
+    expect(await attempt([rest, p1, p2, x, y], ["x", "y"])).toEqual(["withheld_value_derivable", ["p1", "p2"]]);
+    // Together these two sides are five people, which is the minimum.
+    expect(await attempt([rest, { ...p1, contributors: 3 }, { ...p2, contributors: 2 }, x, y], ["x", "y"])).toBe("prepared");
+    // The entity's own amount is also in another sum, and still hides nothing.
+    const other20 = fig("other", "500"), elsewhere = fig("elsewhere", "509", { contributors: 20, components: ["other", "mine"] });
+    expect(await attempt([rest, p1, p2, mine, other20, mixed, elsewhere], ["mixed", "rest", "elsewhere"])).toEqual(["withheld_value_derivable", ["p1", "p2"]]);
+  });
+
+  it("counts what the recipient already has from earlier copies", async () => {
+    const sections = [{ id: "s", title: "S", figureIds: weeks.map(w => w.id), showTotal: false }], rest = weeks.slice(1).map(w => w.id);
+    const attempt = (earlier: string[]) => prepareCopy(project({ sections }), figures, { ...policy, allowedFigureIds: rest }, now, earlier);
+    expect((await attempt([])).status).toBe("prepared");
+    // The quarter, less twelve weeks, is the thirteenth.
+    expect(await attempt(["quarter"])).toEqual({ status: "refused", reason: "withheld_value_derivable", figureIds: ["week-1"] });
+    expect((await attempt(["quarter", "week-1"])).status).toBe("prepared");
+    expect((await attempt(["not-a-figure"])).status).toBe("prepared");
+  });
+
+  it("refuses when there are too many small groups to check", async () => {
+    // A ten by ten table of single people where only the row and column sums are shown.
+    const people = Array.from({ length: 100 }, (_, i) => fig(`p${i}`, "1", { contributors: 1 }));
+    const line = (id: string, member: (i: number) => boolean) => fig(id, "10", { contributors: 10, components: people.filter((_, i) => member(i)).map(p => p.id) });
+    const sums = Array.from({ length: 10 }, (_, n) => [line(`row${n}`, i => Math.floor(i / 10) === n), line(`column${n}`, i => i % 10 === n)]).flat();
+    const list = [...people, ...sums], sections = [{ id: "s", title: "S", figureIds: sums.map(f => f.id), showTotal: false }];
+    const copy = await prepareCopy(project({ sections }, list), list, { ...policy, allowedFigureIds: sums.map(f => f.id) }, now);
+    expect(copy).toEqual({ status: "refused", reason: "too_many_groups_to_check" });
+  });
+
   it("shares an entity's own figure without a contributor count, and still withholds one that was not allowed", async () => {
     const own = [...weeks.map(w => ({ ...w, contributors: null })), { ...quarter, contributors: null }, { ...payroll, contributors: null }, vendor];
     const result = await prepareCopy(project({}, own), own, policy, now);
@@ -183,6 +257,7 @@ describe("recipient copies", () => {
     expect(await refuse(project({}, figures, []))).toEqual({ status: "refused", reason: "source_not_reviewed" });
     expect(await refuse(project(), { audience: "risk" })).toEqual({ status: "refused", reason: "audience_mismatch" });
     expect(await refuse(project(), { expiresAt: now })).toEqual({ status: "refused", reason: "policy_expired" });
+    expect(await prepareCopy(project(), weeks, policy, now)).toEqual({ status: "refused", reason: "figure_unknown" });
   });
 
   it("needs a separate approval of the exact copy", async () => {
@@ -194,6 +269,7 @@ describe("recipient copies", () => {
     expect(() => grantCopy(other, approval, "grant-2", now)).toThrow("copy_not_approved");
     const pending = await review(copy.copyDigest, false);
     expect(() => grantCopy(copy, pending, "grant-1", now)).toThrow("copy_not_approved");
+    expect(() => grantCopy(copy, approval, "grant-1", "2027-03-01T00:00:00Z")).toThrow("policy_expired");
   });
 
   it("checks every read again and records outcomes without values", async () => {
@@ -214,6 +290,13 @@ describe("recipient copies", () => {
     expect(outcomes.map(o => o.log.outcome)).toEqual(["recipient_mismatch", "purpose_mismatch", "expired", "revoked", "superseded", "source_not_permitted", "copy_approval_lapsed", "run_approval_lapsed", "copy_mismatch"]);
     expect(outcomes.every(o => o.files === null)).toBe(true);
     expect(served.log).toEqual({ grantId: "grant-1", at: now, outcome: "served" });
+    // Another approved review of the same run does not stand in for the one behind these figures, and neither does an older approval.
+    const elsewhere = await review(hash("a"), true, { assumptionsDigest: hash("f") }), newer = await review(hash("a"), false, { revision: 2 });
+    for (const sourceReviews of [[elsewhere], [withdraw(run), elsewhere], [run, newer]]) expect(readCopy(copy, grant, ask, { ...current, sourceReviews }).log.outcome).toBe("run_approval_lapsed");
+    const reapproved = await review(copy.copyDigest, true, { evidenceDigest: hash("e") });
+    expect(readCopy(copy, grant, ask, { ...current, copyReview: reapproved }).log.outcome).toBe("copy_approval_lapsed");
+    const later = { ...served.log, at: "2027-02-10T00:00:00.500Z" };
+    expect(correctionRecipients([grant], [later, served.log], copy.copyDigest)).toEqual([{ recipientId: "bank-1", copiesOutsideControl: 2, firstServedAt: now }]);
     const quiet = { ...grant, grantId: "grant-9", recipientId: "bank-9" };
     expect(correctionRecipients([grant, quiet], [served.log, ...outcomes.map(o => o.log)], copy.copyDigest)).toEqual([{ recipientId: "bank-1", copiesOutsideControl: 1, firstServedAt: now }]);
   });

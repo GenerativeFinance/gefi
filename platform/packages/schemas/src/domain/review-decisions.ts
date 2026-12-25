@@ -131,11 +131,10 @@ export function downstreamUse(record: ReviewRecord, subjectDigest: string, now: 
   const decisions = standing(record);
   const name = (grantId: string) => record.reviewers.find(r => r.grantId === grantId)!.reviewerId;
   const conditions = decisions.flatMap(d => d.conditions.map((c): ConditionState => {
-    const evidence = record.events.filter(e => e.kind === "evidence_for_condition" && e.conditionId === c.id
-      && Date.parse(e.at) >= Date.parse(d.at)).at(-1) as Extract<ReviewEvent, { kind: "evidence_for_condition" }> | undefined;
-    // Late or for another amount is not the event that was approved, so the reviewer must look again.
-    const exact = evidence && canonical(evidence.amount) === canonical(c.amount) && Date.parse(evidence.occurredAt) <= Date.parse(c.dueAt);
-    const state = evidence ? (exact ? "met" : "reassess") : Date.parse(now) > Date.parse(c.dueAt) ? "expired" : "open";
+    const evidence = record.events.slice(record.events.indexOf(d)).filter((e): e is Extract<ReviewEvent, { kind: "evidence_for_condition" }> => e.kind === "evidence_for_condition" && e.conditionId === c.id);
+    // Late or for another amount is not the event that was approved. Only the reviewer who set the condition can clear that, by deciding again.
+    const exact = evidence.every(e => canonical(e.amount) === canonical(c.amount) && Date.parse(e.occurredAt) <= Date.parse(c.dueAt));
+    const state = evidence.length ? (exact ? "met" : "reassess") : Date.parse(now) > Date.parse(c.dueAt) ? "expired" : "open";
     return { id: c.id, state, dueAt: c.dueAt, setBy: name(d.grantId) };
   }));
   const approvals = decisions.filter(d => d.decision === "approve" || d.decision === "approve_with_conditions").map(d => name(d.grantId)).sort();
