@@ -1,4 +1,4 @@
-// #1548: project backtests. A study is a saved model definition (migration 0042) that pins one stored input (0045), and
+// #1548: project backtests. A study is a saved model definition (migration 0051) that pins one stored input (0053), and
 // its attempts are approved runs (0043). This file joins the three; it has no engine, approval rule or run table of its own.
 import type { TenantClient } from "@gefi/db";
 import { bytesDigest, canonical, Id } from "@gefi/schemas/domain/common";

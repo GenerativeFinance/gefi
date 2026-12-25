@@ -1,4 +1,4 @@
-// #1542: a saved run of a pinned calculation on an approved model definition (migration 0043).
+// #1542: a saved run of a pinned calculation on an approved model definition (migration 0052).
 // The caller names a definition version, the input and the changes. The approved request itself is built here, from the
 // stored definition, in the transaction that records the attempt, and the calculation starts straight after it. Every
 // attempt, a retry included, passes that check again. The database repeats it under a lock it shares with reviews.
