@@ -1,0 +1,703 @@
+{
+  "model": "GF-M81",
+  "module": "gefi_quant/ecl.py",
+  "producerVersion": "ecl-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "ecl.py",
+      "old": "if not 0 <= v <= 1:",
+      "new": "if not 0 <= v <= 1:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "range-above-one",
+      "rule": "a probability is at most one",
+      "file": "ecl.py",
+      "old": "if not 0 <= v <= 1:",
+      "new": "if not 0 <= v:",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_framework_crossover_and_invalid_inputs_rejected",
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "range-below-zero",
+      "rule": "a probability is not negative",
+      "file": "ecl.py",
+      "old": "if not 0 <= v <= 1:",
+      "new": "if not v <= 1:",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "curve-length",
+      "rule": "a curve covers the whole life",
+      "file": "ecl.py",
+      "old": "if not isinstance(values, list) or len(values) != length:",
+      "new": "if not isinstance(values, list) or len(values) < length:",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_framework_crossover_and_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "framework-code",
+      "rule": "an unknown framework is refused",
+      "file": "ecl.py",
+      "old": "        raise NumericalError(\"FRAMEWORK\", \"framework\")",
+      "new": "        fw = \"cecl\"",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency and its decimals are checked",
+      "file": "ecl.py",
+      "old": "    format_money(\"0\", c[\"currency\"], c[\"minorDigits\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "date-check",
+      "rule": "the reporting date is a real date",
+      "file": "ecl.py",
+      "old": "    day(c[\"reportingDate\"], \"reportingDate\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "periods-allowed",
+      "rule": "a year has 1, 4 or 12 periods",
+      "file": "ecl.py",
+      "old": "if m not in (1, 4, 12):",
+      "new": "if m not in (1, 2, 4, 12):",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "scenario-limit",
+      "rule": "there are at most 16 scenarios",
+      "file": "ecl.py",
+      "old": "<= len(c[\"scenarios\"]) <= 16",
+      "new": "<= len(c[\"scenarios\"]) <= 17",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_scenarios_are_unique_and_their_weights_add_up_to_one"
+      ]
+    },
+    {
+      "id": "duplicate-scenario",
+      "rule": "a scenario is counted once",
+      "file": "ecl.py",
+      "old": "            raise NumericalError(\"DUPLICATE_SCENARIO\", sid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_scenarios_are_unique_and_their_weights_add_up_to_one"
+      ]
+    },
+    {
+      "id": "weights-under",
+      "rule": "weights add up to one, not less",
+      "file": "ecl.py",
+      "old": "if sum(weights.values()) != 1:",
+      "new": "if sum(weights.values()) > 1:",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_scenarios_are_unique_and_their_weights_add_up_to_one"
+      ]
+    },
+    {
+      "id": "weights-over",
+      "rule": "weights add up to one, not more",
+      "file": "ecl.py",
+      "old": "if sum(weights.values()) != 1:",
+      "new": "if sum(weights.values()) < 1:",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_scenario_weights_and_weighted_equals_mix_of_scenario_only",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "stage-policy",
+      "rule": "the stage rule is known",
+      "file": "ecl.py",
+      "old": "            raise NumericalError(\"STAGE_POLICY\", \"stageAssignment\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "sicr-one",
+      "rule": "the risk ratio is above one",
+      "file": "ecl.py",
+      "old": "if sicr <= 1:",
+      "new": "if sicr < 1:",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_framework_crossover_and_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "backstop-range",
+      "rule": "the arrears limit is at least one day",
+      "file": "ecl.py",
+      "old": "integer(p[\"dpdBackstop\"], 1, 365",
+      "new": "integer(p[\"dpdBackstop\"], 0, 365",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "horizon-fixed",
+      "rule": "twelve months follow the period length",
+      "file": "ecl.py",
+      "old": "twelve = m  #",
+      "new": "twelve = 1  #",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_twelve_month_ecl_is_lifetime_loss_of_defaults_within_twelve_months"
+      ]
+    },
+    {
+      "id": "reversion-immediate-periods",
+      "rule": "an immediate return has no return periods",
+      "file": "ecl.py",
+      "old": " or (p[\"reversion\"] == \"immediate\") != (reversion == 0)",
+      "new": " or (p[\"reversion\"] == \"immediate\" and reversion > 0)",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "reversion-kind",
+      "rule": "the return rule is known",
+      "file": "ecl.py",
+      "old": "p[\"reversion\"] not in (\"immediate\", \"straight_line\") or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "historical-range",
+      "rule": "the historical rate is a rate",
+      "file": "ecl.py",
+      "old": "historical = _unit(",
+      "new": "historical = decimal(",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "discount-policy",
+      "rule": "the discount rule is known",
+      "file": "ecl.py",
+      "old": "            raise NumericalError(\"DISCOUNT_POLICY\", \"discounting\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_policies_and_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "exposure-limit",
+      "rule": "there are at most 2,000 exposures",
+      "file": "ecl.py",
+      "old": "<= len(c[\"exposures\"]) <= 2000",
+      "new": "<= len(c[\"exposures\"]) <= 2001",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_loans_and_earlier_allowances_are_unique_not_negative_and_limited"
+      ]
+    },
+    {
+      "id": "duplicate-exposure",
+      "rule": "an exposure is counted once",
+      "file": "ecl.py",
+      "old": "            raise NumericalError(\"DUPLICATE_EXPOSURE\", eid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_loans_and_earlier_allowances_are_unique_not_negative_and_limited"
+      ]
+    },
+    {
+      "id": "ead-negative",
+      "rule": "a balance is not negative",
+      "file": "ecl.py",
+      "old": "        if min(ead) < 0:",
+      "new": "        if ead[0] < 0:",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_loans_and_earlier_allowances_are_unique_not_negative_and_limited"
+      ]
+    },
+    {
+      "id": "eir-scale",
+      "rule": "the rate is in millionths",
+      "file": "ecl.py",
+      "old": "f\"{eid}.eirPpm\"), 1_000_000)",
+      "new": "f\"{eid}.eirPpm\"), 100_000)",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_cecl_reversion_and_discounting_independent",
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_twelve_month_ecl_is_lifetime_loss_of_defaults_within_twelve_months",
+        "test_ecl.EclTests.test_versioned_reference_study_replays",
+        "test_ecl_faults.EclRules.test_a_yearly_rate_is_split_over_the_periods_and_the_horizon_stops_with_the_loan"
+      ]
+    },
+    {
+      "id": "eir-negative",
+      "rule": "the rate is not negative",
+      "file": "ecl.py",
+      "old": "integer(e[\"eirPpm\"], 0, 1_000_000",
+      "new": "integer(e[\"eirPpm\"], -1, 1_000_000",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_loans_and_earlier_allowances_are_unique_not_negative_and_limited"
+      ]
+    },
+    {
+      "id": "lgd-scenarios",
+      "rule": "loss rates cover the same scenarios",
+      "file": "ecl.py",
+      "old": "for key in (\"marginalPd\", \"lgd\"):",
+      "new": "for key in (\"marginalPd\",):",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_scenarios_are_unique_and_their_weights_add_up_to_one"
+      ]
+    },
+    {
+      "id": "cumulative-pd",
+      "rule": "defaults over the life do not exceed one",
+      "file": "ecl.py",
+      "old": "            if sum(pd[s]) > 1:",
+      "new": "            if max(pd[s]) > 1:",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_framework_crossover_and_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "lifetime-pd-unweighted",
+      "rule": "the lifetime probability uses the weights",
+      "file": "ecl.py",
+      "old": "lifetime_pd = sum(weights[s] * sum(pd[s]) for s in weights)",
+      "new": "lifetime_pd = sum(sum(pd[s]) for s in weights) / len(weights)",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_dpd_backstop_and_supplied_stages",
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_twelve_month_ecl_is_lifetime_loss_of_defaults_within_twelve_months",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "discount-annual",
+      "rule": "the rate is split over the periods",
+      "file": "ecl.py",
+      "old": "(1 + eir / m)",
+      "new": "(1 + eir)",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_a_yearly_rate_is_split_over_the_periods_and_the_horizon_stops_with_the_loan"
+      ]
+    },
+    {
+      "id": "discount-late",
+      "rule": "the first loss is discounted by one period",
+      "file": "ecl.py",
+      "old": "* ead[t] * discount[t + 1] for t",
+      "new": "* ead[t] * discount[t] for t",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_twelve_month_ecl_is_lifetime_loss_of_defaults_within_twelve_months",
+        "test_ecl.EclTests.test_versioned_reference_study_replays",
+        "test_ecl_faults.EclRules.test_a_yearly_rate_is_split_over_the_periods_and_the_horizon_stops_with_the_loan"
+      ]
+    },
+    {
+      "id": "impaired-type",
+      "rule": "the impaired mark is true or false",
+      "file": "ecl.py",
+      "old": "            if type(e[\"creditImpaired\"]) is not bool:",
+      "new": "            if False:",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_stage_inputs_must_agree"
+      ]
+    },
+    {
+      "id": "supplied-origin",
+      "rule": "a supplied stage has no origination probability",
+      "file": "ecl.py",
+      "old": "                if e[\"originationLifetimePd\"] is not None:",
+      "new": "                if False:",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_stage_inputs_must_agree"
+      ]
+    },
+    {
+      "id": "stage3-not-impaired",
+      "rule": "stage 3 needs the impaired mark",
+      "file": "ecl.py",
+      "old": "if (stage == 3) != e[\"creditImpaired\"]:",
+      "new": "if stage != 3 and e[\"creditImpaired\"]:",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_stage_inputs_must_agree"
+      ]
+    },
+    {
+      "id": "impaired-not-stage3",
+      "rule": "an impaired loan is in stage 3",
+      "file": "ecl.py",
+      "old": "if (stage == 3) != e[\"creditImpaired\"]:",
+      "new": "if stage == 3 and not e[\"creditImpaired\"]:",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_dpd_backstop_and_supplied_stages"
+      ]
+    },
+    {
+      "id": "rule-stage-given",
+      "rule": "a rule does not take a stage",
+      "file": "ecl.py",
+      "old": "                if e[\"stage\"] is not None:",
+      "new": "                if False:",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_stage_inputs_must_agree"
+      ]
+    },
+    {
+      "id": "impaired-ignored",
+      "rule": "an impaired loan goes to stage 3 by the rule",
+      "file": "ecl.py",
+      "old": "stage, reasons = 3, [\"credit_impaired\"]",
+      "new": "stage, reasons = 2, [\"credit_impaired\"]",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "origin-zero",
+      "rule": "any risk is an increase from zero",
+      "file": "ecl.py",
+      "old": "origin == 0 and lifetime_pd > 0 or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_a_stage_changes_exactly_at_each_limit"
+      ]
+    },
+    {
+      "id": "ratio-strict",
+      "rule": "the ratio counts at the limit",
+      "file": "ecl.py",
+      "old": "lifetime_pd / origin >= sicr",
+      "new": "lifetime_pd / origin > sicr",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_a_stage_changes_exactly_at_each_limit"
+      ]
+    },
+    {
+      "id": "backstop-strict",
+      "rule": "the arrears limit counts on the day",
+      "file": "ecl.py",
+      "old": "if dpd >= backstop:",
+      "new": "if dpd > backstop:",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_a_stage_changes_exactly_at_each_limit"
+      ]
+    },
+    {
+      "id": "horizon-short-life",
+      "rule": "the horizon stops at the end of the loan",
+      "file": "ecl.py",
+      "old": "horizon = min(twelve, life)",
+      "new": "horizon = twelve",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_a_yearly_rate_is_split_over_the_periods_and_the_horizon_stops_with_the_loan"
+      ]
+    },
+    {
+      "id": "stage3-discounted",
+      "rule": "an impaired loan is measured today",
+      "file": "ecl.py",
+      "old": "loss = lgd[s][0] * ead[0]",
+      "new": "loss = lgd[s][0] * ead[0] * discount[1]",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "stage3-last",
+      "rule": "an impaired loan uses the first balance",
+      "file": "ecl.py",
+      "old": "loss = lgd[s][0] * ead[0]",
+      "new": "loss = lgd[s][-1] * ead[-1]",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "forecast-short-life",
+      "rule": "a forecast can be longer than the loan",
+      "file": "ecl.py",
+      "old": "last = pd[s][min(forecast, life) - 1] * lgd[s][min(forecast, life) - 1]",
+      "new": "last = pd[s][life - 1] * lgd[s][life - 1]",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_the_return_to_history_starts_from_the_last_forecast_period"
+      ]
+    },
+    {
+      "id": "forecast-end",
+      "rule": "the last forecast period uses the forecast",
+      "file": "ecl.py",
+      "old": "if k <= forecast:",
+      "new": "if k < forecast:",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: in the last forecast period the return to history has a weight of zero, so both branches give the same rate. Accepted by the owner on 24 December 2026"
+    },
+    {
+      "id": "reversion-end",
+      "rule": "the return lasts its full length",
+      "file": "ecl.py",
+      "old": "elif k <= forecast + reversion:",
+      "new": "elif k < forecast + reversion:",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_cecl_reversion_and_discounting_independent",
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays",
+        "test_ecl_faults.EclRules.test_the_return_to_history_starts_from_the_last_forecast_period"
+      ]
+    },
+    {
+      "id": "reversion-step",
+      "rule": "the return has one step more than its periods",
+      "file": "ecl.py",
+      "old": "Fraction(k - forecast, reversion + 1)",
+      "new": "Fraction(k - forecast, reversion)",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_cecl_reversion_and_discounting_independent",
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays",
+        "test_ecl_faults.EclRules.test_the_return_to_history_starts_from_the_last_forecast_period"
+      ]
+    },
+    {
+      "id": "historical-late",
+      "rule": "the historical rate applies afterwards",
+      "file": "ecl.py",
+      "old": "                        rate = historical\n",
+      "new": "                        rate = last\n",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_cecl_reversion_and_discounting_independent",
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays",
+        "test_ecl_faults.EclRules.test_the_return_to_history_starts_from_the_last_forecast_period"
+      ]
+    },
+    {
+      "id": "unweighted-ecl",
+      "rule": "scenarios are weighted",
+      "file": "ecl.py",
+      "old": "weighted = sum(weights[s] * per_scenario[s] for s in weights)",
+      "new": "weighted = sum(per_scenario[s] for s in weights) / len(weights)",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_scenario_weights_and_weighted_equals_mix_of_scenario_only",
+        "test_ecl.EclTests.test_twelve_month_ecl_is_lifetime_loss_of_defaults_within_twelve_months",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "scenario-total",
+      "rule": "scenario totals add up over loans",
+      "file": "ecl.py",
+      "old": "by_scenario[s] += loss",
+      "new": "by_scenario[s] = loss",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_scenario_weights_and_weighted_equals_mix_of_scenario_only",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "exact-total",
+      "rule": "the exact total adds up over loans",
+      "file": "ecl.py",
+      "old": "exact_total += weighted",
+      "new": "exact_total = weighted",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_scenario_weights_and_weighted_equals_mix_of_scenario_only",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "prior-limit",
+      "rule": "there are at most 2,000 earlier allowances",
+      "file": "ecl.py",
+      "old": "len(c[\"priorAllowances\"]) > 2000",
+      "new": "len(c[\"priorAllowances\"]) > 2001",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_loans_and_earlier_allowances_are_unique_not_negative_and_limited"
+      ]
+    },
+    {
+      "id": "duplicate-prior",
+      "rule": "an earlier allowance is counted once",
+      "file": "ecl.py",
+      "old": "            raise NumericalError(\"DUPLICATE_PRIOR\", aid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_loans_and_earlier_allowances_are_unique_not_negative_and_limited"
+      ]
+    },
+    {
+      "id": "prior-negative",
+      "rule": "an earlier allowance is not negative",
+      "file": "ecl.py",
+      "old": "        if opening[aid] < 0:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_ecl_faults.EclRules.test_loans_and_earlier_allowances_are_unique_not_negative_and_limited"
+      ]
+    },
+    {
+      "id": "cecl-prior-stage",
+      "rule": "CECL has no stages",
+      "file": "ecl.py",
+      "old": "            raise NumericalError(\"CECL_HAS_NO_STAGES\", aid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_framework_crossover_and_invalid_inputs_rejected"
+      ]
+    },
+    {
+      "id": "bridge-overwrites",
+      "rule": "movements of one kind add up",
+      "file": "ecl.py",
+      "old": "bridge[key] = bridge.get(key, 0) + v",
+      "new": "bridge[key] = v",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "transfer-full",
+      "rule": "a transfer shows the change only",
+      "file": "ecl.py",
+      "old": "_to_{stages[i]}\", v - opening[i])",
+      "new": "_to_{stages[i]}\", v)",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "transfer-ignored",
+      "rule": "a stage change is a transfer",
+      "file": "ecl.py",
+      "old": "elif fw == \"ifrs9\" and prior_stage[i] != stages[i]:",
+      "new": "elif False:",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "derecognised-lost",
+      "rule": "a loan that left is shown",
+      "file": "ecl.py",
+      "old": "            add(\"derecognised\", -v)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "derecognised-sign",
+      "rule": "a loan that left lowers the allowance",
+      "file": "ecl.py",
+      "old": "add(\"derecognised\", -v)",
+      "new": "add(\"derecognised\", v)",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "residual-sign",
+      "rule": "the rounding gap is posted minus exact",
+      "file": "ecl.py",
+      "old": "ratio(total_close - exact_total)",
+      "new": "ratio(exact_total - total_close)",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "stage-totals",
+      "rule": "each stage has its own total",
+      "file": "ecl.py",
+      "old": "if stages[i] == k)",
+      "new": "if stages[i] >= k)",
+      "expectedFailingTests": [
+        "test_ecl.EclTests.test_fixture_cases",
+        "test_ecl.EclTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "range-below-zero",
+      "framework-code",
+      "currency-check",
+      "date-check",
+      "periods-allowed",
+      "scenario-limit",
+      "duplicate-scenario",
+      "weights-under",
+      "stage-policy",
+      "backstop-range",
+      "reversion-immediate-periods",
+      "reversion-kind",
+      "historical-range",
+      "discount-policy",
+      "exposure-limit",
+      "duplicate-exposure",
+      "ead-negative",
+      "eir-negative",
+      "lgd-scenarios",
+      "discount-annual",
+      "impaired-type",
+      "supplied-origin",
+      "stage3-not-impaired",
+      "rule-stage-given",
+      "origin-zero",
+      "ratio-strict",
+      "backstop-strict",
+      "horizon-short-life",
+      "forecast-short-life",
+      "forecast-end",
+      "prior-limit",
+      "duplicate-prior",
+      "prior-negative"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "range-below-zero",
+      "weights-under",
+      "discount-annual",
+      "origin-zero",
+      "ratio-strict",
+      "backstop-strict"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_ecl_faults",
+      "test_ecl"
+    ]
+  }
+}

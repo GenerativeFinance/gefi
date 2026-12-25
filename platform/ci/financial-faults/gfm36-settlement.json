@@ -1,0 +1,281 @@
+{
+  "model": "GF-M36",
+  "module": "gefi_quant/conversion_settlement.py",
+  "producerVersion": "conversion-settlement-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "conversion_settlement.py",
+      "old": "        raise NumericalError('SETTLEMENT_POLICY', 'rounding')",
+      "new": "        raise NumericalError('SETTLEMENT_POLICY', 'rounding')",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "rounding",
+      "rule": "rounding rules are known",
+      "file": "conversion_settlement.py",
+      "old": "        raise NumericalError('SETTLEMENT_POLICY', 'rounding')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "aggregation",
+      "rule": "grouping rules are known",
+      "file": "conversion_settlement.py",
+      "old": "        raise NumericalError('SETTLEMENT_POLICY', 'aggregation')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.SettlementLimits.test_declarations"
+      ]
+    },
+    {
+      "id": "cash-price",
+      "rule": "price rules are known",
+      "file": "conversion_settlement.py",
+      "old": "        raise NumericalError('SETTLEMENT_POLICY', 'cashInLieuPrice')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "holder-limit",
+      "rule": "the number of holders has a limit",
+      "file": "conversion_settlement.py",
+      "old": "not 1 <= len(value) <= 10",
+      "new": "not value",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.SettlementLimits.test_declarations"
+      ]
+    },
+    {
+      "id": "price-mixed",
+      "rule": "prices are not mixed",
+      "file": "conversion_settlement.py",
+      "old": "else (holders[row['id']], price)",
+      "new": "else holders[row['id']]",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.SettlementLimits.test_units_of_a_holder_follow_their_prices",
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_different_prices_are_separate_units_and_ownership_deltas",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "group-off",
+      "rule": "a holder gets one unit",
+      "file": "conversion_settlement.py",
+      "old": "if aggregation == 'per_instrument' else (holders[row['id']], price)",
+      "new": "if True else (holders[row['id']], price)",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_aggregation_changes_whole_share_count",
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_different_prices_are_separate_units_and_ownership_deltas",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "unit-order",
+      "rule": "units follow holder and price",
+      "file": "conversion_settlement.py",
+      "old": "key=lambda u: (u['holderId'], u['price'])",
+      "new": "key=lambda u: u['holderId']",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.SettlementLimits.test_units_of_a_holder_follow_their_prices"
+      ]
+    },
+    {
+      "id": "amount-first",
+      "rule": "amounts are added",
+      "file": "conversion_settlement.py",
+      "old": "group['amount'] += int(row['conversionAmountMinor'])",
+      "new": "group['amount'] = int(row['conversionAmountMinor'])",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_aggregation_changes_whole_share_count"
+      ]
+    },
+    {
+      "id": "round-up",
+      "rule": "shares are rounded down",
+      "file": "conversion_settlement.py",
+      "old": "u['whole'] = u['shares'].numerator // u['shares'].denominator",
+      "new": "u['whole'] = -(-u['shares'].numerator // u['shares'].denominator)",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_block_fractional_lists_units_and_allows_whole_results",
+        "test_conversion_settlement.ConversionSettlementTests.test_cap_versus_discount_switch_settles_at_binding_price",
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_in_lieu_rounds_half_even_with_explicit_residual",
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_only_unit_is_retained_without_issuance_event",
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_aggregation_changes_whole_share_count",
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_different_prices_are_separate_units_and_ownership_deltas",
+        "test_conversion_settlement.ConversionSettlementTests.test_post_money_safe_settlement",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "cash-residual",
+      "rule": "the rounding is posted less exact",
+      "file": "conversion_settlement.py",
+      "old": "ratio(posted_cash - exact_cash)",
+      "new": "ratio(exact_cash - posted_cash)",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_cap_versus_discount_switch_settles_at_binding_price",
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_in_lieu_rounds_half_even_with_explicit_residual",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "no-whole",
+      "rule": "a unit without shares gets cash only",
+      "file": "conversion_settlement.py",
+      "old": "'issued' if u['whole'] else 'cash_only_no_whole_share'",
+      "new": "'issued'",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_only_unit_is_retained_without_issuance_event"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "rule": "the amounts are compared",
+      "file": "conversion_settlement.py",
+      "old": "ratio(u['amount'] - whole_value - exact_cash)",
+      "new": "ratio(F(0))",
+      "expectedFailingTests": [
+        "test_conversion_reading_limits.SettlementLimits.test_the_residual"
+      ]
+    },
+    {
+      "id": "owner-sum",
+      "rule": "the units of a holder are added",
+      "file": "conversion_settlement.py",
+      "old": "holders[row['holderId']] = holders.get(row['holderId'], 0) + int(row['wholeShares'])",
+      "new": "holders[row['holderId']] = int(row['wholeShares'])",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_different_prices_are_separate_units_and_ownership_deltas",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "post-base",
+      "rule": "the old shares count",
+      "file": "conversion_settlement.py",
+      "old": "post = base + sum(holders.values())",
+      "new": "post = sum(holders.values()) or 1",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_different_prices_are_separate_units_and_ownership_deltas",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "delta-residual",
+      "rule": "the changes are compared",
+      "file": "conversion_settlement.py",
+      "old": "ratio(delta_sum)",
+      "new": "ratio(0)",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the shares after the settlement always add up to one, so the changes add up to zero. Acceptance is the owner's decision"
+    },
+    {
+      "id": "coverage",
+      "rule": "every instrument has a holder",
+      "file": "conversion_settlement.py",
+      "old": "        raise NumericalError('HOLDER_MAP_COVERAGE', 'holderMap')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_invalid_inputs_raise_specific_codes",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "block",
+      "rule": "fractions can be refused",
+      "file": "conversion_settlement.py",
+      "old": "if policy['rounding'] == 'block_fractional':",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_block_fractional_lists_units_and_allows_whole_results",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "block-whole",
+      "rule": "whole units are not refused",
+      "file": "conversion_settlement.py",
+      "old": "for u in units if u['fraction']]",
+      "new": "for u in units]",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_block_fractional_lists_units_and_allows_whole_results"
+      ]
+    },
+    {
+      "id": "event-empty",
+      "rule": "a unit without shares issues nothing",
+      "file": "conversion_settlement.py",
+      "old": "for r in settled if r['issuanceStatus'] == 'issued']",
+      "new": "for r in settled]",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_only_unit_is_retained_without_issuance_event"
+      ]
+    },
+    {
+      "id": "total-exact",
+      "rule": "the exact cash is added",
+      "file": "conversion_settlement.py",
+      "old": "exact_total += exact_cash",
+      "new": "exact_total = exact_cash",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_in_lieu_rounds_half_even_with_explicit_residual"
+      ]
+    },
+    {
+      "id": "total-posted",
+      "rule": "the posted cash is added",
+      "file": "conversion_settlement.py",
+      "old": "posted_total += posted_cash",
+      "new": "posted_total = posted_cash",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_in_lieu_rounds_half_even_with_explicit_residual"
+      ]
+    },
+    {
+      "id": "unissued",
+      "rule": "the shares not issued are counted",
+      "file": "conversion_settlement.py",
+      "old": "ratio(exact_shares - whole_total)",
+      "new": "ratio(whole_total - exact_shares)",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_in_lieu_rounds_half_even_with_explicit_residual"
+      ]
+    },
+    {
+      "id": "malformed",
+      "rule": "wrong input is refused",
+      "file": "conversion_settlement.py",
+      "old": "        if error.code not in PASS_THROUGH:\n            raise\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_invalid_inputs_raise_specific_codes"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "aggregation",
+      "holder-limit",
+      "unit-order",
+      "reconcile",
+      "delta-residual"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_conversion_settlement",
+      "test_conversion_reading_limits"
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { GenuineVerifyResultV2, GenuineVerifierErrorV2 } from '@gefi/schemas/verifier-v2';
+import { appendAuditEvent } from '@gefi/audit-events';
 import type { Repository, MemoryStore, RoundOperation, RoundEffect } from '@gefi/db';
 import { canonical } from './contributions';
 import { currentPrincipal, authorizeRoute, type Principal } from './authorization';
@@ -330,7 +331,7 @@ export function acceptanceCoordinator(repository: Repository, tenantId: string |
                     current.result = JSON.parse(JSON.stringify({ round, proof, aggregateCommitment: input.aggregateCommitment, participantSetHash: input.participantSetHash, publication: publishedResult.data, operationId: current.id, simulation: demo, privacyClaim: demo ? "Simulation receipt; no genuine proof or production privacy guarantee." : `Accepted under context ${context.policyId}; see the recorded mechanism and evidence.` }));
                     current.httpStatus = 200;
                     event(s, current, 'operation.accepted', 'accepted', { contextHash: op.contextHash, publicationReceipt: publishedResult.data.receiptId });
-                    s.auditEvents.push({ id: randomUUID(), organizationId: current.organizationId, actorId: principal?.userId ?? 'simulation', kind: 'federation.round.aggregated', subjectType: 'training_round', subjectId: roundId, payload: { operationId: current.id, contextHash: op.contextHash, epsilonSpent: budget.epsilonSpent, simulation: demo }, createdAt: new Date(now()) });
+                    appendAuditEvent(s, { organizationId: current.organizationId, actorId: principal?.userId ?? 'simulation', kind: 'federation.round.aggregated', subjectType: 'training_round', subjectId: roundId, payload: { operationId: current.id, contextHash: op.contextHash, epsilonSpent: budget.epsilonSpent, simulation: demo }, createdAt: new Date(now()) });
                     return reply(current);
                 });
             }

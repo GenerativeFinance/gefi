@@ -1,0 +1,2449 @@
+{
+  "additionalEntries": [
+    {
+      "entry": "gefi_quant.kyb_graph_110.evaluate_entity_matching",
+      "inputSchema": {
+        "$defs": {
+          "date": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "entityLabel": {
+                  "$ref": "#/$defs/id"
+                },
+                "labelledDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "recordId": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "entityLabel",
+                "labelledDate",
+                "recordId"
+              ],
+              "type": "object"
+            },
+            "maxItems": 300,
+            "minItems": 1,
+            "type": "array"
+          },
+          "matchRules": {
+            "additionalProperties": false,
+            "properties": {
+              "legalFormTokens": {
+                "items": {
+                  "pattern": "^[0-9a-z]{1,20}$",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "mergeThreshold": {
+                "$ref": "#/$defs/unitInterval"
+              },
+              "reviewThreshold": {
+                "$ref": "#/$defs/unitInterval"
+              }
+            },
+            "required": [
+              "legalFormTokens",
+              "mergeThreshold",
+              "reviewThreshold"
+            ],
+            "type": "object"
+          },
+          "nonzeroRatio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              },
+              "numerator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "type": "object"
+          },
+          "ratio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              },
+              "numerator": {
+                "pattern": "^(?:0|[1-9][0-9]*)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "type": "object"
+          },
+          "record": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "properties": {
+                  "registry": {
+                    "type": "null"
+                  },
+                  "registryId": {
+                    "type": "null"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registry": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "registryId": {
+                    "type": "string"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "jurisdiction": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              "observedDate": {
+                "$ref": "#/$defs/date"
+              },
+              "registry": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "registryId": {
+                "oneOf": [
+                  {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sourceId": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "enum": [
+                  "organisation",
+                  "person"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "jurisdiction",
+              "name",
+              "observedDate",
+              "registry",
+              "registryId",
+              "sourceId",
+              "type"
+            ],
+            "type": "object"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/$defs/record"
+            },
+            "maxItems": 300,
+            "minItems": 1,
+            "type": "array"
+          },
+          "requestedAssurance": {
+            "enum": [
+              "none",
+              "proof_required"
+            ]
+          },
+          "signedRatio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              },
+              "numerator": {
+                "pattern": "^(?:0|-?[1-9][0-9]*)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "type": "object"
+          },
+          "unitInterval": {
+            "$comment": "decimal string in (0, 1] with at most 12 fractional digits",
+            "pattern": "^(?:1(?:\\.0{1,12})?|0\\.(?=[0-9]*[1-9])[0-9]{1,12})$",
+            "type": "string"
+          },
+          "zeroRatio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "const": "1"
+              },
+              "numerator": {
+                "const": "0"
+              }
+            },
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "labels": {
+            "$ref": "#/$defs/labels"
+          },
+          "matchRules": {
+            "$ref": "#/$defs/matchRules"
+          },
+          "records": {
+            "$ref": "#/$defs/records"
+          },
+          "requestedAssurance": {
+            "$ref": "#/$defs/requestedAssurance"
+          }
+        },
+        "required": [
+          "informationCutoff",
+          "labels",
+          "matchRules",
+          "records",
+          "requestedAssurance"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "date": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "entityLabel": {
+                  "$ref": "#/$defs/id"
+                },
+                "labelledDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "recordId": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "entityLabel",
+                "labelledDate",
+                "recordId"
+              ],
+              "type": "object"
+            },
+            "maxItems": 300,
+            "minItems": 1,
+            "type": "array"
+          },
+          "matchRules": {
+            "additionalProperties": false,
+            "properties": {
+              "legalFormTokens": {
+                "items": {
+                  "pattern": "^[0-9a-z]{1,20}$",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "mergeThreshold": {
+                "$ref": "#/$defs/unitInterval"
+              },
+              "reviewThreshold": {
+                "$ref": "#/$defs/unitInterval"
+              }
+            },
+            "required": [
+              "legalFormTokens",
+              "mergeThreshold",
+              "reviewThreshold"
+            ],
+            "type": "object"
+          },
+          "nonzeroRatio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              },
+              "numerator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "type": "object"
+          },
+          "ratio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              },
+              "numerator": {
+                "pattern": "^(?:0|[1-9][0-9]*)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "type": "object"
+          },
+          "record": {
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "properties": {
+                  "registry": {
+                    "type": "null"
+                  },
+                  "registryId": {
+                    "type": "null"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registry": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "registryId": {
+                    "type": "string"
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "jurisdiction": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              "observedDate": {
+                "$ref": "#/$defs/date"
+              },
+              "registry": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "registryId": {
+                "oneOf": [
+                  {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sourceId": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "enum": [
+                  "organisation",
+                  "person"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "jurisdiction",
+              "name",
+              "observedDate",
+              "registry",
+              "registryId",
+              "sourceId",
+              "type"
+            ],
+            "type": "object"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/$defs/record"
+            },
+            "maxItems": 300,
+            "minItems": 1,
+            "type": "array"
+          },
+          "requestedAssurance": {
+            "enum": [
+              "none",
+              "proof_required"
+            ]
+          },
+          "signedRatio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              },
+              "numerator": {
+                "pattern": "^(?:0|-?[1-9][0-9]*)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "type": "object"
+          },
+          "unitInterval": {
+            "$comment": "decimal string in (0, 1] with at most 12 fractional digits",
+            "pattern": "^(?:1(?:\\.0{1,12})?|0\\.(?=[0-9]*[1-9])[0-9]{1,12})$",
+            "type": "string"
+          },
+          "zeroRatio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "const": "1"
+              },
+              "numerator": {
+                "const": "0"
+              }
+            },
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "baseline": {
+                "additionalProperties": false,
+                "properties": {
+                  "falseNegativePairs": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "falseNegatives": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  },
+                  "falsePositivePairs": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "falsePositives": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  },
+                  "precision": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "recall": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "truePositivePairs": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "falseNegativePairs",
+                  "falseNegatives",
+                  "falsePositivePairs",
+                  "falsePositives",
+                  "precision",
+                  "recall",
+                  "truePositivePairs"
+                ],
+                "type": "object"
+              },
+              "baselineRule": {
+                "const": "records cluster iff same type and identical normalised token sequence; identifiers ignored"
+              },
+              "computationStatus": {
+                "const": "computed_provisional"
+              },
+              "configurationSha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "evaluatedPairCount": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "evaluatedRecordIds": {
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 2,
+                "type": "array"
+              },
+              "excluded": {
+                "additionalProperties": false,
+                "properties": {
+                  "unlabelledCurrentRecords": {
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "type": "array"
+                  },
+                  "withheldLabels": {
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "type": "array"
+                  },
+                  "withheldRecords": {
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "unlabelledCurrentRecords",
+                  "withheldLabels",
+                  "withheldRecords"
+                ],
+                "type": "object"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "informationCutoff": {
+                "$ref": "#/$defs/date"
+              },
+              "limitations": {
+                "const": "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn."
+              },
+              "model": {
+                "additionalProperties": false,
+                "properties": {
+                  "falseNegativePairs": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "falseNegatives": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  },
+                  "falsePositivePairs": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "falsePositives": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  },
+                  "precision": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "recall": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "truePositivePairs": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "falseNegativePairs",
+                  "falseNegatives",
+                  "falsePositivePairs",
+                  "falsePositives",
+                  "precision",
+                  "recall",
+                  "truePositivePairs"
+                ],
+                "type": "object"
+              },
+              "modelMinusBaseline": {
+                "additionalProperties": false,
+                "properties": {
+                  "precision": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/signedRatio"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "recall": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/signedRatio"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "precision",
+                  "recall"
+                ],
+                "type": "object"
+              },
+              "modelVersion": {
+                "const": "kyb-graph-1.1.0"
+              },
+              "notClaimed": {
+                "const": "arithmetic over caller-labelled synthetic fixtures; not evidence of production match quality"
+              },
+              "rules": {
+                "const": {
+                  "beneficialOwner": "natural person with computed effective ownership >= declared threshold",
+                  "control": "control edges are reported as indicators and never enter percentages",
+                  "edgeConsolidation": "shareholding edges between the same resolved entities: equal shares -> one edge keeping every evidence id; different shares -> conflicting_evidence (no value used)",
+                  "effectiveOwnership": "sum over simple paths owner->subject of the product of shares, exact; computed only when everything reachable from the owner is acyclic, consistent and not over-allocated",
+                  "identifierNormalisation": "delete whitespace, \".\", \"-\", \"/\"; uppercase; must be [A-Z0-9]{1,64}",
+                  "matchScore": "|tokensA & tokensB| / |tokensA | tokensB| (exact)",
+                  "mergeOrder": "identifier merges first, then name merges by descending score, ties by record ids; a merge whose clusters hold different identifiers in one registry is refused (refused_transitive_identifier_conflict); entityId = smallest member record id",
+                  "nameNormalisation": "NFKD, drop combining marks, casefold, \"&\" -> \" and \", delete \".\" and \"'\", other non-alphanumerics -> space, split on whitespace, drop declared legalFormTokens (all tokens kept if every token is a legal form)",
+                  "overAllocation": "an entity whose consistent incoming shareholding sums to more than 1 is unsupported",
+                  "pairDecision": "type differs -> no_match; same registry and equal id -> merge (score 1); same registry and different id -> refused (registry_identifier_conflict); score >= mergeThreshold and same jurisdiction -> merge; score >= reviewThreshold -> review (competing match preserved, not merged); otherwise no_match; equal-score name merges from one record to two clusters with conflicting identifiers -> review (tied_name_match_conflicting_identifiers), neither merged",
+                  "pointInTime": "records, edges and labels observed after informationCutoff are withheld and counted; an edge touching a withheld record is withheld",
+                  "statusPriority": "cycle_detected > conflicting_evidence > unsupported_ownership_total > computed",
+                  "unresolvedExposure": "1 - sum of effective ownership of natural persons; equals the sum over organisations of unattributed incoming share * effective ownership (checked)"
+                }
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              },
+              "thresholds": {
+                "const": "none declared; no pass/fail is inferred"
+              },
+              "truePairCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "units": {
+                "const": {
+                  "ageDays": "calendar days before informationCutoff",
+                  "dates": "ISO calendar dates",
+                  "effectiveOwnership": "fraction of the subject (exact ratio)",
+                  "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+                  "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+                  "share": "fraction of the owned entity in [0,1] (exact ratio)"
+                }
+              }
+            },
+            "required": [
+              "assurance",
+              "baseline",
+              "baselineRule",
+              "computationStatus",
+              "configurationSha256",
+              "evaluatedPairCount",
+              "evaluatedRecordIds",
+              "excluded",
+              "experimentStatus",
+              "informationCutoff",
+              "limitations",
+              "model",
+              "modelMinusBaseline",
+              "modelVersion",
+              "notClaimed",
+              "rules",
+              "sourceIdentityStatus",
+              "thresholds",
+              "truePairCount",
+              "units"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "code": {
+                "const": "UNSUPPORTED_CAPABILITY"
+              },
+              "computationStatus": {
+                "const": "blocked"
+              },
+              "configurationSha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "model": {
+                "const": "GF-M15"
+              },
+              "modelVersion": {
+                "const": "kyb-graph-1.1.0"
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              }
+            },
+            "required": [
+              "assurance",
+              "code",
+              "computationStatus",
+              "configurationSha256",
+              "experimentStatus",
+              "model",
+              "modelVersion",
+              "sourceIdentityStatus"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "purpose": "Pairwise precision/recall of the declared resolver and the exact-normalised-name baseline on caller labels; the registered study scores this entry."
+    }
+  ],
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "errors": {
+    "modelCodes": [
+      "CONTROL_SHARE_NOT_NULL",
+      "DUPLICATE_EDGE_ID",
+      "DUPLICATE_LABEL",
+      "DUPLICATE_LEGAL_FORM_TOKEN",
+      "DUPLICATE_RECORD_ID",
+      "EDGE_COUNT",
+      "EVALUATION_TOO_SMALL",
+      "IDENTIFIER_PAIR",
+      "INVALID_EDGE_KIND",
+      "INVALID_ENTITY_TYPE",
+      "INVALID_IDENTIFIER",
+      "INVALID_LEGAL_FORM_TOKENS",
+      "INVALID_NAME",
+      "LABEL_COUNT",
+      "NO_CURRENT_RECORDS",
+      "OWNERSHIP_CONSERVATION",
+      "PATH_LIMIT",
+      "PERSON_OWNED",
+      "POLICY_NOT_EFFECTIVE",
+      "RECORD_COUNT",
+      "SELF_EDGE",
+      "SHARE_RANGE",
+      "SUBJECT_NOT_CURRENT",
+      "SUBJECT_TYPE",
+      "THRESHOLD_ORDER",
+      "THRESHOLD_RANGE",
+      "UNKNOWN_RECORD"
+    ],
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY instead of a result.",
+    "sharedCodes": [
+      "INPUT_FIELDS",
+      "INVALID_ID",
+      "INVALID_DECIMAL",
+      "DECIMAL_RANGE",
+      "INVALID_DATE",
+      "ASSURANCE_POLICY",
+      "INVALID_JSON_INPUT"
+    ]
+  },
+  "evidence": {
+    "historical": {
+      "declaration": {
+        "path": "services/quant-engine/declarations/kyb-graph-1.0.0.json",
+        "sha256": "504e672f0ca5176591841d81b9ca8af5c95977b6ed7b9995a3c9221c664083aa"
+      },
+      "meaning": "kyb-graph-1.0.0 is the unchanged parent module. Its registered result is about kyb-graph-1.0.0 and is not evidence for this version.",
+      "version": "kyb-graph-1.0.0"
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version.",
+      "scope": "When a record's equal-score name merges reach two clusters holding different identifiers in one registry, kyb-graph-1.1.0 routes both candidates to review and merges neither; 1.0.0 let the smaller record id decide. Without such a tie the merge order, and every result, is 1.0.0's.",
+      "tests": [
+        {
+          "path": "services/quant-engine/tests/test_kyb_graph_110.py",
+          "sha256": "982e5002a8f48520736de785acfa60d8f4d16d8164690f177f0fb3d089f81503"
+        }
+      ]
+    }
+  },
+  "experimentId": "GF-M15",
+  "horizon": "One point-in-time snapshot at informationCutoff (an ISO calendar date). Records, edges and labels observed after the cutoff are withheld and counted; there is no forecast horizon. The beneficial-owner policy must be effective on or before the cutoff. At most 300 records, 1000 edges and 10000 enumerated ownership paths per call.",
+  "inputSchema": {
+    "$defs": {
+      "date": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "labels": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "entityLabel": {
+              "$ref": "#/$defs/id"
+            },
+            "labelledDate": {
+              "$ref": "#/$defs/date"
+            },
+            "recordId": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "entityLabel",
+            "labelledDate",
+            "recordId"
+          ],
+          "type": "object"
+        },
+        "maxItems": 300,
+        "minItems": 1,
+        "type": "array"
+      },
+      "matchRules": {
+        "additionalProperties": false,
+        "properties": {
+          "legalFormTokens": {
+            "items": {
+              "pattern": "^[0-9a-z]{1,20}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "mergeThreshold": {
+            "$ref": "#/$defs/unitInterval"
+          },
+          "reviewThreshold": {
+            "$ref": "#/$defs/unitInterval"
+          }
+        },
+        "required": [
+          "legalFormTokens",
+          "mergeThreshold",
+          "reviewThreshold"
+        ],
+        "type": "object"
+      },
+      "nonzeroRatio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "numerator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "type": "object"
+      },
+      "ratio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "numerator": {
+            "pattern": "^(?:0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "type": "object"
+      },
+      "record": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "registry": {
+                "type": "null"
+              },
+              "registryId": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "registry": {
+                "$ref": "#/$defs/id"
+              },
+              "registryId": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "jurisdiction": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "observedDate": {
+            "$ref": "#/$defs/date"
+          },
+          "registry": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registryId": {
+            "oneOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceId": {
+            "$ref": "#/$defs/id"
+          },
+          "type": {
+            "enum": [
+              "organisation",
+              "person"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "jurisdiction",
+          "name",
+          "observedDate",
+          "registry",
+          "registryId",
+          "sourceId",
+          "type"
+        ],
+        "type": "object"
+      },
+      "records": {
+        "items": {
+          "$ref": "#/$defs/record"
+        },
+        "maxItems": 300,
+        "minItems": 1,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "signedRatio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "numerator": {
+            "pattern": "^(?:0|-?[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "type": "object"
+      },
+      "unitInterval": {
+        "$comment": "decimal string in (0, 1] with at most 12 fractional digits",
+        "pattern": "^(?:1(?:\\.0{1,12})?|0\\.(?=[0-9]*[1-9])[0-9]{1,12})$",
+        "type": "string"
+      },
+      "zeroRatio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "const": "1"
+          },
+          "numerator": {
+            "const": "0"
+          }
+        },
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "beneficialOwnerPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "effectiveFrom": {
+            "$ref": "#/$defs/date"
+          },
+          "jurisdiction": {
+            "$ref": "#/$defs/id"
+          },
+          "policyId": {
+            "$ref": "#/$defs/id"
+          },
+          "threshold": {
+            "$ref": "#/$defs/unitInterval"
+          }
+        },
+        "required": [
+          "effectiveFrom",
+          "jurisdiction",
+          "policyId",
+          "threshold"
+        ],
+        "type": "object"
+      },
+      "informationCutoff": {
+        "$ref": "#/$defs/date"
+      },
+      "matchRules": {
+        "$ref": "#/$defs/matchRules"
+      },
+      "ownershipEdges": {
+        "items": {
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "properties": {
+                "kind": {
+                  "const": "shareholding"
+                },
+                "share": {
+                  "$ref": "#/$defs/unitInterval"
+                }
+              }
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "control"
+                },
+                "share": {
+                  "type": "null"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "enum": [
+                "shareholding",
+                "control"
+              ]
+            },
+            "observedDate": {
+              "$ref": "#/$defs/date"
+            },
+            "owned": {
+              "$ref": "#/$defs/id"
+            },
+            "owner": {
+              "$ref": "#/$defs/id"
+            },
+            "share": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/unitInterval"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceId": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "observedDate",
+            "owned",
+            "owner",
+            "share",
+            "sourceId"
+          ],
+          "type": "object"
+        },
+        "maxItems": 1000,
+        "type": "array"
+      },
+      "records": {
+        "$ref": "#/$defs/records"
+      },
+      "requestedAssurance": {
+        "$ref": "#/$defs/requestedAssurance"
+      },
+      "subject": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "required": [
+      "beneficialOwnerPolicy",
+      "informationCutoff",
+      "matchRules",
+      "ownershipEdges",
+      "records",
+      "requestedAssurance",
+      "subject"
+    ],
+    "type": "object"
+  },
+  "issue": 128,
+  "limitations": [
+    "kyb-graph-1.1.0 changes tie handling only. The GF-M15 registered pair F1 0.743 is a result of kyb-graph-1.0.0 and is not re-run here. In an unregistered scratch replay of the GF-M15 synthetic populations (PR #1191), 1.1.0 removed 29 to 55 false-positive pairs per population, lost slightly more true pairs, and pair F1 fell by 0.004 to 0.010. This version's experimentStatus is not_run.",
+    "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn.",
+    "The registered passed outcome covers one synthetic population (synthetic-kyb-graph-dgp-1.0.0, seed 128); it is not evidence of match quality, coverage or freshness on real registries, and reviewer disagreement was not computed.",
+    "Beneficial-owner thresholds and their jurisdiction and effective date are caller policy inputs; this version holds no jurisdiction rulebook and draws no regulatory conclusion.",
+    "JSON Schema validates structure; the producer additionally requires unique record and edge ids, edges and subject that reference known records, no self-edges, no edge into a person, a current organisation subject, reviewThreshold <= mergeThreshold, a tokenisable name, a registry identifier that normalises to [A-Z0-9]{1,64}, an effective policy and at least one current record, and stops at the path limit.",
+    "Effective ownership is computed only over acyclic, consistent, not over-allocated chains; it is not an economic or voting-rights analysis, and control edges are indicators only.",
+    "A review-routed tie is not a merge: downstream consumers that only read merged entities will see two entities where 1.0.0 showed one.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
+  ],
+  "missingValues": "Every input key is required and none defaults. registry and registryId are both null (no identifier) or both supplied. A control edge carries share null; a shareholding edge needs a share. A missing owner is never imputed: an organisation with less than 1 of declared incoming shareholding is listed in unresolvedNodes with its unattributed share, and coverage is incomplete_unattributed. Cycles, conflicting shares and over-allocation set effectiveOwnership, paths and unresolvedExposureShare to null rather than a number; affected natural persons are flagged undetermined. Late evidence is withheld, not used. precision or recall is null when its denominator is 0.",
+  "modelDefinitionId": "model-kyb-graph",
+  "outputSchema": {
+    "$defs": {
+      "date": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "labels": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "entityLabel": {
+              "$ref": "#/$defs/id"
+            },
+            "labelledDate": {
+              "$ref": "#/$defs/date"
+            },
+            "recordId": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "entityLabel",
+            "labelledDate",
+            "recordId"
+          ],
+          "type": "object"
+        },
+        "maxItems": 300,
+        "minItems": 1,
+        "type": "array"
+      },
+      "matchRules": {
+        "additionalProperties": false,
+        "properties": {
+          "legalFormTokens": {
+            "items": {
+              "pattern": "^[0-9a-z]{1,20}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "mergeThreshold": {
+            "$ref": "#/$defs/unitInterval"
+          },
+          "reviewThreshold": {
+            "$ref": "#/$defs/unitInterval"
+          }
+        },
+        "required": [
+          "legalFormTokens",
+          "mergeThreshold",
+          "reviewThreshold"
+        ],
+        "type": "object"
+      },
+      "nonzeroRatio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "numerator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "type": "object"
+      },
+      "ratio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "numerator": {
+            "pattern": "^(?:0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "type": "object"
+      },
+      "record": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "registry": {
+                "type": "null"
+              },
+              "registryId": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "registry": {
+                "$ref": "#/$defs/id"
+              },
+              "registryId": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "jurisdiction": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "observedDate": {
+            "$ref": "#/$defs/date"
+          },
+          "registry": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registryId": {
+            "oneOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceId": {
+            "$ref": "#/$defs/id"
+          },
+          "type": {
+            "enum": [
+              "organisation",
+              "person"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "jurisdiction",
+          "name",
+          "observedDate",
+          "registry",
+          "registryId",
+          "sourceId",
+          "type"
+        ],
+        "type": "object"
+      },
+      "records": {
+        "items": {
+          "$ref": "#/$defs/record"
+        },
+        "maxItems": 300,
+        "minItems": 1,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "signedRatio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "numerator": {
+            "pattern": "^(?:0|-?[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "type": "object"
+      },
+      "unitInterval": {
+        "$comment": "decimal string in (0, 1] with at most 12 fractional digits",
+        "pattern": "^(?:1(?:\\.0{1,12})?|0\\.(?=[0-9]*[1-9])[0-9]{1,12})$",
+        "type": "string"
+      },
+      "zeroRatio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "const": "1"
+          },
+          "numerator": {
+            "const": "0"
+          }
+        },
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "else": {
+              "properties": {
+                "beneficialOwnerOutcome": {
+                  "enum": [
+                    "identified_coverage_incomplete",
+                    "undetermined"
+                  ]
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "coverageStatus": {
+                  "const": "complete"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "beneficialOwnerOutcome": {
+                  "enum": [
+                    "identified",
+                    "none_at_threshold_coverage_complete"
+                  ]
+                },
+                "unresolvedExposureShare": {
+                  "$ref": "#/$defs/zeroRatio"
+                },
+                "unresolvedNodes": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "coverageStatus": {
+                  "const": "incomplete_unattributed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "unresolvedExposureShare": {
+                  "$ref": "#/$defs/nonzeroRatio"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "coverageStatus": {
+                  "enum": [
+                    "cycle_detected",
+                    "conflicting_evidence",
+                    "unsupported_ownership_total"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "unresolvedExposureShare": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "else": {
+              "properties": {
+                "cycles": {
+                  "maxItems": 0
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "coverageStatus": {
+                  "const": "cycle_detected"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "cycles": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "coverageStatus": {
+                  "const": "unsupported_ownership_total"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "overAllocatedEntities": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ],
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "beneficialOwnerOutcome": {
+            "enum": [
+              "identified",
+              "none_at_threshold_coverage_complete",
+              "identified_coverage_incomplete",
+              "undetermined"
+            ]
+          },
+          "beneficialOwnerPolicy": {
+            "additionalProperties": false,
+            "properties": {
+              "comparison": {
+                "const": ">="
+              },
+              "effectiveFrom": {
+                "$ref": "#/$defs/date"
+              },
+              "jurisdiction": {
+                "$ref": "#/$defs/id"
+              },
+              "policyId": {
+                "$ref": "#/$defs/id"
+              },
+              "threshold": {
+                "$ref": "#/$defs/nonzeroRatio"
+              }
+            },
+            "required": [
+              "comparison",
+              "effectiveFrom",
+              "jurisdiction",
+              "policyId",
+              "threshold"
+            ],
+            "type": "object"
+          },
+          "beneficialOwners": {
+            "items": {
+              "additionalProperties": false,
+              "else": {
+                "properties": {
+                  "effectiveOwnership": {
+                    "$ref": "#/$defs/ratio"
+                  }
+                }
+              },
+              "if": {
+                "properties": {
+                  "flag": {
+                    "const": "undetermined"
+                  }
+                }
+              },
+              "properties": {
+                "effectiveOwnership": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "entityId": {
+                  "$ref": "#/$defs/id"
+                },
+                "flag": {
+                  "enum": [
+                    "meets_threshold",
+                    "below_threshold",
+                    "undetermined"
+                  ]
+                }
+              },
+              "required": [
+                "effectiveOwnership",
+                "entityId",
+                "flag"
+              ],
+              "then": {
+                "properties": {
+                  "effectiveOwnership": {
+                    "type": "null"
+                  }
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "consolidatedEdges": {
+            "items": {
+              "additionalProperties": false,
+              "else": {
+                "properties": {
+                  "declaredShares": {
+                    "type": "array"
+                  },
+                  "share": {
+                    "type": "null"
+                  }
+                }
+              },
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "consistent"
+                  }
+                }
+              },
+              "properties": {
+                "declaredShares": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "items": {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  ]
+                },
+                "evidenceEdgeIds": {
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "owned": {
+                  "$ref": "#/$defs/id"
+                },
+                "owner": {
+                  "$ref": "#/$defs/id"
+                },
+                "share": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "consistent",
+                    "conflicting_evidence"
+                  ]
+                }
+              },
+              "required": [
+                "declaredShares",
+                "evidenceEdgeIds",
+                "owned",
+                "owner",
+                "share",
+                "status"
+              ],
+              "then": {
+                "properties": {
+                  "declaredShares": {
+                    "type": "null"
+                  },
+                  "share": {
+                    "$ref": "#/$defs/ratio"
+                  }
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "controlIndicators": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "controlled": {
+                  "$ref": "#/$defs/id"
+                },
+                "controller": {
+                  "$ref": "#/$defs/id"
+                },
+                "edgeId": {
+                  "$ref": "#/$defs/id"
+                },
+                "sourceId": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "controlled",
+                "controller",
+                "edgeId",
+                "sourceId"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "coverageStatus": {
+            "enum": [
+              "complete",
+              "incomplete_unattributed",
+              "cycle_detected",
+              "conflicting_evidence",
+              "unsupported_ownership_total"
+            ]
+          },
+          "cycles": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "entities": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "entityId": {
+                  "$ref": "#/$defs/id"
+                },
+                "identifiers": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "registry": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "registryId": {
+                        "pattern": "^[A-Z0-9]{1,64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "registry",
+                      "registryId"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "jurisdictions": {
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "memberRecordIds": {
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "mergeEvidence": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "recordA": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "recordB": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "rule": {
+                        "enum": [
+                          "registry_identifier_equal",
+                          "name_score_at_or_above_merge_threshold"
+                        ]
+                      },
+                      "score": {
+                        "$ref": "#/$defs/ratio"
+                      }
+                    },
+                    "required": [
+                      "recordA",
+                      "recordB",
+                      "rule",
+                      "score"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "normalisedNames": {
+                  "items": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "sourceIds": {
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "type": {
+                  "enum": [
+                    "organisation",
+                    "person"
+                  ]
+                }
+              },
+              "required": [
+                "entityId",
+                "identifiers",
+                "jurisdictions",
+                "memberRecordIds",
+                "mergeEvidence",
+                "normalisedNames",
+                "sourceIds",
+                "type"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "limitations": {
+            "const": "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn."
+          },
+          "matchCandidates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "decision": {
+                  "enum": [
+                    "merge",
+                    "review",
+                    "refused"
+                  ]
+                },
+                "mergeOutcome": {
+                  "enum": [
+                    "merged",
+                    "already_same_entity",
+                    "refused_transitive_identifier_conflict",
+                    "not_merged"
+                  ]
+                },
+                "recordA": {
+                  "$ref": "#/$defs/id"
+                },
+                "recordB": {
+                  "$ref": "#/$defs/id"
+                },
+                "rule": {
+                  "enum": [
+                    "registry_identifier_equal",
+                    "registry_identifier_conflict",
+                    "name_score_at_or_above_merge_threshold",
+                    "jurisdiction_mismatch",
+                    "name_score_in_review_band",
+                    "tied_name_match_conflicting_identifiers"
+                  ]
+                },
+                "score": {
+                  "$ref": "#/$defs/ratio"
+                }
+              },
+              "required": [
+                "decision",
+                "mergeOutcome",
+                "recordA",
+                "recordB",
+                "rule",
+                "score"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "model": {
+            "const": "GF-M15"
+          },
+          "modelVersion": {
+            "const": "kyb-graph-1.1.0"
+          },
+          "notClaimed": {
+            "const": "no identity authenticity, registry verification, legal ownership conclusion or screening result"
+          },
+          "overAllocatedEntities": {
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "type": "array"
+          },
+          "owners": {
+            "items": {
+              "additionalProperties": false,
+              "else": {
+                "properties": {
+                  "effectiveOwnership": {
+                    "type": "null"
+                  },
+                  "paths": {
+                    "type": "null"
+                  }
+                }
+              },
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "computed"
+                  }
+                }
+              },
+              "properties": {
+                "directShare": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "effectiveOwnership": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "entityId": {
+                  "$ref": "#/$defs/id"
+                },
+                "paths": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "entities": {
+                            "items": {
+                              "$ref": "#/$defs/id"
+                            },
+                            "minItems": 2,
+                            "type": "array"
+                          },
+                          "evidenceEdgeIds": {
+                            "items": {
+                              "items": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "minItems": 1,
+                            "type": "array"
+                          },
+                          "share": {
+                            "$ref": "#/$defs/ratio"
+                          }
+                        },
+                        "required": [
+                          "entities",
+                          "evidenceEdgeIds",
+                          "share"
+                        ],
+                        "type": "object"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "computed",
+                    "cycle_detected",
+                    "conflicting_evidence",
+                    "unsupported_ownership_total"
+                  ]
+                },
+                "type": {
+                  "enum": [
+                    "organisation",
+                    "person"
+                  ]
+                }
+              },
+              "required": [
+                "directShare",
+                "effectiveOwnership",
+                "entityId",
+                "paths",
+                "status",
+                "type"
+              ],
+              "then": {
+                "properties": {
+                  "effectiveOwnership": {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  "paths": {
+                    "type": "array"
+                  }
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "rules": {
+            "const": {
+              "beneficialOwner": "natural person with computed effective ownership >= declared threshold",
+              "control": "control edges are reported as indicators and never enter percentages",
+              "edgeConsolidation": "shareholding edges between the same resolved entities: equal shares -> one edge keeping every evidence id; different shares -> conflicting_evidence (no value used)",
+              "effectiveOwnership": "sum over simple paths owner->subject of the product of shares, exact; computed only when everything reachable from the owner is acyclic, consistent and not over-allocated",
+              "identifierNormalisation": "delete whitespace, \".\", \"-\", \"/\"; uppercase; must be [A-Z0-9]{1,64}",
+              "matchScore": "|tokensA & tokensB| / |tokensA | tokensB| (exact)",
+              "mergeOrder": "identifier merges first, then name merges by descending score, ties by record ids; a merge whose clusters hold different identifiers in one registry is refused (refused_transitive_identifier_conflict); entityId = smallest member record id",
+              "nameNormalisation": "NFKD, drop combining marks, casefold, \"&\" -> \" and \", delete \".\" and \"'\", other non-alphanumerics -> space, split on whitespace, drop declared legalFormTokens (all tokens kept if every token is a legal form)",
+              "overAllocation": "an entity whose consistent incoming shareholding sums to more than 1 is unsupported",
+              "pairDecision": "type differs -> no_match; same registry and equal id -> merge (score 1); same registry and different id -> refused (registry_identifier_conflict); score >= mergeThreshold and same jurisdiction -> merge; score >= reviewThreshold -> review (competing match preserved, not merged); otherwise no_match; equal-score name merges from one record to two clusters with conflicting identifiers -> review (tied_name_match_conflicting_identifiers), neither merged",
+              "pointInTime": "records, edges and labels observed after informationCutoff are withheld and counted; an edge touching a withheld record is withheld",
+              "statusPriority": "cycle_detected > conflicting_evidence > unsupported_ownership_total > computed",
+              "unresolvedExposure": "1 - sum of effective ownership of natural persons; equals the sum over organisations of unattributed incoming share * effective ownership (checked)"
+            }
+          },
+          "sourceFreshness": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "newestAgeDays": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "newestObservedDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "oldestAgeDays": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "oldestObservedDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "sourceId": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "newestAgeDays",
+                "newestObservedDate",
+                "oldestAgeDays",
+                "oldestObservedDate",
+                "sourceId"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "subjectEntityId": {
+            "$ref": "#/$defs/id"
+          },
+          "units": {
+            "const": {
+              "ageDays": "calendar days before informationCutoff",
+              "dates": "ISO calendar dates",
+              "effectiveOwnership": "fraction of the subject (exact ratio)",
+              "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+              "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+              "share": "fraction of the owned entity in [0,1] (exact ratio)"
+            }
+          },
+          "unresolvedExposureShare": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unresolvedNodes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "declaredIncomingShare": {
+                  "$ref": "#/$defs/ratio"
+                },
+                "entityId": {
+                  "$ref": "#/$defs/id"
+                },
+                "reason": {
+                  "enum": [
+                    "no_declared_owners",
+                    "partial_declared_owners"
+                  ]
+                },
+                "unattributedShare": {
+                  "$ref": "#/$defs/ratio"
+                }
+              },
+              "required": [
+                "declaredIncomingShare",
+                "entityId",
+                "reason",
+                "unattributedShare"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "withheld": {
+            "additionalProperties": false,
+            "properties": {
+              "edgeCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "edges": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "edgeId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "reason": {
+                      "enum": [
+                        "observed_after_cutoff",
+                        "references_withheld_record"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "edgeId",
+                    "reason"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "recordCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "records": {
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "edgeCount",
+              "edges",
+              "recordCount",
+              "records"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "assurance",
+          "beneficialOwnerOutcome",
+          "beneficialOwnerPolicy",
+          "beneficialOwners",
+          "computationStatus",
+          "configurationSha256",
+          "consolidatedEdges",
+          "controlIndicators",
+          "coverageStatus",
+          "cycles",
+          "entities",
+          "experimentStatus",
+          "informationCutoff",
+          "limitations",
+          "matchCandidates",
+          "model",
+          "modelVersion",
+          "notClaimed",
+          "overAllocatedEntities",
+          "owners",
+          "rules",
+          "sourceFreshness",
+          "sourceIdentityStatus",
+          "subjectEntityId",
+          "units",
+          "unresolvedExposureShare",
+          "unresolvedNodes",
+          "withheld"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M15"
+          },
+          "modelVersion": {
+            "const": "kyb-graph-1.1.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "assurance",
+          "code",
+          "computationStatus",
+          "configurationSha256",
+          "experimentStatus",
+          "model",
+          "modelVersion",
+          "sourceIdentityStatus"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Resolve caller-declared synthetic or permitted research KYB records into entities and compute exact ownership paths, effective ownership, unresolved exposure and threshold flags for qualified review; no identity verification, registry lookup, screening, onboarding or legal ownership decision.",
+    "Measure pairwise entity-matching precision and recall of the declared resolver against caller-supplied labels (evaluate_entity_matching); no pass/fail is inferred from one call."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.kyb_graph_110.analyse_kyb_graph",
+    "modelVersionId": "kyb-graph-1_1_0",
+    "module": "gefi_quant.kyb_graph_110",
+    "path": "services/quant-engine/gefi_quant/kyb_graph_110.py",
+    "sha256": "7142448297dd9409e72619bf9927d0f3dd26c75b5e1ab9439502a734f2c44ecf",
+    "version": "kyb-graph-1.1.0"
+  },
+  "proof": "unsupported_complete_workload",
+  "rounding": "None. Match scores, shares, effective ownership, unresolved exposure, precision and recall are exact rationals emitted as reduced {numerator, denominator} strings; ageDays are whole calendar days.",
+  "units": {
+    "ageDays": "calendar days before informationCutoff",
+    "counts": "records, edges, pairs and days are non-negative integers",
+    "dates": "ISO calendar dates",
+    "effectiveOwnership": "fraction of the subject (exact ratio)",
+    "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+    "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+    "share": "fraction of the owned entity in [0,1] (exact ratio)",
+    "thresholds": "mergeThreshold, reviewThreshold and beneficialOwnerPolicy.threshold are decimal strings in (0,1] with at most 12 fractional digits, held as exact ratios"
+  }
+}

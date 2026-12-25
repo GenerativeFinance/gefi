@@ -24,3 +24,53 @@ This library does not read credentials, deploy the local specialist, or establis
 
 Run with `PYTHONPATH=platform/ci python3 -m unittest discover -s platform/ci/tests -p 'test_intelligence_knowledge*.py'`.
 Tests use only synthetic principals, evidence and rights receipts.
+
+## Signed generations and local synchronization
+
+The generation document binds the project, policy, signer key, nonce, generation number, revocation
+epoch, and every reviewed claim and content digest. A separate signing service receives the exact
+canonical bytes. The reference verifier uses OpenSSL Ed25519 with public keys pinned by the caller.
+It verifies the signature, exact member set, bytes, and project scope before activation. Members are
+bounded UTF-8 evidence and have no extraction paths.
+
+An independent revocation authority publishes signed cumulative generations and candidate digests.
+Revocation keys and identities are separate from the producer, reviewer and release signer.
+Each feed has a lifetime of at most five minutes. Renewal advances the epoch. Local state refuses
+older epochs, conflicting documents at one epoch and updates that drop a prior revocation.
+The operator supplies a trusted minimum epoch when opening the store, including after restoring
+a backup. Consumers must refresh from the authority and supply a trusted clock.
+
+After a policy or revocation-key change, open the store with the new trust and pass the old one as `previous_trust`.
+The next feed must be signed under the new trust, advance the epoch and repeat every earlier revocation. The old trust
+only checks the feed already stored. A generation signed under an old policy stays unreadable, so a policy change also
+needs a new generation. Without `previous_trust` the refresh is refused. Do not delete the database to get past that:
+it holds the replay and revocation history.
+
+A feed is cumulative and limited to 256 KiB, which is about 3,900 revoked candidate digests. A larger feed is refused, and
+context stops when the stored one expires. The authority must plan for that limit; no compaction is defined yet.
+
+The local SQLite transaction commits the package, active pointer, previous pointer, replay nonce
+and generation high-water mark together. An explicit rollback rechecks the prior package against
+the current feed and preserves the high-water mark. Every context read verifies the stored signature,
+content digests and fresh revocations. Missing or expired state returns no context. No network,
+inference, key provisioning or production bindings are included.
+
+Consumers must treat returned evidence text as quoted data. A successful context read does not confer
+instruction authority. The caller owns the specialist route and must enforce that handling at the
+last use boundary. A locally valid feed cannot report an event the authority has yet to publish.
+
+## CI24 local qualification
+
+`python3 -m intelligence.knowledge.ci24 --source-sha REVISION`, with `PYTHONPATH=platform/ci`,
+runs the fixed twelve-control fixture matrix from a clean checkout. Each control has a separate
+positive and negative fixture and a canonical receipt bound to the checked-out commit. Missing,
+skipped or failing fixtures block the result. The runner keeps counts and test identities, with no raw
+fixture logs. Its patch fixtures compare an observed Git patch and exact before/after revisions with
+an independently declared expected patch. They never apply a proposal.
+
+The Required workflow admits only the existing normalized report artifact names. Intelligence
+sidecars remain informational, with their existing names. Assertion comparison refuses a repeated
+observed identity before an outcome can replace one already counted.
+
+The local receipt records `independent_review: pending`. It measures synthetic controls on the
+recorded revision. It conveys no knowledge approval, live collector qualification, or deployment authority.

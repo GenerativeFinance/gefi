@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { Repository } from "@gefi/db";
 import { GFM_ROLE } from "@gefi/schemas/domain/admission-bundle";
 import { authorize, bytesDigest, canonical, digest, type Scope } from "@gefi/schemas/domain/common";
@@ -166,7 +166,7 @@ export async function adoptAdmissionBundle(
     state.runOutputArtifacts.push({ id, organizationId: scope.tenantId, projectId: scope.projectId,
       artifactId: receipt.artifact.id, content: bundle.report.content, createdAt: new Date() });
     // The records name no person. Whoever adopted the bundle put this result in the project, so they cannot review it (#1264).
-    state.auditEvents.push({ id: randomUUID(), organizationId: scope.tenantId, actorId: actor.userId, kind: "evidence.admission_bundle.adopted",
+    appendAuditEvent(state, { organizationId: scope.tenantId, actorId: actor.userId, kind: "evidence.admission_bundle.adopted",
       subjectType: "experiment_result", subjectId: scopedDomainId(scope.projectId, result.id),
       payload: { projectId: scope.projectId, manifestId: manifest.manifestId, receiptId: receipt.id, bundleSha256 }, createdAt: new Date() });
   }, scope.projectId);
