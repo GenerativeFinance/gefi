@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import postgres from "postgres";
 
-const run = promisify(execFile);
+const execute = promisify(execFile);
 const TARGET = /^release-validation-[A-Za-z0-9_-]+$/;
 // Audit history: who did what, in order. Kept apart from accepted state so continuity is checked on its own.
 export const AUDIT_TABLES = ["audit_events"] as const;
@@ -116,26 +116,44 @@ export function changedTables(before: Reconciliation, after: Reconciliation) {
   return before.tables.filter(name => !AUDIT_TABLES.includes(name as never) && before.tableDigests[name] !== after.tableDigests[name]);
 }
 
+/**
+ * Run pg_dump or pg_restore on `url`. The password goes in PGPASSWORD, never in the arguments: Node repeats the whole
+ * command line in the error of a failed command, and other users of the machine can read it in the process list.
+ */
+export async function runClient(command: string, args: readonly string[], url: string, file?: string) {
+  const target = new URL(url), password = decodeURIComponent(target.password);
+  target.password = "";
+  await execute(command, [...args, "--dbname", target.toString(), ...(file ? [file] : [])],
+    { env: { ...process.env, ...(password ? { PGPASSWORD: password } : {}) } });
+}
+
 export type PostgresRecoveryDriver = ReturnType<typeof postgresRecoveryDriver>;
 
 /**
  * backup: pg_dump (custom format) of the isolated target, with its reconciliation.
  * restore: drop and recreate the target, pg_restore --exit-on-error.
  * rollback(releaseId): restore the snapshot pinned for that release, i.e. the last state the release ran against.
+ *
+ * With `operator`, only dropping and creating the target uses `adminUrl`. The dump, the restore and every
+ * reconciliation connect as that role (docs/persistence.md: gefi_operator, no superuser), and `owner` (gefi_migrator)
+ * owns the restored database and its objects, so the application role ends up as confined as in the source.
  */
-export function postgresRecoveryDriver(options: { adminUrl: string; snapshotDir: string; pgBin?: string }) {
+export function postgresRecoveryDriver(options: { adminUrl: string; snapshotDir: string; pgBin?: string;
+  operator?: { url: string; owner: string } }) {
   const tool = (name: string) => options.pgBin ? join(options.pgBin, name) : name;
   const snapshots = new Map<string, Snapshot>();
   const releases = new Map<string, string>();
   const admin = () => postgres(options.adminUrl, { max: 1, onnotice: () => undefined });
+  const dataUrl = (target: string) => targetUrl(options.operator?.url ?? options.adminUrl, target);
 
   async function restoreFile(file: string, target: string) {
     const sql = admin();
     try {
       await sql.unsafe(`drop database if exists "${target}" with (force)`);
-      await sql.unsafe(`create database "${target}"`);
+      await sql.unsafe(`create database "${target}"${options.operator ? ` owner "${options.operator.owner.replace(/"/g, '""')}"` : ""}`);
     } finally { await sql.end({ timeout: 1 }); }
-    await run(tool("pg_restore"), ["--exit-on-error", "--no-owner", "--dbname", targetUrl(options.adminUrl, target), file]);
+    await runClient(tool("pg_restore"), ["--exit-on-error", "--no-owner",
+      ...(options.operator ? [`--role=${options.operator.owner}`] : [])], dataUrl(target), file);
   }
 
   return {
@@ -145,12 +163,12 @@ export function postgresRecoveryDriver(options: { adminUrl: string; snapshotDir:
       if (!snapshots.has(snapshotId)) throw new Error("unknown_snapshot");
       releases.set(releaseId, snapshotId);
     },
-    async reconcile(target: string) { return reconcileDatabase(targetUrl(options.adminUrl, target)); },
+    async reconcile(target: string) { return reconcileDatabase(dataUrl(target)); },
     async backup(target: string) {
-      const url = targetUrl(options.adminUrl, target);
+      const url = dataUrl(target);
       const before = await reconcileDatabase(url);
       const file = join(options.snapshotDir, `${target}-${Date.now()}-${snapshots.size}.dump`);
-      await run(tool("pg_dump"), ["--format=custom", "--no-owner", "--file", file, "--dbname", url]);
+      await runClient(tool("pg_dump"), ["--format=custom", "--no-owner", "--file", file], url);
       const after = await reconcileDatabase(url);
       // The target must not change while it is dumped; otherwise the snapshot's digests would not describe the dump.
       if (before.stateDigest !== after.stateDigest || before.auditDigest !== after.auditDigest) throw new Error("target_changed_during_backup");

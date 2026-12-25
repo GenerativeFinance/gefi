@@ -107,6 +107,90 @@ class ShutdownFixtures(unittest.TestCase):
             with self.subTest(limits=limits):
                 self.assertEqual(lim.decide(state, limits)["reasons"], ["limits_malformed"])
 
+    def test_a_policy_that_could_not_stop_a_worker_halts(self):
+        # Every state here would otherwise run: the counters, spend and switch agree with the broken policy.
+        def state(**usage):
+            state = copy.deepcopy(FIXTURES["cases"][0]["state"])
+            state["usage"].update(usage)
+            return state
+        clean, no_counters, overspent = state(), state(counters={}), state(spend_minor=10 ** 9)
+        engaged, silent = dict(clean, kill_switch="engaged"), {k: v for k, v in clean.items() if k != "kill_switch"}
+        first = FIXTURES["limits"]["usage_caps"][0]
+        cases = [
+            ("no caps", lambda p: p.update(usage_caps=[]), no_counters),
+            ("caps absent", lambda p: p.pop("usage_caps"), no_counters),
+            ("caps null", lambda p: p.update(usage_caps=None), no_counters),
+            ("caps not a list", lambda p: p.update(usage_caps={"reader.requests": 1}), no_counters),
+            ("caps a number", lambda p: p.update(usage_caps=3), no_counters),
+            ("caps not objects", lambda p: p.update(usage_caps=["reader.requests"]), no_counters),
+            ("cap metric a list", lambda p: p["usage_caps"][0].update(metric=["reader.requests"]), clean),
+            ("cap repeated with a higher limit", lambda p: p["usage_caps"].append(dict(first, limit=10 ** 15)), clean),
+            ("cap above the largest limit", lambda p: p["usage_caps"][0].update(limit=10 ** 16), clean),
+            ("cap counted over the wrong period", lambda p: p["usage_caps"][0].update(period="calendar_month"), clean),
+            ("release value is engaged", lambda p: p["kill_switch"].update(release_value="engaged"), engaged),
+            ("release value is null", lambda p: p["kill_switch"].update(release_value=None), dict(clean, kill_switch=None)),
+            ("switch defaults to released", lambda p: p["kill_switch"].update(default="released"), silent),
+            ("switch absent", lambda p: p.pop("kill_switch"), clean),
+            ("staleness past a day", lambda p: p["kill_switch"].update(max_usage_staleness_minutes=1441), clean),
+            ("staleness past the clock", lambda p: p["kill_switch"].update(max_usage_staleness_minutes=10 ** 30), clean),
+            ("halt threshold never reached", lambda p: p["budget"].update(halt_at_percent=10 ** 9), overspent),
+            ("ceiling without its approval", lambda p: p["budget"].update(approval=None), clean),
+            ("approval on an impossible date", lambda p: p["budget"]["approval"].update(date="2026-02-30"), clean),
+            ("approval date with a newline", lambda p: p["budget"]["approval"].update(date="2026-12-19\n"), clean),
+            ("approval link with a suffix", lambda p: p["budget"]["approval"].update(
+                reference="https://github.com/GenerativeFinance/gefi/issues/1608.example.invalid"), clean),
+            ("budget absent", lambda p: p.pop("budget"), clean),
+            ("unknown key", lambda p: p.update(override=True), clean),
+        ]
+        for name, change, usable in cases:
+            with self.subTest(name):
+                self.assertEqual(lim.decide(usable, mutate(change, FIXTURES["limits"])),
+                                 {"decision": "halt", "reasons": ["limits_malformed"], "warnings": []})
+        self.assertEqual(lim.decide(clean, FIXTURES["limits"])["decision"], "run")
+
+    def test_a_cap_dropped_from_the_policy_still_halts_on_its_counter(self):
+        limits = mutate(lambda p: p["usage_caps"].pop(0), FIXTURES["limits"])
+        dropped = FIXTURES["limits"]["usage_caps"][0]["metric"]
+        self.assertEqual(lim.decide(FIXTURES["cases"][0]["state"], limits)["reasons"], [f"usage_unknown_metric:{dropped}"])
+
+    def test_an_approval_may_link_the_exact_comment(self):
+        limits = mutate(lambda p: p["budget"]["approval"].update(
+            reference="https://github.com/GenerativeFinance/gefi/issues/1608#issuecomment-1"), FIXTURES["limits"])
+        self.assertEqual(lim.decide(FIXTURES["cases"][0]["state"], limits)["decision"], "run")
+
+    def test_wrong_json_types_are_findings_or_halts_never_a_crash(self):
+        def places(value, path=()):
+            yield path
+            for key in value if isinstance(value, dict) else range(len(value)) if isinstance(value, list) else ():
+                yield from places(value[key], path + (key,))
+
+        def put(document, path, value):
+            if not path:
+                return value
+            document = copy.deepcopy(document)
+            target = document
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            return document
+
+        state, policy = FIXTURES["cases"][0]["state"], FIXTURES["limits"]
+        for value in ([["a"]], {"a": [1]}, 10 ** 30, True, None):
+            for path in places(SPEC):
+                with self.subTest("limits", path=path, value=value):
+                    self.assertIsInstance(lim.validate_limits(put(SPEC, path, value), ISOLATION, IDENTITIES), list)
+            for path in places(IDENTITIES):
+                with self.subTest("identities", path=path, value=value):
+                    self.assertIsInstance(lim.identities.validate_identities(put(IDENTITIES, path, value), ISOLATION), list)
+            for path in places(state):
+                with self.subTest("state", path=path, value=value):
+                    self.assertEqual(lim.decide(put(state, path, value), policy)["decision"], "halt")
+            for path in places(policy):
+                if path[:2] == ("kill_switch", "applies_to") or path == ("kill_switch", "variable"):
+                    continue  # the gate does not read these; `validate_limits` checks them
+                with self.subTest("policy", path=path, value=value):
+                    self.assertEqual(lim.decide(state, put(policy, path, value))["decision"], "halt")
+
     def test_non_object_state_halts(self):
         for state in (None, [], "run"):
             with self.subTest(state=state):
