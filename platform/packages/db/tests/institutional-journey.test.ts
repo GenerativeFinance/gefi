@@ -1,5 +1,5 @@
 // #1513: one synthetic institution's case from authorized data to a funding decision and its reversal, on stored records. Real runs of the
-// pinned cash producer, the real funding-gap calculation, HTTP where a route exists, and the application role without BYPASSRLS.
+// pinned cash producer, the real funding-gap calculation, the HTTP routes for every step, and the application role without BYPASSRLS.
 // scripts/test-institutional-reports.sh runs the cases in order, then restores the database and runs institutional-journey-restore.test.ts.
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -15,7 +15,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
-import { approvedRun, fundingAs, id, INTERNAL, openApp, ORG, PROJECT, provision, withdrawLedger, type Call, type Person } from "./institutional-reports-fixture.js";
+import { approvedRun, fundingOver, id, INTERNAL, openApp, ORG, PROJECT, provision, withdrawLedger, type Call, type Person } from "./institutional-reports-fixture.js";
 
 const url = process.env.TEST_JOURNEY_DATABASE_URL, FAR = "2098-01-01T00:00:00Z";
 const reports = `/v1/projects/${PROJECT}/reports`, sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -39,7 +39,7 @@ function fundingGap(run: Run, projectId: string, periods: Period[]) {
 describe.skipIf(!url)("one institution's case on stored records", () => {
   let admin: postgres.Sql, repository: Repository, second: Repository, call: Call, elsewhere: Call, base: Run, corrected: Run;
   let reportId: string, copyId: string, firstPackage: string, secondPackage: string, need: string;
-  const funding = (person: Person, repo = repository) => fundingAs(repo, person);
+  const funding = (person: Person, api: Call = call) => fundingOver(api, person);
   const open = (person: Person = "board", key?: string, api = call) => api(person, "POST", `/v1/report-copies/${copyId}/openings`, { purpose: "board-meeting" }, key);
   const request = (run: Run) => ({ audience: "board", runId: run.runId, cashReviewId: run.cashReviewId, reviewerIds: [id("chair"), id("risk")], approvalsRequired: 2, dissent: "blocks" });
   const decide = (person: Person, subjectDigest: string) => call(person, "POST", `${reports}/${reportId}/decisions`, { kind: "decide", subjectDigest, decision: "approve", rationale: "Agrees with the run", conditions: [] });
@@ -167,7 +167,7 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
   });
 
   it("exports once for a person to submit, and records what the funder said without changing cash", async () => {
-    const [first, again] = await Promise.all([funding("finance").exportPackage(PROJECT, "grant-1", "the-export"), funding("finance", second).exportPackage(PROJECT, "grant-1", "the-export")]);
+    const [first, again] = await Promise.all([funding("finance").exportPackage(PROJECT, "grant-1", "the-export"), funding("finance", elsewhere).exportPackage(PROJECT, "grant-1", "the-export")]);
     expect(first).toMatchObject({ exported: true, packageDigest: secondPackage });
     expect(again).toEqual(first);
     expect(await count("funding.export.recorded", "grant-1")).toBe(1);

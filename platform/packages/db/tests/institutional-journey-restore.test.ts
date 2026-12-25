@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { verifyAuditChains, type AuditChainReport } from "../src/audit-chain.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
-import { fundingAs, openApp, ORG, PROJECT, type Call } from "./institutional-reports-fixture.js";
+import { fundingOver, openApp, ORG, PROJECT, type Call } from "./institutional-reports-fixture.js";
 
 const url = process.env.TEST_JOURNEY_RESTORED_URL, handoff = process.env.TEST_JOURNEY_HANDOFF;
 
@@ -16,7 +16,7 @@ describe.skipIf(!url || !handoff)("the institution's case after a database resto
   it("keeps the report, the application, the award and the audit events, and still refuses both deliveries", async () => {
     expect(chains.ok).toBe(true);
     expect(chains.organizations.some(row => row.intactThrough > 5)).toBe(true);
-    const kept = JSON.parse(readFileSync(handoff!, "utf8")), funding = fundingAs(repository, "finance"), plain = (value: unknown) => JSON.parse(JSON.stringify(value));
+    const kept = JSON.parse(readFileSync(handoff!, "utf8")), funding = fundingOver(call, "finance"), plain = (value: unknown) => JSON.parse(JSON.stringify(value));
     expect((await call("chair", "GET", `/v1/projects/${PROJECT}/reports/${kept.reportId}`)).body).toEqual(kept.report);
     expect(plain(await funding.auditTrail(PROJECT, "grant-1"))).toEqual(kept.trail);
     expect(plain(await funding.inspect(PROJECT, "grant-1"))).toEqual(kept.application);

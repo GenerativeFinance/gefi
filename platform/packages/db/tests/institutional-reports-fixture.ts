@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import type postgres from "postgres";
 import { createApp } from "../../../apps/api/src/index.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
-import { createFundingRecords } from "../../../apps/api/src/funding-records.js";
 import { cashOptionsFromEnvironment, createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import type { Repository } from "../src/index.js";
@@ -42,8 +41,28 @@ export async function openApp(repository: Repository) {
 }
 export type Call = Awaited<ReturnType<typeof openApp>>["call"];
 
-/** Funding has no route yet (#1254), so the test calls its service as the same people. */
-export const fundingAs = (repository: Repository, person: Person) => createFundingRecords(repository, { organizationId: ORG, subject: subject(person) });
+/** The funding routes, called as one person. A refusal throws its error code, as the service would, so a case reads the same either way. */
+export function fundingOver(api: Call, person: Person) {
+  const at = (projectId: string, applicationId?: string) => `/v1/projects/${projectId}/funding${applicationId === undefined ? "" : `/applications/${applicationId}`}`;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a test reads arbitrary response fields
+  const send = async (method: "GET" | "POST", path: string, body?: unknown, key?: string): Promise<any> => {
+    const got = await api(person, method, path, body, key);
+    if (got.status >= 300) throw new Error(got.body.error);
+    return got.body;
+  };
+  return {
+    inspect: (projectId: string, applicationId: string) => send("GET", at(projectId, applicationId)),
+    auditTrail: (projectId: string, applicationId: string) => send("GET", `${at(projectId, applicationId)}/audit`),
+    prepare: (projectId: string, key: string, body: unknown) => send("POST", `${at(projectId)}/applications`, body, key),
+    checkNotice: (projectId: string, applicationId: string, key: string, body: unknown) => send("POST", `${at(projectId, applicationId)}/notices`, body, key),
+    review: (projectId: string, applicationId: string, key: string, body: unknown) => send("POST", `${at(projectId, applicationId)}/reviews`, body, key),
+    exportPackage: (projectId: string, applicationId: string, key: string) => send("POST", `${at(projectId, applicationId)}/exports`, undefined, key),
+    withdraw: (projectId: string, applicationId: string, key: string, body: unknown) => send("POST", `${at(projectId, applicationId)}/withdrawal`, body, key),
+    recordSubmission: (projectId: string, applicationId: string, key: string, body: unknown) => send("POST", `${at(projectId, applicationId)}/submissions`, body, key),
+    setObligations: (projectId: string, applicationId: string, key: string, body: unknown) => send("POST", `${at(projectId, applicationId)}/obligations`, body, key),
+    recordObligation: (projectId: string, applicationId: string, key: string, body: unknown) => send("POST", `${at(projectId, applicationId)}/obligation-events`, body, key),
+  };
+}
 
 export async function provision(admin: postgres.Sql, repository: Repository, producer: Awaited<ReturnType<typeof openApp>>["producer"]) {
   await admin`insert into organizations(id, name, slug) values (${ORG}, 'Report fixture', 'report-fixture'), (${OTHER}, 'Other fixture', 'other-fixture')`;

@@ -16,7 +16,7 @@ Synthetic data only. Counsel review of the data policy is still outstanding (#12
    until the person asked, who cannot be the one who asked it, answers it with evidence. A corrected version asks it again.
 
 `packages/db/tests/institutional-journey.test.ts` runs one institution's whole case on stored records (#1513): run, report, copy, funding application, error,
-correction, submission record, award, withdrawal of the data and a database restore. Funding has no route yet, so that part calls its service. GeFi stores
+correction, submission record, award, withdrawal of the data and a database restore. Every step, funding included, goes through the HTTP routes. GeFi stores
 no dated 13-week run either, so the test sets the days inside each month.
 
 ## Month-end reports (#1554)
