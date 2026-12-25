@@ -65,6 +65,14 @@ describe("subject-scoped audit feed", () => {
     ]);
   });
 
+  it("shows a project's old and new names only to administrators", () => {
+    const s = fixture();
+    s.auditEvents.push({ id: "renamed", organizationId: org, actorId: owner, kind: "project.renamed", subjectType: "organization", subjectId: org,
+      payload: { projectId: "alpha", revision: 2, name: "New", previousName: "Old" }, createdAt: at });
+    for (const role of ["viewer", "analyst", "developer", "regulator"]) expect(ids(s, principal(viewer, role))).not.toContain("renamed");
+    for (const role of ["owner", "admin"]) expect(ids(s, principal(owner, role))).toContain("renamed");
+  });
+
   it("withholds subjects whose grant was revoked, expired or narrowed", () => {
     const s = fixture();
     s.projectGrants[0]!.permissions = ["models:read"];

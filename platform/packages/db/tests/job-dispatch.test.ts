@@ -276,7 +276,7 @@ describe.skipIf(!url)("job dispatch against PostgreSQL", () => {
     await sql`update domain_project_grants set revoked_at = null`;
     // The routes read the real clock, which this file's own clock has left behind.
     vi.useFakeTimers({ toFake: ["Date"], now: clock });
-    const app = createApp(first, ORG, { mode: "authenticated", audience: "canonical:test", verifyIdentity: async (request: Request) => ({
+    const app = createApp(first, ORG, { mode: "authenticated", audience: "canonical:test", identityEnvironment: "dev", verifyIdentity: async (request: Request) => ({
       active: true, credential_type: "user", claims: { iss: "https://github.com", sub: `github|${request.headers.get("authorization")!.slice("Bearer gho_".length)}`, aud: "canonical:test",
         iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60, roles: ["owner"], tenant_id: ORG } }) });
     const call = async (who: { subject: string }, path = "", method = "GET") => {
