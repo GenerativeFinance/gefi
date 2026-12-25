@@ -123,6 +123,21 @@ if (url) describe("durable holdout register on PostgreSQL", () => {
     expect((await as(OTHER_TENANT).report("p1", "guarded")).reasons).toEqual([]);
   });
 
+  it("a colleague cannot cancel a reservation and take the holdout", async () => {
+    const protocolSha256 = await start("taken", cohort("taken")), mine = { attemptId: "a1", requestId: "r1" };
+    await as(AUTHOR).reserve("p1", "taken", { protocolSha256, ...mine });
+    for (const status of ["cancelled", "failed", "abandoned"]) expect(await code(as(SECOND).recordOutcome("p1", "taken", { attemptId: "a1", status, reason: "synthetic" }))).toBe("no_reservation");
+    expect(await code(as(SECOND).reserve("p1", "taken", { protocolSha256, attemptId: "a2", requestId: "r2" }))).toBe("holdout_already_reserved");
+    expect(await as(AUTHOR).readLabels("p1", "taken", mine)).toEqual(LABELS);
+  });
+
+  it("a report gives no digest to test guesses against until the labels were read", async () => {
+    const protocolSha256 = await start("unread", cohort("unread"));
+    expect((await as(READER).report("p1", "unread")).labelsSha256).toBeNull();
+    await evaluate("unread", protocolSha256);
+    expect((await as(READER).report("p1", "unread")).labelsSha256).toMatch(/^[a-f0-9]{64}$/);
+  });
+
   it("a revoked grant stops the next read of labels", async () => {
     const protocolSha256 = await start("revoked", cohort("revoked"));
     await as(SECOND).reserve("p1", "revoked", { protocolSha256, attemptId: "a1", requestId: "r1" });
