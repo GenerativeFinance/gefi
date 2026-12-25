@@ -70,8 +70,8 @@ Only one of:
   portfolio company's figures. If the partner cannot confirm, the session stops and is
   recorded `blocked` with the reason "inputs not confirmed fictional".
 
-No real company figures, files or documents are used before #1287 records "go" (the
-#1257 row 1 default, not decided). The facilitator does not copy any input into the
+No real company figures, files or documents are used before #1287 records "go" (row
+1257-1, decided by the owner on 23 December 2026; counsel has not reviewed it). The facilitator does not copy any input into the
 results store: only the measures below are stored.
 
 ## 5. Build
