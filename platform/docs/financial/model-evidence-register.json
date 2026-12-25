@@ -19,7 +19,7 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 124,
+    "declaredVersions": 127,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 18,
     "studiesNoResults": 3,
@@ -775,6 +775,13 @@
       "referencePlans": [],
       "declaredVersions": [
         {
+          "version": "payment-arrivals-1.1.0",
+          "file": "payment-arrivals-1.1.0.json",
+          "sha256": "0fd1df0d9fae4b2e77e7659441497068739a82566b276f5428b2be063dc270f3",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "payment-calendar-1.0.0",
           "file": "payment-calendar-arrivals-1.0.0.json",
           "sha256": "c28eea0e2bcc0f7ad23638433fb3aa5ebc4a519aa831e18ffef9906450f57399",
@@ -899,6 +906,20 @@
           "version": "kyb-source-freshness-1.0.0",
           "file": "kyb-source-freshness-cases-1.0.0.json",
           "sha256": "53cd7f3eb33519824a04ceeb0c6b1e3de24423d61bd5a80f129222ce1ad2ac44",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-source-freshness-1.1.0",
+          "file": "kyb-source-freshness-assessment-1.1.0.json",
+          "sha256": "c7c02ab2ea8492d1320bb14844f45ebe1c5c2f280a1b6a5ebf28fe5214b6d08a",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "kyb-source-freshness-1.1.0",
+          "file": "kyb-source-freshness-cases-1.1.0.json",
+          "sha256": "f2b8d5f2a65485abe0ce713dab2536d9bff89bcad968f7ac2f92fb22085191a4",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
