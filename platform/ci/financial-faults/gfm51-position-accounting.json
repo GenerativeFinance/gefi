@@ -1,0 +1,463 @@
+{
+ "model": "GF-M51, GF-M52",
+ "module": "gefi_quant/position_accounting.py",
+ "producerVersion": "trend-following-1.1.0, cross-sectional-reversion-1.1.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "base-exhausted",
+   "exhausted",
+   "peak-start",
+   "fee-share"
+  ],
+  "caughtOnlyByEvaluationTests": []
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_position_accounting",
+   "test_reversion_rules_and_limits",
+   "test_trend_rules_and_limits"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "position_accounting.py",
+   "old": "abs(target.get(a, 0) * size - held.get(a, 0))",
+   "new": "abs(target.get(a, 0) * size - held.get(a, 0))",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "used-abs",
+   "rule": "a sale costs as much as a purchase",
+   "file": "position_accounting.py",
+   "old": "abs(target.get(a, 0) * size - held.get(a, 0))",
+   "new": "max(0, target.get(a, 0) * size - held.get(a, 0))",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_hand_trade_paid_from_its_own_proceeds",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_trend_rules_and_limits.Accounting.test_a_trade_that_cannot_be_paid_is_refused_whatever_a_blocked_name_earns"
+   ]
+  },
+  {
+   "id": "used-size",
+   "rule": "the cost comes out of equity",
+   "file": "position_accounting.py",
+   "old": "return size + cost * sum(",
+   "new": "return size - cost * sum(",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_costs_that_exhaust_equity_are_refused",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_hand_trade_paid_from_its_own_proceeds",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_trend_rules_and_limits.Accounting.test_a_trade_that_cannot_be_paid_is_refused_whatever_a_blocked_name_earns",
+    "test_trend_rules_and_limits.Accounting.test_equity_that_reaches_zero"
+   ]
+  },
+  {
+   "id": "unpayable",
+   "rule": "a trade that cannot be paid leaves nothing",
+   "file": "position_accounting.py",
+   "old": "        return low\n    for size",
+   "new": "        pass\n    for size",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_costs_that_exhaust_equity_are_refused"
+   ]
+  },
+  {
+   "id": "kinks-sign",
+   "rule": "a kink at a negative size does not count",
+   "file": "position_accounting.py",
+   "old": "if w and held.get(a, 0) / w > 0",
+   "new": "if w",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_a_blocked_name_is_kept_by_hand",
+    "test_position_accounting.ReversionTests.test_a_total_loss_leaves_the_half_life_fit_and_nothing_else",
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_costs_that_exhaust_equity_are_refused",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_hand_trade_paid_from_its_own_proceeds",
+    "test_position_accounting.ReversionTests.test_holding_costs_more_than_1_0_0_reports",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_test_dates_cannot_change_the_training_choice",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.ReversionTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later",
+    "test_reversion_rules_and_limits.HalfLife.test_half_of_the_value_is_not_a_total_loss",
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression",
+    "test_reversion_rules_and_limits.HalfLife.test_no_half_life_without_support",
+    "test_reversion_rules_and_limits.RankCorrelation.test_the_mean_leaves_out_a_rebalance_without_one",
+    "test_reversion_rules_and_limits.WalkForward.test_limits",
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested",
+    "test_reversion_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie",
+    "test_trend_rules_and_limits.Accounting.test_a_first_loss_is_a_drawdown",
+    "test_trend_rules_and_limits.Accounting.test_a_trade_that_cannot_be_paid_is_refused_whatever_a_blocked_name_earns",
+    "test_trend_rules_and_limits.Accounting.test_equity_that_reaches_zero",
+    "test_trend_rules_and_limits.Accounting.test_the_fee_is_a_share_of_what_is_invested"
+   ]
+  },
+  {
+   "id": "kinks-none",
+   "rule": "the direction of a trade may change with the size",
+   "file": "position_accounting.py",
+   "old": "if w and held.get(a, 0) / w > 0",
+   "new": "if False",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_costs_that_exhaust_equity_are_refused",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "kinks-stop",
+   "rule": "the search stops at the first size that is too large",
+   "file": "position_accounting.py",
+   "old": "            break\n        low = size",
+   "new": "            pass\n        low = size",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "size-equity",
+   "rule": "the cost is solved only where the version says so",
+   "file": "position_accounting.py",
+   "old": "if size_after_cost else equity",
+   "new": "if not size_after_cost else equity",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_hand_trade_paid_from_its_own_proceeds",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_rules_and_limits.Accounting.test_a_trade_that_cannot_be_paid_is_refused_whatever_a_blocked_name_earns",
+    "test_trend_rules_and_limits.Accounting.test_equity_that_reaches_zero",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "base-exhausted",
+   "rule": "an unpayable trade is refused",
+   "file": "position_accounting.py",
+   "old": "if base <= 0:",
+   "new": "if base < 0:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Accounting.test_a_trade_that_cannot_be_paid_is_refused_whatever_a_blocked_name_earns"
+   ]
+  },
+  {
+   "id": "kept",
+   "rule": "a blocked holding is kept",
+   "file": "position_accounting.py",
+   "old": "held = {**kept, **{a: w * base",
+   "new": "held = {**{a: w * base",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_a_blocked_name_is_kept_by_hand",
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "kept-target",
+   "rule": "a blocked name does not trade",
+   "file": "position_accounting.py",
+   "old": "if a not in blocked}\n        held",
+   "new": "if True}\n        held",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_a_blocked_name_is_kept_by_hand",
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later",
+    "test_reversion_rules_and_limits.RankCorrelation.test_the_mean_leaves_out_a_rebalance_without_one"
+   ]
+  },
+  {
+   "id": "kept-cost",
+   "rule": "a blocked holding costs nothing",
+   "file": "position_accounting.py",
+   "old": "for a, v in held.items() if a not in blocked}",
+   "new": "for a, v in held.items()}",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_a_blocked_name_is_kept_by_hand",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "traded-abs",
+   "rule": "turnover is absolute",
+   "file": "position_accounting.py",
+   "old": "abs(target.get(a, 0) * base - held.get(a, 0))",
+   "new": "(target.get(a, 0) * base - held.get(a, 0))",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_a_blocked_name_is_kept_by_hand",
+    "test_position_accounting.ReversionTests.test_costs_that_exhaust_equity_are_refused",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_hand_trade_paid_from_its_own_proceeds",
+    "test_position_accounting.ReversionTests.test_holding_costs_more_than_1_0_0_reports",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_rules_and_limits.Accounting.test_a_trade_that_cannot_be_paid_is_refused_whatever_a_blocked_name_earns",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "traded-exits",
+   "rule": "names that leave are sold",
+   "file": "position_accounting.py",
+   "old": "for a in target.keys() | held.keys()), Fraction(0))\n        charge",
+   "new": "for a in target.keys()), Fraction(0))\n        charge",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls"
+   ]
+  },
+  {
+   "id": "fee-longs",
+   "rule": "only shorts pay a borrow fee",
+   "file": "position_accounting.py",
+   "old": "-sum((v for v in held.values() if v < 0), Fraction(0))",
+   "new": "sum((abs(v) for v in held.values()), Fraction(0))",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_trend_rules_and_limits.Accounting.test_the_fee_is_a_share_of_what_is_invested"
+   ]
+  },
+  {
+   "id": "fee-blocked",
+   "rule": "a blocked short still pays its fee",
+   "file": "position_accounting.py",
+   "old": "for v in held.values() if v < 0",
+   "new": "for a, v in held.items() if v < 0 and a not in blocked",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "after-charge",
+   "rule": "the cost reduces equity",
+   "file": "position_accounting.py",
+   "old": "equity - charge - fee + gain",
+   "new": "equity - fee + gain",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_costs_that_exhaust_equity_are_refused",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_holding_costs_more_than_1_0_0_reports",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_rules_and_limits.Accounting.test_a_trade_that_cannot_be_paid_is_refused_whatever_a_blocked_name_earns",
+    "test_trend_rules_and_limits.Accounting.test_equity_that_reaches_zero",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "after-fee",
+   "rule": "the fee reduces equity",
+   "file": "position_accounting.py",
+   "old": "equity - charge - fee + gain",
+   "new": "equity - charge + gain",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_holding_costs_more_than_1_0_0_reports",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "exhausted",
+   "rule": "equity of zero is refused",
+   "file": "position_accounting.py",
+   "old": "if after <= 0:",
+   "new": "if after < 0:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Accounting.test_equity_that_reaches_zero"
+   ]
+  },
+  {
+   "id": "peak",
+   "rule": "the drawdown starts from the highest equity",
+   "file": "position_accounting.py",
+   "old": "peak = max(peak, after)",
+   "new": "peak = after",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_rules_and_limits.Accounting.test_a_first_loss_is_a_drawdown"
+   ]
+  },
+  {
+   "id": "peak-start",
+   "rule": "the first loss counts from the opening equity",
+   "file": "position_accounting.py",
+   "old": "rows, peak, drawdown = Fraction(1), {}, [], Fraction(1), Fraction(0)",
+   "new": "rows, peak, drawdown = Fraction(1), {}, [], Fraction(0), Fraction(0)",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Accounting.test_a_first_loss_is_a_drawdown"
+   ]
+  },
+  {
+   "id": "drawdown-max",
+   "rule": "the largest fall is kept",
+   "file": "position_accounting.py",
+   "old": "drawdown = max(drawdown, 1 - after / peak)",
+   "new": "drawdown = 1 - after / peak",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "trade-share",
+   "rule": "turnover is a share of equity before the trade",
+   "file": "position_accounting.py",
+   "old": "'trade': _fix(traded / equity)",
+   "new": "'trade': _fix(traded / base)",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_hand_trade_paid_from_its_own_proceeds",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "cost-share",
+   "rule": "cost is a share of equity before the trade",
+   "file": "position_accounting.py",
+   "old": "'cost': _fix(charge / equity)",
+   "new": "'cost': _fix(charge / base)",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_hand_trade_paid_from_its_own_proceeds"
+   ]
+  },
+  {
+   "id": "gross-share",
+   "rule": "gross return is a share of the invested equity",
+   "file": "position_accounting.py",
+   "old": "'gross': _fix(gain / base)",
+   "new": "'gross': _fix(gain / equity)",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost"
+   ]
+  },
+  {
+   "id": "fee-share",
+   "rule": "the fee is a share of the invested equity",
+   "file": "position_accounting.py",
+   "old": "'fee': _fix(fee / base)",
+   "new": "'fee': _fix(fee / equity)",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Accounting.test_the_fee_is_a_share_of_what_is_invested"
+   ]
+  },
+  {
+   "id": "exposure-ended",
+   "rule": "exposure leaves out a name that ended",
+   "file": "position_accounting.py",
+   "old": "if a not in step['end']), Fraction(0)) / base",
+   "new": "), Fraction(0)) / base",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting"
+   ]
+  },
+  {
+   "id": "drift",
+   "rule": "a holding moves with its own return",
+   "file": "position_accounting.py",
+   "old": "_fix(v * (1 + step['returns'][a]))",
+   "new": "_fix(v)",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_a_blocked_name_is_kept_by_hand",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "ended",
+   "rule": "a name that ended is not carried",
+   "file": "position_accounting.py",
+   "old": "for a, v in held.items() if a not in step['end']}\n        equity",
+   "new": "for a, v in held.items()}\n        equity",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting"
+   ]
+  },
+  {
+   "id": "between-start",
+   "rule": "a window includes its first date",
+   "file": "position_accounting.py",
+   "old": "if start <= row['date'] <= end",
+   "new": "if start < row['date'] <= end",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_walk_forward_and_regimes_compound_the_same_equity",
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "between-end",
+   "rule": "a window includes its last date",
+   "file": "position_accounting.py",
+   "old": "if start <= row['date'] <= end",
+   "new": "if start <= row['date'] < end",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_walk_forward_and_regimes_compound_the_same_equity",
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "between-open",
+   "rule": "a window starts from the equity before it",
+   "file": "position_accounting.py",
+   "old": "rows[inside[0] - 1]['equity'] if inside[0] else Fraction(1)",
+   "new": "rows[inside[0]]['equity']",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_walk_forward_and_regimes_compound_the_same_equity",
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "between-first",
+   "rule": "a window from the first row starts from one",
+   "file": "position_accounting.py",
+   "old": "rows[inside[0] - 1]['equity'] if inside[0] else Fraction(1)",
+   "new": "rows[inside[0] - 1]['equity']",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_walk_forward_and_regimes_compound_the_same_equity",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "turnover-sum",
+   "rule": "turnover adds every row",
+   "file": "position_accounting.py",
+   "old": "sum((r['trade'] for r in rows), Fraction(0))",
+   "new": "sum((r['trade'] for r in rows[1:]), Fraction(0))",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift"
+   ]
+  }
+ ]
+}
