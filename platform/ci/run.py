@@ -33,6 +33,7 @@ POSTGRES_FIXTURES = {
         "postgres-audit-chain": "tests/audit-chain.test.ts",
         "postgres-project-administration": "tests/project-administration.test.ts",
         "postgres-member-administration": "tests/member-administration.test.ts",
+        "postgres-personal-workspace": "tests/personal-workspace.test.ts",
         "postgres-job-dispatch": "tests/job-dispatch.test.ts",
         "postgres-output-store": "tests/output-store.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",

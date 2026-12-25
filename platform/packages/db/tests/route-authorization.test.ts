@@ -28,6 +28,15 @@ const PUBLIC: Record<string, string> = {
 };
 /** For a verified identity without a membership: anonymous 401, another tenant's invitation 404 (member-administration.test.ts). */
 const IDENTITY = ["POST /v1/invitations/acceptances"];
+/** My workspace (#1256): for a verified identity, with or without a membership. Guarded by the module's own middleware
+ * (apps/api/src/personal/routes.ts): anonymous 401, and 403 for everyone unless the deployment switches it on. Two-identity
+ * isolation is proven in personal-workspace.test.ts. */
+const PERSONAL = ["GET /v1/personal/workspace", "POST /v1/personal/workspace", "POST /v1/personal/runs", "GET /v1/personal/runs",
+  "GET /v1/personal/runs/:runId", "GET /v1/personal/runs/:runId/versions/:version",
+  "POST /v1/personal/sessions", "POST /v1/personal/sessions/current/revocations",
+  "POST /v1/personal/reports", "GET /v1/personal/reports", "GET /v1/personal/reports/:reportId", "POST /v1/personal/reports/:reportId/versions",
+  "POST /v1/personal/reports/:reportId/versions/:version/self-check", "GET /v1/personal/reports/:reportId/versions/:version/export",
+  "POST /v1/personal/runs/:runId/erasure"];
 /** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
 const TENANT = [
   "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "POST /v1/users/:userId/browser-sessions/revocations",
@@ -125,7 +134,7 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
   it("classifies every registered route exactly once", () => {
     const registered = [...new Set((app as unknown as { routes: { method: string; path: string }[] }).routes
       .filter((route) => route.method !== "ALL").map((route) => `${route.method} ${route.path}`))].sort();
-    const classified = [...Object.keys(PUBLIC), ...IDENTITY, ...TENANT].sort();
+    const classified = [...Object.keys(PUBLIC), ...IDENTITY, ...PERSONAL, ...TENANT].sort();
     expect(new Set(classified).size).toBe(classified.length);
     expect(registered.filter((route) => !classified.includes(route)), "registered but unclassified").toEqual([]);
     expect(classified.filter((route) => !registered.includes(route)), "classified but not registered").toEqual([]);
@@ -138,6 +147,26 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
       for (const authorization of ["Bearer gho_A", "Bearer gho_B"]) {
         const response = await app.request(path, { method, headers: { authorization, "content-type": "application/json", "x-organization-id": orgB }, body: JSON.stringify(body) });
         expect([response.status, await response.json()]).toEqual([404, { error: "not_found" }]);
+      }
+    });
+  }
+
+  for (const route of PERSONAL) {
+    it(`${route}: off unless the deployment switches it on, and anonymous is refused when it is on`, async () => {
+      const [method, path] = route.split(" ") as [string, string], switched = process.env.GEFI_PERSONAL_WORKSPACES;
+      try {
+        delete process.env.GEFI_PERSONAL_WORKSPACES;
+        for (const authorization of [undefined, "Bearer gho_A", "Bearer gho_B"]) {
+          const off = await call(method, concrete(path, "A"), authorization ? { authorization } : {});
+          expect([off.status, off.text]).toEqual([403, JSON.stringify({ error: "personal_workspace_not_offered" })]);
+        }
+        process.env.GEFI_PERSONAL_WORKSPACES = "synthetic";
+        for (const headers of [{}, { "x-organization-id": orgA, "x-role": "owner" }, { authorization: "Bearer not-a-token" }] as Record<string, string>[]) {
+          const anonymous = await call(method, concrete(path, "A"), headers);
+          expect([anonymous.status, anonymous.text]).toEqual([401, JSON.stringify({ error: "unauthorized" })]);
+        }
+      } finally {
+        if (switched === undefined) delete process.env.GEFI_PERSONAL_WORKSPACES; else process.env.GEFI_PERSONAL_WORKSPACES = switched;
       }
     });
   }

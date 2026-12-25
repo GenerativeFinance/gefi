@@ -98,6 +98,10 @@ TEST_PROJECT_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/
 docker exec "$container" createdb -U gefi gefi_member_admin_test
 TEST_MEMBER_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_member_admin_test" \
   run_suite postgres-member-administration tests/member-administration.test.ts
+# #1256 My workspace: two identities through the restricted role; neither reads, changes or erases the other's rows.
+docker exec "$container" createdb -U gefi gefi_personal_workspace_test
+TEST_PERSONAL_WORKSPACE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_personal_workspace_test" \
+  run_suite postgres-personal-workspace tests/personal-workspace.test.ts
 # #1522 job outbox: duplicate and lost deliveries, expiry and redrive, cancellation against completion at twenty points.
 docker exec "$container" createdb -U gefi gefi_job_dispatch_test
 TEST_JOB_DISPATCH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_job_dispatch_test" \

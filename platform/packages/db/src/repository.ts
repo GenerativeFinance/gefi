@@ -1,5 +1,6 @@
 import postgres from "postgres";
 import { createMemoryStore, type MemoryStore } from "./index";
+import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
 
 /** A request-scoped unit of work. No live state is cached between requests. */
 export interface Repository {
@@ -9,6 +10,7 @@ export interface Repository {
   administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
   /** The same unit of work, also allowed to write memberships, invitations and grants (#1276). Only the member routes use it. */
   administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T>;
+  personal?: PersonalUnitOfWork; // My workspace (#1256): one person's own rows, by verified identity subject. PostgreSQL only.
   close(): Promise<void>;
 }
 
@@ -160,6 +162,7 @@ export function postgresRepository(connectionString: string): Repository {
     transaction: unitOfWork(new Set()),
     administer: unitOfWork(administered),
     administerMembers: unitOfWork(memberAdministered),
+    personal: personalUnitOfWork(client),
     async close() { await client.end(); },
   };
 }

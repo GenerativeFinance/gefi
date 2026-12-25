@@ -1,23 +1,22 @@
 # My workspace: a private space for one person (#1256)
 
-**Status: proposed, awaiting the owner under #1256. Nothing here is live.** No deployment switches it on, gefi.io sign-in stays
-unavailable, and no real figure may be entered anywhere. This note records the proposed scope and the questions that only the owner
-can answer. Each question below is **open**. The recommendation next to it is a proposal, not a decision.
+**Status: built and tested, switched on nowhere.** No deployment offers it, gefi.io sign-in stays unavailable, and no real figure
+may be entered anywhere. The owner answered the eight questions below on 25 Dec 2026. Counsel has not reviewed any of the answers.
 
 ## What is in the repository today
 
 | Part | State |
 |---|---|
-| Shared contract: `packages/schemas/src/domain/personal-workspace.ts` | Present, with its test. Shapes only: it stores nothing and calls nothing |
-| Storage (tables, migration) | Not built. Waits for open question 1 |
-| API routes under `/v1/personal` | Not built. Waits for open questions 1 and 2 |
-| Cookie sign-in for a person without an organization | Not built. Waits for open question 3 |
-| Stored report records | Not built. Waits for open question 4 |
+| Shared contracts: `packages/schemas/src/domain/personal-workspace.ts`, `personal-report.ts` | Built, with their tests. Shapes only |
+| Storage: `packages/db/drizzle/0060_personal_workspace.sql`, `0061_personal_reports.sql` | Built. Five tables under forced row-level security: an organization request reads none of them, and a row can be written only for its own person. Both numbers are working numbers and change at the final rebase |
+| API routes under `/v1/personal`: `apps/api/src/personal/` | Built. Workspace, saved runs and versions, sessions, report drafts, the owner's own check, export, erasing a run |
+| Cookie sign-in for a person without an organization: `apps/web/src/lib/google-session.ts` | Built and tested with a simulated Google and a simulated owner API. Never run against Google |
+| Pages: `/workspace/personal`, `/sign-in` | Built. Erasing a run is in the API and has no button on the page yet |
 
 A screen that cannot reach the personal routes must say that saving is not offered on this deployment. It must never show
 "Saved to My workspace" without a server record.
 
-## Proposed scope
+## Scope
 
 A person who signs in and belongs to no organization gets one workspace, named "My workspace" and shown as **Only you**.
 
@@ -25,31 +24,41 @@ A person who signs in and belongs to no organization gets one workspace, named "
   member or administrator can open it.
 - **What it holds.** Saved runs of the six-input cash runway example (`example-runway-1`): six bounded numbers, the result the
   server calculated itself, and two digests. A change makes a new version. An earlier version is never rewritten.
+- **Report drafts.** A stored draft records choices: the saved run version it cites, that version's result digest and the parts of
+  the report. It holds no figure and no text. The document is rebuilt from the cited run for each export, and an export is refused
+  until the owner has recorded their own checks for exactly that version. That is not an independent review, and the document says so.
+- **Erasing a run.** The six inputs and the result are removed from every version of the run. Its ids, numbers and digests stay, and a
+  report that cites it can no longer be exported.
 - **What it does not hold.** No email, no free text, no file, no dataset, no model other than the example.
 - **What it is not.** It is not a demo role and not a hidden project of an organization.
 
 ## What the hosting organization id means
 
-One API process serves one organization (`GEFI_ORGANIZATION_ID`, see [persistence](persistence.md)). Under the proposal, personal
-rows would sit in that deployment's database partition and carry its organization id as a **storage key only**.
+One API process serves one organization (`GEFI_ORGANIZATION_ID`, see [persistence](persistence.md)). Personal rows sit in that
+deployment's database partition and carry its organization id as a **storage key only**.
 
 - It is not a membership. It grants nobody access.
-- The API would never return it, and the contract refuses a response that carries it.
-- Access would be decided by the person's verified identity, enforced in the database as well as in the API.
+- The API never returns it, and the contract refuses a response that carries it.
+- Access is decided by the person's verified identity, enforced in the database as well as in the API.
 
 So "Only you" is a statement about **access**. It is not a claim of separate storage, and no screen may say that a personal
 workspace is stored apart from the deployment. A workspace stored outside every organization's partition is not possible while one
-process serves one organization. Whether this shape is acceptable is open question 1.
+process serves one organization. The owner accepted this shape (decision 1).
 
-## The switch
+## The two settings
 
-Proposed, and set nowhere by this work:
+Both are read by the API only, from its environment, and nothing in this repository sets either outside tests.
 
-- Personal routes are off unless the deployment sets `GEFI_PERSONAL_WORKSPACES=synthetic`.
-- They are refused whenever `GEFI_MODE` is `production`, even after a future go record, until a reviewed change follows the #1287
-  decision.
-- Demo mode stores no private run.
-- A cap on the number of workspaces (proposed default 25) limits open enrolment.
+| Setting | Value | Anything else |
+|---|---|---|
+| `GEFI_PERSONAL_WORKSPACES` | The exact word `synthetic` switches the personal routes on | Unset, empty, another word or another case: off. The personal routes answer `personal_workspace_not_offered` |
+| `GEFI_PERSONAL_WORKSPACE_LIMIT` | Optional. A whole number from 0 to 25: how many workspaces may exist on the deployment. Unset or empty means 25 | Above 25 counts as 25. Anything that is not a whole number (`-1`, `2.5`, `ten`) counts as 0, so no new workspace is made |
+
+- The switch is refused whenever `GEFI_MODE` is `production`, even after a future go record, until a reviewed change follows the #1287
+  decision. Demo mode stores no private run.
+- A limit that is reached stops new workspaces only. People who already have one keep it and can still sign in.
+- Google sign-in needs its own settings on the web app and the API; see [secrets inventory](security/secrets-inventory.md) and
+  [canonical authorization](canonical-authorization.md). The web app offers it only on the origin `https://gefi.io`.
 
 Nothing in the release gate changes. `PRODUCTION_GATE_RECORD`, `requireSupportedRuntime`, `security/release-gates.json` and the
 gate reviews are not edited. These checks are added on top.
@@ -84,40 +93,51 @@ belongs in the #1287 review.
 | `unchanged_inputs` | 409 | The inputs equal the latest version |
 | `notice_required` | 409 | The notice version is out of date |
 | `run_limit_reached` | 409 | 200 versions are kept per workspace |
+| `invalid_request`, `idempotency_key_required` | 400 | The request could not be read. Nothing was stored |
+| `payload_too_large` | 413 | The request is over 16 KiB. Nothing was stored |
+| `verified_email_required` | 403 | The identity provider has not verified the account's email address |
+| `sign_in_already_used` | 409 | That sign-in already opened a session. Sign in again |
+| `self_check_required` | 409 | The owner's own checks are not recorded for this exact report version |
+| `run_erased`, `run_not_reproduced` | 409 | The cited run's figures were erased, or do not give the stored result again |
+| `audience_unavailable` | 409 | A report for anyone other than "Only you" |
+| `unchanged_report`, `report_limit_reached` | 409 | Nothing changed since the last version, or 200 versions are kept |
 
 ## Not available
 
-- Sign-in on gefi.io. It needs secrets and a staging deployment that only the owner can set up (open question 3).
+- Sign-in on gefi.io. It needs secrets and a staging deployment that only the owner can set up (decision 3).
 - Real customer figures in a personal workspace. Blocked by #1287.
 - A report for a named project audience with independent review. It needs an organization project and a second reviewer; the
-  person who made a run may not review it. It is shown disabled, with that reason (open question 7).
-- Stored report records (open question 4). Until then a private report is a browser file rebuilt from a saved run and labelled
-  unreviewed.
+  person who made a run may not review it. It is shown disabled, with that reason (decision 7).
 - Datasets, backtests, scenarios, model AI, or any model other than the six-input example.
 - Closing a workspace, recovering an account whose sign-in identity changed, and moving a personal run into an organization
-  project (open question 5 covers the first).
+  project (decision 5 covers the first).
 - A workspace switcher, signed-in navigation and per-session acknowledgement of the notice. Other open changes own those.
 
-## Open questions for the owner
+## The owner's decisions
 
-None of these is decided. Storage, routes, sign-in and stored reports wait for the answers.
+Given by the owner on 25 Dec 2026. Counsel has not reviewed any of them.
 
-| # | Question | Recommendation (not a decision) | Blocks |
-|---|---|---|---|
-| 1 | Where may personal workspaces be stored? | Inside the deployment's database partition, keyed by the verified identity, visible to no organization member. One database or organization per person is not possible while one process serves one organization | Storage, routes |
-| 2 | Who may create a personal workspace once it is switched on? | Off by default. For a pilot, any verified Google account up to a cap of 25 workspaces. An invite list before any wider opening | Routes |
-| 3 | Will a staging deployment be set up for sign-in (sign-in secrets, an HTTPS owner API in staging mode with PostgreSQL and the identity verifier, and the switch)? | Yes, on a staging host first, after the #1287 reviewers note that it stores real people's sign-in identifiers with synthetic figures only | Sign-in |
-| 4 | Should reports be stored in the personal workspace, or stay a private file rebuilt from the saved run? | Store them later, for the "Only you" audience only, so they do not overlap reviewed institutional reports | Stored reports |
-| 5 | May a person erase a saved run and close their workspace themselves? | Erase a run: yes, with figures removed and ids and digests kept. Closing a workspace waits for the retention decision (#1253) | Erase, closing |
-| 6 | May an organization member also have a My workspace that the organization's administrators cannot open? | Yes, because it holds only synthetic example figures and belongs to the person. Say so in the organization's pilot terms | Routes |
-| 7 | Should a report for a named project audience stay disabled until stored, reviewed reports exist? | Yes. A one-person workspace cannot satisfy the rule that the creator may not review their own result | Report audience |
-| 8 | Should personal sign-in require MFA? | No change now. No environment requires MFA today, and that is an open #1256 decision | Sign-in |
+| # | Question | Decision |
+|---|---|---|
+| 1 | Where may personal workspaces be stored? | Inside the deployment's database partition, keyed by the verified identity, visible to no organization member |
+| 2 | Who may create one once it is switched on? | Off by default. For the pilot, any verified Google account up to a cap of 25 workspaces. An invite list before any wider opening |
+| 3 | Where is sign-in set up? | On a staging host first, with synthetic figures only. The owner sets up that deployment |
+| 4 | Are reports stored? | Yes, for the "Only you" audience only |
+| 5 | May a person erase a saved run and close their workspace? | Erase a run: yes, with the figures removed and the ids and digests kept. Closing a workspace waits for the retention decision (#1253) |
+| 6 | May an organization member also have a My workspace that the organization's administrators cannot open? | Yes |
+| 7 | A report for a named project audience? | Stays disabled until the stored, reviewed reports of pull request 2048 are merged |
+| 8 | Must personal sign-in require MFA? | No change now |
 
-## Risks to weigh with the questions
+## Known limits and risks
 
 - **Open enrolment.** With the switch on, any verified account could create a workspace up to the cap. There is no rate limit.
-- **Shared audit chain.** Events for personal saves (ids, versions and digests only; no inputs, no identity, no email) would go
-  into the deployment's audit chain and would appear in that organization's exported chain.
-- **Exit packages.** An organization export must list the personal tables as withheld, or the export stops.
+- **A removed organization member.** Someone an organization removed can still open a personal session, because any verified account
+  may (decision 2). They reach their own personal rows and nothing of the organization.
+- **One sign-in, one session.** A sign-in that opened an organization session cannot open a personal one. The reverse is not refused
+  yet: that check belongs in `browser-sessions.ts`, which other open changes own.
+- **Sessions are not in the audit chain.** Opening and ending a personal session writes no audit event.
+- **Shared audit chain.** Events for personal saves, report drafts and erasing a run (ids, versions and digests only; no inputs, no
+  identity, no email) go into the deployment's audit chain and appear in that organization's exported chain.
+- **Exit packages.** An organization export must list the five personal tables as withheld, or the export stops.
 - **"Built" is not "live".** Until the owner sets the secrets, a staging owner API and the switch, none of this is reachable on
   gefi.io.
