@@ -103,6 +103,11 @@ POSTGRES_FIXTURES = {
     "test-model-scenario-idempotency.sh": {
         "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
     },
+    # #1543: the model-use register through the restricted application role, then a server restart and a new process.
+    "test-model-use.sh": {
+        "postgres-model-use": "tests/model-use.test.ts",
+        "postgres-model-use-restart": "tests/model-use-restart.test.ts",
+    },
     # #1547: the durable final-holdout register, through the restricted role and across a server crash.
     "test-holdout-studies.sh": {
         "postgres-holdout-studies": "tests/holdout-studies.test.ts",
@@ -174,6 +179,8 @@ POSTGRES_LIVE_CASES = {
     "postgres-holdout-studies": tuple(f"durable holdout register on PostgreSQL {title}" for title in (
         "two racing jobs get one reservation, and the winner's second delivery and a crashed server change nothing",
         "a mismatched retry, a missing permission, another project and another tenant get no labels and no hint",
+        "a colleague cannot cancel a reservation and take the holdout",
+        "a report gives no digest to test guesses against until the labels were read",
         "a revoked grant stops the next read of labels",
         "every unsuccessful attempt is kept, and cancelling gives the holdout back only before the labels were read",
         "a reproduction links to its original and adds no independent evaluation",
@@ -205,6 +212,21 @@ POSTGRES_LIVE_CASES = {
         "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
+    ),
+    "postgres-model-use": tuple("model-use register on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "opens a traceable case for delayed labels, distribution shift, a revised feed and a breached loss limit and shows a fallback or nothing",
+        "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
+        "reinstates only after remediation, new evidence and a separate validator",
+        "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
+        "keeps two institutions that use the same build for different purposes apart",
+        "settles races between suspension, reinstatement and release without losing either side",
+        "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
+    )),
+    "postgres-model-use-restart": (
+        "model-use register after a PostgreSQL restart keeps the case, the invalidated release, the runs and the dissent and still "
+        "withholds the claim",
     ),
     "postgres-basel-project-policy": (
         "binds the computed model, permitted pack snapshot and currency in a scoped result, then enforces "
