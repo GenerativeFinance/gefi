@@ -98,7 +98,7 @@ try {
   await finance.getByLabel("Last day it can be opened").fill("2098-01-01");
   await finance.getByRole("checkbox", { name: "Closing cash" }).check();
   await finance.getByRole("button", { name: "Prepare copy" }).click();
-  await finance.getByText("The chosen figures would let the recipient work out a withheld one. Share those too, or fewer.").waitFor();
+  await finance.getByText("The chosen figures, with any this reader has from earlier copies, would let them work out a withheld one. Share those too, or fewer.").waitFor();
   await finance.getByRole("checkbox", { name: "Lowest month-end cash" }).check();
   await finance.getByRole("button", { name: "Prepare copy" }).click();
   await finance.getByText("Copy prepared. A reviewer has to approve it.").waitFor();
