@@ -131,6 +131,10 @@ POSTGRES_FIXTURES = {
     "test-venture-round-pack.sh": {
         "postgres-venture-round-pack": "tests/venture-round-pack.test.ts",
     },
+    # #1575: stored revisions, approvals and decisions on suggestions, through the restricted role and across a server crash.
+    "test-assisted-records.sh": {
+        "postgres-assisted-records": "tests/assisted-records.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -180,6 +184,20 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-assisted-records": tuple(f"stored review of suggestions {title}" for title in (
+        "every accepted field is a stored revision with its suggestion and its person; a rejected one is only a decision",
+        "two people accepting from one revision get one new revision and a conflict",
+        "a model can neither accept nor approve, and an editor cannot approve their own paragraph",
+        "content saved again in another record still cannot be approved by the person who wrote it",
+        "an approval names the digest that was read, and new text, another figure or another source needs a new one",
+        "changed or missing evidence stops the step and stores nothing",
+        "a revoked grant, a removed member and a withdrawn source stop new approvals",
+        "a missing permission, another project and another tenant are refused alike",
+        "the database refuses an editor's approval, a gap, a missing model version and any rewrite",
+        "the database refuses a false digest, an ungranted reviewer and an event nothing supports",
+        "the triggers read the real tables, whatever temporary tables a session makes",
+        "history survives a crashed server, and altered content is refused",
+    )),
     "postgres-recovery-driver": (
         "recovery driver as the operator role dumps and restores every organisation without superuser rights and leaves "
         "the application role confined",

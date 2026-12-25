@@ -8,6 +8,20 @@
 - **Report paragraph.** Figures are placeholders filled from approved evidence. Missing, contradictory or changed evidence stops saving, approval and export. Every edit removes the approval, and nobody who edited the paragraph can be the second reviewer.
 - **Record.** Each step keeps who, what kind of origin, the model and prompt version, references and a digest. It keeps no document text, figures or prose.
 
+## Stored records
+
+`assisted-records.ts` keeps this history in PostgreSQL (migration `0058_assisted_records`).
+
+- Each accepted field and each saved paragraph is a numbered revision that stays. It names the person who accepted it and, for a model's suggestion, the model and prompt version.
+- A rejected field is stored as a decision only, without its value.
+- The actor and the reviewer are the signed-in person. A model is not a user, so it cannot accept or approve anything. Whoever edited any revision of a paragraph cannot approve it, nor can someone who saved the same content in another record. The database checks this too.
+- An approval names the digest of the content that was read: the text, its citations, their sources and what each cited figure states. Changing any of them needs a new revision and a new approval.
+- The reviewer needs a current grant. A revoked grant, a removed member or a withdrawn source stops the approval.
+- The tables only grow. The database also refuses a digest that is not that of the content, and a logged approval or release that no stored approval supports.
+- Someone working from an older revision gets a conflict, never an overwrite.
+- A revision and its decision are written together. If evidence has changed, neither is written.
+- `scripts/test-assisted-records.sh` checks this on PostgreSQL, including two people at once and a server crash.
+
 ## Limits
 
-State is returned to the caller, not stored in the database. The scenario estimate and permission check belong to the caller's `submit`. All tests use invented data, and no model was run.
+No route or screen calls the stored records yet. A scenario request is not stored here; its run record is the one the ordinary run request makes. The person who saves a suggestion is recorded as its author; who asked the model for it is not. The scenario estimate and permission check belong to the caller's `submit`. All tests use invented data, and no model was run.
