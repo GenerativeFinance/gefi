@@ -4,6 +4,8 @@ The rule decides which rows an analyst could have known at a declared cutoff. `p
 
 A row is used only when its source had published it **and** it had been retrieved here by the cutoff. The period it describes does not matter.
 
+Supply `calendar.closed`, `periods`, `universe` and `rows` as JSON arrays. Both selectors reject a non-array with `INVALID_ARRAY` and the field name before selecting rows or computing a digest. Empty arrays are valid except for `periods`, which still returns `DUPLICATE_OR_EMPTY` when empty.
+
 - **Corrections:** the latest revision known at the cutoff wins. A later view can select the correction, and the earlier view stays reproducible.
 - **Retractions:** they apply even when they arrive before their target. Retracting a correction restores the original.
 - **Duplicates:** the first delivery is kept. One revision ID with different content is refused.

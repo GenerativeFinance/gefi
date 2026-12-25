@@ -11,6 +11,8 @@ const env = {
   GOOGLE_OAUTH_CLIENT_SECRET: "local-fixture-only",
   GEFI_MODE: "production",
   API_INTERNAL_URL: "https://control.example",
+  API_ACCESS_CLIENT_ID: "fixture-id.access",
+  API_ACCESS_CLIENT_SECRET: "fixture-access-secret",
 };
 const callbackPath = "/api/auth/google/callback";
 const cookiePair = (cookie) => cookie.split(";")[0];
@@ -40,6 +42,9 @@ test("production redirect and callback bind state, code verifier and Google iden
   let calls = 0;
   const owner = sessionApi();
   t.mock.method(globalThis, "fetch", async (url, options) => {
+    // The access token goes to the API on every call and to nobody else (#1283).
+    assert.equal(new Headers(options?.headers).get("cf-access-client-secret"),
+      new URL(url).origin === env.API_INTERNAL_URL ? env.API_ACCESS_CLIENT_SECRET : null);
     if (String(url) === "https://www.googleapis.com/oauth2/v3/certs") return Response.json({ keys: [jwk] });
     if (String(url) === "https://oauth2.googleapis.com/token") {
       calls++;
