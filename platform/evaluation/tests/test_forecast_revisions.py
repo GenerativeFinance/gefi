@@ -69,6 +69,22 @@ class RevisionLog(Base):
         self.refused('SIGNED_BEFORE_CUTOFF', sign, log, current(log)['digest'], 'cho', T(2))
         self.refused('UNKNOWN_VERSION', sign, log, '0' * 64, 'cho', T(5))
 
+    def test_undoing_an_edit_does_not_bring_back_the_old_sign_off(self):
+        # Ben signs the first version and then edits it. Eve undoes the edit, so the values are the first ones again.
+        log = sign(new_log(forecast(), approval_required=()), digest(forecast()), 'ben', T(2))
+        there = [{'week': '2026-03-09', 'originalMinor': '9000', 'revisedMinor': '0'}]
+        back = [{'week': '2026-03-09', 'originalMinor': '0', 'revisedMinor': '9000'}]
+        same = {'informationCutoff': T(1), 'evidence': [{'id': 'mail-7', 'availableAt': T(1)}]}
+        log = propose(log, edit(log, changes=there, **same))
+        log = propose(log, edit(log, revisionId='r2', actor='eve', changes=back, **same))
+        first, second, third = log['versions']
+        self.assertEqual((third['forecast'], third['authors']), (first['forecast'], ['ana', 'ben', 'eve']))
+        self.assertEqual([v['previousDigest'] for v in log['versions']], [None, first['digest'], second['digest']])
+        self.assertEqual((signed(log, first['digest']), signed(log, third['digest'])), (['ben'], []))
+        # An edit of the first version is out of date, although the values are the same.
+        late = propose(log, edit(log, revisionId='r3', baseDigest=first['digest'], changes=there, **same))
+        self.assertEqual(late['revisions'][2]['status'], 'conflict')
+
     def test_a_stale_edit_is_kept_but_not_applied(self):
         log = new_log(forecast()); first, second = edit(log), edit(log, revisionId='r2', actor='eve')
         both = propose(propose(log, first), second)

@@ -16,7 +16,8 @@ the author and the reason. There are four kinds, and they are treated differentl
 
 - Evidence must have been available by the cutoff.
 - Nobody who wrote any part of the forecast may approve an edit to it or sign it.
-- A sign-off belongs to one exact version. A later version starts without one.
+- A sign-off belongs to one exact version. A later version starts without one, also when it undoes an edit and has the old values
+  again: the digest of a version covers the version it was made from.
 - An edit to a version that has since been replaced is kept with status `conflict` and is not applied.
 
 ## Comparison

@@ -58,7 +58,7 @@ def new_log(forecast, approval_required=KINDS[:2] + KINDS[3:]):
         day(week, 'forecast.weeks')
         amount(value, 'forecast.weeks')
     _refuse(not set(approval_required) <= set(KINDS), 'APPROVAL_POLICY', 'approvalRequired')
-    return {'approvalRequired': sorted(approval_required), 'versions': [{'digest': digest(forecast), 'forecast': deepcopy(forecast), 'authors': [forecast['preparedBy']]}],
+    return {'approvalRequired': sorted(approval_required), 'versions': [{'digest': digest(forecast), 'previousDigest': None, 'forecast': deepcopy(forecast), 'authors': [forecast['preparedBy']]}],
             'revisions': [], 'signOffs': []}
 
 
@@ -79,8 +79,13 @@ def sign(log, version_digest, actor, at):
     return {**deepcopy(log), 'signOffs': [*deepcopy(log['signOffs']), {'digest': version_digest, 'actor': actor, 'at': at}]}
 
 
+def _next_digest(previous_digest, result):
+    """Covers the version it was made from. Undoing an edit then gives a new version, not the old one with its signatures."""
+    return digest({'previousDigest': previous_digest, 'forecast': result})
+
+
 def _version(base, author, result):
-    return {'digest': digest(result), 'forecast': deepcopy(result), 'authors': sorted({*base['authors'], author})}
+    return {'digest': _next_digest(base['digest'], result), 'previousDigest': base['digest'], 'forecast': deepcopy(result), 'authors': sorted({*base['authors'], author})}
 
 
 def propose(log, edit):
@@ -119,7 +124,7 @@ def propose(log, edit):
     status = ('conflict' if edit['baseDigest'] != current(log)['digest'] else 'scenario' if edit['kind'] == 'scenario'
               else 'pending' if edit['kind'] in log['approvalRequired'] else 'applied')
     out = deepcopy(log)
-    out['revisions'].append({**deepcopy(edit), 'status': status, 'resultDigest': digest(result), 'result': result, 'decision': None,
+    out['revisions'].append({**deepcopy(edit), 'status': status, 'resultDigest': _next_digest(edit['baseDigest'], result), 'result': result, 'decision': None,
                              'currentDigestAtProposal': current(log)['digest']})
     if status == 'applied':
         out['versions'].append(_version(current(log), edit['actor'], result))
