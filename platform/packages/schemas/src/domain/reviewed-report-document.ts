@@ -33,7 +33,7 @@ function bars(section: ReportSection, index: number, currency: string, digits: n
   const missing = section.rows.length - drawn.length + section.withheld, id = `chart-${index}`;
   const rows = drawn.map((row, i) => {
     const y = i * 28, width = Number((size(row.minor!) * 3000n) / largest) / 10, out = row.minor!.startsWith("-");
-    return `<text x="0" y="${y + 16}" font-size="12">${safe(row.label.length > 34 ? `${row.label.slice(0, 33)}\u2026` : row.label)}</text><rect x="250" y="${y + 4}" width="${width}" height="16" ${out ? 'fill="#fff" stroke="#1f4e79" stroke-width="2"' : 'fill="#1f4e79"'}/><text x="${250 + width + 8}" y="${y + 16}" font-size="12">${grouped(decimal(row.minor!, digits))}</text>`;
+    return `<text x="0" y="${y + 16}" font-size="12">${safe([...row.label].length > 34 ? `${[...row.label].slice(0, 33).join("")}\u2026` : row.label)}</text><rect x="250" y="${y + 4}" width="${width}" height="16" ${out ? 'fill="#fff" stroke="#1f4e79" stroke-width="2"' : 'fill="#1f4e79"'}/><text x="${250 + width + 8}" y="${y + 16}" font-size="12">${grouped(decimal(row.minor!, digits))}</text>`;
   });
   return `<svg role="img" aria-labelledby="${id}-t ${id}-d" viewBox="0 0 700 ${drawn.length * 28}"><title id="${id}-t">${safe(section.title)}, relative size</title><desc id="${id}-d">${drawn.length} bars show the size of the ${currency} amounts in the table before this chart. Outlined bars are negative amounts.${missing ? ` ${missing} ${missing === 1 ? "row has" : "rows have"} no bar because ${missing === 1 ? "its amount is" : "their amounts are"} missing or withheld.` : ""}</desc>${rows.join("")}</svg>`;
 }
