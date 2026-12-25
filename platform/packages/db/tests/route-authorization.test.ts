@@ -11,6 +11,8 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { readFileSync } from "node:fs";
 import { postgresRepository } from "../src/repository";
 import { DATABASE_ROLES } from "../src/row-level-security";
+import { postgresTenantClient, type TenantClient } from "../src/tenant-client";
+import type { BacktestProducer } from "../../../apps/api/src/backtest-producer";
 import { createApp } from "../../../apps/api/src/index";
 import { insertAuditEvents } from "./audit-event-fixture";
 
@@ -66,12 +68,21 @@ const TENANT = [
   "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
   "POST /v1/federation/rounds", "GET /v1/federation/rounds/:roundId", "POST /v1/federation/rounds/:roundId/updates",
   "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/federation/rounds/:roundId/proofs/verify",
+  "GET /v1/projects/:projectId/backtests", "POST /v1/projects/:projectId/backtests/previews", "POST /v1/projects/:projectId/backtests/comparisons",
+  "GET /v1/projects/:projectId/backtests/runs/:key", "POST /v1/projects/:projectId/backtests/studies/:studyId/versions",
+  "GET /v1/projects/:projectId/backtests/studies/:studyId/versions/:version",
+  "POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/reviews",
+  "POST /v1/projects/:projectId/backtests/studies/:studyId/versions/:version/runs",
 ];
 
 const orgA = randomUUID(), orgB = randomUUID(), userA = randomUUID(), userB = randomUUID();
 const modelA = randomUUID(), modelB = randomUUID(), roundA = randomUUID(), roundB = randomUUID();
 const ids = { A: [orgA, modelA, roundA, "project-alpha"], B: [orgB, modelB, roundB, "project-beta"] };
-let admin: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>;
+let admin: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>, tenants: TenantClient;
+// The backtest routes answer 503 without a producer, which would hide their project checks. No request here may reach a calculation.
+const calculations: string[] = [];
+const refused = (name: string) => async () => { calculations.push(name); throw new Error("no calculation belongs in this matrix"); };
+const producer = { approved: { produce: refused("run") }, preview: refused("preview"), compare: refused("compare") } as unknown as BacktestProducer;
 const security = {
   mode: "authenticated" as const, audience: "canonical:test",
   // The verifier's tenant and role claims are deliberately forged (tenant B, owner): only durable membership counts.
@@ -112,9 +123,10 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
       repoUrl = restricted.toString();
     }
     repo = postgresRepository(repoUrl);
-    app = createApp(repo, orgA, security);
+    tenants = postgresTenantClient(repoUrl);
+    app = createApp(repo, orgA, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { client: tenants, producer });
   });
-  afterAll(async () => { await repo?.close(); await admin?.end(); });
+  afterAll(async () => { await repo?.close(); await tenants?.close(); await admin?.end(); });
 
   const call = async (method: string, path: string, headers: Record<string, string>, body?: string) => {
     const response = await app.request(path, { method, headers: { "content-type": "application/json", "idempotency-key": randomUUID(), ...headers },
@@ -155,6 +167,10 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
       const foreignIds = await call(method, concrete(path, "B"), { authorization: "Bearer gho_A" });
       for (const id of ids.B) expect(foreignIds.text, `tenant B identifier in ${route}`).not.toContain(id);
       if (/:(modelId|roundId|projectId)/.test(path)) expect(foreignIds.status).toBeGreaterThanOrEqual(400);
+      if (path.includes("/backtests")) {
+        expect(foreignIds.status, `${route} reaches its project check`).toBeLessThan(500);
+        expect(calculations).toEqual([]);
+      }
       const own = await call(method, concrete(path, "A"), { authorization: "Bearer gho_A" });
       for (const response of [anonymous, otherTenant, forged, foreignIds, own])
         expect(response.status === 503 || response.status < 500, `${route} returned ${response.status}`).toBe(true);

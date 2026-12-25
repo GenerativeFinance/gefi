@@ -3,7 +3,8 @@ import type { CashRunOptions } from "./cash-runs.js";
 import type { ValuationProducers } from "./valuation-producer.js";
 import { registerJobWorkerRoutes, type JobWorkerOptions } from "./job-worker-routes.js";
 import { registerTransportDispatchRoutes, type TransportDispatchRouteOptions } from "./transport-dispatch-routes.js";
-import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
+import type { BacktestProducer } from "./backtest-producer.js";
+import { createMemoryStore, memoryRepository, postgresRepository, postgresTenantClient } from "@gefi/db";
 import type { BillingOptions } from "./billing.js";
 import type { GovernanceAdapter } from "./governance.js";
 import { governanceOptionsFromEnvironment } from "./governance-authority.js";
@@ -29,6 +30,7 @@ export function createRuntime(
   transport?: TransportDispatchRouteOptions,
   bundles?: AdmissionBundleOptions,
   valuations?: ValuationProducers,
+  backtestProducer?: BacktestProducer,
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
@@ -59,6 +61,8 @@ export function createRuntime(
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
   if (cash && repository.kind !== "postgres") throw new Error("Exact cash requires authenticated PostgreSQL");
   if (valuations && repository.kind !== "postgres") throw new Error("Catalogue valuations require authenticated PostgreSQL");
+  if (backtestProducer && repository.kind !== "postgres") throw new Error("Project backtests require authenticated PostgreSQL");
+  const backtests = backtestProducer && { client: postgresTenantClient(config.databaseUrl!), producer: backtestProducer };
   const configuredGovernance = governance ?? governanceOptionsFromEnvironment(env);
   if (env.GEFI_GOVERNANCE_POLICIES !== undefined && repository.kind !== "postgres") {
     throw new Error("Configured governance requires authenticated PostgreSQL");
@@ -74,7 +78,7 @@ export function createRuntime(
     governanceAdapter = { ...governanceAdapter, deploy: releaseExecutor };
   }
   const grounded = groundedOptionsFromEnvironment(env, repository);
-  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations);
+  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, backtests);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
     if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||
@@ -90,5 +94,5 @@ export function createRuntime(
   }
   const verifier = numericVerifier && tenantId ? createGenuineVerifier(repository, tenantId, numericVerifier) : undefined;
   if (verifier) registerVerifierAdmissionBroker(app, verifier);
-  return { config, repository, tenantId, readiness, app, verifier };
+  return { config, repository, tenantId, readiness, app, verifier, closeBacktests: async () => { await backtests?.client.close(); } };
 }
