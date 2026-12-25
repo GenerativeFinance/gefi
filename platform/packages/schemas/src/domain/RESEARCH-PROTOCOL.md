@@ -25,8 +25,11 @@ A study registered after this change must state, before its first attempt, every
 | `grandfather_entry_added:<file>` | The grandfather list may only shrink |
 | `grandfather_entry_stale:<file>` | The listed file is gone, so its entry must go too |
 | `grandfather_repair_*:<file>` | The entry is not the #1226 repair it claims to be |
-| `benchmark_results_unchecked:<folder>` | #1269 must first define how a suite's result binds its protocol |
 | `study_protocol_history_unavailable` | The checkout is shallow, so the history rules cannot be decided |
+| `benchmark_result_missing:<suite>` | A benchmark suite has no result file. Register one with `pnpm evidence:benchmark <suite> --register` |
+| `benchmark_result_unbound:<file>` | The result records other suite bytes |
+| `benchmark_result_invalid:<file>`, `benchmark_result_without_suite:<file>` | The result is malformed, or its suite is gone |
+| `benchmark_suite_changed_after_run:<suite>:<commit>` | The suite changed after the commit that first ran it |
 
 ## Protocols registered earlier
 
