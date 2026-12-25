@@ -154,9 +154,91 @@ try {
     await page.getByText(/Records stay in the participant environment/).waitFor();
     assert.equal(await body.count(), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+    // Source, policy and timing of a tenant snapshot. Every expected value is what the owner fixture answers now.
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    await dataset.selectOption("scenario-valuation-input");
+    const listed = await read("/datasets/scenario-valuation-input");
+    const timing = page.getByRole("region", { name: "Snapshots on this page and the valuation date" });
+    await timing.getByLabel("Valuation date to pre-check (UTC)").fill(input.valuationDate);
+    for (const row of listed.snapshots) {
+      const item = timing.locator(`li:has(> code:first-child:text-is("${row.id}"))`);
+      const available = new Date(row.asOf).toISOString().slice(0, 10) <= input.valuationDate;
+      const future = Date.parse(row.asOf) > Date.now();
+      await item.getByText(future ? /later than this device’s clock/ : available ? /Available by / : /Not yet available on /).waitFor();
+      const later = listed.snapshots.filter(other => other.parentSnapshotId === row.id);
+      assert.equal(await item.getByText(/Corrected later by/).count(), later.length, row.id);
+    }
+    await snapshot.selectOption("real-options-input-v3");
+    const reported = await read("/datasets/scenario-valuation-input?snapshotId=real-options-input-v3&use=derived_artifact&output=derived_artifact");
+    const details = page.locator('[aria-label="Selected snapshot rights"]');
+    await details.getByText("Period covered").waitFor();
+    const shown = await details.innerText();
+    const expectText = (text) => assert.ok(shown.includes(text), `The selected snapshot shows: ${text}`);
+    expectText(`${reported.snapshot.interval.start} to ${reported.snapshot.interval.end} (exclusive)`);
+    expectText(reported.snapshot.asOf);
+    const source = reported.snapshot.source;
+    if (!source) expectText("The service did not report a source.");
+    else if (source.status === "recorded") {
+      for (const value of [source.sourceId, source.termsVersion, source.retrievedAt, source.sha256]) expectText(value);
+    } else expectText("Source not recorded: this snapshot was admitted before sources were recorded.");
+    if (reported.policy) {
+      expectText(reported.policy.validFrom);
+      for (const value of [...reported.policy.permittedUses, ...reported.policy.permittedOutputs]) expectText(`(${value})`);
+    } else expectText("No current policy.");
+
+    // A question about another use and output: the page's first word is the owner's answer, and no run form comes from it.
+    const question = page.getByRole("form", { name: "Ask about another use and output" });
+    const runForms = await page.getByRole("form", { name: "Run the selected snapshot" }).count();
+    const asked = [];
+    for (const [use, output] of [["evaluation", "aggregate_metrics"], ["marketplace_redistribution", "raw_records"]]) {
+      const owner = await read(`/datasets/scenario-valuation-input?snapshotId=real-options-input-v3&use=${use}&output=${output}`);
+      await question.getByLabel("Use", { exact: true }).selectOption(use);
+      await question.getByLabel("Output", { exact: true }).selectOption(output);
+      await question.getByLabel("Output", { exact: true }).focus();
+      await page.keyboard.press("Tab");
+      assert.ok(await question.getByRole("button", { name: "Ask the owner service" }).evaluate(element => element === document.activeElement));
+      await page.keyboard.press("Enter");
+      const answer = question.getByRole("status");
+      await answer.getByText(owner.decision.status === "permitted" ? /^Yes\. / : /^No\. /).waitFor();
+      await answer.getByText(`(${use})`).waitFor();
+      await question.getByText(/This page sends, exports and shares nothing/).waitFor();
+      assert.equal(await page.getByRole("form", { name: "Run the selected snapshot" }).count(), runForms);
+      assert.equal(await run.count(), runForms);
+      asked.push({ use, output, owner: owner.decision.status });
+    }
+    assert.ok(await fits());
+    await page.setViewportSize({ width: 320, height: 900 });
+    assert.ok(await fits(), "The selector, snapshot facts and answer fit a 320 px screen");
+
+    // Recorded dated-input cases: server-rendered, chosen by the keyboard through a plain GET form.
+    const recorded = JSON.parse(readFileSync(new URL("../src/lib/m8/dated-input-observed.json", import.meta.url)));
+    const digestOf = id => recorded.cases.find(item => item.id === id).expected.viewSha256;
+    await page.goto(base + "/workspace/datasets?datedCase=no-such-case");
+    const cases = page.locator("#dated-input-cases");
+    await cases.getByText("Invented test rows, replayed from a recording.").waitFor();
+    await cases.getByTestId(`dated-case-${recorded.cases[0].id}`).waitFor();
+    assert.ok(await fits(), "The recorded cases fit a 320 px screen");
+    const choice = cases.getByLabel("Test case");
+    await choice.selectOption("correction-after-the-cutoff-keeps-the-original");
+    await choice.focus();
+    await page.keyboard.press("Tab");
+    assert.ok(await cases.getByRole("button", { name: "Show this case" }).evaluate(element => element === document.activeElement));
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/datedCase=correction-after-the-cutoff-keeps-the-original/);
+    for (const id of ["correction-after-the-cutoff-keeps-the-original", "later-view-of-the-same-tape-takes-the-correction"]) {
+      assert.equal(await cases.getByTestId(`dated-case-${id}-digest`).innerText(), digestOf(id));
+    }
+    await page.goto(base + "/workspace/datasets?datedCase=skipped-local-hour");
+    await cases.getByText("Refused.", { exact: true }).waitFor();
+    assert.equal(await cases.getByText(/^View SHA-256/).count(), 0);
+    assert.ok(await fits());
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(await fits());
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ width, old, current, originalProvenance, correctedProvenance, deniedExportChecked: Boolean(deniedAuthorization),
-      incompatibleInputRefused: true, participantInputHidden: true }));
+      incompatibleInputRefused: true, participantInputHidden: true, sourceReported: source?.status ?? "not_reported", asked,
+      narrowScreenChecked: 320, datedCasesChecked: true }));
     await context.close();
   }
 } finally {

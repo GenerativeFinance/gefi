@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "gefi.data-source-register-view.v1",
+  "schema": {
+    "path": "packages/schemas/src/domain/data-sources.ts",
+    "sha256": "73026a45fb5683c2a200114766694bace82b5b8b87b1b237e8e2b73defd53d75"
+  },
+  "entries": [
+    {
+      "file": {
+        "path": "data-sources/ecb-yield-curve-aaa-svensson.json",
+        "sha256": "32f4512554b909632a8a5ee3fbfce7e63387fdfb0148501c9f2cc03087bebb3a"
+      },
+      "id": "ecb-yield-curve-aaa-svensson",
+      "name": "ECB euro area AAA nominal sovereign Svensson spot curve",
+      "kind": "public",
+      "terms": {
+        "url": "https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html",
+        "reference": null,
+        "version": "escb-usage-policy-unreviewed",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Terms text not retrieved: the host is outside this session's network allowlist. Retrieval is part of legal review (#1257 row 4)."
+      },
+      "permittedUses": [],
+      "permittedOutputs": [],
+      "usesBasis": "none",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "not_answered",
+        "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/eng28-synthetic-cashflow-generator.json",
+        "sha256": "857979abe88b4e8c9d5c6e7191df2a4cf93040effc1fb35b569b8e4799b4fea5"
+      },
+      "id": "eng28-synthetic-cashflow-generator",
+      "name": "ENG-28 synthetic cash-flow generator",
+      "kind": "generated",
+      "terms": {
+        "url": null,
+        "reference": "Repository-authored generator (evaluation/eng28_handoff.py); GeFi proprietary licence (LICENSE).",
+        "version": "repository-generator-v1",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Repository-authored; no external terms text."
+      },
+      "permittedUses": [
+        "training",
+        "evaluation"
+      ],
+      "permittedOutputs": [
+        "aggregate_metrics"
+      ],
+      "usesBasis": "repository_owned_synthetic",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "not_answered",
+        "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/noaa-marinecadastre-ais.json",
+        "sha256": "4f98d353a4272f8217be09a5e471053f2c3cb6c3b507d6cf92d03dcc44a8f386"
+      },
+      "id": "noaa-marinecadastre-ais",
+      "name": "NOAA InPort 73064 and MarineCadastre AIS metadata",
+      "kind": "public",
+      "terms": {
+        "url": "https://www.fisheries.noaa.gov/inport/item/73064",
+        "reference": null,
+        "version": "noaa-inport-73064-unreviewed",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Terms text not retrieved in this session. Retrieval is part of legal review (#1257 row 4)."
+      },
+      "permittedUses": [],
+      "permittedOutputs": [],
+      "usesBasis": "none",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "not_answered",
+        "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/operator-cash-fixture.json",
+        "sha256": "54dcc66b0287105e08320db32a70a69986762c6240b7ad9ed36b741ed42a7f69"
+      },
+      "id": "operator-cash-fixture",
+      "name": "Operator cash fixture (authorized-cash-fixture.mjs)",
+      "kind": "fixture",
+      "terms": {
+        "url": null,
+        "reference": "Repository-authored fictional figures under platform/apps/web/scripts/authorized-cash-fixture.mjs; GeFi proprietary licence (LICENSE).",
+        "version": "repository-fixture-v1",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Repository-authored; no external terms text."
+      },
+      "permittedUses": [
+        "derived_artifact"
+      ],
+      "permittedOutputs": [
+        "derived_artifact",
+        "aggregate_metrics"
+      ],
+      "usesBasis": "repository_owned_synthetic",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "not_answered",
+        "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/tenant-supplied.json",
+        "sha256": "893c53348df18b0394dbf28a7bf034abb8c6b8ea79418ec33359487eec9262a7"
+      },
+      "id": "tenant-supplied",
+      "name": "Tenant-supplied inputs entered or registered by a project member",
+      "kind": "tenant-supplied",
+      "terms": {
+        "url": null,
+        "reference": "The tenant's own DataPolicy for each dataset. No customer agreement exists; none is implied by this entry.",
+        "version": "tenant-policy-v1",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "No terms text: rights are the tenant's per-dataset DataPolicy."
+      },
+      "permittedUses": [
+        "derived_artifact",
+        "evaluation"
+      ],
+      "permittedOutputs": [
+        "derived_artifact",
+        "aggregate_metrics",
+        "commitment"
+      ],
+      "usesBasis": "tenant_policy",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "not_answered",
+        "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+      },
+      "withdrawnAt": null
+    },
+    {
+      "file": {
+        "path": "data-sources/usda-fgis-grain-inspections.json",
+        "sha256": "45152a2e43c1e3c4dbff74c9a1b75cd6ec38f601e20884842f6fa2e98f863097"
+      },
+      "id": "usda-fgis-grain-inspections",
+      "name": "USDA AMS Grain Transportation Report and FGIS inspection statistics",
+      "kind": "public",
+      "terms": {
+        "url": "https://uscode.house.gov/us/usc/t17/s105/",
+        "reference": null,
+        "version": "us-government-works-unreviewed",
+        "date": "2026-12-14",
+        "textSha256": null,
+        "textSha256Missing": "Terms text not retrieved in this session. Retrieval is part of legal review (#1257 row 4)."
+      },
+      "permittedUses": [],
+      "permittedOutputs": [],
+      "usesBasis": "none",
+      "redistribution": false,
+      "legalReview": {
+        "status": "not_reviewed",
+        "reference": null,
+        "reviewedAt": null
+      },
+      "decision": {
+        "issue": 1257,
+        "status": "not_answered",
+        "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+      },
+      "withdrawnAt": null
+    }
+  ]
+}
