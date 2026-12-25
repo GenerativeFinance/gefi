@@ -358,7 +358,13 @@ if (url) describe("forced row-level security through the restricted application 
     const attributes = () => admin`select rolname, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls from pg_roles where rolname = any(${roles}) order by rolname`;
 
     it("an administrator without BYPASSRLS is refused and leaves no role behind", async () => {
-      await expect(deployDatabase(withUser(url!, weak, names[1]), "setup", { rolesScript: renamed })).rejects.toThrow("permission denied to alter role");
+      await expect(deployDatabase(withUser(url!, weak, names[1]), "setup", { rolesScript: renamed })).rejects.toThrow("database_deployment_role_needs_bypassrls");
+      const direct = postgres(withUser(url!, weak, names[1]), { max: 1, onnotice: () => {} });
+      try {
+        expect(await direct`select 1 from pg_namespace where nspname = 'drizzle'`).toHaveLength(0);
+        // The script refuses on its own too, for an operator who runs it by hand.
+        await expect(direct.begin(sql => sql.unsafe(renamed))).rejects.toThrow("permission denied to alter role");
+      } finally { await direct.end(); }
       expect(await attributes()).toHaveLength(0);
     }, 60_000);
 

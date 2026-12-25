@@ -165,7 +165,7 @@ The API must connect as `gefi_app`. The append-only and write-scope triggers sti
 
 **The one exception (#1276, migration `0047`).** An invited person's account is created when they first sign in. The function `gefi_invited_user` does this as its owner, `gefi_migrator`, so the API needs no operator credentials. It creates an account only for an open invitation of the current organisation, with the invited email. It finds an existing account by verified identity, never by email. `PUBLIC` may not execute it; `setup-database-roles.sql` grants it to `gefi_app`, so run that script after the migration.
 
-**Managed PostgreSQL.** A provider's administrator is no superuser. The script then needs PostgreSQL 16 or later and an administrator that owns the database and has `CREATEROLE` and `BYPASSRLS`. Without `BYPASSRLS` it stops and changes nothing when run in one transaction, as the command below does. Whether a provider gives that right is a fact to check on a throwaway instance.
+**Managed PostgreSQL.** A provider's administrator is no superuser. The script then needs PostgreSQL 16 or later and an administrator that owns the database and has `CREATEROLE` and `BYPASSRLS`. Without `BYPASSRLS` it stops and changes nothing when run in one transaction, as the command below does. The command also checks the right before the migrations and stops with `database_deployment_role_needs_bypassrls`. Whether a provider gives that right is a fact to check on a throwaway instance.
 
 **Without development packages.** `drizzle-kit` is a development tool, so a production image migrates with this command instead, from `apps/api`, with `DATABASE_URL` set. It applies the same files and journal:
 

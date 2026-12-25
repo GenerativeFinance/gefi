@@ -29,6 +29,9 @@ export async function deployDatabase(connectionString: string, step: DeployStep,
   try {
     const [{ locked }] = await client<{ locked: boolean }[]>`select pg_try_advisory_lock(${DEPLOY_LOCK}) as locked`;
     if (!locked) throw new Error("database_deployment_already_running");
+    // Checked first, because without it a migration fails halfway through with a message that does not name the cause.
+    const [{ sees }] = await client<{ sees: boolean }[]>`select rolsuper or rolbypassrls as sees from pg_roles where rolname = current_user`;
+    if (!sees) throw new Error("database_deployment_role_needs_bypassrls");
     // Once gefi_migrator owns the journal, only it can migrate; a repeated setup then renews roles and grants only.
     const [{ handedOver }] = await client<{ handedOver: boolean }[]>`
       select exists(select 1 from pg_namespace where nspname = 'drizzle' and pg_get_userbyid(nspowner) = 'gefi_migrator') as "handedOver"`;
