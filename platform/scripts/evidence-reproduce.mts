@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { pinnedCashProducer } from "../apps/api/src/cash-producer.ts";
@@ -137,6 +137,9 @@ async function load<T>(producer: () => Promise<T>): Promise<T> {
   try {
     return await producer();
   } catch (error) {
+    const missing = error as { code?: unknown; path?: unknown } | null;
+    // A missing file is named by its place in this checkout, so that the reader knows what to restore.
+    if (missing?.code === "ENOENT" && typeof missing.path === "string") throw new NotReproducible("producer_unavailable", `missing:${relative(platform, missing.path)}`);
     throw new NotReproducible("producer_unavailable", error instanceof Error && /^[\w:.,-]{1,200}$/.test(error.message) ? error.message : undefined);
   }
 }
