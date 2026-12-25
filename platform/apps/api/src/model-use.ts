@@ -1,5 +1,6 @@
 // The model-use register (#1543): who relies on which activated model version, for what, under which pre-registered
 // thresholds, and whether its claims may still be shown. History is append-only; a status is always derived from it.
+import { appendAuditEvent } from "@gefi/audit-events";
 import { randomUUID } from "node:crypto";
 import type { MemoryStore, ModelUseEventRow, ModelUseReleaseRow, ModelUseRow, Repository } from "@gefi/db";
 import { authorize, digest, Digest, Id, Timestamp, type Admission, type Scope } from "@gefi/schemas/domain/common";
@@ -115,7 +116,7 @@ export function createModelUses(repository: Repository, principal: VerifiedDomai
 
   /** Audit payloads carry identifiers only: reasons, people and restrictions stay in the register. */
   const audit = (context: Context, actorId: string | null, kind: string, useId: string, payload: Record<string, unknown>) =>
-    context.state.auditEvents.push({ id: randomUUID(), organizationId: context.scope.tenantId, actorId, kind: `models.use.${kind}`,
+    appendAuditEvent(context.state, { organizationId: context.scope.tenantId, actorId, kind: `models.use.${kind}`,
       subjectType: "model_use", subjectId: useId, payload, createdAt: context.now });
 
   function append(context: Context, use: ModelUseRow, kind: string, actorId: string | null, body: Record<string, unknown>,
@@ -190,6 +191,7 @@ export function createModelUses(repository: Repository, principal: VerifiedDomai
       if (!decision || openCase(events)) continue;
       const body = decision.body as Decision, triggers: Trigger[] = [];
       if (Date.parse(body.evidenceExpiresAt) <= now.getTime()) triggers.push({ kind: "evidence_expired", detail: { expiredAt: body.evidenceExpiresAt } });
+      if (Date.parse(body.nextReviewAt) <= now.getTime()) triggers.push({ kind: "review_missed", detail: { dueAt: body.nextReviewAt } });
       for (const exception of recordOf(use).exceptions) {
         // One that had already lapsed was in front of the validator who made the decision.
         const expiry = new Date(exception.expiresAt);

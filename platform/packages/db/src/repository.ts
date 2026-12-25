@@ -66,6 +66,9 @@ const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions",
 const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources",
   "modelUseThresholds", "modelUses", "modelUseObservations", "modelUseEvents", "modelUseReleases", "modelUseReleaseOutcomes"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
+/** The table map and write rules, for a conformance check of another store (#1519). */
+export const repositoryRules = { tables, appendOnly,
+  operatorOnly: new Set<Key>([...projectAuthority, "users", "memberships", "billingProducts", "modelPrivacyPolicies"]) } as const;
 
 export function postgresRepository(connectionString: string): Repository {
   const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
