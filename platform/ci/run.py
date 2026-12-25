@@ -649,6 +649,13 @@ def postgres_checks():
         return checks
 
 
+def static_checks():
+    """Typecheck, lint and build: one after the other, because the web typecheck and build share a generated folder."""
+    return [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
+            command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
+            command_check("platform-build", ["pnpm", "build"])]
+
+
 def typescript():
     # The web package's tests run first: they need only the frozen install, take seconds, and hold the capability-register
     # assertion that was the first failure of most failed TypeScript jobs. Every later check still runs and is counted.
@@ -670,7 +677,19 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    checks.extend(postgres_checks())
+    # The PostgreSQL suites mostly wait for containers and servers, and nothing they run reads what the build writes. One
+    # after the other, the lane took 13 to 20 minutes and was cancelled at its limit while linting (#1908). The unit
+    # suites above still run alone. The report keeps its order: the static checks stay last.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        static = pool.submit(static_checks)
+        checks.extend(database_checks())
+        checks.extend(static.result())
+    return write_report("typescript", checks)
+
+
+def database_checks():
+    """The PostgreSQL suites, then the three consumers that run after them."""
+    checks = postgres_checks()
     replay_suite = "financial-replay-consumer.test.mts"
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../ci/tests/" + replay_suite])
@@ -693,10 +712,7 @@ def typescript():
     checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
                            "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
                           failures.from_output(output)))
-    checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
-               command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
-               command_check("platform-build", ["pnpm", "build"])]
-    return write_report("typescript", checks)
+    return checks
 
 
 def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):

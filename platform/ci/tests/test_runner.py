@@ -451,6 +451,35 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual([check["name"] for check in checks if check["status"] == "failed"],
                          ["python-fl-mechanism-tests", "python-lp-treasury-declaration-tests"])
 
+    def test_static_checks_run_beside_the_database_suites_and_stay_last_in_the_report(self):
+        both = threading.Barrier(2, timeout=30)
+
+        def static():
+            both.wait()  # Times out unless the database suites are running at the same time.
+            return [{"name": "typescript-typecheck", "status": "failed", "exit_code": 2, "counts": None}]
+
+        def database():
+            both.wait()
+            return [{"name": "postgres-persistence", "status": "passed", "exit_code": 0, "counts": run.counts(1, 1)}]
+
+        with (patch.object(run, "web_check", return_value={"name": "typescript-web", "status": "passed", "counts": run.counts(1, 1)}),
+              patch.object(run, "execute", return_value=(0, "")), patch.object(run, "vitest_report", return_value=({}, run.counts(1, 1))),
+              patch.object(run, "database_checks", side_effect=database), patch.object(run, "static_checks", side_effect=static),
+              patch.object(run, "write_report", return_value=1) as report):
+            self.assertEqual(run.typescript(), 1)
+        checks = report.call_args.args[1]
+        self.assertEqual([check["name"] for check in checks][0], "typescript-web")
+        self.assertEqual([check["name"] for check in checks][-2:], ["postgres-persistence", "typescript-typecheck"])
+        self.assertEqual(checks[-1]["status"], "failed")
+
+    def test_typescript_lane_keeps_every_static_and_database_check(self):
+        with (patch.object(run, "execute", return_value=(0, "")) as execute, patch.object(run, "postgres_checks", return_value=[])):
+            names = [check["name"] for check in run.database_checks() + run.static_checks()]
+        self.assertEqual(names, ["postgres-financial-replay-consumer", "contribution-review-tests",
+                                 "contribution-allocation-stability-tests", "typescript-typecheck", "web-lint", "platform-build"])
+        self.assertEqual([call.args[0] for call in execute.call_args_list][-3:],
+                         [["pnpm", "typecheck"], ["pnpm", "--filter", "@gefi/web", "lint"], ["pnpm", "build"]])
+
     def test_output_of_suites_running_together_is_not_interleaved(self):
         lines = []
 
