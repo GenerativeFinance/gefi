@@ -20,7 +20,7 @@ or compose `image:`. It is collected by the existing `python-ci-tests` suite, so
 
 **The toolchain file.** The builder still does not copy `rust-toolchain.toml`. Moving it there stays with the native track.
 
-**The runtime base.** `gcr.io/distroless/cc-debian13` is Google's image of 13 Debian 13 packages: the C and C++ libraries, OpenSSL,
+**The runtime base.** `gcr.io/distroless/cc-debian13` is Google's image of 14 Debian 13 packages: the C and C++ libraries, OpenSSL,
 certificates and time zones. It has no shell, package manager or Perl. It has no version tag, so the digest alone states which one it is.
 To look inside a running container, use `docker debug` or a second container in its namespaces; `docker exec ... sh` does not work.
 
