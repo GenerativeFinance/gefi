@@ -1195,7 +1195,7 @@ export class Screen extends ScreenLogic {
     const mis = R.missing(W.exceptions),
       misT = LST(mis.map((x) => x.item)),
       late = R.RUNS.filter((r) => MS(r.at) > MS(W.readAt)).map((r) => r.id);
-    const lastRead = "Read " + UT(W.readAt).replace(", 1", ", 1");
+    const lastRead = "Read " + UT(W.readAt);
     // ---- the eight steps
     const jf = st.rows.filter((j) => j.outcome === "finished"),
       js_ = st.rows.filter((j) => j.outcome === "stopped"),

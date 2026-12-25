@@ -1845,7 +1845,7 @@ export class Screen extends ScreenLogic {
           (b.holds.length === 1 && b.holds[0] === "period_open" ? "December is not over." : "It can only be an interim statement today."),
         sqP:
           "It stays interim because " +
-          LST(b.holds.map((h) => HW[h].replace(/^December/, "December"))) +
+          LST(b.holds.map((h) => HW[h])) +
           ". No button here closes it: it stays interim until 31 Dec 2026 has passed." +
           (only ? "" : opD.length ? " The open dispute is listed in it but does not hold it." : ""),
         mk: { m: nx === "make", l: nx !== "make" },

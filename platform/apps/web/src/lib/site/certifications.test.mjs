@@ -68,7 +68,7 @@ test("the copyable wording is built from the row and never outruns its status", 
   for (const status of ["Engagement recorded", "Certified"]) {
     assert.equal(certificationWording({ ...row, status }), null, `${status} without evidence gets no wording`);
     const backed = certificationWording({ ...row, status, evidence });
-    assert.ok(backed.includes(status) && backed.includes(evidence) && !backed.includes("not certified"));
+    assert.equal(backed, `GeFi’s recorded status for ${row.name} is “${status}” as of ${row.asOf}. Record: ${evidence}`);
   }
   assert.equal(certificationWording({ ...row, evidence }), null, "evidence beside Not certified is a contradiction");
 });
