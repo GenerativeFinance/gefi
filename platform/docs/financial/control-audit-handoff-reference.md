@@ -27,7 +27,7 @@ The code is `control-register.ts`, `audit-export.ts` and `project-handoffs.ts` i
 
 ## Not done
 
-- No storage, route, UI, notification or monitoring connection.
+- No route, UI, notification or monitoring connection. Only the control register is stored, as described below.
 - The audit export expects an actor role and result on each event. The current event schema has neither.
 - Caller-supplied times, grants and memberships are trusted here. A service must supply them.
 
@@ -38,3 +38,16 @@ From `platform/packages/schemas`:
 ```sh
 pnpm exec vitest run src/domain/control-register.test.ts src/domain/audit-export.test.ts src/domain/project-handoffs.test.ts
 ```
+
+## Stored control register (#1555)
+
+`apps/api/src/control-records.ts` keeps one append-only history per project in `domain_control_records` (migration 0051). No route calls it, so no user can reach it. A real register needs the reviewed activity and territory scope of #1254.
+
+- **Applicability:** a writer may list an obligation as unknown. Only a reviewer may call it in scope or excluded, under their own name.
+- **Independence:** nobody who ever owned a control tests it, approves its exception, or retests or closes its case. The database repeats this rule.
+- **Failed test:** it opens a case with materiality, an owner and a deadline in the same record.
+- **Policy or control change:** the test and exception end, and the latest case reopens. The register can still be read as it stood on an earlier day.
+- **Restricted auditor:** sees only the entities in a current grant. A person who can read the project but has no grant sees nothing. Ending the grant also ends access to earlier days.
+- **Deletion:** the operator role can clear content. Digests, people and times stay.
+
+`scripts/test-control-records.sh` runs the tests as the restricted application role, restarts PostgreSQL and reads the register back.
