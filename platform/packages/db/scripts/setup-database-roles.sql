@@ -60,6 +60,10 @@ END IF; END $$;
 GRANT USAGE ON SCHEMA public TO gefi_app, gefi_operator;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO gefi_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO gefi_app;
+-- The one narrow exception to "the API creates no account" (migration 0047).
+DO $$ BEGIN IF to_regprocedure('public.gefi_invited_user(uuid, text, text)') IS NOT NULL THEN
+  GRANT EXECUTE ON FUNCTION public.gefi_invited_user(uuid, text, text) TO gefi_app;
+END IF; END $$;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO gefi_operator;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO gefi_operator;
 ALTER DEFAULT PRIVILEGES FOR ROLE gefi_migrator IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO gefi_app;
