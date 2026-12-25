@@ -28,7 +28,11 @@ A schedule names the audience, reviewers, readers, their figures, the due time a
 - Each reader's copy is prepared and approved separately. One refused reader stops nobody else. "Opened" needs a recorded opening.
 - A reader taken off the schedule can no longer open the copies they got through it, and gets no new ones.
 - A correction is a new version of the same month's report, and needs new copies.
-- Nothing runs by itself and nothing is emailed. That needs the job queue (#1522).
+- `POST .../report-schedules/:scheduleId/due-periods` sweeps the due months. A month is issued only when exactly one approved, unheld run covers it. Two
+  approved scenarios, no approved run, or a missed month are left to a person, and the answer says which. Each month has its own transaction and derived key,
+  so a retried or concurrent sweep issues it once.
+- Nothing calls the sweep on a timer, and nothing is emailed. Session 01's queue outbox (#1522) is merged but has no caller in the running platform, and real
+  dispatch waits on #1521 and hosting (#1256). Until a timer calls the sweep, #1554 is not complete.
 
 Service: `apps/api/src/report-schedules.ts`. Rules: `packages/schemas/src/domain/report-schedules.ts`. Migration `0056_report_schedules.sql`.
 
@@ -51,7 +55,7 @@ person still has access; the service does.
 ## Limits
 
 - Only cash runs feed a report, for at most 24 months. Valuation, portfolio and risk-model results have no path yet.
-- Nothing is emailed, and no report is issued automatically.
+- Nothing is emailed. No report is issued on a timer: the due-month sweep runs only when somebody with write access asks for it.
 - A file that was opened cannot be recalled. The notice records only that its reader confirmed it.
 - A database restored from before a withdrawal does not know about that withdrawal. Recorded deletions and withdrawals must be applied again before it serves anyone (#1539).
 - A question can only be asked about a report. Other work in a project has no question list yet.

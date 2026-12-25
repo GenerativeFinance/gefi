@@ -32,7 +32,16 @@ export const scheduleResponse = z.object({ scheduleId: z.string(), version: z.nu
   versions: z.array(z.object({ version: z.number().int(), reason: z.string().nullable(), paused: z.boolean(), changedBy: z.string(), at: z.string() })),
   periods: z.array(z.object({ period: z.string(), dueAt: z.string().nullable(), clock: z.enum(["ordinary", "skipped", "repeated"]), state: z.enum(["issued", "paused", "clock_time_skipped", "not_due", "missed", "due"]), reportId: z.string().nullable(), notes: z.array(z.string()),
     report: z.object({ revision: z.number().int(), status: z.string(), blocked: z.array(z.string()) }).nullable(), deliveries: z.array(z.object({ recipientId: z.string(), copyId: z.string().nullable(), state: z.string() })) })),
-  refused: z.array(z.object({ recipientId: z.string(), reason: z.string(), figureIds: z.array(z.string()) })).optional() });
+  refused: z.array(z.object({ recipientId: z.string(), reason: z.string(), figureIds: z.array(z.string()) })).optional(),
+  /** What a due-month sweep did with each due month. */
+  sweep: z.array(z.object({ period: z.string(), outcome: z.enum(["issued", "already_issued", "no_approved_run", "several_approved_runs", "refused"]), reportId: z.string().optional(), reason: z.string().optional(),
+    candidates: z.array(z.object({ runId: z.string(), cashReviewId: z.string() })).optional() })).optional() });
+/** One sentence for each month a sweep looked at. */
+export function sweepSummary(sweep: readonly { period: string; outcome: string; reason?: string; candidates?: readonly unknown[] }[]) {
+  if (!sweep.length) return "No month was due.";
+  return sweep.map(s => `${s.period}: ${s.outcome === "issued" ? "report prepared" : s.outcome === "already_issued" ? "already prepared" : s.outcome === "no_approved_run" ? "no approved run covers this month"
+    : s.outcome === "several_approved_runs" ? `${s.candidates?.length ?? "several"} approved runs cover this month, so a person has to choose` : explain(s.reason ?? "refused")}.`).join(" ");
+}
 export const schedulesResponse = z.object({ schedules: z.array(scheduleResponse) });
 export type Schedule = z.infer<typeof scheduleResponse>;
 export const openedResponse = z.object({ copyId: z.string(), outcome: z.literal("served"), files: z.array(z.object({ path: z.string(), text: z.string() })) });

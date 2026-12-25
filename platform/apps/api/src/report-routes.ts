@@ -54,6 +54,7 @@ export function registerReportRoutes(app: Hono<AppEnv>, repo: Repository, tenant
   app.post(schedules, limit, c => run(c, async (s, who) => c.json(await s.createSchedule(who, p(c, "projectId"), key(c), await c.req.json()), 201)));
   app.post(`${schedule}/versions`, limit, c => run(c, async (s, who) => c.json(await s.changeSchedule(who, p(c, "projectId"), p(c, "scheduleId"), key(c), await c.req.json()), 201)));
   app.post(`${schedule}/periods`, limit, c => run(c, async (s, who) => c.json(await s.issuePeriod(who, p(c, "projectId"), p(c, "scheduleId"), key(c), await c.req.json()), 201)));
+  app.post(`${schedule}/due-periods`, limit, c => run(c, async (s, who) => c.json(await s.issueDuePeriods(who, p(c, "projectId"), p(c, "scheduleId"), key(c)))));
   app.post(`${schedule}/periods/:period/copies`, limit, c => run(c, async (s, who) => c.json(await s.preparePeriodCopies(who, p(c, "projectId"), p(c, "scheduleId"), p(c, "period"), key(c)), 201)));
 
   app.get("/v1/report-questions", c => run(c, async (s, who) => c.json(await s.myReportQuestions(who))));

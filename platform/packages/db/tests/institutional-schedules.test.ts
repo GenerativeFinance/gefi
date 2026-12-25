@@ -193,6 +193,44 @@ describe.skipIf(!url)("scheduled institutional reports on PostgreSQL", () => {
     expect(await write({ kind: "issue", outcome: null })).toBe("23514");
   });
 
+  it("sweeps a due period only when exactly one approved run covers it, once however many sweepers ask", async () => {
+    const scheduleId = await create(), sweep = (key: string, api = call) => api("finance", "POST", `${schedules}/${scheduleId}/due-periods`, undefined, key);
+    const outcome = (body: { sweep: { period: string }[] }) => body.sweep.find(s => s.period === latest) as never as { outcome: string; reportId?: string; candidates?: { runId: string }[] };
+    const stored = async () => (await admin`select count(*)::int as n from domain_report_records where report_id = ${scheduleId} and kind = 'occurrence'`)[0]!.n;
+    // Two approved scenarios cover the month. Choosing one is a person's call, and missed months are never swept.
+    const first = await sweep("sweep-1");
+    expect(first.status).toBe(200);
+    expect(first.body.sweep.map((s: { period: string }) => s.period)).toEqual([latest]);
+    expect(outcome(first.body).outcome).toBe("several_approved_runs");
+    expect(outcome(first.body).candidates!.map(c => c.runId)).toEqual(expect.arrayContaining([base.runId, downside.runId]));
+    expect(outcome(first.body).candidates!.map(c => c.runId)).not.toContain(old.runId);
+    expect(await stored()).toBe(0);
+    expect((await call("reader", "POST", `${schedules}/${scheduleId}/due-periods`)).status).toBe(403);
+    expect((await call("outsider", "POST", `${schedules}/${scheduleId}/due-periods`)).status).not.toBe(200);
+    // A recorded error on one scenario leaves one candidate. Three sweeps from two processes, two with the same key, issue it once.
+    const impact = `/v1/projects/${PROJECT}/run-impacts/${downside.runId}`;
+    expect((await call("risk", "POST", `${impact}/holds`, { cause: "source_error", materiality: "material", reason: "Synthetic sweep case" })).status).toBe(200);
+    try {
+      const asked = await Promise.all([sweep("sweep-2"), sweep("sweep-2", elsewhere), sweep("sweep-3", elsewhere)]);
+      expect(asked.map(a => a.status)).toEqual([200, 200, 200]);
+      const issued = asked.map(a => outcome(a.body));
+      expect(issued.filter(i => i.outcome === "issued").length).toBeGreaterThanOrEqual(1);
+      expect(issued.every(i => i.outcome === "issued" || i.outcome === "already_issued")).toBe(true);
+      expect(new Set(issued.map(i => i.reportId)).size).toBe(1);
+      expect(await stored()).toBe(1);
+      const listed = period(await read(scheduleId));
+      expect(listed).toMatchObject({ state: "issued", reportId: issued[0]!.reportId, report: { revision: 1, status: "not_released" } });
+      expect((await call("reader", "GET", `${reports}/${listed.reportId}`)).body.source.runId).toBe(base.runId);
+      // A retry after a lost answer writes nothing. The period is no longer due, and the list says what was issued.
+      const retried = await sweep("sweep-2");
+      expect(retried.body.sweep).toEqual([]);
+      expect(period(retried.body)).toMatchObject({ state: "issued", reportId: listed.reportId });
+      expect(await stored()).toBe(1);
+    } finally {
+      expect((await call("chair", "POST", `${impact}/releases`, { reason: "Test case only" })).status).toBe(200);
+    }
+  });
+
   it("stops the remaining copies when the data provider withdraws before delivery", async () => {
     const scheduleId = await create(), { reportId } = period((await issue(scheduleId)).body);
     await release(reportId);

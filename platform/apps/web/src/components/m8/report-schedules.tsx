@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { cashCall } from "@/lib/m8/authorized-cash";
-import { AUDIENCE, explain, idList, scheduleResponse, schedulesResponse, type Schedule } from "@/lib/m8/institutional-reports";
+import { AUDIENCE, explain, idList, scheduleResponse, schedulesResponse, sweepSummary, type Schedule } from "@/lib/m8/institutional-reports";
 import { StatePanel } from "./state-panel";
 import { usePost } from "./use-report-post";
 
@@ -12,7 +12,7 @@ const PERIOD: Record<Schedule["periods"][number]["state"], string> = { issued: "
 const NOTES: Record<string, string> = { late: "issued late", backfill: "issued after the next month was due", snapshot_changed: "the data changed", empty_period: "no data in this month" };
 const at = (iso: string, zone: string) => new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: zone }).format(new Date(iso));
 
-/** Month-end reports for one project (#1554). Nothing here runs by itself: a person issues each month from an approved run. */
+/** Month-end reports for one project (#1554). A person issues a month from an approved run, or asks for the due months that exactly one approved run covers. Nothing runs on a timer yet. */
 export function ReportSchedules({ projectId, onOpen }: { projectId: string; onOpen: (reportId: string) => void }) {
   const base = `/v1/projects/${encodeURIComponent(projectId)}/report-schedules`, post = usePost();
   const [schedules, setSchedules] = useState<Schedule[]>([]), [error, setError] = useState(""), [message, setMessage] = useState(""), [busy, setBusy] = useState(false);
@@ -24,8 +24,9 @@ export function ReportSchedules({ projectId, onOpen }: { projectId: string; onOp
     setBusy(false);
     if (!result.ok) return setError(result.error);
     const next = result.data, refused = next.refused ?? [];
+    const said = next.sweep ? `${done} ${sweepSummary(next.sweep)}` : done;
     setSchedules(all => all.some(s => s.scheduleId === next.scheduleId) ? all.map(s => s.scheduleId === next.scheduleId ? next : s) : [...all, next]);
-    setMessage(refused.length ? `${done} No copy for ${refused.map(r => `${r.recipientId}: ${explain(r.reason)}`).join(" ")}` : done);
+    setMessage(refused.length ? `${said} No copy for ${refused.map(r => `${r.recipientId}: ${explain(r.reason)}`).join(" ")}` : said);
   }
   const submit = (work: (form: FormData) => Promise<void>) => (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); void work(new FormData(event.currentTarget)); };
   const create = (form: FormData) => send(base, { audience: field(form, "audience"), reviewerIds: idList(field(form, "reviewers")), approvalsRequired: idList(field(form, "reviewers")).length, dissent: "blocks", firstPeriod: field(form, "first"), timeZone: field(form, "zone"), localTime: field(form, "time"),
@@ -34,11 +35,12 @@ export function ReportSchedules({ projectId, onOpen }: { projectId: string; onOp
 
   return <section className="card col" aria-labelledby="report-schedules" style={{ minWidth: 0 }}>
     <h2 className="b" id="report-schedules">Month-end reports</h2>
-    <p className="sm mu">Nothing is issued or emailed by itself. Each month needs an approved run, a review of the report and an approved copy for each reader.</p>
+    <p className="sm mu">Nothing is issued on a timer or emailed. Each month needs an approved run, a review of the report and an approved copy for each reader.</p>
     <div role="alert">{error && <StatePanel title="Not done" tone="error">{explain(error)}</StatePanel>}</div>
     <p role="status" className="sm">{message}</p>
     {schedules.map(schedule => { const { terms } = schedule, path = `${base}/${schedule.scheduleId}`; return <article key={schedule.scheduleId} className="col" aria-label={`${AUDIENCE[terms.audience] ?? terms.audience} schedule`}>
       <p className="sm"><b>{AUDIENCE[terms.audience] ?? terms.audience}</b> · last working day of the month at {terms.localTime}, {terms.timeZone} · {terms.recipients.length} {terms.recipients.length === 1 ? "reader" : "readers"} · version {schedule.version}{terms.paused && <b> · Paused</b>}</p>
+      {schedule.periods.some(p => p.state === "due") && <button type="button" className="btn s wrap" disabled={busy} onClick={() => void send(`${path}/due-periods`, undefined, "Due months checked.")}>Prepare due months that one approved run covers</button>}
       <ul className="sm col" aria-label="Months">{schedule.periods.map(p => <li key={p.period} className="col" data-testid={`period-${p.period}`}>
         <span><b>{p.period}</b> · {PERIOD[p.state]}{p.dueAt && p.state !== "issued" && <> · due {at(p.dueAt, terms.timeZone)}</>}{p.notes.length > 0 && <> · {p.notes.map(n => NOTES[n] ?? n).join(", ")}</>}{p.report && <> · version {p.report.revision} · {p.report.status === "released" ? "Released" : "Not released"}</>}</span>
         {p.report && <>

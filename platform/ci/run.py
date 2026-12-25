@@ -245,6 +245,7 @@ POSTGRES_LIVE_CASES = {
         "refuses holidays that fill a month, and lists schedules whose report was deleted",
         "stops a period on a recorded error and delivers the corrected version again",
         "refuses a direct writer who issues a period twice or names another report",
+        "sweeps a due period only when exactly one approved run covers it, once however many sweepers ask",
         "stops the remaining copies when the data provider withdraws before delivery",
     )),
     "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (

@@ -1,6 +1,6 @@
 // Recurring institutional reports (#1554), on the stored report records. A schedule says when a period's report is due, who reviews it
-// and who gets which figures. Nothing runs by itself and nothing is emailed: a person issues each period from an approved run that covers
-// it, and every report and copy still needs its own review.
+// and who gets which figures. Nothing is emailed. A person issues a period from an approved run that covers it, or a sweep issues every
+// due period that exactly one approved run covers. Nothing calls the sweep on a timer yet. Every report and copy still needs its own review.
 import { randomUUID } from "node:crypto";
 import type { MemoryStore, ReportRecordRow } from "@gefi/db";
 import { canonical, digest, Id } from "@gefi/schemas/domain/common";
@@ -41,7 +41,11 @@ export type ScheduleCore<T extends Tx> = {
   view(tx: T, projectId: string, reportId: string): Promise<ReportView>;
   issue(tx: T, projectId: string, key: string, inputHash: string, request: z.infer<typeof ReportRequest>): Promise<{ reportId: string; subjectDigest: string; manifestDigest: string; sourceDigest: string; dataAsOf: string; periodFrom: string; periodTo: string }>;
   copy(tx: T, projectId: string, reportId: string, key: string, inputHash: string, request: z.infer<typeof CopyRequest>): Promise<void>;
+  /** Approved, unheld runs in the project that cover the whole month. */
+  covering(tx: T, projectId: string, period: string): Promise<{ runId: string; cashReviewId: string }[]>;
 };
+/** What one sweep did with one due period. Only `issued` wrote anything. */
+export type SweepOutcome = { period: string; outcome: "issued" | "already_issued" | "no_approved_run" | "several_approved_runs" | "refused"; reportId?: string; reason?: string; candidates?: { runId: string; cashReviewId: string }[] };
 
 const shift = (period: string, months: number) => { const [year, month] = period.split("-").map(Number) as [number, number]; return new Date(Date.UTC(year, month - 1 + months, 1)).toISOString().slice(0, 7); };
 /** At most this many periods are listed. Older ones stay in the history. */
@@ -98,7 +102,7 @@ export function reportScheduleMethods<T extends Tx>(core: ScheduleCore<T>) {
     }
     return { scheduleId, projectId, version: versions.length, terms, periods: periods.slice(-LISTED).reverse(),
       versions: versions.map(({ row, record }, i) => ({ version: i + 1, reason: record.reason, paused: record.terms.paused, changedBy: row.actorId, at: row.createdAt.toISOString() })),
-      limitations: ["Nothing runs by itself and nothing is emailed. A person issues each period."] };
+      limitations: ["Nothing is emailed, and nothing calls the due-period sweep on a timer yet. A person issues a period, or asks for the sweep."] };
   }
 
   /** One keyed change to a schedule. The same key and input returns the current view and writes nothing. */
@@ -110,7 +114,7 @@ export function reportScheduleMethods<T extends Tx>(core: ScheduleCore<T>) {
     });
   }
 
-  return {
+  const methods = {
     createSchedule(principal: Principal, projectId: string, key: string, raw: unknown) {
       const terms = ScheduleTerms.parse(raw);
       return core.inProject(principal, projectId, "write", async tx => {
@@ -165,6 +169,31 @@ export function reportScheduleMethods<T extends Tx>(core: ScheduleCore<T>) {
         await core.append(tx, projectId, scheduleId, key, inputHash, { kind: "occurrence", outcome: input.period, subjectDigest: made.subjectDigest, record: { period: input.period, version: versions.length, backfill: input.backfill, reportId: made.reportId, facts } satisfies OccurrenceRecord });
       });
     },
+    /** The automatic part of a schedule. Each due period gets its own transaction. A period is issued only when exactly one approved,
+     * unheld run covers it: choosing between scenarios is a person's call, and so is a missed period, which needs a backfill. A retry with
+     * the same key, or a second sweeper, writes nothing more, because each period is issued under its own derived key and at most once. */
+    async issueDuePeriods(principal: Principal, projectId: string, scheduleId: string, key: string) {
+      if (!/^[A-Za-z0-9:_-]{1,120}$/.test(key)) throw new Error("idempotency_key_required");
+      const listed = await core.inProject(principal, projectId, "write", tx => view(tx, projectId, scheduleId)), sweep: SweepOutcome[] = [];
+      for (const { period } of [...listed.periods].reverse().filter(p => p.state === "due")) {
+        const chosen = await core.inProject(principal, projectId, "write", async tx => {
+          const issued = issuesOf(await core.verified(tx.state, projectId, scheduleId, "schedule")).find(i => i.record.period === period);
+          if (issued) return { period, outcome: "already_issued", reportId: issued.record.reportId } satisfies SweepOutcome;
+          const candidates = await core.covering(tx, projectId, period);
+          return candidates.length === 1 ? candidates[0]! : { period, outcome: candidates.length ? "several_approved_runs" : "no_approved_run", candidates } satisfies SweepOutcome;
+        });
+        if ("outcome" in chosen) { sweep.push(chosen); continue; }
+        try {
+          const after = await methods.issuePeriod(principal, projectId, scheduleId, `${key}:${period}`, { period, ...chosen, backfill: false });
+          sweep.push({ period, outcome: "issued", reportId: after.periods.find(p => p.period === period)!.reportId! });
+        } catch (error) {
+          const reason = (error as Error).message;
+          if (!/^(report_[a-z_]+|independent_current_reviewers_required|idempotency_conflict)$/.test(reason)) throw error;
+          sweep.push({ period, outcome: "refused", reason });
+        }
+      }
+      return { ...await core.inProject(principal, projectId, "read", tx => view(tx, projectId, scheduleId)), sweep };
+    },
     /** Prepare each reader's copy of a released period. Each still needs a reviewer's approval. One refused reader stops nobody else. */
     preparePeriodCopies(principal: Principal, projectId: string, scheduleId: string, period: string, key: string) {
       return core.inProject(principal, projectId, "write", async tx => {
@@ -183,4 +212,5 @@ export function reportScheduleMethods<T extends Tx>(core: ScheduleCore<T>) {
       });
     },
   };
+  return methods;
 }

@@ -387,6 +387,18 @@ export function institutionalReportMethods(core: ReportCore) {
       return { reportId, subjectDigest, manifestDigest: record.manifestDigest, sourceDigest: record.sourceDigest, dataAsOf: record.definition.cutoff, periodFrom: record.definition.periodFrom, periodTo: record.definition.periodTo };
     },
     copy: async (tx, projectId, reportId, key, inputHash, request) => append(tx, projectId, reportId, key, inputHash, await composeCopy(tx, await verified(tx.state, projectId, reportId), CopyRequest.parse(request))),
+    /** Every approved review of a run in this project that covers the whole month and is not held. Checked the same way an issue checks it. */
+    async covering(tx, projectId, period) {
+      const held = heldRunDigests(tx.state, tenant, projectId), found: { runId: string; cashReviewId: string }[] = [];
+      const reviews = tx.state.cashReviews.filter(r => r.organizationId === tenant && r.projectId === projectId).sort((a, b) => a.runId.localeCompare(b.runId) || a.id.localeCompare(b.id));
+      for (const review of reviews) {
+        const source = await core.source(tx.state, projectId, review.runId, review.id);
+        if (!source.ok || held.has(source.sha256)) continue;
+        const { result } = CashFlowArtifactV1.parse(JSON.parse(source.content));
+        if (result.startDate.slice(0, 7) <= period && dayBefore(result.endExclusive).slice(0, 7) >= period) found.push({ runId: review.runId, cashReviewId: review.id });
+      }
+      return found;
+    },
   });
 
   return {
