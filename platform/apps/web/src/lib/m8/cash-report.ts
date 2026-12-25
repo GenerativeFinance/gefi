@@ -149,8 +149,8 @@ export async function checkSavedCashReport(
   const { currency, minorDigits } = report.result;
   const show = (item: unknown, key: string) => {
     if (item === ABSENT) return "Not present";
-    if (Array.isArray(item)) return `A list of ${item.length}`;
-    if (isGroup(item)) return `A group of ${Object.keys(item).length} fields`;
+    if (Array.isArray(item)) return `A list of ${item.length} ${item.length === 1 ? "item" : "items"}`;
+    if (isGroup(item)) return `A group of ${Object.keys(item).length} ${Object.keys(item).length === 1 ? "field" : "fields"}`;
     // A canonical 64-bit amount is shown as money beside its exact text; anything else is shown as it is.
     if (key.endsWith("Minor") && typeof item === "string" && /^(0|-?[1-9]\d{0,18})$/.test(item))
       return `${formatMinor(item, minorDigits, currency)} (${item})`;

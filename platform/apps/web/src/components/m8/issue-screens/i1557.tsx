@@ -1601,10 +1601,10 @@ function View({ v }: { v: Values }) {
                         sequence, previousHash, event_missing, event_changed, head_missing
                         <br />
                         <span style={st.muted}>
-                          On main since pull request #1864, numbered activity record. Events recorded since then have a number
-                          and a link. Older events have neither: their count and one fingerprint for all of them are kept. GET
-                          /v1/audit leaves out the numbers and links, so a page cannot show them. The check is a tool for
-                          operators.
+                          On main since pull request #1864, numbered activity record. Events recorded after its database change
+                          is applied have a number and a link. Older events have neither: their count and one fingerprint for
+                          all of them are kept. GET /v1/audit leaves out the numbers and links, so a page cannot show them. The
+                          check is a tool for operators.
                         </span>
                       </li>
                       <li style={st.logEntry}>

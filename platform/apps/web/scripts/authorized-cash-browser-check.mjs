@@ -56,6 +56,7 @@ try {
     await page.goto(base + "/reviews");
     await page.getByRole("link", { name: "Review and export an authorized cash result" }).click();
     await page.waitForURL(/\/reviews\/cash$/);
+    await page.getByText(/attests the exact recorded result bytes only\..*does not approve a report, memo or funding application\./s).waitFor();
     await region().getByLabel("Authorized project").selectOption(ids.project);
     await region().getByLabel("Returned model version").selectOption(ids.versionId);
     await region().getByRole("status").filter({ hasText: "Exact cash available" }).waitFor();
@@ -98,7 +99,37 @@ try {
       await region().getByRole("button", { name: "Record decision" }).click();
       await page.getByRole("status").filter({ hasText: "Decision recorded" }).waitFor();
       actions.push(`${who}: approved (fixture identity)`);
-      if (index === 0) await region().getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
+      if (index === 0) {
+        await region().getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
+        // #1551: the first approver loses project access while the second has not decided. The owner stops counting the approval.
+        const listed = region().getByRole("list", { name: "Reviews of this run" }).getByRole("button");
+        await api.revokeGrant(ids.reviewerOne);
+        actor = "owner";
+        await listed.click();
+        await region().getByTestId("review-status").filter({ hasText: "Pending · an approval is recorded and not counted now, and 1 assigned reviewer has not decided" }).waitFor();
+        const short = (await region().getByTestId("review-not-counted").innerText()).replace(/\s+/g, " ");
+        assert.ok(short.includes(`The service does not count this reviewer now: ${ids.reviewerOne}. It does not say why.`), short);
+        assert.match(short, /Approval cannot complete while a recorded decision is not counted.*so that the decision counts again, or request a new review\./);
+        assert.match(await region().getByRole("list", { name: "Assigned reviewers" }).innerText(), /approve \(not counted: authority no longer current\) · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · Matches inputs \(reviewerOne\)/);
+        // The undecided reviewer keeps the form, which says a condition is not enforced; leaving it with text asks first.
+        const fieldset = region().getByRole("group", { name: /^Record your decision/ });
+        assert.equal(await fieldset.getAttribute("aria-describedby"), "cash-decision-limits");
+        assert.match(await region().locator("#cash-decision-limits").innerText(), /Approve is unconditional\. This service has no conditional approval.*do not approve yet\./s);
+        await region().getByLabel("Decision reason").fill("Half a reason");
+        await region().getByRole("button", { name: "Request a new review" }).click();
+        const discard = page.getByRole("dialog", { name: "Discard the text you have not sent?" });
+        await discard.waitFor();
+        await page.keyboard.press("Escape");
+        assert.equal(await region().getByLabel("Decision reason").inputValue(), "Half a reason");
+        await region().getByLabel("Decision reason").fill("");
+        // The state reverses when access is restored: the recorded approval counts again.
+        await api.restoreGrant(ids.reviewerOne);
+        await listed.click();
+        await region().getByTestId("review-status").filter({ hasText: "Pending · awaiting assigned reviewers" }).waitFor();
+        assert.equal(await region().getByTestId("review-not-counted").count(), 0);
+        assert.equal(await region().getByRole("button", { name: "Request a new review" }).count(), 0);
+        actions.push("reviewerOne: grant revoked after approving → approval named as not counted, decision form kept, new review offered; grant restored → counted again");
+      }
     }
     await region().getByTestId("review-status").filter({ hasText: "Approved" }).waitFor();
 

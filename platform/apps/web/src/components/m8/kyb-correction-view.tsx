@@ -3,7 +3,7 @@
 import { readKybCorrections, type KybCorrections } from "@/lib/m8/kyb-correction-view";
 import { REGISTER_STUDY_STATES } from "@/lib/site/model-evidence";
 
-const wrap = { whiteSpace: "normal", verticalAlign: "top" } as const;
+const wrap = { whiteSpace: "normal", verticalAlign: "top", overflowWrap: "normal", wordBreak: "normal" } as const;
 const caption = { textAlign: "left", padding: "8px 10px" } as const;
 const REPOSITORY = "https://github.com/GenerativeFinance/gefi/blob/main/platform";
 

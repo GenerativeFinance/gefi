@@ -20,11 +20,13 @@ export function GovernanceNewReviewForm({ record, onOutcome }: {
   const [outcome, setOutcome] = useState<NewReviewOutcome | null>(null);
   const result = useRef<HTMLDivElement>(null);
   const reasonField = useRef<HTMLTextAreaElement>(null);
+  // The route has no idempotency key, so a second send would create a second review. State alone can lag a fast repeat.
+  const sending = useRef(false);
   useEffect(() => { if (outcome) result.current?.focus(); }, [outcome]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || sending.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const request = newReviewRequest(record, {
@@ -35,6 +37,7 @@ export function GovernanceNewReviewForm({ record, onOutcome }: {
       form.querySelector<HTMLElement>(`[name="${request.field}"]`)?.focus();
       return;
     }
+    sending.current = true;
     setInvalid(null);
     setOutcome(null);
     setBusy(true);
@@ -50,6 +53,7 @@ export function GovernanceNewReviewForm({ record, onOutcome }: {
     } catch {
       answered = newReviewOutcome(review.id, request.body, null, null);
     }
+    sending.current = false;
     setBusy(false);
     if (answered.tone !== "recorded") setOutcome(answered);
     onOutcome(answered);

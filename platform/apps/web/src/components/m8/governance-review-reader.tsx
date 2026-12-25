@@ -342,10 +342,18 @@ export function GovernanceReviewReader() {
     };
   }, [openReview]);
 
+  // Whether the request form is on the page now. A re-read after another action can remove it while its request is in flight.
+  const requestFormShown = useRef(false);
+  useEffect(() => { requestFormShown.current = view?.phase === "loaded" && offersNewReview(view.record); }, [view]);
+
   /** Open a confirmed new review by an ordinary read, or report a late answer without leaving the record now open. */
   function settleRequest(owner: number, result: NewReviewOutcome) {
     const late = owner !== generation.current;
-    if (late && result.tone !== "refused") {
+    if (!late && !result.reviewId && !requestFormShown.current) {
+      // The form that would have shown this answer is gone, so the answer is kept here instead of being dropped.
+      setLateRequest({ ...result, action: "request", message: "This answers the new review request you sent before this record changed. " + (result.tone === "refused" ? result.message
+        : "The service did not confirm it. A new review may or may not have been recorded, and this service has no list of reviews to check.") });
+    } else if (late && result.tone !== "refused") {
       setLateRequest({ ...result, action: "request", message: "This answers a request you sent from another record. " + (result.tone === "recorded" ? result.message
         : "The service did not confirm it. A new review may or may not have been recorded, and this service has no list of reviews to check.") });
     } else if (!late && result.reviewId) {

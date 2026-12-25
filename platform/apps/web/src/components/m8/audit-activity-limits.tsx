@@ -26,7 +26,7 @@ export function AuditActivityLimits() {
         An operator can check the event records in the PostgreSQL store, outside this app. This page does not show whether or when that was done. The check has limits:
       </p>
       <ul className="sm col" style={{ ...list, gap: 6 }}>
-        <li>It finds events removed from the end, or a record chain rewritten from some event on, only when it is compared with an earlier saved report.</li>
+        <li>It finds events removed from the end, or a record chain rewritten from some event on, only when it is compared with an earlier saved report that covered those events.</li>
         <li>It does not show that every action was recorded, or who made a change.</li>
       </ul>
       <p className="sm"><a href={CHAIN_DOC} style={target}>Read how the operator check works</a></p>

@@ -32,7 +32,9 @@
       "package_script": [
         "test:admin-casework-browser"
       ],
-      "needs": [],
+      "needs": [
+        "WEB_TEST_READINESS_STATE"
+      ],
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-01",
@@ -518,6 +520,19 @@
       "last_true_pass": null
     },
     {
+      "script": "document-export-browser-check.mjs",
+      "package_script": [
+        "test:document-export-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "evaluation-coverage-browser-check.mjs",
       "package_script": [
         "test:evaluation-coverage-browser"
@@ -898,6 +913,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-04",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "kyb-correction-browser-check.mjs",
+      "package_script": [
+        "test:kyb-correction-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-13",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -1507,6 +1535,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-07",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "report-figures-browser-check.mjs",
+      "package_script": [
+        "test:report-figures-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-13",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null

@@ -1961,7 +1961,7 @@ function View({ v }: { v: Values }) {
                           </span>
                         </li>
                         <li style={st.logEntry}>
-                          <strong>Where this page differs from the proposed code</strong>
+                          <strong>Where this page differs from that code</strong>
                           <br />
                           None yet
                           <br />

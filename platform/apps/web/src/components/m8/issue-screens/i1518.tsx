@@ -2190,7 +2190,8 @@ function View({ v }: { v: Values }) {
                       </button>
                     </div>
                     <p id="h11518" style={st.tinyMuted}>
-                      Not possible on this page. On main, an owner or administrator can remove a member through the API (#2054).
+                      Not built for a whole organisation. On main, an owner or administrator can remove one member at a time
+                      through the API (#2054). No page calls it.
                     </p>
                   </div>
                   <div style={st.stack6min}>
