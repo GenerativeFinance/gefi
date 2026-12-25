@@ -63,12 +63,20 @@ try {
       await recipient.fill(subject);
       await button.focus();
       await page.keyboard.press("Enter");
-      await page.waitForFunction(() => document.getElementById("document-form-feedback")?.textContent !== "" || !!document.querySelector('section[role="alert"]'));
+      // An earlier notice may still be on the page, so wait for this request itself, then for its own outcome.
+      const files = downloads.length;
+      for (let tries = 0; exports.length === before && tries < 100; tries += 1) await page.waitForTimeout(50);
       assert.equal(exports.length, before + 1, "exactly one export request");
+      for (let tries = 0; tries < 200; tries += 1) {
+        if (downloads.length > files || await page.locator('section[role="alert"]').count()) break;
+        await page.waitForTimeout(50);
+      }
       await page.waitForFunction(() => {
         const status = document.getElementById("document-form-feedback")?.textContent ?? "";
         return status.startsWith("Downloaded") || !!document.querySelector('section[role="alert"]');
       });
+      await page.waitForTimeout(150);
+      assert.equal(exports.length, before + 1, "exactly one export request");
     }
 
     // 1. No newer revision: the notice names the recipient the request was sent for, and focus moves to it.
