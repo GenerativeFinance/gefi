@@ -58,7 +58,7 @@ const TENANT = [
   "GET /v1/projects/:projectId/model-registry/:versionId/runs",
   "GET /v1/projects/:projectId/jobs/:jobId/observations", "POST /v1/projects/:projectId/jobs/:jobId/observations",
   "POST /v1/projects", "POST /v1/projects/:projectId/archive", "GET /v1/projects/:projectId/grants",
-  "PUT /v1/projects/:projectId/grants/:userId", "POST /v1/projects/:projectId/grants/:userId/revocations",
+  "PUT /v1/projects/:projectId/grants/:userId", "POST /v1/projects/:projectId/grants/:userId/revocations", "POST /v1/access-reviews",
   "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
   "POST /v1/federation/rounds", "GET /v1/federation/rounds/:roundId", "POST /v1/federation/rounds/:roundId/updates",
   "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/federation/rounds/:roundId/proofs/verify",

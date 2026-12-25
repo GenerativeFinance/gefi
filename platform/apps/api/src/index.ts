@@ -5,6 +5,7 @@ import { registerProjectNameRoutes } from "./project-names.js";
 import { registerProjectRoutes } from "./project-routes.js";
 import { registerModelVersionRoutes } from "./model-version-routes.js";
 import { registerProjectGrantRoutes } from "./project-grant-routes.js";
+import { registerAccessReviewRoutes } from "./access-review.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import { registerCashRoutes } from "./cash-routes.js";
@@ -359,6 +360,7 @@ export function createApp(
   registerProjectNameRoutes(app);
   registerProjectRoutes(app);
   registerProjectGrantRoutes(app);
+  registerAccessReviewRoutes(app);
   registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---

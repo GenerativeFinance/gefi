@@ -57,6 +57,10 @@ RESTORE_AUDIT_CHAIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}
 docker exec "$container" createdb -U gefi gefi_project_admin_test
 TEST_PROJECT_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_project_admin_test" \
   run_suite postgres-project-administration tests/project-administration.test.ts
+# #1517 periodic access review over two organisations with similarly named projects.
+docker exec "$container" createdb -U gefi gefi_access_review_test
+TEST_ACCESS_REVIEW_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_access_review_test" \
+  run_suite postgres-access-review tests/access-review.test.ts
 # #1522 job outbox: duplicate and lost deliveries, expiry and redrive, cancellation against completion at twenty points.
 docker exec "$container" createdb -U gefi gefi_job_dispatch_test
 TEST_JOB_DISPATCH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_job_dispatch_test" \
