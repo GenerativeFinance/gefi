@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-23",
+  "replay": {
+    "schema": "gefi.replay-record.v1",
+    "inventory": "sha256:6487e18292bc1f7182df746a9430d8f727c5871fc9728e1fbc95a0a3bb2fe2bc",
+    "sourceRevision": "36c368edfcb953f20601a62da2d8d3f245a7936e",
+    "driver": "sha256:095d0b6afc6533cbddab16464eccaa8b191210fecbd46fdbc6b616252f11a1da",
+    "environment": {
+      "python": "3.12.16",
+      "libc": "glibc 2.36",
+      "compiler": "GCC 12.2.0",
+      "machine": "x86_64"
+    },
+    "network": {
+      "interfaces": {
+        "lo": [
+          0,
+          0
+        ]
+      },
+      "attempt": "OSError: [Errno 101] Network is unreachable"
+    },
+    "fixtures": [
+      {
+        "id": "runway",
+        "class": "exact",
+        "expected": "sha256:b6d35b707d10f3c56381189bc08da14cb94658351d03659ac673fc4ae5a508f1",
+        "output": "sha256:b6d35b707d10f3c56381189bc08da14cb94658351d03659ac673fc4ae5a508f1",
+        "bytesEqual": true,
+        "label": "exact"
+      },
+      {
+        "id": "monte-carlo",
+        "class": "tolerance",
+        "expected": "sha256:454d0bd71b5610794b27ea4a6e49de870b3f711435d09d7d6a28a2cb95ea4bb0",
+        "output": "sha256:454d0bd71b5610794b27ea4a6e49de870b3f711435d09d7d6a28a2cb95ea4bb0",
+        "bytesEqual": true,
+        "checks": [
+          {
+            "limit": 1.1732138288262086,
+            "path": [
+              "terminal",
+              0,
+              "terminalMean"
+            ],
+            "reference": 105.12710963760242,
+            "value": 105.11418508593941,
+            "difference": 0.01292455166300499,
+            "within": true
+          },
+          {
+            "limit": 264.69126221271847,
+            "path": [
+              "terminal",
+              0,
+              "terminalSecondMoment"
+            ],
+            "reference": 11502.737988572273,
+            "value": 11498.856091156822,
+            "difference": 3.8818974154510215,
+            "within": true
+          }
+        ],
+        "label": "within_registered_tolerance"
+      },
+      {
+        "id": "service-schema",
+        "class": "exact",
+        "expected": "sha256:58aa1767d8ac1a1c594accb3449cc6cd934b0f9c4e5b218db7b0308e9090f56d",
+        "output": "sha256:58aa1767d8ac1a1c594accb3449cc6cd934b0f9c4e5b218db7b0308e9090f56d",
+        "bytesEqual": true,
+        "label": "exact"
+      }
+    ],
+    "accepted": true,
+    "authorizesProduction": false
+  },
+  "refusals": [
+    {
+      "case": "missing-wheel",
+      "refusal": "object_missing",
+      "ranAnything": false
+    },
+    {
+      "case": "changed-wheel",
+      "refusal": "object_changed",
+      "ranAnything": false
+    },
+    {
+      "case": "changed-layer",
+      "refusal": "object_changed",
+      "ranAnything": false
+    },
+    {
+      "case": "changed-inventory",
+      "refusal": "signature_invalid",
+      "ranAnything": false
+    }
+  ],
+  "archive": {
+    "objects": 33,
+    "bytes": 183452715,
+    "wheels": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "click": "8.5.1",
+      "fastapi": "0.168.4",
+      "h11": "0.16.0",
+      "idna": "3.22",
+      "numpy": "2.5.5",
+      "opentelemetry-api": "1.45.3",
+      "polars": "2.2.0",
+      "polars-runtime-32": "2.2.0",
+      "pyarrow": "27.0.0",
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "starlette": "1.11.2",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "uvicorn": "0.58.0"
+    },
+    "baseImage": "sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+  },
+  "seconds": {
+    "capture": 15.2,
+    "replay": 9.6
+  }
+}

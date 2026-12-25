@@ -14,6 +14,21 @@ model execution, and institutional decisions.
 | Financial data and reporting (#1654) | Domain ledger balance and exact model/version report-lineage readback | Financial controller or report evidence owner |
 | Federation, security and platform (#1655) | Separately granted subroles for privacy-accounting readback, verification-status readback, infrastructure binding review, and secure-review receipt readback | Privacy, verification, platform or security owner |
 
+### Policy versions
+
+A policy is one closed tool table with a digest that every receipt records. Version 1 is the 12 tools above. Version 2,
+the current one, keeps them and adds the 14 methods in `../specialist_methods/`:
+
+| Role | Added with a domain method reference | Added with an exact model/version reference |
+| --- | --- | --- |
+| Corporate finance | `capital-cost`, `enterprise-value` | `cash-conversion` |
+| Quant, derivatives and econometrics | `vintage-panel`, `split-leakage` | `option-price`, `calibrate-volatility` |
+| Portfolio and risk | `scenario-tail` | `minimum-variance`, `stress-loss` |
+| Financial data and reporting | `schema-check`, `vintage-match`, `journal-check` | `report-provenance` |
+
+A published version never changes, because retained studies pin its digest. To add or change a tool, add a version. The
+caller selects the policy; a request cannot. To roll back, make the earlier version current again.
+
 `dispatch.Grant` comes from a trusted local caller and contains a pinned
 repository revision, allowed role and subrole pairs, and permitted model
 identities and versions. Request data has no authority to change that grant.
