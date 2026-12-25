@@ -130,7 +130,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     await sql.unsafe(`do $$ declare c record; begin
       for c in select conrelid::regclass as t, conname from pg_constraint where contype = 'c' and connamespace = 'public'::regnamespace
       loop execute format('alter table %s drop constraint %I', c.t, c.conname); end loop; end $$`);
-    const columns = await sql<{ table: string; column: string; type: string }[]>`select c.table_name as table, c.column_name as column, c.udt_name as type
+    const columns = await sql<{ table: string; column: string; type: string; identity: boolean }[]>`select c.table_name as table, c.column_name as column, c.udt_name as type, c.is_identity = 'YES' as identity
       from information_schema.columns c join information_schema.tables t using (table_schema, table_name)
       where c.table_schema = 'public' and t.table_type = 'BASE TABLE' order by 1, c.ordinal_position`;
     const seeded = ["organizations", "users", "memberships", "audit_events"];
@@ -140,7 +140,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     await seed.begin(async tx => {
       await tx`set local session_replication_role = replica`;
       for (const org of [1, 2]) for (const [index, table] of tables.entries()) {
-        const own = columns.filter(row => row.table === table);
+        const own = columns.filter(row => row.table === table && !row.identity);
         const value = ({ column, type }: { column: string; type: string }) => {
           if (column === "organization_id") return id(org, 1);
           if (column === "model_id") return id(org, 1000 + tables.indexOf("models"));
@@ -150,10 +150,12 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
           if (table === "tool_changes" && column === "state") return "proposed";
           if (table === "budget_reservations" && column === "status" || table === "privacy_releases" && column === "state") return "reserved";
           if (table === "domain_jobs" && column === "body") return tx.json({ mark: `ORG${org}:${table}.${column}`, stage: "training" });
+          if (table === "domain_holdout_events" && column === "event") return "reserved";
           if (type === "uuid") return id(org, 9);
           if (type === "jsonb") return tx.json({ mark: `ORG${org}:${table}.${column}` });
           if (type === "_text") return [`ORG${org}:${table}.${column}`];
           if (type === "_uuid") return [id(org, 9)];
+          if (type === "date") return "2999-01-01";
           if (type === "timestamptz") return "2999-01-01T00:00:00Z";
           if (type === "bool") return true;
           return type === "text" ? `ORG${org}:${table}.${column}` : 1;
@@ -168,7 +170,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     const text = everything(folder);
     expect(text).not.toContain("ORG2");
     expect(text).not.toContain(id(2, 1).slice(0, 14));
-    const unmarked = ({ table, column }: { table: string; column: string }) => column === "id" || ["tool_changes.state", "budget_reservations.status", "privacy_releases.state"].includes(`${table}.${column}`);
+    const unmarked = ({ table, column }: { table: string; column: string }) => column === "id" || ["tool_changes.state", "domain_holdout_events.event", "budget_reservations.status", "privacy_releases.state"].includes(`${table}.${column}`);
     // Every marked value is in the package, except those the manifest says were held back.
     const missing = columns.filter(row => tables.includes(row.table) && ["text", "jsonb", "_text"].includes(row.type) && !unmarked(row) && !text.includes(`ORG1:${row.table}.${row.column}"`));
     const declared = columns.filter(row => {
@@ -178,9 +180,9 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     expect(missing).toEqual(declared);
     expect(manifest.openAtCutoff.map(row => row.item)).toEqual(["unfinished job", "unfinished federation operation", "unfinished federation effect",
       "unfinished payment operation", "subscription not cancelled", "proposed or approved change", "cash review without a decision",
-      "governance review without a decision", "privacy budget still reserved", "privacy release still reserved or possible", "member",
+      "governance review without a decision", "model release not settled", "holdout evaluation not closed", "privacy budget still reserved", "privacy release still reserved or possible", "member",
       "project grant in force", "data provider grant in force", "transport grant in force", "verifier admission in force", "browser session in force"]);
-    for (const { ids } of manifest.openAtCutoff) for (const found of ids) expect(found).toContain(id(1, 1).slice(0, 14));
+    for (const { ids } of manifest.openAtCutoff) for (const found of ids) if (!/^\d+$/.test(found)) expect(found).toContain(id(1, 1).slice(0, 14));
 
     // Once each of them is settled, only the member is left.
     await sql.begin(async tx => {
@@ -189,6 +191,8 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
         update billing_operations set state = 'completed'; update billing_subscriptions set state = 'canceled'; update tool_changes set state = 'cancelled';
         update domain_cash_review_decisions set review_id = (select id from domain_cash_reviews r where r.organization_id = domain_cash_review_decisions.organization_id);
         update governance_events set kind = 'decision.recorded', review_id = (select id from governance_reviews r where r.organization_id = governance_events.organization_id);
+        update domain_model_use_release_outcomes set release_id = (select id from domain_model_use_releases r where r.organization_id = domain_model_use_release_outcomes.organization_id);
+        update domain_holdout_events set event = 'retired';
         update budget_reservations set status = 'released'; update privacy_releases set state = 'cancelled';
         update domain_project_grants set revoked_at = now(); update domain_dataset_provider_grants set expires_at = now() - interval '1 second';
         update transport_dispatch_grants set expires_at = now() - interval '1 second'; update browser_sessions set revoked_at = now();

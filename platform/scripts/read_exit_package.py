@@ -241,7 +241,7 @@ def read(folder, expected=None):
             owner = row["id"] if name == "organizations" else row.get("organization_id", manifest["organizationId"])
             require(owner == manifest["organizationId"], f"row_of_another_organisation:{name}")
             require(not set(table["withheldColumns"]) & set(row), f"withheld_column_present:{name}")
-            column = held.pop((name, row["id"]), None)
+            column = held.pop((name, row.get("id")), None)
             require(column is None or column not in row, f"withheld_value_present:{name}")
         tables[name] = rows
     require(not held, "withheld_value_unknown")

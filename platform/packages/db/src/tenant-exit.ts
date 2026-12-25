@@ -14,7 +14,8 @@ export const EXIT_READER = "read_exit_package.py";
 const readerSource = fileURLToPath(new URL("../../../scripts/read_exit_package.py", import.meta.url));
 
 type Scope = "organization" | "self" | "membership" | "model" | "round";
-type Rule = { section: string; scope?: Scope; columns?: Record<string, string>; withheld?: { reason: string; alternative: string } };
+/** `key` lists the columns that name a row of a table without an `id` column, or whose `id` repeats across projects. */
+type Rule = { section: string; scope?: Scope; key?: string[]; columns?: Record<string, string>; withheld?: { reason: string; alternative: string } };
 
 const PERSONAL = "Personal data of an individual. Release needs the privacy decision in #1257.";
 const LEASE = "A credential for work in progress. It has no use after the exit.";
@@ -41,6 +42,18 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_model_versions: { section: "models" },
   domain_model_activations: { section: "models" },
   domain_model_activation_revocations: { section: "models" },
+  domain_model_definition_versions: { section: "models", key: ["project_id", "definition_id", "version"] },
+  domain_model_definition_reviews: { section: "models", key: ["seq"] },
+  domain_model_use_thresholds: { section: "models" },
+  domain_model_uses: { section: "models" },
+  domain_model_use_observations: { section: "models" },
+  domain_model_use_events: { section: "models" },
+  domain_model_use_releases: { section: "approvals" },
+  domain_model_use_release_outcomes: { section: "approvals" },
+  domain_holdout_studies: { section: "models", key: ["project_id", "id"] },
+  domain_holdout_events: { section: "models", key: ["seq"] },
+  domain_holdout_labels: { section: "models", withheld: { reason: "Sealed evaluation labels. Every read has to be recorded as a use of the holdout, and an export records none.",
+    alternative: "labels_sha256 in domain_holdout_studies, checked against the organisation's own copy of the labels." } },
   domain_datasets: { section: "datasets" },
   domain_dataset_policies: { section: "datasets" },
   domain_dataset_snapshots: { section: "datasets" },
@@ -112,6 +125,10 @@ const SCOPES: Record<Scope, string> = {
 /** A column with a name like this is refused until a rule withholds it, so a new secret column cannot slip into an export. */
 const SENSITIVE = /token|secret|password|credential|email|identity_subject|sign_in/;
 
+/** What names a row, and the order of rows. */
+const keys = (name: string) => (EXIT_TABLES[name].key ?? ["id"]).map(column => `t.${quoted(column)}`);
+const rowId = (name: string) => keys(name).map(column => `${column}::text`).join(" || '/' || ");
+
 /** What is still running, payable or able to act at the cutoff. Each condition is on the table's own row. */
 const OPEN: { item: string; table: string; where: string }[] = [
   { item: "unfinished job", table: "domain_jobs", where: "t.body->>'stage' is null or t.body->>'stage' not in ('completed','failed','canceled')" },
@@ -122,6 +139,9 @@ const OPEN: { item: string; table: string; where: string }[] = [
   { item: "proposed or approved change", table: "tool_changes", where: "t.state in ('proposed','approved')" },
   { item: "cash review without a decision", table: "domain_cash_reviews", where: "not exists (select 1 from domain_cash_review_decisions d where d.review_id = t.id)" },
   { item: "governance review without a decision", table: "governance_reviews", where: "not exists (select 1 from governance_events e where e.review_id = t.id and e.kind = 'decision.recorded')" },
+  { item: "model release not settled", table: "domain_model_use_releases", where: "not exists (select 1 from domain_model_use_release_outcomes o where o.release_id = t.id)" },
+  { item: "holdout evaluation not closed", table: "domain_holdout_events", where: `t.event = 'reserved' and not exists (select 1 from domain_holdout_events o where o.event = 'outcome'
+    and (o.organization_id, o.project_id, o.study_id, o.attempt_id) = (t.organization_id, t.project_id, t.study_id, t.attempt_id))` },
   { item: "privacy budget still reserved", table: "budget_reservations", where: "t.status = 'reserved'" },
   { item: "privacy release still reserved or possible", table: "privacy_releases", where: "t.state in ('reserved','possible')" },
   { item: "member", table: "memberships", where: "t.removed_at is null" },
@@ -248,7 +268,7 @@ async function writeTable(sql: Sql, folder: string, name: string, organizationId
   let rows = 0;
   try {
     // The database writes the JSON, so a number keeps every digit it was stored with.
-    const query = sql.unsafe<{ id: string; row: string }[]>(`select t.id::text as id, (to_jsonb(t) - $2::text[])::text as row ${from} order by t.id`,
+    const query = sql.unsafe<{ id: string; row: string }[]>(`select ${rowId(name)} as id, (to_jsonb(t) - $2::text[])::text as row ${from} order by ${keys(name).join(", ")}`,
       [organizationId, Object.keys(rule.columns ?? {})]);
     for await (const batch of query.cursor(500)) {
       let text = "";
@@ -314,8 +334,8 @@ export async function exportTenant(options: { url: string; organizationId: strin
       for (const name of Object.keys(EXIT_TABLES)) tables.push(await writeTable(sql, folder, name, organizationId, held));
       const openAtCutoff = [];
       for (const { item, table, where } of OPEN) {
-        const rows = await sql.unsafe<{ id: string }[]>(`select t.id::text as id from ${quoted(table)} t
-          where ${SCOPES[EXIT_TABLES[table].scope ?? "organization"]} and (${where}) order by t.id`, [organizationId]);
+        const rows = await sql.unsafe<{ id: string }[]>(`select ${rowId(table)} as id from ${quoted(table)} t
+          where ${SCOPES[EXIT_TABLES[table].scope ?? "organization"]} and (${where}) order by ${keys(table).join(", ")}`, [organizationId]);
         if (rows.length) openAtCutoff.push({ item, table, ids: rows.map(row => row.id) });
       }
       const [{ migrations }] = await sql<{ migrations: number }[]>`select count(*)::int as migrations from drizzle.__drizzle_migrations`;
