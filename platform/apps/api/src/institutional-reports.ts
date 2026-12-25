@@ -2,6 +2,7 @@
 // approved cash run, decided by several people, disclosed to one recipient at a time and corrected under review.
 // Every figure is recomputed from the stored result bytes on each use. Nothing here is emailed, published or paid.
 import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { CashReviewDecisionRow, CashReviewRow, CashRunRow, MemoryStore, ReportRecordRow } from "@gefi/db";
 import { canonical, digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
 import { approvalBlockers, emptyHandoffs, HandoffEvent, inbox, recordHandoff, type HandoffLog, type InboxItem, type Visibility } from "@gefi/schemas/domain/project-handoffs";
@@ -164,7 +165,7 @@ export function institutionalReportMethods(core: ReportCore) {
   }
   /** The one place that writes audit events, to move to the chained writer (#1864). No amount, label or reason is copied in. */
   const audit = (tx: { state: MemoryStore; actor: Principal; now: Date }, reportId: string, kind: string, payload: Record<string, unknown>) =>
-    tx.state.auditEvents.push({ id: randomUUID(), organizationId: tenant, actorId: tx.actor.userId, kind: `report.${kind}`, subjectType: "institutional_report", subjectId: reportId, payload, createdAt: tx.now });
+    appendAuditEvent(tx.state, { organizationId: tenant, actorId: tx.actor.userId, kind: `report.${kind}`, subjectType: "institutional_report", subjectId: reportId, payload, createdAt: tx.now });
 
   const priorWrite = (state: MemoryStore, actor: Principal, key: string, inputHash: string) => {
     const prior = state.reportRecords.find(row => row.organizationId === tenant && row.actorId === actor.userId && row.idempotencyKey === key);

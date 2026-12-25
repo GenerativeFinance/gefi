@@ -1,0 +1,364 @@
+{
+  "model": "GF-M32",
+  "module": "gefi_quant/vc_valuation.py",
+  "producerVersion": "vc-valuation-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Faults were written from the producer code before its tests were read. escapedBefore counts the faults that passed every test that loads this module before test_vc_valuation_escaped_faults.py was added.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "vc_valuation.py",
+      "old": "pre = post - investment",
+      "new": "pre = post - investment",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "comment-only",
+      "rule": "none: a comment changes the bytes, so a failure here is a digest pin",
+      "file": "vc_valuation.py",
+      "old": "from __future__ import annotations\n",
+      "new": "from __future__ import annotations\n# control\n",
+      "expectedFailingTests": [],
+      "acceptedEscape": "comment only: no rule changes"
+    },
+    {
+      "id": "same-day-exit",
+      "rule": "the exit is after the valuation date",
+      "file": "vc_valuation.py",
+      "old": "if end <= start:",
+      "new": "if end < start:",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_the_exit_is_after_the_valuation_date"
+      ]
+    },
+    {
+      "id": "policy-ignored",
+      "rule": "only the declared equity policy is supported",
+      "file": "vc_valuation.py",
+      "old": "config[\"equityPolicy\"] != \"enterprise_less_net_debt_floor_zero\"",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_undeclared_metric_and_equity_policies_are_refused"
+      ]
+    },
+    {
+      "id": "metric-basis-ignored",
+      "rule": "the metric basis is revenue or EBITDA",
+      "file": "vc_valuation.py",
+      "old": "config[\"metricBasis\"] not in (\"revenue\", \"ebitda\")",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_undeclared_metric_and_equity_policies_are_refused"
+      ]
+    },
+    {
+      "id": "zero-investment",
+      "rule": "the investment is positive",
+      "file": "vc_valuation.py",
+      "old": "if investment == 0:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_vc_valuation.VCTests.test_rate_units_timing_and_invalid_domains"
+      ]
+    },
+    {
+      "id": "multiple-scale",
+      "rule": "the exit multiple is in millionths",
+      "file": "vc_valuation.py",
+      "old": "Fraction(metric * multiple, 1_000_000)",
+      "new": "Fraction(metric * multiple, 100_000)",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation.VCTests.test_exit_equity_bridge_and_missing_valuations",
+        "test_vc_valuation.VCTests.test_hand_solved_ownership_and_return_cases",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_an_annual_rate_covers_fifty_years_and_no_more",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_an_annual_rate_is_above_minus_one_hundred_percent",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_exact_pre_money_is_post_money_less_the_investment",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_net_cash_adds_to_exit_equity",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_net_debt_above_enterprise_value_leaves_no_equity",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_no_exit_equity_is_reported_before_full_dilution",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_owning_the_whole_company_is_the_feasible_limit",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_post_money_rounds_half_to_even"
+      ]
+    },
+    {
+      "id": "net-debt-added",
+      "rule": "net debt is deducted from enterprise value",
+      "file": "vc_valuation.py",
+      "old": "enterprise - net_debt)",
+      "new": "enterprise + net_debt)",
+      "expectedFailingTests": [
+        "test_vc_valuation.VCTests.test_exit_equity_bridge_and_missing_valuations",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_net_cash_adds_to_exit_equity",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_net_debt_above_enterprise_value_leaves_no_equity",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_no_exit_equity_is_reported_before_full_dilution"
+      ]
+    },
+    {
+      "id": "net-debt-floored",
+      "rule": "net cash adds to equity value",
+      "file": "vc_valuation.py",
+      "old": "enterprise - net_debt)",
+      "new": "enterprise - max(0, net_debt))",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_net_cash_adds_to_exit_equity"
+      ]
+    },
+    {
+      "id": "no-equity-floor",
+      "rule": "exit equity is never negative",
+      "file": "vc_valuation.py",
+      "old": "max(Fraction(0), enterprise - net_debt)",
+      "new": "enterprise - net_debt",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_net_debt_above_enterprise_value_leaves_no_equity"
+      ]
+    },
+    {
+      "id": "simple-rate",
+      "rule": "the annual rate compounds",
+      "file": "vc_valuation.py",
+      "old": "Fraction(1_000_000 + rate, 1_000_000) ** (days // 365)",
+      "new": "1 + Fraction(rate, 1_000_000) * (days // 365)",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation.VCTests.test_hand_solved_ownership_and_return_cases",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "extra-year",
+      "rule": "compounding uses the whole years to exit",
+      "file": "vc_valuation.py",
+      "old": "** (days // 365)",
+      "new": "** (days // 365 + 1)",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation.VCTests.test_hand_solved_ownership_and_return_cases",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_an_annual_rate_is_above_minus_one_hundred_percent"
+      ]
+    },
+    {
+      "id": "partial-year-allowed",
+      "rule": "an annual rate needs whole 365-day years",
+      "file": "vc_valuation.py",
+      "old": "days % 365 or days > 365 * 50",
+      "new": "days > 365 * 50",
+      "expectedFailingTests": [
+        "test_vc_valuation.VCTests.test_rate_units_timing_and_invalid_domains"
+      ]
+    },
+    {
+      "id": "fifty-one-years",
+      "rule": "an annual rate covers at most 50 years",
+      "file": "vc_valuation.py",
+      "old": "days > 365 * 50",
+      "new": "days > 365 * 51",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_an_annual_rate_covers_fifty_years_and_no_more"
+      ]
+    },
+    {
+      "id": "rate-minus-100",
+      "rule": "the annual rate is above minus 100 percent",
+      "file": "vc_valuation.py",
+      "old": "-999_999, 10_000_000",
+      "new": "-1_000_000, 10_000_000",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_an_annual_rate_is_above_minus_one_hundred_percent"
+      ]
+    },
+    {
+      "id": "moic-daycount-ignored",
+      "rule": "a MOIC target has no day count",
+      "file": "vc_valuation.py",
+      "old": " and target[\"dayCount\"] == \"not_applicable\"",
+      "new": "",
+      "expectedFailingTests": [
+        "test_vc_valuation.VCTests.test_rate_units_timing_and_invalid_domains",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "fifty-one-rounds",
+      "rule": "at most 50 dilution rounds",
+      "file": "vc_valuation.py",
+      "old": "len(rounds) > 50",
+      "new": "len(rounds) > 51",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_fifty_dilution_rounds_and_no_more"
+      ]
+    },
+    {
+      "id": "same-day-rounds",
+      "rule": "dilution rounds are strictly ordered",
+      "file": "vc_valuation.py",
+      "old": "previous < when < end",
+      "new": "previous <= when < end",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_dilution_rounds_are_strictly_ordered_before_the_exit"
+      ]
+    },
+    {
+      "id": "round-on-exit",
+      "rule": "a dilution round is before the exit",
+      "file": "vc_valuation.py",
+      "old": "previous < when < end",
+      "new": "previous < when <= end",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_dilution_rounds_are_strictly_ordered_before_the_exit"
+      ]
+    },
+    {
+      "id": "round-order-lost",
+      "rule": "each round follows the previous one",
+      "file": "vc_valuation.py",
+      "old": "        previous = when\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_dilution_rounds_are_strictly_ordered_before_the_exit"
+      ]
+    },
+    {
+      "id": "dilution-adds",
+      "rule": "dilution compounds across rounds",
+      "file": "vc_valuation.py",
+      "old": "retention *= Fraction(1_000_000 - dilution, 1_000_000)",
+      "new": "retention -= Fraction(dilution, 1_000_000)",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation.VCTests.test_hand_solved_ownership_and_return_cases",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_the_dilution_path_shows_cumulative_retention"
+      ]
+    },
+    {
+      "id": "path-retention",
+      "rule": "the path shows retention after each round",
+      "file": "vc_valuation.py",
+      "old": "\"retention\": ratio(retention)})",
+      "new": "\"retention\": ratio(Fraction(1_000_000 - dilution, 1_000_000))})",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_the_dilution_path_shows_cumulative_retention"
+      ]
+    },
+    {
+      "id": "retention-ignored",
+      "rule": "post-money allows for future dilution",
+      "file": "vc_valuation.py",
+      "old": "post = exit_equity * retention / goal",
+      "new": "post = exit_equity / goal",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation.VCTests.test_hand_solved_ownership_and_return_cases",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "undefined-reason-swapped",
+      "rule": "the undefined reason names its cause",
+      "file": "vc_valuation.py",
+      "old": "\"no_exit_equity\" if exit_equity == 0 else \"full_future_dilution\"",
+      "new": "\"full_future_dilution\" if exit_equity == 0 else \"no_exit_equity\"",
+      "expectedFailingTests": [
+        "test_vc_valuation.VCTests.test_exit_equity_bridge_and_missing_valuations",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_net_debt_above_enterprise_value_leaves_no_equity",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_no_exit_equity_is_reported_before_full_dilution"
+      ]
+    },
+    {
+      "id": "full-dilution-reason",
+      "rule": "no exit equity takes precedence over full dilution",
+      "file": "vc_valuation.py",
+      "old": "\"no_exit_equity\" if exit_equity == 0 else",
+      "new": "\"no_exit_equity\" if retention != 0 else",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_no_exit_equity_is_reported_before_full_dilution"
+      ]
+    },
+    {
+      "id": "pre-money-on-post",
+      "rule": "pre-money is post-money less the investment",
+      "file": "vc_valuation.py",
+      "old": "pre = post - investment",
+      "new": "pre = post",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_exact_pre_money_is_post_money_less_the_investment"
+      ]
+    },
+    {
+      "id": "ownership-of-pre",
+      "rule": "current ownership is investment over post-money",
+      "file": "vc_valuation.py",
+      "old": "Fraction(investment) / post",
+      "new": "Fraction(investment) / (pre or 1)",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation.VCTests.test_hand_solved_ownership_and_return_cases",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_owning_the_whole_company_is_the_feasible_limit"
+      ]
+    },
+    {
+      "id": "exit-ownership-undiluted",
+      "rule": "exit ownership is after dilution",
+      "file": "vc_valuation.py",
+      "old": "ownership_at_exit = current * retention",
+      "new": "ownership_at_exit = current",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation.VCTests.test_hand_solved_ownership_and_return_cases",
+        "test_vc_valuation.VCTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "post-floor",
+      "rule": "post-money rounds half to even",
+      "file": "vc_valuation.py",
+      "old": "round_even(post.numerator, post.denominator)",
+      "new": "post.numerator // post.denominator",
+      "expectedFailingTests": [
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_post_money_rounds_half_to_even"
+      ]
+    },
+    {
+      "id": "full-ownership-infeasible",
+      "rule": "owning exactly the whole company is feasible",
+      "file": "vc_valuation.py",
+      "old": "if current <= 1 else",
+      "new": "if current < 1 else",
+      "expectedFailingTests": [
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_vc_valuation_escaped_faults.VcValuationEscapedFaults.test_owning_the_whole_company_is_the_feasible_limit"
+      ]
+    }
+  ],
+  "measured": "23 Dec 2026, Python 3.13, local, on main f6d2c1396 plus this change: every quant-engine test file that has the module loaded after it runs, or that starts a process.",
+  "escapedBefore": 13,
+  "detection": {
+    "behavioural": 28,
+    "pinOnly": 0,
+    "experimentOnly": 0,
+    "timeoutOnly": 0,
+    "acceptedEscapes": 0
+  }
+}

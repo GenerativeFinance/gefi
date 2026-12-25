@@ -111,6 +111,10 @@ export type MemoryAudit = {
   subjectId: string;
   payload: Record<string, unknown>;
   createdAt: Date;
+  /** Set by @gefi/audit-events, the only writer (#1275). Null on events from before migration 0038. */
+  sequence?: number | null;
+  previousHash?: string | null;
+  hash?: string | null;
 };
 
 export type MemoryStore = {
@@ -118,6 +122,7 @@ export type MemoryStore = {
   users: MemoryUser[];
   memberships: MemoryMembership[];
   browserSessions: BrowserSessionRow[];
+  invitations: InvitationRow[];
   models: MemoryModel[];
   scenarios: MemoryScenario[];
   assumptions: MemoryAssumption[];
@@ -198,6 +203,7 @@ export function createMemoryStore(): MemoryStore {
     users: [],
     memberships: [],
     browserSessions: [],
+    invitations: [],
     models: [],
     scenarios: [],
     assumptions: [],
@@ -299,7 +305,8 @@ export type MemoryAggregationCommitment = {
 };
 
 export type MemoryUser = { id: string; email: string; displayName: string; identitySubject: string | null; disabledAt: Date | null; createdAt: Date };
-export type MemoryMembership = { id: string; organizationId: string; userId: string; role: string; createdAt: Date };
+/** PostgreSQL loads only current members, so no reader sees a removed one. */
+export type MemoryMembership = { id: string; organizationId: string; userId: string; role: string; createdAt: Date; removedAt?: Date | null };
 
 export type MemoryParticipant = { id:string; organizationId:string; displayName:string; publicKey:string; status:string; createdAt:Date };
 export type MemoryRosterEntry = { id:string; roundId:string; participantId:string; publicKey:string; policyHash:string; createdAt:Date };
@@ -439,6 +446,11 @@ export type CashReviewDecisionRow = {
 };
 
 /** One browser sign-in (#1273). Only the revocation and the notice acknowledgement are ever set, each once. */
+/** One invitation by email. Only the digest of its token is stored (#1276). */
+export type InvitationRow = {
+  id: string; organizationId: string; email: string; role: string; tokenDigest: string; invitedBy: string; createdAt: Date; expiresAt: Date;
+  acceptedAt: Date | null; acceptedBy: string | null; revokedAt: Date | null; revokedBy: string | null;
+};
 export type BrowserSessionRow = {
   id: string; organizationId: string; userId: string; identitySubject: string; signInDigest: string;
   createdAt: Date; expiresAt: Date;

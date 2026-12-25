@@ -28,9 +28,9 @@ A schedule names the audience, reviewers, readers, their figures, the due time a
 - A correction is a new version of the same month's report, and needs new copies.
 - Nothing runs by itself and nothing is emailed. That needs the job queue (#1522).
 
-Service: `apps/api/src/report-schedules.ts`. Rules: `packages/schemas/src/domain/report-schedules.ts`. Migration `0047_report_schedules.sql`.
+Service: `apps/api/src/report-schedules.ts`. Rules: `packages/schemas/src/domain/report-schedules.ts`. Migration `0050_report_schedules.sql`.
 
-Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0046_report_records.sql`.
+Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0049_report_records.sql`.
 
 ## What is checked on every use
 
