@@ -6,7 +6,7 @@ import { bytesDigest, digest } from "../packages/schemas/src/domain/common.ts";
  * `pnpm evidence:reproduce` (#1265) measure it with this one definition. `root` is the platform directory.
  */
 const SOURCES = ["packages/calc", "packages/schemas", "services/quant-engine", "evaluation",
-  "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/gfm-manifest-v2.mts", "ci/gfm-admission-bundle.mts", "ci/gfm-replay.mts", "ci/model-declarations.mts", "ci/import_closure.py", "ci/registered-studies.mts", "ci/experiment-coverage.mts", "ci/compared-reference-admission.mts",
+  "ci/financial-owner-reference-admission.mts", "ci/financial-owner-reference-plans.json", "ci/gfm-experiment-admission.mts", "ci/gfm-manifest-v2.mts", "ci/gfm-protocol-revision.mts", "ci/gfm-admission-bundle.mts", "ci/gfm-replay.mts", "ci/model-declarations.mts", "ci/import_closure.py", "ci/registered-studies.mts", "ci/experiment-coverage.mts", "ci/compared-reference-admission.mts",
   "ci/quote-iv-reference-admission.mts", "ci/variance-curve-reference-admission.mts", "ci/financial-conformance.mts", "ci/financial-identity.mts",
   "ci/financial_owner_evidence.py", "ci/financial-owner-studies.json", "ci/financial-owner-observations.mts", "pnpm-lock.yaml"];
 
