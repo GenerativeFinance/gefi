@@ -762,6 +762,9 @@ def python_tests():
         # basel-rwa-1.0.1, kyb-graph-1.1.0 and fraud-graph-transaction-1.0.0 declarations held to their builder and producers. They need the CI jsonschema environment and import builders and helpers from tests/.
         ("python-s11-version-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_s11_version_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        # The GF-M51, GF-M52, GF-M55 and GF-M62 1.1.0 declarations held to their builder and producers. They need the CI jsonschema environment and import the builder from tests/.
+        ("python-owner-decision-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_owner_decision_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),

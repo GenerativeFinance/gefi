@@ -1,0 +1,519 @@
+{
+  "model": "GF-M33",
+  "module": "gefi_quant/vc_portfolio.py",
+  "producerVersion": "vc-portfolio-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "vc_portfolio.py",
+      "old": "(\"rvpi\", nav)",
+      "new": "(\"rvpi\", nav)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "rvpi-total",
+      "rule": "remaining value leaves out what was paid out",
+      "file": "vc_portfolio.py",
+      "old": "(\"rvpi\", nav)",
+      "new": "(\"rvpi\", distributed + nav)",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "zero-paid",
+      "rule": "nothing paid in gives no multiple",
+      "file": "vc_portfolio.py",
+      "old": "            if paid\n            else {\"status\": \"undefined\"",
+      "new": "            if paid != 1\n            else {\"status\": \"undefined\"",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_cash_flow_coverage_reasons",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_zero_paid_in_unavailable"
+      ]
+    },
+    {
+      "id": "end-before-start",
+      "rule": "the valuation date is not before the start",
+      "file": "vc_portfolio.py",
+      "old": "        asof < start\n        or ",
+      "new": "        ",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_policies_and_dates"
+      ]
+    },
+    {
+      "id": "policy-ignored",
+      "rule": "only the declared policy is supported",
+      "file": "vc_portfolio.py",
+      "old": "        or config[\"accountingPolicy\"] != \"whole_as_converted_units_no_fund_fees\"\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_policies_and_dates"
+      ]
+    },
+    {
+      "id": "stale-policy",
+      "rule": "the rule for old marks is known",
+      "file": "vc_portfolio.py",
+      "old": "        raise NumericalError(\"STALE_POLICY\", \"stalePolicy\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_policies_and_dates"
+      ]
+    },
+    {
+      "id": "fx-id-twice",
+      "rule": "a rate has its own name",
+      "file": "vc_portfolio.py",
+      "old": "            raise NumericalError(\"DUPLICATE_FX_ID\", \"fxQuotes\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_exchange_rates"
+      ]
+    },
+    {
+      "id": "fx-twice",
+      "rule": "there is one rate per currency and day",
+      "file": "vc_portfolio.py",
+      "old": " or (q[\"currency\"], when) in quotes",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_exchange_rates"
+      ]
+    },
+    {
+      "id": "fx-zero",
+      "rule": "a rate is above zero",
+      "file": "vc_portfolio.py",
+      "old": "        if not n or not d or (",
+      "new": "        if not d or (",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_exchange_rates"
+      ]
+    },
+    {
+      "id": "fx-missing",
+      "rule": "a rate is for the same day",
+      "file": "vc_portfolio.py",
+      "old": "        if (currency, when) not in quotes:",
+      "new": "        if (currency, when) not in quotes and quotes:",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_exchange_rates"
+      ]
+    },
+    {
+      "id": "fx-inverted",
+      "rule": "a rate converts foreign money to fund money",
+      "file": "vc_portfolio.py",
+      "old": "round_even(value * n, d)",
+      "new": "round_even(value * d, n)",
+      "expectedFailingTests": [
+        "test_vc_portfolio.PortfolioTests.test_hand_followon_exit_writeoff_fx_and_fund_reconciliation",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_cash_flow_coverage_reasons",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "flow-id-twice",
+      "rule": "a fund payment counts once",
+      "file": "vc_portfolio.py",
+      "old": "            if identity in ids or not start <= when <= asof:",
+      "new": "            if not start <= when <= asof:",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_fund_payments"
+      ]
+    },
+    {
+      "id": "flow-before",
+      "rule": "a fund payment is not before the start",
+      "file": "vc_portfolio.py",
+      "old": "not start <= when <= asof:\n                raise NumericalError(\"FUND_FLOW",
+      "new": "not when <= asof:\n                raise NumericalError(\"FUND_FLOW",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_fund_payments"
+      ]
+    },
+    {
+      "id": "flow-after",
+      "rule": "a fund payment is not after the valuation",
+      "file": "vc_portfolio.py",
+      "old": "not start <= when <= asof:\n                raise NumericalError(\"FUND_FLOW",
+      "new": "not start <= when:\n                raise NumericalError(\"FUND_FLOW",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_fund_payments"
+      ]
+    },
+    {
+      "id": "flow-sign",
+      "rule": "a distribution lowers cash",
+      "file": "vc_portfolio.py",
+      "old": "            cash = checked(cash + sign * value)",
+      "new": "            cash = checked(cash + value)",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_fund_below_zero",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_carry_equal_to_distributions_boundary",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_empty_ledger_is_explicit_and_equals_gross",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_four_kind_bridge_hand_arithmetic",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_gross_is_unchanged_slice1_output",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_stale_mark_shares"
+      ]
+    },
+    {
+      "id": "flow-same-day",
+      "rule": "two fund payments on a day add up",
+      "file": "vc_portfolio.py",
+      "old": "fund_returns.get(when, 0) - sign * value",
+      "new": "0 - sign * value",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_returns_count_every_payment_on_a_day"
+      ]
+    },
+    {
+      "id": "opening-not-paid",
+      "rule": "opening cash was paid in",
+      "file": "vc_portfolio.py",
+      "old": "    lp_paid = opening\n",
+      "new": "    lp_paid = 0\n",
+      "expectedFailingTests": [
+        "test_vc_portfolio.PortfolioTests.test_hand_followon_exit_writeoff_fx_and_fund_reconciliation",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_gross_is_unchanged_slice1_output",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_stale_mark_shares"
+      ]
+    },
+    {
+      "id": "position-twice",
+      "rule": "a holding appears once",
+      "file": "vc_portfolio.py",
+      "old": "            raise NumericalError(\"DUPLICATE_POSITION\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_positions_and_events"
+      ]
+    },
+    {
+      "id": "event-twice",
+      "rule": "an event counts once",
+      "file": "vc_portfolio.py",
+      "old": "            if eid in event_ids or not",
+      "new": "            if not",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_positions_and_events"
+      ]
+    },
+    {
+      "id": "event-order",
+      "rule": "events are in date order",
+      "file": "vc_portfolio.py",
+      "old": "            previous = when\n            event_ids",
+      "new": "            event_ids",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_marks",
+        "test_fund_position_limits.PortfolioLimits.test_positions_and_events"
+      ]
+    },
+    {
+      "id": "event-after",
+      "rule": "an event is not after the valuation",
+      "file": "vc_portfolio.py",
+      "old": "not previous <= when <= asof:",
+      "new": "not previous <= when:",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_positions_and_events"
+      ]
+    },
+    {
+      "id": "invest-units",
+      "rule": "an investment gives units",
+      "file": "vc_portfolio.py",
+      "old": "                    raise NumericalError(\"POSITIVE_UNITS_REQUIRED\", eid)",
+      "new": "                    pass",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_positions_and_events"
+      ]
+    },
+    {
+      "id": "invest-cash",
+      "rule": "an investment costs cash",
+      "file": "vc_portfolio.py",
+      "old": "                cash = checked(cash - value)\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_dividend",
+        "test_fund_position_limits.PortfolioLimits.test_fund_below_zero",
+        "test_fund_position_limits.PortfolioLimits.test_fund_payments",
+        "test_fund_position_limits.PortfolioLimits.test_returns_count_every_payment_on_a_day",
+        "test_vc_portfolio.PortfolioTests.test_early_funding_deficit_not_erased_by_later_call",
+        "test_vc_portfolio.PortfolioTests.test_hand_followon_exit_writeoff_fx_and_fund_reconciliation",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_carry_equal_to_distributions_boundary",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_empty_ledger_is_explicit_and_equals_gross",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_four_kind_bridge_hand_arithmetic",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_gross_is_unchanged_slice1_output",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_stale_mark_shares",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_fully_written_off_position_is_not_blocked_as_stale",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_partial_write_off_reduces_units_not_cash_or_cost"
+      ]
+    },
+    {
+      "id": "sell-over",
+      "rule": "no more units are sold than held",
+      "file": "vc_portfolio.py",
+      "old": "                    or units > shares\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_vc_portfolio.PortfolioTests.test_stale_mark_missing_fx_and_overselling",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute"
+      ]
+    },
+    {
+      "id": "sell-zero",
+      "rule": "a sale has units",
+      "file": "vc_portfolio.py",
+      "old": "                    not units\n                    or units",
+      "new": "                    units",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_positions_and_events"
+      ]
+    },
+    {
+      "id": "write-off-paid",
+      "rule": "a write-off brings no money",
+      "file": "vc_portfolio.py",
+      "old": "                    or (e[\"kind\"] == \"write_off\" and foreign)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_positions_and_events"
+      ]
+    },
+    {
+      "id": "sell-keeps-units",
+      "rule": "sold units are gone",
+      "file": "vc_portfolio.py",
+      "old": "                shares -= units\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_dividend",
+        "test_fund_position_limits.PortfolioLimits.test_marks",
+        "test_vc_portfolio.PortfolioTests.test_hand_followon_exit_writeoff_fx_and_fund_reconciliation",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_fully_written_off_position_is_not_blocked_as_stale",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_ownership_uses_units_still_held",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_partial_write_off_reduces_units_not_cash_or_cost"
+      ]
+    },
+    {
+      "id": "dividend-units",
+      "rule": "a dividend changes no units",
+      "file": "vc_portfolio.py",
+      "old": "e[\"kind\"] == \"dividend\" and not units",
+      "new": "e[\"kind\"] == \"dividend\"",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_positions_and_events"
+      ]
+    },
+    {
+      "id": "dividend-cash",
+      "rule": "a dividend brings in cash",
+      "file": "vc_portfolio.py",
+      "old": "            elif e[\"kind\"] == \"dividend\" and not units:\n                distributed = checked(distributed + value)\n                cash = checked(cash + value)\n",
+      "new": "            elif e[\"kind\"] == \"dividend\" and not units:\n                distributed = checked(distributed + value)\n",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_dividend"
+      ]
+    },
+    {
+      "id": "mark-before-event",
+      "rule": "a mark is not older than the last event",
+      "file": "vc_portfolio.py",
+      "old": "if not previous <= marked <= asof or",
+      "new": "if not marked <= asof or",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_marks"
+      ]
+    },
+    {
+      "id": "mark-after",
+      "rule": "a mark is not after the valuation",
+      "file": "vc_portfolio.py",
+      "old": "if not previous <= marked <= asof or",
+      "new": "if not previous <= marked or",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_marks"
+      ]
+    },
+    {
+      "id": "mark-no-units",
+      "rule": "no units have no value",
+      "file": "vc_portfolio.py",
+      "old": " or (not shares and value)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_marks"
+      ]
+    },
+    {
+      "id": "mark-over-company",
+      "rule": "no more units are held than the company has",
+      "file": "vc_portfolio.py",
+      "old": " or shares > denom:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_marks"
+      ]
+    },
+    {
+      "id": "stale-boundary",
+      "rule": "a mark at the age limit is current",
+      "file": "vc_portfolio.py",
+      "old": ".days > age_limit",
+      "new": ".days >= age_limit",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_dividend",
+        "test_fund_position_limits.PortfolioLimits.test_fund_below_zero",
+        "test_fund_position_limits.PortfolioLimits.test_fund_payments",
+        "test_fund_position_limits.PortfolioLimits.test_positions_and_events",
+        "test_fund_position_limits.PortfolioLimits.test_returns_count_every_payment_on_a_day",
+        "test_vc_portfolio.PortfolioTests.test_early_funding_deficit_not_erased_by_later_call",
+        "test_vc_portfolio.PortfolioTests.test_hand_followon_exit_writeoff_fx_and_fund_reconciliation",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_benchmark_comparability_flags",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_carry_equal_to_distributions_boundary",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_cash_flow_coverage_reasons",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_empty_ledger_is_explicit_and_equals_gross",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_fee_ledger_validation",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_four_kind_bridge_hand_arithmetic",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_gross_is_unchanged_slice1_output",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_infeasible_carry_and_clawback_keep_records",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_input_not_mutated",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_stale_mark_shares",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_fund_cash_path_posts_in_date_order_with_signs",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_ownership_uses_units_still_held",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_partial_write_off_reduces_units_not_cash_or_cost",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_stale_mark_boundary"
+      ]
+    },
+    {
+      "id": "stale-exited",
+      "rule": "a sold holding has no old mark",
+      "file": "vc_portfolio.py",
+      "old": "stale = bool(shares) and ",
+      "new": "stale = ",
+      "expectedFailingTests": [
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_fully_written_off_position_is_not_blocked_as_stale"
+      ]
+    },
+    {
+      "id": "stale-allowed",
+      "rule": "an old mark is blocked when stated",
+      "file": "vc_portfolio.py",
+      "old": "            raise NumericalError(\"STALE_MARK\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_vc_portfolio.PortfolioTests.test_stale_mark_missing_fx_and_overselling",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_slice1_errors_propagate_and_assurance",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_fully_written_off_position_is_not_blocked_as_stale",
+        "test_vc_portfolio_owner_gaps.VcPortfolioOwnerChecks.test_stale_mark_boundary"
+      ]
+    },
+    {
+      "id": "stale-share",
+      "rule": "only old marks count as old",
+      "file": "vc_portfolio.py",
+      "old": "(value if stale else 0)",
+      "new": "value",
+      "expectedFailingTests": [
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_reference_study_specs_execute",
+        "test_vc_portfolio_net.VcPortfolioNetTests.test_stale_mark_shares"
+      ]
+    },
+    {
+      "id": "negative-fund",
+      "rule": "a fund is not worth less than zero",
+      "file": "vc_portfolio.py",
+      "old": "        raise NumericalError(\"NEGATIVE_FUND_NET_ASSETS\", \"fundNav\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_fund_below_zero"
+      ]
+    },
+    {
+      "id": "final-value",
+      "rule": "the last value counts in the return",
+      "file": "vc_portfolio.py",
+      "old": "fund_returns.get(asof, 0) + fund_nav",
+      "new": "fund_returns.get(asof, 0)",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_returns_count_every_payment_on_a_day"
+      ]
+    },
+    {
+      "id": "unfunded-hidden",
+      "rule": "cash below zero on any day is shown",
+      "file": "vc_portfolio.py",
+      "old": "any(int(p[\"cashMinor\"]) < 0 for p in points)",
+      "new": "int(points[-1][\"cashMinor\"]) < 0",
+      "expectedFailingTests": [
+        "test_vc_portfolio.PortfolioTests.test_early_funding_deficit_not_erased_by_later_call"
+      ]
+    },
+    {
+      "id": "final-overwrites",
+      "rule": "a sale on the last day still counts",
+      "file": "vc_portfolio.py",
+      "old": "flows[asof] = checked(flows.get(asof, 0) + value)",
+      "new": "flows[asof] = checked(value)",
+      "expectedFailingTests": [
+        "test_fund_position_limits.PortfolioLimits.test_returns_count_every_payment_on_a_day"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "end-before-start",
+      "policy-ignored",
+      "stale-policy",
+      "fx-id-twice",
+      "fx-twice",
+      "fx-zero",
+      "fx-missing",
+      "flow-id-twice",
+      "flow-before",
+      "flow-after",
+      "flow-same-day",
+      "position-twice",
+      "event-twice",
+      "event-order",
+      "event-after",
+      "invest-units",
+      "sell-zero",
+      "write-off-paid",
+      "dividend-units",
+      "dividend-cash",
+      "mark-before-event",
+      "mark-after",
+      "mark-no-units",
+      "mark-over-company",
+      "negative-fund",
+      "final-value",
+      "final-overwrites"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fund_position_limits",
+      "test_vc_portfolio",
+      "test_vc_portfolio_net",
+      "test_vc_portfolio_owner_gaps"
+    ]
+  }
+}
