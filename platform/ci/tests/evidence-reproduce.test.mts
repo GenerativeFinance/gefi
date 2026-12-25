@@ -85,18 +85,19 @@ const valuationRun = (version = "startup-1_0_0", changes: Changes = {}) => {
 };
 
 /** An admitted GF-M fixture bundle: made at another revision, and possibly on another interpreter. */
-function gfmFixture(experimentId = "GF-M31"): EvidenceRecords {
-  const { manifest, plan, attempt, result, receipt, report } = json(`ci/fixtures/gfm-admission-${experimentId}.json`);
+function gfmFixture(experimentId = "GF-M31", path = `ci/fixtures/gfm-admission-${experimentId}.json`): EvidenceRecords {
+  const { manifest, plan, attempt, result, receipt, report } = json(path);
   return { kind: "gfm_experiment", createdBy: "financial-conformance", manifest, plan, attempt, result, receipt, artifact: encode(report.content),
     protocol: new Uint8Array(readFileSync(join(root, `evaluation/gfm_protocols/${experimentId}.json`))),
     reproduction: { replayClass: "exact_replay", command: `pnpm evidence:reproduce ${experimentId}.json` }, reviews: [], replays: [] };
 }
 
 /** An experiment admitted from this checkout: the fixture's records for the identity and report measured now. */
-async function gfmHere(): Promise<EvidenceRecords> {
-  const fixture = gfmFixture() as EvidenceRecords & { manifest: RunManifest; plan: object; attempt: object; result: object; receipt: { artifact: object } };
-  execFileSync(executable, [join(root, "evaluation/gfm_experiments.py"), temporary, "GF-M31"], { cwd: root, env: { ...process.env, PYTHONPATH: join(root, "services/quant-engine"), PYTHONDONTWRITEBYTECODE: "1" } });
-  const report = new Uint8Array(readFileSync(join(temporary, "GF-M31.json")));
+async function gfmHere(selection = "GF-M31", path?: string): Promise<EvidenceRecords> {
+  const [experimentId] = selection.split("@");
+  const fixture = gfmFixture(experimentId, path) as EvidenceRecords & { manifest: RunManifest; plan: object; attempt: object; result: object; receipt: { artifact: object } };
+  execFileSync(executable, [join(root, "evaluation/gfm_protocol_versions.py"), temporary, selection], { cwd: root, env: { ...process.env, PYTHONPATH: join(root, "services/quant-engine"), PYTHONDONTWRITEBYTECODE: "1" } });
+  const report = new Uint8Array(readFileSync(join(temporary, `${experimentId}.json`)));
   const [source, environment] = [await sourceIdentity(root), await environmentIdentity(root, executable)];
   const { measurement } = JSON.parse(new TextDecoder().decode(report));
   const manifest = await buildManifest({ ...fixture.manifest.body, sourceRevision: source.revision, sourceDigest: source.sourceDigest,
@@ -230,6 +231,26 @@ test("a GF-M result admitted from this checkout reproduces through the replay li
   else assert.equal(result.outcome, "identical", JSON.stringify(result));
 });
 
+test("the retained GF-M88 v1 bundle is still accepted for reproduction here (#1835)", async () => {
+  // Its protocol, producer and measurement code are compared with this checkout's before anything runs; an edit to
+  // gfm_experiments.py, or losing v1, would answer `producer_differs`.
+  const retained = gfmFixture("GF-M88", "ci/intelligence/fixtures/financial/cases/passed/gfm-admissions/GF-M88.json");
+  const result = await run(await stored(retained), true);
+  assert.deepEqual([result.outcome, result.reason], ["inconclusive", "approximate_rerun_runner_differs"], JSON.stringify(result));
+});
+
+test("a GF-M88 result made under protocol v1 still reproduces under v1, though v2 now runs (#1835)", async () => {
+  const records = await gfmHere("GF-M88@v1", "ci/intelligence/fixtures/financial/cases/passed/gfm-admissions/GF-M88.json");
+  const report = JSON.parse(new TextDecoder().decode(records.artifact!)) as { experimentVersion: string; protocolSha256: string };
+  const { parameters } = (records.manifest as RunManifest).body;
+  assert.deepEqual([report.experimentVersion, report.protocolSha256], ["v1", parameters.protocolSha256]);
+  const result = await run(await stored(records));
+  const dirty = execFileSync("git", ["status", "--porcelain", "--", "."], { cwd: root, encoding: "utf8" }).trim() !== "";
+  if (dirty && !process.env.CI) assert.deepEqual([result.reason, result.runnerDifferences], ["source_differs", ["source"]]);
+  // A protocol mismatch would be `producer_differs`. It ran, and its declared wall-clock value keeps it from being exact.
+  else assert.deepEqual([result.outcome, result.reason], ["inconclusive", "approximate_rerun_wall_clock_metric"], JSON.stringify(result));
+});
+
 test("the command prints one JSON result and exits 0, 1 or 2", async () => {
   const path = join(temporary, "bundle.json");
   const command = (file: unknown, ...options: string[]) => {
@@ -267,6 +288,13 @@ test("a missing dependency is refused by name, for each producer (#1565)", async
   }
 });
 
+/** A cash run with the approving review that an export needs. */
+async function approvedCashRun() {
+  const run = await cashRun(), { bundle: { subjectDigest } } = await evidenceBundleFile(run);
+  return { ...run, reviews: [{ id: "review-a", scope: "numerical_validation", decision: "approve", reason: "Synthetic", reviewerId: "reviewer",
+    requestedBy: "requester", subjectDigest, decidedAt: "2026-12-23T10:00:00Z" }] };
+}
+
 test("the command reproduces an export archive and refuses an altered one", async () => {
   const path = join(temporary, "export.tar");
   const states = { numerical_validation: "approved", scientific_evaluation: "none", research_use: "none", paper_use: "none" };
@@ -277,7 +305,7 @@ test("the command reproduces an export archive and refuses an altered one", asyn
     return [status, outcome, reason];
   };
   for (const withheld of [null, { snapshotId: "snapshot-a", reason: "rights_expired" }]) {
-    const records = await cashRun();
+    const records = await approvedCashRun();
     const { bundle } = await evidenceBundleFile(records);
     const { archive } = await buildEvidencePack({ bundle, records, scope: "numerical_validation", states, registerRow: null, withheld });
     assert.deepEqual(command(archive), [0, "identical", undefined]);
@@ -288,7 +316,7 @@ test("the command reproduces an export archive and refuses an altered one", asyn
 });
 
 test("the command reproduces a run by its id, read from the project API (#1265)", async () => {
-  const records = await cashRun();
+  const records = await approvedCashRun();
   const { bundle } = await evidenceBundleFile(records);
   const states = { numerical_validation: "approved", scientific_evaluation: "none", research_use: "none", paper_use: "none" };
   const { archive, sha256 } = await buildEvidencePack({ bundle, records, scope: "numerical_validation", states, registerRow: null, withheld: null });

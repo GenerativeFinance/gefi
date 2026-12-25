@@ -10,7 +10,8 @@ architecture (for the #1649 budget), licence and rights. Three decisions read it
   - the current revocation state, with no matching revocation;
   - approved rights and a resolved licence that grant the requested use;
   - observed weights that equal the registered digests exactly;
-  - a passed qualification bound to this entry's digest.
+  - a passed qualification bound to this entry's digest, from a run the adapter labels `measured`. A simulated
+    run contains no inference, so it can exercise the harness but never open a route.
 
   Anything missing is a named refusal, never a default.
 
@@ -28,6 +29,7 @@ from .common import HEX64, IDENT, Refusal, digest, require_int, require_str
 
 SCHEMA = "gefi.intel-local.model-entry.v1"
 REVOCATIONS_SCHEMA = "gefi.intel-local.revocations.v1"
+MEASURED = "measured"  # the adapter ran the registered weights; `MockAdapter` says "simulated"
 FORMATS = ("gguf", "mlx", "safetensors")
 USES = ("local_inference", "commercial_use", "redistribution", "training", "fine_tuning")
 DECISIONS = ("approved", "denied", "unresolved")
@@ -231,4 +233,6 @@ class Registry:
             reasons.append("qualification_not_for_this_entry")
         elif qualification.get("status") != "passed":
             reasons.append(f"qualification_not_passed:{qualification.get('status')}")
+        elif qualification.get("measurement") != MEASURED:
+            reasons.append(f"qualification_not_measured:{qualification.get('measurement')}")
         return {**decision, "status": "refused" if reasons else "route"}

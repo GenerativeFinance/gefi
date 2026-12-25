@@ -1,0 +1,299 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M66",
+  "version": "v2",
+  "title": "L2 replay, causal features and Hawkes likelihood: v1 with its randomness typed",
+  "registeredAt": "2026-12-23T14:27:44Z",
+  "registeredBy": "Session 02 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do the book replay, causal features, labels and Hawkes likelihood equal an independent recomputation from the supplied messages, with no feature reading a message after its cutoff?",
+    "rationale": "A feature that reads a later message, or a wrong book, would make any forecast error computed from it meaningless."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, replay-diagnostic-mismatch-count, feature-mismatch-count, label-mismatch-count, causal-window-mismatch-count, hawkes-mismatch-count, invariance-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one diagnostic, feature, label, likelihood, invariance, refusal or replay differs, or a feature depends on a later message."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "Any trading decision",
+      "Evidence of a predictive edge, a latency or a throughput"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "hft-signal-2026-12-04",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed L2 messages on a synthetic venue; no licensed feed, venue, customer or personal data",
+        "snapshotSha256": "e18267b3869bd2433bab4ba540b5901c14390952e91d98055ad66a460c881e2c"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from this protocol, so no observation date applies. v1 states: Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 ran on this same population before v2 was registered, and its outcome (passed) was known. v2 repeats it to record its randomness; it is not a new test. Unpublished drafts of v2, which named another command, had also run locally with the same outcome."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic L2 replay and causal features with a pre-declared forecast coefficient and supplied Hawkes parameters: the experiment fits nothing, so there is no training or validation data. Labels are produced by the engine and measured for separation from features, not used to choose anything here.",
+    "leakageControls": [
+      "The population, grid and criteria are those v1 registered; v2 cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen hft-signal-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "replay-diagnostic-mismatch-count",
+      "unit": "fields",
+      "description": "Per execution: applied, duplicates, outOfOrder, gaps, missingMessages, snapshots, finalBookReliable, finalBookCrossed or messagesReceived differing from the independent replay",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "feature-mismatch-count",
+      "unit": "fields",
+      "description": "Per sample row: status or observationCutoffNs differing from the independent replay, or for emitted rows bestBid, bestAsk, mid, spread, imbalance or microprice not exactly equal to the recomputed rational, or a value not the float of its exact",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "label-mismatch-count",
+      "unit": "fields",
+      "description": "Per emitted row: label presence, horizonNs, midChange or forecast differing exactly from the recomputation; per delay: emittedCount, labelledCount, meanSquaredError or zeroForecastMeanSquaredError differing exactly",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "causal-window-mismatch-count",
+      "unit": "rows",
+      "description": "Emitted rows whose status or any feature changes when every message timestamped after that row's cutoff is removed from the input",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "hawkes-mismatch-count",
+      "unit": "fields",
+      "description": "Per Hawkes execution: eventCount, timeUnitNs, stationary or parameterSource differing, or branchingRatio, logLikelihood, poissonMleRate, poissonLogLikelihood or any sample intensity differing from the direct double-sum recomputation by more than 1e-9 x max(1, |expected|), or intensity sample times not the samples inside the window",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "invariance-mismatch-count",
+      "unit": "fields",
+      "description": "Per scaled, shifted or duplicated execution against the dense execution: status changed; imbalance changed; bestBid, bestAsk, mid, spread, microprice, midChange or forecast not k times (price scale) or changed (size scale, time shift, duplicates); MSE not k^2 times (price scale) or changed; cutoffs not shifted by the time shift. Under a time shift, a row whose unshifted cutoff is negative must move from no_observation_before_delay to unreliable_book_awaiting_snapshot (its shifted cutoff precedes every message) and carries no features; any other status change counts",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusals not returning their registered error code (blocked with UNSUPPORTED_CAPABILITY for proof-required)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "dense-emitted-rows",
+      "unit": "rows",
+      "description": "rows with status emitted over the dense execution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "arrival-mutation-unreliable-rows",
+      "unit": "rows",
+      "description": "rows with status unreliable_book_awaiting_snapshot over the arrival-mutation executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reference-mse-delay-100",
+      "unit": "currency squared",
+      "description": "meanSquaredError at delay 100 of causal-features-and-labels",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "hawkes-minus-poisson-log-likelihood",
+      "unit": "nats",
+      "description": "logLikelihood minus poissonLogLikelihood for the first Hawkes parameter set",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-predictive-loss",
+      "unit": "currency squared",
+      "description": "unavailable: no permitted historical L2 feed exists (#85); losses here are over hand-built synthetic books with a pre-declared coefficient",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "market-signal-calibration",
+      "unit": "ratio",
+      "description": "unavailable: no permitted feed and no fitted forecast; calibration needs out-of-sample market labels",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "market-signal-decay-by-latency",
+      "unit": "currency squared",
+      "description": "unavailable: decay across declared delays is measured only on synthetic books; no permitted feed or measured latency",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "throughput-and-resource-use",
+      "unit": "events per second",
+      "description": "unavailable: not measured by this experiment; the #815 seeded benchmark and #930 profile time one workload on one host, which is not a latency capability",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "queue-and-fill-model-uncertainty",
+      "unit": "ratio",
+      "description": "unavailable: the producer replays price levels only; no order-level queue position or fill model exists",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m66.py from the declared conventions of l2-replay-imbalance-hawkes-1.0.0: messages applied in arrival order, skipping those timestamped after the cutoff; a repeated seq is a dropped duplicate; a seq below the next expected is dropped and makes the book unreliable; a seq above it is a gap of (seq - expected) missing messages and makes it unreliable; a snapshot replaces the book and restores reliability; the book is unreliable until the first snapshot; level size 0 deletes the level; crossed when best bid >= best ask. Sample status in priority no_observation_before_delay (cutoff < 0), unreliable_book_awaiting_snapshot, crossed_book_suppressed, one_sided_book, emitted. Features over the top depthLevels per side: imbalance (bid size - ask size) / (bid size + ask size), mid, spread, microprice from top-of-book sizes, all exact rationals. Label: mid at sample + horizon minus the observation mid, only when that book is reliable, uncrossed and two-sided; forecast = coefficient x imbalance; MSE and zero-forecast MSE over labelled samples. Hawkes: times (t - start) / unit of trades in [start, end], log-likelihood sum log(mu + alpha sum_{j<i} exp(-beta (t_i - t_j))) minus mu T + alpha / beta sum (1 - exp(-beta (T - t_i))) by direct double sum, Poisson MLE n / T and its log-likelihood, intensity mu + alpha sum_{s<t} exp(-beta (t - s)); the reference study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 19,
+      "description": "Every hand-derived check of the frozen hft-signal-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks registered when the study was frozen; every one must match"
+    },
+    {
+      "id": "replay-diagnostic-mismatch-count",
+      "metricId": "replay-diagnostic-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per execution: applied, duplicates, outOfOrder, gaps, missingMessages, snapshots, finalBookReliable, finalBookCrossed or messagesReceived differing from the independent replay",
+      "basis": "exact_invariant",
+      "rationale": "Counts of applied, dropped and missing messages follow from the sequence policy."
+    },
+    {
+      "id": "feature-mismatch-count",
+      "metricId": "feature-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per sample row: status or observationCutoffNs differing from the independent replay, or for emitted rows bestBid, bestAsk, mid, spread, imbalance or microprice not exactly equal to the recomputed rational, or a value not the float of its exact",
+      "basis": "exact_invariant",
+      "rationale": "Features are exact rationals of the replayed book."
+    },
+    {
+      "id": "label-mismatch-count",
+      "metricId": "label-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per emitted row: label presence, horizonNs, midChange or forecast differing exactly from the recomputation; per delay: emittedCount, labelledCount, meanSquaredError or zeroForecastMeanSquaredError differing exactly",
+      "basis": "exact_invariant",
+      "rationale": "Labels, forecasts and squared errors are exact rationals of the replayed book."
+    },
+    {
+      "id": "causal-window-mismatch-count",
+      "metricId": "causal-window-mismatch-count",
+      "unit": "rows",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Emitted rows whose status or any feature changes when every message timestamped after that row's cutoff is removed from the input",
+      "basis": "exact_invariant",
+      "rationale": "Removing later messages may not change a causal feature."
+    },
+    {
+      "id": "hawkes-mismatch-count",
+      "metricId": "hawkes-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per Hawkes execution: eventCount, timeUnitNs, stationary or parameterSource differing, or branchingRatio, logLikelihood, poissonMleRate, poissonLogLikelihood or any sample intensity differing from the direct double-sum recomputation by more than 1e-9 x max(1, |expected|), or intensity sample times not the samples inside the window",
+      "basis": "preregistered_threshold",
+      "rationale": "No field may differ; likelihoods and intensities allow 1e-9 relative for binary64 summation, fixed in v1."
+    },
+    {
+      "id": "invariance-mismatch-count",
+      "metricId": "invariance-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per scaled, shifted or duplicated execution against the dense execution: status changed; imbalance changed; bestBid, bestAsk, mid, spread, microprice, midChange or forecast not k times (price scale) or changed (size scale, time shift, duplicates); MSE not k^2 times (price scale) or changed; cutoffs not shifted by the time shift. Under a time shift, a row whose unshifted cutoff is negative must move from no_observation_before_delay to unreliable_book_awaiting_snapshot (its shifted cutoff precedes every message) and carries no features; any other status change counts",
+      "basis": "exact_invariant",
+      "rationale": "Price scale, size scale, time shift and duplicate messages have exactly known effects."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusals not returning their registered error code (blocked with UNSUPPORTED_CAPABILITY for proof-required)",
+      "basis": "exact_invariant",
+      "rationale": "Each invalid input has one registered error code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "A deterministic program must return byte-identical canonical JSON and leave its input unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one v1 registered. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M66@v2",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic cases only: a passed criterion is not evidence of accuracy, utility or profit in use",
+    "v1 results were known when v2 was registered, so v2 adds no independent confirmation",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v1.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/GF-M66.json",
+      "version": "v1",
+      "sha256": "4bab5f0674a1de0bf8d69cb3003a5e03e17ac3410cfab406374fa7ed5ac97072"
+    },
+    "change": "The replay has no random element; v1 mentions the separate #815 seeded benchmark in its scope note, so its randomness could not be read from its prose. Typed as deterministic, as the owner confirmed (#1835)."
+  }
+}

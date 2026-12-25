@@ -19,10 +19,10 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 110,
+    "declaredVersions": 119,
     "registeredStudiesOfCatalogueModels": 72,
-    "studiesResultsUnread": 18,
-    "studiesNoResults": 3,
+    "studiesResultsUnread": 19,
+    "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
     "modelsWithRoutedApiVersion": 10,
@@ -560,6 +560,13 @@
           "sha256": "de9daf9845a19e0dc894f7a8ea26a55a1f81e92cad7e33984a15e404784c2b81",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "fraud-graph-transaction-1.0.0",
+          "file": "fraud-graph-transaction-1.0.0.json",
+          "sha256": "d05b22fae614eabd344b08f3f74cf4252c515e9042d003e8b3dceb101283ff3e",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -824,6 +831,13 @@
           "sha256": "504e672f0ca5176591841d81b9ca8af5c95977b6ed7b9995a3c9221c664083aa",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "kyb-graph-1.1.0",
+          "file": "kyb-graph-1.1.0.json",
+          "sha256": "08b420bf1a3a7fc661ec117a928fba1d829bd2bffa56ee6edf1fd97154f1bc50",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -844,7 +858,7 @@
           "experimentId": "GF-M15",
           "protocolFile": "gfm15-kyb-registry-corrections-v1.json",
           "protocolSha256": "caf1b7896fa974b6c7a4356490c0b97ed8efe3e33e67e7be43e74d3703888a70",
-          "discovery": "no_results",
+          "discovery": "results_unread",
           "outcome": null
         },
         {
@@ -1313,6 +1327,13 @@
           "version": "spin-off-1.1.0",
           "file": "spin-off-1.1.0.json",
           "sha256": "860a889551f19b0096ffc053821e3a865b167f4ce7db82331ec64a3bf799d083",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "spin-off-statements-1.0.0",
+          "file": "spin-off-statements-1.0.0.json",
+          "sha256": "8dd2238d2d04fb54618ba149f35a4ccf4a8717a3209ed7cb0615f5a0fbb5488e",
           "relation": "separate_producer",
           "importClosure": "complete"
         }
@@ -2688,6 +2709,13 @@
           "sha256": "04baf31441915e62805e3b525d469303cb3e003359f90dc6e28baa447f2ef468",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "trend-following-1.1.0",
+          "file": "trend-following-1.1.0.json",
+          "sha256": "79137ca1c82cf4f5c56bf6a03ba72b2373209ff3d2833727d7d12aa092298818",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -2739,6 +2767,13 @@
           "sha256": "c51d3874cfa4f10f62024d6b8c17b7b7e118a8c2f9207b75e8069dd2bb2113f9",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "cross-sectional-reversion-1.1.0",
+          "file": "cross-sectional-reversion-1.1.0.json",
+          "sha256": "3307fbaf970e8b98082cf88053e8627da8cbfc043e7bd611de235db82a2507d3",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -2780,6 +2815,13 @@
           "version": "breakout-1.0.0",
           "file": "breakout-1.0.0.json",
           "sha256": "d4056c458cbe54b6dc42ca0aafbcf5f9df61f89f669ae26a1599e641e196dde5",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "breakout-1.1.0",
+          "file": "breakout-1.1.0.json",
+          "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -2888,6 +2930,13 @@
           "version": "macro-signal-1.0.0",
           "file": "macro-signal-1.0.0.json",
           "sha256": "2a186898b390afa9acc0ae2e19fabbd3e012b36b760f1bcf0fd1702b6cb197ec",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "macro-signal-1.1.0",
+          "file": "macro-signal-1.1.0.json",
+          "sha256": "b05de98d6f81bb6cf1e2155a0e846a7da4843a917de6800406f000551e3cd17e",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -3050,6 +3099,13 @@
           "version": "pairs-financing-ledger-1.0.0",
           "file": "pairs-financing-ledger-1.0.0.json",
           "sha256": "cd4c7fb6c98c210f7c32b9f215f7271c40edc757650c5709629606b2171ae0db",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "pairs-trading-1.0.0",
+          "file": "pairs-trading-1.0.0.json",
+          "sha256": "a9cb9355c550f407389738f8050c030db5b11fb1207400f5faffef7d9e6e518e",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -3266,6 +3322,13 @@
           "sha256": "83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04",
           "relation": "admitted_version",
           "importClosure": "complete"
+        },
+        {
+          "version": "fx-triangular-cycle-1.1.0",
+          "file": "fx-triangular-cycle-1.1.0.json",
+          "sha256": "9cc356296012f58d8f202a38978920e979146e26e384d1a236d538f3fac04103",
+          "relation": "separate_producer",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -3459,9 +3522,9 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "ea200fae7771608ccd2bb53aacac05a00ab88c562831149369c28a54a04f1dec",
-        "registeredAt": "2026-12-09",
+        "protocolVersion": "v2",
+        "protocolSha256": "9a4ffaf3b8d7f6468b82e55a1c7e08d7d6f6640727da7e906b17100c8d080c1e",
+        "registeredAt": "2026-12-23",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
@@ -3514,9 +3577,9 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "4bab5f0674a1de0bf8d69cb3003a5e03e17ac3410cfab406374fa7ed5ac97072",
-        "registeredAt": "2026-12-09",
+        "protocolVersion": "v2",
+        "protocolSha256": "4f637eaafe111492153c482fa9d515f886f3631100324df931646e80e5cb62b7",
+        "registeredAt": "2026-12-23",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
@@ -4370,6 +4433,13 @@
           "importClosure": "complete"
         },
         {
+          "version": "basel-rwa-1.0.1",
+          "file": "basel-rwa-1.0.1.json",
+          "sha256": "dbddd54dd47a7e8e59616b347183c11884c3892276378923140884429fce3e3e",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
           "version": "basel-rwa-controls-1.0.0",
           "file": "basel-rwa-controls-1.0.0.json",
           "sha256": "ca14e327171341ca4c48cdaf5f63c7a12b20a4bffdca85826fe8af96783371e6",
@@ -4510,9 +4580,9 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "8cd2d6ef22122f223c9df2f2993c693469615e9034b17417511744adb6c78fc5",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "6a42f1e8ad59d742b4853e6b46e850af0c67e4fff62e2069922d915ed736d677",
+        "registeredAt": "2026-12-23",
         "status": "passed",
         "replay": "reproduced_except_wall_clock",
         "attemptStatuses": [
@@ -4599,9 +4669,9 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "1f98aa06ce4b9702588ff2173a49e6384968c59a6b3b796bd53b4eeb2cdb953d",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "a81a32b4631b6305032e0209110f73c5ef51c0492514868e63f3d4c3b2b27212",
+        "registeredAt": "2026-12-23",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
@@ -4691,9 +4761,9 @@
       },
       "evidenceState": "experiment_passed",
       "experiment": {
-        "protocolVersion": "v1",
-        "protocolSha256": "3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce",
-        "registeredAt": "2026-12-04",
+        "protocolVersion": "v2",
+        "protocolSha256": "cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6",
+        "registeredAt": "2026-12-23",
         "status": "passed",
         "replay": "exact_reproduction",
         "attemptStatuses": [
@@ -4739,7 +4809,7 @@
           "studyProtocolSha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197",
           "studyStatus": "failed",
           "experimentStatus": "passed",
-          "experimentProtocolSha256": "3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce",
+          "experimentProtocolSha256": "cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6",
           "direction": "experiment_passed_study_failed"
         }
       ],

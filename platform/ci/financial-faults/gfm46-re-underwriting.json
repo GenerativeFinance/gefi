@@ -1,0 +1,844 @@
+{
+  "model": "GF-M46",
+  "module": "gefi_quant/real_estate.py",
+  "producerVersion": "re-underwriting-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "real_estate.py",
+      "old": "raise NumericalError(\"UNRESOLVED_UNDERWRITING_POLICY\", \"policy\")",
+      "new": "raise NumericalError(\"UNRESOLVED_UNDERWRITING_POLICY\", \"policy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "policy",
+      "rule": "the policies are declared",
+      "file": "real_estate.py",
+      "old": "raise NumericalError(\"UNRESOLVED_UNDERWRITING_POLICY\", \"policy\")",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_real_estate.RealEstateTests.test_missing_policy_invalid_rent_and_unsupported_payoff",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "zero-purchase",
+      "rule": "the price is positive",
+      "file": "real_estate.py",
+      "old": "    if purchase == 0:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "costs-not-paid",
+      "rule": "acquisition costs are paid",
+      "file": "real_estate.py",
+      "old": "        + _nonnegative(config[\"acquisitionCostsMinor\"], \"acquisitionCostsMinor\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_costs_at_the_purchase_must_be_funded"
+      ]
+    },
+    {
+      "id": "capex-at-start",
+      "rule": "initial works are paid",
+      "file": "real_estate.py",
+      "old": "        + _nonnegative(config[\"initialCapexMinor\"], \"initialCapexMinor\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_costs_at_the_purchase_must_be_funded"
+      ]
+    },
+    {
+      "id": "facility-limit",
+      "rule": "at most 20 loans",
+      "file": "real_estate.py",
+      "old": "<= 20:\n        raise NumericalError(\"FACILITY_LIMIT\"",
+      "new": "<= 21:\n        raise NumericalError(\"FACILITY_LIMIT\"",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the debt schedule that this model calls refuses more than 20 loans with the same code. Accepted by the owner on 24 December 2026"
+    },
+    {
+      "id": "assumed-principal",
+      "rule": "no loan is taken over",
+      "file": "real_estate.py",
+      "old": "                \"openingPrincipalMinor\",\n                \"openingUnpaidInterestMinor\",",
+      "new": "                \"openingUnpaidInterestMinor\",",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "assumed-interest",
+      "rule": "no unpaid interest is taken over",
+      "file": "real_estate.py",
+      "old": "                \"openingPrincipalMinor\",\n                \"openingUnpaidInterestMinor\",",
+      "new": "                \"openingPrincipalMinor\",",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "assumed-fees",
+      "rule": "no unpaid fees are taken over",
+      "file": "real_estate.py",
+      "old": "                \"openingUnpaidFeesMinor\",\n            ]",
+      "new": "            ]",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "period-limit",
+      "rule": "at most 50 years",
+      "file": "real_estate.py",
+      "old": "<= 50:",
+      "new": "<= 51:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "period-gap",
+      "rule": "years follow each other",
+      "file": "real_estate.py",
+      "old": "if a != previous or (b - a).days != 365:",
+      "new": "if (b - a).days != 365:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "period-length",
+      "rule": "a year is 365 days",
+      "file": "real_estate.py",
+      "old": "if a != previous or (b - a).days != 365:",
+      "new": "if a != previous:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "rent-limit",
+      "rule": "at most 1000 rent lines",
+      "file": "real_estate.py",
+      "old": "len(p[\"rentRoll\"]) > 1000",
+      "new": "len(p[\"rentRoll\"]) > 1001",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "duplicate-lease",
+      "rule": "a rent line appears once",
+      "file": "real_estate.py",
+      "old": "            seen.add(identity)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "occupancy-limit",
+      "rule": "occupancy is at most 100%",
+      "file": "real_estate.py",
+      "old": "lease[\"occupancyPpm\"], 0, 1_000_000",
+      "new": "lease[\"occupancyPpm\"], 0, 1_000_001",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "rent-floor",
+      "rule": "half-even rounding",
+      "file": "real_estate.py",
+      "old": "round_even(\n                    gross\n                    * integer(lease[\"occupancyPpm\"], 0, 1_000_000, \"occupancyPpm\"),\n                    1_000_000,\n                )",
+      "new": "(\n                    gross\n                    * integer(lease[\"occupancyPpm\"], 0, 1_000_000, \"occupancyPpm\")\n                    // 1_000_000\n                )",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "concession-over-rent",
+      "rule": "a concession is at most the rent",
+      "file": "real_estate.py",
+      "old": "if concession > earned:",
+      "new": "if concession > gross:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "concession-equal-refused",
+      "rule": "a concession may equal the rent",
+      "file": "real_estate.py",
+      "old": "if concession > earned:",
+      "new": "if concession >= earned:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "potential-last",
+      "rule": "rent lines add up",
+      "file": "real_estate.py",
+      "old": "potential = checked(potential + gross)",
+      "new": "potential = checked(gross)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "occupied-last",
+      "rule": "rent lines add up",
+      "file": "real_estate.py",
+      "old": "occupied = checked(occupied + earned)",
+      "new": "occupied = checked(earned)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "concessions-last",
+      "rule": "concessions add up",
+      "file": "real_estate.py",
+      "old": "concessions = checked(concessions + concession)",
+      "new": "concessions = checked(concession)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "concessions-ignored",
+      "rule": "concessions lower rent",
+      "file": "real_estate.py",
+      "old": "effective = checked(occupied - concessions)",
+      "new": "effective = checked(occupied)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year",
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit"
+      ]
+    },
+    {
+      "id": "other-ignored",
+      "rule": "other income counts",
+      "file": "real_estate.py",
+      "old": "noi = checked(effective + other - opex)",
+      "new": "noi = checked(effective - opex)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "capex-in-noi",
+      "rule": "works are not in operating income",
+      "file": "real_estate.py",
+      "old": "noi = checked(effective + other - opex)",
+      "new": "noi = checked(effective + other - opex - capex)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "capex-not-paid",
+      "rule": "works use cash",
+      "file": "real_estate.py",
+      "old": "\"operatingCashFlowMinor\": str(checked(noi - capex))",
+      "new": "\"operatingCashFlowMinor\": str(checked(noi))",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "reserve-not-in-debt",
+      "rule": "the loan plan keeps the reserve",
+      "file": "real_estate.py",
+      "old": "\"reserveCashMinor\": str(reserve),",
+      "new": "\"reserveCashMinor\": \"0\",",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_a_gap_in_the_first_year_is_remembered",
+        "test_fourth_fault_batch.Acquisition.test_the_reserve_is_funded_kept_and_returned"
+      ]
+    },
+    {
+      "id": "gap-ignores-reserve",
+      "rule": "the reserve must be funded at the start",
+      "file": "real_estate.py",
+      "old": "max(0, reserve - (equity",
+      "new": "max(0, 0 - (equity",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_the_reserve_is_funded_kept_and_returned"
+      ]
+    },
+    {
+      "id": "gap-ignores-draws",
+      "rule": "loans fund the purchase",
+      "file": "real_estate.py",
+      "old": "(equity + int(debt[\"drawsMinor\"]) - acquisition)",
+      "new": "(equity - acquisition)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_a_gap_in_the_first_year_is_remembered",
+        "test_fourth_fault_batch.Acquisition.test_costs_at_the_purchase_must_be_funded",
+        "test_fourth_fault_batch.Acquisition.test_the_reserve_is_funded_kept_and_returned",
+        "test_fourth_fault_batch.Acquisition.test_the_sale",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit",
+        "test_real_estate.RealEstateTests.test_unfunded_acquisition_and_exit_do_not_report_successful_return",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "service-interest-only",
+      "rule": "service includes principal",
+      "file": "real_estate.py",
+      "old": "int(f[\"interestDueMinor\"]) + int(f[\"mandatoryPrincipalDueMinor\"])\n",
+      "new": "int(f[\"interestDueMinor\"])\n",
+      "expectedFailingTests": [
+        "test_real_estate.RealEstateTests.test_noi_excludes_financing_and_exit_cap_is_not_defaulted"
+      ]
+    },
+    {
+      "id": "service-first-loan",
+      "rule": "service covers every loan",
+      "file": "real_estate.py",
+      "old": "                for f in debt[\"facilities\"]\n            )\n        )\n        dscr",
+      "new": "                for f in debt[\"facilities\"][:1]\n            )\n        )\n        dscr",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_service_covers_every_loan"
+      ]
+    },
+    {
+      "id": "pays-while-owing",
+      "rule": "a missed payment stops distributions",
+      "file": "real_estate.py",
+      "old": "0 if int(debt[\"unpaidMandatoryMinor\"]) else max(0, cash - reserve)",
+      "new": "max(0, cash - reserve)",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: a payment is missed only when no cash is left, so there is nothing to distribute. Accepted by the owner on 24 December 2026"
+    },
+    {
+      "id": "distribution-uses-reserve",
+      "rule": "the reserve is kept",
+      "file": "real_estate.py",
+      "old": "max(0, cash - reserve)\n        )",
+      "new": "max(0, cash)\n        )",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_a_gap_in_the_first_year_is_remembered",
+        "test_fourth_fault_batch.Acquisition.test_the_reserve_is_funded_kept_and_returned"
+      ]
+    },
+    {
+      "id": "operating-gap-last",
+      "rule": "a gap in any year counts",
+      "file": "real_estate.py",
+      "old": "operating_gap = operating_gap or bool(gap)",
+      "new": "operating_gap = bool(gap)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_a_gap_in_the_first_year_is_remembered"
+      ]
+    },
+    {
+      "id": "property-without-capex",
+      "rule": "property cash is after works",
+      "file": "real_estate.py",
+      "old": "property_cash.get(b, 0) + noi - capex",
+      "new": "property_cash.get(b, 0) + noi",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "breakeven-no-service",
+      "rule": "break-even covers service",
+      "file": "real_estate.py",
+      "old": "opex + service - other + concessions",
+      "new": "opex - other + concessions",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "breakeven-no-other",
+      "rule": "other income lowers break-even",
+      "file": "real_estate.py",
+      "old": "opex + service - other + concessions",
+      "new": "opex + service + concessions",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "breakeven-no-concessions",
+      "rule": "concessions raise break-even",
+      "file": "real_estate.py",
+      "old": "opex + service - other + concessions",
+      "new": "opex + service - other",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "coc-no-capex",
+      "rule": "cash return is after works",
+      "file": "real_estate.py",
+      "old": "                                - capex\n                                - service",
+      "new": "                                - service",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "coc-no-fees",
+      "rule": "cash return is after fees",
+      "file": "real_estate.py",
+      "old": "                                    int(f[\"feesDueMinor\"]) for f in debt[\"facilities\"]",
+      "new": "                                    0 for f in debt[\"facilities\"]",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year"
+      ]
+    },
+    {
+      "id": "principal-not-carried",
+      "rule": "balances carry over",
+      "file": "real_estate.py",
+      "old": "openingPrincipalMinor=state[\"closingPrincipalMinor\"],",
+      "new": "openingPrincipalMinor=f[\"openingPrincipalMinor\"],",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_loans_that_cannot_be_prepaid",
+        "test_fourth_fault_batch.Acquisition.test_the_reserve_is_funded_kept_and_returned",
+        "test_fourth_fault_batch.Acquisition.test_the_sale",
+        "test_fourth_fault_batch.Acquisition.test_unpaid_amounts_in_the_last_year_are_repaid_at_exit",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit",
+        "test_real_estate.RealEstateTests.test_missing_policy_invalid_rent_and_unsupported_payoff",
+        "test_real_estate.RealEstateTests.test_noi_excludes_financing_and_exit_cap_is_not_defaulted",
+        "test_real_estate.RealEstateTests.test_unfunded_acquisition_and_exit_do_not_report_successful_return",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_hand_exit_values_payoff_and_noi_coverage",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_insufficient_sale_for_payoff_keeps_gap_and_no_irr"
+      ]
+    },
+    {
+      "id": "unpaid-interest-lost",
+      "rule": "unpaid interest is still owed",
+      "file": "real_estate.py",
+      "old": "                openingUnpaidInterestMinor=state[\"unpaidInterestMinor\"],\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_unpaid_amounts_in_the_last_year_are_repaid_at_exit",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "unpaid-fees-lost",
+      "rule": "unpaid fees are still owed",
+      "file": "real_estate.py",
+      "old": "                openingUnpaidFeesMinor=state[\"unpaidFeesMinor\"],\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_unpaid_amounts_in_the_last_year_are_repaid_at_exit"
+      ]
+    },
+    {
+      "id": "default-continues",
+      "rule": "a missed payment stops the run",
+      "file": "real_estate.py",
+      "old": "            blocked = True\n            break",
+      "new": "            blocked = True",
+      "expectedFailingTests": [
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "default-hidden",
+      "rule": "a stopped run has no exit",
+      "file": "real_estate.py",
+      "old": "            blocked = True\n            break",
+      "new": "            break",
+      "expectedFailingTests": [
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_degenerate_rate_no_peers_and_no_default_exit_are_distinct"
+      ]
+    },
+    {
+      "id": "last-year-default-blocks",
+      "rule": "a miss in the last year has no later year to block",
+      "file": "real_estate.py",
+      "old": " and i + 1 < len(config[\"periods\"]):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_loans_that_cannot_be_prepaid",
+        "test_fourth_fault_batch.Acquisition.test_unpaid_amounts_in_the_last_year_are_repaid_at_exit"
+      ]
+    },
+    {
+      "id": "tail-principal-only",
+      "rule": "unpaid interest is repaid at exit",
+      "file": "real_estate.py",
+      "old": "            + int(f[\"openingUnpaidInterestMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_unpaid_amounts_in_the_last_year_are_repaid_at_exit",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "tail-no-fees",
+      "rule": "unpaid fees are repaid at exit",
+      "file": "real_estate.py",
+      "old": "            + int(f[\"openingUnpaidFeesMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_unpaid_amounts_in_the_last_year_are_repaid_at_exit"
+      ]
+    },
+    {
+      "id": "exit-prepay",
+      "rule": "a loan that cannot be prepaid needs terms",
+      "file": "real_estate.py",
+      "old": "            and not f[\"prepayAllowed\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_a_gap_in_the_first_year_is_remembered",
+        "test_fourth_fault_batch.Acquisition.test_costs_at_the_purchase_must_be_funded",
+        "test_fourth_fault_batch.Acquisition.test_every_line_of_a_year",
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits",
+        "test_fourth_fault_batch.Acquisition.test_service_covers_every_loan",
+        "test_fourth_fault_batch.Acquisition.test_the_reserve_is_funded_kept_and_returned",
+        "test_fourth_fault_batch.Acquisition.test_the_sale",
+        "test_fourth_fault_batch.Acquisition.test_unpaid_amounts_in_the_last_year_are_repaid_at_exit",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit",
+        "test_real_estate.RealEstateTests.test_noi_excludes_financing_and_exit_cap_is_not_defaulted",
+        "test_real_estate.RealEstateTests.test_unfunded_acquisition_and_exit_do_not_report_successful_return",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_dated_market_and_rights_exclusions_are_visible",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_degenerate_rate_no_peers_and_no_default_exit_are_distinct",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_hand_exit_values_payoff_and_noi_coverage",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_insufficient_sale_for_payoff_keeps_gap_and_no_irr",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_wrong_currency_cutoff_and_dates_rejected"
+      ]
+    },
+    {
+      "id": "exit-prepay-not-checked",
+      "rule": "a loan that cannot be prepaid needs terms",
+      "file": "real_estate.py",
+      "old": "raise NumericalError(\"EXIT_PAYOFF_TERMS_REQUIRED\", f[\"id\"])",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_real_estate.RealEstateTests.test_missing_policy_invalid_rent_and_unsupported_payoff",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "exit-prepay-at-maturity",
+      "rule": "a loan maturing at exit can be repaid",
+      "file": "real_estate.py",
+      "old": "day(f[\"maturityDate\"], \"maturityDate\") > previous",
+      "new": "day(f[\"maturityDate\"], \"maturityDate\") >= previous",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_loans_that_cannot_be_prepaid"
+      ]
+    },
+    {
+      "id": "exit-prepay-repaid",
+      "rule": "a repaid loan needs no terms",
+      "file": "real_estate.py",
+      "old": "            int(f[\"openingPrincipalMinor\"])\n            and not",
+      "new": "            not",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_loans_that_cannot_be_prepaid"
+      ]
+    },
+    {
+      "id": "selling-cost-limit",
+      "rule": "selling cost is at most 100%",
+      "file": "real_estate.py",
+      "old": "config[\"sellingCostPpm\"], 0, 1_000_000",
+      "new": "config[\"sellingCostPpm\"], 0, 1_000_001",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "cap-zero",
+      "rule": "the cap rate is positive",
+      "file": "real_estate.py",
+      "old": "integer(cap, 1, 1_000_000",
+      "new": "integer(cap, 0, 1_000_000",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "cap-limit",
+      "rule": "the cap rate is at most 100%",
+      "file": "real_estate.py",
+      "old": "integer(cap, 1, 1_000_000",
+      "new": "integer(cap, 1, 1_000_001",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "sale-floor",
+      "rule": "half-even rounding",
+      "file": "real_estate.py",
+      "old": "round_even(exit_noi * 1_000_000, cap)",
+      "new": "exit_noi * 1_000_000 // cap",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_the_sale"
+      ]
+    },
+    {
+      "id": "selling-floor",
+      "rule": "half-even rounding",
+      "file": "real_estate.py",
+      "old": "round_even(gross * costs_ppm, 1_000_000) + fixed",
+      "new": "gross * costs_ppm // 1_000_000 + fixed",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_the_sale"
+      ]
+    },
+    {
+      "id": "fixed-exit-cost",
+      "rule": "the fixed exit cost is paid",
+      "file": "real_estate.py",
+      "old": "round_even(gross * costs_ppm, 1_000_000) + fixed",
+      "new": "round_even(gross * costs_ppm, 1_000_000)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_the_sale"
+      ]
+    },
+    {
+      "id": "exit-without-cash",
+      "rule": "cash left reaches the investor",
+      "file": "real_estate.py",
+      "old": "net_equity = checked(cash + net - tail)",
+      "new": "net_equity = checked(net - tail)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_the_reserve_is_funded_kept_and_returned"
+      ]
+    },
+    {
+      "id": "exit-without-debt",
+      "rule": "debt is repaid at exit",
+      "file": "real_estate.py",
+      "old": "net_equity = checked(cash + net - tail)",
+      "new": "net_equity = checked(cash + net)",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_loans_that_cannot_be_prepaid",
+        "test_fourth_fault_batch.Acquisition.test_the_reserve_is_funded_kept_and_returned",
+        "test_fourth_fault_batch.Acquisition.test_the_sale",
+        "test_fourth_fault_batch.Acquisition.test_unpaid_amounts_in_the_last_year_are_repaid_at_exit",
+        "test_real_estate.RealEstateTests.test_hand_rent_expenses_debt_refinancing_and_exit",
+        "test_real_estate.RealEstateTests.test_unfunded_acquisition_and_exit_do_not_report_successful_return",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_hand_exit_values_payoff_and_noi_coverage",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_insufficient_sale_for_payoff_keeps_gap_and_no_irr"
+      ]
+    },
+    {
+      "id": "exit-gap-hidden",
+      "rule": "a shortfall at exit is shown",
+      "file": "real_estate.py",
+      "old": "str(max(0, -net_equity))",
+      "new": "\"0\"",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_the_sale",
+        "test_fourth_fault_batch.Acquisition.test_unpaid_amounts_in_the_last_year_are_repaid_at_exit",
+        "test_real_estate.RealEstateTests.test_unfunded_acquisition_and_exit_do_not_report_successful_return",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_insufficient_sale_for_payoff_keeps_gap_and_no_irr"
+      ]
+    },
+    {
+      "id": "irr-negative-exit",
+      "rule": "an unfunded exit has no return",
+      "file": "real_estate.py",
+      "old": "net_equity >= 0 and not",
+      "new": "True and not",
+      "expectedFailingTests": [
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays",
+        "test_real_estate_comparables.RealEstateComparablesTests.test_insufficient_sale_for_payoff_keeps_gap_and_no_irr"
+      ]
+    },
+    {
+      "id": "irr-zero-exit-refused",
+      "rule": "an exit of exactly zero is funded",
+      "file": "real_estate.py",
+      "old": "net_equity >= 0 and not",
+      "new": "net_equity > 0 and not",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_the_sale"
+      ]
+    },
+    {
+      "id": "irr-acquisition-gap",
+      "rule": "an unfunded purchase has no return",
+      "file": "real_estate.py",
+      "old": " and not acquisition_gap and not operating_gap",
+      "new": " and not operating_gap",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_costs_at_the_purchase_must_be_funded"
+      ]
+    },
+    {
+      "id": "irr-operating-gap",
+      "rule": "an unfunded year has no return",
+      "file": "real_estate.py",
+      "old": " and not acquisition_gap and not operating_gap",
+      "new": " and not acquisition_gap",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_a_gap_in_the_first_year_is_remembered"
+      ]
+    },
+    {
+      "id": "sensitivity-limit",
+      "rule": "at most 20 exit cases",
+      "file": "real_estate.py",
+      "old": "len(config[\"exitCapScenariosPpm\"]) > 20",
+      "new": "len(config[\"exitCapScenariosPpm\"]) > 21",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "status-acquisition-gap",
+      "rule": "an unfunded purchase is reported",
+      "file": "real_estate.py",
+      "old": "            if acquisition_gap\n            or operating_gap",
+      "new": "            if operating_gap",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_costs_at_the_purchase_must_be_funded"
+      ]
+    },
+    {
+      "id": "status-operating-gap",
+      "rule": "an unfunded year is reported",
+      "file": "real_estate.py",
+      "old": "            if acquisition_gap\n            or operating_gap\n",
+      "new": "            if acquisition_gap\n",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.Acquisition.test_a_gap_in_the_first_year_is_remembered"
+      ]
+    },
+    {
+      "id": "status-exit-gap",
+      "rule": "an unfunded exit is reported",
+      "file": "real_estate.py",
+      "old": "            or int(exit_result[\"exitFundingGapMinor\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_real_estate.RealEstateTests.test_unfunded_acquisition_and_exit_do_not_report_successful_return",
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "investor-exit-dropped",
+      "rule": "the exit is an investor flow",
+      "file": "real_estate.py",
+      "old": "        + int(exit_result[\"equityExitAfterPayoffRequirementMinor\"])\n",
+      "new": "        + 0\n",
+      "expectedFailingTests": [
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "property-exit-gross",
+      "rule": "the property flow is after selling cost",
+      "file": "real_estate.py",
+      "old": "int(exit_result[\"netSaleMinor\"])\n",
+      "new": "int(exit_result[\"grossSaleMinor\"])\n",
+      "expectedFailingTests": [
+        "test_real_estate.RealEstateTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "zero-purchase",
+      "costs-not-paid",
+      "capex-at-start",
+      "facility-limit",
+      "assumed-principal",
+      "assumed-interest",
+      "assumed-fees",
+      "period-limit",
+      "period-gap",
+      "period-length",
+      "rent-limit",
+      "duplicate-lease",
+      "occupancy-limit",
+      "rent-floor",
+      "concession-over-rent",
+      "concession-equal-refused",
+      "potential-last",
+      "occupied-last",
+      "concessions-last",
+      "other-ignored",
+      "capex-in-noi",
+      "capex-not-paid",
+      "reserve-not-in-debt",
+      "gap-ignores-reserve",
+      "service-first-loan",
+      "pays-while-owing",
+      "distribution-uses-reserve",
+      "operating-gap-last",
+      "property-without-capex",
+      "breakeven-no-other",
+      "breakeven-no-concessions",
+      "coc-no-capex",
+      "coc-no-fees",
+      "unpaid-fees-lost",
+      "last-year-default-blocks",
+      "tail-no-fees",
+      "exit-prepay-at-maturity",
+      "exit-prepay-repaid",
+      "selling-cost-limit",
+      "cap-zero",
+      "cap-limit",
+      "sale-floor",
+      "selling-floor",
+      "fixed-exit-cost",
+      "exit-without-cash",
+      "irr-zero-exit-refused",
+      "irr-acquisition-gap",
+      "irr-operating-gap",
+      "sensitivity-limit",
+      "status-acquisition-gap",
+      "status-operating-gap"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "zero-purchase",
+      "costs-not-paid",
+      "assumed-principal",
+      "period-gap",
+      "period-length",
+      "duplicate-lease",
+      "occupancy-limit",
+      "concession-over-rent",
+      "potential-last",
+      "occupied-last",
+      "concessions-last",
+      "other-ignored",
+      "breakeven-no-other",
+      "breakeven-no-concessions",
+      "fixed-exit-cost",
+      "sensitivity-limit"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fourth_fault_batch",
+      "test_real_estate",
+      "test_real_estate_comparables"
+    ]
+  }
+}

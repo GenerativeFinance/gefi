@@ -182,11 +182,31 @@ test("an attempt without the digest, an unread result and a protocol registered 
   });
 });
 
-test("missing history and unchecked benchmark results fail instead of passing", () => scratch(({ root, commit, git, check }) => {
-  commit({ [PROTOCOL]: text(template), "ci/benchmarks/results/pack.json": "{}" });
-  assert.deepEqual(check().failures, ["benchmark_results_unchecked:ci/benchmarks/results"]);
+test("missing history fails instead of passing", () => scratch(({ root, commit, git }) => {
+  commit({ [PROTOCOL]: text(template) });
   const shallow = join(dirname(root), "shallow");
   git("clone", "-q", "--depth", "1", `file://${dirname(root)}`, shallow);
   assert.ok(existsSync(shallow));
   assert.throws(() => checkStudyProtocols(join(shallow, "platform")), /study_protocol_history_unavailable/);
+}));
+
+test("a benchmark suite keeps one result, bound to the bytes it had when it first ran (#1269)", () => scratch(({ commit, check }) => {
+  const SUITE = "ci/benchmarks/pack.json", RESULT = "ci/benchmarks/results/pack.json", suite = text(template), later = text({ ...template, title: "Changed" });
+  const result = (protocol: string, ran: boolean, extra: Json = {}) => text({ version: "gefi.benchmark-result.v1", suite: "pack", experimentId: "EXAMPLE-LEDGER-01",
+    protocolSha256: sha(protocol), modelVersionId: "m", declarationSha256: "0".repeat(64), inputSha256: "0".repeat(64), referenceSha256: "0".repeat(64),
+    sourceRevision: ran ? "0".repeat(40) : null, runtime: ran ? "test" : null,
+    comparisons: [{ baselineId: "b", baselineKind: "k", outcome: ran ? "failed" : "not_run", reason: "r", tolerance: [], observed: null }], ...extra });
+  const failures = (files: Record<string, string | null>) => { commit(files); return check().failures; };
+  assert.deepEqual(failures({ [SUITE]: suite }), [`benchmark_result_missing:${SUITE}`]);
+  assert.deepEqual(failures({ [RESULT]: result(suite, false) }), []);
+  assert.deepEqual(failures({ [RESULT]: "{}" }), [`benchmark_result_invalid:${RESULT}`]);
+  assert.deepEqual(failures({ [RESULT]: result(suite, false, { suite: "other" }) }), [`benchmark_result_invalid:${RESULT}`]);
+  assert.deepEqual(failures({ [RESULT]: result(suite, false), "ci/benchmarks/results/gone.json": "{}" }), ["benchmark_result_without_suite:ci/benchmarks/results/gone.json"]);
+  // Before its first run a suite may still change, with its result.
+  assert.deepEqual(failures({ [SUITE]: later, "ci/benchmarks/results/gone.json": null }), [`benchmark_result_unbound:${RESULT}`]);
+  assert.deepEqual(failures({ [RESULT]: result(later, false) }), []);
+  const first = commit({ [RESULT]: result(later, true) });
+  assert.deepEqual(check().failures, []);
+  // Afterwards it may not, even when the result is rewritten or reset to not_run in the same change.
+  for (const ran of [true, false]) assert.deepEqual(failures({ [SUITE]: suite, [RESULT]: result(suite, ran) }), [`benchmark_suite_changed_after_run:${SUITE}:${first}`]);
 }));

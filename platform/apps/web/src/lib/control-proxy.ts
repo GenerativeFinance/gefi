@@ -45,7 +45,7 @@ export async function forwardControlRequest(request: Request, path: string[], en
       || path.some((segment) => [".", ".."].includes(segment) || segment.includes("/"))) {
     return Response.json({ error: "invalid_control_path" }, { status: 400, headers: { "cache-control": "no-store" } });
   }
-  const headers = new Headers();
+  const headers = new Headers(config.apiHeaders);
   for (const name of ["authorization", "content-type", "accept", "idempotency-key", "x-request-id", "x-gefi-tool-source"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
