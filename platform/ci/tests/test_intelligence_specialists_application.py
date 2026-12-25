@@ -39,6 +39,12 @@ def record(**change):
                                 "observed_day": TODAY - 5, **change})
 
 
+def sealed(fields):
+    """A record with fields missing or added, and a digest that matches."""
+    body = {key: value for key, value in fields.items() if key != "qualification_digest"}
+    return {**body, "qualification_digest": digest(app.QUALIFICATION, body)}
+
+
 def ask(request=REQUEST, *, records=None, revoked=frozenset(), entitlement=ENTITLED, library=None, today=TODAY):
     return app.answer(request, entitlement=entitlement, qualifications=[record()] if records is None else records,
                       revoked=revoked, library=library or d.Library([reference()]), today=today)
@@ -128,12 +134,14 @@ class Application(unittest.TestCase):
     def test_a_withdrawn_record_or_receipt_and_an_unknown_state_refuse(self):
         for withdrawn in (record()["qualification_digest"], REVIEW, REFERENCE):
             self.refused(["qualification_revoked"], revoked=frozenset({withdrawn}))
+            self.refused(["qualification_revoked"], revoked=[withdrawn])
         self.assertIsNone(self.refused(["revocation_state_unavailable"], revoked=None)["evidence"])
 
     def test_an_edited_record_refuses_even_beside_a_good_one(self):
         edited = {**record(evidence={"independent_reference": REFERENCE}), "evidence": HELD}
         damaged = [edited, {**record(), "observed_day": TODAY}, {}, record(evidence={"self_review": REVIEW}),
-                   record(evidence={"independent_review": "yes"}), record(observed_day="today")]
+                   record(evidence={"independent_review": "yes"}), record(observed_day="today"), None,
+                   sealed({key: value for key, value in record().items() if key != "model"}), sealed({**record(), "approved": True})]
         for item in damaged:
             self.refused(["qualification_damaged"], records=[record(), item])
 

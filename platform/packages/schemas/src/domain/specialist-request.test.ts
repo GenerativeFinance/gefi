@@ -9,6 +9,12 @@ const build = ({ set = {}, remove = [] }: Case) => Object.fromEntries(Object.ent
 describe("a specialist request", () => {
   it.each(file.cases)("$name", c => { expect(SpecialistRequest.safeParse(build(c)).success).toBe(c.accepted); });
 
+  it("refuses deep nesting without an exception, and keeps the arguments as received", () => {
+    const deep = JSON.parse(`${"[".repeat(5000)}${"]".repeat(5000)}`) as unknown;
+    expect(SpecialistRequest.safeParse({ ...file.request, arguments: { deep } }).success).toBe(false);
+    expect(SpecialistRequest.parse(file.request)).toEqual(file.request);
+  });
+
   it("has a size limit, counted in bytes", () => {
     const sized = (text: string) => SpecialistRequest.safeParse({ ...file.request, arguments: { text } }).success;
     expect([sized("a".repeat(15_000)), sized("é".repeat(15_000))]).toEqual([true, false]);

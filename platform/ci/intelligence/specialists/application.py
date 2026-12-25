@@ -35,7 +35,10 @@ EVIDENCE = ("fault_tests", "independent_reference", "independent_review", "regis
 MINIMUM_EVIDENCE = frozenset({"independent_reference", "independent_review"})
 MAX_AGE_DAYS = 365
 MAX_BYTES = 16_384
+MAX_DEPTH = 32
 _VERSION = re.compile(r"[a-z0-9][a-z0-9._+-]{0,127}")
+_RECORD = frozenset({"schema", "model", "tool", "policy_digest", "source_revision", "evidence", "observed_day",
+                    "qualification_digest"})
 _FLOATING = frozenset({"latest", "main", "head"})
 
 
@@ -63,12 +66,14 @@ def _shape(value, name, *names):
     return value
 
 
-def _portable(value):
-    """Only integers that JavaScript reads exactly, so both sides see the same request."""
-    if type(value) is int and abs(value) > 2**53 - 1:
+def _portable(value, depth=0):
+    """Only what both languages read the same way: exact integers, one depth limit, and no `__proto__` key."""
+    if type(value) is int and abs(value) > 2**53 - 1 or depth > MAX_DEPTH and isinstance(value, (dict, list)):
+        raise Refusal("arguments_invalid")
+    if isinstance(value, dict) and "__proto__" in value:
         raise Refusal("arguments_invalid")
     for item in value.values() if isinstance(value, dict) else value if isinstance(value, list) else ():
-        _portable(item)
+        _portable(item, depth + 1)
 
 
 def _choices(value, name, allowed, most):
@@ -116,7 +121,7 @@ def parse(raw):
     try:
         _portable(raw["arguments"])
         size = len(canonical(raw))
-    except (Refusal, RecursionError, UnicodeEncodeError):  # a detail could repeat request content
+    except (Refusal, UnicodeEncodeError):  # a detail could repeat request content
         raise Refusal("arguments_invalid") from None
     if size > MAX_BYTES:
         raise Refusal("request_too_large")
@@ -135,11 +140,13 @@ def _qualified(request, entitlement, records, revoked, today, policy):
     """`(record, reasons)`. Records for something else are skipped; a damaged or repeated one refuses."""
     if revoked is None:
         return None, ["revocation_state_unavailable"]
-    matching = []
+    revoked, matching = frozenset(revoked), []
     for record in records:
+        if not isinstance(record, dict) or set(record) != _RECORD:
+            return None, ["qualification_damaged"]
         body = {key: value for key, value in record.items() if key != "qualification_digest"}
-        if (record.get("schema") != QUALIFICATION or record.get("qualification_digest") != digest(QUALIFICATION, body)
-                or not isinstance(record.get("evidence"), dict) or type(record.get("observed_day")) is not int
+        if (record["schema"] != QUALIFICATION or record["qualification_digest"] != digest(QUALIFICATION, body)
+                or not isinstance(record["evidence"], dict) or type(record["observed_day"]) is not int
                 or not all(kind in EVIDENCE and isinstance(value, str) and HEX64.fullmatch(value)
                            for kind, value in record["evidence"].items())):
             return None, ["qualification_damaged"]

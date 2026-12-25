@@ -96,7 +96,8 @@ loads the data must bind it to the dataset digests. Training is not a permitted 
 so the caller must read them from a store that the request cannot reach.
 
 `packages/schemas/src/domain/specialist-request.ts` is the same request shape for the application. Both sides run the cases
-in `fixtures/application-v1.json`. No API route uses the contract yet.
+in `fixtures/application-v1.json`. The application must send the parsed request, not the text it received, because
+`JSON.parse` reads `1.0` as 1 and Python does not. No API route uses the contract yet.
 
 Run from the repository root.
 

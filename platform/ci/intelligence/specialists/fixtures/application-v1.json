@@ -39,6 +39,12 @@
     { "name": "age zero", "set": { "evidence": { "requires": [], "max_age_days": 0 } }, "accepted": false },
     { "name": "age over a year", "set": { "evidence": { "requires": [], "max_age_days": 366 } }, "accepted": false },
     { "name": "age as a boolean", "set": { "evidence": { "requires": [], "max_age_days": true } }, "accepted": false },
+    { "name": "nested to the limit", "set": { "arguments": { "a": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]] } }, "accepted": true },
+    { "name": "nested past the limit", "set": { "arguments": { "a": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]] } }, "accepted": false },
+    { "name": "half of a surrogate pair", "set": { "arguments": { "text": "\ud800" } }, "accepted": false },
+    { "name": "half of a surrogate pair in a name", "set": { "arguments": { "\udc00": 1 } }, "accepted": false },
+    { "name": "whole surrogate pair", "set": { "arguments": { "text": "\ud83d\ude00" } }, "accepted": true },
+    { "name": "a __proto__ name", "set": { "arguments": { "rows": [{ "__proto__": {} }] } }, "accepted": false },
     { "name": "arguments as a list", "set": { "arguments": [] }, "accepted": false },
     { "name": "fraction in the arguments", "set": { "arguments": { "rate": 0.1 } }, "accepted": false },
     { "name": "whole number too large for JavaScript", "set": { "arguments": { "n": 9007199254740993 } }, "accepted": false }
