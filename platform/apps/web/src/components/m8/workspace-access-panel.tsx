@@ -322,10 +322,11 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
         <section className="flex flex-col gap-2" aria-labelledby="permitted-next-step">
           <h3 id="permitted-next-step" className="font-semibold">Next supported actions</h3>
           {ready ? <>
-            <p className="text-sm">Continue with this project. Each page checks your current access before showing its model versions or cash runs.</p>
+            <p className="text-sm">Continue with this project. Each page checks your current access before showing its model versions, cash runs or jobs.</p>
             <div className="flex flex-wrap gap-3">
               <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/workspace/models", shown.selection.projectId)}>Inspect project model versions</Link>
               <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/reviews/cash", shown.selection.projectId)}>Inspect authorized cash runs</Link>
+              <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/workspace/jobs", shown.selection.projectId)}>Inspect project jobs</Link>
             </div>
           </> : <>
             <p className="text-sm">Unavailable while offline: access to {shown.selection.projectId} cannot be checked again until the connection returns.</p>

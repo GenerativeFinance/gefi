@@ -103,6 +103,15 @@ export function isJobObservationRoute(method: string, path: string) {
   return (method === "GET" || method === "POST") && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/observations$/.test(path);
 }
 
+/** Who may stop a job, besides needing `jobs:write` on its project. */
+export const JOB_CANCELLER_ROLES: readonly Principal["role"][] = ["owner", "admin", "analyst", "developer"];
+
+/** The jobs of one project: members read them, and those who may submit work may stop it (#1522). */
+export function isJobRoute(method: string, path: string) {
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+)?$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/cancellation$/.test(path);
+}
+
 export function isProjectEvidenceRoute(method: string, path: string) {
   return method === "GET" && (/^\/v1\/projects\/[^/]+\/(model-registry|datasets)(?:\/[^/]+)?$/.test(path) ||
     /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path) ||
@@ -159,6 +168,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   if (isModelActivationRoute(method, path) || isModelVersionRoute(method, path) || isEvidenceAdoptionRoute(method, path) || isProjectAdministrationRoute(method, path) || isMemberAdministrationRoute(method, path)) {
     if (["owner", "admin"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isJobRoute(method, path)) {
+    if (["reviewer", "support"].includes(principal.role)) throw new AccessError(403, "permission_denied");
+    if (method === "GET" || JOB_CANCELLER_ROLES.includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isJobObservationRoute(method, path)) {

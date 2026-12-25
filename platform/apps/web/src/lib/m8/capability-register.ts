@@ -132,6 +132,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Point API_INTERNAL_URL at a provisioned owner API and repeat with a real tenant session.",
   },
   {
+    id: "project-jobs",
+    operation: "Reopen a project's durable jobs, read their recorded state and ask for a stop",
+    route: "/workspace/jobs",
+    endpoint: "/api/control/v1/projects/:projectId/jobs (list, record and cancellation)",
+    evidence: "scripts/project-jobs-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Point API_INTERNAL_URL at a provisioned owner API and repeat with a real tenant session. No job is submitted here: dispatch waits for #1521.",
+  },
+  {
     id: "job-history",
     operation: "Read job history in the shared job contract shape",
     route: "/deployments/jobs",
