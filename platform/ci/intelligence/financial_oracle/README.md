@@ -128,10 +128,13 @@ Modules `debt.py` and `ledger.py`. The hand fixture `fixtures/debt-ledger-v1.jso
 - **Cash:** every cash movement needs an activity tag (`UNCLASSIFIED_CASH_MOVEMENT` otherwise). The cash-flow statement is built from the tags and must reconcile opening cash to closing cash.
 - **Accounting equation, per currency:**
   - before closing: A = L + E + (income − expense);
-  - after `close_period`: A = L + E.
+  - after `close_period`: A = L + E. All currencies close or none does.
+- **Cash-flow period:** the statement shows the closed period until the next entry, which starts a new one. The caller then passes the previous closing cash as opening cash.
 - **FX revaluation:**
   - translates foreign monetary balances at explicit closing rates;
-  - refuses with `FX_RATE_REQUIRED` when a rate is missing;
+  - refuses with `FX_RATE_REQUIRED` when a rate is missing, and with `CARRYING_AMOUNT_REQUIRED` when an open balance has no carrying amount;
+  - releases the carrying amount of a settled account;
+  - rounds the signed amount, so `floor` lowers a liability's (negative) amount;
   - returns the unrealised gain or loss and a balanced functional-currency adjustment.
 
 Evidence: `python3 -m intelligence.financial_oracle.evidence debt`.
