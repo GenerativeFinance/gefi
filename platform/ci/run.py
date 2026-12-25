@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime
 import hashlib
 import json
@@ -14,6 +15,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import threading
 import socket
 import time
 import urllib.request
@@ -228,11 +230,16 @@ def contribution_study_identity(report):
     return {**identity, "snapshot_digest": snapshot_digest}
 
 
+# Suites that run at the same time print their whole output one after the other.
+PRINTING = threading.Lock()
+
+
 def execute(command, cwd=ROOT, timeout=600, env=None):
     try:
         result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=timeout, env=env)
-        print(result.stdout, end="", flush=True)
+        with PRINTING:
+            print(result.stdout, end="", flush=True)
         return result.returncode, result.stdout
     except FileNotFoundError:
         return 127, "required executable missing"
@@ -748,24 +755,31 @@ def python_tests():
         ("python-privacy-mechanism-tests", ROOT / "services/privacy-accountant/mechanism/tests", "CI_MECHANISM_PYTHON",
          (ROOT / "services/privacy-accountant/mechanism",)),
     )
-    checks = []
-    for name, folder, pattern, *extra in groups:
-        if not folder.is_dir():
-            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
-            continue
+    def suite(name, folder, pattern, *extra, python=None):
         log = []
-        code, value = run_python_suite(folder, pattern, *extra, log=log)
-        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
-                              failures.unittest_failure("".join(log))))
-    for name, folder, variable, paths in pinned:
+        code, value = run_python_suite(folder, pattern, *extra, python=python, log=log)
+        return explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
+                       failures.unittest_failure("".join(log)))
+
+    def group(entry):
+        name, folder, *_ = entry
+        if not folder.is_dir():
+            return {"name": name, "status": "blocked", "counts": counts(0, 0)}
+        return suite(*entry)
+
+    def pinned_group(entry):
+        name, folder, variable, paths = entry
         python = os.environ.get(variable)
         if not folder.is_dir() or not python or not Path(python).is_file():
-            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"})
-            continue
-        log = []
-        code, value = run_python_suite(folder, "test_*.py", paths, python=python, log=log)
-        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
-                              failures.unittest_failure("".join(log))))
+            return {"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"}
+        return suite(name, folder, "test_*.py", paths, python=python)
+
+    # Each suite is its own process, so two run at a time. One after the other they took 8 to 14 minutes, and on a slow
+    # runner the job was cancelled at its limit after every suite had passed. The evaluation suite alone is about half
+    # of the total, so more than two at a time saves nothing. The report keeps the order of the tables above.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        ordinary, separate = pool.map(group, groups), pool.map(pinned_group, pinned)
+        checks = [*ordinary, *separate]
     return write_report("python", checks)
 
 
