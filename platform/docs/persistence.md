@@ -170,8 +170,8 @@ The API must connect as `gefi_app`. The append-only and write-scope triggers sti
 **Without development packages.** `drizzle-kit` is a development tool, so a production image migrates with this command instead, from `apps/api`, with `DATABASE_URL` set. It applies the same files and journal:
 
 ```bash
-./node_modules/.bin/tsx ../../packages/db/scripts/deploy-database.ts setup    # once, on a new database, as its administrator
-./node_modules/.bin/tsx ../../packages/db/scripts/deploy-database.ts migrate  # every later release, as gefi_migrator
+node node_modules/tsx/dist/cli.mjs ../../packages/db/scripts/deploy-database.ts setup    # once, on a new database, as its administrator
+node node_modules/tsx/dist/cli.mjs ../../packages/db/scripts/deploy-database.ts migrate  # every later release, as gefi_migrator
 ```
 
 `setup` may be repeated to renew the roles and grants. It sets no password. `GEFI_OPERATOR_MEMBER` names one role that may use `gefi_operator`. `GEFI_ENABLE_PGAUDIT=1` also creates the pgAudit extension.
