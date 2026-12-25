@@ -15,7 +15,7 @@ import { appendAuditEvent } from "@gefi/audit-events";
 import { memoryRepository, postgresRepository, repositoryRules } from "../src/repository";
 import { createMemoryStore } from "../src/index";
 import { verifyAuditChains } from "../src/audit-chain";
-import { DATABASE_ROLES, RLS_POLICY_NAME, RLS_PROVISIONING_ONLY_TABLES } from "../src/row-level-security";
+import { DATABASE_ROLES, RLS_POLICY_NAME } from "../src/row-level-security";
 import type { PersonalReportCheckRow, PersonalReportRow, PersonalRunRow, PersonalSessionRow, PersonalState, PersonalWorkspaceRow } from "../src/personal-store";
 import { createApp } from "../../../apps/api/src/index";
 import { REPORT_EXPORT_LABELS, ReportExport, ReportList, ReportVersionView, RunErasure } from "../../schemas/src/domain/personal-report";
@@ -484,9 +484,9 @@ describe.skipIf(!url)("personal workspace storage against PostgreSQL as the appl
     }
     for (const policy of policies.filter(row => row.table !== "personal_workspaces"))
       expect(policy.qual).toMatch(/identity_subject = NULLIF\(current_setting\('gefi\.personal_subject'/);
-    // The pinned list of RESTRICTIVE policies is unchanged.
-    expect(await admin`select tablename::text as tablename, cmd::text as cmd from pg_policies where schemaname = 'public' and permissive = 'RESTRICTIVE' order by 1, 2`)
-      .toEqual(RLS_PROVISIONING_ONLY_TABLES.flatMap(tablename => [{ tablename, cmd: "DELETE" }, { tablename, cmd: "INSERT" }]));
+    // No RESTRICTIVE policy on a personal table. The list for the whole schema is pinned in row-level-security.test.ts.
+    expect(await admin`select tablename::text as tablename, cmd::text as cmd from pg_policies
+      where schemaname = 'public' and permissive = 'RESTRICTIVE' and tablename in ${admin([...ALL_PERSONAL_TABLES])}`).toEqual([]);
     expect(unpinnedBeforeRoleScript).toEqual([]);
     const functions = await admin`select p.proname::text as name, p.prosecdef as definer from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and p.proname like 'gefi_personal%' order by 1`;
