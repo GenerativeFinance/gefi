@@ -30,7 +30,8 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
 
     Admission and revocation sets come from the trusted catalog, outside artifact control.
     A stored lesson is anchored to the failure revision. The receipt records its fix revision separately.
-    A correction is withheld as contested when another admitted lesson records the same fix revision failing.
+    A correction is withheld as contested when another admitted lesson records the same fix revision failing,
+    also when that attempt started from another revision.
     `omitted` counts applicable lessons past the limit; contested fixes are found before the limit is applied.
     """
     if not _matches(SHA, revision) or type(limit) is not int or not 1 <= limit <= 20:
@@ -41,7 +42,7 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
     current = locate(revision, target)
     if current is None:
         return {"state": "context_unavailable", "items": [], "correction": None, "contested": [], "omitted": 0, "excluded": {}}
-    items, excluded, seen = [], Counter(), set()
+    items, excluded, seen, failed = [], Counter(), set(), set()
     for lesson in lessons:
         try:
             receipt = lesson["receipt"]
@@ -57,6 +58,8 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
                     excluded["revoked_evidence"] += 1
                     continue
                 observed_revision = body["before"]["revision"]
+                if body["state"] == "unsuccessful_repair" and body["target"] == vars(target):
+                    failed.add(body["after"]["revision"])
             elif receipt.get("schema") == OBSERVATION:
                 body = verify_observation(receipt)
                 observed_revision = body["attribution"]["sha"]
@@ -75,7 +78,6 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
         items.append({"state": body["state"], "receipt": receipt, "locator": current})
     items.sort(key=lambda item: (RANK[item["state"]], item["receipt"]["receipt_sha256"]))
     visible = items[:limit]
-    failed = {item["receipt"]["after"]["revision"] for item in items if item["state"] == "unsuccessful_repair"}
     corrections = [item["receipt"] for item in items if item["state"] == "independently_reproduced_correction"]
     contested = {receipt["receipt_sha256"] for receipt in corrections if receipt["after"]["revision"] in failed}
     correction = next((item["receipt"]["receipt_sha256"] for item in visible

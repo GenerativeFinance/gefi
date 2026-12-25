@@ -61,6 +61,10 @@ class Custody:
                     raise Denied("fixture_size_or_type_invalid")
                 if solution == prompt or (len(solution) >= _EMBEDDED_MINIMUM and solution in prompt):
                     raise Denied("solution_disclosed_by_prompt")
+                for (other_task, _), other in self._fixtures.items():
+                    if other_task == key[0] and any(len(answer) >= _EMBEDDED_MINIMUM and answer in text for answer, text in
+                                                    ((other.solution, prompt), (solution, other.prompt))):
+                        raise Denied("solution_disclosed_by_prompt")
                 fixture = _Fixture(prompt, solution, reviewers)
                 if self._exposed(key[0], fixture):
                     raise Denied("fixture_content_contaminated")

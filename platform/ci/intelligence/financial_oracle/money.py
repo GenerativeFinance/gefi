@@ -28,6 +28,7 @@ import re
 CONTRACT = "gefi.financial-oracle.money.v1"
 I64_MIN, I64_MAX = -(2**63), 2**63 - 1
 MAX_SCALE = 6
+MAX_DECIMAL_TEXT = 1000
 
 ROUNDING_MODES = (
     "half_even",  # ties to the even neighbour (banker's rounding)
@@ -65,6 +66,16 @@ def _rational(value: object, field: str) -> Fraction:
     if type(value) is Fraction:
         return value
     raise OracleError("NOT_EXACT", field)
+
+
+def _parse(text: object, code: str, field: str) -> Fraction:
+    """Exact value of plain decimal text. ``-0`` is refused, and text is bounded so that it always converts."""
+    match = _DECIMAL.fullmatch(text) if isinstance(text, str) and len(text) <= MAX_DECIMAL_TEXT else None
+    if not match or text.startswith("-") and set(text[1:]) <= {"0", "."}:  # type: ignore[union-attr]
+        raise OracleError(code, field)
+    sign, whole, fraction = match.groups()
+    fraction = fraction or ""
+    return Fraction(int(whole + fraction), 10 ** len(fraction)) * (-1 if sign else 1)
 
 
 def in_range(value: int, field: str = "amountMinor") -> int:
@@ -168,14 +179,7 @@ class Money:
     @classmethod
     def parse_decimal(cls, text: object, currency: str, scale: int, rounding: str | None = None) -> "Money":
         """Parse ``-12.345`` style text. Extra digits need an explicit rounding mode."""
-        if not isinstance(text, str):
-            raise OracleError("DECIMAL_SYNTAX", "amount")
-        match = _DECIMAL.fullmatch(text)
-        if not match or text == "-0" or text.startswith("-0") and set(text[1:]) <= {"0", "."}:
-            raise OracleError("DECIMAL_SYNTAX", "amount")
-        sign, whole, fraction = match.groups()
-        fraction = fraction or ""
-        exact = Fraction(int(whole + fraction), 10 ** len(fraction)) * (-1 if sign else 1)
+        exact = _parse(text, "DECIMAL_SYNTAX", "amount")
         scaled = exact * 10 ** _scale(scale)
         if scaled.denominator != 1 and rounding is None:
             raise OracleError("PRECISION_LOSS", "amount")
@@ -281,15 +285,10 @@ def allocate(amount: Money, weights: list[int]) -> list[Money]:
 
 def rate(value: object, unit: object) -> Fraction:
     """A rate in its declared unit as an exact ratio. ``rate(250, "bps") == Fraction(1, 40)``."""
-    if unit not in RATE_UNITS:
+    if not isinstance(unit, str) or unit not in RATE_UNITS:
         raise OracleError("RATE_UNIT", "unit")
     if isinstance(value, str):
-        match = _DECIMAL.fullmatch(value)
-        if not match:
-            raise OracleError("RATE_SYNTAX", "rate")
-        sign, whole, fraction = match.groups()
-        fraction = fraction or ""
-        number = Fraction(int(whole + fraction), 10 ** len(fraction)) * (-1 if sign else 1)
+        number = _parse(value, "RATE_SYNTAX", "rate")
     else:
         number = _rational(value, "rate")
     return number / RATE_UNITS[unit]  # type: ignore[index]

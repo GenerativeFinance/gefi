@@ -94,7 +94,7 @@ def withdrawals(receipts, *, admitted, revoked, holdout):
             withdrawn.add(identity)
             continue
         if body["after"] is not None:
-            attempt = (tuple(sorted(body["target"].items())), body["before"]["revision"], body["after"]["revision"])
+            attempt = (tuple(sorted(body["target"].items())), body["after"]["revision"])
             if body["state"] == FAILED:
                 failed.add(attempt)
             elif body["state"] == CORRECTION:

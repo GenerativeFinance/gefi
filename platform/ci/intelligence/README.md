@@ -3,7 +3,7 @@
 Versioned evidence about a CI run, written **next to** the lane reports that `platform/ci/run.py` already produces.
 Everything here is a sidecar:
 
-- Platform CI publishes separate, informational artifacts from the TypeScript, Python, Rust and Live contracts lanes.
+- Platform CI publishes separate, informational artifacts from the TypeScript, Python, Rust, Live contracts and Financial lanes.
 - The existing normalized artifact names and the inputs consumed by `Platform / Required` retain their existing contract.
 - The publisher uses the Python standard library. It reads the normalized report and stages its bundle locally. The existing pinned GitHub artifact action handles upload.
 
@@ -99,11 +99,12 @@ The tests live in `platform/ci/tests`, so the existing `python-ci-tests` check c
 
 ### Normalized lane publication
 
-Each base lane stages a dedicated bundle in the runner temporary directory after its ordinary upload.
+Each base lane and the financial lane stage a dedicated bundle in the runner temporary directory after its ordinary upload.
 The informational artifact is named `platform-intelligence-<lane>-attempt-<n>` and retained for seven days.
 `Platform / Required` does not download it: it holds a copy of the lane report of its own attempt.
 It contains the exact normalized `<lane>.json`, `coverage.json`, `failure-fingerprints.json`, and
-`artifact-manifest.json`. The publisher reads only the normalized lane report and limits it to 64 MiB.
+`artifact-manifest.json`, `assertions.json` and one `assertions/<group>.<phase>.json` for each extracted check. The
+publisher reads the normalized lane report, limited to 64 MiB, and the raw runner output that `run.py` kept for it.
 Coverage uses the lane's existing required check names. Counted checks with missing counts, zero passes,
 failures or skips cannot earn complete coverage. Line and branch coverage are unmeasured.
 
@@ -115,7 +116,7 @@ and failure receipts carry the outcome.
 The publisher exits 2 and leaves no upload directory if the report is missing, malformed, or bound to
 another revision, run, attempt, or job. Staging uses a fresh directory and moves the verified bundle into
 place. An informational step failure is recorded on the job while Required uses the existing normalized
-artifacts. To roll back publication, remove the two informational steps in each base lane.
+artifacts. To roll back publication, remove the two informational steps in each of these lanes.
 
 From `platform/ci`, verify a downloaded artifact with the repository, checked-out revision, run, attempt,
 and job read independently from GitHub:
@@ -127,9 +128,35 @@ python3 intelligence/manifest.py verify --dir /path/to/download \
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_intelligence_publish.py'
 ```
 
-Assertion extraction and the financial and browser adapters remain available for explicitly supplied
-evidence. The publisher does not collect raw test output or read browser, financial, customer, or source
-files. Authenticity, collector ingestion and historical backfill have separate contracts.
+`assertions.json` lists every check of the lane as `extracted`, `not_retained` or `refused`, with a reason. Extracted
+records are kept only when the raw output has the recorded digest and its counts equal the lane's own counts. A title
+that looks like a credential refuses the whole check. These states never change the lane's outcome.
+
+| Lane | Extracted | Not yet retained |
+| --- | --- | --- |
+| typescript | five Vitest packages, PostgreSQL suites, single-file `node --test` checks and the web suite | |
+| python | every `unittest` group and the pinned replays | |
+| contracts | the live contract suite | other contract checks, which are not test suites |
+| financial | the owner-evidence suite and every single-file `node --test` helper suite | `financial-typescript` and `financial-python`, whose cases are in the financial evidence adapter's documents |
+| rust | every crate's `cargo test` | |
+
+The web suite runs many files in one command, and TAP does not say which file a passing case came from. `web-cases.mjs` is an
+extra reporter that writes one JSON line per test event. It holds no error text, and the `web-tests` check never reads it. The
+Rust lane runs `cargo test` in its default format instead of the terse one, because terse output has no test names. The
+summary lines that decide `<crate>-tests` are the same in both formats.
+
+Sources are kept only while `run.py` runs a lane, so a unit test that calls a lane's functions cannot write into them.
+
+The Python worker line-buffers standard output, so what a test prints stays before unittest's closing lines. Text after
+those lines is refused as `unittest_truncated`, because it cannot be told apart from cut-off output. A test that echoes
+another unittest run must capture that echo, or the whole group is refused.
+
+The financial bundle adds `financial-conformance.json`, the financial adapter's record of `summary.json` or `not-run.json`.
+It names each file by digest. The files are in the same job's `financial-conformance-summary` artifact and are not copied.
+A study that fails its own gate is a `failed` item in a `passed` record, because the two outcomes are separate.
+
+Raw output is not uploaded. No Platform CI job writes browser journey evidence, so the browser adapter runs only on
+evidence supplied to it. The publisher does not read customer or source files. Authenticity, collector ingestion and historical backfill have separate contracts.
 
 ## #1610: stable assertion identities (`gefi-ci-assertions/v1`)
 
@@ -150,6 +177,8 @@ id. The document also records the attribution (validated as in #1609) and the SH
 |---|---|---|
 | `vitest-json` | `vitest --reporter=json` | duplicate keys, unknown status, a file outside `--root`, a shape it does not know |
 | `node-tap` | `node --test --test-reporter=tap` for **one** file (`--file`) | no header, a truncated stream (no top-level plan, or a plan that differs from the count), `Bail out!`, a point with no `# Subtest`, a `location` naming another file. Without `--file`, a case with no `location` cannot be attributed: node prints no file for a passing case |
+| `node-events` | the JSON lines of `web-cases.mjs`, for many files | no final total, a file summary or total that differs from the cases read, a repeated file, a result without its start. This includes a file with a case titled like the file itself, followed by other cases: Node reports a crashed file the same way |
+| `cargo-test` | `cargo test` in its default format | a result line that differs from the cases read, a target without a name or a result. `file` is the target's root file, because cargo does not name a module's own file |
 | `unittest-verbose` | `unittest -v` output, including the closing `Ran N` and `OK`/`FAILED (...)` lines | no closing lines (truncated), a count that differs from the cases read (`unittest_count_mismatch`, which also catches a test that prints `ok` and then fails), a case with no result line, an unqualified name |
 
 A failure outside every case is never dropped. Examples are a Vitest file that fails after its cases pass, a node

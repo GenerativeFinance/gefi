@@ -57,15 +57,14 @@ def _ratio(value: object, field: str) -> Fraction:
 
 
 def schedule(*, principal: int, cash: int, cfads: list[int], rates: list[Fraction], scheduled_principal: list[int],
-             fees: list[int] | None = None, balloon_final: bool = True, grace_periods: int = 0,
-             arrears_rate: Fraction = Fraction(0), default_after: int | None = None,
-             sweep: Fraction = Fraction(0), reserve: int = 0, rounding: str = "half_even") -> dict:
+             fees: list[int], balloon_final: bool, grace_periods: int, arrears_rate: Fraction,
+             default_after: int | None, sweep: Fraction, reserve: int, rounding: str) -> dict:
+    """No argument has a default: an omitted term is a ``TypeError``, never an assumed convention."""
     principal = _int(principal, "principal")
     cash = _int(cash, "cash", None)
     n = len(cfads) if isinstance(cfads, list) else -1
     if not 1 <= n <= MAX_PERIODS:
         raise OracleError("PERIODS", "cfads")
-    fees = [0] * n if fees is None else fees
     for name, values in (("rates", rates), ("scheduledPrincipal", scheduled_principal), ("fees", fees)):
         if not isinstance(values, list) or len(values) != n:
             raise OracleError("SCHEDULE_LENGTH", name)
@@ -77,6 +76,8 @@ def schedule(*, principal: int, cash: int, cfads: list[int], rates: list[Fractio
     arrears_rate, sweep = _ratio(arrears_rate, "arrearsRate"), _ratio(sweep, "sweep")
     reserve = _int(reserve, "reserve")
     check_mode(rounding)
+    if type(balloon_final) is not bool:
+        raise OracleError("NOT_BOOLEAN", "balloonFinal")
     if sweep > 1:
         raise OracleError("SWEEP_DOMAIN", "sweep")
     if default_after is not None and _int(default_after, "defaultAfter") < 1:
