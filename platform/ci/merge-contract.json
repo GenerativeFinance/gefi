@@ -566,6 +566,24 @@
           "reason": "Evidence that the database suites' image survives a Docker Hub refusal (#1216). The suites are gated in platform-ci."
         }
       }
+    },
+    "staging-infrastructure.yml": {
+      "triggers": [
+        "pull_request"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/infra/staging/**",
+          ".github/workflows/staging-infrastructure.yml"
+        ]
+      },
+      "jobs": {
+        "check": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Credential-free checks of the staging definitions (#1283); informational until #966 makes it a lane."
+        }
+      }
     }
   }
 }

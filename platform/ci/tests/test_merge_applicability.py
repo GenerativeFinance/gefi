@@ -84,7 +84,7 @@ class ContractConsistencyTests(unittest.TestCase):
         self.assertEqual({workflow for workflow, _, _ in outside},
                          {"admitted-native-artifact.yml", "browser-ci.yml", "durable-native-job.yml",
                           "native-resource-limits.yml", "native-service-distribution.yml", "platform-docker.yml",
-                          "postgres-image-fallback.yml"})
+                          "postgres-image-fallback.yml", "staging-infrastructure.yml"})
 
     def test_base_lanes_are_never_filtered(self):
         entry = CONTRACT["workflows"]["platform-ci.yml"]
