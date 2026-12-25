@@ -1,72 +1,25 @@
 # Decision request · 23 December 2026
 
-This page asks for every answer still missing on #1254 to #1258: 35 open questions, and one where a
-default already applies. It decides nothing. Status is kept only in [`decisions.md`](decisions.md),
-and the options with their consequences are in [`decision-cards/`](decision-cards/).
+The owner has now answered all 44 questions on #1254 to #1258, so this page asks for no more
+answers. It lists what those answers still need from a person. It decides nothing. Status is kept
+only in [`decisions.md`](decisions.md), and the options with their consequences are in
+[`decision-cards/`](decision-cards/).
 
-Answer on the issue, by row number. "Accept the defaults in group 1" is enough for that group.
-Groups 2 to 4 need a named person or a commitment, so accepting a default there is not enough by itself.
+An owner's answer is not counsel's review. It cannot sign a contract, spend money or authorise a
+test.
 
-If no answer comes, a default may be recorded on or after its date as "default applied, not
-decided". That is not approval, and it cannot sign a contract, spend money or authorise a test.
+## Decided by the owner, still waiting for a person
 
-## 1. Product and engineering defaults: the owner can accept these today
-
-| Row | Question | Proposed default | Default from | What it holds up |
-|---|---|---|---|---|
-| 1255-1b | Who the first workflow is for | An analyst at a VC, private-market or family-office team, with a different person reviewing | 24 Dec 2026 | Design brief #1261 |
-| 1255-1c | Public wording | The #328 wording in public; R1 wording internal | 24 Dec 2026 | #328, #1288 |
-| 1255-1d | Display labels | The closed label list from #1289, already in code and marked as awaiting this answer | 24 Dec 2026 | #1289 on public pages |
-| 1255-1e | Model catalogue | Closed at GF-M92 for 90 days | 24 Dec 2026 | Model lanes |
-| 1255-1f | Model owners | One accountable owner for each pack model. **Names are needed**: GF-M31, GF-M32 and GF-M38 have none | 24 Dec 2026 | #1278 |
-| 1255-1g | Next workflow | Fund, GF-M39 to GF-M40. GF-M40 waits on #1247 | 24 Dec 2026 | #1279 |
-| 1255-3a | Roles and result-origin words | Analyst, reviewer, owner; "First-party run", "Reported", "Synthetic fixture", "Demo" | 29 Dec 2026 | #1259 |
-| 1255-3b | What closes a design issue | An exported board and a field-to-source table | 29 Dec 2026 | #1295 |
-| 1255-3c | August queue, Drive PDFs, legacy fields | Archive the queue and PDFs; drop the legacy fields from new boards | 29 Dec 2026 | #1291 PR 2 |
-| 1256-6 | Tenancy | One deployment per organisation for pilots, with row-level security enforced anyway | 28 Jan 2027 | #1274 |
-| 1256-7 | Record bytes | PostgreSQL for now | 28 Jan 2027 | #1253 |
-| 1256-8 | Rate-limit store | The Node API, keyed by verified subject | 28 Jan 2027 | Headers and limits |
-| 1258-5 | Backtest engine | Own the bias-control layer over `backtest.py` (ADR-0003 draft) | 29 Dec 2026 | ADR-0003 |
-| 1258-6 | Demo quant service | Keep it, named and labelled as a demo | 29 Dec 2026 | ADR-0003 |
-| 1258-8 | Rollback and break-glass holder | The owner; each use logged and reviewed | 29 Dec 2026 | #1282 |
-
-## 2. Legal decisions: need the owner with counsel
-
-| Row | Question | Proposed default | Default from |
-|---|---|---|---|
-| 1254-1 | Contracting entity | None until the first paid design partner; register before any payment, customer data, data contract or creator payout | 29 Dec 2026 |
-| 1254-2 | Jurisdictions for paid users and stored data | Home jurisdiction only | 29 Dec 2026 |
-| 1254-3 | Regulated-activity stance | Research and technology provider only | 29 Dec 2026 |
-| 1254-4 | Certification wording | "Not certified" on every row | 29 Dec 2026 |
-| 1254-5 | GF-M77 to GF-M80 narrative outputs | Drafts for qualified review | 29 Dec 2026 |
-| 1254-6 | Counsel review | The pilot template before any signature; public legal texts before the first paid user | 29 Dec 2026 |
-| 1256-5 | Region | One region in the 1254-2 jurisdiction | 28 Jan 2027 |
-| 1257-1 | Data held before the #1287 "go" | Synthetic, fictional or public-source data only | 28 Jan 2027 |
-| 1257-2 | Retention after "go" | Project life plus a grace period, or until deletion | 28 Jan 2027 |
-| 1257-3 | First public source | ECB, only when a chosen workflow needs it | 28 Jan 2027 |
-| 1257-4 | Source terms | Counsel reviews each source | 28 Jan 2027 |
-| 1257-5 | Language models | At most one provider, for public and synthetic data only | 28 Jan 2027 |
-| 1257-6 | Federation and privacy claims | Deferred until a buyer-backed consortium exists | 28 Jan 2027 |
-
-An answer to 1254-2 settles most of 1256-5 and #1257.
-
-## 3. Financial commitments: need the owner's explicit approval to spend or charge
-
-| Row | Question | Proposed default | Default from |
-|---|---|---|---|
-| 1255-2a | Pilot route | A fixed fee invoiced off-platform, after the 1254-1 entity exists | 28 Jan 2027 |
-| 1255-2b | Prices, trials, creator rewards | Private prices, no trials, no creator rewards | 28 Jan 2027 |
-| 1255-2c | Marketplace gate | Closed for 12 months | 28 Jan 2027 |
-| 1255-2d | Partner-results store | A private store outside this repository. **This default applies since 15 December**, but no store exists; naming or paying for one needs an answer | 15 Dec 2026 |
-| 1256-1 | Hosting | Web on Pages; API, workers and PostgreSQL in one managed region. This needs a second, paid provider | 29 Dec 2026 |
-| 1256-9 | Secret store | The region's secret manager, with Cloudflare secrets for Pages and `gefi-auth`. Follows 1256-1 | 28 Jan 2027 |
-
-## 4. External people and tests: need the owner to choose and authorise them
-
-| Row | Question | Proposed default | Default from |
-|---|---|---|---|
-| 1258-7 | Gate approver | The founder and an external security reviewer | 29 Dec 2026 |
-| 1258-9 | External test | An external penetration test of staging before real data | 29 Dec 2026 |
+| Row | What the owner decided on 23 to 25 December 2026 | What is still needed |
+|---|---|---|
+| 1254-1 to 1254-6 | The proposed defaults for the entity, jurisdictions, regulated activity, certification wording, narrative outputs and the timing of counsel review | Counsel's review of all six; which jurisdiction is "home"; the pilot template's review before any signature |
+| 1257-1, 1257-2 | Synthetic, fictional or public data only before "go"; afterwards, project life plus 90 days, or an earlier deletion request | Counsel's review of both, and of the retention table (#1253) |
+| 1257-3 to 1257-6 | The ECB as first public source, when a workflow needs it; counsel reviews each source's terms; at most one language-model provider, never for customer data; federation deferred until a buyer-backed consortium exists | Counsel's review of all four, and of each source's terms: ECB, USDA and NOAA now, FRED, ALFRED and SEC EDGAR before any use |
+| 1255-2a to 1255-2d | A fixed pilot fee invoiced off-platform; private prices, no trials and no creator rewards; the marketplace closed for 12 months; partner results in a private store | Legal review of all four; the pilot fee; a private store and who may use it, chosen outside this repository; the date the 12 months start |
+| 1256-1 | Web on Pages; API, workers and PostgreSQL in one managed region | The cost and an explicit approval to spend. Staging is on Google Cloud, Frankfurt; production has no provider or region yet |
+| 1256-5 to 1256-9 | Production in the home jurisdiction; one deployment per organisation with row-level security; record bytes in PostgreSQL; rate limits in the API; secrets split between the region and Cloudflare | The name of the home jurisdiction (1254-2), which fixes the production region |
+| 1258-7 | The founder and an external security reviewer approve the gate | The reviewer's name |
+| 1258-9 | An external penetration test of staging before real data | A tester, a written scope, a budget and a staging system |
 
 No date starts a penetration test. It needs a chosen tester, a written scope and a staging system,
 and none of them exists yet.

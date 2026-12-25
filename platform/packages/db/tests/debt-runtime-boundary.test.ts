@@ -52,7 +52,7 @@ if (database) it("retains v1 through the PostgreSQL API while the separate const
   const project = `debt-fixture-${org}`;
   const scope = { tenantId: org, projectId: project };
   const headers = { Authorization: "Bearer gho_debtSyntheticFixture", "Content-Type": "application/json" };
-  const security: ApiSecurity = { mode: "authenticated", audience: "debt-fixture", verifyIdentity: async request => {
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "debt-fixture", verifyIdentity: async request => {
     if (request.headers.get("authorization") !== headers.Authorization) return { active: false };
     return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject,
       aud: "debt-fixture", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } };

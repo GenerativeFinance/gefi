@@ -66,7 +66,7 @@ const api = createApp(
   { kind: "memory", transaction: (tenant, work) => memory.transaction(null, work), close: () => memory.close() },
   organizationId,
   {
-    mode: "authenticated",
+    mode: "authenticated", identityEnvironment: "dev",
     audience: "fixture-only",
     async verifyIdentity(request) {
       const actor = Object.values(actors).find((candidate) => candidate.token === request.headers.get("authorization"));

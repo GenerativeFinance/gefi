@@ -139,6 +139,7 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(workspace)/evaluation/project-finance-reference/page.tsx", "/evaluation", 103, 898, 154),
   near("(workspace)/evaluation/liquidity-stress/page.tsx", "/evaluation", 103, 771, 120),
   near("(services)/workspace/datasets/page.tsx", "/workspace", 97, 814, 85),
+  near("(services)/workspace/jobs/page.tsx", "/workspace", 97, 814, 85),
   near("(public)/resources/methods/strategy-construction-engine/page.tsx", "/resources", 111, 789, 187),
   near("(public)/resources/methods/reversal-detector/page.tsx", "/resources", 111, 744, 166),
   near("(public)/explore/models/securitization-modeler/page.tsx", "/explore/models", 328, 741, 162),

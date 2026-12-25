@@ -57,6 +57,11 @@ export async function forwardControlRequest(request: Request, path: string[], en
       if (!["GET", "HEAD"].includes(request.method) && request.headers.get("origin") !== new URL(request.url).origin) {
         return Response.json({ error: "cross_origin_request" }, { status: 403, headers: { "Cache-Control": "no-store" } });
       }
+      // A plain HTML form cannot send JSON, so it can never act with this person's session.
+      if (!["GET", "HEAD"].includes(request.method) && request.body
+          && request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+        return Response.json({ error: "json_required" }, { status: 415, headers: { "Cache-Control": "no-store" } });
+      }
       headers.set("authorization", `Bearer ${session.token}`);
       headers.set("x-gefi-session", session.id);
     }
@@ -75,6 +80,8 @@ export async function forwardControlRequest(request: Request, path: string[], en
     const responseHeaders = new Headers({ "cache-control": "no-store" });
     const contentType = upstream.headers.get("content-type");
     if (contentType) responseHeaders.set("content-type", contentType);
+    const retryAfter = upstream.headers.get("retry-after");
+    if (upstream.status === 429 && retryAfter && /^[1-9][0-9]?$/.test(retryAfter)) responseHeaders.set("retry-after", retryAfter);
     const artifactDigest = upstream.headers.get("x-content-sha256");
     if (upstream.ok && artifactDigest && /^[a-f0-9]{64}$/.test(artifactDigest)) {
       responseHeaders.set("x-content-sha256", artifactDigest);

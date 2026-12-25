@@ -46,7 +46,7 @@ let verifierDown = false;
 const api = createApp({ kind: 'memory', transaction<T>(tenant: string | null, work: (s: MemoryStore) => Promise<T>): Promise<T> {
   if (tenant !== organizationId) throw new Error('unexpected tenant');
   return memory.transaction(null, work);
-}, close: () => memory.close() }, organizationId, { mode: 'authenticated', audience: 'local-browser-fixture', async verifyIdentity(request) {
+}, close: () => memory.close() }, organizationId, { mode: 'authenticated', identityEnvironment: 'dev', audience: 'local-browser-fixture', async verifyIdentity(request) {
   if (verifierDown) throw new Error('synthetic_identity_verifier_outage');
   const sub = subjects[request.headers.get('authorization') ?? ''];
   if (!sub) return { active: false };

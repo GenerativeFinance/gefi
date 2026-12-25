@@ -371,11 +371,15 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
       }, scope.projectId);
     },
     cancel(scope: Scope, id: string) {
-      return transaction(async (state, access) => {
+      return transaction(async (state, access, principal) => {
         const { row, job } = target(state, access, scope, id, "jobs:write");
         if (terminal(job.stage) || job.stage === "cancel_requested") return result(state, row, job);
         job.stage = job.leaseUntil === null ? "canceled" : "cancel_requested";
-        return commit(state, row, job, now());
+        const time = now();
+        const view = commit(state, row, job, time);
+        appendAuditEvent(state, { organizationId, actorId: principal.userId, kind: "job.cancel_requested", subjectType: "job",
+          subjectId: row.id, payload: { revision: row.revision, attempt: job.attempt, stage: job.stage }, createdAt: new Date(time) });
+        return view;
       }, scope.projectId);
     },
     acknowledgeCancel(scope: Scope, id: string, fence: number) {

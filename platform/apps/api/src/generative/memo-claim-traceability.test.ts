@@ -44,7 +44,7 @@ async function fixture() {
     loadSource: (_state, admission, id) => admission.projectIds.includes(project) ? sources.get(id) : undefined,
     planner: async () => plan,
   };
-  const security: ApiSecurity = { mode: "authenticated", audience: "synthetic-memo-trace",
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "synthetic-memo-trace",
     verifyIdentity: async (request) => {
       const actor = request.headers.get("authorization")?.replace("Bearer gho_", "") as keyof typeof subjects;
       return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subjects[actor], aud: "synthetic-memo-trace", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } };
