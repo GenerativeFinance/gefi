@@ -12,6 +12,7 @@ import { pinnedCashProducer } from "../apps/api/src/cash-producer.ts";
 import { valuationOptionsFromEnvironment } from "../apps/api/src/valuation-producer.ts";
 import { environmentIdentity, sourceIdentity } from "../ci/financial-identity.mts";
 import { loadProtocols, producerIdentity } from "../ci/gfm-experiment-admission.mts";
+import { protocolVersions } from "../ci/gfm-protocol-revision.mts";
 import { WALL_CLOCK_METRICS, replayGfmExperiments } from "../ci/gfm-replay.mts";
 import { bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { EVIDENCE_ITEMS, EvidenceBundle, Reproduction, buildEvidenceBundle, type EvidenceRecords } from "../packages/schemas/src/domain/evidence-bundle.ts";
@@ -200,11 +201,16 @@ async function gfmRunner({ manifest, attempt, receipt, records }: Run, python: s
     measurement?: { module: string; sha256: string; dependencies: { module: string; sha256: string }[] };
     producer?: { additional?: { module: string; sha256: string }[] } };
   const protocols = at("evaluation/gfm_protocols");
-  const registered = loadProtocols(protocols).find(({ protocol }) => protocol.experimentId === experimentId);
-  if (!registered || !experimentId) throw new NotReproducible("producer_unavailable", "gfm_experiment_not_registered");
-  const run = (args: string[]) => {
+  const current = loadProtocols(protocols).find(({ protocol }) => protocol.experimentId === experimentId);
+  if (!current || !experimentId) throw new NotReproducible("producer_unavailable", "gfm_experiment_not_registered");
+  // A bundle is reproduced under the protocol version it ran, which stays registered beside any later one (#1835).
+  let registered = current;
+  for (const version of protocolVersions<typeof current.protocol>(protocols, experimentId)) {
+    if (await bytesDigest(new Uint8Array(version.bytes)) === body.parameters.protocolSha256) registered = version;
+  }
+  const run = (runner: string, args: string[]) => {
     try {
-      return execFileSync(python, [at("evaluation/gfm_experiments.py"), ...args], { cwd: platform, encoding: "utf8", timeout: 300_000,
+      return execFileSync(python, [at(`evaluation/${runner}`), ...args], { cwd: platform, encoding: "utf8", timeout: 300_000,
         maxBuffer: 1 << 24, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PYTHONPATH: at("services/quant-engine"), PYTHONDONTWRITEBYTECODE: "1" } });
     } catch {
       throw new NotReproducible("execution_failed", "gfm_runner_failed");
@@ -213,8 +219,8 @@ async function gfmRunner({ manifest, attempt, receipt, records }: Run, python: s
   const producer = await load(() => producerIdentity(registered.protocol, JSON.parse(readFileSync(at("ci/financial-owner-reference-plans.json"), "utf8")), at("services/quant-engine")));
   const additional = producer.producer.additional.map(({ module, sha256 }) => ({ module, sha256 }));
   // File names come from this checkout's runner, never from the bundle.
-  const measured = JSON.parse(run(["--measures"]))[experimentId] as NonNullable<typeof measurement>;
-  const protocol = new Uint8Array(readFileSync(join(protocols, `${registered.protocol.experimentId}.json`)));
+  const measured = JSON.parse(run("gfm_experiments.py", ["--measures"]))[experimentId] as NonNullable<typeof measurement>;
+  const protocol = new Uint8Array(registered.bytes);
   requireSame([["engine", producer.engine, body.engine], ["model_version", producer.modelVersionId, body.modelVersionId],
     ["additional_producer", additional, (frozen?.additional ?? []).map(({ module, sha256 }) => ({ module, sha256 }))],
     ["protocol", await bytesDigest(protocol), body.parameters.protocolSha256], ["measurement", measured, measurement]]);
@@ -229,7 +235,7 @@ async function gfmRunner({ manifest, attempt, receipt, records }: Run, python: s
   const rerun = () => {
     const reports = mkdtempSync(join(tmpdir(), "gefi-reproduce-"));
     try {
-      run([reports, experimentId]);
+      run("gfm_protocol_versions.py", [reports, `${experimentId}@${registered.protocol.version}`]);
       return new Uint8Array(readFileSync(join(reports, `${experimentId}.json`)));
     } finally {
       rmSync(reports, { recursive: true, force: true });
@@ -316,24 +322,73 @@ async function readFileOrArchive(bytes: Uint8Array): Promise<unknown> {
   return evidenceBundleFile(records, bundle);
 }
 
+const RUN_KINDS = ["cash_run", "valuation_run", "gfm_experiment"];
+export type RunSource = { api: string; project: string; kind: string; scope: string; id: string; token: string };
+
+/** The export route's address. The token leaves only over HTTPS, or to this machine. */
+export function runAddress({ api, project, kind, scope, id }: Omit<RunSource, "token">) {
+  const origin = new URL(api);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
+  if (origin.protocol !== "https:" && !(origin.protocol === "http:" && local)) throw new Error("api_not_https");
+  if (origin.username || origin.password || origin.search || origin.hash || origin.pathname !== "/") throw new Error("api_not_origin");
+  if (!RUN_KINDS.includes(kind)) throw new Error("kind");
+  return `${origin.origin}/v1/projects/${encodeURIComponent(project)}/evidence-exports/${kind}/${encodeURIComponent(id)}?scope=${encodeURIComponent(scope)}`;
+}
+
+/** Reads one approved run through the project API (#1265). The API decides who may read it; nothing is written here. */
+export async function readRun(source: RunSource, request: (url: string, init: RequestInit) => Response | Promise<Response> = fetch): Promise<Uint8Array> {
+  let response: Response, archive: Uint8Array;
+  try {
+    response = await request(runAddress(source), { headers: { Authorization: `Bearer ${source.token}` }, redirect: "error", signal: AbortSignal.timeout(60_000) });
+    archive = new Uint8Array(await response.arrayBuffer());
+  } catch {
+    throw new NotReproducible("run_unavailable", "api_unreachable");
+  }
+  if (!response.ok) {
+    let code: unknown;
+    try { code = JSON.parse(new TextDecoder().decode(archive)).error; } catch { /* The status is enough. */ }
+    throw new NotReproducible("run_unavailable", `${response.status}${typeof code === "string" && /^[a-z_]{1,80}$/.test(code) ? `:${code}` : ""}`);
+  }
+  if (response.headers.get("x-content-sha256") !== await bytesDigest(archive)) throw new NotReproducible("run_unavailable", "archive_digest_mismatch");
+  return archive;
+}
+
+const USAGE = `usage: pnpm evidence:reproduce <bundle-file.json | export.tar> [options]
+       GEFI_API_TOKEN=… pnpm evidence:reproduce <run-id> --api <https origin> --project <id> --kind <${RUN_KINDS.join(" | ")}> --scope <approved use> [options]
+options: [--python <path>] [--allow-environment-difference]`;
+
 async function main(args: string[]) {
-  let path: string, python: string, allowEnvironmentDifference: boolean;
+  let path: string, python: string, allowEnvironmentDifference: boolean, run: RunSource | null = null;
   try {
     const { values, positionals } = parseArgs({ args, allowPositionals: true,
-      options: { python: { type: "string" }, "allow-environment-difference": { type: "boolean", default: false } } });
+      options: { python: { type: "string" }, "allow-environment-difference": { type: "boolean", default: false },
+        api: { type: "string" }, project: { type: "string" }, kind: { type: "string" }, scope: { type: "string" } } });
     if (positionals.length !== 1) throw new Error("arguments");
     // pnpm runs the script in another folder; INIT_CWD is where the caller typed the path.
     path = resolve(process.env.INIT_CWD ?? process.cwd(), positionals[0]!);
     python = values.python ?? process.env.GEFI_PYTHON ?? "python3";
     allowEnvironmentDifference = values["allow-environment-difference"]!;
+    const { api, project, kind, scope } = values, token = process.env.GEFI_API_TOKEN;
+    if (api || project || kind || scope) {
+      if (!api || !project || !kind || !scope || !token) throw new Error("arguments");
+      run = { api, project, kind, scope, id: positionals[0]!, token };
+      runAddress(run);
+    }
   } catch {
-    console.error("usage: pnpm evidence:reproduce <bundle-file.json | export.tar> [--python <path>] [--allow-environment-difference]");
+    console.error(USAGE);
     return 2;
   }
   let file: unknown = null;
   try {
-    if (statSync(path).isFile()) file = await readFileOrArchive(readFileSync(path));
-  } catch { /* An unreadable file is reported as an invalid one. */ }
+    if (run) file = await readFileOrArchive(Buffer.from(await readRun(run)));
+    else if (statSync(path).isFile()) file = await readFileOrArchive(readFileSync(path));
+  } catch (error) {
+    // An unreadable file is reported as an invalid one, below.
+    if (error instanceof NotReproducible) {
+      console.log(JSON.stringify({ version: REPRODUCTION_VERSION, outcome: "not_reproducible", reason: error.reason, detail: error.detail } satisfies Reproduced));
+      return EXIT.not_reproducible;
+    }
+  }
   const result = await reproduce(file, { python, allowEnvironmentDifference });
   console.log(JSON.stringify(result));
   return EXIT[result.outcome];

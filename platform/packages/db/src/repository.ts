@@ -5,8 +5,16 @@ import { createMemoryStore, type MemoryStore } from "./index";
 export interface Repository {
   readonly kind: "postgres" | "memory";
   transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  /** The same unit of work, also allowed to write projects and grants (#1276). Only administration routes use it. */
+  administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
+  /** The same unit of work, also allowed to write memberships, invitations and grants (#1276). Only the member routes use it. */
+  administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T>;
   close(): Promise<void>;
 }
+
+/** Finds the account of a verified identity, or creates it for an open invitation. The database checks the invitation. */
+export type ProvisionInvitedUser = (invitationId: string, subject: string, displayName: string) =>
+  Promise<{ userId: string | null; outcome: "created" | "existing" | "disabled" | "email_in_use" | "no_open_invitation" }>;
 
 /** Explicit demo/test adapter, with the same rollback and serialization semantics. */
 export function memoryRepository(state: MemoryStore): Repository {
@@ -30,7 +38,7 @@ export function memoryRepository(state: MemoryStore): Repository {
 
 // Dependency order for incremental writes. Tables/columns never come from requests.
 const tables = {
-  organizations: "organizations", users: "users", memberships: "memberships", browserSessions: "browser_sessions", models: "models", modelVersions: "model_versions",
+  organizations: "organizations", users: "users", memberships: "memberships", browserSessions: "browser_sessions", invitations: "organization_invitations", models: "models", modelVersions: "model_versions",
   scenarios: "scenarios", assumptions: "assumptions", calculations: "calculations",
   participants: "participants", trainingRounds: "training_rounds",
   roundManifests: "round_manifests", roundRoster: "round_roster", clientUpdates: "client_updates",
@@ -58,19 +66,23 @@ const tables = {
 } as const;
 type Key = keyof typeof tables;
 const projectAuthority = new Set<Key>(["domainProjects", "projectGrants", "datasetProviderGrants", "cashPolicies"]);
+/** The part of `projectAuthority` that `administer` may write. */
+const administered = new Set<Key>(["domainProjects", "projectGrants"]);
+/** Who belongs to an organisation. Only `administerMembers` writes these; users are never written from request state. */
+const memberAuthority = new Set<Key>(["memberships", "invitations"]);
+const memberAdministered = new Set<Key>([...memberAuthority, "projectGrants"]);
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
 const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 /** The table map and write rules, for a conformance check of another store (#1519). */
 export const repositoryRules = { tables, appendOnly,
-  operatorOnly: new Set<Key>([...projectAuthority, "users", "memberships", "billingProducts", "modelPrivacyPolicies"]) } as const;
+  operatorOnly: new Set<Key>([...projectAuthority, "users", ...memberAuthority, "billingProducts", "modelPrivacyPolicies"]) } as const;
 
 export function postgresRepository(connectionString: string): Repository {
   const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
-  return {
-    kind: "postgres",
-    async transaction<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>) {
+  const unitOfWork = (writable: ReadonlySet<Key>) =>
+    async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T> => {
       if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
       const result = await client.begin("isolation level read committed", async (sql) => {
         // All writers for one tenant serialize, including different API processes.
@@ -82,6 +94,8 @@ export function postgresRepository(connectionString: string): Repository {
           let rows;
           if (key === "organizations") rows = await sql`select * from organizations where id = ${tenantId} order by id`;
           else if (key === "users") rows = await sql`select u.* from users u join memberships m on m.user_id=u.id where m.organization_id=${tenantId} order by u.created_at,u.id`;
+          // A removed member is absent for every reader. Their row and account name stay stored.
+          else if (key === "memberships") rows = await sql`select * from memberships where organization_id = ${tenantId} and removed_at is null order by created_at, id`;
           // An expired session is refused like an unknown one, so only the current hour's rows are read per request.
           else if (key === "browserSessions") rows = await sql`select * from browser_sessions where organization_id = ${tenantId} and expires_at > now() order by created_at, id`;
           else if (key === "privacyBudgets") rows = await sql`select t.* from privacy_budgets t join models m on m.id=t.model_id where m.organization_id=${tenantId} order by t.updated_at, t.id`;
@@ -93,12 +107,16 @@ export function postgresRepository(connectionString: string): Repository {
         }
         if (state.organizations.length !== 1) throw new Error("tenant_not_provisioned");
         const before = structuredClone(state);
-        const value = await work(state);
+        const value = await work(state, async (invitationId, subject, displayName) => {
+          if (!writable.has("invitations")) throw new Error("identity_administration_requires_dedicated_repository");
+          const [row] = await sql`select user_id, outcome from gefi_invited_user(${invitationId}, ${subject}, ${displayName})`;
+          return row as unknown as Awaited<ReturnType<ProvisionInvitedUser>>;
+        });
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
-          if (projectAuthority.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
+          if (projectAuthority.has(key) && !writable.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
             throw new Error("project_authority_requires_operator_repository");
           }
-          if ((key === "users" || key === "memberships" || key === "billingProducts" || key === "modelPrivacyPolicies") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
+          if ((key === "users" || memberAuthority.has(key) && !writable.has(key) || key === "billingProducts" || key === "modelPrivacyPolicies") && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
             throw new Error(key === "billingProducts" ? "billing_catalog_requires_dedicated_repository" : "identity_administration_requires_dedicated_repository");
           }
           const old = new Map((before[key] as Row[]).map(row => [row.id, JSON.stringify(row)]));
@@ -117,9 +135,17 @@ export function postgresRepository(connectionString: string): Repository {
                 const previous = JSON.parse(old.get(row.id)!) as { state: string; attempts: number; leaseToken: string | null };
                 const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and state = ${previous.state} and attempts = ${previous.attempts} and lease_token is not distinct from ${previous.leaseToken} returning id`;
                 if (updated.length !== 1) throw new Error("effect_lease_conflict");
+              } else if (administered.has(key)) {
+                // A project id is unique only within its organisation.
+                await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId}`;
               } else {
                 await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id}`;
               }
+            } else if (key === "memberships") {
+              // Someone who was removed earlier comes back as the same row. A current member is never overwritten.
+              const joined = await sql`insert into memberships ${sql(row)} on conflict (organization_id, user_id)
+                do update set role = excluded.role, removed_at = null where memberships.removed_at is not null returning id`;
+              if (joined.length !== 1) throw new Error("membership_exists");
             } else {
               // An ID collision must fail, never overwrite a row outside this tenant.
               await sql`insert into ${sql(table)} ${sql(row)}`;
@@ -129,7 +155,12 @@ export function postgresRepository(connectionString: string): Repository {
         return value;
       });
       return result as T;
-    },
+    };
+  return {
+    kind: "postgres",
+    transaction: unitOfWork(new Set()),
+    administer: unitOfWork(administered),
+    administerMembers: unitOfWork(memberAdministered),
     async close() { await client.end(); },
   };
 }

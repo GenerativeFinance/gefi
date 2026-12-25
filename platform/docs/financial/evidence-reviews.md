@@ -43,6 +43,16 @@ Other refusals: 409 `evidence_review_stale`, `evidence_review_rejected`, `eviden
 `review_run_creator_unrecorded` (an experiment adopted before adoptions were audited) and `idempotency_conflict`; 503
 `evidence_protocol_unavailable` when the protocol the manifest names cannot be found.
 
+## In the web app
+
+`apps/web/src/lib/m8/bundle-review.ts` reads, decides and prints these states, and `evidence-pack-download.ts` checks an
+[export](evidence-exports.md) before offering it. No page uses them yet (#1295).
+
+- An answer about another project or result, or a bundle whose digests do not recompute, is refused.
+- After a lost or failed answer the page must say the decision may have been recorded. Sending the same decision again is safe.
+- The web proxy forwards `X-Contents-SHA256` for an evidence export only, and only a well-formed digest. A download is checked
+  against it when it arrives; without it, the check covers the pack's own contents list only and says so.
+
 ## Limits
 
 - An approval is not a proof, and it does not promote or deploy a model.
