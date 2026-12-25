@@ -37,7 +37,7 @@ const definition: ReportDefinition = { id: "cash", institutionId: "inst-1", enti
 /** The figures of one cash run. The report checks for itself that they add up. */
 function figuresOf({ cashRun: c }: Run): Figure[] {
   const figure = (id: string, minor: string, contributors: number, components: string[] = []): Figure => ({ id, label: `RESTRICTED-${id}`, runDigest: c.runSha256, assumptionsDigest: hash("b"), sourceField: `f-${id}`, formula: "sum", currency: "USD", minor, omission: null, contributors, components, caveats: [] });
-  return [figure("opening", c.openingMinor, 1), figure("receipts", c.receiptsMinor, 1), figure("rent", c.disbursementsMinor, 1), { ...figure("closing", c.closingMinor, 12, ["opening", "receipts", "rent"]), label: "Closing cash" }];
+  return [figure("opening", c.openingMinor, 1), figure("receipts", c.receiptsMinor, 10), figure("rent", c.disbursementsMinor, 1), { ...figure("closing", c.closingMinor, 12, ["opening", "receipts", "rent"]), label: "Closing cash" }];
 }
 
 it("carries one fictional case from an authorized project to audit evidence", async () => {
@@ -102,16 +102,16 @@ it("carries one fictional case from an authorized project to audit evidence", as
   const stage = (approvalReasons: string[] = []) => fundingStage({ approvalReasons, withdrawnAt: null, submission: submissionView(submissions, "s1") }).stage;
   let submissions: readonly SubmissionEvent[] = [];
   expect([stage(unsent.exported ? [] : unsent.reasons), stage()]).toEqual(["draft", "approved"]);
-  const note = (event: object) => { const next = recordSubmission(submissions, { submissionId: "s1", externalReference: "REF-1", evidenceDigest: hash("e"), occurredAt: day("08"), sourceTimeZone: "UTC", recordedAt: day("09"), ...event }, [{ packageDigest, noticeRevision: "r1" }], []); submissions = next.events; return next.result; };
+  const note = (event: object) => { const next = recordSubmission(submissions, { submissionId: "s1", externalReference: "REF-1", evidenceDigest: hash("e"), occurredAt: day("08"), sourceTimeZone: "UTC", recordedAt: day("09"), ...event }, [{ packageDigest, noticeRevision: "r1", exportedAt: day("07") }], []); submissions = next.events; return next.result; };
   expect([note({ id: "s-1", kind: "submission_stated", actorId: "analyst", packageDigest, noticeRevision: "r1", replaces: null }), note({ id: "s-2", kind: "acknowledgment_checked", actorId: "controller", packageDigest, matches: true, discrepancy: null }),
     note({ id: "s-3", kind: "award_recorded", actorId: "analyst", amount: { currency: "USD", minor: "400000" }, restrictions: [], outstandingConditions: ["Terms"], acceptedTermsDigest: null })]).toEqual(["recorded", "recorded", "recorded"]);
   const award = submissionView(submissions, "s1");
   expect([award.state, award.cashAvailableChangeMinor, stage()]).toEqual(["conditional_award", "0", "awarded"]);
   // The award's terms bring a duty with a date, an owner and an independent reviewer.
-  const duty = { id: "o1", submissionId: "s1", termsDigest: hash("f"), clause: "Deliver m1", kind: "milestone", milestoneId: "m1", dueOn: "2027-09-01", ownerId: "analyst", reviewerId: "controller", requiredEvidence: ["study"] } as AwardObligation;
+  const duty = { id: "o1", submissionId: "s1", termsDigest: hash("f"), clause: "Deliver m1", kind: "milestone", milestoneId: "m1", dueOn: "2027-09-01", timeZone: "America/Toronto", ownerId: "analyst", reviewerId: "controller", requiredEvidence: ["study"] } as AwardObligation;
   expect([checkObligations([duty], "s1", award, null, application), checkObligations([duty], "s1", award, hash("f"), application)]).toEqual([["terms_not_accepted"], []]);
   const proven = recordObligation([duty], [], { id: "e1", obligationId: "o1", actorId: "analyst", on: "2027-08-20", kind: "evidence", evidenceId: "study", sha256: hash("8"), occurredOn: "2027-08-20" }).events;
-  expect([obligationStates([duty], [], "2027-09-02")[0]!.state, obligationStates([duty], proven, "2027-09-02")[0]!.state]).toEqual(["overdue", "in_review"]);
+  expect([obligationStates([duty], [], "2027-09-02T12:00:00Z")[0]!.state, obligationStates([duty], proven, "2027-09-02T12:00:00Z")[0]!.state]).toEqual(["overdue", "in_review"]);
 
   // 6. The scale error is found. Everything built on it is held, and the control project is not.
   const reportDigest = (await renderPackage(report)).manifestDigest;
@@ -120,7 +120,7 @@ it("carries one fictional case from an authorized project to audit evidence", as
     node("ledger-2", "source", hash("2"), [], "control"), node("run-2", "run", hash("3"), ["ledger-2"], "control")];
   const error = { id: "case-1", originId: "ledger", cause: "source_error" as const, occurredAt: day("02"), discoveredAt: day("27"), containedAt: day("27", "13"), materiality: "material" as const, authorityId: "controller", notify: true, notifyReason: "Closing cash was overstated" };
   const { holds, minutesToContainment } = assessError(error, nodes);
-  expect([holds.map(h => h.nodeId), minutesToContainment]).toEqual([["application", "bank-copy", "gap", "monthly", "report", "run"], 60]);
+  expect([holds.map(h => h.nodeId), minutesToContainment]).toEqual([["ledger", "application", "bank-copy", "gap", "monthly", "report", "run"], 60]);
 
   // 7. The corrected run matches the total stated before the upload was ever parsed.
   const rightRun: string = runs.corrected.cashRun.runSha256, right = figuresOf(runs.corrected), fixed = buildProjection(definition, right, [await review(rightRun, day("28"))], day("28", "13")), fixedDigest = (await renderPackage(fixed)).manifestDigest;
