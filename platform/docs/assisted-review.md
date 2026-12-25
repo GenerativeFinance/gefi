@@ -10,7 +10,7 @@
 
 ## Stored records
 
-`assisted-records.ts` keeps this history in PostgreSQL (migration `0054_assisted_records`).
+`assisted-records.ts` keeps this history in PostgreSQL (migration `0058_assisted_records`).
 
 - Each accepted field and each saved paragraph is a numbered revision that stays. It names the person who accepted it and, for a model's suggestion, the model and prompt version.
 - A rejected field is stored as a decision only, without its value.

@@ -1,4 +1,4 @@
-// #1575: the stored side of `assisted-review.ts` (migration 0054). A suggestion changes nothing until a signed-in person
+// #1575: the stored side of `assisted-review.ts` (migration 0058). A suggestion changes nothing until a signed-in person
 // accepts it, and that makes a revision which stays. The actor and the reviewer come from the verified principal, never
 // from the request, so a model cannot accept or approve anything, its own suggestion least of all.
 import type { TenantClient } from "@gefi/db";
