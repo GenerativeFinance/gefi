@@ -6,13 +6,13 @@ import { canonical, Digest, DOMAIN_VERSION, Id, Revision, type Scope } from "@ge
 import type { JobSpec } from "@gefi/schemas/domain/jobs";
 import { buildManifest, ResourceCeilings, RunManifest } from "@gefi/schemas/domain/manifests";
 import { z } from "zod";
-import type { Principal } from "./authorization.js";
+import { currentPrincipal, type Principal } from "./authorization.js";
 import { createDurableJobs, jobReceipt, waitingJobs, type JobServices } from "./durable-jobs.js";
 import type { VerifiedDomainPrincipal } from "./domain-access.js";
 import type { AppEnv } from "./index.js";
 import type { JobWorkerOptions } from "./job-worker-routes.js";
 import { createOutputStore, type OutputObjects, type OutputServices } from "./output-store.js";
-import { resolveProjectGrants } from "./project-admission.js";
+import { discoverProjectIds, resolveProjectGrants } from "./project-admission.js";
 import { recoveryHold, type RecoveryReport } from "./recovery-checkpoint.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
 
@@ -90,6 +90,8 @@ export function createCalculationServices(options: CalculationOptions, objects: 
     },
     executionStopped: stopConfirmed, exposureReceiptIds: () => [],
     retryAttemptId: (spec, attempt) => `${spec.runId}-a${attempt}`, maxWaitingJobs: MAX_WAITING,
+    // Workers fetch jobs themselves, so none is lost in a queue: a job waits, also through a restore, until it runs or is canceled.
+    dispatchDeadlineMs: Number.MAX_SAFE_INTEGER,
     ...change,
   };
   if (options.recovery) jobs.approveRun = recoveryHold(options.recovery, jobs.approveRun);
@@ -122,7 +124,9 @@ export async function submitCalculation(repository: Repository, principal: Verif
   // without it is refused below, like for a new job.
   const accepted = await jobs.get(scope, id).catch(error => { if (error instanceof Error && error.message === "not_found") return null; throw error; });
   const { stored, waiting } = await repository.transaction(principal.organizationId, async state => ({
-    stored: accepted && state.runManifests.find(row => row.projectId === scope.projectId && row.id === accepted.spec.manifestId), waiting: waitingJobs(state, scope.projectId) }));
+    stored: accepted && state.runManifests.find(row => row.projectId === scope.projectId && row.id === accepted.spec.manifestId), 
+    // Counted only for someone in the project, because the number of waiting jobs shows that a project exists.
+    waiting: discoverProjectIds(state, currentPrincipal(state, principal.subject, principal.organizationId)).includes(scope.projectId) ? waitingJobs(state, scope.projectId) : 0 }));
   if (accepted) {
     const { name, input: first } = RunManifest.parse(stored!.manifest).body.parameters;
     if (name !== submission.calculation || canonical(first) !== input) throw new Error("idempotency_conflict");

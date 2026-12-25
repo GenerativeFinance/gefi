@@ -24,12 +24,26 @@ BEGIN
   RETURN NULL;
 END $$;
 --> statement-breakpoint
--- What starts work or gives access. Finishing, cancelling and revoking stay possible. AFTER INSERT, so that an update written
--- as INSERT ... ON CONFLICT is not refused.
+-- What starts work or gives access. Finishing, cancelling, revoking and recording a payment stay possible. AFTER INSERT, so that
+-- an update written as INSERT ... ON CONFLICT is judged as an update.
 DO $$ DECLARE name text; BEGIN
-  FOREACH name IN ARRAY ARRAY['billing_subscriptions', 'domain_dataset_provider_grants', 'domain_dataset_snapshots', 'domain_jobs', 'domain_project_grants',
-    'domain_projects', 'domain_run_manifests', 'memberships', 'models', 'organization_invitations', 'tool_changes', 'training_rounds',
-    'transport_dispatch_grants', 'verifier_admissions'] LOOP
+  FOREACH name IN ARRAY ARRAY['billing_operations', 'domain_dataset_provider_grants', 'domain_dataset_snapshots', 'domain_jobs', 'domain_project_grants',
+    'domain_projects', 'domain_run_manifests', 'memberships', 'models', 'organization_invitations', 'tool_changes', 'training_rounds'] LOOP
     EXECUTE format('CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON %I FOR EACH ROW EXECUTE FUNCTION gefi_refuse_new_work()', name);
   END LOOP;
 END $$;
+--> statement-breakpoint
+-- Access that ended keeps its row, and an update can give it back or widen it.
+CREATE TRIGGER gefi_refuse_new_access AFTER UPDATE ON "memberships" FOR EACH ROW
+  WHEN (NEW.removed_at IS NULL AND (OLD.removed_at IS NOT NULL OR NEW.role IS DISTINCT FROM OLD.role)) EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_access AFTER UPDATE ON "domain_project_grants" FOR EACH ROW
+  WHEN (NEW.revoked_at IS NULL AND (OLD.revoked_at IS NOT NULL OR NOT NEW.permissions <@ OLD.permissions
+    OR coalesce(NEW.expires_at, 'infinity') > coalesce(OLD.expires_at, 'infinity'))) EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_access AFTER UPDATE ON "domain_dataset_provider_grants" FOR EACH ROW
+  WHEN (NEW.revoked_at IS NULL AND (OLD.revoked_at IS NOT NULL OR coalesce(NEW.expires_at, 'infinity') > coalesce(OLD.expires_at, 'infinity')))
+  EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_access AFTER UPDATE ON "domain_projects" FOR EACH ROW
+  WHEN (NEW.archived_at IS NULL AND OLD.archived_at IS NOT NULL) EXECUTE FUNCTION gefi_refuse_new_work();

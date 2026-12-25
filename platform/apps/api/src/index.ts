@@ -180,7 +180,7 @@ export function createApp(
         return;
       }
       const code = (error as { code?: string }).code;
-      if (code === "GF001") { c.res = c.json({ error: "organization_frozen" }, 409); return; } // #1518: migration 0064
+      if (code === "GF001") { c.res = c.json({ error: "organization_frozen" }, 409); return; } // #1518: migration 0053
       if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
       if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
       throw error;

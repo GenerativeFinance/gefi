@@ -14,10 +14,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDurableJobs, type JobServices } from "../../../apps/api/src/durable-jobs.js";
 import { createOutputStore, outputKey, type OutputObjects } from "../../../apps/api/src/output-store.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
-import { captureCheckpoint, recoveryHold, recoveryReportFromEnvironment, verifyRestored, type RecoveryCheckpoint } from "../../../apps/api/src/recovery-checkpoint.js";
+import { acceptLoss, captureCheckpoint, recoveryHold, recoveryReportFromEnvironment, verifyRestored, type RecoveryCheckpoint } from "../../../apps/api/src/recovery-checkpoint.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
-import { appendAuditEvent } from "../../audit-events/src/index.js";
+import { appendAuditEvent, type ChainHead } from "../../audit-events/src/index.js";
 import { verifyAuditChains } from "../src/audit-chain.js";
 import { systemIdentity } from "../src/migration-state.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
@@ -70,7 +70,7 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
   }
   /** The whole check again, with the real chain verifier. */
   async function check(target: string, repo: Repository, bucket: Bucket, checkpoint: RecoveryCheckpoint) {
-    const chain = (await verifyAuditChains(target, { [ORG]: checkpoint.audit })).organizations.find(row => row.organizationId === ORG)!;
+    const chain = async (head: ChainHead | null) => (await verifyAuditChains(target, head ? { [ORG]: head } : {})).organizations.find(row => row.organizationId === ORG)!;
     return verifyRestored(repo, objectsOf(bucket), checkpoint, chain, await systemIdentity(target), clock);
   }
   const copy = async (from: string, to: string) => { await admin.unsafe(`drop database if exists "${copyName(to)}"`); await admin.unsafe(`create database "${copyName(to)}" template "${from}"`); };
@@ -152,7 +152,7 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
   it("closes everything when the ledger is older than the checkpoint, and shows what it has forgotten", async () => {
     const { repo, report, found } = await restore("early", "late");
     expect(report.ledgerTrusted).toBe(false);
-    expect(found).toEqual(["done:settlement_missing_from_ledger", "ledger:access_returned", "ledger:ledger_behind_checkpoint", "queued:job_missing_from_ledger", "running-r:output_missing_from_ledger", "running:attempt_uncertain", "running:job_missing_from_ledger"]);
+    expect(found).toEqual(["done:settlement_missing_from_ledger", `grant:${VIEWER}:access_returned`, "ledger:ledger_behind_checkpoint", "queued:job_missing_from_ledger", "running-r:output_missing_from_ledger", "running:attempt_uncertain", "running:job_missing_from_ledger"]);
     const approve = recoveryHold(report, () => true);
     await expect(submit(repo, "new", approve)).rejects.toThrow("job_policy_unavailable");
     // A server with this report does not start, because the viewer could read again.
@@ -201,6 +201,77 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
     await sql.unsafe("set session_replication_role = replica; update audit_events set actor_id = 'someone-else' where sequence = 1");
     await sql.end();
     expect(await check(edited.target, edited.repo, edited.bucket, moments.late!.checkpoint)).toMatchObject({ usable: false, ledgerTrusted: false, findings: [{ reason: "audit_chain_broken" }] });
+  }, 30_000);
+
+  it("names everyone who can get in again, whatever else was written, until each way in is closed or explained", async () => {
+    const checkpoint = structuredClone(moments.late!.checkpoint);
+    const { target, repo, bucket } = await restore("late", "late"), sql = postgres(target, { max: 1 });
+    const returned = async () => (await check(target, repo, bucket, checkpoint)).findings.map(finding => `${finding.reason}:${finding.subjectId}`).sort();
+    const person = "15260000-0000-4000-8000-000000000013";
+    try {
+      expect(await returned()).toEqual([]);
+      // Each of these was closed in SQL before the checkpoint, so the audit heads are equal and nothing else differs.
+      await sql`update domain_project_grants set revoked_at = null where user_id = ${VIEWER}`;
+      await sql`insert into users(id, email, display_name, identity_subject) values (${person}, 'third@example.test', 'Synthetic', 'github|15260013')`;
+      await sql`insert into memberships(organization_id, user_id, role) values (${ORG}, ${person}, 'viewer')`;
+      await sql`insert into domain_dataset_provider_grants(organization_id, project_id, user_id, provider_id) values (${ORG}, 'restore', ${USER}, 'feed')`;
+      await sql`insert into domain_projects(organization_id, id) values (${ORG}, 'archived')`;
+      await sql`insert into organization_invitations(id, organization_id, email, role, token_digest, invited_by, created_at, expires_at) values (gen_random_uuid(), ${ORG}, 'x@example.test', 'admin', ${"1".repeat(64)}, ${USER}, now(), now() + interval '1 day')`;
+      const [{ id: invitation }] = await sql`select id from organization_invitations`;
+      const all = [`access_returned:grant:restore:${VIEWER}`, `access_returned:invitation:${invitation}`, `access_returned:member:${person}`, "access_returned:project:archived", `access_returned:provider:restore:${USER}`];
+      expect(await returned()).toEqual(all);
+      // Closing one with an audit event makes the ledger newer than the checkpoint. The others stay listed.
+      await sql`update organization_invitations set revoked_at = now(), revoked_by = ${USER}`;
+      const write = (kind: string, subjectId: string, payload: Record<string, unknown>) => repo.transaction(ORG, async state => { appendAuditEvent(state, { organizationId: ORG, actorId: USER, kind, subjectType: "fixture", subjectId, createdAt: new Date(clock), payload }); });
+      await write("invitation.revoked", invitation, { role: "admin" });
+      expect(await returned()).toEqual(all.filter(line => !line.includes("invitation")));
+      // An event explains exactly what it gave, and a disabled person cannot get in.
+      await write("project_grant.granted", "restore", { userId: VIEWER, permissions: ["runs:read", "runs:write"], expiresAt: null });
+      await write("project.created", "archived", {});
+      await sql`update users set disabled_at = now() where id = ${person}`;
+      expect(await returned()).toEqual([`access_returned:grant:restore:${VIEWER}`, `access_returned:provider:restore:${USER}`]);
+      await write("project_grant.changed", "restore", { userId: VIEWER, permissions: ["runs:read"], expiresAt: null });
+      expect(await returned()).toEqual([`access_returned:provider:restore:${USER}`]);
+    } finally { await sql.end(); }
+  }, 30_000);
+
+  it("notices a person who was disabled after the backup", async () => {
+    const live = await restore("late", "late"), old = await restore("late", "late"), sql = postgres(live.target, { max: 1 });
+    await sql`update users set disabled_at = now() where id = ${VIEWER}`;
+    await sql.end();
+    const checkpoint = await captureCheckpoint(live.repo, ORG.toUpperCase(), await systemIdentity(live.target), clock);
+    expect(checkpoint.audit).toEqual(moments.late!.checkpoint.audit);
+    expect((await check(old.target, old.repo, old.bucket, checkpoint)).findings).toEqual([{ subjectId: `member:${VIEWER}`, reason: "access_returned" }]);
+  }, 30_000);
+
+  it("opens an older ledger only after an owner accepted the exact loss, and still not while access is back", async () => {
+    const { repo, bucket, target } = await restore("early", "late"), checkpoint = moments.late!.checkpoint, decision = { requestedBy: USER, reference: "incident-1" };
+    const again = async () => { const report = await check(target, repo, bucket, checkpoint);
+      return [report.ledgerTrusted, report.findings.map(finding => `${finding.reason}:${finding.subjectId}`).sort()]; };
+    await expect(acceptLoss(repo, checkpoint, { ...decision, requestedBy: VIEWER })).rejects.toThrow("recovery_needs_an_owner");
+    await expect(acceptLoss(repo, checkpoint, { ...decision, reference: "about a person" })).rejects.toThrow("recovery_reference_invalid");
+    const kept = moments.early!.checkpoint.audit.sequence, lost = { lost: { from: kept + 1, through: checkpoint.audit.sequence } };
+    expect(await acceptLoss(repo, checkpoint, decision)).toEqual(lost);
+    expect(await acceptLoss(repo, checkpoint, decision)).toEqual(lost);
+    // The job that finished after the backup may still run on its host, and a charge may have been made.
+    const open = ["attempt_uncertain:restore:running", "job_missing_from_ledger:restore:running", "settlement_missing_from_ledger:restore:done"];
+    expect(await again()).toEqual([true, [`access_returned:grant:restore:${VIEWER}`, ...open]]);
+    const sql = postgres(target, { max: 1 });
+    await sql`update domain_project_grants set revoked_at = now() where user_id = ${VIEWER}`;
+    expect(await again()).toEqual([true, open]);
+    // Work goes on past the checkpoint's own number without looking like another history.
+    for (let n = kept; n <= checkpoint.audit.sequence; n++) await repo.transaction(ORG, async state => { appendAuditEvent(state, { organizationId: ORG, actorId: USER, kind: "fixture.note", subjectType: "fixture", subjectId: String(n), createdAt: new Date(clock), payload: {} }); });
+    expect(await again()).toEqual([true, open]);
+    // The acceptance belongs to one checkpoint, and an ended job no longer waits for anything.
+    const other = { ...checkpoint, audit: { ...checkpoint.audit, hash: "f".repeat(64) } };
+    expect((await check(target, repo, bucket, other)).findings).toContainEqual({ subjectId: null, reason: "ledger_diverged" });
+    await jobsOn(repo).cancel(scope, "running"); stopped.add("running");
+    await jobsOn(repo).acknowledgeCancel(scope, "running", running);
+    expect(await again()).toEqual([true, ["settlement_missing_from_ledger:restore:done"]]);
+    await sql.unsafe("set session_replication_role = replica; update audit_events set actor_id = 'someone-else' where sequence = 1");
+    await sql.end();
+    expect((await again())[0]).toBe(false);
+    await expect(acceptLoss(repo, moments.early!.checkpoint, decision)).rejects.toThrow("recovery_nothing_lost");
   }, 30_000);
 
   it("keeps only the uncertain job closed after an exact restore of a moment with a running attempt", async () => {

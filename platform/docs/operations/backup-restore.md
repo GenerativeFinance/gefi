@@ -115,20 +115,32 @@ again. Code: `platform/apps/api/src/recovery-checkpoint.ts` and `recovery-cli.ts
    RECOVERY_DATABASE_URL=… pnpm --filter @gefi/api exec tsx src/recovery-cli.ts verify <checkpoint file> <new report file>
    ```
 
-4. Start the API with `GEFI_RECOVERY_REPORT=<report file>`. Keep the variable until a new report has no findings.
+4. If the backup is older than the checkpoint, use a newer backup. If there is none, the owner decides whether to go on without
+   the events that are gone. This records the decision and their numbers in the restored audit history:
+
+   ```bash
+   RECOVERY_DATABASE_URL=… pnpm --filter @gefi/api exec tsx src/recovery-cli.ts accept <checkpoint file> <owner's user id> <reference>
+   ```
+
+   Then verify again. Returned access and a broken history still keep the API closed.
+5. Start the API with `GEFI_RECOVERY_REPORT=<report file>`. Keep the variable until a new report has no findings. A finding that
+   cannot be cleared holds only its own job.
 
 | Finding | Effect | What to do |
 |---|---|---|
-| `ledger_behind_checkpoint`, `ledger_diverged`, `audit_chain_broken`, `system_differs` | The API does not start. | Use a newer backup, or find the difference. The other findings show what is lost. |
-| `access_returned` | The API does not start. | Someone who had lost access has it again. Take it away again, then verify again. |
+| `ledger_behind_checkpoint` | The API does not start. | Step 4. The other findings show what is lost. |
+| `ledger_diverged`, `audit_chain_broken`, `system_differs` | The API does not start. | Find the difference, or use another backup. |
+| `access_returned` | The API does not start. | The finding names a person, grant, project, invitation or session that the checkpoint does not show and no later audit event explains. Close it in the restored database, then verify again. |
 | `attempt_uncertain` | That job is not dispatched. | Start the worker's client on the host that ran it. It stops the attempt and says so. Then verify again. |
-| `job_missing_from_ledger`, `settlement_missing_from_ledger` | That job is not dispatched. | Compare with the provider before anything is charged or run again. |
-| `object_missing`, `object_changed`, `output_missing_from_ledger` | That result is not served. | Copy the object back from another copy. |
-| `removed_object_returned` | None by itself. | Remove it again. |
+| `job_missing_from_ledger` | That job is not dispatched. | It went further than the backup knows. Cancel it, and submit it again under a new key if it is still needed. |
+| `settlement_missing_from_ledger` | That job is not dispatched. | Compare with the provider before anything is charged again. |
+| `object_missing`, `object_changed` | That result is not served. | Copy the object back from another copy. |
+| `output_missing_from_ledger` | That result is not served. | Its record is gone, not its bytes. Submit the calculation again. |
+| `removed_object_returned` | None by itself. | Delete the object by hand. There is no command for it yet. |
 
 The drill in `platform/packages/db/tests/calculation-jobs.test.ts` does all of this with a real dump, the real client and
-GF-M38. It checks that the old result is unchanged, a revoked person stays out, waiting work runs once, a new job is accepted and the exit
-package can be read offline. On 25 December 2026 it was usable again after 5 seconds, with no committed work lost. That is a small
+GF-M38. It checks that the old result is unchanged, a revoked person stays out, work that waited for five hours runs once, an interrupted job runs again only after a new report, a new job is accepted and the exit
+package can be read offline. On 25 December 2026 it was usable again after 6 seconds. No job or result was lost, and one audit event was lost and accepted. That is a small
 synthetic database on one machine: it says nothing about staging, where nothing has been measured.
 
 Not covered: a hosted backup, objects in a separate store in another region, and the reviewed venture pack.

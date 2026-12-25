@@ -14,7 +14,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { calculationOptionsFromEnvironment } from "../../../apps/api/src/calculation-jobs.js";
-import type { RecoveryReport } from "../../../apps/api/src/recovery-checkpoint.js";
+import { recoveryReportFromEnvironment, type RecoveryReport } from "../../../apps/api/src/recovery-checkpoint.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { exportTenant } from "../src/tenant-exit.js";
 import { setTenantFreeze } from "../src/tenant-freeze";
@@ -274,22 +274,24 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
 
   // The targets of #1281, declared before the drill: at most 15 minutes of lost work, service within 4 hours.
   it("becomes usable again from a real backup, repeats nothing and keeps a revoked person out", async () => {
-    const done = (await submit("whole")).body.jobId, waiting = (await submit("backup-waiting")).body.jobId, cut = (await submit("backup-cut", { calculation: "short" })).body.jobId;
+    const done = (await submit("whole")).body.jobId, waiting = (await submit("backup-waiting")).body.jobId, cut = (await submit("backup-cut")).body.jobId;
     const cutRun = await runOf(cut), waitingRun = await runOf(waiting);
     await call("owner", `${path}/${waiting}/cancellation`, {}); // Only so that the next pass takes the other job first.
     const queued = (await submit("backup-queued")).body.jobId, queuedRun = await runOf(queued);
     expect((await pass("main", "die")).code).toBe(9); // The host stops during the calculation, and then the backup is made.
-    await sql`update domain_project_grants set revoked_at = now() where user_id = ${id(people.reader[0])}`;
 
     const live = new URL(url!), copy = new URL(url!), dump = join(folder, "backup.dump"), maintenance = new URL(url!);
     copy.pathname = live.pathname.replace(/_test$/, "_restored_test"); maintenance.pathname = "/postgres";
-    const files = { checkpoint: join(folder, "checkpoint.json"), first: join(folder, "first.json"), second: join(folder, "second.json") };
+    const files = { checkpoint: join(folder, "checkpoint.json"), first: join(folder, "first.json"), repaired: join(folder, "repaired.json"), second: join(folder, "second.json") };
     const operator = (database: URL, ...args: string[]) => new Promise<number>(resolve => {
       execFile("pnpm", ["--silent", "--filter", "@gefi/api", "exec", "tsx", "src/recovery-cli.ts", ...args], { cwd: fileURLToPath(new URL("../../..", import.meta.url)), env: { ...process.env, RECOVERY_DATABASE_URL: database.href } },
         error => resolve(error ? Number(error.code) : 0));
     });
     const tool = (name: string) => process.env.TEST_RECOVERY_PG_BIN ? join(process.env.TEST_RECOVERY_PG_BIN, name) : name;
     execFileSync(tool("pg_dump"), ["--format=custom", "--no-owner", "--file", dump, "--dbname", live.href]);
+    // After the backup, someone reads a result, which is recorded, and someone loses their access.
+    expect((await call("viewer", `${path}/${done}/result`)).status).toBe(200);
+    await sql`update domain_project_grants set revoked_at = now() where user_id = ${id(people.reader[0])}`;
     expect(await operator(live, "capture", ORG, files.checkpoint)).toBe(0);
     const admin = postgres(maintenance.href, { max: 1, onnotice: () => undefined }), before = runtime, database = copy.pathname.slice(1);
     let restored: ReturnType<typeof createRuntime> | undefined;
@@ -298,17 +300,31 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
       await admin.unsafe(`create database "${database}"`);
       execFileSync(tool("pg_restore"), ["--exit-on-error", "--no-owner", "--dbname", copy.href, dump]);
       expect(await operator(copy, "verify", files.checkpoint, files.first)).toBe(1);
-      const report = JSON.parse(await readFile(files.first, "utf8"));
-      expect(report).toEqual({ organizationId: ORG, usable: false, ledgerTrusted: true, findings: [{ subjectId: `${PROJECT}:${cut}`, reason: "attempt_uncertain" }] });
+      const uncertain = { subjectId: `${PROJECT}:${cut}`, reason: "attempt_uncertain" };
+      const start = (file: string) => recoveryReportFromEnvironment({ GEFI_RECOVERY_REPORT: file, GEFI_ORGANIZATION_ID: ORG });
+      expect(JSON.parse(await readFile(files.first, "utf8"))).toEqual({ organizationId: ORG, usable: false, ledgerTrusted: false,
+        findings: [{ subjectId: null, reason: "ledger_behind_checkpoint" }, { subjectId: `grant:${PROJECT}:${id(people.reader[0])}`, reason: "access_returned" }, uncertain] });
+      expect(() => start(files.first)).toThrow("recovery_not_accepted");
+      // The operator closes that access again, and the owner accepts that one event is gone.
+      const repair = postgres(copy.href, { max: 1 });
+      await repair`update domain_project_grants set revoked_at = now() where user_id = ${id(people.reader[0])}`;
+      // Five hours pass before the restore, and the work that was waiting is not too old to run.
+      await repair`set session_replication_role = replica`;
+      await repair`update domain_job_events set created_at = created_at - interval '5 hours' where job_id = ${`${PROJECT}:${queued}`}`;
+      await repair.end();
+      expect(await operator(copy, "accept", files.checkpoint, id(people.owner[0]), "incident-1")).toBe(0);
+      expect(await operator(copy, "verify", files.checkpoint, files.repaired)).toBe(1);
+      const report = start(files.repaired)!;
+      expect(report).toEqual({ organizationId: ORG, usable: false, ledgerTrusted: true, findings: [uncertain] });
       runtime = restored = open(ORG, {}, copy.href, report);
 
       // The frozen result is the recorded one. The revoked person stays out.
       expect(await (await call("viewer", `${path}/${done}/result`)).json()).toEqual(expected);
       expect((await call("reader", `${path}/${done}`)).status).toBe(404);
-      // The host that ran the interrupted attempt confirms its end. That job stays closed, and the other one runs.
+      // The host that ran the interrupted attempt confirms its end. That job has another attempt left, but it stays closed until a new report. The other one runs.
       let seen: any;
       await waitFor(async () => { const { output } = await pass("main"); seen = { recovered: { ...seen?.recovered, ...output.recovered }, runs: [...(seen?.runs ?? []), ...output.runs] }; return Object.keys(output.recovered).length > 0; });
-      expect(seen.recovered).toEqual({ [cut]: "failed" });
+      expect(seen.recovered).toEqual({ [cut]: "queued" });
       expect(seen.runs).toEqual([{ jobId: queued, attemptId: `${queuedRun}-a1`, status: "completed", reason: null }]);
       expect(await operator(copy, "verify", files.checkpoint, files.second)).toBe(0);
       const usableAfter = Date.now() - started;
@@ -316,16 +332,17 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
       // The next allowed write, and nothing twice.
       await restored.calculationJobs?.close(); await restored.repository.close(); await restored.readiness.close();
       runtime = restored = open(ORG, {}, copy.href, JSON.parse(await readFile(files.second, "utf8")));
+      expect((await pass("main")).output.runs).toEqual([{ jobId: cut, attemptId: `${cutRun}-a2`, status: "completed", reason: null }]);
       const next = (await submit("after-restore")).body.jobId;
       expect(await submit("whole")).toMatchObject({ status: 202, body: { jobId: done } });
       expect((await pass("main")).output.runs).toMatchObject([{ jobId: next, status: "completed" }]);
       const check = postgres(copy.href, { max: 1 });
       try { expect(await check`select run_id from domain_run_outputs group by run_id having count(*) > 1`).toEqual([]);
-        expect(await check`select 1 from domain_run_outputs where run_id in (${cutRun}, ${waitingRun})`).toEqual([]); } finally { await check.end(); }
+        expect(await check`select 1 from domain_run_outputs where run_id = ${waitingRun}`).toEqual([]); } finally { await check.end(); }
       const { folder: whole } = await exportTenant({ url: copy.href, organizationId: ORG, folder: join(folder, "restored-exit") });
       expect(readPackage(whole)).toMatchObject({ status: 0, report: { ok: true } });
-      const lost = report.findings.filter((finding: { reason: string }) => finding.reason.endsWith("missing_from_ledger")).length;
-      console.log(`recovery drill: backup fidelity passed, application compatibility passed, service usability passed; ${lost} committed records lost; usable after ${usableAfter} ms`);
+      const lost = report.findings.filter(finding => finding.reason.endsWith("missing_from_ledger")).length;
+      console.log(`recovery drill: backup fidelity passed, application compatibility passed, service usability passed; ${lost} jobs or results lost, 1 audit event lost and accepted; usable after ${usableAfter} ms`);
       expect(usableAfter).toBeLessThan(4 * 3_600_000);
     } finally {
       runtime = before;

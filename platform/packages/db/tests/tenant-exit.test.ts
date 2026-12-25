@@ -160,8 +160,23 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
       await sql`insert into memberships(id, organization_id, user_id, role) values (${id(1, 3)}, ${LEAVING}, ${user}, 'owner') on conflict (id) do update set role = excluded.role`;
       await project(STAYING, "allowed");
       const guarded = await sql`select tgrelid::regclass::text as name from pg_trigger where tgname = 'gefi_refuse_new_work' order by 1`;
-      expect(guarded.map(row => row.name)).toEqual(["billing_subscriptions", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_jobs", "domain_project_grants", "domain_projects",
-        "domain_run_manifests", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds", "transport_dispatch_grants", "verifier_admissions"]);
+      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_jobs", "domain_project_grants", "domain_projects",
+        "domain_run_manifests", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
+      // Access that ended cannot be given back or widened, and can still be narrowed and taken away.
+      await sql`set session_replication_role = replica`; // It was given before the cutoff.
+      await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions, expires_at) values (${LEAVING}, 'before', ${user}, array['runs:read','jobs:read'], '2027-06-01')`;
+      await sql`set session_replication_role = origin`;
+      const grant = (change: string) => sql.unsafe(`update domain_project_grants set ${change} where organization_id = '${LEAVING}' `);
+      for (const change of ["permissions = permissions || 'runs:write'::text", "expires_at = null", "expires_at = '2027-07-01'"]) await expect(grant(change), change).rejects.toMatchObject(refused);
+      for (const change of ["permissions = array['runs:read']", "expires_at = '2027-05-01'", "revoked_at = now()"]) await grant(change);
+      await expect(grant("revoked_at = null")).rejects.toMatchObject(refused);
+      const membership = (change: string) => sql.unsafe(`update memberships set ${change} where organization_id = '${LEAVING}' and user_id = '${user}'`);
+      await expect(membership("role = 'admin'")).rejects.toMatchObject(refused);
+      await sql.begin(async tx => {
+        await tx.unsafe(`update memberships set role = 'removed', removed_at = now() where organization_id = '${LEAVING}' and user_id = '${user}'`);
+        await expect(tx.savepoint(inner => inner.unsafe(`update memberships set role = 'owner', removed_at = null where organization_id = '${LEAVING}' and user_id = '${user}'`))).rejects.toMatchObject(refused);
+        throw new Error("undo");
+      }).catch(error => { if (error.message !== "undo") throw error; });
 
       // The API's role can neither lift a freeze nor set one.
       const role = `gefi_freeze_probe_${process.pid}`;
@@ -187,6 +202,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
         await tx`delete from model_versions where model_id = ${model}`;
         await tx`delete from models where organization_id = ${LEAVING}`;
         await tx`delete from domain_projects where organization_id = ${STAYING}`;
+        await tx`delete from domain_project_grants where organization_id = ${LEAVING}`;
       });
     } finally { await repo.close(); }
   });

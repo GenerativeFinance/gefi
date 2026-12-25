@@ -206,7 +206,7 @@ class Worker:
                 record = self.supervisor.run(spec, data, publish)
             except runner.Refused as refused:
                 record = self.supervisor.record(spec["attemptId"]) or {"status": "refused", "reserved": False}
-                record = {**record, "reason": str(refused)}
+                record = {**record, "status": "refused", "reason": str(refused)}  # Not the outcome of an earlier use of this attempt.
         if record["status"] != "completed" and not record["reserved"]:
             self._ended(name, attempt, fence)
         return {"jobId": name, "attemptId": attempt, "status": record["status"], "reason": record["reason"]}

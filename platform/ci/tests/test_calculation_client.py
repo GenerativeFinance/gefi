@@ -81,6 +81,14 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(receipt["artifact"]["sha256"], worker.supervisor.record("alpha:job-1-a1")["output"]["sha256"])
         self.assertEqual(json.loads(output)["modelVersion"], "runway-1.0.0")
 
+    def test_an_attempt_that_this_host_used_before_a_restore_is_refused_and_not_reported_as_done(self):
+        worker, first = self.run_one(Script())
+        self.assertEqual(first["status"], "completed")
+        api = Script()
+        worker.api = api
+        self.assertEqual(worker.run({"spec": {"id": "job-1"}, "fence": 1}), {"jobId": "job-1", "attemptId": "job-1-a1", "status": "refused", "reason": "attempt_already_used"})
+        self.assertEqual((api.published, api.calls[-2:]), ([], ["confirm_stop", "acknowledge_cancel"]))
+
     def test_a_refused_renewal_or_a_lost_connection_stops_the_calculation(self):
         for name, answer, lease in (("cancel", client.Refusal("cancellation_requested"), 60), ("lost", client.Unavailable("jobs"), 1)):
             with self.subTest(name):
