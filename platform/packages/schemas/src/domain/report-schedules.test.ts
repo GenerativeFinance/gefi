@@ -37,6 +37,7 @@ describe("due time", () => {
     const [a, b, c] = await Promise.all([occurrenceFor(schedule, "2027-02"), occurrenceFor(schedule, "2027-02"), occurrenceFor({ ...schedule, revision: 2 }, "2027-02")]);
     expect(a.key).toBe(b.key); expect(a.key).not.toBe(c.key);
     await expect(occurrenceFor({ ...schedule, timeZone: "Mars/Base" }, "2027-02")).rejects.toThrow();
+    await expect(occurrenceFor({ ...schedule, recipientIds: ["cfo", "cfo"] }, "2027-02")).rejects.toThrow("a recipient is repeated");
   });
 });
 
@@ -73,6 +74,21 @@ describe("one issue for each occurrence", () => {
   });
 });
 
+describe("months without a due time", () => {
+  const march = Array.from({ length: 31 }, (_, i) => `2027-03-${String(i + 1).padStart(2, "0")}`);
+  it("does not let one stop or reopen the month before it", async () => {
+    expect((await make(emptyLedger, {}, { holidays: march })).result).toBe("generated");
+    await expect(occurrenceFor({ ...schedule, holidays: march }, "2027-03")).rejects.toThrow("no_business_day");
+    const later = { now: "2027-05-03T00:00:00Z", snapshotAt: "2027-05-02T12:00:00Z" };
+    expect((await make(emptyLedger, later, { holidays: march })).result).toBe("backfill_required");
+    expect((await make(emptyLedger, { ...later, now: "2027-04-15T00:00:00Z", snapshotAt: "2027-04-14T12:00:00Z" }, { holidays: march })).result).toBe("generated");
+    // Cairo's skipped time leaves April 2025 without a run.
+    const cairo = { timeZone: "Africa/Cairo", localTime: "00:30", skippedTime: "do_not_run" as const, holidays: ["2025-04-28", "2025-04-29", "2025-04-30"] };
+    expect((await make(emptyLedger, later, cairo, "2025-04")).result).toBe("clock_time_skipped");
+    expect((await make(emptyLedger, later, cairo, "2025-03")).result).toBe("backfill_required");
+  });
+});
+
 describe("delivery", () => {
   it("keeps availability, failure and retrieval separate", async () => {
     const { ledger } = await make(); const key = ledger.issues[0]!.key;
@@ -102,13 +118,45 @@ describe("delivery", () => {
     expect(deliver(approveIssue(ledger, key, 1, hash("e")).ledger, schedule, key, 1, "2027-02-26T15:00:00Z", both, true).result).toBe("reconciled");
   });
 
+  it("waits for approval when the schedule asks for it", async () => {
+    const { ledger } = await make(); const key = ledger.issues[0]!.key, strict = { ...schedule, approvalRequired: true };
+    expect(deliver(ledger, strict, key, 1, "2027-02-26T15:00:00Z", both, true).result).toBe("approval_required");
+    expect(deliver(approveIssue(ledger, key, 1, hash("e")).ledger, strict, key, 1, "2027-02-26T15:00:00Z", both, true).result).toBe("reconciled");
+  });
+
+  it("keeps the record of someone taken off the schedule, and stops their access", async () => {
+    const { ledger } = await make(); const key = ledger.issues[0]!.key, at = "2027-02-26T16:00:00Z", fewer = { ...schedule, recipientIds: ["cfo"] };
+    const sent = deliver(ledger, schedule, key, 1, "2027-02-26T15:00:00Z", both, true).ledger, read = openCopy(sent, key, 1, "auditor", at, true).ledger;
+    const states = (l: ScheduleLedger) => l.issues[0]!.deliveries.map(d => [d.recipientId, d.state, d.reason]);
+    const afterReading = deliver(read, fewer, key, 1, at, both, true).ledger, unread = deliver(sent, fewer, key, 1, at, both, true).ledger;
+    expect(states(afterReading)).toEqual([["cfo", "available", null], ["auditor", "retrieved", "recipient_removed"]]);
+    expect(states(unread)).toEqual([["cfo", "available", null], ["auditor", "suppressed", "recipient_removed"]]);
+    for (const l of [afterReading, unread]) expect(openCopy(l, key, 1, "auditor", at, true).result).toBe("not_available");
+    expect(openCopy(deliver(afterReading, schedule, key, 1, at, both, true).ledger, key, 1, "auditor", at, true).result).toBe("opened");
+  });
+
+  it("does not let a new schedule revision replace a withdrawn copy without approval", async () => {
+    const { ledger } = await make(); const at = "2027-02-26T16:00:00Z", next = { ...schedule, revision: 2 };
+    const stopped = withdrawApproval(ledger, ledger.issues[0]!.key, 1, at, "Reviewer changed the decision").ledger;
+    const again = (await make(stopped, { attemptId: "b1" }, next)).ledger, key = again.issues[1]!.key;
+    expect(again.issues[1]!.notes).toEqual(["replaces_withdrawn"]);
+    expect(deliver(again, next, key, 1, at, both, true).result).toBe("approval_required");
+    expect(deliver(approveIssue(again, key, 1, hash("e")).ledger, next, key, 1, at, both, true).result).toBe("reconciled");
+  });
+
   it("issues a correction beside the original", async () => {
     const { ledger } = await make(); const key = ledger.issues[0]!.key;
     const sent = deliver(ledger, schedule, key, 1, "2027-02-26T15:00:00Z", both, true).ledger;
     expect(correctIssue(sent, key, " ").result).toBe("reason_required");
     const opened = correctIssue(sent, key, "Scale error").ledger;
     expect(openCopy(opened, key, 1, "cfo", "2027-02-26T17:00:00Z", true).result).toBe("superseded");
+    // The first attempt's acknowledgment arrives late, or a new attempt gives the same output.
+    expect(await make(opened)).toEqual({ ledger: opened, result: "duplicate_attempt" });
+    expect(await make(opened, { attemptId: "a2" })).toEqual({ ledger: opened, result: "correction_unchanged" });
     const fixed = (await make(opened, { attemptId: "a2", outputDigest: hash("f") })).ledger;
+    expect(deliver(fixed, schedule, key, 1, "2027-02-26T18:00:00Z", both, true).result).toBe("superseded");
+    // A correction to a past period needs no separate backfill request.
+    expect((await make(opened, { attemptId: "a2", outputDigest: hash("f"), now: "2027-04-01T00:00:00Z", snapshotAt: "2027-03-31T12:00:00Z" })).result).toBe("generated");
     expect(fixed.issues).toMatchObject([{ number: 1, outputDigest: hash("e") }, { number: 2, corrects: 1, reason: "Scale error", outputDigest: hash("f") }]);
     expect(fixed.issues[0]!.deliveries).toHaveLength(2);
     expect(deliver(fixed, schedule, key, 2, "2027-02-26T18:00:00Z", both, true).result).toBe("approval_required");

@@ -16,10 +16,22 @@ const correction = (nodeId: string, change = {}) => ({ caseId: "case-1", nodeId,
 
 describe("affected set", () => {
   it("matches the worked example exactly and leaves the control alone", () => {
-    expect(holds.map(h => h.nodeId)).toEqual(affected);
+    expect(holds.map(h => h.nodeId)).toEqual(["feed", ...affected]);
     expect(holds.every(h => h.action === "hold" && h.projectId === "p1")).toBe(true);
     expect(assessError(error, nodes).minutesToContainment).toBe(45);
     expect(affectedBy(nodes, "model").map(n => n.id)).toContain("report-3");
+  });
+
+  it("holds the wrong artifact itself, so it is not served and can be corrected", async () => {
+    const wrongRun = assessError({ ...error, originId: "run-1", cause: "arithmetic_defect" }, nodes).holds;
+    expect(currentAccess(wrongRun, [], "run-1", hash("a"))).toEqual({ status: "held", serve: null });
+    expect(currentAccess(wrongRun, [await issueCorrection(correction("run-1"), wrongRun)], "run-1", hash("b")).status).toBe("corrected");
+    expect(assessError({ ...error, originId: "copy-1" }, nodes).holds.map(h => h.nodeId)).toEqual(["copy-1"]);
+  });
+
+  it("follows a very long chain", () => {
+    const chain = Array.from({ length: 20_000 }, (_, i) => node(`n${i}`, "run", i ? [`n${i - 1}`] : [])).reverse();
+    expect(affectedBy(chain, "n0")).toHaveLength(19_999);
   });
 
   it("does not depend on the order of the index", () => {
@@ -36,6 +48,8 @@ describe("affected set", () => {
   it("refuses an incomplete, circular or ambiguous index and reversed times", () => {
     expect(() => affectedBy(nodes.filter(n => n.id !== "model"), "feed")).toThrow("dependency_missing");
     expect(() => affectedBy([node("a", "run", ["b"]), node("b", "run", ["a"])], "a")).toThrow("dependency_cycle");
+    expect(() => affectedBy([...nodes, node("self", "run", ["self"])], "feed")).toThrow("dependency_cycle");
+    expect(() => assessError({ ...error, occurredAt: "2027-02-01T09:00:01Z" }, nodes)).toThrow("times are out of order");
     expect(() => affectedBy([...nodes, nodes[0]!], "feed")).toThrow("node_duplicate");
     expect(() => affectedBy(nodes, "absent")).toThrow("origin_unknown");
     expect(() => assessError({ ...error, containedAt: "2027-01-31T00:00:00Z" }, nodes)).toThrow();
@@ -53,8 +67,16 @@ describe("corrections", () => {
     expect(currentAccess(holds, [fixed], "report-3", hash("a")).status).toBe("current");
   });
 
+  it("holds a corrected artifact that is found wrong again", async () => {
+    const first = await issueCorrection(correction("report-1"), holds);
+    const again = assessError({ ...error, id: "case-2" }, nodes.map(n => n.id === "report-1" ? { ...n, artifactDigest: hash("b") } : n)).holds;
+    expect(currentAccess(again, [first], "report-1", hash("b"))).toEqual({ status: "held", serve: null });
+    const second = await issueCorrection(correction("report-1", { caseId: "case-2", originalDigest: hash("b"), revisedDigest: hash("c") }), again);
+    expect(currentAccess(again, [first, second], "report-1", hash("b"))).toMatchObject({ status: "superseded", replacedBy: hash("c") });
+  });
+
   it.each([[{ approvedBy: "analyst" }, "approval_not_independent"], [{ originalDigest: hash("c") }, "original_mismatch"], [{ revisedDigest: hash("a") }, "nothing_changed"],
-    [{ nodeId: "report-3" }, "not_held"], [{ changes: [{ figureId: "cash", currency: "USD", originalMinor: "5", revisedMinor: "5" }] }, "nothing_changed"]])("refuses %o", async (change, message) => {
+    [{ nodeId: "report-3" }, "not_held"], [{ changes: [1, 2].map(n => ({ figureId: "cash", currency: "USD", originalMinor: "5", revisedMinor: String(n) })) }, "figure_duplicate"], [{ changes: [{ figureId: "cash", currency: "USD", originalMinor: "5", revisedMinor: "5" }] }, "nothing_changed"]])("refuses %o", async (change, message) => {
     await expect(issueCorrection(correction("report-1", change), holds)).rejects.toThrow(message);
   });
 });
@@ -67,6 +89,9 @@ describe("notices and closure", () => {
   it("never reads a delivery attempt as an acknowledgment", () => {
     expect(noticeStatus(events, ["r1", "r2", "r3", "r4"])).toEqual([{ recipientRef: "r1", state: "acknowledged", offlineCopy: false }, { recipientRef: "r2", state: "queued", offlineCopy: true },
       { recipientRef: "r3", state: "unreachable", offlineCopy: false }, { recipientRef: "r4", state: "not_notified", offlineCopy: false }]);
+    const second = { noticeId: "n4", recipientRef: "r1", at: at(4), event: "delivery_failed" };
+    expect(noticeStatus([second, events[0], events[1]], ["r1"])).toEqual([{ recipientRef: "r1", state: "delivery_failed", offlineCopy: false }]);
+    expect(noticeStatus([events[0], second, { ...events[1], at: at(5) }], ["r1"])[0]!.state).toBe("delivery_failed");
     expect(() => noticeStatus(events, ["r1"])).toThrow("recipient_unknown");
     expect(() => noticeStatus([{ ...events[0], email: "x@example.invalid" }], ["r1"])).toThrow();
   });
@@ -74,11 +99,15 @@ describe("notices and closure", () => {
   it("closes only when every item is resolved", async () => {
     const corrections = await Promise.all(["run-1", "report-1", "report-2"].map(id => issueCorrection(correction(id), holds)));
     const closure = { ledgerDifferenceMinor: "0", outstandingOwners: [] as string[], impactReportDigest: hash("d"), regressionCaseId: "scale-check",
-      classifications: affected.map(nodeId => ({ nodeId, reviewerId: "controller", usedWrongFigure: true })), applicationResponses: [{ nodeId: "package-1", response: "amend", decidedBy: "controller" }] };
+      classifications: ["feed", ...affected].map(nodeId => ({ nodeId, reviewerId: "controller", usedWrongFigure: true })), applicationResponses: [{ nodeId: "package-1", response: "amend", decidedBy: "controller" }] };
     const done = noticeStatus([events[0], events[1]], ["r1"]);
     expect(closureGaps(error, holds, corrections, done, closure)).toEqual([]);
+    expect(closureGaps(error, holds, corrections, [], closure)).toEqual(["notices_missing"]);
+    expect(closureGaps({ ...error, notify: false }, holds, corrections, [], closure)).toEqual([]);
+    expect(closureGaps({ ...error, id: "case-9" }, holds, corrections, done, closure)).toEqual(["uncorrected:report-1", "uncorrected:report-2", "uncorrected:run-1"]);
+    expect(closureGaps(error, holds, corrections, done, { ...closure, classifications: [...closure.classifications, closure.classifications[0]] })).toEqual(["unclassified:feed"]);
     expect(closureGaps({ ...error, containedAt: null, materiality: "undetermined" }, holds, corrections.slice(1), noticeStatus(events, ["r1", "r2", "r3"]),
-      { ...closure, ledgerDifferenceMinor: "1", outstandingOwners: ["treasury"], impactReportDigest: null, regressionCaseId: null, classifications: closure.classifications.slice(1), applicationResponses: [] })).toEqual([
+      { ...closure, ledgerDifferenceMinor: "1", outstandingOwners: ["treasury"], impactReportDigest: null, regressionCaseId: null, classifications: closure.classifications.filter(c => c.nodeId !== "copy-1"), applicationResponses: [] })).toEqual([
       "application_response_missing:package-1", "impact_report_missing", "ledger_not_reconciled", "materiality_undetermined", "not_contained", "notice_open:r2", "owner_outstanding:treasury", "regression_case_missing", "unclassified:copy-1", "uncorrected:run-1"]);
   });
 });

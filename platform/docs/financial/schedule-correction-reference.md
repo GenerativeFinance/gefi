@@ -8,20 +8,20 @@ The code is `report-schedules.ts` and `error-corrections.ts` in `platform/packag
 
 - A report is due on the last business day of the month in a named time zone. The schedule supplies its own dated holidays.
 - A local time skipped by a clock change moves forward or does not run. A repeated one uses the first or second. The schedule declares which.
-- Each occurrence is keyed by schedule, revision and period. A second trigger or a lost acknowledgment returns the copy already issued, with one usage entry.
+- Each occurrence is keyed by schedule, revision and period. A second trigger or a lost acknowledgment returns the copy already issued, with one usage entry. A late retry of the original attempt, or the same output again, never becomes its correction.
 - Source permission is read before and after generation. If it is withdrawn between them, no output is kept.
 - A snapshot that changed between attempts, and every correction, needs approval before delivery.
-- Available, failed, suppressed and retrieved are separate. A queue acknowledgment means available. Only opening the copy means retrieved.
-- A withdrawn approval stops further delivery and opening, including for a recipient who has already opened the copy. It is not approved again; an approved correction replaces it.
+- Available, failed, suppressed and retrieved are separate. A queue acknowledgment means available. Only opening the copy means retrieved. Someone taken off the schedule can no longer open the copy, and the record of what they received stays.
+- A withdrawn approval stops further delivery and opening, including for a recipient who has already opened the copy. It is not approved again. An approved correction replaces it, or an approved copy from a later schedule revision.
 - A past period needs an explicit one-period backfill. A correction is a new issue beside the original.
 
 ## Corrections
 
-- `affectedBy` returns everything that depends on a wrong figure. An index with a missing or circular dependency is refused, so a partial list never looks complete.
+- The wrong artifact is held, and so is everything that depends on it. `affectedBy` lists the dependents. An index with a missing or circular dependency is refused, so a partial list never looks complete.
 - A later revision of a figure that was right when used is not an error, and recalls nothing.
 - A correction names the exact held artifact, records exact deltas and both decisions, and needs an approver other than its preparer.
-- The original is never served as current again. Readers get a notice naming its replacement.
-- `closureGaps` lists what is still open. A delivery attempt is not an acknowledgment. An unreachable recipient stays visible and does not block closure.
+- The original is never served as current again. Readers get a notice naming its replacement. A corrected artifact that is found wrong later is held again.
+- `closureGaps` lists what is still open. A delivery attempt is not an acknowledgment, and neither is an answer to an earlier notice. A held recipient copy with no notices at all is a gap. An unreachable recipient stays visible and does not block closure.
 
 ## Not done
 
