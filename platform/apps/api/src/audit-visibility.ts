@@ -81,7 +81,8 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         // The same readers as GET /v1/members and /v1/invitations.
         return admin;
       case "organization":
-        return id === actor.organizationId;
+        // A rename quotes the project's names, which its own reader shows only with a grant. Stored renames keep this subject.
+        return id === actor.organizationId && (event.kind !== "project.renamed" || admin);
       case "model":
         return modelReadable(id);
       case "calculation":
