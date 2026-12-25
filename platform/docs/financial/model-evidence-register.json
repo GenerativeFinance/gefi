@@ -19,7 +19,7 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 114,
+    "declaredVersions": 144,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
@@ -115,6 +115,13 @@
         "portfolio-2026-12-03"
       ],
       "declaredVersions": [
+        {
+          "version": "black-litterman-returns-1.0.0",
+          "file": "black-litterman-returns-1.0.0.json",
+          "sha256": "47ab79a36e59dce126108b603205669bf66dbd91bd63ea208daab6d964e08489",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
         {
           "version": "portfolio-optimiser-1.0.0",
           "file": "portfolio-optimiser-1.0.0.json",
@@ -393,6 +400,13 @@
           "sha256": "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
           "relation": "no_registered_experiment",
           "importClosure": "incomplete"
+        },
+        {
+          "version": "liquidity-stress-1.1.0",
+          "file": "liquidity-stress-1.1.0.json",
+          "sha256": "f10d8dc539f27a7194e4fd083b001b6a4f0acdb7b5153701e1d2824868abe355",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -436,6 +450,13 @@
           "sha256": "178350489ac1dd30bda0051db717a73afc13a17f1ef64b350275b79bbbae6caf",
           "relation": "no_registered_experiment",
           "importClosure": "not_pinned"
+        },
+        {
+          "version": "mortgage-hazard-1.1.0",
+          "file": "mortgage-hazard-1.1.0.json",
+          "sha256": "82c5e998a833861e8b0ec3ed7e96d50f17ab9860eb9a03ea052a0fe22e9896b7",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -503,6 +524,13 @@
           "version": "vendor-risk-1.0.0",
           "file": "vendor-risk-1.0.0.json",
           "sha256": "f63e40ca46f164b728c83d5bf929b4a76c4cea07bcf9728ef325f95834bab6d7",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "vendor-risk-1.1.0",
+          "file": "vendor-risk-1.1.0.json",
+          "sha256": "b231b556ac8a9caeeae57c92c803f667cbeec5d701279f08d2b833be9b275213",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -618,6 +646,13 @@
           "sha256": "6d7aa9225683924b0b35ed3c7f3affd2e412464c3d038d295efd9318707c44ed",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "tm-explainer-claim-review-1.1.0",
+          "file": "tm-explainer-claim-review-1.1.0.json",
+          "sha256": "c3578a9d0e8766666e4adde69e7d10fab66f8de2712debe498e40e103dcc4a2e",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [],
@@ -701,6 +736,48 @@
       "referencePlans": [],
       "declaredVersions": [
         {
+          "version": "trade-doc-bundle-1.0.0",
+          "file": "trade-doc-bundle-1.0.0.json",
+          "sha256": "a23beffbf25247ac4a614baf2167fbe3baf840fe8df6636159a09f8111f2a1ce",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-doc-bundle-1.1.0",
+          "file": "trade-doc-bundle-1.1.0.json",
+          "sha256": "ddb210928eee1656a99f22418687724e029abbbe332169e2ff52d837446a4e61",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-doc-bundle-confidence-1.0.0",
+          "file": "trade-doc-bundle-confidence-1.0.0.json",
+          "sha256": "5a4408d47ec69c7b13386877542049a3ae798f2950a3694a346c9ff7ea8bba3f",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-doc-bundle-confidence-1.1.0",
+          "file": "trade-doc-bundle-confidence-1.1.0.json",
+          "sha256": "7399666ded06215f80550e18d2d9f72e6e23a9852a9b9c8c6da4496019bb323a",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-doc-extraction-evaluation-1.0.0",
+          "file": "trade-doc-extraction-evaluation-1.0.0.json",
+          "sha256": "b6bc3ed7125cf70de216501d8655ff0e8ff84d84ac3f17b4e35f7d4e3c0fb074",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-doc-field-type-evaluation-1.0.0",
+          "file": "trade-doc-field-type-evaluation-1.0.0.json",
+          "sha256": "7dddbcb36277bb52914b5f334cc43a22b4b59749f0c49f37f6a6891f7f06872a",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "trade-doc-ocr-recovery-1.0.0",
           "file": "trade-doc-ocr-recovery-1.0.0.json",
           "sha256": "cd77d2045f8d1153901f8e9d7292ab6b813a326a8564162e4a2eb2a3f7b1aa66",
@@ -708,9 +785,51 @@
           "importClosure": "complete"
         },
         {
+          "version": "trade-doc-page-integrity-evaluation-1.0.0",
+          "file": "trade-doc-page-integrity-evaluation-1.0.0.json",
+          "sha256": "ffc987ce3f07dc68d488489305c313eabd9a5019fe69122e2a41193547c7b73e",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-doc-presentation-1.0.0",
+          "file": "trade-doc-presentation-1.0.0.json",
+          "sha256": "e492bca5871ce82244dbf6c9492f4ae647eb4439feee2119103e08b68b324e05",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-doc-presentation-1.1.0",
+          "file": "trade-doc-presentation-1.1.0.json",
+          "sha256": "b38ecd2251cf0c0d3198843132f57023b6585cf8c7adb2acff943267e5906c12",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-doc-recon-1.0.0",
+          "file": "trade-doc-recon-1.0.0.json",
+          "sha256": "7fc0e91a78fc84c35d73ea26ad14286ddf8f613bb6edee91b9bdeaf21fe29933",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-doc-recon-1.1.0",
+          "file": "trade-doc-recon-1.1.0.json",
+          "sha256": "e3335c57bf4be3a88130e62fdbae5c891747e56624f0725477c6711ba345367c",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "trade-document-review-1.0.0",
           "file": "trade-document-review-1.0.0.json",
           "sha256": "ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "trade-document-review-1.1.0",
+          "file": "trade-document-review-1.1.0.json",
+          "sha256": "dad8396861f5efb275bcebced2013d6f56f454c0e9ff64af73424ab3ddf25c6d",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -778,6 +897,20 @@
           "version": "payment-router-1.0.0",
           "file": "payment-router-1.0.0.json",
           "sha256": "83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "payment-router-fee-tiers-1.0.0",
+          "file": "payment-router-fee-tiers-1.0.0.json",
+          "sha256": "7d9ac613e9164463c49b41c11df97e2b87c9347139b59be080ca7680cafa324c",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "payment-tier-route-eval-1.0.0",
+          "file": "payment-tier-route-eval-1.0.0.json",
+          "sha256": "b91d674e731e50f72f263350d7c4e5733284b1de99f85b267a10646b6ba8178c",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -1329,6 +1462,13 @@
           "sha256": "860a889551f19b0096ffc053821e3a865b167f4ce7db82331ec64a3bf799d083",
           "relation": "separate_producer",
           "importClosure": "complete"
+        },
+        {
+          "version": "spin-off-1.2.0",
+          "file": "spin-off-1.2.0.json",
+          "sha256": "b7b4448e5d64dbbb056495df0c3e93d62f78cc14cfa5ab92d312a84d02f5a05c",
+          "relation": "separate_producer",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -1395,6 +1535,13 @@
           "importClosure": "complete"
         },
         {
+          "version": "carve-out-1.2.0",
+          "file": "carve-out-1.2.0.json",
+          "sha256": "4641417228d87729f769004249adfd13eaa16e801e17de7cd43a3fad676b85a3",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
           "version": "carve-out-intercompany-1.0.0",
           "file": "carve-out-intercompany-1.0.0.json",
           "sha256": "568897c6f1be9a3c3af7a6c581b5e8991069e6082c492293fda76cc9f299b01c",
@@ -1457,9 +1604,23 @@
           "importClosure": "incomplete"
         },
         {
+          "version": "recapitalization-before-after-1.0.0",
+          "file": "recapitalization-before-after-1.0.0.json",
+          "sha256": "9aaeee4269c9bb59df823651f96435cc7b7dc88bbd45c2182728a1e3b40851ca",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
           "version": "recapitalization-equity-rounds-1.0.0",
           "file": "recapitalization-equity-rounds-1.0.0.json",
           "sha256": "e84b0a796230bc0f0056f6d85b0235a50392058a25031e4d601ff00cb07f93c9",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "recapitalization-rate-sweep-1.0.0",
+          "file": "recapitalization-rate-sweep-1.0.0.json",
+          "sha256": "b29da9343ef7f86d6b293a219dbd77f045b4e7e11531abd987e081e2e00f7695",
           "relation": "separate_producer",
           "importClosure": "complete"
         }
@@ -1547,6 +1708,13 @@
           "sha256": "13c19a8799783d7976a5ef17f00a330f1f07a9dc0cf1467f900422b6ec47fadd",
           "relation": "separate_producer",
           "importClosure": "complete"
+        },
+        {
+          "version": "royalty-intangible-1.0.0",
+          "file": "royalty-intangible-1.0.0.json",
+          "sha256": "c71669ec8a0668d9d30b78aec07b0e10a4d82e007d2d82340894375ff1ef6e9d",
+          "relation": "separate_producer",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -1609,6 +1777,13 @@
           "sha256": "62d4e65da7fa248e70a8502983143847dc7f5f262393ee79d429c14c059c7a86",
           "relation": "separate_producer",
           "importClosure": "complete"
+        },
+        {
+          "version": "growth-equity-sensitivity-1.0.0",
+          "file": "growth-equity-sensitivity-1.0.0.json",
+          "sha256": "1d098bf5cd4514adbef36b5ca888d3657dc974bb8c436b1d1bb52ce0838c347c",
+          "relation": "separate_producer",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [],
@@ -1660,6 +1835,13 @@
           "version": "ipo-comparables-1.0.0",
           "file": "ipo-comparables-1.0.0.json",
           "sha256": "e7134903642542766b709a39054c42bfeddb836fefa486d4dd1e4ec20a26f16c",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "ipo-holder-ledger-1.0.0",
+          "file": "ipo-holder-ledger-1.0.0.json",
+          "sha256": "e68dd9afadd9e31642d7c969f00a282737e72866f9dc460a9548c375d0e5fdfd",
           "relation": "separate_producer",
           "importClosure": "complete"
         }
@@ -1774,6 +1956,13 @@
           "file": "vc-valuation-1.0.0.json",
           "sha256": "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
           "relation": "admitted_version",
+          "importClosure": "complete"
+        },
+        {
+          "version": "vc-valuation-1.1.0",
+          "file": "vc-valuation-1.1.0.json",
+          "sha256": "3004378a156c3f3635cbf1c9e5551fca8372c1ea1ab58e51283ae482719c1c6b",
+          "relation": "separate_producer",
           "importClosure": "complete"
         }
       ],
@@ -1980,6 +2169,13 @@
       "referencePlans": [],
       "declaredVersions": [
         {
+          "version": "fund-cash-1.0.0",
+          "file": "fund-cash-1.0.0.json",
+          "sha256": "f4f652f9cb18d3ab6e87737e15bdf4714eeff57f732e9b06541971c6d7c4ae28",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "fund-cash-dispersion-1.0.0",
           "file": "fund-cash-dispersion-1.0.0.json",
           "sha256": "5a095176a76a3ff6a03c82b71c032d1a9181422150b716c43773347357878ddd",
@@ -1997,6 +2193,20 @@
           "version": "fund-cash-model-1.0.0",
           "file": "fund-cash-model-1.0.0.json",
           "sha256": "167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "fund-cash-scenarios-1.0.0",
+          "file": "fund-cash-scenarios-1.0.0.json",
+          "sha256": "5ab9103f98813380c05981367fad99c75ee2fcf9ec6a6e96d93c0efacfc876ed",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "fund-cash-stress-1.0.0",
+          "file": "fund-cash-stress-1.0.0.json",
+          "sha256": "2a2af28c91276997f196739446e70f4a959f99cf7c0e244a954acadafeb25d03",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
