@@ -43,6 +43,7 @@ POSTGRES_FIXTURES = {
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
         "postgres-migration-order": "tests/migration-order.test.ts",
+        "postgres-connection-loss": "tests/connection-loss.test.ts",
         "postgres-restore": "src/restore.test.ts",
         "postgres-restore-check": "tests/restore-check.test.ts",
     },
