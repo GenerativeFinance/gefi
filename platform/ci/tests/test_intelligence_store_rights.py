@@ -107,12 +107,16 @@ class RightsPolicy(Base):
 
 
 class Urls(unittest.TestCase):
-    def test_canonical_url_normalizes_only_non_semantic_parts(self):
+    def test_url_normalizes_origin_but_preserves_source_reference(self):
         cases = {
-            "HTTPS://Example.COM:443/Papers/A/?utm_source=x&b=2&a=1#sec": "https://example.com/Papers/A?a=1&b=2",
+            "HTTPS://Example.COM:443/Papers/A/?utm_source=x&b=2&a=1#sec":
+                "https://example.com/Papers/A/?utm_source=x&b=2&a=1#sec",
             "http://example.com:80": "http://example.com/",
             "http://example.com:8080/x": "http://example.com:8080/x",
-            "https://example.com/x?fbclid=1&gclid=2": "https://example.com/x",
+            "https://example.com/x?fbclid=1&gclid=2": "https://example.com/x?fbclid=1&gclid=2",
+            "https://Example.com?": "https://example.com/?",
+            "https://example.com/source?format=%2f&format=%2F": "https://example.com/source?format=%2f&format=%2F",
+            "https://[2001:db8::1]:8443/p": "https://[2001:db8::1]:8443/p",
         }
         for raw, expected in cases.items():
             self.assertEqual(dedup.canonical_url(raw), expected, raw)
@@ -123,15 +127,38 @@ class Urls(unittest.TestCase):
                 dedup.canonical_url(raw)
             self.assertEqual(caught.exception.code, "url_unsupported")
 
+    def test_malformed_source_references_are_refused_without_echoing_input(self):
+        for raw in ("https://owner:synthetic-secret@example.com/r", "https://example.com:abc/p",
+                    "https://example.com/p\n", "https://example.com/p\\report"):
+            with self.subTest(raw=raw), self.assertRaises(md.StoreError) as caught:
+                dedup.canonical_url(raw)
+            self.assertEqual(str(caught.exception), "url_unsupported")
+
 
 class Dedup(Base):
     def test_same_url_different_revision_is_retained_and_paired_for_review(self):
         self.artifacts("art-v1", "art-v2")
         with self.batch() as w:
-            self.assertEqual(dedup.record_source(w, "art-v1", "https://example.com/report?utm_medium=x", "2025-01"), [])
-            self.assertEqual(dedup.record_source(w, "art-v2", "https://EXAMPLE.com/report/", "2026-03"), ["art-v1"])
+            self.assertEqual(dedup.record_source(w, "art-v1", "https://example.com/report", "2025-01"), [])
+            self.assertEqual(dedup.record_source(w, "art-v2", "https://EXAMPLE.com:443/report", "2026-03"), ["art-v1"])
         self.assertEqual(self.store.count("artifacts"), 2)
         self.assertEqual(dedup.pending(self.store), [("art-v1", "art-v2", "same_url_new_revision", 1.0)])
+
+    def test_distinct_locators_keep_the_same_revision_without_a_false_match(self):
+        sources = (
+            "https://example.com/report?view=full&view=abridged#summary",
+            "https://example.com/report?view=abridged&view=full#summary",
+            "https://example.com/report/?view=full&view=abridged#summary",
+            "https://example.com/report?view=full&view=abridged#appendix",
+        )
+        identifiers = [f"source-{i}" for i in range(len(sources))]
+        self.artifacts(*identifiers)
+        with self.batch() as w:
+            for ident, url in zip(identifiers, sources):
+                self.assertEqual(dedup.record_source(w, ident, url, "2026-12"), [])
+        self.assertEqual(dedup.pending(self.store), [])
+        self.assertEqual(self.store.select("SELECT canonical_url FROM artifact_sources WHERE project_id = ? "
+                                           "ORDER BY artifact_id"), [(source,) for source in sources])
 
     def test_the_same_url_and_revision_twice_is_refused(self):
         self.artifacts("art-a", "art-b")
