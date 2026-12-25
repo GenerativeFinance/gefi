@@ -18,13 +18,13 @@ It refuses to run when:
 - the organisation's [audit chain](../security/audit-chain.md) is broken;
 - the role would see only some rows.
 
-If you add a table, add a line for it to `EXIT_TABLES`. Until then every export stops with `exit_table_unclassified`.
+If you add a table, add a line for it to `EXIT_TABLES`, with a `key` when it has no `id` column. Until then every export stops with `exit_table_unclassified`.
 
 ## What the package holds
 
 | Part | Content |
 |---|---|
-| `exit.json` | Every table with its row count and digest, what was held back with the reason and another way to check it, and what was still open at the cutoff: jobs, reviews, grants, subscriptions, members and sessions |
+| `exit.json` | Every table with its row count and digest, what was held back with the reason and another way to check it, and what was still open at the cutoff: jobs, reviews, model releases, holdout evaluations, grants, subscriptions, members and sessions |
 | `tables/` | The organisation's rows, one JSON object per line, written by PostgreSQL so that no number is rounded |
 | `read_exit_package.py` | A reader that needs only Python 3.10 |
 | `README.md` | How to check the package, and what is not in it |
@@ -33,6 +33,7 @@ Held back:
 
 - a dataset snapshot, or a result made from a dataset, when the dataset's current terms do not permit it. Terms that are missing or unreadable count as no permission;
 - email addresses and sign-in identities, until [#1257](https://github.com/GenerativeFinance/gefi/issues/1257) decides;
+- the sealed labels of a holdout study, because reading them counts as a use of the holdout. The digest is in the study row;
 - sign-in sessions, records from the payment provider and single federation contributions.
 
 ## What the reader checks
