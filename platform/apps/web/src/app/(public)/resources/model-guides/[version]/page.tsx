@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { GUIDES_PATH, MODEL_GUIDES, guideEntry, guideHref, guideSlug, versionOfSlug, type GuideSection } from "@/lib/site/model-guide-index";
 import { GUIDE_TEXT, guideMap, guideSources, valueAt, type GuideField } from "@/lib/site/model-guides";
+import { StudyLink } from "@/components/site/publication";
+import { studiesFor } from "@/lib/site/publications";
 import { publicPageMetadata } from "@/lib/site/public-metadata";
 
 type Props = { params: Promise<{ version: string }> };
@@ -55,6 +57,7 @@ export default async function ModelGuidePage(props: Props) {
       <p style={{ marginTop: 16 }}><Link className="btn" href={GUIDES_PATH}>See which versions have a guide</Link></p>
     </div></section>
   );
+  const studies = studiesFor(version);
   const { declaration, account, example, studyId } = sources;
   return (
     <article className="sec" style={{ paddingTop: 40, paddingBottom: 64 }} aria-labelledby="guide-title">
@@ -82,6 +85,7 @@ export default async function ModelGuidePage(props: Props) {
         <Part id="reproduce" title="Reproduce a run"><p style={{ marginTop: 12 }}>Once a reviewer has approved a run for a use, export its archive from the evidence review page. Then, from a copy of the repository:</p>
           <pre className="sm" style={{ marginTop: 10, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{"cd platform\npnpm install\npnpm evidence:verify export.tar\npnpm evidence:reproduce export.tar"}</pre>
           <p style={{ marginTop: 10 }}>The last command answers <code>identical</code>, <code>different</code> with the item that differs, or why it could not run. Identical means the same calculation, not a correct assumption.</p>
+          {studies.length > 0 && <><p className="b" style={{ marginTop: 18 }}>Studies about this version</p><ul style={{ marginTop: 8, paddingLeft: 22 }}>{studies.map((study) => <li key={study.id}><StudyLink study={study} /></li>)}</ul></>}
           <p className="xs mu" style={{ marginTop: 10, overflowWrap: "anywhere" }}>This guide was written for the declaration with SHA-256 <code>{entry.declarationSha256}</code>.</p></Part>
       </div>
     </article>
