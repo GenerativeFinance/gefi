@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "BENCH-GF-M32",
+  "version": "v1",
+  "title": "GF-M32 VC method valuation: comparison with independent reference values",
+  "registeredAt": "2026-12-23T14:53:37Z",
+  "registeredBy": "Session 03 (evidence engine)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does vc-valuation-1.0.0 return the hand-derived prices and ownership for the frozen VC cases?",
+    "rationale": "A pack figure may be shown only if someone else can recompute it and get the same number."
+  },
+  "hypothesis": {
+    "statement": "Every compared value equals its hand-derived reference.",
+    "null": "At least one compared value differs from its hand-derived reference."
+  },
+  "use": {
+    "intended": "Checking the arithmetic of vc-valuation-1.0.0 on invented cases.",
+    "prohibited": [
+      "A claim about forecast accuracy, predictive value or performance",
+      "A rating or ranking of models",
+      "Any financial decision about a real company"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "vc-valuation-2026-12-04-inputs",
+        "origin": "synthetic",
+        "rights": "invented public cases; no customer, market or personal data",
+        "snapshotSha256": "b55dc831329ad93654732eff5d0d6530f76ce3c059e551d01e926214039a9af2"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every case is invented, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "The cases, their expected values and earlier passing runs of the same model on them were public in this repository before registration. The expected values were derived by hand by other sessions."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the registered references",
+    "rationale": "Nothing is fitted or tuned, so there is no training or validation data.",
+    "leakageControls": [
+      "The harness reads expected values only from the registered reference files",
+      "The model receives a case's input and no expected value"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-differences",
+      "unit": "checks",
+      "description": "compared values that are not exactly equal to the reference; money is in whole minor units and ratios are exact fractions",
+      "uncertaintyMethod": "none: exact comparison"
+    },
+    {
+      "id": "reference-checks-compared",
+      "unit": "checks",
+      "description": "reference values the producer returned something to compare with",
+      "uncertaintyMethod": "none: a count"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "hand-derivation",
+      "kind": "independent hand derivation",
+      "source": "vc-valuation-2026-12-04-inputs, sha256 b55dc831329ad93654732eff5d0d6530f76ce3c059e551d01e926214039a9af2"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "no-difference",
+      "metricId": "reference-check-differences",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "every compared value equals its reference",
+      "basis": "exact_invariant",
+      "rationale": "The model uses exact integer and rational arithmetic with a stated rounding rule, so no difference is permitted."
+    },
+    {
+      "id": "all-checks-compared",
+      "metricId": "reference-checks-compared",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 21,
+      "description": "21 of the 24 registered checks are compared",
+      "basis": "exact_invariant",
+      "rationale": "A run that compares fewer values must not pass. The producer reports a refused case as an error code without its field, and its declared input schema refuses moic-with-day-count before the model runs, so three registered checks cannot be compared."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One registered model version is run once per case. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.11 or later with producer vc-valuation-1_0_0, declaration sha256 37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
+    "command": "pnpm evidence:benchmark vc-valuation",
+    "dependencies": {
+      "kind": "stdlib_only"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Agreement on invented cases shows that the arithmetic matches on those cases. It says nothing about real companies or about forecast accuracy.",
+    "The producer reports a refused case as an error code without its field, and its declared input schema refuses moic-with-day-count before the model runs, so three registered checks cannot be compared."
+  ],
+  "deploymentConditions": [
+    "None: this comparison does not approve the model for any use."
+  ],
+  "reviewRequirement": "A person who did not write the model or this suite checks the hand derivations.",
+  "stoppingRule": {
+    "rule": "Stop after every registered case has run once, or when the pinned producer cannot start.",
+    "onEarlyStop": "blocked"
+  }
+}
