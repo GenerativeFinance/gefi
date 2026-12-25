@@ -12,10 +12,12 @@ Rules, as #1290 states them:
   SHA-256 of the stripped line, each with a reason. The list can only shrink: an exception whose line
   no longer matches is reported as stale and fails, and test_design_claims.py pins the total.
   Exceptions are allowed only in the folders the file names; a new board folder has none.
-- A percentage or currency amount is a traced figure, not a match, when its value appears in a data
-  file under platform/docs/design/g11-workbench/data/ whose SHA-256 is recorded in that folder's
-  DIGESTS.sha256 and still matches the file. The same figure phrases inside those generated data
-  files are the record itself, not a board claim.
+- A percentage or currency amount is a traced figure, not a match, only when the whole table cell that
+  holds it is listed for that board. A generated data file under platform/docs/design/g11-workbench/data/
+  lists them as {"board": <file>, "cells": [<cell text>, ...]}, and its SHA-256 must be recorded in that
+  folder's DIGESTS.sha256 and still match. A number alone traces nothing: "33.7% (100/297)" on one board
+  does not excuse "33.7% uplift", or the same cell on another board. --stdin traces nothing. The same
+  figure phrases inside the data files are the record itself, not a board claim.
 - A design-tree line that starts a "Must not show" or "Must not appear" list, and the wrapped
   continuation lines of that list, quote prohibited phrases and are not claims. --stdin still
   reports the same quotations, because prompt text is checked by hand.
@@ -78,12 +80,12 @@ def line_digest(line: str) -> str:
     return hashlib.sha256(line.strip().encode("utf-8")).hexdigest()
 
 
-def traced_values(folder: Path = TRACED_DATA) -> set[str]:
-    """Numeric strings found in digest-recorded generated data files; a mismatched digest traces nothing."""
+def traced_cells(folder: Path = TRACED_DATA) -> dict[str, set[str]]:
+    """Board file -> table cells its digest-recorded data file lists; a mismatched digest traces nothing."""
     manifest = folder / "DIGESTS.sha256"
     if not manifest.is_file():
-        return set()
-    values: set[str] = set()
+        return {}
+    cells: dict[str, set[str]] = {}
     for raw in manifest.read_text(encoding="utf-8").splitlines():
         if not raw.strip() or raw.startswith("#"):
             continue
@@ -91,18 +93,25 @@ def traced_values(folder: Path = TRACED_DATA) -> set[str]:
         data = folder / name.strip()
         if not data.is_file() or hashlib.sha256(data.read_bytes()).hexdigest() != recorded:
             continue
-        values.update(re.findall(r"\d+(?:\.\d+)?", data.read_text(encoding="utf-8")))
-    return values
+        listed = json.loads(data.read_text(encoding="utf-8"))
+        if isinstance(listed, dict) and isinstance(listed.get("cells"), list):
+            cells.setdefault(listed["board"], set()).update(listed["cells"])
+    return cells
 
 
-def figure_value(match: str) -> str | None:
-    found = re.search(r"\d[\d,]*(?:\.\d+)?", match)
-    return found.group(0).replace(",", "") if found else None
+def table_cell(line: str, start: int) -> str | None:
+    """The whole markdown table cell around a position, or None outside a table row."""
+    row = line.strip()
+    if not (row.startswith("|") and row.endswith("|")):
+        return None
+    left, right = line.rfind("|", 0, start), line.find("|", start)
+    return line[left + 1:right].strip() if left >= 0 and right >= 0 else None
 
 
-def scan_text(text: str, file: str, phrases: list[Phrase], traced: set[str] = frozenset(),
+def scan_text(text: str, file: str, phrases: list[Phrase], traced: dict[str, set[str]] | None = None,
               skip_prohibitions: bool = False) -> list[Hit]:
     hits = []
+    cells = (traced or {}).get(file, set())
     in_prohibition = False
     for number, line in enumerate(text.splitlines(), start=1):
         if skip_prohibitions and PROHIBITION.search(line):
@@ -119,7 +128,7 @@ def scan_text(text: str, file: str, phrases: list[Phrase], traced: set[str] = fr
                 if phrase.unless and phrase.unless.search(around):
                     continue
                 if phrase.id in FIGURE_PHRASES and (
-                        figure_value(m.group(0)) in traced
+                        table_cell(line, m.start()) in cells
                         or file.startswith("docs/design/g11-workbench/data/")):
                     continue
                 hits.append(Hit(file, number, phrase.id, m.group(0), line_digest(line)))
@@ -140,13 +149,13 @@ def load_exceptions(path: Path = EXCEPTIONS) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def check(paths: list[Path], phrases: list[Phrase], exceptions: dict, traced: set[str]) -> tuple[list[Hit], list[dict]]:
+def check(paths: list[Path], phrases: list[Phrase], exceptions: dict, traced: dict[str, set[str]]) -> tuple[list[Hit], list[dict]]:
     """Return (new hits not covered by an exception, stale exceptions that no longer match)."""
     texts = {p.resolve().relative_to(PLATFORM).as_posix(): p.read_text(encoding="utf-8") for p in design_files(paths)}
     return check_texts(texts, phrases, exceptions, traced)
 
 
-def check_texts(texts: dict[str, str], phrases: list[Phrase], exceptions: dict, traced: set[str]) -> tuple[list[Hit], list[dict]]:
+def check_texts(texts: dict[str, str], phrases: list[Phrase], exceptions: dict, traced: dict[str, set[str]]) -> tuple[list[Hit], list[dict]]:
     """check() over {path relative to platform/: text}."""
     allowed_folders = tuple(exceptions["folders"])
     index = {(e["file"], e["sha256"]): e for e in exceptions["lines"]}
@@ -175,16 +184,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stdin", action="store_true", help="lint text from standard input; no exceptions apply")
     args = parser.parse_args(argv)
     phrases = load_phrases()
-    traced = traced_values()
     if args.stdin:
-        hits = scan_text(sys.stdin.read(), "<stdin>", phrases, traced)
+        hits = scan_text(sys.stdin.read(), "<stdin>", phrases)
         for h in hits:
             print(f"<stdin>:{h.line}: [{h.phrase}] {h.match!r}")
         if hits:
             print(f"{len(hits)} claim phrase(s). A prompt that quotes its must-not-show list is checked by hand (#1290); "
                   "this output is not a compliance result.")
         return 1 if hits else 0
-    new, stale = check(args.paths or [DESIGN], phrases, load_exceptions(), traced)
+    new, stale = check(args.paths or [DESIGN], phrases, load_exceptions(), traced_cells())
     for h in new:
         print(f"{h.file}:{h.line}: [{h.phrase}] {h.match!r}")
     for e in stale:

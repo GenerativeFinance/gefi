@@ -119,6 +119,17 @@ def _valuation(inputs: dict, run: Runner) -> dict:
     }
 
 
+def next_round_outcome(next_round: str, horizon_end: str, zero: dict) -> str:
+    """Date comparison only. A zero-cash date before the round is an answer even when the projection ends sooner."""
+    due = date.fromisoformat(next_round)
+    crossing = None if zero.get("status") == "not_reached" else date.fromisoformat(zero["date"])
+    if crossing is not None and crossing < due:
+        return "zero_cash_before_next_round"
+    if due >= date.fromisoformat(horizon_end):
+        return "next_round_beyond_horizon"
+    return "reaches_next_round"
+
+
 def _runway(inputs: dict, run: Runner) -> dict:
     section = inputs["runway"]
     base = section["base"]
@@ -132,13 +143,7 @@ def _runway(inputs: dict, run: Runner) -> dict:
     start = date.fromisoformat(base["cash"]["startDate"])
     horizon_end = projection["endExclusive"]
     zero = projection["zeroCashCrossing"]
-    # Date comparison only: the dated next round against the stored zero-cash crossing and horizon.
-    if date.fromisoformat(next_round) >= date.fromisoformat(horizon_end):
-        reaches = "next_round_beyond_horizon"
-    elif zero.get("status") == "not_reached" or date.fromisoformat(zero["date"]) >= date.fromisoformat(next_round):
-        reaches = "reaches_next_round"
-    else:
-        reaches = "zero_cash_before_next_round"
+    reaches = next_round_outcome(next_round, horizon_end, zero)
     cases = []
     for case in section["cases"]:
         outcome = _execute(run, f"northwind-gf-m38-{case['id']}", _replace(base, case["replace"]))

@@ -76,11 +76,11 @@ class PhraseExamples(unittest.TestCase):
 
 
 class DesignLint(unittest.TestCase):
-    def lint(self, text, file="docs/design/g11-workbench/fixture.md", traced=frozenset()):
-        return d.scan_text(text, file, d.load_phrases(), set(traced), skip_prohibitions=True)
+    def lint(self, text, file="docs/design/g11-workbench/fixture.md", traced=None):
+        return d.scan_text(text, file, d.load_phrases(), traced, skip_prohibitions=True)
 
     def test_the_tree_passes_with_only_listed_exceptions(self):
-        new, stale = d.check([d.DESIGN], d.load_phrases(), EXCEPTIONS, d.traced_values())
+        new, stale = d.check([d.DESIGN], d.load_phrases(), EXCEPTIONS, d.traced_cells())
         self.assertEqual([f"{h.file}:{h.line} [{h.phrase}] {h.match}" for h in new], [])
         self.assertEqual(stale, [])
 
@@ -153,17 +153,32 @@ class DesignLint(unittest.TestCase):
         self.assertEqual([h.phrase for h in hits], [])
         self.assertEqual([h.phrase for h in self.lint("Ownership above 100%")], ["percentage-design"])
 
-    def test_a_digest_recorded_generated_figure_is_traced(self):
+    def test_only_a_whole_listed_table_cell_on_its_own_board_is_traced(self):
+        board = "docs/design/g11-workbench/fixture.md"
+        figures = ["percentage-design"]
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            data = folder / "g11-status.json"
-            data.write_text('{"share": 37.5, "price": 1200}', encoding="utf-8")
-            (folder / "DIGESTS.sha256").write_text(f"{hashlib.sha256(data.read_bytes()).hexdigest()}  g11-status.json\n", encoding="utf-8")
-            traced = d.traced_values(folder)
-            self.assertEqual([h.phrase for h in self.lint("Share 37.5% · $1,200", traced=traced)], [])
-            self.assertEqual([h.phrase for h in self.lint("Share 38%", traced=traced)], ["percentage-design"])
-            data.write_text('{"share": 37.5, "price": 1200, "edited": true}', encoding="utf-8")
-            self.assertEqual(d.traced_values(folder), set(), "a changed file no longer traces anything")
+            data = folder / "fixture.figures.json"
+            data.write_text(json.dumps({"board": board, "cells": ["33.7% (100/297)", "USD 1,200.00", "More than 100% ownership"]}), encoding="utf-8")
+            (folder / "DIGESTS.sha256").write_text(f"{hashlib.sha256(data.read_bytes()).hexdigest()}  fixture.figures.json\n", encoding="utf-8")
+            traced = d.traced_cells(folder)
+            row = "| Needed at exit | 33.7% (100/297) | USD 1,200.00 | More than 100% ownership |"
+            self.assertEqual([h.phrase for h in self.lint(row, board, traced)], [])
+            self.assertEqual(sorted({h.phrase for h in self.lint(row, "docs/design/g11-workbench/other.md", traced)}), ["percentage-design", "price"])
+            for text in ("| Growth | 33.7% uplift |", "33.7% (100/297)", "33.7% uplift", "| Model | 100% accurate results |", "GeFi is 100% secure."):
+                self.assertEqual([h.phrase for h in self.lint(text, board, traced)], figures, text)
+            for text in ("| Plan | $1,200 per month |", "USD 1,200.00 per month", "| Plan | USD 1,200.00 per month |"):
+                self.assertEqual({h.phrase for h in self.lint(text, board, traced)}, {"price"}, text)
+            data.write_text(data.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+            self.assertEqual(d.traced_cells(folder), {}, "a changed file no longer traces anything")
+
+    def test_figures_on_the_real_boards_do_not_excuse_claims(self):
+        script = str(d.PLATFORM / "ci/design_claims.py")
+        board = "docs/design/g11-workbench/g11-venture-round-pack.md"
+        self.assertIn("33.7% (100/297)", d.traced_cells()[board])
+        for text in ("100% accurate results", "GeFi is 100% secure.", "$20 per month", "33.7% uplift"):
+            self.assertTrue(self.lint(text, board, d.traced_cells()), text)
+            self.assertEqual(subprocess.run([sys.executable, script, "--stdin"], input=text, capture_output=True, text=True).returncode, 1, text)
 
     def test_stdin_reports_prompt_quotations_and_says_they_are_checked_by_hand(self):
         script = str(d.PLATFORM / "ci/design_claims.py")
