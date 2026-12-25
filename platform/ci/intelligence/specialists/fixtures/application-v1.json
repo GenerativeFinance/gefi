@@ -1,0 +1,46 @@
+{
+  "about": "Shape cases for gefi.intel.application-request.v1. Python and TypeScript must agree on every one. `set` replaces top-level fields and `remove` deletes them.",
+  "request": {
+    "schema": "gefi.intel.application-request.v1",
+    "request_id": "request-1",
+    "project": "fixture-project",
+    "model": { "model_id": "model-working-capital-forecaster", "version": "fixture-1" },
+    "specialist": { "role": "corporate-finance", "subrole": null, "tool": "discount-cash-flows" },
+    "datasets": [{ "dataset_id": "synthetic-cash-flows", "revision": "2026-12-01", "sha256": "1111111111111111111111111111111111111111111111111111111111111111", "use": "analysis" }],
+    "evidence": { "requires": ["independent_reference"], "max_age_days": 30 },
+    "arguments": { "currency": "USD", "flows_minor": ["-1000", "1100"], "periodic_rate": "0.1" }
+  },
+  "cases": [
+    { "name": "unchanged", "accepted": true },
+    { "name": "no extra evidence asked", "set": { "evidence": { "requires": [], "max_age_days": 365 } }, "accepted": true },
+    { "name": "with a subrole", "set": { "specialist": { "role": "federation-platform", "subrole": "privacy-audit", "tool": "privacy-readback" } }, "accepted": true },
+    { "name": "nested whole numbers", "set": { "arguments": { "rows": [{ "n": 9007199254740991 }, null, true] } }, "accepted": true },
+    { "name": "other schema", "set": { "schema": "gefi.intel.application-request.v2" }, "accepted": false },
+    { "name": "unknown field", "set": { "approved": true }, "accepted": false },
+    { "name": "no project", "remove": ["project"], "accepted": false },
+    { "name": "no evidence", "remove": ["evidence"], "accepted": false },
+    { "name": "no arguments", "remove": ["arguments"], "accepted": false },
+    { "name": "capital letters in an id", "set": { "request_id": "Request-1" }, "accepted": false },
+    { "name": "line break in an id", "set": { "project": "fixture-project\n" }, "accepted": false },
+    { "name": "floating model version", "set": { "model": { "model_id": "model-a", "version": "latest" } }, "accepted": false },
+    { "name": "no model version", "set": { "model": { "model_id": "model-a" } }, "accepted": false },
+    { "name": "numeric model version", "set": { "model": { "model_id": "model-a", "version": 1 } }, "accepted": false },
+    { "name": "extra specialist field", "set": { "specialist": { "role": "corporate-finance", "subrole": null, "tool": "discount-cash-flows", "grant": "all" } }, "accepted": false },
+    { "name": "empty subrole", "set": { "specialist": { "role": "corporate-finance", "subrole": "", "tool": "discount-cash-flows" } }, "accepted": false },
+    { "name": "no dataset", "set": { "datasets": [] }, "accepted": false },
+    { "name": "floating dataset revision", "set": { "datasets": [{ "dataset_id": "a", "revision": "main", "sha256": "1111111111111111111111111111111111111111111111111111111111111111", "use": "analysis" }] }, "accepted": false },
+    { "name": "short dataset digest", "set": { "datasets": [{ "dataset_id": "a", "revision": "1", "sha256": "1111", "use": "analysis" }] }, "accepted": false },
+    { "name": "training use", "set": { "datasets": [{ "dataset_id": "a", "revision": "1", "sha256": "1111111111111111111111111111111111111111111111111111111111111111", "use": "training" }] }, "accepted": false },
+    { "name": "dataset named twice", "set": { "datasets": [
+      { "dataset_id": "a", "revision": "1", "sha256": "1111111111111111111111111111111111111111111111111111111111111111", "use": "analysis" },
+      { "dataset_id": "a", "revision": "2", "sha256": "2222222222222222222222222222222222222222222222222222222222222222", "use": "analysis" }] }, "accepted": false },
+    { "name": "unknown evidence", "set": { "evidence": { "requires": ["self_review"], "max_age_days": 30 } }, "accepted": false },
+    { "name": "evidence named twice", "set": { "evidence": { "requires": ["fault_tests", "fault_tests"], "max_age_days": 30 } }, "accepted": false },
+    { "name": "age zero", "set": { "evidence": { "requires": [], "max_age_days": 0 } }, "accepted": false },
+    { "name": "age over a year", "set": { "evidence": { "requires": [], "max_age_days": 366 } }, "accepted": false },
+    { "name": "age as a boolean", "set": { "evidence": { "requires": [], "max_age_days": true } }, "accepted": false },
+    { "name": "arguments as a list", "set": { "arguments": [] }, "accepted": false },
+    { "name": "fraction in the arguments", "set": { "arguments": { "rate": 0.1 } }, "accepted": false },
+    { "name": "whole number too large for JavaScript", "set": { "arguments": { "n": 9007199254740993 } }, "accepted": false }
+  ]
+}
