@@ -12,3 +12,9 @@ overrides:
   "gel>shell-quote": "^1.11.0"
   # The Pages adapter's minifier pins Terser before the sourcemap disclosure fix.
   "@node-minify/terser@10.5.0>terser": "5.51.3"
+
+patchedDependencies:
+  # Backport of the React fix already shipped in Next 16.5: a Suspense ping that fires synchronously during
+  # render was dropped, so a same-page <Link> under a loading.tsx boundary could hang forever. Drop this
+  # patch with the upgrade to a Next release whose bundled React has the fix (15.5.31 does not).
+  next@15.5.29: patches/next@15.5.29.patch

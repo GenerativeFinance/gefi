@@ -128,6 +128,24 @@ try {
       0,
     );
     assert.equal(await snapshot.getByRole("button").count(), 0);
+    // Every sample link is followed on every click. These links change only the query string of the current
+    // page, the case a dropped Suspense ping in Next's bundled React used to leave on the previous sample
+    // about one click in three (fixed by patches/next@15.5.29.patch).
+    const sampleLinks = await examples.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    assert.ok(sampleLinks.length >= 4, "every sample is linked");
+    for (let round = 0; round < 3; round++) {
+      for (const href of sampleLinks) {
+        const expected = new URL(href, base);
+        if (new URL(page.url()).search === expected.search) continue;
+        const link = examples.locator(`a[href="${href}"]`);
+        await link.click();
+        await page
+          .waitForURL((url) => url.pathname === expected.pathname && url.search === expected.search, { timeout: 6000 })
+          .catch(() => assert.fail(`click on ${href} was not followed (round ${round + 1}, ${width}px); still on ${page.url()}`));
+        await examples.locator(`a[href="${href}"][aria-current="page"]`).waitFor({ timeout: 6000 });
+        await snapshot.waitFor();
+      }
+    }
     if (width === 390) {
       await page.goto(base + route + "?example=missing");
       await page
