@@ -425,10 +425,10 @@
         "DATASET_BROWSER_DENIED_AUTHORIZATION",
         "DATASET_BROWSER_FIXTURE_AUTHORIZATION"
       ],
-      "runner": "url",
+      "runner": "external",
       "owner": "unassigned: owner decision on #1230",
-      "batch": "nightly-url-02",
-      "skip_reason": null,
+      "batch": null,
+      "skip_reason": "needs DATASET_BROWSER_DENIED_AUTHORIZATION, DATASET_BROWSER_FIXTURE_AUTHORIZATION: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },

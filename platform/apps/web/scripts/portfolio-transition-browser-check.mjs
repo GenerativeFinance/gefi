@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 const base=process.env.WEB_TEST_URL??'http://127.0.0.1:3237';
 const output=process.env.WEB_TEST_EVIDENCE??'/tmp/gefi-115-transition-browser';
-mkdirSync(output,{recursive:false});
+mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
 const page=await browser.newPage({acceptDownloads:true});
 const errors=[],checks=[];page.on('pageerror',e=>errors.push(String(e)));

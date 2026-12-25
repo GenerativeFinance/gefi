@@ -25,6 +25,9 @@
 //   node platform/ci/browser/run-journeys.mjs --evidence /tmp/journeys [--journeys a,b] [--api-down]
 //        [--force-failure comparison-outcome] [--require-all] [--revision <sha>]
 //
+// `--batch <name>[,<name>]` runs those batches of inventory.json instead (step 3, the nightly run). Each check gets the same
+// treatment as a journey, and its owner from the inventory is in the summary.
+//
 // Writes <evidence>/summary.json and <evidence>/summary.md. Exit 1 if any journey failed, a control was not exercised,
 // --require-all saw an exclusion, or the scan hit. Needs no credentials; run it in a job with `contents: read` only.
 import { spawn } from "node:child_process";
@@ -33,11 +36,21 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
 
 export const JOURNEYS = ["runway-workspace", "workspace-access", "cash-export-scope", "comparison-outcome", "a11y-structure"];
+/** The inventory rows of the named batches, by check name. An unknown or empty batch is refused, never run as nothing. */
+export function batchRows(names, rows) {
+  const found = new Map();
+  for (const batch of names) {
+    const members = rows.filter((row) => row.batch === batch);
+    if (!members.length) throw new Error(`no browser check is in batch ${batch}`);
+    for (const row of members) found.set(row.script.replace(/-browser-check\.mjs$/, ""), row);
+  }
+  return found;
+}
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const APP = resolve(HERE, "../../apps/web");
 const PRELOAD = resolve(HERE, "count-assertions.mjs");
@@ -81,6 +94,7 @@ export function childEnv(parent, name, extra) {
   for (const key of [...CHILD_ENV, ...(REQUIRES[name] ?? []), ...(OPTIONAL[name] ?? [])]) {
     if (parent[key] !== undefined) env[key] = parent[key];
   }
+  if (env.CHROMIUM_EXECUTABLE_PATH) env.CHROMIUM_BIN ??= env.CHROMIUM_EXECUTABLE_PATH; // Some checks read the older name.
   return { ...env, ...extra };
 }
 
@@ -130,6 +144,12 @@ export function scanEvidence(root, values) {
   return hits;
 }
 
+/** A check that imports workspace TypeScript needs tsx, which the API package installs. The others run on plain Node. */
+export function loaders(source) {
+  if (!/from "(?:@gefi\/|[^"]*\.ts")/.test(source)) return ["--import", PRELOAD];
+  return ["--import", pathToFileURL(createRequire(resolve(APP, "../api/package.json")).resolve("tsx")).href, "--import", PRELOAD];
+}
+
 async function startApp(apiUrl) {
   const port = await freePort();
   const require = createRequire(join(APP, "package.json"));
@@ -160,7 +180,8 @@ function runJourney(name, url, evidence, { force, timeoutMs }) {
   const env = childEnv(process.env, name, { WEB_TEST_URL: url, WEB_TEST_EVIDENCE: dir, GEFI_ASSERTION_COUNT_FILE: countFile,
     GEFI_FORCE_FAILURE: force ? "1" : "0", NEXT_TELEMETRY_DISABLED: "1" });
   const started = performance.now();
-  const child = spawn(process.execPath, ["--import", PRELOAD, join(APP, "scripts", `${name}-browser-check.mjs`)],
+  const script = join(APP, "scripts", `${name}-browser-check.mjs`);
+  const child = spawn(process.execPath, [...loaders(readFileSync(script, "utf8")), script],
     { cwd: APP, env, stdio: ["ignore", "pipe", "pipe"] });
   let output = "";
   child.stdout.on("data", (chunk) => { output += chunk; });
@@ -178,26 +199,29 @@ function runJourney(name, url, evidence, { force, timeoutMs }) {
 
 function markdown(summary) {
   const rows = summary.journeys.map((j) =>
-    `| ${j.journey} | ${j.state} | ${j.assertions} | ${j.ms ?? ""} | ${j.detail.replaceAll("|", "\\|")} | \`${j.evidence}\` |`);
+    `| ${j.journey} | ${j.batch ? `${j.batch} | ${j.owner} | ` : ""}${j.state} | ${j.assertions} | ${j.ms ?? ""} | ${j.detail.replaceAll("|", "\\|")} | \`${j.evidence}\` |`);
+  const extra = summary.journeys.some((j) => j.batch) ? ["Batch | Owner | ", "---|---|"] : ["", ""];
   const c = summary.coverage;
   return [`### Browser journeys (${summary.mode})`, "",
     `Runner app: ${summary.url} · revision \`${summary.revision}\` · ${summary.passed ? "**passed**" : "**failed**"}`,
     `Coverage: **${c.passed} of ${c.selected} selected journeys passed**, ${c.excluded} excluded, ${c.failed} failed${summary.requireAll ? " (--require-all)" : ""}`, "",
-    "| Journey | State | Assertions | ms | Detail | Evidence |", "|---|---|---|---|---|---|", ...rows, "",
+    `| Journey | ${extra[0]}State | Assertions | ms | Detail | Evidence |`, `|---|${extra[1]}---|---|---|---|---|`, ...rows, "",
     summary.leaks.length ? `Evidence scan: **${summary.leaks.length} file(s) hold a private value**: ${summary.leaks.map((l) => l.file).join(", ")}`
       : "Evidence scan: no private fixture value found.", ""].join("\n");
 }
 
 export async function main(argv = process.argv.slice(2)) {
   const { values } = parseArgs({ args: argv, options: {
-    evidence: { type: "string" }, journeys: { type: "string" }, "api-down": { type: "boolean", default: false },
+    evidence: { type: "string" }, journeys: { type: "string" }, batch: { type: "string" }, "api-down": { type: "boolean", default: false },
     "force-failure": { type: "string" }, revision: { type: "string" }, "timeout-minutes": { type: "string", default: "15" },
     "require-all": { type: "boolean", default: false },
   } });
   if (!values.evidence) throw new Error("--evidence <dir> is required");
   const evidence = resolve(values.evidence);
-  const selected = values.journeys ? values.journeys.split(",") : JOURNEYS;
-  const unknown = selected.filter((name) => !JOURNEYS.includes(name));
+  if (values.batch && values.journeys) throw new Error("--batch and --journeys cannot be used together");
+  const rows = values.batch ? batchRows(values.batch.split(","), JSON.parse(readFileSync(join(HERE, "inventory.json"), "utf8")).scripts) : new Map();
+  const selected = values.batch ? [...rows.keys()] : values.journeys ? values.journeys.split(",") : JOURNEYS;
+  const unknown = values.batch ? [] : selected.filter((name) => !JOURNEYS.includes(name));
   if (unknown.length) throw new Error(`unknown journeys: ${unknown.join(", ")}`);
   const force = values["force-failure"];
   if (force && !selected.includes(force)) throw new Error("--force-failure must name a selected journey");
@@ -227,7 +251,8 @@ export async function main(argv = process.argv.slice(2)) {
         if (OWN_UPSTREAM.has(name)) verdict.detail += "; uses its own fixture upstream, which --api-down does not stop";
       }
       journeys.push({ journey: name, ...verdict, assertions: run.assertions, failedAssertions: run.failedAssertions,
-        ms: run.ms, url: OWN_UPSTREAM.has(name) ? OWN_URL : appUrl, revision,
+        ms: run.ms, url: OWN_UPSTREAM.has(name) || rows.get(name)?.runner === "self_hosted" ? OWN_URL : appUrl, revision,
+        ...(rows.has(name) && { batch: rows.get(name).batch, owner: rows.get(name).owner }),
         evidence: relative(process.cwd(), join(evidence, name)) || ".", forced });
       // Only the state: a journey's own text is printed after the evidence scan.
       console.error(`${name}: ${verdict.state}`);
@@ -246,7 +271,7 @@ export async function main(argv = process.argv.slice(2)) {
   const count = (state) => journeys.filter((j) => j.state === state).length;
   const coverage = { selected: journeys.length, passed: count("passed"), excluded: count("excluded"),
     failed: journeys.length - count("passed") - count("excluded") };
-  const summary = { mode: values["api-down"] ? "api-down" : "synthetic", url, revision, requireAll: values["require-all"],
+  const summary = { mode: values["api-down"] ? "api-down" : values.batch ?? "synthetic", url, revision, requireAll: values["require-all"],
     coverage, complete: coverage.passed === coverage.selected, journeys, leaks,
     passed: coverage.failed === 0 && leaks.length === 0 && coverage.passed > 0 && (!values["require-all"] || coverage.excluded === 0) };
   writeFileSync(join(evidence, "summary.json"), JSON.stringify(summary, null, 2));

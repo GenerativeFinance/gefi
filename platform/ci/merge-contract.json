@@ -287,6 +287,20 @@
         }
       }
     },
+    "browser-nightly.yml": {
+      "triggers": [
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "paths": {},
+      "jobs": {
+        "batches": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Nightly browser checks on synthetic data (#1230). They never run on a pull request."
+        }
+      }
+    },
     "pages-build.yml": {
       "triggers": [
         "pull_request"
