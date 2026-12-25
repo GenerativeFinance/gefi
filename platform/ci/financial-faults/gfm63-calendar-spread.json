@@ -1,0 +1,566 @@
+{
+ "model": "GF-M63",
+ "module": "gefi_quant/calendar_spread.py",
+ "producerVersion": "calendar-spread-1.0.1",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. No evaluation test imports this producer.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "multiplier",
+   "quantity",
+   "delivery-end",
+   "option-type",
+   "strike",
+   "volatility",
+   "value-shift",
+   "value-vol",
+   "contract",
+   "same-contract",
+   "delivery-overlap",
+   "type-match",
+   "roll-anchor",
+   "roll-today",
+   "scenario-limit",
+   "spot-zero",
+   "rate-limit",
+   "carry-delta",
+   "spread-change",
+   "carry-option",
+   "theta",
+   "shift-limit",
+   "near-expired",
+   "observed-fair"
+  ],
+  "caughtOnlyByEvaluationTests": []
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_calendar_spread_rules_and_limits",
+   "test_m63_calendar_spread",
+   "test_m63_same_expiry_and_forward_variance"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "calendar_spread.py",
+   "old": "if leg[\"priceBasis\"] != \"tradable_contract_price\":",
+   "new": "if leg[\"priceBasis\"] != \"tradable_contract_price\":",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "basis",
+   "rule": "an adjusted series is refused",
+   "file": "calendar_spread.py",
+   "old": "if leg[\"priceBasis\"] != \"tradable_contract_price\":",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases",
+    "test_m63_same_expiry_and_forward_variance.SettlementAndPriceFaultTests.test_zero_or_negative_prices_and_untradable_bases_are_refused"
+   ]
+  },
+  {
+   "id": "expiry",
+   "rule": "a contract expires after the valuation",
+   "file": "calendar_spread.py",
+   "old": "    if expiry <= valuation:",
+   "new": "    if expiry < valuation:",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_roll_window_passed_and_validation",
+    "test_m63_same_expiry_and_forward_variance.DateAndTenorTests.test_expiry_on_the_valuation_date_is_refused_and_one_day_later_accepted"
+   ]
+  },
+  {
+   "id": "multiplier",
+   "rule": "a multiplier is above zero",
+   "file": "calendar_spread.py",
+   "old": "if multiplier <= 0 or",
+   "new": "if multiplier < 0 or",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "quantity",
+   "rule": "a quantity is not zero",
+   "file": "calendar_spread.py",
+   "old": "quantity == 0 or ",
+   "new": "",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "price-negative",
+   "rule": "a price is not negative",
+   "file": "calendar_spread.py",
+   "old": "price < 0 or ",
+   "new": "",
+   "expectedFailingTests": [
+    "test_m63_same_expiry_and_forward_variance.SettlementAndPriceFaultTests.test_zero_or_negative_prices_and_untradable_bases_are_refused"
+   ]
+  },
+  {
+   "id": "futures-zero",
+   "rule": "a futures price is above zero",
+   "file": "calendar_spread.py",
+   "old": " or (kind == \"futures\" and price == 0)",
+   "new": "",
+   "expectedFailingTests": [
+    "test_m63_same_expiry_and_forward_variance.SettlementAndPriceFaultTests.test_zero_or_negative_prices_and_untradable_bases_are_refused"
+   ]
+  },
+  {
+   "id": "option-zero",
+   "rule": "an option may be worth nothing",
+   "file": "calendar_spread.py",
+   "old": "(kind == \"futures\" and price == 0)",
+   "new": "price == 0",
+   "expectedFailingTests": [
+    "test_m63_same_expiry_and_forward_variance.SettlementAndPriceFaultTests.test_a_zero_option_price_is_accepted_as_a_tradable_mark"
+   ]
+  },
+  {
+   "id": "day-count",
+   "rule": "time is actual days over 365",
+   "file": "calendar_spread.py",
+   "old": "(expiry - valuation).days, 365)",
+   "new": "(expiry - valuation).days, 360)",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_carry_and_scenario_by_hand",
+    "test_calendar_spread_rules_and_limits.Options.test_revaluation_matches_a_separate_formula",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_option_calendar_greek_signs",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_option_scenario_past_near_expiry",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases",
+    "test_m63_same_expiry_and_forward_variance.DateAndTenorTests.test_act_365f_counts_a_leap_day_as_a_day",
+    "test_m63_same_expiry_and_forward_variance.DateAndTenorTests.test_expiry_on_the_valuation_date_is_refused_and_one_day_later_accepted",
+    "test_m63_same_expiry_and_forward_variance.ImpliedVolatilityTests.test_independent_black76_and_implied_volatility_round_trip_each_leg",
+    "test_m63_same_expiry_and_forward_variance.SameExpiryRefusalTests.test_one_day_apart_is_accepted_with_an_exact_one_day_tenor"
+   ]
+  },
+  {
+   "id": "delivery",
+   "rule": "delivery follows expiry",
+   "file": "calendar_spread.py",
+   "old": "if not expiry <= start <= end:",
+   "new": "if not start <= end:",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_roll_window_passed_and_validation"
+   ]
+  },
+  {
+   "id": "delivery-end",
+   "rule": "delivery ends after it starts",
+   "file": "calendar_spread.py",
+   "old": "if not expiry <= start <= end:",
+   "new": "if not expiry <= start:",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "option-type",
+   "rule": "an option is a call or a put",
+   "file": "calendar_spread.py",
+   "old": "if leg[\"optionType\"] not in (\"call\", \"put\"):",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "strike",
+   "rule": "a strike is above zero",
+   "file": "calendar_spread.py",
+   "old": "parsed[\"strike\"] > 0 and ",
+   "new": "",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "discount",
+   "rule": "a discount factor is at most one",
+   "file": "calendar_spread.py",
+   "old": "0 < parsed[\"discountFactor\"] <= 1",
+   "new": "0 < parsed[\"discountFactor\"]",
+   "expectedFailingTests": [
+    "test_m63_same_expiry_and_forward_variance.SettlementAndPriceFaultTests.test_zero_or_negative_prices_and_untradable_bases_are_refused"
+   ]
+  },
+  {
+   "id": "volatility",
+   "rule": "a volatility is at most 500%",
+   "file": "calendar_spread.py",
+   "old": "0 < parsed[\"volatility\"] <= 5",
+   "new": "0 < parsed[\"volatility\"]",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "carry-years",
+   "rule": "the forward grows with time",
+   "file": "calendar_spread.py",
+   "old": "math.exp(float(carry) * float(years))",
+   "new": "math.exp(float(carry))",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_carry_and_scenario_by_hand",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "value-days",
+   "rule": "a later date shortens the option",
+   "file": "calendar_spread.py",
+   "old": "- days / 365, 0.0)",
+   "new": "+ days / 365, 0.0)",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Options.test_revaluation_matches_a_separate_formula",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_option_calendar_greek_signs",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_option_scenario_past_near_expiry"
+   ]
+  },
+  {
+   "id": "value-expired",
+   "rule": "time does not fall below zero",
+   "file": "calendar_spread.py",
+   "old": "max(float(leg[\"years\"]) - days / 365, 0.0)",
+   "new": "(float(leg[\"years\"]) - days / 365)",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_option_scenario_past_near_expiry"
+   ]
+  },
+  {
+   "id": "value-shift",
+   "rule": "a forward shift is relative",
+   "file": "calendar_spread.py",
+   "old": "* (1 + forward_shift)",
+   "new": "+ forward_shift",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Options.test_revaluation_matches_a_separate_formula"
+   ]
+  },
+  {
+   "id": "value-vol",
+   "rule": "a volatility does not fall below zero",
+   "file": "calendar_spread.py",
+   "old": "max(float(leg[\"volatility\"]) + vol_shift, 0.0)",
+   "new": "(float(leg[\"volatility\"]) + vol_shift)",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Options.test_revaluation_matches_a_separate_formula"
+   ]
+  },
+  {
+   "id": "contract",
+   "rule": "the contract type is known",
+   "file": "calendar_spread.py",
+   "old": "if kind not in (\"futures\", \"option\"):",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "expiry-order",
+   "rule": "the near contract expires first",
+   "file": "calendar_spread.py",
+   "old": "if not near[\"expiry\"] < far[\"expiry\"]:",
+   "new": "if not near[\"expiry\"] <= far[\"expiry\"]:",
+   "expectedFailingTests": [
+    "test_m63_same_expiry_and_forward_variance.SameExpiryRefusalTests.test_equal_expiry_is_refused_before_the_duplicate_contract_check",
+    "test_m63_same_expiry_and_forward_variance.SameExpiryRefusalTests.test_equal_expiry_is_refused_on_every_calendar_path"
+   ]
+  },
+  {
+   "id": "same-contract",
+   "rule": "the legs are two contracts",
+   "file": "calendar_spread.py",
+   "old": "if near[\"input\"][\"contractId\"] == far[\"input\"][\"contractId\"]:",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "units",
+   "rule": "the legs offset in underlying units",
+   "file": "calendar_spread.py",
+   "old": "    if net_units != 0:",
+   "new": "    if False:",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "delivery-overlap",
+   "rule": "the delivery windows do not touch",
+   "file": "calendar_spread.py",
+   "old": "not near[\"deliveryEnd\"] < far[\"deliveryStart\"]",
+   "new": "not near[\"deliveryEnd\"] <= far[\"deliveryStart\"]",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "type-match",
+   "rule": "both options have one type",
+   "file": "calendar_spread.py",
+   "old": "near[\"input\"][\"optionType\"] != far[\"input\"][\"optionType\"] or ",
+   "new": "",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "strike-match",
+   "rule": "both options have one strike",
+   "file": "calendar_spread.py",
+   "old": " or near[\"strike\"] != far[\"strike\"]",
+   "new": "",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "spread-sign",
+   "rule": "the spread is far less near",
+   "file": "calendar_spread.py",
+   "old": "spread_per_unit = far[\"price\"] - near[\"price\"]",
+   "new": "spread_per_unit = near[\"price\"] - far[\"price\"]",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_carry_and_scenario_by_hand",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases",
+    "test_m63_same_expiry_and_forward_variance.SettlementAndPriceFaultTests.test_a_zero_option_price_is_accepted_as_a_tradable_mark"
+   ]
+  },
+  {
+   "id": "position-multiplier",
+   "rule": "a position counts its contract size",
+   "file": "calendar_spread.py",
+   "old": "sum(leg[\"quantity\"] * leg[\"multiplier\"] * leg[\"price\"]",
+   "new": "sum(leg[\"quantity\"] * leg[\"price\"]",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases",
+    "test_m63_same_expiry_and_forward_variance.ImpliedVolatilityTests.test_observed_minus_model_uses_the_tradable_prices"
+   ]
+  },
+  {
+   "id": "roll-anchor",
+   "rule": "a futures roll is set from the delivery start",
+   "file": "calendar_spread.py",
+   "old": "near[\"deliveryStart\"] if kind == \"futures\"",
+   "new": "near[\"expiry\"] if kind == \"futures\"",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_roll_is_counted_from_the_start_of_delivery"
+   ]
+  },
+  {
+   "id": "roll-days",
+   "rule": "the roll is before its anchor",
+   "file": "calendar_spread.py",
+   "old": "anchor.toordinal() - roll_days",
+   "new": "anchor.toordinal() + roll_days",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_roll_is_counted_from_the_start_of_delivery",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_roll_window_passed_and_validation"
+   ]
+  },
+  {
+   "id": "roll-today",
+   "rule": "a roll due today is not passed",
+   "file": "calendar_spread.py",
+   "old": "if roll_date < valuation",
+   "new": "if roll_date <= valuation",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_roll_is_counted_from_the_start_of_delivery"
+   ]
+  },
+  {
+   "id": "scenario-limit",
+   "rule": "at most 32 scenarios",
+   "file": "calendar_spread.py",
+   "old": "len(c[\"scenarios\"]) > 32",
+   "new": "len(c[\"scenarios\"]) > 320",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "spot-zero",
+   "rule": "a spot price is above zero",
+   "file": "calendar_spread.py",
+   "old": "if spot <= 0 or",
+   "new": "if spot < 0 or",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "rate-limit",
+   "rule": "a rate is within 100%",
+   "file": "calendar_spread.py",
+   "old": " or any(abs(r) > 1 for r in rates)",
+   "new": "",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "net-carry",
+   "rule": "a convenience yield lowers the carry",
+   "file": "calendar_spread.py",
+   "old": "rates[0] + rates[1] - rates[2]",
+   "new": "rates[0] + rates[1] + rates[2]",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_carry_and_scenario_by_hand",
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "season",
+   "rule": "the seasonal amount is added to the price",
+   "file": "calendar_spread.py",
+   "old": "+ float(season[k])",
+   "new": "",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "implied-tau",
+   "rule": "the implied rate is over the time between expiries",
+   "file": "calendar_spread.py",
+   "old": "tau = float(far[\"years\"] - near[\"years\"])",
+   "new": "tau = float(far[\"years\"])",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases",
+    "test_m63_same_expiry_and_forward_variance.SameExpiryRefusalTests.test_one_day_apart_is_accepted_with_an_exact_one_day_tenor"
+   ]
+  },
+  {
+   "id": "spot-delta",
+   "rule": "the spot delta is per unit of spot",
+   "file": "calendar_spread.py",
+   "old": "leg[\"years\"]) / float(spot) for leg",
+   "new": "leg[\"years\"]) for leg",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "carry-delta",
+   "rule": "the carry delta counts the time",
+   "file": "calendar_spread.py",
+   "old": "leg[\"years\"]) * float(leg[\"years\"]) for leg",
+   "new": "leg[\"years\"]) for leg",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_carry_and_scenario_by_hand"
+   ]
+  },
+  {
+   "id": "futures-pnl",
+   "rule": "a scenario counts the contract size",
+   "file": "calendar_spread.py",
+   "old": "pnl = sum(leg[\"quantity\"] * leg[\"multiplier\"] * changes[k]",
+   "new": "pnl = sum(leg[\"quantity\"] * changes[k]",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "spread-change",
+   "rule": "the spread change is far less near",
+   "file": "calendar_spread.py",
+   "old": "_number(changes[\"far\"] - changes[\"near\"])",
+   "new": "_number(changes[\"near\"] - changes[\"far\"])",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_carry_and_scenario_by_hand"
+   ]
+  },
+  {
+   "id": "carry-option",
+   "rule": "an option has no carry input",
+   "file": "calendar_spread.py",
+   "old": "if c[\"carry\"] is not None:",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "vega-point",
+   "rule": "vega is per volatility point",
+   "file": "calendar_spread.py",
+   "old": "/ (2 * h) / 100",
+   "new": "/ (2 * h)",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_option_calendar_greek_signs"
+   ]
+  },
+  {
+   "id": "theta",
+   "rule": "theta is one day",
+   "file": "calendar_spread.py",
+   "old": "bumped(days=1) - model_value",
+   "new": "bumped(days=2) - model_value",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Options.test_revaluation_matches_a_separate_formula"
+   ]
+  },
+  {
+   "id": "shift-limit",
+   "rule": "a forward stays above zero",
+   "file": "calendar_spread.py",
+   "old": "if shift <= -1:",
+   "new": "if shift < -1:",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Refusals.test_domains"
+   ]
+  },
+  {
+   "id": "scenario-days",
+   "rule": "a scenario moves the date",
+   "file": "calendar_spread.py",
+   "old": "vol_shift=vol, days=days)",
+   "new": "vol_shift=vol)",
+   "expectedFailingTests": [
+    "test_m63_calendar_spread.CalendarSpreadTests.test_option_scenario_past_near_expiry"
+   ]
+  },
+  {
+   "id": "near-expired",
+   "rule": "the near leg is expired on its expiry date",
+   "file": "calendar_spread.py",
+   "old": "days >= (near[\"expiry\"]",
+   "new": "days > (near[\"expiry\"]",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Options.test_the_near_leg_expires_on_its_date"
+   ]
+  },
+  {
+   "id": "observed-model",
+   "rule": "the difference is observed less model",
+   "file": "calendar_spread.py",
+   "old": "float(position_value) - model_value",
+   "new": "model_value - float(position_value)",
+   "expectedFailingTests": [
+    "test_m63_same_expiry_and_forward_variance.ImpliedVolatilityTests.test_observed_minus_model_uses_the_tradable_prices"
+   ]
+  },
+  {
+   "id": "observed-fair",
+   "rule": "the difference is observed less fair",
+   "file": "calendar_spread.py",
+   "old": "float(spread_per_unit) - (fair[\"far\"] - fair[\"near\"])",
+   "new": "(fair[\"far\"] - fair[\"near\"]) - float(spread_per_unit)",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.Futures.test_carry_and_scenario_by_hand"
+   ]
+  }
+ ]
+}

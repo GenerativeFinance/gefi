@@ -1,0 +1,482 @@
+{
+ "model": "GF-M62",
+ "module": "gefi_quant/fx_triangular.py",
+ "producerVersion": "fx-triangular-cycle-1.0.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "currency",
+   "quote-limit",
+   "duplicate-id",
+   "same-currency",
+   "bid-zero",
+   "size-zero",
+   "size-negative",
+   "fee",
+   "start-zero",
+   "future-equal",
+   "latency-limit",
+   "fill-limit",
+   "fill-count",
+   "fill-range",
+   "empty",
+   "limit-kind",
+   "executable",
+   "stale-count",
+   "late-extra",
+   "late-limit",
+   "residual",
+   "max-age"
+  ],
+  "caughtOnlyByEvaluationTests": [
+   "size-zero",
+   "fee",
+   "start-zero",
+   "future-equal",
+   "fill-range",
+   "empty",
+   "limit-kind",
+   "executable",
+   "stale-count",
+   "late-extra",
+   "late-limit",
+   "residual",
+   "max-age"
+  ]
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_fx_triangular_110",
+   "test_fx_triangular_rules_and_limits",
+   "test_m62_fx_depth_ladder",
+   "test_m62_fx_triangular",
+   "test_m62_reciprocal_rounding_and_costs"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "fx_triangular.py",
+   "old": "re.fullmatch(\"[A-Z]{3}\", value)",
+   "new": "re.fullmatch(\"[A-Z]{3}\", value)",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "currency",
+   "rule": "a currency has three capital letters",
+   "file": "fx_triangular.py",
+   "old": "re.fullmatch(\"[A-Z]{3}\", value)",
+   "new": "re.match(\"[A-Z]{3}\", value)",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "quote-limit",
+   "rule": "at most 64 quotes",
+   "file": "fx_triangular.py",
+   "old": "<= len(rows) <= 64",
+   "new": "<= len(rows) <= 640",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "duplicate-id",
+   "rule": "a quote id appears once",
+   "file": "fx_triangular.py",
+   "old": "        if q[\"id\"] in ids:",
+   "new": "        if False:",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "same-currency",
+   "rule": "a pair has two currencies",
+   "file": "fx_triangular.py",
+   "old": "        if base == quote:",
+   "new": "        if False:",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "bid-zero",
+   "rule": "a bid is above zero",
+   "file": "fx_triangular.py",
+   "old": "bid > 0 and ask > 0",
+   "new": "bid >= 0 and ask > 0",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "size-zero",
+   "rule": "a size of zero is allowed, below zero is not",
+   "file": "fx_triangular.py",
+   "old": "bid_size >= 0 and ask_size >= 0",
+   "new": "bid_size > 0 and ask_size > 0",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_no_size_is_no_opportunity"
+   ]
+  },
+  {
+   "id": "size-negative",
+   "rule": "a size is not negative",
+   "file": "fx_triangular.py",
+   "old": "bid_size >= 0 and ask_size >= 0 and ",
+   "new": "",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "fee",
+   "rule": "a fee is below 100%",
+   "file": "fx_triangular.py",
+   "old": "0 <= fee < BPS",
+   "new": "0 <= fee <= BPS",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "crossed",
+   "rule": "a bid above the ask is refused",
+   "file": "fx_triangular.py",
+   "old": "        if bid > ask:",
+   "new": "        if False:",
+   "expectedFailingTests": [
+    "test_m62_fx_triangular.FxTriangularTests.test_input_rejections"
+   ]
+  },
+  {
+   "id": "locked",
+   "rule": "a bid equal to the ask is allowed",
+   "file": "fx_triangular.py",
+   "old": "        if bid > ask:",
+   "new": "        if bid >= ask:",
+   "expectedFailingTests": [
+    "test_fx_triangular_110.RoundingTests.test_rounded_markets_without_arbitrage_never_show_one",
+    "test_fx_triangular_110.RoundingTests.test_same_quotes_with_coarse_fine_and_exact_prices",
+    "test_fx_triangular_110.RoundingTests.test_stale_stays_stale_and_bad_precision_is_refused",
+    "test_fx_triangular_110.RoundingTests.test_the_minimum_edge_must_survive_rounding",
+    "test_fx_triangular_rules_and_limits.Cycles.test_ages",
+    "test_fx_triangular_rules_and_limits.Cycles.test_displayed_sizes_limit_the_start_amount",
+    "test_fx_triangular_rules_and_limits.Cycles.test_no_size_is_no_opportunity",
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals",
+    "test_fx_triangular_rules_and_limits.Cycles.test_what_is_not_filled_stays_in_its_currency",
+    "test_fx_triangular_rules_and_limits.Rounding.test_an_edge_equal_to_the_minimum_is_refused",
+    "test_fx_triangular_rules_and_limits.Rounding.test_either_price_may_be_too_fine",
+    "test_fx_triangular_rules_and_limits.Rounding.test_fees_still_apply",
+    "test_m62_fx_triangular.FxTriangularTests.test_input_rejections",
+    "test_m62_fx_triangular.FxTriangularTests.test_latency_sensitivity",
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases",
+    "test_m62_fx_triangular.FxTriangularTests.test_rejects_unsupported_inverse_leg",
+    "test_m62_fx_triangular.FxTriangularTests.test_round_trip_conservation_over_many_consistent_rates",
+    "test_m62_fx_triangular.FxTriangularTests.test_simulated_label_and_proof_block",
+    "test_m62_reciprocal_rounding_and_costs.DirectionCostAndStalenessTests.test_a_stale_leg_hides_even_a_large_edge",
+    "test_m62_reciprocal_rounding_and_costs.DirectionCostAndStalenessTests.test_fees_multiply_the_gross_factor_exactly",
+    "test_m62_reciprocal_rounding_and_costs.ReciprocalRoundingTests.test_rounding_artefacts_are_reported_as_opportunities_unless_the_threshold_covers_the_bound",
+    "test_m62_reciprocal_rounding_and_costs.ReciprocalRoundingTests.test_rounding_only_cycles_stay_within_the_analytic_bound",
+    "test_m62_reciprocal_rounding_and_costs.ReciprocalRoundingTests.test_the_bound_is_not_vacuous"
+   ]
+  },
+  {
+   "id": "ambiguous",
+   "rule": "one quote per pair",
+   "file": "fx_triangular.py",
+   "old": "        if key in pairs:",
+   "new": "        if False:",
+   "expectedFailingTests": [
+    "test_m62_fx_triangular.FxTriangularTests.test_input_rejections"
+   ]
+  },
+  {
+   "id": "sell-side",
+   "rule": "the base is sold at the bid",
+   "file": "fx_triangular.py",
+   "old": "\"rate\": q[\"bid\"] * (1 - q[\"fee\"])",
+   "new": "\"rate\": q[\"ask\"] * (1 - q[\"fee\"])",
+   "expectedFailingTests": [
+    "test_m62_fx_depth_ladder.FxDepthLadderTests.test_single_level_matches_top_of_book_module",
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases",
+    "test_m62_reciprocal_rounding_and_costs.DirectionCostAndStalenessTests.test_a_positive_spread_on_consistent_mids_loses_in_both_directions"
+   ]
+  },
+  {
+   "id": "buy-side",
+   "rule": "the base is bought at the ask",
+   "file": "fx_triangular.py",
+   "old": "(1 - q[\"fee\"]) / q[\"ask\"]",
+   "new": "(1 - q[\"fee\"]) / q[\"bid\"]",
+   "expectedFailingTests": [
+    "test_m62_fx_depth_ladder.FxDepthLadderTests.test_single_level_matches_top_of_book_module",
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases",
+    "test_m62_reciprocal_rounding_and_costs.DirectionCostAndStalenessTests.test_a_positive_spread_on_consistent_mids_loses_in_both_directions"
+   ]
+  },
+  {
+   "id": "buy-fee",
+   "rule": "a purchase pays the fee",
+   "file": "fx_triangular.py",
+   "old": "(1 - q[\"fee\"]) / q[\"ask\"]",
+   "new": "1 / q[\"ask\"]",
+   "expectedFailingTests": [
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases",
+    "test_m62_reciprocal_rounding_and_costs.DirectionCostAndStalenessTests.test_fees_multiply_the_gross_factor_exactly"
+   ]
+  },
+  {
+   "id": "sell-fee",
+   "rule": "a sale pays the fee",
+   "file": "fx_triangular.py",
+   "old": "q[\"bid\"] * (1 - q[\"fee\"])",
+   "new": "q[\"bid\"]",
+   "expectedFailingTests": [
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases",
+    "test_m62_reciprocal_rounding_and_costs.DirectionCostAndStalenessTests.test_fees_multiply_the_gross_factor_exactly"
+   ]
+  },
+  {
+   "id": "start-zero",
+   "rule": "the start amount is above zero",
+   "file": "fx_triangular.py",
+   "old": "    if not start > 0:",
+   "new": "    if not start >= 0:",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "future-quote",
+   "rule": "a quote is not later than the scan",
+   "file": "fx_triangular.py",
+   "old": "q[\"timestamp\"] > now",
+   "new": "q[\"timestamp\"] > now + 10**9",
+   "expectedFailingTests": [
+    "test_m62_fx_triangular.FxTriangularTests.test_input_rejections"
+   ]
+  },
+  {
+   "id": "future-equal",
+   "rule": "a quote at the scan time is allowed",
+   "file": "fx_triangular.py",
+   "old": "q[\"timestamp\"] > now",
+   "new": "q[\"timestamp\"] >= now",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_ages"
+   ]
+  },
+  {
+   "id": "latency-limit",
+   "rule": "at most 16 latency cases",
+   "file": "fx_triangular.py",
+   "old": "len(c[\"latencyScenariosMs\"]) > 16",
+   "new": "len(c[\"latencyScenariosMs\"]) > 160",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "fill-limit",
+   "rule": "at most 16 fill cases",
+   "file": "fx_triangular.py",
+   "old": "len(c[\"partialFillScenarios\"]) > 16",
+   "new": "len(c[\"partialFillScenarios\"]) > 160",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "fill-count",
+   "rule": "one fill for each leg",
+   "file": "fx_triangular.py",
+   "old": " or len(p[\"legFillFractions\"]) != 3",
+   "new": "",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "fill-range",
+   "rule": "a fill is between 0 and 1",
+   "file": "fx_triangular.py",
+   "old": "if any(not 0 <= v <= 1 for v in values):",
+   "new": "if any(v < 0 for v in values):",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_refusals"
+   ]
+  },
+  {
+   "id": "start-quoted",
+   "rule": "the start currency is quoted",
+   "file": "fx_triangular.py",
+   "old": "    if start_currency not in currencies:",
+   "new": "    if False:",
+   "expectedFailingTests": [
+    "test_m62_fx_triangular.FxTriangularTests.test_input_rejections"
+   ]
+  },
+  {
+   "id": "age-latency",
+   "rule": "the latency ages a quote",
+   "file": "fx_triangular.py",
+   "old": "ages = [now + latency - ",
+   "new": "ages = [now - ",
+   "expectedFailingTests": [
+    "test_m62_reciprocal_rounding_and_costs.DirectionCostAndStalenessTests.test_staleness_boundary_including_latency"
+   ]
+  },
+  {
+   "id": "age-limit",
+   "rule": "a quote at the age limit is not stale",
+   "file": "fx_triangular.py",
+   "old": "if age > max_age]",
+   "new": "if age >= max_age]",
+   "expectedFailingTests": [
+    "test_m62_reciprocal_rounding_and_costs.DirectionCostAndStalenessTests.test_staleness_boundary_including_latency"
+   ]
+  },
+  {
+   "id": "threshold",
+   "rule": "an edge equal to the minimum is not an opportunity",
+   "file": "fx_triangular.py",
+   "old": "net_bps > threshold",
+   "new": "net_bps >= threshold",
+   "expectedFailingTests": [
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "empty",
+   "rule": "a cycle without size is not an opportunity",
+   "file": "fx_triangular.py",
+   "old": " and executable > 0 else",
+   "new": " else",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_no_size_is_no_opportunity"
+   ]
+  },
+  {
+   "id": "limit-kind",
+   "rule": "an ask size limits the base bought",
+   "file": "fx_triangular.py",
+   "old": "size / scale if kind == \"input\" else size * item[\"price\"] / scale",
+   "new": "size / scale",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_displayed_sizes_limit_the_start_amount"
+   ]
+  },
+  {
+   "id": "limit-min",
+   "rule": "the smallest size limits the cycle",
+   "file": "fx_triangular.py",
+   "old": "limit = bound if limit is None else min(limit, bound)",
+   "new": "limit = bound if limit is None else max(limit, bound)",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_displayed_sizes_limit_the_start_amount",
+    "test_fx_triangular_rules_and_limits.Cycles.test_no_size_is_no_opportunity",
+    "test_m62_fx_depth_ladder.FxDepthLadderTests.test_single_level_matches_top_of_book_module",
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "limit-scale",
+   "rule": "a size is taken back to the start currency",
+   "file": "fx_triangular.py",
+   "old": "            scale *= item[\"rate\"]\n",
+   "new": "",
+   "expectedFailingTests": [
+    "test_m62_fx_depth_ladder.FxDepthLadderTests.test_single_level_matches_top_of_book_module",
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "executable",
+   "rule": "no more than the start amount is traded",
+   "file": "fx_triangular.py",
+   "old": "executable = min(start, limit)",
+   "new": "executable = limit",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_displayed_sizes_limit_the_start_amount",
+    "test_fx_triangular_rules_and_limits.Cycles.test_what_is_not_filled_stays_in_its_currency"
+   ]
+  },
+  {
+   "id": "stale-count",
+   "rule": "stale cycles are counted",
+   "file": "fx_triangular.py",
+   "old": "stale_rejections += bool(stale)",
+   "new": "stale_rejections += len(stale)",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_ages"
+   ]
+  },
+  {
+   "id": "late-extra",
+   "rule": "a latency case replaces the latency",
+   "file": "fx_triangular.py",
+   "old": "if now + extra - item",
+   "new": "if now + latency + extra - item",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_ages"
+   ]
+  },
+  {
+   "id": "late-limit",
+   "rule": "a quote at the age limit is not late",
+   "file": "fx_triangular.py",
+   "old": "[\"timestamp\"] > max_age]",
+   "new": "[\"timestamp\"] >= max_age]",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_ages"
+   ]
+  },
+  {
+   "id": "residual",
+   "rule": "what is not filled stays in its currency",
+   "file": "fx_triangular.py",
+   "old": "residual.get(item[\"from\"], 0) + amount - used",
+   "new": "residual.get(item[\"from\"], 0) + used",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_what_is_not_filled_stays_in_its_currency"
+   ]
+  },
+  {
+   "id": "partial-pnl",
+   "rule": "a partial result is less the amount started",
+   "file": "fx_triangular.py",
+   "old": "\"startCurrencyPnLExcludingResidual\": _number(value - executable)",
+   "new": "\"startCurrencyPnLExcludingResidual\": _number(value - start)",
+   "expectedFailingTests": [
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases"
+   ]
+  },
+  {
+   "id": "max-age",
+   "rule": "the oldest quote is reported",
+   "file": "fx_triangular.py",
+   "old": "\"maxQuoteAgeMs\": max(ages)",
+   "new": "\"maxQuoteAgeMs\": min(ages)",
+   "expectedFailingTests": [
+    "test_fx_triangular_rules_and_limits.Cycles.test_ages"
+   ]
+  },
+  {
+   "id": "no-cycle",
+   "rule": "a scan without a cycle is refused",
+   "file": "fx_triangular.py",
+   "old": "    if not cycles:",
+   "new": "    if False:",
+   "expectedFailingTests": [
+    "test_m62_fx_triangular.FxTriangularTests.test_reference_cases"
+   ]
+  }
+ ]
+}

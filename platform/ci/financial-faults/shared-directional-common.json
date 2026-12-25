@@ -1,0 +1,588 @@
+{
+ "model": "GF-M51, GF-M52, GF-M53",
+ "module": "gefi_quant/directional_common.py",
+ "producerVersion": "trend-following-1.0.0, cross-sectional-reversion-1.0.0, breakout-1.0.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "dec-even",
+   "dec-zero",
+   "price-zero",
+   "bar-limit",
+   "bar-minimum",
+   "first-roll",
+   "index",
+   "regime-limit",
+   "regime-duplicate",
+   "regime-order",
+   "regime-day",
+   "exhausted",
+   "be-zero",
+   "be-cap",
+   "grid-limit",
+   "wf-losing",
+   "wf-usable"
+  ],
+  "caughtOnlyByEvaluationTests": [
+   "dec-zero",
+   "index"
+  ]
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_breakout",
+   "test_breakout_lookahead_negative",
+   "test_cross_sectional_reversion",
+   "test_cross_sectional_reversion_exit",
+   "test_cross_sectional_reversion_universe",
+   "test_directional_sensitivity",
+   "test_position_accounting",
+   "test_reversion_rules_and_limits",
+   "test_trend_following",
+   "test_trend_following_lag_cost_drawdown",
+   "test_trend_rules_and_limits"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "directional_common.py",
+   "old": "(2 * r == d and q % 2)",
+   "new": "(2 * r == d and q % 2)",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "dec-even",
+   "rule": "a tie rounds to even",
+   "file": "directional_common.py",
+   "old": "(2 * r == d and q % 2)",
+   "new": "(2 * r == d)",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_decimal_text"
+   ]
+  },
+  {
+   "id": "dec-half",
+   "rule": "more than half rounds up",
+   "file": "directional_common.py",
+   "old": "int(2 * r > d or",
+   "new": "int(",
+   "expectedFailingTests": [
+    "test_breakout.BreakoutTests.test_hand_replay",
+    "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_cross_sectional_reversion_universe.TurnoverAndDelistings.test_turnover_cost_and_borrow_follow_the_held_book_through_a_delisting",
+    "test_directional_sensitivity.BreakoutSensitivityTests.test_every_cell_retained_and_cost_is_linear",
+    "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+   ]
+  },
+  {
+   "id": "dec-sign",
+   "rule": "a negative number keeps its sign",
+   "file": "directional_common.py",
+   "old": "sign = \"-\" if n < 0 and q else \"\"",
+   "new": "sign = \"\"",
+   "expectedFailingTests": [
+    "test_breakout.BreakoutTests.test_hand_replay",
+    "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+    "test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_formation_before_the_exit_is_unchanged",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_remaining_weights_are_not_renormalised_until_the_next_rebalance",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_the_exiting_name_earns_its_delisting_return_then_leaves",
+    "test_cross_sectional_reversion_exit.CrossSectionalReversionExit.test_the_next_rebalance_trades_from_the_reduced_book",
+    "test_cross_sectional_reversion_universe.TurnoverAndDelistings.test_turnover_cost_and_borrow_follow_the_held_book_through_a_delisting",
+    "test_directional_sensitivity.BreakoutSensitivityTests.test_every_cell_retained_and_cost_is_linear",
+    "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.TrendSensitivityTests.test_break_even_brackets_the_sign_change_and_grid_is_monotone",
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_holding_costs_more_than_1_0_0_reports",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_position_accounting.TrendTests.test_walk_forward_and_regimes_compound_the_same_equity",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later",
+    "test_reversion_rules_and_limits.Formation.test_returns_compound_and_an_unavailable_date_excludes_a_name",
+    "test_reversion_rules_and_limits.Formation.test_the_smaller_side_sets_the_size_of_a_group",
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following.TrendFollowingTests.test_shifted_timestamps_shift_positions_and_leakage_is_detectable",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_every_declared_lag_uses_only_the_signal_closed_lag_minus_one_bars_earlier",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.SharedRules.test_fold_summary",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "dec-zero",
+   "rule": "zero has no sign",
+   "file": "directional_common.py",
+   "old": "sign = \"-\" if n < 0 and q else \"\"",
+   "new": "sign = \"-\" if n < 0 else \"\"",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_decimal_text"
+   ]
+  },
+  {
+   "id": "price-zero",
+   "rule": "a price is above zero",
+   "file": "directional_common.py",
+   "old": "if result <= 0:",
+   "new": "if result < 0:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_bars"
+   ]
+  },
+  {
+   "id": "date-order",
+   "rule": "dates rise strictly",
+   "file": "directional_common.py",
+   "old": "current <= previous",
+   "new": "current < previous",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_contract_roll_continuity"
+   ]
+  },
+  {
+   "id": "policy",
+   "rule": "the kind of price adjustment is known",
+   "file": "directional_common.py",
+   "old": "if c.get(\"priceAdjustmentPolicy\") != \"explicit_roll_closes\":",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_contract_roll_continuity"
+   ]
+  },
+  {
+   "id": "bar-limit",
+   "rule": "the number of bars has a limit",
+   "file": "directional_common.py",
+   "old": "not 3 <= len(bars) <= limit",
+   "new": "not 3 <= len(bars)",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_bars"
+   ]
+  },
+  {
+   "id": "bar-minimum",
+   "rule": "at least three bars",
+   "file": "directional_common.py",
+   "old": "not 3 <= len(bars) <= limit",
+   "new": "not 2 <= len(bars) <= limit",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_bars"
+   ]
+  },
+  {
+   "id": "first-roll",
+   "rule": "the first bar has no roll",
+   "file": "directional_common.py",
+   "old": "if bars[0][\"rollFromClose\"] is not None:",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_bars"
+   ]
+  },
+  {
+   "id": "roll-required",
+   "rule": "a new contract needs the old close, and only then",
+   "file": "directional_common.py",
+   "old": "if rolled != (bars[t][\"rollFromClose\"] is not None):",
+   "new": "if rolled and bars[t][\"rollFromClose\"] is None:",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_contract_roll_continuity"
+   ]
+  },
+  {
+   "id": "roll-close",
+   "rule": "a roll bar ends at the old contract close",
+   "file": "directional_common.py",
+   "old": "if rolled else closes[t]\n",
+   "new": "if False else closes[t]\n",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_following.TrendFollowingTests.test_contract_roll_continuity",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs"
+   ]
+  },
+  {
+   "id": "return-base",
+   "rule": "a return starts from the last close",
+   "file": "directional_common.py",
+   "old": "r = end / closes[t - 1] - 1",
+   "new": "r = end / closes[t] - 1",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_break_even_brackets_the_sign_change_and_grid_is_monotone",
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following.TrendFollowingTests.test_shifted_timestamps_shift_positions_and_leakage_is_detectable",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_hand_cases",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.SharedRules.test_a_short_that_loses_everything",
+    "test_trend_rules_and_limits.SharedRules.test_bars",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "index",
+   "rule": "the index compounds",
+   "file": "directional_common.py",
+   "old": "index[-1] * (1 + r)",
+   "new": "index[-1] + r",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_bars"
+   ]
+  },
+  {
+   "id": "regime-limit",
+   "rule": "at most 24 regimes",
+   "file": "directional_common.py",
+   "old": "len(rows) > 24",
+   "new": "len(rows) > 240",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_regimes"
+   ]
+  },
+  {
+   "id": "regime-duplicate",
+   "rule": "a regime id appears once",
+   "file": "directional_common.py",
+   "old": "if rid in seen or day",
+   "new": "if day",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_regimes"
+   ]
+  },
+  {
+   "id": "regime-order",
+   "rule": "a regime ends after it starts",
+   "file": "directional_common.py",
+   "old": "or day(row[\"startDate\"], \"startDate\") > day(row[\"endDate\"], \"endDate\")",
+   "new": "",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_regimes"
+   ]
+  },
+  {
+   "id": "regime-day",
+   "rule": "a regime may last one date",
+   "file": "directional_common.py",
+   "old": "> day(row[\"endDate\"], \"endDate\")",
+   "new": ">= day(row[\"endDate\"], \"endDate\")",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_regimes"
+   ]
+  },
+  {
+   "id": "cost-unit",
+   "rule": "the cost is in basis points",
+   "file": "directional_common.py",
+   "old": "field), 10_000)",
+   "new": "field), 1_000)",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_break_even_brackets_the_sign_change_and_grid_is_monotone",
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_directional_sensitivity.TrendSensitivityTests.test_overlapping_folds_are_not_compounded_and_grids_validated",
+    "test_position_accounting.TrendTests.test_later_bars_cannot_change_earlier_equity",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_following.TrendFollowingTests.test_cost_equals_turnover_times_rate_and_baseline_reported",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_hand_cases",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "trade-abs",
+   "rule": "turnover is absolute",
+   "file": "directional_common.py",
+   "old": "trade = abs(w - previous)",
+   "new": "trade = max(w - previous, Fraction(0))",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "gross-next",
+   "rule": "a weight earns the next return",
+   "file": "directional_common.py",
+   "old": "gross = w * returns[t + 1]",
+   "new": "gross = w * (returns[t] or 0)",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following.TrendFollowingTests.test_shifted_timestamps_shift_positions_and_leakage_is_detectable",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_hand_cases",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.SharedRules.test_a_short_that_loses_everything",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "net-cost",
+   "rule": "the cost reduces the return",
+   "file": "directional_common.py",
+   "old": "net = gross - charge",
+   "new": "net = gross",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_break_even_brackets_the_sign_change_and_grid_is_monotone",
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_hand_cases"
+   ]
+  },
+  {
+   "id": "exhausted",
+   "rule": "equity of zero is refused",
+   "file": "directional_common.py",
+   "old": "if net_curve <= 0:",
+   "new": "if net_curve < 0:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_a_short_that_loses_everything"
+   ]
+  },
+  {
+   "id": "peak",
+   "rule": "the drawdown is from the peak",
+   "file": "directional_common.py",
+   "old": "peak = max(peak, net_curve)",
+   "new": "peak = net_curve",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_hand_cases"
+   ]
+  },
+  {
+   "id": "drawdown",
+   "rule": "the largest fall is kept",
+   "file": "directional_common.py",
+   "old": "max_dd = max(max_dd, 1 - net_curve / peak)",
+   "new": "max_dd = 1 - net_curve / peak",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_hand_cases"
+   ]
+  },
+  {
+   "id": "previous",
+   "rule": "a trade is measured from the last weight",
+   "file": "directional_common.py",
+   "old": "        previous = w\n",
+   "new": "",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_hand_cases",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "abs-exposure",
+   "rule": "average absolute exposure ignores the sign",
+   "file": "directional_common.py",
+   "old": "abs_exposure += abs(w)",
+   "new": "abs_exposure += w",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs"
+   ]
+  },
+  {
+   "id": "net-exposure",
+   "rule": "average net exposure keeps the sign",
+   "file": "directional_common.py",
+   "old": "net_exposure += w",
+   "new": "net_exposure += abs(w)",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs"
+   ]
+  },
+  {
+   "id": "compound-start",
+   "rule": "a window includes its first date",
+   "file": "directional_common.py",
+   "old": "if start <= when[row[\"t\"]] <= end:",
+   "new": "if start < when[row[\"t\"]] <= end:",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "compound-end",
+   "rule": "a window includes its last date",
+   "file": "directional_common.py",
+   "old": "if start <= when[row[\"t\"]] <= end:",
+   "new": "if start <= when[row[\"t\"]] < end:",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_directional_sensitivity.TrendSensitivityTests.test_overlapping_folds_are_not_compounded_and_grids_validated",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "compound-net",
+   "rule": "a window compounds net returns",
+   "file": "directional_common.py",
+   "old": "value *= 1 + row[\"net\"]",
+   "new": "value *= 1 + row[\"gross\"]",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs"
+   ]
+  },
+  {
+   "id": "be-exhausted",
+   "rule": "a rate that uses up the equity is too high",
+   "file": "directional_common.py",
+   "old": "                return -1.0",
+   "new": "                return 1.0",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_directional_sensitivity.TrendSensitivityTests.test_break_even_brackets_the_sign_change_and_grid_is_monotone",
+    "test_trend_rules_and_limits.SharedRules.test_break_even_and_cost_grid"
+   ]
+  },
+  {
+   "id": "be-zero",
+   "rule": "no positive return means no break-even",
+   "file": "directional_common.py",
+   "old": "if net(0.0) <= 0:",
+   "new": "if net(0.0) < 0:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_break_even_and_cost_grid"
+   ]
+  },
+  {
+   "id": "be-cap",
+   "rule": "a break-even above the cap is not given",
+   "file": "directional_common.py",
+   "old": "if net(hi) > 0:",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_break_even_and_cost_grid"
+   ]
+  },
+  {
+   "id": "be-bisection",
+   "rule": "the search keeps the crossing",
+   "file": "directional_common.py",
+   "old": "(mid, hi) if net(mid) > 0 else (lo, mid)",
+   "new": "(mid, hi) if net(mid) < 0 else (lo, mid)",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even",
+    "test_directional_sensitivity.TrendSensitivityTests.test_break_even_brackets_the_sign_change_and_grid_is_monotone",
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_trend_rules_and_limits.SharedRules.test_break_even_and_cost_grid"
+   ]
+  },
+  {
+   "id": "be-extra",
+   "rule": "the fee factor is part of the return",
+   "file": "directional_common.py",
+   "old": "f = extra * (base - rate * trade)",
+   "new": "f = base - rate * trade",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone",
+    "test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even"
+   ]
+  },
+  {
+   "id": "grid-limit",
+   "rule": "a cost grid has at most 40 values",
+   "file": "directional_common.py",
+   "old": "<= len(values) <= 40",
+   "new": "<= len(values) <= 400",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_break_even_and_cost_grid"
+   ]
+  },
+  {
+   "id": "grid-order",
+   "rule": "a cost grid rises without repeats",
+   "file": "directional_common.py",
+   "old": "if out != sorted(set(out)):",
+   "new": "if out != sorted(out):",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.BreakoutSensitivityTests.test_as_of_truncation_and_invalid_grids",
+    "test_directional_sensitivity.TrendSensitivityTests.test_overlapping_folds_are_not_compounded_and_grids_validated"
+   ]
+  },
+  {
+   "id": "wf-losing",
+   "rule": "a flat fold is not a loss",
+   "file": "directional_common.py",
+   "old": "< 0)\n    selections",
+   "new": "<= 0)\n    selections",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_fold_summary"
+   ]
+  },
+  {
+   "id": "wf-overlap",
+   "rule": "windows that share a date are not compounded",
+   "file": "directional_common.py",
+   "old": "a[1] < b[0]",
+   "new": "a[1] <= b[0]",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_overlapping_folds_are_not_compounded_and_grids_validated"
+   ]
+  },
+  {
+   "id": "wf-usable",
+   "rule": "a fold without a test return is left out of the share",
+   "file": "directional_common.py",
+   "old": "len(usable)))",
+   "new": "len(folds)))",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.SharedRules.test_fold_summary"
+   ]
+  },
+  {
+   "id": "wf-compound",
+   "rule": "ordered folds compound",
+   "file": "directional_common.py",
+   "old": "            value *= 1 + Fraction(f[return_key])",
+   "new": "            value += Fraction(f[return_key])",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even"
+   ]
+  }
+ ]
+}

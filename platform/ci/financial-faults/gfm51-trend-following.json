@@ -1,0 +1,562 @@
+{
+ "model": "GF-M51",
+ "module": "gefi_quant/trend_following.py",
+ "producerVersion": "trend-following-1.0.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes. acceptedEscape gives the proposed reason why a fault cannot change a result. The owner has not accepted it.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "ma-warmup",
+   "ma-warmup-early",
+   "slow-window",
+   "channel-warmup",
+   "channel-window",
+   "channel-high",
+   "channel-low",
+   "hold-none",
+   "lag-start",
+   "exposure-policy",
+   "window-limit",
+   "breakout-policy",
+   "grid-limit",
+   "grid-params",
+   "cost-total",
+   "criterion",
+   "candidate-limit",
+   "fold-limit",
+   "fold-order",
+   "empty-train",
+   "best",
+   "best-tie",
+   "test-outcome",
+   "test-selected",
+   "break-even-base"
+  ],
+  "caughtOnlyByEvaluationTests": [
+   "ma-warmup",
+   "ma-warmup-early",
+   "slow-window",
+   "channel-warmup",
+   "channel-window",
+   "channel-high",
+   "channel-low",
+   "grid-params",
+   "best",
+   "test-selected"
+  ]
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_directional_sensitivity",
+   "test_position_accounting",
+   "test_trend_following",
+   "test_trend_following_lag_cost_drawdown",
+   "test_trend_rules_and_limits"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "trend_following.py",
+   "old": "if p[\"rule\"] not in RULES:",
+   "new": "if p[\"rule\"] not in RULES:",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "rule-known",
+   "rule": "the trend rule is known",
+   "file": "trend_following.py",
+   "old": "if p[\"rule\"] not in RULES:",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_policy_and_assurance_boundaries"
+   ]
+  },
+  {
+   "id": "fast-below-slow",
+   "rule": "the fast average is shorter than the slow one",
+   "file": "trend_following.py",
+   "old": "p[\"rule\"] == \"moving_average_crossover\" and fast >= slow",
+   "new": "p[\"rule\"] == \"moving_average_crossover\" and fast > slow",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_policy_and_assurance_boundaries"
+   ]
+  },
+  {
+   "id": "fast-order-all",
+   "rule": "the order of the two windows matters only for the average rule",
+   "file": "trend_following.py",
+   "old": "p[\"rule\"] == \"moving_average_crossover\" and fast >= slow",
+   "new": "fast >= slow",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_directional_sensitivity.TrendSensitivityTests.test_overlapping_folds_are_not_compounded_and_grids_validated",
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_position_accounting.TrendTests.test_later_bars_cannot_change_earlier_equity",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_position_accounting.TrendTests.test_walk_forward_and_regimes_compound_the_same_equity",
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_following.TrendFollowingTests.test_contract_roll_continuity",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following.TrendFollowingTests.test_shifted_timestamps_shift_positions_and_leakage_is_detectable",
+    "test_trend_following.TrendFollowingTests.test_walk_forward_selects_on_train_only_and_keeps_losing_folds",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.Reports.test_limits",
+    "test_trend_rules_and_limits.SharedRules.test_a_short_that_loses_everything",
+    "test_trend_rules_and_limits.SharedRules.test_break_even_and_cost_grid",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses",
+    "test_trend_rules_and_limits.WalkForward.test_refusals",
+    "test_trend_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "ma-warmup",
+   "rule": "the slow average needs all its bars",
+   "file": "trend_following.py",
+   "old": "        if t + 1 < slow:",
+   "new": "        if t < slow:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Signals.test_moving_average"
+   ]
+  },
+  {
+   "id": "ma-warmup-early",
+   "rule": "the slow average is not read one bar early",
+   "file": "trend_following.py",
+   "old": "        if t + 1 < slow:",
+   "new": "        if t + 2 < slow:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Signals.test_moving_average"
+   ]
+  },
+  {
+   "id": "fast-window",
+   "rule": "the fast average ends at the signal bar",
+   "file": "trend_following.py",
+   "old": "index[t - fast + 1:t + 1]",
+   "new": "index[t - fast:t]",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_future_bar_perturbation_cannot_change_past_exposure",
+    "test_trend_rules_and_limits.Signals.test_moving_average"
+   ]
+  },
+  {
+   "id": "slow-window",
+   "rule": "the slow average ends at the signal bar",
+   "file": "trend_following.py",
+   "old": "index[t - slow + 1:t + 1]",
+   "new": "index[t - slow:t]",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Signals.test_moving_average"
+   ]
+  },
+  {
+   "id": "momentum-lag",
+   "rule": "momentum compares with the bar `slow` bars ago",
+   "file": "trend_following.py",
+   "old": "f, s = index[t], index[t - slow]",
+   "new": "f, s = index[t], index[t - slow + 1]",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following.TrendFollowingTests.test_shifted_timestamps_shift_positions_and_leakage_is_detectable",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.SharedRules.test_a_short_that_loses_everything",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "momentum-window",
+   "rule": "momentum uses the slow window",
+   "file": "trend_following.py",
+   "old": "f, s = index[t], index[t - slow]",
+   "new": "f, s = index[t], index[t - min(fast, slow)]",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_future_bar_perturbation_cannot_change_past_exposure",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "momentum-warmup",
+   "rule": "momentum has no signal before its window is full",
+   "file": "trend_following.py",
+   "old": "    elif rule == \"time_series_momentum\":\n        if t < slow:",
+   "new": "    elif rule == \"time_series_momentum\":\n        if t <= slow:",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following.TrendFollowingTests.test_shifted_timestamps_shift_positions_and_leakage_is_detectable",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.SharedRules.test_a_short_that_loses_everything",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "channel-warmup",
+   "rule": "the channel has no signal before its window is full",
+   "file": "trend_following.py",
+   "old": "by declaration\n        if t < slow:",
+   "new": "by declaration\n        if t <= slow:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Signals.test_channel_uses_prior_bars_and_ignores_a_touch"
+   ]
+  },
+  {
+   "id": "channel-window",
+   "rule": "the channel uses prior bars only",
+   "file": "trend_following.py",
+   "old": "window = index[t - slow:t]",
+   "new": "window = index[t - slow + 1:t]",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Signals.test_channel_uses_prior_bars_and_ignores_a_touch"
+   ]
+  },
+  {
+   "id": "channel-high",
+   "rule": "a close at the old high is not a breakout",
+   "file": "trend_following.py",
+   "old": "1 if index[t] > high",
+   "new": "1 if index[t] >= high",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Signals.test_channel_uses_prior_bars_and_ignores_a_touch"
+   ]
+  },
+  {
+   "id": "channel-low",
+   "rule": "a close at the old low is not a breakout",
+   "file": "trend_following.py",
+   "old": "-1 if index[t] < low",
+   "new": "-1 if index[t] <= low",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Signals.test_channel_uses_prior_bars_and_ignores_a_touch"
+   ]
+  },
+  {
+   "id": "tie",
+   "rule": "equal averages give no signal",
+   "file": "trend_following.py",
+   "old": "return 1 if f > s else -1 if f < s else 0",
+   "new": "return 1 if f > s else -1",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_rules_and_limits.Signals.test_moving_average"
+   ]
+  },
+  {
+   "id": "hold-breakout",
+   "rule": "the hold policy keeps the last breakout",
+   "file": "trend_following.py",
+   "old": "rule == \"channel_breakout\" and hold_breakout",
+   "new": "rule == \"channel_breakout\" and not hold_breakout",
+   "expectedFailingTests": [
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_every_declared_lag_uses_only_the_signal_closed_lag_minus_one_bars_earlier"
+   ]
+  },
+  {
+   "id": "hold-other-rules",
+   "rule": "the hold policy applies to the channel rule only",
+   "file": "trend_following.py",
+   "old": "rule == \"channel_breakout\" and hold_breakout",
+   "new": "hold_breakout",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs"
+   ]
+  },
+  {
+   "id": "hold-none",
+   "rule": "an incomplete window does not clear the held state",
+   "file": "trend_following.py",
+   "old": "state if s in (None, 0) else s",
+   "new": "state if s == 0 else (s or 0)",
+   "expectedFailingTests": [],
+   "acceptedEscape": "A signal is missing only before the first full window, and nothing is held yet, so clearing the state changes nothing."
+  },
+  {
+   "id": "long-only",
+   "rule": "the long-only policy never holds a short",
+   "file": "trend_following.py",
+   "old": "max(s, 0) if long_only else s",
+   "new": "abs(s) if long_only else s",
+   "expectedFailingTests": [
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_every_declared_lag_uses_only_the_signal_closed_lag_minus_one_bars_earlier"
+   ]
+  },
+  {
+   "id": "lag",
+   "rule": "the signal is traded after the declared lag",
+   "file": "trend_following.py",
+   "old": "Fraction(held[t - lag + 1])",
+   "new": "Fraction(held[t])",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_shifted_timestamps_shift_positions_and_leakage_is_detectable",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_a_longer_lag_is_the_same_path_delayed_never_an_earlier_one",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_every_declared_lag_uses_only_the_signal_closed_lag_minus_one_bars_earlier"
+   ]
+  },
+  {
+   "id": "lag-start",
+   "rule": "no exposure before the first lagged signal",
+   "file": "trend_following.py",
+   "old": "Fraction(0) if t - lag + 1 < 0",
+   "new": "Fraction(0) if t - lag < 0",
+   "expectedFailingTests": [],
+   "acceptedEscape": "The only extra bar reads the signal of bar 0, which never has a full window, so the exposure is zero either way."
+  },
+  {
+   "id": "exposure-policy",
+   "rule": "the exposure policy is known",
+   "file": "trend_following.py",
+   "old": "if c[\"exposurePolicy\"] not in (\"long_short_unit\", \"long_only_unit\"):",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_limits"
+   ]
+  },
+  {
+   "id": "lag-limit",
+   "rule": "the lag has a limit",
+   "file": "trend_following.py",
+   "old": "integer(c[\"executionLagBars\"], 1, 20,",
+   "new": "integer(c[\"executionLagBars\"], 1, 200,",
+   "expectedFailingTests": [
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_every_declared_lag_uses_only_the_signal_closed_lag_minus_one_bars_earlier"
+   ]
+  },
+  {
+   "id": "window-limit",
+   "rule": "a window has at most 250 bars",
+   "file": "trend_following.py",
+   "old": "slow = integer(p[\"slowBars\"], 1, 250,",
+   "new": "slow = integer(p[\"slowBars\"], 1, 2500,",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_limits"
+   ]
+  },
+  {
+   "id": "breakout-policy",
+   "rule": "the hold policy is known",
+   "file": "trend_following.py",
+   "old": "if c[\"breakoutHoldPolicy\"] not in (\"hold_until_opposite\", \"signal_bar_only\"):",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_limits"
+   ]
+  },
+  {
+   "id": "baseline",
+   "rule": "the baseline is fully invested",
+   "file": "trend_following.py",
+   "old": "baseline = account([Fraction(1)]",
+   "new": "baseline = account([Fraction(1, 2)]",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_equals_the_largest_fall_of_the_reported_equity_column",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_hand_cases",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "baseline-cost",
+   "rule": "the baseline pays the same cost",
+   "file": "trend_following.py",
+   "old": "returns, cost_rate(c[\"costBpsPerUnitTurnover\"]), 0)\n    regime_rows",
+   "new": "returns, Fraction(0), 0)\n    regime_rows",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_drawdown_hand_cases"
+   ]
+  },
+  {
+   "id": "regime-hold",
+   "rule": "a regime compares with buy and hold",
+   "file": "trend_following.py",
+   "old": "hold, _ = compound(baseline[\"rows\"]",
+   "new": "hold, _ = compound(acc[\"rows\"]",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "grid-limit",
+   "rule": "the grid has at most 40 rows",
+   "file": "trend_following.py",
+   "old": "len(c[\"sensitivityGrid\"]) > 40",
+   "new": "len(c[\"sensitivityGrid\"]) > 400",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_limits"
+   ]
+  },
+  {
+   "id": "grid-params",
+   "rule": "each grid row uses its own parameters",
+   "file": "trend_following.py",
+   "old": "_, _, other = _run(c, when, returns, index, params)",
+   "new": "_, _, other = _run(c, when, returns, index, c[\"parameters\"])",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "equity-date",
+   "rule": "equity is reported at the close of its bar",
+   "file": "trend_following.py",
+   "old": "acc[\"rows\"][t - 1][\"netCurve\"]) if t",
+   "new": "acc[\"rows\"][min(t, len(when) - 2)][\"netCurve\"]) if t",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_following.TrendFollowingTests.test_future_bar_perturbation_cannot_change_past_exposure",
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_following_lag_cost_drawdown.TrendLagCostDrawdown.test_costs_are_charged_per_unit_change_including_the_first_entry"
+   ]
+  },
+  {
+   "id": "cost-total",
+   "rule": "the total cost adds every charge",
+   "file": "trend_following.py",
+   "old": "sum(r[\"cost\"] for r in acc[\"rows\"])",
+   "new": "sum(r[\"cost\"] for r in acc[\"rows\"][1:])",
+   "expectedFailingTests": [],
+   "acceptedEscape": "The first interval never has an exposure, so its cost is zero. cost-total-last covers the rule."
+  },
+  {
+   "id": "cost-total-last",
+   "rule": "the total cost adds every charge",
+   "file": "trend_following.py",
+   "old": "sum(r[\"cost\"] for r in acc[\"rows\"])",
+   "new": "sum(r[\"cost\"] for r in acc[\"rows\"][:-1])",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "criterion",
+   "rule": "the selection rule is known",
+   "file": "trend_following.py",
+   "old": "if wf[\"selectionCriterion\"] != \"train_net_return_then_grid_order\":",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "candidate-limit",
+   "rule": "at most 20 candidates",
+   "file": "trend_following.py",
+   "old": "<= len(wf[\"candidates\"]) <= 20",
+   "new": "<= len(wf[\"candidates\"]) <= 200",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "fold-limit",
+   "rule": "at most 20 folds",
+   "file": "trend_following.py",
+   "old": "<= len(wf[\"folds\"]) <= 20",
+   "new": "<= len(wf[\"folds\"]) <= 200",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "fold-overlap",
+   "rule": "a test starts after its training ends",
+   "file": "trend_following.py",
+   "old": "if not ts <= te < vs <= ve:",
+   "new": "if not ts <= te <= vs <= ve:",
+   "expectedFailingTests": [
+    "test_trend_following.TrendFollowingTests.test_walk_forward_selects_on_train_only_and_keeps_losing_folds",
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "fold-order",
+   "rule": "a window ends after it starts",
+   "file": "trend_following.py",
+   "old": "if not ts <= te < vs <= ve:",
+   "new": "if not te < vs:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "empty-train",
+   "rule": "an empty training window is refused",
+   "file": "trend_following.py",
+   "old": "if any(count == 0 for _, count in scores):",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "best",
+   "rule": "the best training result is chosen",
+   "file": "trend_following.py",
+   "old": "best = max(range(len(runs))",
+   "new": "best = min(range(len(runs))",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses",
+    "test_trend_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "best-tie",
+   "rule": "the earlier candidate wins a tie",
+   "file": "trend_following.py",
+   "old": "(scores[i][0], -i))\n        test",
+   "new": "(scores[i][0], i))\n        test",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "test-outcome",
+   "rule": "a flat test is not a loss",
+   "file": "trend_following.py",
+   "old": "\"loss\" if test < 0",
+   "new": "\"loss\" if test <= 0",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "test-selected",
+   "rule": "the chosen candidate is tested",
+   "file": "trend_following.py",
+   "old": "test, count = compound(runs[best][\"rows\"]",
+   "new": "test, count = compound(runs[0][\"rows\"]",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "cost-grid-cost",
+   "rule": "each cell uses its own cost",
+   "file": "trend_following.py",
+   "old": "\"costBpsPerUnitTurnover\": bps}, when",
+   "new": "\"costBpsPerUnitTurnover\": c[\"costBpsPerUnitTurnover\"]}, when",
+   "expectedFailingTests": [
+    "test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even"
+   ]
+  },
+  {
+   "id": "break-even-base",
+   "rule": "the break-even starts from zero cost",
+   "file": "trend_following.py",
+   "old": "_run({**base, \"costBpsPerUnitTurnover\": 0}, when",
+   "new": "_run(base, when",
+   "expectedFailingTests": [],
+   "acceptedEscape": "The break-even uses gross returns and trades, which do not depend on the cost. A cost that uses up the equity is refused earlier, in the full run."
+  }
+ ]
+}

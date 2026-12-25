@@ -1,0 +1,345 @@
+{
+ "model": "GF-M55",
+ "module": "gefi_quant/macro_signal_110.py",
+ "producerVersion": "macro-signal-1.1.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes. acceptedEscape gives the proposed reason why a fault cannot change a result. The owner has not accepted it.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "surprise-vintage",
+   "theme-sign",
+   "theme-mean",
+   "gross-cap",
+   "attribution-factor",
+   "attribution-check",
+   "simple-series-sign",
+   "simple-missing",
+   "ic-minimum",
+   "ic-exact",
+   "ic-mean"
+  ],
+  "caughtOnlyByEvaluationTests": [
+   "surprise-vintage",
+   "theme-mean",
+   "gross-cap",
+   "attribution-factor",
+   "ic-exact"
+  ]
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_macro_rules_and_limits",
+   "test_macro_signal_110"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "macro_signal_110.py",
+   "old": "3 * int(quarter) - 2",
+   "new": "3 * int(quarter) - 2",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "quarter-start",
+   "rule": "a quarter starts in its first month",
+   "file": "macro_signal_110.py",
+   "old": "3 * int(quarter) - 2",
+   "new": "3 * int(quarter)",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_quarters_and_unreadable_periods"
+   ]
+  },
+  {
+   "id": "period-month",
+   "rule": "a month is 01 to 12",
+   "file": "macro_signal_110.py",
+   "old": "(0[1-9]|1[0-2])",
+   "new": "([0-9]{2})",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_quarters_and_unreadable_periods"
+   ]
+  },
+  {
+   "id": "release-day",
+   "rule": "a release on the first day is allowed",
+   "file": "macro_signal_110.py",
+   "old": "< period_start(row['period']):",
+   "new": "<= period_start(row['period']):",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_quarters_and_unreadable_periods",
+    "test_macro_signal_110.MacroSignal110Tests.test_release_before_its_period_is_refused"
+   ]
+  },
+  {
+   "id": "release-period",
+   "rule": "a release before its period is refused",
+   "file": "macro_signal_110.py",
+   "old": "            raise NumericalError('RELEASE_BEFORE_PERIOD'",
+   "new": "            NumericalError('RELEASE_BEFORE_PERIOD'",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_quarters_and_unreadable_periods",
+    "test_macro_signal_110.MacroSignal110Tests.test_release_before_its_period_is_refused"
+   ]
+  },
+  {
+   "id": "consensus-period",
+   "rule": "a consensus period is a month or quarter",
+   "file": "macro_signal_110.py",
+   "old": "        period_start(row['period'], 'consensus.period')",
+   "new": "        pass",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_a_consensus_period_in_another_format_is_refused"
+   ]
+  },
+  {
+   "id": "surprise-vintage",
+   "rule": "a surprise uses the first vintage",
+   "file": "macro_signal_110.py",
+   "old": "u['firstPublishedOn']]",
+   "new": "u['latestVintageOn']]",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_equal_positions_tie_where_binary64_differs",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand"
+   ]
+  },
+  {
+   "id": "surprise-scale",
+   "rule": "a surprise is divided by its scale",
+   "file": "macro_signal_110.py",
+   "old": "/ Fraction(series[u['series']]['scale'])",
+   "new": "* Fraction(series[u['series']]['scale'])",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_equal_positions_tie_where_binary64_differs",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "theme-sign",
+   "rule": "a series counts with its declared sign",
+   "file": "macro_signal_110.py",
+   "old": "series[s]['sign'] * z for s, z in",
+   "new": "z for s, z in",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts"
+   ]
+  },
+  {
+   "id": "theme-mean",
+   "rule": "a theme score is the mean of its series",
+   "file": "macro_signal_110.py",
+   "old": "sum(members) / len(members) if members",
+   "new": "sum(members) if members",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand"
+   ]
+  },
+  {
+   "id": "exposure-default",
+   "rule": "a theme that is not named has no exposure",
+   "file": "macro_signal_110.py",
+   "old": ".get(t, '0')",
+   "new": ".get(t, '1')",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_equal_positions_tie_where_binary64_differs",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "gross-cap",
+   "rule": "gross exposure is capped",
+   "file": "macro_signal_110.py",
+   "old": "factor = cap / gross if gross > cap else Fraction(1)",
+   "new": "factor = Fraction(1)",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand"
+   ]
+  },
+  {
+   "id": "gross-cap-always",
+   "rule": "a small position is not scaled up",
+   "file": "macro_signal_110.py",
+   "old": "factor = cap / gross if gross > cap else Fraction(1)",
+   "new": "factor = cap / gross if gross else Fraction(1)",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "attribution-factor",
+   "rule": "attribution follows the scaled position",
+   "file": "macro_signal_110.py",
+   "old": "{t: factor * scale * score[t]",
+   "new": "{t: scale * score[t]",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts"
+   ]
+  },
+  {
+   "id": "attribution-check",
+   "rule": "attribution must add up",
+   "file": "macro_signal_110.py",
+   "old": "        if sum(by_theme.values()) != profit:\n            raise ArithmeticError('attribution')\n",
+   "new": "",
+   "expectedFailingTests": [],
+   "acceptedEscape": "Attribution and gross return are exact fractions of the same sum, so they always agree. The check guards against later changes to the code."
+  },
+  {
+   "id": "turnover-abs",
+   "rule": "turnover is absolute",
+   "file": "macro_signal_110.py",
+   "old": "sum(abs(now[a] - before[a])",
+   "new": "sum((now[a] - before[a])",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "simple-direction",
+   "rule": "the simple baseline uses the direction only",
+   "file": "macro_signal_110.py",
+   "old": "((z > 0) - (z < 0))",
+   "new": "z",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "simple-series-sign",
+   "rule": "the simple baseline uses the declared sign",
+   "file": "macro_signal_110.py",
+   "old": "((z > 0) - (z < 0)) * series[simple]['sign']",
+   "new": "((z > 0) - (z < 0))",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand"
+   ]
+  },
+  {
+   "id": "simple-missing",
+   "rule": "no surprise means no simple position",
+   "file": "macro_signal_110.py",
+   "old": "surprise.get(simple, Fraction(0))",
+   "new": "surprise.get(simple, Fraction(1))",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out"
+   ]
+  },
+  {
+   "id": "baseline-cost",
+   "rule": "the baselines pay the same cost",
+   "file": "macro_signal_110.py",
+   "old": "- cost * turnover(p, last[key]))",
+   "new": ")",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "ic-minimum",
+   "rule": "a rank correlation needs three assets",
+   "file": "macro_signal_110.py",
+   "old": "if len(assets) >= 3 else None",
+   "new": "if len(assets) >= 2 else None",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts"
+   ]
+  },
+  {
+   "id": "ic-exact",
+   "rule": "ranks use exact positions",
+   "file": "macro_signal_110.py",
+   "old": "spearman([position[a] for a in assets]",
+   "new": "spearman([old[\"positions\"][a] for a in assets]",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_equal_positions_tie_where_binary64_differs"
+   ]
+  },
+  {
+   "id": "net-cost",
+   "rule": "the cost reduces the return",
+   "file": "macro_signal_110.py",
+   "old": "float(profit - cost * traded)",
+   "new": "float(profit)",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "last-signal",
+   "rule": "a trade is measured from the last position",
+   "file": "macro_signal_110.py",
+   "old": "last = {'signal': position,",
+   "new": "last = {'signal': flat,",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "last-simple",
+   "rule": "the simple baseline trades from its last position",
+   "file": "macro_signal_110.py",
+   "old": "'simple': simple_position, 'held': held}",
+   "new": "'simple': flat, 'held': held}",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "last-held",
+   "rule": "the unchanged baseline pays only to open",
+   "file": "macro_signal_110.py",
+   "old": "'simple': simple_position, 'held': held}",
+   "new": "'simple': simple_position, 'held': flat}",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "ic-mean",
+   "rule": "the mean leaves out missing correlations",
+   "file": "macro_signal_110.py",
+   "old": "sum(ics) / len(ics) if ics",
+   "new": "sum(ics) / len(rows) if ics",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts"
+   ]
+  },
+  {
+   "id": "summary-simple",
+   "rule": "each path has its own summary",
+   "file": "macro_signal_110.py",
+   "old": "'simpleSurprise': _path([r['baselines']['simpleSurprise']",
+   "new": "'simpleSurprise': _path([r['baselines']['unchangedExposure']",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "net-exposure",
+   "rule": "net exposure keeps the sign",
+   "file": "macro_signal_110.py",
+   "old": "'netExposure': float(sum(position.values()))",
+   "new": "'netExposure': float(sum(map(abs, position.values())))",
+   "expectedFailingTests": [
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  }
+ ]
+}

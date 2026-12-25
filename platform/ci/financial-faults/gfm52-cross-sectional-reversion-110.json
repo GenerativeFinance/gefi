@@ -1,0 +1,391 @@
+{
+ "model": "GF-M52",
+ "module": "gefi_quant/cross_sectional_reversion_110.py",
+ "producerVersion": "cross-sectional-reversion-1.1.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "blocked-absent",
+   "held-ended",
+   "lost-equal",
+   "wf-limits",
+   "wf-window",
+   "wf-train-start",
+   "wf-test-end",
+   "wf-best",
+   "wf-tie",
+   "wf-test-start",
+   "wf-selected"
+  ],
+  "caughtOnlyByEvaluationTests": []
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_position_accounting",
+   "test_reversion_rules_and_limits"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "run(steps, cost, borrow,",
+   "new": "run(steps, cost, borrow,",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "cost",
+   "rule": "the declared cost is charged",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "run(steps, cost, borrow,",
+   "new": "run(steps, Fraction(0), borrow,",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_costs_that_exhaust_equity_are_refused",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_holding_costs_more_than_1_0_0_reports",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "borrow",
+   "rule": "the declared borrow fee is charged",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "run(steps, cost, borrow,",
+   "new": "run(steps, cost, Fraction(0),",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_holding_costs_more_than_1_0_0_reports",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "size-rule",
+   "rule": "the book is sized on equity left after the cost",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "size_after_cost=True",
+   "new": "size_after_cost=False",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "changed-abs",
+   "rule": "target changes add in absolute value",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "sum(abs(targets[t].get(a, 0) - held.get(a, 0))",
+   "new": "sum((targets[t].get(a, 0) - held.get(a, 0))",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target"
+   ]
+  },
+  {
+   "id": "formation-date",
+   "rule": "a target is not used from its formation",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "targets = {r['tradeIndex']:",
+   "new": "targets = {r['formationIndex']:",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.ReversionTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later"
+   ]
+  },
+  {
+   "id": "blocked-status",
+   "rule": "an unavailable name is not traded",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "a not in rows[t] or rows[t][a]['status'] != 'active'",
+   "new": "a not in rows[t]",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "blocked-absent",
+   "rule": "a name missing from the date is not traded",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "a not in rows[t] or rows[t][a]['status'] != 'active'",
+   "new": "a in rows[t] and rows[t][a]['status'] != 'active'",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later"
+   ]
+  },
+  {
+   "id": "blocked-owned",
+   "rule": "a name that left the target may still be blocked",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "for a in owned | held.keys() if",
+   "new": "for a in held.keys() if",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash"
+   ]
+  },
+  {
+   "id": "owned-kept",
+   "rule": "a blocked name stays owned",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "owned = {a for a in owned if a in blocked} | {",
+   "new": "owned = {",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_reversion_rules_and_limits.HalfLife.test_half_of_the_value_is_not_a_total_loss",
+    "test_reversion_rules_and_limits.HalfLife.test_matches_a_separate_regression",
+    "test_reversion_rules_and_limits.HalfLife.test_no_half_life_without_support"
+   ]
+  },
+  {
+   "id": "owned-open",
+   "rule": "a blocked name is not opened",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "{a for a in held if a not in blocked}",
+   "new": "set(held)",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed"
+   ]
+  },
+  {
+   "id": "return-date",
+   "rule": "a holding earns the next return",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "after[a] = rows[t + 1].get(a)",
+   "new": "after[a] = rows[t].get(a)",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.ReversionTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target"
+   ]
+  },
+  {
+   "id": "held-missing",
+   "rule": "a held name needs its return",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "if after[a] is None or after[a]['r'] is None:",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed"
+   ]
+  },
+  {
+   "id": "ended",
+   "rule": "a delisted name ends",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "ended = [a for a in after if after[a]['status'] == 'delisted']",
+   "new": "ended = []",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target"
+   ]
+  },
+  {
+   "id": "step-date",
+   "rule": "a row is dated at the end of its interval",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "'date': when[t + 1], 'target'",
+   "new": "'date': when[t], 'target'",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed"
+   ]
+  },
+  {
+   "id": "owned-ended",
+   "rule": "a delisted name is no longer owned",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "        owned -= set(ended)\n",
+   "new": "",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target"
+   ]
+  },
+  {
+   "id": "held-ended",
+   "rule": "a delisted name leaves the target",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "        held = {a: w for a, w in held.items() if a not in ended}\n",
+   "new": "",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.Equity.test_a_delisted_name_leaves_the_target"
+   ]
+  },
+  {
+   "id": "lost-equal",
+   "rule": "only a total loss leaves the fit",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "if rec['r'] == -1}",
+   "new": "if rec['r'] is not None and rec['r'] <= Fraction(-1, 2)}",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.HalfLife.test_half_of_the_value_is_not_a_total_loss"
+   ]
+  },
+  {
+   "id": "lost-later",
+   "rule": "an asset does not come back after a total loss",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "        lost |= {",
+   "new": "        lost = {",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_a_total_loss_leaves_the_half_life_fit_and_nothing_else"
+   ]
+  },
+  {
+   "id": "lost-none",
+   "rule": "the names left out are reported",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "'excludedAfterTotalLoss': sorted(lost)",
+   "new": "'excludedAfterTotalLoss': []",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_a_total_loss_leaves_the_half_life_fit_and_nothing_else"
+   ]
+  },
+  {
+   "id": "formed-lookback",
+   "rule": "formation uses the declared lookback",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "when, rows, lookback, hold)\n    targets",
+   "new": "when, rows, 1, hold)\n    targets",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_every_trade_pays_for_itself_at_high_cost",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_position_accounting.ReversionTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "dated-exposure",
+   "rule": "net exposure is what is held",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "dec(row['exposure'])",
+   "new": "dec(sum(step['target'].values()))",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_reconciles_to_units_and_cash_with_fees_and_a_delisting",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later"
+   ]
+  },
+  {
+   "id": "dated-blocked",
+   "rule": "names that could not be traded are listed",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "'notTraded': step['blocked']",
+   "new": "'notTraded': []",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_an_unavailable_name_is_neither_opened_nor_closed",
+    "test_position_accounting.ReversionTests.test_unavailable_names_reconcile_to_units_and_cash",
+    "test_reversion_rules_and_limits.Equity.test_a_name_absent_on_the_trade_date_is_opened_later"
+   ]
+  },
+  {
+   "id": "wf-limits",
+   "rule": "at most 12 candidates and folds",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "<= len(wf[key]) <= 12",
+   "new": "<= len(wf[key]) <= 120",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_limits"
+   ]
+  },
+  {
+   "id": "wf-window",
+   "rule": "a candidate window has a limit",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "integer(p[key], 1, 260, key)",
+   "new": "integer(p[key], 1, 26_000, key)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_limits"
+   ]
+  },
+  {
+   "id": "wf-train-start",
+   "rule": "training has at least two dates",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "integer(fold['trainEndIndex'], 2,",
+   "new": "integer(fold['trainEndIndex'], 1,",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_limits"
+   ]
+  },
+  {
+   "id": "wf-test-end",
+   "rule": "a test ends after its training",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "integer(fold['testEndIndex'], train + 1,",
+   "new": "integer(fold['testEndIndex'], 0,",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_limits"
+   ]
+  },
+  {
+   "id": "wf-visible",
+   "rule": "training sees nothing later",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "return _simulate(c, when[:last + 1], rows[:last + 1],",
+   "new": "return _simulate(c, when, rows,",
+   "expectedFailingTests": [
+    "test_position_accounting.ReversionTests.test_test_dates_cannot_change_the_training_choice",
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested",
+    "test_reversion_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "wf-best",
+   "rule": "the best training result is chosen",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "best = max(range(len(scores))",
+   "new": "best = min(range(len(scores))",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested",
+    "test_reversion_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "wf-tie",
+   "rule": "the earlier candidate wins a tie",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "(scores[i], -i)",
+   "new": "(scores[i], i)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "wf-test-start",
+   "rule": "the test starts after the training end",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "when[train + 1], when[test])\n",
+   "new": "when[train], when[test])\n",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested"
+   ]
+  },
+  {
+   "id": "wf-selected",
+   "rule": "the chosen candidate is tested",
+   "file": "cross_sectional_reversion_110.py",
+   "old": "score(wf['candidates'][best], test)",
+   "new": "score(wf['candidates'][0], test)",
+   "expectedFailingTests": [
+    "test_reversion_rules_and_limits.WalkForward.test_the_best_training_result_is_the_one_tested"
+   ]
+  }
+ ]
+}
