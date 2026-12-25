@@ -42,7 +42,8 @@ const security: ApiSecurity = {
 };
 const cases = [{ experiment: "GF-M39", version: "fund-cash-model-1_0_0", example: "fund-cash-model-1.0.0-example.json" }] as const;
 
-if (!database) it("verifies retained GF-M39 lifecycle bundle without granting project authorization", async () => {
+// Runs with or without the database, so registering this file keeps it (#1216).
+it("verifies retained GF-M39 lifecycle bundle without granting project authorization", async () => {
   const { verifyAdmissionBundle } = await import("../../../ci/gfm-admission-bundle.mts");
   const bundle = await verifyAdmissionBundle(JSON.parse(readFileSync(join(root, "evaluation/results/gfm39-fund-lifecycle/attempt-1/admission-bundle.json"), "utf8")));
   expect(bundle.status).toBe("passed"); expect(bundle.experimentVersion).toBe("fund-lifecycle-v1");
@@ -87,7 +88,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
   afterAll(async () => { await Promise.all([repo.close(), reopenedRepo.close(), sql.end()]); });
 
   for (const item of cases) {
-    it(`${item.experiment} adopts actual producer evidence, executes with receipt, and enforces scope`, async () => {
+    it("GF-M39 adopts actual producer evidence, executes with receipt, and enforces scope", async () => {
       const bytes = readFileSync(join(root, "evaluation/results/gfm39-fund-lifecycle/attempt-1/admission-bundle.json"));
       const bundle = JSON.parse(bytes.toString("utf8"));
       const adoption = await app.request(`/v1/projects/${project}/model-evidence/admission-bundles`, {
