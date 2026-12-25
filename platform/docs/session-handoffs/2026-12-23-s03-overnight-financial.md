@@ -263,6 +263,15 @@ Still open:
 
 #2017 and #1970 change the same list of GF-M09 declarations in `test_gfm09_attempt_state_reconciliation.py`. Keep both sets of names.
 
+### Merged on 25 December
+
+The owner merged #1860, #2070, #2082, #2088, #2091, #2093 and #2094. The nine equivalent faults in #2093 are on `main`, but the owner has not accepted them.
+
+- **#2105 comes first.** #1388 and #2070 each added a declaration, and Git combined their register totals wrongly without a conflict. The financial check fails on `main` until #2105 is merged.
+- **#2107 brings #1970 up to date with `main`.** Merge it into #1970, which also starts a new CI run there. Then merge #1970.
+- **#1987** now goes to `main`, because #1870 is merged.
+- #2008, #2017, #2036 and #2053 conflict in the register. They need a refresh after #1970.
+
 ### All of them merged together, tested on 24 December
 
 I merged #1970, #2036 and 42 Session 03 pull requests locally on `main` at `a81d26931`. That branch was not pushed. All tests passed: 122 TypeScript and 3,345 Python tests in the financial lane, 2,535 evaluation tests, 2,049 CI tests and 54 declaration tests. The stacks on Session 01 and Session 06 branches and the evidence review stack were not part of it.
