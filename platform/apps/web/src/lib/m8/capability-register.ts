@@ -87,6 +87,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and admission bundles for the shared fixture; identities are fixture bearer tokens, not a login.",
   },
   {
+    id: "organisation-people",
+    operation: "List the members of the organisation; change a role, remove a person, and make or withdraw an invitation",
+    route: "/workspace/access/people",
+    endpoint: "GET /api/control/v1/members · GET /api/control/v1/invitations · PUT /api/control/v1/members/:user · POST /api/control/v1/members/:user/removal · POST /api/control/v1/invitations · POST /api/control/v1/invitations/:id/revocations",
+    evidence: "scripts/organisation-people-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and admission bundles for the shared fixture; identities are fixture bearer tokens, not a login.",
+  },
+  {
     id: "run-record",
     operation: "Open one stored run with its twelve evidence items, verify its stored output, ask for a new run or an exact replay, and compare two runs",
     route: "/workspace/runs",

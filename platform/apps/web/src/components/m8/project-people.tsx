@@ -75,7 +75,7 @@ export function ProjectPeople({ project }: { project: string | null }) {
   return <div className="col" style={{ gap: 16, maxWidth: 760, minWidth: 0 }} data-state="project-people.ready">
     <dl className="kvs sm"><dt>Project</dt><dd className="any">{people.name && <><span className="b">{people.name}</span><br /></>}<span className={people.name ? "xs mu" : undefined}>{project}</span></dd></dl>
     <p className="sm">Everyone in your organisation is listed. Only people with access can open this project. Each change is recorded with your name and the time.</p>
-    <div className="row" style={{ gap: 8, flexWrap: "wrap" }}><button type="button" className="btn wrap" style={control} onClick={() => { setReloads((value) => value + 1); again(); }}>Reload</button><Link className="btn wrap" style={control} href={setupHref(project!)}>Set up this project</Link></div>
+    <div className="row" style={{ gap: 8, flexWrap: "wrap" }}><button type="button" className="btn wrap" style={control} onClick={() => { setReloads((value) => value + 1); again(); }}>Reload</button><Link className="btn wrap" style={control} href={setupHref(project!)}>Set up this project</Link><Link className="btn wrap" style={control} href="/workspace/access/people">Invite people to your organisation</Link></div>
     {/* Reload also closes open forms and old messages, which describe what was there before. */}
     <ul className="col" aria-label="People" style={{ listStyle: "none", padding: 0, margin: 0, gap: 12 }}>{people.people.map((person) => <PersonCard key={`${person.userId}-${reloads}`} project={project!} person={person} mine={people.mine} after={again} />)}</ul>
   </div>;
