@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildEvidence } from "../../../scripts/build-evaluation-evidence.mjs";
-import { checksForSelectedRun, readPath, recordedExperiment } from "./evaluation-evidence.ts";
+import { cashGapCounts, checksForSelectedRun, readPath, recordedExperiment } from "./evaluation-evidence.ts";
 
 const committed = JSON.parse(readFileSync(new URL("./evaluation-evidence.json", import.meta.url), "utf8"));
 const built = buildEvidence();
@@ -95,4 +95,35 @@ test("#450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC p
   assert.deepEqual(m50.producer, { module: "gefi_quant.securitization", version: "securitization-1.1.0" });
   assert.match(m50.scope, /^The study makes no claim about credit risk/);
   assert.deepEqual(m50.attempts.map((a) => a.status), ["incomplete", "incomplete", "failed", "failed", "passed", "passed"]);
+});
+
+test("#1550 GF-M49-FA cash gaps missed and false alarms are recounted from the stored rows and leave the study failed", () => {
+  const [m49, m50] = built.supplemental;
+  const final = JSON.parse(readFileSync(new URL("../../../../../evaluation/results/gfm49-forecast-accuracy/final-attempt-1.json", import.meta.url), "utf8"));
+  // An independent recount: one pass over the raw rows, no shared helper.
+  const tally = { withGap: 0, withoutGap: 0, model: [0, 0], baseline: [0, 0] };
+  for (const unit of final.units) {
+    const real = unit.actualCashGapMinor > 0;
+    tally[real ? "withGap" : "withoutGap"] += 1;
+    for (const method of ["model", "baseline"]) {
+      if (real && unit[method].cashGapMinor === 0) tally[method][0] += 1;
+      if (!real && unit[method].cashGapMinor > 0) tally[method][1] += 1;
+    }
+  }
+  assert.deepEqual(tally, { withGap: 426, withoutGap: 1682, model: [169, 119], baseline: [316, 3] });
+  assert.deepEqual(m49.cashGapCounts, { forecasts: 2108, companies: 120, withGap: 426, withoutGap: 1682,
+    methods: [{ method: "model", missed: 169, falseAlarms: 119 }, { method: "baseline", missed: 316, falseAlarms: 3 }] });
+  assert.equal(new Set(final.units.map((unit) => unit.entity)).size, 120);
+  assert.equal(m49.status, "failed");
+  assert.equal(final.decision.status, "failed");
+  assert.ok(!m49.criteria.some((criterion) => /missed|alarm/i.test(criterion.id)));
+  assert.equal(m50.cashGapCounts, null);
+  assert.equal(committed.supplemental[1].cashGapCounts, null);
+});
+
+test("a stored cash gap that is not a whole non-negative amount is refused, not counted", () => {
+  for (const bad of [-1, 1.5, "0", null, undefined]) {
+    assert.throws(() => cashGapCounts({ units: [{ entity: "a", actualCashGapMinor: bad, model: { cashGapMinor: 0 }, baseline: { cashGapMinor: 0 } }] }), /whole non-negative/);
+  }
+  assert.throws(() => cashGapCounts({ units: [{ entity: "a", actualCashGapMinor: 0, baseline: { cashGapMinor: 0 } }] }), /whole non-negative/);
 });

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { API_BASE } from "@/lib/utils";
-import { appliedCashChangeResponse, cashAmountMinor, cashCall, cashChangeResponse, cashSnapshotResponse, compareCashAmount, createdCashRunResponse, currentCashAmount, currentCashInput, formatMinor, sha256Hex, type CashRevision, type EditableCashKey } from "@/lib/m8/authorized-cash";
+import { appliedCashChangeResponse, cashAmountMinor, cashAmountText, cashCall, cashChangeRecord, cashChangeResponse, cashSnapshotResponse, compareCashAmount, createdCashRunResponse, currentCashAmount, currentCashInput, formatMinor, runResponse, sha256Hex, type CashRevision, type EditableCashKey } from "@/lib/m8/authorized-cash";
 import { hasUnsentText, markSent, textIn } from "@/lib/m8/cash-unsent-text";
 
 type Snapshot = z.infer<typeof cashSnapshotResponse>;
@@ -32,12 +32,20 @@ export function AuthorizedCashEditor(props: Props) {
   const status = useRef<HTMLParagraphElement>(null);
   const requests = useRef(new Map<string, string>());
   const decision = useRef<HTMLFormElement>(null);
-  const current = props.revision?.current;
+  const cancellation = useRef<HTMLFormElement>(null);
+  const proposalForm = useRef<HTMLFormElement>(null);
+  /** The current revision read again after the owner refused an apply as out of date (#1559). It replaces the one the run was opened with. */
+  const [reread, setReread] = useState<CashRevision["current"]>(null);
+  /** The change the owner refused to apply as out of date. Apply is not offered for it again, even while the inputs are being read. */
+  const [refusedStale, setRefusedStale] = useState("");
+  const current = reread ?? props.revision?.current;
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   useEffect(() => { if (error) status.current?.focus(); }, [error]);
   useEffect(() => {
     const abort = new AbortController();
-    setSnapshot(null); setChange(null); setError(""); setUnread("");
+    // A reread after a refused apply keeps the open change and the message that explains it.
+    setSnapshot(null); setUnread("");
+    if (!reread) { setChange(null); setError(""); }
     if (!current) return;
     void (async () => {
       try {
@@ -55,7 +63,7 @@ export function AuthorizedCashEditor(props: Props) {
       }
     })();
     return () => abort.abort();
-  }, [current, props.modelId, load]);
+  }, [current, reread, props.modelId, load]);
 
   function idempotency(fingerprint: string) {
     if (!requests.current.has(fingerprint)) requests.current.set(fingerprint, crypto.randomUUID());
@@ -76,6 +84,8 @@ export function AuthorizedCashEditor(props: Props) {
   function keepTypedReason() {
     if (decision.current && hasUnsentText([decision.current]))
       throw new Error("You typed a decision reason for the open change and have not sent it. Record that decision, or clear the reason, then try again.");
+    if (cancellation.current && hasUnsentText([cancellation.current]))
+      throw new Error("You typed a cancellation reason for the open change and have not sent it. Cancel that change, or clear the reason, then try again.");
   }
   async function propose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -126,10 +136,54 @@ export function AuthorizedCashEditor(props: Props) {
       if (live.current) setNotice("The owner's recorded decision is shown below. The model has not been changed by this review.");
     });
   }
+  /** The proposer, or a project owner or admin, closes an open change. The owner keeps the reason in its audit log only. */
+  async function cancel(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const reason = String(new FormData(event.currentTarget).get("reason") ?? "").trim();
+    await perform(async () => {
+      if (!change) return;
+      if (!reason) throw new Error("Give a reason for cancelling this change.");
+      const response = await cashCall(`/v1/ai/changes/${change.id}/cancel`, cashChangeResponse, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ reason }),
+      });
+      if (!response.ok) throw new Error(response.error === "permission_denied"
+        ? "Only the person who proposed this change, or a project owner or admin, can cancel it. Nothing was changed."
+        : response.error === "already_applied" ? "This change was already applied, so it cannot be cancelled. Open it again to see its current state."
+        : `Cancellation not confirmed (${response.error}). Open the change again before retrying.`);
+      acceptChange(response.data);
+      if (live.current) setNotice("Change cancelled. It can no longer be applied. Your reason went to the audit log; it is not returned with the change, so it is not shown here.");
+    });
+  }
+  /** Fills the proposal form from a closed or out-of-date change. Nothing is sent, and text already typed there is kept. */
+  function copyIntoForm() {
+    setError(""); setNotice("");
+    const form = proposalForm.current;
+    if (!change || !record?.canCopy || record.proposedMinor === null || !form) return;
+    if (hasUnsentText([form]))
+      return setError("The proposal form already holds text you have not sent. Send it or clear it, then copy these values. Nothing was changed.");
+    const text = cashAmountText(record.proposedMinor, props.minorDigits);
+    const amount = form.elements.namedItem("value") as HTMLInputElement, source = form.elements.namedItem("source") as HTMLInputElement;
+    amount.value = text; source.value = change.source ?? "";
+    setProposal({ key: record.key as EditableCashKey, text });
+    setNotice(`Copied into the proposal form: the amount${change.source ? " and the source" : "; this change recorded no source, so enter one"}. Nothing has been sent. Check them, then propose the change.`);
+    amount.focus();
+  }
   async function apply() {
     await perform(async () => {
       if (!change) return;
       const response = await cashCall(`/v1/ai/changes/${change.id}/apply`, appliedCashChangeResponse, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      if (!response.ok && response.status === 409 && response.error === "stale_model_version") {
+        // The model moved on after this page read it. Read the current revision again and keep the change open.
+        const [fresh, again] = await Promise.all([
+          cashCall(`/v1/financial/cash-runs/${props.runId}`, runResponse), cashCall(`/v1/ai/changes/${change.id}`, cashChangeResponse)]);
+        if (again.ok) acceptChange(again.data);
+        if (live.current) setRefusedStale(change.id);
+        const now = fresh.ok && fresh.data.runId === props.runId ? fresh.data.revision?.current ?? null : null;
+        if (now && live.current) setReread(now);
+        throw new Error(now
+          ? `Not applied. This change was written for version ${change.expectedVersion} and the model is now at version ${now.modelVersion}. The current inputs are being read again, and the change stays open below.`
+          : `Not applied. This change was written for version ${change.expectedVersion} and the model has moved on. The current version could not be read again; reopen this run, then open the change by its ID.`);
+      }
       if (!response.ok) throw new Error(`Change not confirmed as applied (${response.error}). Refresh the change; a stale revision needs a new proposal.`);
       if (response.data.modelId !== props.modelId || response.data.changeId !== change.id || response.data.version <= change.expectedVersion)
         throw new Error("Apply response does not match this change. Refresh the current model before proceeding.");
@@ -152,6 +206,8 @@ export function AuthorizedCashEditor(props: Props) {
   const inForce = snapshot && currentCashAmount(props.input, snapshot, props.scenarioId, proposal.key);
   const compared = inForce && inForce.state !== "unavailable" ? compareCashAmount(proposal.text, props.minorDigits, inForce.minor) : null;
   const name = proposal.key === "monthly_receipts" ? "Monthly receipts" : "Monthly payments";
+  const record = change && cashChangeRecord(change, { input: props.input, snapshot, scenarioId: props.scenarioId });
+  const money = (minor: string) => formatMinor(minor, props.minorDigits, props.currency);
   return <section className="card col" aria-label="Edit and recalculate authorized inputs" style={{ minWidth: 0 }}>
     <h2 className="b">Edit inputs and calculate a new result</h2>
     <p className="sm">Changes are proposed for this model and scenario, independently reviewed, then applied as a new version. The historical result and its approved bytes stay attached to their original version.</p>
@@ -160,7 +216,7 @@ export function AuthorizedCashEditor(props: Props) {
     {notice && <p className="sm" role="status">{notice}</p>}
     {!snapshot ? <div className="col"><p className="sm">{current ? unread ? "Current inputs could not be verified." : "Current inputs are being read." : "The owner has not returned a current revision. Editing and recalculation are unavailable."}</p><button type="button" className="btn" style={TARGET} onClick={() => setLoad(n => n + 1)}>Retry current inputs</button></div> : <>
       <p className="sm">Current input snapshot verified · model version {snapshot.model.version} · <code>{current?.snapshotDigest}</code></p>
-      <form className="col" data-unsent="input-change" onSubmit={e => void propose(e)}>
+      <form className="col" data-unsent="input-change" ref={proposalForm} onSubmit={e => void propose(e)}>
         <label className="col sm">Assumption<select name="key" className="btn" style={TARGET} value={proposal.key} onChange={e => { const key = e.currentTarget.value as EditableCashKey; setProposal(now => ({ ...now, key })); }}><option value="monthly_payments">Monthly payments</option><option value="monthly_receipts">Monthly receipts</option></select></label>
         <p className="sm" data-testid="current-amount">{!inForce || inForce.state === "unavailable"
           ? "Current amount unavailable. The recorded assumptions are ambiguous or cannot be read, so no amount is shown."
@@ -183,13 +239,49 @@ export function AuthorizedCashEditor(props: Props) {
       <label className="col sm" style={{ minWidth: 0, flex: 1 }}>Change ID<input className="btn" style={TARGET} name="change" required /></label>
       <button type="submit" className="btn" style={TARGET} disabled={busy}>Open input change</button>
     </form>
-    {change && <section className="col" aria-label="Recorded input change">
+    {change && record && <section className="col" aria-label="Recorded input change" style={{ minWidth: 0 }}>
       <p className="sm" role="status">Change <code data-testid="input-change-id">{change.id}</code> · {change.state} · proposed against version {change.expectedVersion}</p>
-      <p className="sm">{change.args.key}: {typeof change.args.value === "number" && Number.isSafeInteger(change.args.value) && change.args.unit === "currency" ? formatMinor(String(change.args.value), props.minorDigits, props.currency) : `${String(change.args.value)} ${change.args.unit}`} · source: {change.source ?? "not recorded"}</p>
-      <p className="xs">Proposed by {change.proposedBy}; reviewed by {change.reviewedBy ?? "no reviewer yet"}.</p>
+      <dl className="kvs" data-testid="input-change-record" style={{ overflowWrap: "anywhere" }}>
+        <dt>Assumption</dt><dd>{change.args.key === "monthly_receipts" ? "Monthly receipts" : change.args.key === "monthly_payments" ? "Monthly payments" : "Another assumption"} (<code>{change.args.key}</code>)</dd>
+        <dt>Monthly amount in force</dt>
+        <dd data-testid="input-change-original">{record.original.state === "shown"
+          ? <>{money(record.original.minor)} · {record.original.basis === "recorded" ? `recorded in model version ${record.writtenFor}` : `taken from this run's inputs; model version ${record.writtenFor} does not record it`}</>
+          : <>Not shown. {record.original.reason}</>}</dd>
+        <dt>Proposed monthly amount</dt>
+        <dd data-testid="input-change-proposed">{record.proposedMinor !== null ? money(record.proposedMinor) : `${String(change.args.value)} ${change.args.unit}`}</dd>
+        <dt>Difference, proposed less in force</dt>
+        <dd data-testid="input-change-difference">{record.differenceMinor !== null ? money(record.differenceMinor) : "Not shown, because the amount in force is not shown."}</dd>
+        <dt>Source</dt><dd>source: {change.source ?? "not recorded"}</dd>
+        <dt>Proposed</dt><dd>by {change.proposedBy} · {record.proposedOn}</dd>
+        <dt>Last updated</dt><dd>{record.updatedOn}</dd>
+        <dt>Reviewed by</dt><dd>{change.reviewedBy ?? "no reviewer yet"}</dd>
+        <dt>{record.review.label}</dt><dd data-testid="input-change-reason">{record.review.text}{record.review.note ? <> <span className="mu">{record.review.note}</span></> : null}</dd>
+      </dl>
+      <p className="xs mu">The service does not record the kind of change (a correction, new information, a scenario or an executed action), an evidence cutoff date, or which weeks are affected. None of these is shown or implied here.</p>
+      {record.outOfDate && <p className="st err sm" data-testid="input-change-out-of-date">
+        Out of date. This change was written for version {record.writtenFor}, and the model is now at version {record.currentVersion}. The owner refuses to apply a change written for an earlier version.
+        {change.state === "proposed" ? " Approving it would not make it apply." : ""} To make the same change, propose it again against the current version.
+      </p>}
+      {record.pageBehind && <p className="st warn sm" data-testid="input-change-page-behind">
+        This page verified version {record.currentVersion} of the inputs, and this change was written for the later version {record.writtenFor}. The inputs shown here are behind,
+        so the amount this change would replace is not shown. Open this run again to read the current inputs.
+      </p>}
+      {record.canCopy && (snapshot
+        ? <><button type="button" className="btn" style={TARGET} disabled={busy} onClick={copyIntoForm}>Use these values in a new proposal</button>
+          <p className="xs mu">This fills the proposal form above with the assumption, the amount and the source. It sends nothing.</p></>
+        : <p className="sm">These values can be copied into a new proposal once the current inputs are verified.</p>)}
       {change.state === "proposed" && <form key={change.id} ref={decision} className="col" data-unsent="input-change-review" onSubmit={e => void review(e)}><fieldset className="col sm"><legend>Independent input-change review</legend><label className="row" style={TARGET}><input name="decision" type="radio" value="approve" required /> Approve input change</label><label className="row" style={TARGET}><input name="decision" type="radio" value="reject" /> Reject input change</label><label className="col">Input-change decision reason<input className="btn" style={TARGET} name="reason" required maxLength={2000} /></label></fieldset><button className="btn" style={TARGET} disabled={busy}>Record input-change decision</button></form>}
-      {change.state === "approved" && <button type="button" className="btn" style={TARGET} disabled={busy} onClick={() => void apply()}>Apply approved input change</button>}
+      {change.state === "approved" && !record.outOfDate && refusedStale !== change.id && <button type="button" className="btn" style={TARGET} disabled={busy} onClick={() => void apply()}>Apply approved input change</button>}
+      {change.state === "approved" && (record.outOfDate || refusedStale === change.id) && <p className="sm" data-testid="input-change-apply-withheld">Apply is not offered, because this approved change is out of date.</p>}
+      {(change.state === "proposed" || change.state === "approved") && <form key={`cancel-${change.id}`} ref={cancellation} className="col" data-unsent="input-change-cancel" onSubmit={e => void cancel(e)}>
+        <fieldset className="col sm"><legend>Cancel this change</legend>
+          <p className="xs mu">The person who proposed it, or a project owner or admin, can cancel. A cancelled change cannot be applied. The reason goes to the audit log and is not returned with the change.</p>
+          <label className="col">Cancellation reason<input className="btn" style={TARGET} name="reason" required maxLength={2000} /></label>
+        </fieldset>
+        <button className="btn" style={TARGET} disabled={busy}>Cancel this change</button>
+      </form>}
       {change.state === "cancelled" && <p className="sm">This change was rejected or cancelled. It cannot be applied; propose a corrected change.</p>}
+      {change.state === "applied" && <p className="sm">This change was applied. A result calculated before it still describes the earlier version.</p>}
     </section>}
   </section>;
 }

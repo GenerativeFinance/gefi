@@ -180,9 +180,109 @@ try {
         "python",
       );
     }
+    // #1550: who is short, on which day and by how much. A recorded synthetic reference below the comparison.
+    await page.goto(base + route + "?baseline=constant-burn&comparison=delayed-collection&runtime=python");
+    const need = page.getByTestId("cash-need-reference");
+    const lead = need.getByTestId("cash-need-lead");
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    const choose = async (label) => {
+      await need.getByLabel("Recorded cash need case").selectOption({ label });
+      const show = need.getByRole("button", { name: "Show this case" });
+      await show.focus();
+      await page.keyboard.press("Enter");
+      await need.getByRole("heading", { name: label, exact: true }).waitFor();
+      // Focus lands on the chosen case, and the comparison above keeps its own selection.
+      await page.waitForFunction(() => document.activeElement?.id === "cash-need-result");
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), label);
+      const address = new URL(page.url()).searchParams;
+      assert.deepEqual([address.get("baseline"), address.get("comparison"), address.get("runtime")], ["constant-burn", "delayed-collection", "python"]);
+      assert.equal(await fits(), true, label + " overflows at " + width);
+    };
+    assert.ok((await need.boundingBox()).y > (await assumptions.boundingBox()).y, "the reference sits below the comparison");
+    assert.equal(
+      await lead.innerText(),
+      "synthetic-co is short of its minimum by USD 45,000.00 on Monday 2027-02-15. The same day still closes at USD 85,000.00, so a closing balance alone would not show it.",
+    );
+    await need.getByText("It is not a treasury plan or a registered model, and nobody has approved it.", { exact: false }).waitFor();
+    await need.getByTestId("cash-need-unavailable-actions").getByText(/You cannot make a payment, send a transfer or arrange funding here/).waitFor();
+    assert.equal(await need.locator("button, input:not([type=hidden]), textarea").count(), 1, "the only control besides the selector is its button");
+    const company = need.getByRole("region", { name: "Spendable cash, the minimum and the lowest balance" });
+    assert.deepEqual(
+      (await company.getByRole("row", { name: /^synthetic-co/ }).getByRole("cell").allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim()),
+      ["USD 125,000.00", "USD 40,000.00", "USD 85,000.00", "USD 10,000.00", "USD −35,000.00", "USD 85,000.00", "USD 45,000.00 on 2027-02-15"],
+    );
+    assert.equal(await fits(), true);
+    await choose("One company: the receipt arrives before payroll");
+    assert.match(await lead.innerText(), /^Nobody is short: synthetic-co stays at or above its minimum of USD 10,000\.00/);
+    await choose("One company: same-day order not known");
+    assert.match(await lead.innerText(), /may be short of its minimum by anything from USD 0\.00 to USD 45,000\.00 on Monday 2027-02-15/);
+    await choose("One company: funding in place, one cent short");
+    assert.equal(
+      (await need.getByTestId("cash-need-funding").innerText()).replace(/\s+/g, " "),
+      "Funding of USD 44,999.99 is recorded as in place before the first item. USD 0.01 is left uncovered.",
+    );
+    await choose("One company: funding in place equals the need");
+    assert.match(await need.getByTestId("cash-need-funding").innerText(), /Nothing is left uncovered\.$/);
+    await choose("Group: transfer sent Friday, arrives Tuesday");
+    assert.equal(
+      await lead.innerText(),
+      "sub-eu is short of its minimum by EUR 60,000.00 on Monday 2027-02-08. The group total that day is USD 471,000.00.",
+    );
+    await need.getByTestId("cash-need-group-note").getByText(/A positive group total does not cover a company that is short\./).waitFor();
+    await need.getByText(/parent-us sends USD 108,000\.00 on Friday 2027-02-05\. sub-eu receives EUR 100,000\.00 on Tuesday 2027-02-09\./).waitFor();
+    await need.getByText(/Exchange rates come from “synthetic-fixing”, a made-up source for this reference, not a market rate/).waitFor();
+    const groupDays = need.getByRole("region", { name: "Group total by day, in USD" });
+    assert.equal(await groupDays.locator("tbody tr").count(), 14);
+    assert.deepEqual(
+      (await groupDays.getByRole("row", { name: /^Monday 2027-02-08/ }).getByRole("cell").allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim()),
+      ["USD 393,250.00", "EUR −50,000.00 USD −54,000.00", "GBP 19,000.00 USD 23,750.00", "USD 108,000.00 fund-eu", "USD 0.00", "USD 0.00", "USD 471,000.00"],
+    );
+    // Keyboard: the wide tables are reachable scroll regions.
+    await groupDays.focus();
+    assert.equal(await groupDays.evaluate((element) => element === document.activeElement), true);
+    await choose("Group: transfer arrives on the payment day");
+    assert.match(await lead.innerText(), /^sub-eu may be short of its minimum by anything from EUR 0\.00 to EUR 60,000\.00 on Monday 2027-02-08\./);
+    await choose("Group: transfer arrives before the payment");
+    assert.match(await lead.innerText(), /^Nobody is short: every company stays at or above its own minimum/);
+    await choose("Group: one exchange rate missing");
+    assert.equal(await lead.innerText(), "Results withheld: there is no GBP exchange rate for Saturday 2027-02-06.");
+    await need.getByTestId("cash-need-refusal").waitFor();
+    assert.equal(await need.getByRole("region", { name: /Group total by day|Each company in its own currency/ }).count(), 0, "a refused case shows no figures");
+    // One invoice as known on each date, in a closed block until asked for.
+    await choose("One company: payroll leaves before the receipt");
+    const invoice = need.getByTestId("cash-need-invoice");
+    const invoiceTable = invoice.getByRole("region", { name: "One invoice as known on each date" });
+    assert.equal(await invoiceTable.isVisible(), false);
+    await invoice.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await invoiceTable.waitFor();
+    const invoiceRow = async (date) =>
+      (await invoiceTable.getByRole("row", { name: new RegExp("^" + date) }).getByRole("cell").allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim());
+    assert.deepEqual(await invoiceRow("2027-02-02"), ["0", "4,000 still to come, due 2027-03-01 (promise p1, revision 2)", "0", "6,000", "10,000"]);
+    assert.deepEqual(await invoiceRow("2027-02-05"), ["1,500", "2,500 still to come, due 2027-03-01 (promise p1, revision 2)", "0", "6,000", "8,500"]);
+    assert.deepEqual(await invoiceRow("2027-02-10"), ["1,500", "2,500 still to come, due 2027-03-01 (promise p1, revision 2)", "2,500", "3,500", "6,000"]);
+    assert.match(await invoice.getByTestId("cash-need-accuracy").innerText(), /^Accuracy: not assessed\./);
+    assert.equal(await invoice.getByRole("link", { name: "the evidence page" }).getAttribute("href"), "/evaluation/evidence");
+    assert.equal(await fits(), true);
+    // The comparison form keeps the chosen case, and an unknown or repeated value shows no figures.
+    await page.goto(base + route + "?need=group-transfer-arrives-late");
+    await need.getByRole("heading", { name: "Group: transfer sent Friday, arrives Tuesday", exact: true }).waitFor();
+    await page.getByLabel("Comparison case").selectOption("delayed-collection");
+    await submit.click();
+    await page.getByRole("heading", { name: "Period comparison unavailable" }).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("need"), "group-transfer-arrives-late");
+    await need.getByRole("heading", { name: "Group: transfer sent Friday, arrives Tuesday", exact: true }).waitFor();
+    for (const query of ["?need=missing", "?need=payroll-first&need=receipt-first"]) {
+      await page.goto(base + route + query);
+      await need.getByRole("heading", { name: "Cash need case unavailable" }).waitFor();
+      assert.equal(await need.getByRole("table").count(), 0);
+      assert.equal(await lead.count(), 0);
+      await closing.waitFor();
+      assert.equal(await fits(), true);
+    }
     assert.deepEqual(errors, []);
     await page.close();
-    console.log("Recorded cash comparison verified at " + width + "px");
+    console.log("Recorded cash comparison and cash need reference verified at " + width + "px");
   }
 } finally {
   await browser.close();

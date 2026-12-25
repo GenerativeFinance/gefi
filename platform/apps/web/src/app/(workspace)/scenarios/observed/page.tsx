@@ -1,5 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
+import { CashNeedView } from "@/components/m8/cash-need-view";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import {
@@ -46,13 +47,15 @@ export default async function ObservedScenarios({
     baseline?: string | string[];
     comparison?: string | string[];
     runtime?: string | string[];
+    need?: string | string[];
   }>;
 }) {
+  const params = await searchParams;
   const {
     baseline = "constant-burn",
     comparison = "growth-differs-from-static",
     runtime = "typescript",
-  } = await searchParams;
+  } = params;
   const first = cashObservations.cases.find((entry) => entry.id === baseline);
   const second = cashObservations.cases.find(
     (entry) => entry.id === comparison,
@@ -102,6 +105,10 @@ export default async function ObservedScenarios({
         action={route}
         className="card row"
       >
+        {/* Keeps the cash need case chosen further down the page (#1550). */}
+        {typeof params.need === "string" && (
+          <input type="hidden" name="need" value={params.need} />
+        )}
         {(
           [
             ["Baseline case", "baseline", first],
@@ -343,6 +350,7 @@ export default async function ObservedScenarios({
           Select two known cases and a recorded runtime.
         </StatePanel>
       )}
+      <CashNeedView params={params} action={route} />
       <Link className="btn" href="/scenarios">
         Back to Scenario Studio
       </Link>

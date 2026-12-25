@@ -59,6 +59,8 @@ export const cashChangeResponse = z.object({
   args: z.object({ modelId: z.uuid(), scenarioId: z.uuid(), key: z.string(), value: z.unknown(), unit: z.string() }),
   state: z.enum(["proposed", "approved", "cancelled", "applied"]), expectedVersion: z.number().int(),
   proposedBy: z.string(), reviewedBy: z.string().nullable(), source: z.string().nullable(),
+  // #1559: optional so a response from an older owner reads "not reported" instead of failing.
+  reason: z.string().nullable().optional(), createdAt: z.string().optional(), updatedAt: z.string().optional(),
 });
 export const appliedCashChangeResponse = z.object({
   applied: z.literal(true), changeId: z.uuid(), modelId: z.uuid(), version: z.number().int().positive(),
@@ -129,6 +131,63 @@ export function compareCashAmount(text: string, digits: number, currentMinor: st
   } catch (error) {
     return { state: "unread", message: error instanceof Error ? error.message : "This amount could not be read." };
   }
+}
+/** Exact minor units as the text the amount field reads: "300000", 2 → "3000.00". No grouping, so it can be sent unchanged. */
+export function cashAmountText(minor: string, digits: number) {
+  if (!/^(0|[1-9]\d*)$/.test(minor) || !Number.isInteger(digits) || digits < 0 || digits > 6) throw new Error("This amount cannot be written as an entry.");
+  const padded = minor.padStart(digits + 1, "0");
+  return digits ? `${padded.slice(0, -digits)}.${padded.slice(-digits)}` : padded;
+}
+/** A recorded time as UTC text, or "not reported" when the owner sent none or it cannot be read. */
+export function recordedTime(value: string | undefined) {
+  if (value === undefined || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value) || Number.isNaN(Date.parse(value))) return "not reported";
+  return `${new Date(value).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+type CashChange = z.infer<typeof cashChangeResponse>;
+/**
+ * The record of one input change (#1559): the amount in force beside the proposed amount, the exact difference, whether
+ * the change is out of date, and what the recorded reason can and cannot say. Nothing is sent and nothing is guessed:
+ * the amount in force is shown only when the verified inputs are the version the change was written for.
+ */
+export function cashChangeRecord(change: CashChange, context: { input: unknown; snapshot: z.infer<typeof cashSnapshotResponse> | null; scenarioId: string }) {
+  const { key, value, unit } = change.args;
+  const editable = (key === "monthly_receipts" || key === "monthly_payments") && unit === "currency" && typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+  const proposedMinor = editable ? String(value) : null;
+  const currentVersion = context.snapshot?.model.version ?? null;
+  const open = change.state === "proposed" || change.state === "approved";
+  // Versions only rise. A change written for a later version than the one this page verified is not out of date:
+  // the page's own read is behind, and only the owner can say whether the change still applies.
+  const outOfDate = open && currentVersion !== null && currentVersion > change.expectedVersion;
+  const pageBehind = open && currentVersion !== null && currentVersion < change.expectedVersion;
+  let original: { state: "shown"; minor: string; basis: "recorded" | "carried" } | { state: "withheld"; reason: string };
+  if (!context.snapshot || currentVersion === null) original = { state: "withheld", reason: "The current inputs have not been verified, so the amount this change would replace is not shown." };
+  else if (currentVersion !== change.expectedVersion) original = { state: "withheld",
+    reason: `This change was written for version ${change.expectedVersion}. The verified inputs are version ${currentVersion}, so the amount it was written against is not shown.` };
+  else if (!editable) original = { state: "withheld", reason: "This assumption is not one of the two monthly amounts this page can read." };
+  else {
+    const inForce = currentCashAmount(context.input, context.snapshot, context.scenarioId, key as EditableCashKey);
+    original = inForce.state === "unavailable"
+      ? { state: "withheld", reason: "The recorded assumptions are ambiguous or cannot be read, so no amount is shown." }
+      : { state: "shown", minor: inForce.minor, basis: inForce.state };
+  }
+  const reported = change.reason !== undefined;
+  const reasonText = change.reason ?? null;
+  const review =
+    !reported ? { label: "Reason recorded at review", text: "not reported", note: "" }
+    : change.state === "proposed" ? { label: "Reason recorded at review", text: "No review has been recorded.", note: "" }
+    : change.state === "cancelled" && change.reviewedBy === null
+      ? { label: "Reason recorded at review", text: "No review was recorded, so this change was cancelled before any review.", note: "A cancellation reason goes to the audit log. It is not returned with the change." }
+    : change.state === "cancelled"
+      ? { label: "Reason recorded at review", text: reasonText ?? "none recorded",
+          note: "The service does not say whether that review rejected the change, or approved it before a later cancellation. A cancellation reason goes to the audit log and is not returned with the change." }
+    : { label: "Reason recorded at approval", text: reasonText ?? "none recorded", note: "" };
+  return {
+    editable, key, proposedMinor, original, outOfDate, pageBehind, writtenFor: change.expectedVersion, currentVersion,
+    differenceMinor: proposedMinor !== null && original.state === "shown" ? (BigInt(proposedMinor) - BigInt(original.minor)).toString() : null,
+    proposedOn: recordedTime(change.createdAt), updatedOn: recordedTime(change.updatedAt), review,
+    /** Copying into the form needs an amount the form can hold; a closed or out-of-date change is the reason to copy. */
+    canCopy: editable && (outOfDate || change.state === "cancelled"),
+  };
 }
 const datasetBinding = z.object({ datasetId: z.string(), snapshotId: z.string(), snapshotDigest: sha, policyDigest: sha });
 const experimentStatus = z.enum(["not_run", "blocked", "failed", "passed", "inconclusive"]);

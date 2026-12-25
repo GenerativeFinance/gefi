@@ -259,6 +259,29 @@ export function checksForSelectedRun(run: { id: string; origin: string; assumpti
 }
 
 /**
+ * GF-M49-FA only (#1550, #1559): how often each method predicted no cash gap when one occurred, and a gap when none
+ * occurred. Counted here from the stored rows of the final attempt. It is not a registered criterion and changes no
+ * outcome. "Cash gap" is the study's own measure: the depth below zero of the lowest running total of opening cash plus
+ * collections less payments over the 13 weeks, from open receivables and bills only. A gap is "predicted" when above zero.
+ */
+export function cashGapCounts(final: Obj) {
+  const units = (final.units ?? []) as Obj[];
+  const whole = (value: unknown): number => {
+    if (!Number.isSafeInteger(value) || (value as number) < 0) throw new Error("A stored cash gap is not a whole non-negative amount.");
+    return value as number;
+  };
+  const rows = units.map((unit) => ({ actual: whole(unit.actualCashGapMinor), model: whole(unit.model?.cashGapMinor), baseline: whole(unit.baseline?.cashGapMinor) }));
+  const withGap = rows.filter((row) => row.actual > 0);
+  const withoutGap = rows.filter((row) => row.actual === 0);
+  return {
+    forecasts: rows.length, companies: new Set(units.map((unit) => unit.entity as string)).size, withGap: withGap.length, withoutGap: withoutGap.length,
+    methods: (["model", "baseline"] as const).map((method) => ({
+      method, missed: withGap.filter((row) => row[method] === 0).length, falseAlarms: withoutGap.filter((row) => row[method] > 0).length,
+    })),
+  };
+}
+
+/**
  * A registered supplemental model study (GF-M49-FA, GF-M50-SC): the final attempt's outcome per criterion with its
  * recorded value, unit and interval, the declared scope, unavailable metrics and every retained attempt's status.
  * A failed criterion is shown as failed; nothing is re-scored here.
@@ -296,6 +319,7 @@ export function supplementalStudy(protocol: Obj, final: Obj, attempts: Obj[], so
       };
     }),
     unavailable: ((final.unavailableMetrics ?? []) as Obj[]).map((item) => ({ metric: item.metric as string, reason: item.reason as string })),
+    cashGapCounts: protocol.experimentId === "GF-M49-FA" ? cashGapCounts(final) : null,
     attempts: attempts.map((attempt) => ({ stage: attempt.stage as string, attempt: attempt.attempt as number, status: attempt.decision.status as string,
       failed: Object.entries(attempt.decision.criteria as Record<string, string>).filter(([, outcome]) => outcome !== "passed").map(([id, outcome]) => `${id} (${outcome})`) })),
     source,

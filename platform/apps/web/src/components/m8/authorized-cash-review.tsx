@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { flushSync } from "react-dom";
 import { z } from "zod";
 import {
-  artifactResponse,
   cashCall,
   checkCitations,
   checkSupportingEvidence,
@@ -44,6 +43,7 @@ import { cashReferenceHref, cashReferenceLabel, recordedNumericsVersion } from "
 import { notListedRecovery, parseReviewLink, reviewLinkFor, unconfirmedReviewRequest, type ReviewLink } from "@/lib/m8/cash-review-link";
 import { chooseReview, newestFirst, requestKeys, withReview, type ListedReview } from "@/lib/m8/cash-review-list";
 import { cashTiming } from "@/lib/m8/cash-timing";
+import { compareCashRuns, verifyCashRunBytes, type CashRunComparison } from "@/lib/m8/cash-run-compare";
 import { hasUnsentText, markSent, textIn } from "@/lib/m8/cash-unsent-text";
 import { ModelActivationPanel } from "./model-activation-panel";
 import { StatePanel } from "./state-panel";
@@ -73,6 +73,26 @@ type OpenRun = {
   text: string;
   document: Record<string, unknown>;
 };
+
+/** #1559: the recalculated run read beside the open one. It is tied to the open run and removed with it. */
+type Compared = { forRun: string; otherRun: string } & (
+  | { state: "reading" }
+  | { state: "unavailable"; reason: string }
+  | { state: "ready"; other: { runId: string; manifestId: string; receiptSha: string; modelVersion: number }; result: CashRunComparison });
+
+/** The stored bytes of one run, as the owner returns them. Shared by opening a run and by comparing it with another. */
+async function fetchRunBytes(runId: string): Promise<{ ok: true; bytes: ArrayBuffer } | { ok: false; status: number; error: string }> {
+  try {
+    const response = await fetch(`${API_BASE}/v1/financial/cash-runs/${runId}/artifact`, { cache: "no-store" });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      return { ok: false, status: response.status, error: body?.error ?? "unknown" };
+    }
+    return { ok: true, bytes: await response.arrayBuffer() };
+  } catch {
+    return { ok: false, status: 0, error: "control_api_unavailable" };
+  }
+}
 
 const statusText: Record<CashReview["effectiveStatus"], string> = {
   pending: "Pending · awaiting assigned reviewers",
@@ -110,6 +130,10 @@ export function AuthorizedCashReview() {
   const [runs, setRuns] = useState<z.infer<typeof runsResponse>["runs"]>([]);
   const [run, setRun] = useState<OpenRun | null>(null);
   const [review, setReview] = useState<CashReview | null>(null);
+  const [compared, setCompared] = useState<Compared | null>(null);
+  const comparison = useRef<HTMLHeadingElement>(null);
+  /** The reader asked for the comparison, so its answer may take focus. A change made by the automatic access check may not. */
+  const compareAsked = useRef(false);
   /** Every review the owner recorded for the opened run, newest first. */
   const [reviews, setReviews] = useState<ListedReview[]>([]);
   /** The reader asked for the request form although reviews exist. */
@@ -165,7 +189,7 @@ export function AuthorizedCashReview() {
   const clearScoped = useCallback(() => {
     selection.current++; opening.current = ""; namedReview.current = ""; keys.clear();
     setLoadingRun(""); setBusy(false); setHeld(null); setMessage(""); setOpeningReview(""); setAsking(false);
-    setRun(null); setReview(null); setReviews([]); setActivations(null); setVersions([]); setContexts([]); setRuns([]); setExactCash(null); setVersionId("");
+    setRun(null); setCompared(null); setReview(null); setReviews([]); setActivations(null); setVersions([]); setContexts([]); setRuns([]); setExactCash(null); setVersionId("");
   }, [keys]);
 
   const fail = useCallback((status: number, error: string, clear = false, operation: "read" | "decision" = "read") => {
@@ -348,32 +372,21 @@ export function AuthorizedCashReview() {
       if (!receipt || record.data.wire.status !== "passed")
         return setRecovery({ kind: "not_found", title: "No exact result was recorded for this run",
           detail: `The run's status is ${record.data.wire.status}; there are no result bytes to review.`, action: "Choose another run" });
-      let bytes: ArrayBuffer;
-      try {
-        const response = await fetch(`${API_BASE}/v1/financial/cash-runs/${runId}/artifact`, { cache: "no-store" });
-        if (superseded()) return;
-        if (!response.ok) {
-          const body = await response.json().catch(() => null);
-          if (superseded()) return;
-          if (response.status === 403) return await refusedRun(runId, 403, body?.error ?? "unknown", epoch);
-          return fail(response.status, body?.error ?? "unknown");
-        }
-        bytes = await response.arrayBuffer();
-        if (superseded()) return;
-      } catch {
-        if (!superseded()) fail(0, "control_api_unavailable");
-        return;
-      }
-      const computed = await sha256Hex(bytes);
+      const fetched = await fetchRunBytes(runId);
       if (superseded()) return;
-      const parsed = artifactResponse.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
-      if (computed !== receipt.artifact.sha256 || !parsed.success)
+      if (!fetched.ok) {
+        if (fetched.status === 403) return await refusedRun(runId, 403, fetched.error, epoch);
+        return fail(fetched.status, fetched.error);
+      }
+      const bytes = fetched.bytes;
+      const verified = await verifyCashRunBytes(runId, projectId, record.data, bytes);
+      if (superseded()) return;
+      if (!verified.ok && verified.kind === "integrity")
         return setRecovery({ kind: "integrity", title: "Result bytes do not match the receipt",
           detail: "The displayed result was withheld because its SHA-256 differs from the run receipt.", action: "Reload the run" });
-      const document = JSON.parse(new TextDecoder().decode(bytes));
-      if (document.runId !== runId || document.manifestId !== record.data.manifest.manifestId || document.scope?.projectId !== projectId)
-        return fail(502, "unexpected_response_shape", true);
-      const context = recordedCashContext(projectId, listed, record.data, parsed.data.result, availableContexts);
+      if (!verified.ok) return fail(502, "unexpected_response_shape", true);
+      const document = verified.document;
+      const context = recordedCashContext(projectId, listed, record.data, verified.result, availableContexts);
       // The explanation is resolved against these verified bytes; a statement with any unmatched citation is withheld.
       let explained: Explained;
       const explanation = await cashCall(`/v1/financial/cash-runs/${runId}/explanations/first-shortfall`, explanationResponse);
@@ -393,8 +406,8 @@ export function AuthorizedCashReview() {
       }
       setRun({ runId, context, manifestId: record.data.manifest.manifestId, receiptSha: receipt.artifact.sha256, byteLength: bytes.byteLength,
         modelVersion: record.data.revision?.used.modelVersion ?? record.data.input?.modelVersion ?? context.modelVersion,
-        periods: parsed.data.result.periods, artifactVerified: true, revision: record.data.revision ?? null, explained,
-        record: record.data, text: new TextDecoder().decode(bytes), document });
+        periods: verified.result.periods, artifactVerified: true, revision: record.data.revision ?? null, explained,
+        record: record.data, text: verified.text, document });
       const recorded = await cashCall(`/v1/financial/cash-runs/${runId}/reviews`, reviewsResponse);
       if (superseded()) return;
       if (!recorded.ok) {
@@ -435,6 +448,71 @@ export function AuthorizedCashReview() {
     setVersionId(context.registryVersionId); setExactCash(detail.data.exactCash); setActivations(detail.data.activations);
     await openRun(runId, found.data.contexts, listed.data.runs);
   }
+
+  /**
+   * Reads the run that recalculated the open one and shows the two side by side. The open result stays open. The second
+   * run passes the same record, digest, identity and project checks; a refusal goes through the page's access handling.
+   */
+  async function compareWith(otherId: string) {
+    if (!run) return;
+    const from = run, epoch = selection.current;
+    const stale = () => selection.current !== epoch || opening.current !== from.runId;
+    const base = { forRun: from.runId, otherRun: otherId };
+    const unavailable = (reason: string) => { if (!stale()) setCompared({ ...base, state: "unavailable", reason }); };
+    const refused = async (status: number, error: string) => {
+      if (status === 401) return fail(status, error);
+      const access = await readProjectAccess(projectId);
+      if (stale()) return;
+      if (access.state === "signed_out") return fail(access.status, access.error, true);
+      // Access to the project is gone: both results go, exactly as when the open run itself is refused.
+      if (access.state === "lost") { clearScoped(); return setRecovery(accessLostRecovery(projectId)); }
+      if (access.state !== "granted") return unavailable(`The owner did not return run ${otherId} (${error}), and your access could not be confirmed. Nothing from the other run is shown.`);
+      unavailable(`The owner did not return run ${otherId} (${error}). Your access to this project still stands, so the result above stays open. Nothing from the other run is shown.`);
+    };
+    compareAsked.current = true;
+    setCompared({ ...base, state: "reading" });
+    try {
+      const record = await cashCall(`/v1/financial/cash-runs/${otherId}`, runResponse);
+      if (stale()) return;
+      if (!record.ok) {
+        if ([401, 403, 404].includes(record.status)) return await refused(record.status, record.error);
+        return unavailable(`Run ${otherId} could not be read (${record.error}). The result above is unchanged.`);
+      }
+      const own = runEntryFor(record.data, projectId);
+      if (record.data.runId !== otherId || own.state !== "found" || own.entry.modelId !== from.context.modelId || own.entry.scenarioId !== from.context.scenarioId)
+        return unavailable(`The owner's record does not show run ${otherId} as a run of this project, model and scenario. Nothing from it is shown.`);
+      if (!record.data.receipt || record.data.wire.status !== "passed")
+        return unavailable(`Run ${otherId} has no exact result to compare (status ${record.data.wire.status}).`);
+      const fetched = await fetchRunBytes(otherId);
+      if (stale()) return;
+      if (!fetched.ok) {
+        if ([401, 403, 404].includes(fetched.status)) return await refused(fetched.status, fetched.error);
+        return unavailable(`The result bytes of run ${otherId} could not be read (${fetched.error}). The result above is unchanged.`);
+      }
+      const verified = await verifyCashRunBytes(otherId, projectId, record.data, fetched.bytes);
+      if (stale()) return;
+      if (!verified.ok) return unavailable(verified.kind === "integrity"
+        ? `The result bytes of run ${otherId} do not match its receipt, so nothing from it is shown.`
+        : `The result bytes of run ${otherId} name another run, manifest or project, so nothing from it is shown.`);
+      const modelVersion = record.data.revision?.used.modelVersion ?? record.data.input?.modelVersion ?? null;
+      if (modelVersion === null) return unavailable(`The owner did not report which model version run ${otherId} used.`);
+      setCompared({ ...base, state: "ready",
+        other: { runId: otherId, manifestId: record.data.manifest.manifestId, receiptSha: record.data.receipt.artifact.sha256, modelVersion },
+        result: compareCashRuns(
+          { runId: from.runId, modelVersion: from.modelVersion, currency: from.context.currency, minorDigits: from.context.minorDigits, periods: from.periods, document: from.document },
+          { runId: otherId, modelVersion, currency: verified.result.currency, minorDigits: verified.result.minorDigits, periods: verified.result.periods, document: verified.document }) });
+    } catch {
+      unavailable(`Run ${otherId} returned a response this page cannot read. The result above is unchanged.`);
+    }
+  }
+  // A comparison belongs to the open run: when that run is closed, cleared or replaced, the second result goes with it.
+  useEffect(() => { setCompared((now) => (now && now.forRun === run?.runId ? now : null)); }, [run]);
+  const comparedState = compared?.state;
+  useEffect(() => {
+    if (comparedState !== "ready" && comparedState !== "unavailable") return;
+    if (compareAsked.current) comparison.current?.focus();
+    compareAsked.current = false;
+  }, [comparedState]);
 
   async function requestReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -606,7 +684,7 @@ export function AuthorizedCashReview() {
   }
 
   /** What the page holds now, for a check that finishes later. */
-  const latest = useRef({ projects, projectId, run, held, loaded: false });
+  const latest = useRef({ projects, projectId, run, held, compared, loaded: false });
   /**
    * Reads access again after an absence. It never reopens the run, because that would remount the forms and lose typed text,
    * and it leaves a request in flight alone unless access is gone.
@@ -636,6 +714,16 @@ export function AuthorizedCashReview() {
         if (runState !== "signed_out" && latest.current.run?.runId !== open.runId) runState = "kept";
       }
     }
+    // The run shown beside the open one is checked too. Losing it removes the comparison, not the open result.
+    const beside = latest.current.compared;
+    let besideLost = false;
+    if (access.state === "granted" && runState === "kept" && beside?.state === "ready") {
+      const besideState = runAccess(beside.other, latest.current.projectId, await cashCall(`/v1/financial/cash-runs/${beside.other.runId}`, runResponse,
+        { signal: AbortSignal.timeout(ACCESS_CHECK_MS) }));
+      if (!gate.isCurrent(check)) return;
+      if (besideState === "signed_out") runState = "signed_out";
+      else besideLost = besideState !== "kept";
+    }
     const now = latest.current;
     const unchecked = !!now.run && now.run.runId !== checked;
     if (access.state === "unanswered" || runState === "unanswered" || (access.state === "granted" && runState === "kept" && unchecked)) {
@@ -657,6 +745,9 @@ export function AuthorizedCashReview() {
       return setRecovery(accessLostRecovery(now.projectId));
     }
     setProjects(access.projectIds);
+    if (besideLost && beside) setCompared((shown) => (shown?.state === "ready" && shown.otherRun === beside.otherRun
+      ? { forRun: shown.forRun, otherRun: shown.otherRun, state: "unavailable", reason: `Your access to run ${shown.otherRun} could not be confirmed after you came back, so its figures were removed. The result above is unchanged.` }
+      : shown));
     if (access.runs && now.projectId === before.projectId) setRuns(access.runs);
     if (runState !== "kept" && now.run) {
       quiet.current = !manual;
@@ -667,7 +758,7 @@ export function AuthorizedCashReview() {
   }
   const recheckNow = useRef(recheck);
   useEffect(() => {
-    latest.current = { projects, projectId, run, held, loaded: versions.length > 0 || runs.length > 0 || contexts.length > 0 };
+    latest.current = { projects, projectId, run, held, compared, loaded: versions.length > 0 || runs.length > 0 || contexts.length > 0 };
     recheckNow.current = recheck;
   });
   useEffect(() => {
@@ -844,8 +935,10 @@ export function AuthorizedCashReview() {
         </section>
       )}
       {run && (
-        <RevisionPanel run={run} onOpen={(id, from) => ask(`open run ${id}`, from, () => void openRun(id))} />
+        <RevisionPanel run={run} onOpen={(id, from) => ask(`open run ${id}`, from, () => void openRun(id))}
+          comparing={compared?.forRun === run.runId && compared.state === "reading"} onCompare={(id) => void compareWith(id)} />
       )}
+      {run && compared && compared.forRun === run.runId && compared.state !== "reading" && <ComparisonPanel run={run} compared={compared} heading={comparison} />}
       {run && !loadingRun && <AuthorizedCashEditor key={run.runId}
         projectId={projectId} modelId={run.context.modelId} scenarioId={run.context.scenarioId} runId={run.runId}
         revision={run.revision} input={run.document.input}
@@ -1005,7 +1098,9 @@ function TimingNotes({ run }: { run: OpenRun }) {
   );
 }
 
-function RevisionPanel({ run, onOpen }: { run: OpenRun; onOpen: (runId: string, from: HTMLElement) => void }) {
+function RevisionPanel({ run, onOpen, comparing, onCompare }: {
+  run: OpenRun; onOpen: (runId: string, from: HTMLElement) => void; comparing: boolean; onCompare: (runId: string) => void;
+}) {
   const revision = run.revision;
   return (
     <section className="card col" aria-labelledby="revision-heading" style={{ minWidth: 0 }}>
@@ -1048,7 +1143,12 @@ function RevisionPanel({ run, onOpen }: { run: OpenRun; onOpen: (runId: string, 
                 A passed run at version {revision.recalculation.modelVersion} covers this change.{" "}
                 <button type="button" className="btn s wrap" style={TARGET} onClick={(event) => onOpen(revision.recalculation!.runId!, event.currentTarget)}>
                   Open recalculated run {revision.recalculation.runId}
-                </button>
+                </button>{" "}
+                <button type="button" className="btn s wrap" style={TARGET} disabled={comparing} data-testid="compare-recalculated"
+                  onClick={() => onCompare(revision.recalculation!.runId!)}>
+                  {comparing ? "Reading the recalculated run…" : "Compare with the recalculated run"}
+                </button>{" "}
+                <span className="xs mu">Comparing keeps this result open. Opening replaces it.</span>
               </p>
             ) : (
               <StatePanel title="Recalculation required" tone="warning">
@@ -1057,6 +1157,82 @@ function RevisionPanel({ run, onOpen }: { run: OpenRun; onOpen: (runId: string, 
               </StatePanel>
             )
           )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** #1559: the open result beside the run that recalculated it. Two calculations with different inputs; nothing here is an outcome. */
+function ComparisonPanel({ run, compared, heading }: {
+  run: OpenRun; compared: Exclude<Compared, { state: "reading" }>; heading: React.RefObject<HTMLHeadingElement | null>;
+}) {
+  const result = compared.state === "ready" ? compared.result : null;
+  const money = (minor: string) => formatMinor(minor, run.context.minorDigits, run.context.currency);
+  const changes = run.revision?.changedAssumptions;
+  return (
+    <section className="card col" aria-labelledby="comparison-heading" data-testid="run-comparison" style={{ minWidth: 0 }}>
+      <h2 className="b" id="comparison-heading" ref={heading} tabIndex={-1}>
+        {result?.state === "compared" ? "This result beside its recalculated run" : "Comparison with the recalculated run is unavailable"}
+      </h2>
+      {compared.state === "unavailable" && <p className="st err sm" data-testid="comparison-unavailable">{compared.reason}</p>}
+      {compared.state === "ready" && result?.state === "refused" && (
+        <p className="st err sm" data-testid="comparison-unavailable">
+          The two runs cannot be compared period by period. {result.reason} No difference is shown. The result above is unchanged.
+        </p>
+      )}
+      {compared.state === "ready" && result?.state === "compared" && (
+        <>
+          <p className="sm" style={{ maxWidth: "76ch" }}>
+            Original: run <code>{run.runId}</code>, calculated at model version {run.modelVersion}. Recalculated: run <code>{compared.other.runId}</code>, at model
+            version {compared.other.modelVersion}. Both sets of bytes were checked against their receipts.
+          </p>
+          <p className="sm" style={{ maxWidth: "76ch" }}>
+            <b>This is a change in inputs between two calculations.</b> It is not new information about what happened, not a measure of forecast accuracy, and
+            it does not show that a shortfall was avoided.
+          </p>
+          <h3 className="sm b">Inputs that changed between the two versions</h3>
+          {!changes ? <p className="sm">Unknown. The owner did not report which assumptions changed.</p>
+            : changes.length === 0 ? <p className="sm">None recorded.</p>
+            : <ul className="sm" data-testid="comparison-changes" style={{ paddingLeft: 18, overflowWrap: "anywhere" }}>
+                {changes.map((change) => <li key={change.key}><code>{change.key}</code>: {recordedValue(change.before)} → {recordedValue(change.after)}</li>)}
+              </ul>}
+          <div className="tw" style={{ maxWidth: "100%", minWidth: 0 }} tabIndex={0} role="region" aria-label="Closing cash by period, original and recalculated">
+            <table className="tbl">
+              <caption className="sm">Closing cash by monthly period in {result.currency}, exact. Difference is recalculated less original.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Period</th><th scope="col">Original (v{run.modelVersion})</th>
+                  <th scope="col">Recalculated (v{compared.other.modelVersion})</th><th scope="col">Difference</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.rows.map((row) => (
+                  <tr key={row.startDate}>
+                    <th scope="row">{row.startDate}</th><td>{money(row.originalMinor)}</td><td>{money(row.recalculatedMinor)}</td><td>{money(row.differenceMinor)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="tw" style={{ maxWidth: "100%", minWidth: 0 }} tabIndex={0} role="region" aria-label="Lowest cash, original and recalculated">
+            <table className="tbl">
+              <caption className="sm">First date below zero and lowest dated balance of each run</caption>
+              <thead><tr><th scope="col">Run</th><th scope="col">First date with a balance below zero</th><th scope="col">Lowest dated balance</th></tr></thead>
+              <tbody>
+                {([["Original", result.original], ["Recalculated", result.recalculated]] as const).map(([name, timing]) => (
+                  <tr key={name}>
+                    <th scope="row">{name}</th><td>{timing.firstBelowZero}{timing.note ? ` · ${timing.note}` : ""}</td>
+                    <td>{timing.lowest ? `${money(timing.lowest.closingMinor)}, first reached on ${timing.lowest.date}` : "Unavailable"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="sm" style={{ maxWidth: "76ch" }}>
+            The review and any approved export on this page still belong to the original run <code>{run.runId}</code>. The recalculated run has its own
+            review; open it to see or request one.
+          </p>
         </>
       )}
     </section>

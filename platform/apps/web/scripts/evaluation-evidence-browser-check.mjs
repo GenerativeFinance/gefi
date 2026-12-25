@@ -128,6 +128,18 @@ try {
     const filtered = new URL(page.url());
     assert.deepEqual(Object.fromEntries(filtered.searchParams), { run: "RUN-2291", family: "Treasury", outcome: "failed", period: "2026" });
     await published.getByTestId("gf-m49-fa-study").getByText("failed", { exact: true }).first().waitFor();
+    // #1550: cash gaps missed and false alarms, counted from the stored rows, sit under the failed criteria.
+    const m49 = published.getByTestId("gf-m49-fa-study");
+    const gapCounts = m49.getByTestId("gf-m49-fa-cash-gap-counts");
+    await gapCounts.getByText("Counted later from the stored rows. Not a registered criterion, and it does not change the failed result.", { exact: true }).waitFor();
+    const gapTable = gapCounts.getByRole("region", { name: "GF-M49-FA cash gaps missed and false alarms" });
+    const gapRow = async (name) => (await gapTable.getByRole("row", { name: new RegExp(`^${name}`) }).getByRole("cell").allInnerTexts()).map((text) => text.trim());
+    assert.deepEqual(await gapRow("Model under study"), ["169 of 426", "119 of 1,682"]);
+    assert.deepEqual(await gapRow("Due-date baseline"), ["316 of 426", "3 of 1,682"]);
+    assert.ok((await gapCounts.boundingBox()).y > (await m49.getByRole("region", { name: "GF-M49-FA criteria" }).boundingBox()).y);
+    assert.equal(await published.getByTestId("gf-m50-sc-cash-gap-counts").count(), 0);
+    await gapTable.focus();
+    assert.ok(await gapTable.evaluate((element) => element === document.activeElement));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
     await page.reload();
     await expectRows(["GF-M49-FA"]);
@@ -145,7 +157,7 @@ try {
     await expectRows(allStudies);
     assert.equal(new URL(page.url()).search, "?run=RUN-2291");
     await selected.getByRole("heading", { name: /RUN-2291/ }).waitFor();
-    steps.push("published filters: 4/4 → Treasury + failed + 2026 = GF-M49-FA (1/4); reload; no dated origins (0/4); browser Back restores row and controls; keyboard clear restores 4/4 and RUN-2291");
+    steps.push("published filters: 4/4 → Treasury + failed + 2026 = GF-M49-FA (1/4), with 169/426 and 316/426 gaps missed and 119/1,682 and 3/1,682 false alarms; reload; no dated origins (0/4); browser Back restores row and controls; keyboard clear restores 4/4 and RUN-2291");
 
     // Change an assumption; the new result says which checks have run on it.
     if (width === 1440 || width === 390) {
