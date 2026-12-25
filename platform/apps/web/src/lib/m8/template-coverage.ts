@@ -141,6 +141,7 @@ const G07_PR = 1591;
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/sign-in/page.tsx", "/", 328, 1205),
   near("(services)/workspace/access/sign-in/page.tsx", "/workspace/access", 95, 1416),
+  near("(services)/workspace/access/project/page.tsx", "/workspace/access", 95, 2124, 1276),
   named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
   named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),

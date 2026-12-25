@@ -6,13 +6,14 @@ import { newRequestKey } from "@/lib/m8/venture-round-pack";
 import { ClosedState } from "../run-record/run-record-view";
 import { tall } from "./fields";
 
+export const peopleHref = (project: string) => `/workspace/access/project?${new URLSearchParams({ project })}`;
 export const setupHref = (project: string, change?: string) => `/venture-round-pack?${new URLSearchParams({ project, setup: "1", ...(change ? { change } : {}) })}`;
 const button = { ...tall, alignSelf: "flex-start" };
 const box = { textAlign: "left" as const, minWidth: 0, width: "100%", boxSizing: "border-box" as const };
 const STEP: Readonly<Record<VersionRow["step"], string>> = { not_released: "Not in this release", needs_evidence: "Not added", needs_approval: "Added, waiting for approval", ready: "Ready" };
 
 /** One step at a time: a second press while a request is open does nothing. The result takes the focus. */
-function useStep(after: () => void) {
+export function useStep(after: () => void, problem = setupProblem) {
   const [busy, setBusy] = useState(false), [said, setSaid] = useState<{ bad: boolean; text: string } | null>(null), open = useRef(false), message = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (said) message.current?.focus(); }, [said]);
   const run = async (work: () => Promise<Done>, good: string) => {
@@ -20,13 +21,13 @@ function useStep(after: () => void) {
     open.current = true; setBusy(true); setSaid(null);
     const answer = await work();
     open.current = false; setBusy(false);
-    setSaid(answer.ok ? { bad: false, text: good } : { bad: true, text: setupProblem(answer) });
+    setSaid(answer.ok ? { bad: false, text: good } : { bad: true, text: problem(answer) });
     if (answer.ok) after();
     return answer;
   };
   return { busy, run, say: (text: string) => setSaid({ bad: true, text }), note: said && <p ref={message} tabIndex={-1} className={`call sm ${said.bad ? "er" : "ok"}`} role={said.bad ? "alert" : "status"}>{said.text}</p> };
 }
-type Step = ReturnType<typeof useStep>;
+export type Step = ReturnType<typeof useStep>;
 
 function Text({ label, value, set, hint, locked = false }: { label: string; value: string; set: (value: string) => void; hint?: string; locked?: boolean }) {
   const id = useId();
@@ -34,7 +35,7 @@ function Text({ label, value, set, hint, locked = false }: { label: string; valu
     <input id={id} className="btn" style={box} autoComplete="off" value={value} readOnly={locked} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(event) => set(event.target.value)} />
     {hint && <p className="xs mu" id={`${id}-hint`}>{hint}</p>}</div>;
 }
-const Press = ({ step, act, children, plain = false }: { step: Step; act: () => void; children: ReactNode; plain?: boolean }) =>
+export const Press = ({ step, act, children, plain = false }: { step: Step; act: () => void; children: ReactNode; plain?: boolean }) =>
   <button type="button" className={`btn wrap${plain ? "" : " p"}`} style={button} aria-disabled={step.busy || undefined} onClick={act}>{children}</button>;
 
 function Version({ project, row, after }: { project: string; row: VersionRow; after: () => void }) {
@@ -97,7 +98,7 @@ function SavedModel({ project, changeId, after }: { project: string; changeId: s
       <Press step={step} act={() => void propose()}>{step.busy ? "Proposing…" : "Propose the model"}</Press></>}
     {change?.state === "proposed" && <>
       <p><span className="b">{change.args.name}</span> is proposed and waiting for approval.</p>
-      {mine ? <p className="sm">Send this page&rsquo;s address to another owner or administrator who can change models in this project. You cannot approve your own proposal.</p>
+      {mine ? <p className="sm">Send this page&rsquo;s address to another owner or administrator. They need <Link href={peopleHref(project)}>access to this project</Link> that lets them change models. You cannot approve your own proposal.</p>
         : <><Text label="Reason for your decision" value={reason} set={setReason} locked={step.busy} hint="Stored with your name and the time." />
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}><Press step={step} act={() => decide("approve")}>Approve and save the model</Press><Press step={step} plain act={() => decide("reject")}>Reject</Press></div></>}</>}
     {change?.state === "approved" && <><p>{change.args.name} is approved but not saved yet.</p><Press step={step} act={() => void step.run(() => applyModel(change.id), "The model was saved.")}>Save the model</Press></>}
@@ -124,6 +125,7 @@ export function PackSetup({ project, change }: { project: string; change: string
     <section className="card col" aria-labelledby="setup-h"><h2 className="b" id="setup-h">Set up this project</h2>
       <dl className="kvs sm"><dt>Project</dt><dd className="any">{project}</dd></dl>
       <p role="status" data-state={ready ? "pack-setup.ready" : "pack-setup.open"}>{ready ? "This project can value a round and compare cash." : "Not ready to calculate yet. Complete the steps below."}</p>
+      <p className="sm"><Link href={peopleHref(project)}>Choose who can open this project</Link></p>
       {ready && <Link className="btn p wrap" style={button} href={`/venture-round-pack?${new URLSearchParams({ project })}`}>Open the pack</Link>}</section>
     <section className="card col" aria-labelledby="model-h"><h2 className="b" id="model-h">1. Saved model</h2>
       {setup.models.length > 0 && !change && <p>This project has {setup.models.map((model) => model.name).join(", ")}.</p>}
