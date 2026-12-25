@@ -236,7 +236,7 @@ test("the retained GF-M88 v1 bundle is still accepted for reproduction here (#18
   assert.deepEqual([result.outcome, result.reason], ["inconclusive", "approximate_rerun_runner_differs"], JSON.stringify(result));
 });
 
-test("a GF-M88 result made under protocol v1 still reproduces under v1, though v2 now runs (#1835)", async () => {
+test("a GF-M88 result made under protocol v1 still reproduces under v1, though a later version now runs (#1835)", async () => {
   const records = await gfmHere("GF-M88@v1", "ci/intelligence/fixtures/financial/cases/passed/gfm-admissions/GF-M88.json");
   const report = JSON.parse(new TextDecoder().decode(records.artifact!)) as { experimentVersion: string; protocolSha256: string };
   const { parameters } = (records.manifest as RunManifest).body;
