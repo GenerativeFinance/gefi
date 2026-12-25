@@ -1,0 +1,534 @@
+{
+  "model": "GF-M37",
+  "module": "gefi_quant/follow_on_preferred.py",
+  "producerVersion": "follow-on-preferred-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "follow_on_preferred.py",
+      "old": "day(s[\"exitDate\"], \"exitDate\") <= now",
+      "new": "day(s[\"exitDate\"], \"exitDate\") <= now",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "exit-now",
+      "rule": "an exit is after the decision",
+      "file": "follow_on_preferred.py",
+      "old": "day(s[\"exitDate\"], \"exitDate\") <= now",
+      "new": "day(s[\"exitDate\"], \"exitDate\") < now",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_invalid_inputs",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "scenario-twice",
+      "rule": "a case appears once",
+      "file": "follow_on_preferred.py",
+      "old": "if sid in seen or day(",
+      "new": "if day(",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PreferredLimits.test_names_and_sizes"
+      ]
+    },
+    {
+      "id": "weights",
+      "rule": "weights add up to one",
+      "file": "follow_on_preferred.py",
+      "old": "        raise NumericalError(\"SCENARIO_WEIGHTS_SUM\", \"scenarios\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_invalid_inputs",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "nav",
+      "rule": "the fund value covers cash and value",
+      "file": "follow_on_preferred.py",
+      "old": "if nav < reserve + mark:",
+      "new": "if nav < reserve:",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "nav-equal",
+      "rule": "the fund can hold only cash and this value",
+      "file": "follow_on_preferred.py",
+      "old": "if nav < reserve + mark:",
+      "new": "if nav <= reserve + mark:",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PreferredLimits.test_a_fund_of_only_cash_and_this_company"
+      ]
+    },
+    {
+      "id": "class-limit",
+      "rule": "the number of classes has a limit",
+      "file": "follow_on_preferred.py",
+      "old": "not 1 <= len(existing) <= 9",
+      "new": "not existing",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PreferredLimits.test_names_and_sizes"
+      ]
+    },
+    {
+      "id": "held",
+      "rule": "the fund holds at most the class",
+      "file": "follow_on_preferred.py",
+      "old": "            raise NumericalError(\"FUND_HOLDING_EXCEEDS_CLASS\", \"fundHeldShares\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "held-all",
+      "rule": "the fund can hold a whole class",
+      "file": "follow_on_preferred.py",
+      "old": "if held > shares:",
+      "new": "if held >= shares and held:",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PreferredLimits.test_a_whole_class"
+      ]
+    },
+    {
+      "id": "common",
+      "rule": "the round is preferred",
+      "file": "follow_on_preferred.py",
+      "old": "        raise NumericalError(\"PREFERRED_ROUND_REQUIRED\", \"round.kind\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_invalid_inputs",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_invalid_inputs",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "right-over",
+      "rule": "the right is at most the round",
+      "file": "follow_on_preferred.py",
+      "old": " or right > raised:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_invalid_inputs"
+      ]
+    },
+    {
+      "id": "price",
+      "rule": "the price is that before the round",
+      "file": "follow_on_preferred.py",
+      "old": "price = Fraction(pre_money, pre_shares)",
+      "new": "price = Fraction(pre_money + raised, pre_shares)",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_exits_on_one_day_are_added",
+        "test_follow_on_limits.PreferredLimits.test_a_whole_class",
+        "test_follow_on_limits.PreferredLimits.test_fractional_new_shares_with_a_conversion",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_allocations_nets_and_reserve_depletion",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_dated_irr_and_moic_with_mixed_exit_dates",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_insufficient_reserves_for_competing_needs",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_preference_profile_and_path_sensitivity",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_ranking_and_reserve_constraint_changes_top",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_scenario_regret_and_minimax",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_common_equity_comparison_from_slice_one",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_fractional_round_shares_are_scaled_exactly",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_non_participating_preference_and_conversion",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_participating_capped_hand_values",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_regret_weighted_moic_and_ranks"
+      ]
+    },
+    {
+      "id": "scale",
+      "rule": "all classes use one scale",
+      "file": "follow_on_preferred.py",
+      "old": "str(int(row[\"asConvertedShares\"]) * scale)",
+      "new": "str(int(row[\"asConvertedShares\"]))",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PreferredLimits.test_fractional_new_shares_with_a_conversion"
+      ]
+    },
+    {
+      "id": "owned",
+      "rule": "the share counts new shares",
+      "file": "follow_on_preferred.py",
+      "old": "ownership = (held_total + spend / price) / (pre_shares + new_shares)",
+      "new": "ownership = (held_total + spend / price) / pre_shares",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PreferredLimits.test_a_whole_class",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_fractional_round_shares_are_scaled_exactly",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_non_participating_preference_and_conversion"
+      ]
+    },
+    {
+      "id": "spend-mark",
+      "rule": "new money counts for the limit",
+      "file": "follow_on_preferred.py",
+      "old": "concentration = Fraction(mark + spend, nav) if nav else None\n        reasons",
+      "new": "concentration = Fraction(mark, nav) if nav else None\n        reasons",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_concentration_limit_excludes_one_company",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_concentration_and_reserve_exclusions_are_retained",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "reserve-all",
+      "rule": "all cash can be spent",
+      "file": "follow_on_preferred.py",
+      "old": "        if spend > reserve:",
+      "new": "        if spend >= reserve and spend:",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PreferredLimits.test_no_new_money_breaks_no_limit",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_slice_two_unavailable_waterfall_path",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_concentration_and_reserve_exclusions_are_retained",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_regret_weighted_moic_and_ranks"
+      ]
+    },
+    {
+      "id": "limit-equal",
+      "rule": "the limit itself is allowed",
+      "file": "follow_on_preferred.py",
+      "old": "if spend and (concentration is None or concentration > limit):\n            reasons.append(\"exceeds_concentration_limit\")\n        proceeds",
+      "new": "if spend and (concentration is None or concentration >= limit):\n            reasons.append(\"exceeds_concentration_limit\")\n        proceeds",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_concentration_limit_excludes_one_company",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_concentration_and_reserve_exclusions_are_retained",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "limit-none",
+      "rule": "no new money breaks no limit",
+      "file": "follow_on_preferred.py",
+      "old": "if spend and (concentration is None or concentration > limit):\n            reasons.append(\"exceeds_concentration_limit\")\n        proceeds",
+      "new": "if concentration is None or concentration > limit:\n            reasons.append(\"exceeds_concentration_limit\")\n        proceeds",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PreferredLimits.test_no_new_money_breaks_no_limit"
+      ]
+    },
+    {
+      "id": "new-part",
+      "rule": "new shares earn their part",
+      "file": "follow_on_preferred.py",
+      "old": "p[r[\"classId\"]] * Fraction(spend, raised)",
+      "new": "p[r[\"classId\"]] * Fraction(spend, right or 1)",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PortfolioLimits.test_exits_on_one_day_are_added",
+        "test_follow_on_limits.PreferredLimits.test_fractional_new_shares_with_a_conversion",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_allocations_nets_and_reserve_depletion",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_dated_irr_and_moic_with_mixed_exit_dates",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_insufficient_reserves_for_competing_needs",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_preference_profile_and_path_sensitivity",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_ranking_and_reserve_constraint_changes_top",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_scenario_regret_and_minimax",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_slice_two_unavailable_waterfall_path",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_unavailable_scenario_is_propagated_not_guessed",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_common_equity_comparison_from_slice_one",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_concentration_and_reserve_exclusions_are_retained",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_fractional_round_shares_are_scaled_exactly",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_non_participating_preference_and_conversion",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_participating_capped_hand_values",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_regret_weighted_moic_and_ranks",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_seniority_changes_outcome",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_unavailable_slice_one_comparison_is_explicit"
+      ]
+    },
+    {
+      "id": "regret-sign",
+      "rule": "a regret is the best less this",
+      "file": "follow_on_preferred.py",
+      "old": "_opt(None if best is None or nets[k] is None else best - nets[k])",
+      "new": "_opt(None if best is None or nets[k] is None else nets[k] - best)",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_slice_two_unavailable_waterfall_path",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_concentration_and_reserve_exclusions_are_retained",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_regret_weighted_moic_and_ranks"
+      ]
+    },
+    {
+      "id": "regret-infeasible",
+      "rule": "an excluded choice has no regret",
+      "file": "follow_on_preferred.py",
+      "old": "best is None or nets[k] is None else best - nets[k]",
+      "new": "best is None else best - (p - spend)",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_concentration_and_reserve_exclusions_are_retained",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "moic-basis",
+      "rule": "the multiple includes the old cost",
+      "file": "follow_on_preferred.py",
+      "old": "_opt(p / (basis + spend) if p is not None and basis + spend else None)",
+      "new": "_opt(p / spend if p is not None and spend else None)",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_regret_weighted_moic_and_ranks"
+      ]
+    },
+    {
+      "id": "extra-moic",
+      "rule": "the extra multiple uses the extra proceeds",
+      "file": "follow_on_preferred.py",
+      "old": "(p - none[j]) / spend",
+      "new": "p / spend",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_participating_capped_hand_values",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_regret_weighted_moic_and_ranks"
+      ]
+    },
+    {
+      "id": "effect-sign",
+      "rule": "the effect is preferred less common",
+      "file": "follow_on_preferred.py",
+      "old": "_opt(None if cp is None or p is None else p - cp)",
+      "new": "_opt(None if cp is None or p is None else cp - p)",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_common_equity_comparison_from_slice_one",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "missing-weight",
+      "rule": "a missing value gives no average",
+      "file": "follow_on_preferred.py",
+      "old": "None if any(v[k] is None for v in values) else",
+      "new": "None if all(v[k] is None for v in values) else",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_slice_two_unavailable_waterfall_path",
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_unavailable_scenario_is_propagated_not_guessed"
+      ]
+    },
+    {
+      "id": "rank-low",
+      "rule": "a higher value ranks first",
+      "file": "follow_on_preferred.py",
+      "old": "1 + sum(u > v for u in present)",
+      "new": "1 + sum(u < v for u in present)",
+      "expectedFailingTests": [
+        "test_follow_on_portfolio.PortfolioFollowOnTests.test_slice_two_unavailable_waterfall_path",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_concentration_and_reserve_exclusions_are_retained",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_reference_study_inputs_execute",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_regret_weighted_moic_and_ranks"
+      ]
+    },
+    {
+      "id": "agreement",
+      "rule": "the limits are compared",
+      "file": "follow_on_preferred.py",
+      "old": "== (\"exceeds_concentration_limit\" not in o[\"reasons\"])",
+      "new": "== (not o[\"reasons\"])",
+      "expectedFailingTests": [
+        "test_follow_on_limits.PreferredLimits.test_too_little_cash_is_no_disagreement"
+      ]
+    },
+    {
+      "id": "digest-version",
+      "rule": "the analysis has this version",
+      "file": "follow_on_preferred.py",
+      "old": "        raise NumericalError(\"DIGEST_VERSION\", \"analysisDigest.modelVersion\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_the_analysis"
+      ]
+    },
+    {
+      "id": "digest-changed",
+      "rule": "a changed analysis is refused",
+      "file": "follow_on_preferred.py",
+      "old": "        raise NumericalError(\"DIGEST_INTEGRITY\", \"analysisDigest.digestSha256\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_record_decision_invalid_inputs"
+      ]
+    },
+    {
+      "id": "digest-currency",
+      "rule": "currencies match",
+      "file": "follow_on_preferred.py",
+      "old": "if d[\"currency\"] != c[\"currency\"] or d[\"minorDigits\"] != c[\"minorDigits\"]:",
+      "new": "if d[\"minorDigits\"] != c[\"minorDigits\"]:",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_the_analysis"
+      ]
+    },
+    {
+      "id": "digest-digits",
+      "rule": "units match",
+      "file": "follow_on_preferred.py",
+      "old": "if d[\"currency\"] != c[\"currency\"] or d[\"minorDigits\"] != c[\"minorDigits\"]:",
+      "new": "if d[\"currency\"] != c[\"currency\"]:",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_the_analysis"
+      ]
+    },
+    {
+      "id": "decided-same",
+      "rule": "a decision can be on the same day",
+      "file": "follow_on_preferred.py",
+      "old": "day(decision[\"decidedAt\"], \"decision.decidedAt\") < day",
+      "new": "day(decision[\"decidedAt\"], \"decision.decidedAt\") <= day",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_a_decision_on_the_day_of_the_analysis"
+      ]
+    },
+    {
+      "id": "reason-blank",
+      "rule": "a decision has a reason",
+      "file": "follow_on_preferred.py",
+      "old": "or not rationale.strip() or",
+      "new": "or not rationale or",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_record_decision_invalid_inputs"
+      ]
+    },
+    {
+      "id": "reason-long",
+      "rule": "a reason has a limit",
+      "file": "follow_on_preferred.py",
+      "old": " or len(rationale) > 4000:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_the_length_of_a_reason"
+      ]
+    },
+    {
+      "id": "sequence",
+      "rule": "entries are numbered",
+      "file": "follow_on_preferred.py",
+      "old": "integer(e[\"sequence\"], i + 1, i + 1,",
+      "new": "integer(e[\"sequence\"], 1, 1000,",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_entries_are_numbered"
+      ]
+    },
+    {
+      "id": "rejected-counts",
+      "rule": "a refused entry uses no cash",
+      "file": "follow_on_preferred.py",
+      "old": "        if e[\"status\"] == \"recorded_team_decision\":\n            committed",
+      "new": "        if True:\n            committed",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_a_refused_entry_uses_no_cash"
+      ]
+    },
+    {
+      "id": "same-company",
+      "rule": "earlier money of this company counts",
+      "file": "follow_on_preferred.py",
+      "old": "Fraction(mark + same_company + spend, nav)",
+      "new": "Fraction(mark + spend, nav)",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_too_little_cash_is_named_first",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_record_decision_concentration_includes_prior_commitments"
+      ]
+    },
+    {
+      "id": "other-company",
+      "rule": "money of other companies does not count",
+      "file": "follow_on_preferred.py",
+      "old": "value if identity(e[\"companyId\"], \"ledger.commitment.companyId\") == d[\"companyId\"] else 0",
+      "new": "value",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_money_of_another_company"
+      ]
+    },
+    {
+      "id": "overcommitted",
+      "rule": "the list stays within the cash",
+      "file": "follow_on_preferred.py",
+      "old": "        raise NumericalError(\"LEDGER_OVERCOMMITTED\", \"ledger.commitments\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_record_decision_invalid_inputs"
+      ]
+    },
+    {
+      "id": "remaining-all",
+      "rule": "all cash left can be used",
+      "file": "follow_on_preferred.py",
+      "old": "    if spend > remaining:",
+      "new": "    if spend >= remaining and spend:",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_a_decision_on_the_day_of_the_analysis",
+        "test_follow_on_limits.DecisionLimits.test_a_refused_entry_uses_no_cash",
+        "test_follow_on_limits.DecisionLimits.test_the_length_of_a_reason",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_record_decision_invalid_inputs"
+      ]
+    },
+    {
+      "id": "ledger-limit",
+      "rule": "the limit itself can be reached",
+      "file": "follow_on_preferred.py",
+      "old": "if spend and (concentration is None or concentration > limit):\n        reasons",
+      "new": "if spend and (concentration is None or concentration >= limit):\n        reasons",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_record_decision_concentration_includes_prior_commitments"
+      ]
+    },
+    {
+      "id": "both-reasons",
+      "rule": "too little cash is named first",
+      "file": "follow_on_preferred.py",
+      "old": "\"rejected_insufficient_reserves\"\n              if \"exceeds_remaining_reserves\" in reasons else \"rejected_concentration_limit\"",
+      "new": "\"rejected_concentration_limit\"\n              if \"exceeds_concentration_limit\" in reasons else \"rejected_insufficient_reserves\"",
+      "expectedFailingTests": [
+        "test_follow_on_limits.DecisionLimits.test_too_little_cash_is_named_first"
+      ]
+    },
+    {
+      "id": "after-refused",
+      "rule": "a refused entry leaves the cash",
+      "file": "follow_on_preferred.py",
+      "old": "after = remaining - spend if not reasons else remaining",
+      "new": "after = remaining - spend",
+      "expectedFailingTests": [
+        "test_follow_on_preferred.PreferredFollowOnTests.test_record_decision_and_insufficient_reserves_retained",
+        "test_follow_on_preferred.PreferredFollowOnTests.test_record_decision_concentration_includes_prior_commitments"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "scenario-twice",
+      "nav-equal",
+      "class-limit",
+      "held-all",
+      "scale",
+      "limit-none",
+      "agreement",
+      "digest-version",
+      "digest-currency",
+      "digest-digits",
+      "decided-same",
+      "reason-long",
+      "sequence",
+      "rejected-counts",
+      "other-company",
+      "both-reasons"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_follow_on_preferred",
+      "test_follow_on_portfolio",
+      "test_follow_on_limits"
+    ]
+  }
+}
