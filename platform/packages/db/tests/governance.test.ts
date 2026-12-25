@@ -75,6 +75,23 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             executionState: string;
         }) => r.executionState === 'not_executed')).toBe(true);
     });
+    // #1275: the decision made through the route is sealed in the audit chain, so editing its row afterwards is found.
+    it('names a decision that was edited after it was recorded', async () => {
+        const r = await approved();
+        const [decision] = await db `select id, reason from governance_events where review_id=${r.id} and kind='decision.recorded'`;
+        const [event] = await db `select id, payload from audit_events where payload->>'eventId'=${decision!.id}`;
+        expect(event!.payload.record).toMatchObject({ table: 'governance_events', id: decision!.id });
+        const chain = async () => (await verifyAuditChains(url!)).organizations.find(row => row.organizationId === org)!;
+        const edit = (reason: string) => db.begin(async tx => {
+            await tx `select set_config('session_replication_role', 'replica', true)`;
+            await tx `update governance_events set reason=${reason} where id=${decision!.id}`;
+        });
+        expect((await chain()).ok).toBe(true);
+        await edit('Another reason');
+        try { expect((await chain()).broken).toMatchObject({ reason: 'record_changed', eventId: event!.id }); }
+        finally { await edit(decision!.reason); }
+        expect((await chain()).ok).toBe(true);
+    });
     it('rejects self-review and caller-provided approval/evidence fields', async () => {
         const input = { modelId: model, artifactId: artifact, intendedUse: 'fixture', reviewerIds: [users[1]], reason: 'fixture' };
         expect((await request(0, '/governance/reviews', 'POST', { ...input, reviewerIds: [users[0]] })).status).toBe(403);
