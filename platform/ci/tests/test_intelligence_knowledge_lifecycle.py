@@ -23,7 +23,7 @@ from intelligence.knowledge.release import REVOCATIONS, Signed, Trust, create_ge
 from intelligence.knowledge.store_evidence import StoreEvidence, decision_heads, releases_to_revoke
 from intelligence.knowledge.sync import LocalStore
 from intelligence.store import backup, dedup, metadata, migrate, rights
-from intelligence.store.blobstore import BlobStore, MemoryBucket, record_artifact
+from intelligence.store.blobstore import BlobStore, ManifestEntry, MemoryBucket, record_artifact
 from test_intelligence_knowledge_release import FixtureKey
 from test_intelligence_store_backup import TestOnlyCipher
 
@@ -210,6 +210,52 @@ class Lifecycle(unittest.TestCase):
             writer.evidence("counter-1", "claim-1", "run-4242-b", "line 1", "contradicts")
         self.refused("evidence_unverified", self.release, 3)
 
+    def test_a_source_conflict_counts_when_the_pair_was_already_a_candidate(self):
+        self.serve()
+        for name, first in (("similar", lambda w, n: dedup.propose_similar(w, n, "a b c d", {"run-4242": "a b c d"})),
+                            ("revision", lambda w, n: dedup.record_source(w, n, URL, source.OTHER))):
+            with self.subTest(name), self.batch() as writer:
+                record_artifact(writer, self.blobs, name.encode(), name, "text/plain")
+                first(writer, name)
+                dedup.record_source(writer, name, URL, self.revision)
+            self.assertNotEqual([row[2] for row in dedup.pending(self.store)], ["same_revision_conflict"])
+            self.refused("evidence_unverified", self.release, 2)
+            with self.batch() as writer:
+                dedup.resolve(writer, "run-4242", name, "distinct", decided_by="fixture-person")
+            self.release(2)
+
+    def test_only_the_same_revision_is_a_conflict_with_or_without_a_candidate(self):
+        self.serve()
+        with self.batch() as writer:
+            record_artifact(writer, self.blobs, b"newer", "newer", "text/plain")
+            dedup.record_source(writer, "newer", URL, source.OTHER)
+        self.release(2)  # another revision of the same page waits for a person, but does not dispute this one
+        with self.batch() as writer:  # an import that recorded the source and proposed no candidate
+            record_artifact(writer, self.blobs, b"imported", "imported", "text/plain")
+            writer.execute("INSERT INTO artifact_sources VALUES ('gefi', 'imported', ?, ?)", (dedup.canonical_url(URL), self.revision))
+        self.refused("evidence_unverified", self.release, 3)
+
+    def test_an_artifact_seen_only_at_another_commit_is_not_evidence_for_this_one(self):
+        self.approve()
+        with self.batch() as writer:
+            record_artifact(writer, self.blobs, b"other", "elsewhere", "text/plain")
+            dedup.record_source(writer, "elsewhere", URL + "/z", source.OTHER)
+            writer.evidence("proof-z", "claim-1", "elsewhere", "line 1", "supports")
+            for kind in ("storage", "index", "rag"):
+                rights.decide(writer, "elsewhere", kind, "granted", basis="synthetic", decided_by="fixture-rights-owner")
+        entry = ManifestEntry("gefi", "quarantine", sha(b"other"), 5)
+        self.blobs.approve(entry, decision_receipt="synthetic decision")
+        with self.batch() as writer:
+            writer.storage_state("elsewhere", "approved")
+        self.assertIsNone(self.ledger.evidence("gefi", "proof-z"))
+        with self.batch() as writer:  # the same bytes were also served at this commit
+            dedup.record_source(writer, "elsewhere", URL + "/z", self.revision)
+        self.assertTrue(self.ledger.evidence("gefi", "proof-z").verified)
+
+    def test_a_wrong_signer_does_not_list_good_releases_for_revocation(self):
+        self.serve()
+        self.refused("role_not_authorized", releases_to_revoke, self.ledger, (self.candidate,), POLICY, "nobody")
+
     def test_only_an_asserted_claim_and_supporting_evidence_count(self):
         self.approve()
         with self.batch() as writer:
@@ -266,6 +312,36 @@ class Lifecycle(unittest.TestCase):
         self.refused("rights_history_rollback", self.release, 2, ledger=guarded)
         withdraw(store)
         self.refused("evidence_unverified", self.release, 2, ledger=guarded)
+
+    def test_a_restored_store_cannot_forget_what_speaks_against_a_claim(self):
+        def contradict(store=None):
+            with self.batch(store) as writer:
+                writer.evidence("counter-1", "claim-1", "run-4242", "line 1", "contradicts")
+
+        def retract(store=None):
+            with self.batch(store) as writer:
+                writer.execute("UPDATE claims SET status = 'retracted' WHERE claim_id = 'claim-1'")
+
+        def conflict(store=None):
+            with self.batch(store) as writer:
+                writer.artifact("run-b", "7" * 64, 1, "text/plain")
+                dedup.record_source(writer, "run-b", URL, self.revision)
+
+        self.serve()
+        for change in (contradict, retract, conflict):
+            with self.subTest(change.__name__):
+                store, blobs = self.restored(change)
+                guarded = self.open_ledger(store=store, blobs=blobs, heads=decision_heads(self.store))
+                self.refused("decision_history_rollback", self.release, 2, ledger=guarded)
+                change(store)
+                self.refused("evidence_unverified", self.release, 2, ledger=guarded)
+
+    def test_the_same_bytes_under_a_new_id_do_not_escape_a_lost_decision(self):
+        self.approve()
+        heads = decision_heads(self.store)
+        heads["bytes"][self.entry.sha256] = "first-id"  # the live store knows these bytes under another id
+        resolver = StoreEvidence(self.store, self.blobs, heads=heads)
+        self.refused("decision_history_rollback", resolver, "gefi", "proof-1")
 
     def test_a_restored_ledger_cannot_readmit_revoked_text(self):
         self.serve()

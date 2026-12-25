@@ -35,16 +35,17 @@ Tests use only synthetic principals, evidence and rights receipts.
 
 ## After a restore
 
-A restored copy has forgotten what was decided after its snapshot. Three values, kept outside the files they protect, stop
+A restored copy has forgotten what was decided after its snapshot. These values, kept outside the files they protect, stop
 it from bringing revoked knowledge back:
 
 | Value | Recorded with | Refusal |
 | --- | --- | --- |
-| Latest decision on every right, and withdrawn artifacts | `store_evidence.decision_heads(store)` | `rights_history_rollback` |
+| Latest decision on every right, withdrawn artifacts | `store_evidence.decision_heads(store)` | `rights_history_rollback` |
+| Which bytes have which id, conflicting sources, contradicted claims | the same | `decision_history_rollback` |
 | Last admission event and the digest of all events | `Ledger.head()`, passed as `minimum_head` | `ledger_rollback` |
 | Minimum revocation epoch | the revocation authority | `revocation_rollback` |
 
-Record all three after each decision. Without `minimum_head` the ledger cannot tell an old copy from the current one, and
+Record them after each decision. Without `minimum_head` the ledger cannot tell an old copy from the current one, and
 an old copy would admit revoked text again under a new id. The revocation feed does not catch that, because it names
 candidates and not their text.
 

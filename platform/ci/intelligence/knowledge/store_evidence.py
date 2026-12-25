@@ -8,11 +8,13 @@ The identities come from the store, not from the submission: the claim's revisio
 that wrote the claim, and the evidence's source revision is that of the batch that wrote the artifact.
 
 Provenance that is in conflict is not verified evidence. The reference is unverified when the claim is contested or
-retracted, when any artifact contradicts the claim, when this reference does not support it, or when another artifact
-with different bytes was recorded for the same URL and revision and no person has decided between them.
+retracted, when any artifact contradicts the claim, when this reference does not support it, when the artifact's own
+sources name only other revisions, or when another artifact with different bytes was recorded for the same URL and
+revision and no person has decided between them. A decision on such a pair counts even if it was made for another
+reason, because the store keeps one final decision for each pair.
 
 A restored store has forgotten every decision made after its snapshot, so a right denied since then reads as granted.
-`decision_heads` records the latest decision on each right. The operator keeps it outside the store, next to the
+`decision_heads` records the latest decision on each right, and whatever speaks against an artifact or a claim. The operator keeps it outside the store, next to the
 snapshot identity and the minimum revocation epoch. A store that lacks one of those decisions, or holds a different one
 in its place, is refused with `rights_history_rollback` until the decisions are replayed.
 """
@@ -26,7 +28,9 @@ from ..store.blobstore import BlobError, BlobStore, ManifestEntry
 from ..store.metadata import ProjectStore
 from .admission import REQUIRED_RIGHTS, Candidate, Evidence, Ledger, Policy, Refused
 
-HEADS = "gefi.intel-knowledge.decision-heads.v1"
+HEADS = "gefi.intel-knowledge.decision-heads.v2"
+
+_FIELDS = {"contract", "project", "rights", "withdrawn", "bytes", "same_source", "against"}
 
 
 def _decision(row) -> str:
@@ -44,14 +48,39 @@ def _history(store: ProjectStore, artifact_id: str) -> dict[str, list[tuple]]:
     return history
 
 
+def _same_source(store: ProjectStore, artifact_id: str) -> dict[str, str]:
+    """Other artifacts recorded for the same URL and revision, with a person's decision or `pending`.
+
+    This reads the sources, because a pair that was already a candidate keeps its first reason.
+    """
+    return dict(store.select(
+        "SELECT DISTINCT b.artifact_id, coalesce(d.status, 'pending') FROM artifact_sources a"
+        " JOIN artifact_sources b ON b.project_id = a.project_id AND b.canonical_url = a.canonical_url"
+        " AND b.revision = a.revision AND b.artifact_id <> a.artifact_id"
+        " LEFT JOIN dedup_candidates d ON d.project_id = a.project_id AND d.left_id = min(a.artifact_id, b.artifact_id)"
+        " AND d.right_id = max(a.artifact_id, b.artifact_id)"
+        " WHERE a.project_id = ? AND a.artifact_id = ? ORDER BY b.artifact_id", (artifact_id,)))
+
+
+def _against(store: ProjectStore, claim_id: str, status: str) -> list[str]:
+    rows = store.select("SELECT evidence_id FROM evidence WHERE project_id = ? AND claim_id = ? AND stance = 'contradicts'"
+                        " ORDER BY evidence_id", (claim_id,))
+    return [f"evidence:{row[0]}" for row in rows] + ([f"status:{status}"] if status != "asserted" else [])
+
+
 def decision_heads(store: ProjectStore) -> dict:
-    """The latest decision on every right, and every withdrawn artifact, to keep outside the store."""
-    artifacts = store.select("SELECT artifact_id, storage_state FROM artifacts WHERE project_id = ? ORDER BY artifact_id")
+    """What a restored store must not have forgotten. Keep it outside the store."""
+    claims = store.select("SELECT claim_id, status FROM claims WHERE project_id = ? ORDER BY claim_id")
+    against = {claim_id: _against(store, claim_id, status) for claim_id, status in claims}
+    artifacts = store.select("SELECT artifact_id, storage_state, sha256 FROM artifacts WHERE project_id = ? ORDER BY artifact_id")
     return {"contract": HEADS, "project": store.project_id,
             "rights": {artifact_id: {kind: {"seq": rows[-1][0], "sha256": _decision(rows[-1])}
                                      for kind, rows in _history(store, artifact_id).items()}
-                       for artifact_id, _ in artifacts},
-            "withdrawn": [artifact_id for artifact_id, state in artifacts if state == "withdrawn"]}
+                       for artifact_id, _, _ in artifacts},
+            "bytes": {digest: artifact_id for artifact_id, _, digest in artifacts},
+            "same_source": {artifact_id: sorted(_same_source(store, artifact_id)) for artifact_id, _, _ in artifacts},
+            "against": {claim_id: found for claim_id, found in against.items() if found},
+            "withdrawn": [artifact_id for artifact_id, state, _ in artifacts if state == "withdrawn"]}
 
 
 class StoreEvidence:
@@ -60,12 +89,17 @@ class StoreEvidence:
     def __init__(self, store: ProjectStore, blobs: BlobStore, *, heads: Mapping):
         if store.project_id != blobs.project_id:
             raise Refused("project_mismatch")
-        if (not isinstance(heads, Mapping) or set(heads) != {"contract", "project", "rights", "withdrawn"}
+        if (not isinstance(heads, Mapping) or set(heads) != _FIELDS
                 or heads["contract"] != HEADS or heads["project"] != store.project_id):
             raise Refused("decision_heads_invalid")
         self.store, self.blobs, self.heads = store, blobs, heads
 
-    def _require_not_rolled_back(self, artifact_id, state, history):
+    def _require_not_rolled_back(self, claim_id, status, artifact_id, digest, state, history):
+        # The same bytes under a new id would start without the decisions made about them.
+        if (self.heads["bytes"].get(digest, artifact_id) != artifact_id
+                or not set(self.heads["same_source"].get(artifact_id, ())) <= set(_same_source(self.store, artifact_id))
+                or not set(self.heads["against"].get(claim_id, ())) <= set(_against(self.store, claim_id, status))):
+            raise Refused("decision_history_rollback")
         if artifact_id in self.heads["withdrawn"] and state != "withdrawn":
             raise Refused("rights_history_rollback")
         for kind, head in self.heads["rights"].get(artifact_id, {}).items():
@@ -73,12 +107,10 @@ class StoreEvidence:
             if recorded is None or _decision(recorded) != head["sha256"]:
                 raise Refused("rights_history_rollback")
 
-    def _in_conflict(self, claim_id, artifact_id) -> bool:
-        return bool(self.store.select(
-            "SELECT 1 FROM evidence WHERE project_id = ? AND claim_id = ? AND stance = 'contradicts'", (claim_id,))
-            or self.store.select(
-                "SELECT 1 FROM dedup_candidates WHERE project_id = ? AND ? IN (left_id, right_id)"
-                " AND reason = 'same_revision_conflict' AND status = 'pending'", (artifact_id,)))
+    def _in_conflict(self, claim_id, status, artifact_id, source_revision) -> bool:
+        seen = self.store.select("SELECT revision FROM artifact_sources WHERE project_id = ? AND artifact_id = ?", (artifact_id,))
+        return bool(_against(self.store, claim_id, status) or seen and (source_revision,) not in seen
+                    or "pending" in _same_source(self.store, artifact_id).values())
 
     def __call__(self, project: str, evidence_id: str) -> Evidence | None:
         if project != self.store.project_id:
@@ -95,8 +127,9 @@ class StoreEvidence:
             return None
         claim_id, stance, statement, status, revision, artifact_id, digest, size, state, source_revision = rows[0]
         history = _history(self.store, artifact_id)
-        self._require_not_rolled_back(artifact_id, state, history)
-        if state != "approved" or stance != "supports" or status != "asserted" or self._in_conflict(claim_id, artifact_id):
+        self._require_not_rolled_back(claim_id, status, artifact_id, digest, state, history)
+        if (state != "approved" or stance != "supports"
+                or self._in_conflict(claim_id, status, artifact_id, source_revision)):
             return None
         try:
             body = self.blobs.read(ManifestEntry(project, "approved", digest, size))
@@ -117,6 +150,7 @@ def releases_to_revoke(ledger: Ledger, released: tuple[Candidate, ...], policy: 
     list and decides what to publish. It is not published automatically: a revocation is permanent, and
     `evidence_unverified` can also mean that the blob store did not answer.
     """
+    policy.require("signers", signer)  # a caller's mistake must not read as a reason to revoke everything
     due = {}
     for candidate in released:
         try:
