@@ -289,24 +289,26 @@ class RequiredContainersTests(unittest.TestCase):
 
 class RequiredEntryPointTests(unittest.TestCase):
     """#963 end to end: the lane's own report, written by run.containers(), decides `aggregate.main()`, the command
-    the Platform / Required job runs. Other lanes are synthetic passing reports; the identity is fixed."""
+    the Platform / Required job runs. Other lanes are synthetic passing reports; the identity
+    is fixed, and so is the workflow run, because Required refuses a report from any other run (#1223)."""
 
     IDENTITY = {"revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"}, "dirty": False}
 
-    def required(self, decided, smoke=SMOKE_OK, job=None, drop_report=False):
+    def required(self, decided, smoke=SMOKE_OK, job=None, drop_report=False, producing_run="100"):
         with tempfile.TemporaryDirectory() as directory:
             results = Path(directory)
             with patch.object(run, "RESULTS", results), patch.object(run, "identity", return_value=dict(self.IDENTITY)), \
                     patch.object(aggregate, "RESULTS", results), patch.object(aggregate, "identity", return_value=dict(self.IDENTITY)), \
                     patch.object(containers, "assess", return_value=decided), patch("sys.stdout"), \
                     patch.dict(os.environ, {"CI_CONTAINER_SMOKE_OUTPUT": str(results / "smoke"), "GITHUB_SHA": "candidate",
-                                            "CI_VALIDATION_TIER": "pr"}):
+                                            "CI_VALIDATION_TIER": "pr", "GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "1",
+                                            "GITHUB_JOB": "synthetic"}):
                 os.environ.pop("GITHUB_STEP_SUMMARY", None)
                 lane_code = run.containers(event="pull_request", smoke=smoke)
                 from test_runner import passing_reports
                 for lane, report in passing_reports(required_lanes("pr")).items():
                     if lane != "containers":
-                        (results / f"{lane}.json").write_text(json.dumps(report))
+                        (results / f"{lane}.json").write_text(json.dumps({**report, "producer": {**run.producer(), "run_id": producing_run}}))
                 if drop_report:
                     (results / "containers.json").unlink()
                 jobs = {lane: {"result": "success"} for lane in required_lanes("pr")}
@@ -320,6 +322,11 @@ class RequiredEntryPointTests(unittest.TestCase):
     AFFECTED = {"affected": True, "images": {"web": ["platform/apps/web/x.ts"]}, "changed_paths": 1,
                 "reason": "affected: 1 of 1 changed paths reach web"}
     UNAFFECTED = {"affected": False, "images": {}, "changed_paths": 2, "reason": "not affected: 0 of 2 changed paths in any Docker context"}
+
+    def test_passing_reports_of_another_run_fail_required(self):
+        _, code, required, check = self.required(self.UNAFFECTED, producing_run="99")
+        self.assertEqual((code, required["status"], check["status"]), (1, "failed", "passed"))
+        self.assertEqual({item["reason"] for item in required["checks"] if item["status"] == "failed"}, {"foreign_run"})
 
     def test_affected_build_failure_fails_required_with_the_smoke_as_first_failure(self):
         lane_code, code, required, check = self.required(self.AFFECTED, smoke=SMOKE_FAIL)
