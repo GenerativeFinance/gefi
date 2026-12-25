@@ -4,9 +4,10 @@
  * options and counts are computed from the register rows, so nothing here is typed by hand.
  */
 import { CI_EVIDENCE_STATES, statusMapping, type CiEvidenceState } from "@gefi/schemas";
-import { countBy, describeCatalogueQuery, filterInventory, type CatalogueQuery, type InventoryEntry } from "../site/inventory.ts";
+import { countBy, describeCatalogueQuery, filterInventory, findEntry, type CatalogueQuery, type InventoryEntry } from "../site/inventory.ts";
 import { MODEL_EVIDENCE_REGISTER } from "../site/model-evidence.ts";
 import { definitions, families, filterDefinitions } from "./catalogue.ts";
+import { MODEL_AVAILABILITY, modelAvailability, type ModelAvailability } from "./model-results.ts";
 
 const stateBySlug = new Map(MODEL_EVIDENCE_REGISTER.models.map((row) => [row.slug, row.evidenceState as CiEvidenceState]));
 
@@ -67,9 +68,13 @@ export function describePublicCatalogue(query: PublicCatalogueQuery, matches: nu
 
 /* Workspace catalogue ---------------------------------------------------------------------------- */
 
-/** An unknown evidence value matches nothing; it never falls back to every row. */
-export function filterDefinitionsByEvidence(query: string, family: string, evidence: string) {
-  return filterDefinitions(query, family).filter((model) => !evidence || evidenceStateOf(model.slug) === evidence);
+/** The name and address the public list uses for a definition, searched beside the register's own. */
+const publicNames = (slug: string) => { const entry = findEntry(slug); return entry ? [entry.name, entry.slug] : []; };
+
+/** An unknown evidence or availability value matches nothing; it never falls back to every row. */
+export function filterDefinitionsByEvidence(query: string, family: string, evidence: string, availability = "") {
+  return filterDefinitions(query, family, publicNames).filter((model) => (!evidence || evidenceStateOf(model.slug) === evidence)
+    && (!availability || modelAvailability(model.slug) === availability));
 }
 
 /** Options for the evidence filter; the counts cover the whole catalogue and add up to it. */
@@ -77,18 +82,26 @@ export const workspaceEvidenceOptions = () => EVIDENCE_FILTERS.map((state) => ({
   value: state, label: evidenceStateLabel(state), count: definitions.filter((model) => evidenceStateOf(model.slug) === state).length,
 }));
 
+export const isAvailabilityFilter = (value: string): value is ModelAvailability => Object.hasOwn(MODEL_AVAILABILITY, value);
+
+/** How many definitions can be calculated, read as recorded results, or read as a specification only. Adds up to the catalogue. */
+export const workspaceAvailabilityOptions = () => (Object.keys(MODEL_AVAILABILITY) as ModelAvailability[]).map((value) => ({
+  value, label: MODEL_AVAILABILITY[value], count: definitions.filter((model) => modelAvailability(model.slug) === value).length,
+}));
+
 const QUERY_LIMIT = 120;
 type RawParams = Readonly<Record<string, string | string[] | undefined>>;
-export type CatalogueFilters = Readonly<{ q: string; family: string; evidence: string }>;
+export type CatalogueFilters = Readonly<{ q: string; family: string; evidence: string; availability: string }>;
 
 /** The catalogue filters an address carries. Unknown, repeated and overlong values are dropped. */
 export function readCatalogueFilters(params: RawParams): CatalogueFilters {
   const one = (key: string) => { const value = params[key]; return typeof value === "string" ? value : ""; };
-  const q = one("q").trim(), family = one("family"), evidence = one("evidence");
+  const q = one("q").trim(), family = one("family"), evidence = one("evidence"), availability = one("availability");
   return {
     q: q.length <= QUERY_LIMIT ? q : "",
     family: families.includes(family) ? family : "",
     evidence: isEvidenceFilter(evidence) ? evidence : "",
+    availability: isAvailabilityFilter(availability) ? availability : "",
   };
 }
 
@@ -107,6 +120,7 @@ export function catalogueReturn(params: RawParams) {
     filters.q && `search “${filters.q}”`,
     filters.family && `category “${filters.family}”`,
     filters.evidence && `evidence “${evidenceStateLabel(filters.evidence as CiEvidenceState)}”`,
+    filters.availability && `availability “${MODEL_AVAILABILITY[filters.availability as ModelAvailability]}”`,
   ].filter(Boolean) as string[];
   return { href: withFilters("/models", filters), kept };
 }

@@ -1,0 +1,116 @@
+/* The report of one run (G02-S13). Paper colours, page size and footer are in m8.css beside html.print-local-report. */
+.report {
+  gap: 16px;
+}
+
+.report :global(.tbl) th,
+.report :global(.ks),
+.report :global(.chip) {
+  font-size: 12px;
+}
+
+.report h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.report figure {
+  margin: 0;
+}
+
+.report :global(.tbl) tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+/* Smaller than the page's own title at every width. */
+.title {
+  font-size: 20px;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+}
+
+@media (max-width: 700px) {
+  .title {
+    font-size: 18px;
+  }
+}
+
+.result {
+  font-size: 15px;
+}
+
+.facts dt {
+  align-self: center;
+}
+
+/* Beside the 44 px field. On a phone the label stands above it. */
+@media (min-width: 701px) {
+  .facts dt:first-child {
+    align-self: start;
+    line-height: 44px;
+  }
+}
+
+.prepared {
+  background: var(--bg);
+  border: 1px solid var(--control-border, var(--ln2));
+  border-radius: var(--rc);
+  min-height: 44px;
+  padding: 0 12px;
+  width: min(100%, 28rem);
+}
+
+/* All 24 months stay on the page without pushing the rest of the report away; the box scrolls and prints in full. */
+.monthly {
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.monthly thead th {
+  position: sticky;
+  top: 0;
+}
+
+@media print {
+  .title {
+    font-size: 17pt;
+  }
+
+  .whole,
+  .report :global(.tw):not(.monthly) {
+    break-inside: avoid;
+  }
+
+  .facts dt:first-child {
+    line-height: inherit;
+  }
+
+  /* An empty line can be filled in by hand. */
+  .prepared {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    border-radius: 0;
+    min-height: 0;
+    padding: 0 0 2pt;
+  }
+
+  .prepared::placeholder {
+    color: transparent;
+  }
+
+  /* The reader may print while the cursor is still in the field. */
+  .report .prepared {
+    caret-color: transparent;
+    outline: 0;
+  }
+
+  .monthly {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .monthly thead th {
+    position: static;
+  }
+}

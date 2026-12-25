@@ -59,7 +59,7 @@ function DocumentBody({document:verified}:{document:VerifiedDocument}){
       {d.capability==='board-lp-report-generator'&&<ReportTotals document={verified}/>}
       <p className="sm mu">Saved source version. The service does not report whether this is the latest report. Review status applies to this exact revision; it does not establish financial approval, legal sufficiency or a full-workload proof.</p>
       <details><summary>Document identity and source-version bindings</summary><dl className="kvs"><dt>Model versions</dt><dd>{[...new Set(d.sources.map(s=>text(s.manifest.body.parameters.producerVersion)??s.manifest.body.modelVersionId))].join(' · ')}</dd>
-        <dt>Document identity</dt><dd className="mono any">{d.id}</dd><dt>Saved record SHA-256</dt><dd className="mono xs any">{d.digest}</dd>
+        <dt>Document reference</dt><dd className="mono any">{d.id}</dd><dt>Saved record SHA-256</dt><dd className="mono xs any">{d.digest}</dd>
         {text(d.specific.investorScope)&&<><dt>Investor scope</dt><dd>{text(d.specific.investorScope)}</dd></>}
         {text(d.specific.markSnapshotId)&&<><dt>Mark snapshot</dt><dd>{text(d.specific.markSnapshotId)}</dd></>}
         {text(parameters.currentVersionId)&&<><dt>Current source version</dt><dd>{text(parameters.currentVersionId)}</dd><dt>Approved comparative source</dt><dd>{text(parameters.priorVersionId)??'not reported'}</dd></>}
@@ -109,11 +109,11 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
       if(next.projectId&&!current.projectIds.includes(next.projectId))throw new DocumentError(403,'project_permission_required');
       if(next.draftId&&!z.uuid().safeParse(next.draftId).success)throw new DocumentError(400,'invalid_document_identity');
       setScope(next);setDraftInput(next.draftId);
-      if(!next.projectId){setNotice(current.projectIds.length?'Choose an authorized project.':'This session has no authorized projects.');return;}
+      if(!next.projectId){setNotice(current.projectIds.length?'Choose a project under “I have a document reference”.':'This session has no authorized projects.');return;}
       const results=await Promise.allSettled([documentCall('attempts?projectId='+encodeURIComponent(next.projectId),operation.signal),next.draftId?documentCall('drafts/'+encodeURIComponent(next.draftId),operation.signal):Promise.resolve(null)]);
       if(!operation.current())return;
       if(results[0].status==='fulfilled')setAttempts(attemptsResponse.parse(results[0].value));
-      else setNotice('Attempt history is unavailable. A document can still be opened by its saved identity.');
+      else setNotice('Attempt history is unavailable. A document can still be opened by its reference.');
       if(results[1].status==='rejected')throw results[1].reason;
       if(results[1].value!==null){const verified=await verifyDocument(results[1].value,{id:next.draftId,projectId:next.projectId,organizationId:current.organizationId});if(operation.current())setLoaded(verified);}
     }catch(error){if(operation.current()){setLoaded(null);setIssue(documentRecovery(error));if(error instanceof DocumentError&&[401,403].includes(error.status)){setAccess(null);setAttempts([]);setRequestText('');setReason('');}}}
@@ -130,7 +130,7 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
     return()=>{selection.clear();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',clear);window.removeEventListener('pageshow',restore);window.removeEventListener('popstate',restoreSelection);};
   },[refresh]);
   useEffect(()=>{if(loaded&&focusedDocument.current!==loaded.data.id){const heading=document.getElementById('document-heading');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});focusedDocument.current=loaded.data.id;}},[loaded]);
-  const open=(event:FormEvent)=>{event.preventDefault();if(!z.uuid().safeParse(draftInput).success){setFieldError('Enter the complete saved document UUID.');draftField.current?.focus();return;}const next={projectId:scope.projectId,draftId:draftInput};updateUrl(next);void refresh(next);};
+  const open=(event:FormEvent)=>{event.preventDefault();if(!z.uuid().safeParse(draftInput).success){setFieldError('Enter the complete document reference: 36 characters, with its hyphens.');draftField.current?.focus();return;}const next={projectId:scope.projectId,draftId:draftInput};updateUrl(next);void refresh(next);};
 
   async function act(kind:'review'|'export',decision?:'approve'|'reject'){
     if(!loaded||!access||mutation.current)return;
@@ -170,14 +170,16 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
   }
 
   return <div className={`col ${styles.workflow}`}>
-    <details className="card col" open={!loaded}><summary>{loaded?'Change saved document selection':'Open a saved document'}</summary><h2 id="open-document">Open a saved document</h2>
-      <p className="sm mu">Use a document identity returned by the authorized model workflow. This service currently lists attempts without their document links; it does not provide a latest-report index.</p>
+    {!loaded&&!scope.draftId&&<section className="card col" aria-labelledby="open-document"><h2 id="open-document">Open a saved document</h2>
+      <p>Your organization’s model workflow saves each document and returns a reference for it. You need that reference to open a document here. This service lists attempts without links to their documents, and it has no list of the latest reports.</p>
+      <p>No reference? <Link href="/reports#report-builder">Build a report of a demo run</Link> on the Reports page.</p></section>}
+    <details className="card col" open={!loaded&&!!(scope.projectId||scope.draftId)}><summary>{loaded?'Change saved document selection':'I have a document reference'}</summary>
       <form onSubmit={open} noValidate className={styles.openForm}><label className="col">Project<select className="btn" value={scope.projectId} disabled={!access||!!busy} onChange={event=>{const next={projectId:event.target.value,draftId:''};setScope(next);setDraftInput('');setReason('');setRequestText('');updateUrl(next);void refresh(next);}}><option value="">Choose a project</option>{access?.projectIds.map(id=><option key={id} value={id}>{id}</option>)}</select></label>
-        <label className="col">Saved document identity<input className="btn" ref={draftField} value={draftInput} onChange={event=>setDraftInput(event.target.value)} disabled={!access||!scope.projectId||!!busy} autoComplete="off" spellCheck={false} aria-describedby="document-form-feedback"/></label>
+        <label className="col">Document reference<input className="btn" ref={draftField} value={draftInput} onChange={event=>setDraftInput(event.target.value)} disabled={!access||!scope.projectId||!!busy} autoComplete="off" spellCheck={false} aria-describedby="document-form-feedback"/></label>
         <button className="btn p" disabled={!access||!scope.projectId||!!busy}>Open document</button>
       </form>
     </details><p id="document-form-feedback" ref={feedback} tabIndex={-1} className="sm any" role="status">{fieldError||busy||notice}</p>
-    <div><button className="btn" type="button" onClick={()=>void refresh()} disabled={!!busy}>Check access and sources again</button></div>
+    <div><button className="btn" type="button" onClick={()=>{if(!busy)void refresh();}} aria-disabled={!!busy}>Check access and sources again</button></div>
     {issue&&<section className="call wa col" role="alert"><h2>{issue.title}</h2><p>{issue.detail}</p><p><Link href="/workspace/access">Workspace access</Link></p></section>}
     {loaded&&<><DocumentBody document={loaded}/>{loaded.data.capability==='ic-credit-memo-generator'&&access&&<MemoRevisionComparison key={loaded.data.id} document={loaded} tenantId={access.organizationId} refresh={()=>void refresh()}/>}<section className="card col" aria-labelledby="document-review"><h2 id="document-review">Review this exact revision</h2><p className="sm mu">Only an authorized reviewer independent of the author can record a decision. After an interrupted request, reload before retrying: a server event may already exist. This reader does not assign a financial or legal approval.</p>
       <label className="col">Decision reason<textarea className="btn" ref={reasonField} value={reason} maxLength={2048} onChange={event=>setReason(event.target.value)} aria-describedby="document-form-feedback"/></label>

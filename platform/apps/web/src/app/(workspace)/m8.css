@@ -304,4 +304,18 @@
 @media print {
   html.print-local-report .app :not([data-testid=local-report]):not([data-testid=local-report] *):not(:has([data-testid=local-report])) { display: none !important; }
   html.print-local-report .app, html.print-local-report .app :has([data-testid=local-report]) { display: block !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; position: static !important; width: auto !important; min-height: 0 !important; }
+  /* On paper: dark text on white, every table at full height and width, and no row, tile or chart cut by a page break. */
+  html.print-local-report, html.print-local-report body, html.print-local-report .app { background: #fff !important; }
+  html.print-local-report [data-testid=local-report] { --bg: #fff; --s1: #fff; --s2: #fff; --s3: #f1f2f6; --ln: #b9bdc9; --ln2: #8b90a0; --control-border: #8b90a0; --tx: #111; --mu: #333a4d; --mu2: #333a4d; --prit: #2f2a8c; --pris: #fff; --pl: #333a4d; --pls: #fff; --ok: #11663a; --oks: #fff; --wa: #7a4a00; --was: #fff; --bad: #a31d1d; --bads: #fff; --inf: #1c4a8c; --infs: #fff; --sim: #0b5c6b; --sims: #fff; --series-1: #4536c9; --series-2: #11663a; --series-3: #8a5200; --series-4: #a3244f; page: local-report; display: block; border: 0; padding: 0 1px; color: var(--tx); font-size: 10pt; }
+  html.print-local-report [data-testid=local-report] > * + * { margin-top: 11pt; }
+  html.print-local-report [data-testid=local-report] .chip { border: 1px solid currentColor; }
+  html.print-local-report [data-testid=local-report] .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.print-local-report [data-testid=local-report] .tw { overflow: visible; border-radius: 0; }
+  html.print-local-report [data-testid=local-report] .tbl { min-width: 0; font-size: 9pt; }
+  html.print-local-report [data-testid=local-report] .tbl :is(th, td) { padding: 3.5pt 6pt; }
+  html.print-local-report [data-testid=local-report] thead { display: table-header-group; }
+  html.print-local-report [data-testid=local-report] :is(tr, .kpi, svg) { break-inside: avoid; }
+  html.print-local-report [data-testid=local-report] svg[role=img] { max-height: 60mm; }
+  html.print-local-report [data-testid=local-report] :is(h2, h3, caption) { break-after: avoid; }
+  @page local-report { margin: 14mm 12mm 16mm; @top-left { content: none; } @bottom-left { content: "Synthetic demo data \00B7  not reviewed"; font-size: 8pt; } @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; } }
 }

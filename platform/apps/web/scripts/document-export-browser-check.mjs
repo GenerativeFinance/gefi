@@ -112,8 +112,10 @@ try {
       assert.doesNotMatch(await alert.innerText(), /received|disclosed/i, "a failed binding is not a claim about another person");
       assert.equal(downloads.length, 2, "no file for a package that fails its binding");
       assert.equal(await section.count(), 0, "the document is cleared until it is opened again");
-      await page.getByRole("button", { name: "Check access and sources again" }).click();
+      const again = page.getByRole("button", { name: "Check access and sources again" });
+      await again.press("Enter");
       await button.waitFor();
+      assert.ok(await again.evaluate((node) => node === document.activeElement), "focus stays on the pressed button while and after the page checks again");
     }
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

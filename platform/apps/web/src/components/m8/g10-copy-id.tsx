@@ -15,6 +15,6 @@ export function CopyId({ value, label = "Run ID" }: { value: string; label?: str
         setStatus(`Could not copy. Select ${value} and copy it.`);
       }
     }}>Copy ID</button>
-    <span className="xs mu" role="status" aria-live="polite" data-g10-copy-status>{status}</span>
+    <span className="sm mu" role="status" aria-live="polite" data-g10-copy-status>{status}</span>
   </span>;
 }

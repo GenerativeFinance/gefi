@@ -10,7 +10,8 @@ import {
 } from "@gefi/schemas/domain/personal-workspace";
 import { PEOPLE, personalOwner, startPersonalOwner, summarize } from "../../../scripts/fixtures/personal-owner.mjs";
 import {
-  NOTICE_IN_STEP, NOTICE_TEXT, PERSONAL_API, SCOPE_LINE, UNAVAILABLE_TITLE, addressedRun, createWorkspace, firstNegativeText,
+  ABOUT_TEXT, NOTICE_IN_STEP, NOTICE_TEXT, PERSONAL_API, REPORT_SOURCE_TEXT, SCOPE_LINE, UNAVAILABLE_TITLE, VIEW_NAMES, addressedRun, askingAgainCanHelp,
+  checkedAgainText, closedReason, closedRefusal, closedTitle, createWorkspace, firstNegativeText, personalView,
   inputRows, listRuns, notOfferedReason, personalKeys, personalOutcome, readRun, readRunVersion, readWorkspace, runHref,
   runwayText, sameResult, saveRun, saveRunRequest, savedAtText, savedLabel, signInHref, usdAmount, versionDifference,
 } from "./personal-workspace.ts";
@@ -83,6 +84,86 @@ test("state mapping: what each answer means for the page", () => {
   }
   assert.match(UNAVAILABLE_TITLE, /not available on this deployment/);
   assert.match(notOfferedReason(403, "something_new"), /answer 403/);
+});
+
+/** The access question answered with a status and a code, as the page gets it. */
+const asked = (status, code) => personalOutcome("workspace", status, code);
+/** A deployment's standing answers. They stay the same however often the question is asked. */
+const STANDING = [[409, "authenticated_mode_required"], [503, "personal_workspace_unavailable"], [403, "personal_workspace_not_offered"],
+  [403, "workspace_limit_reached"], [503, "runtime_not_configured"], [404, ""], [403, ""], [403, "membership_required"], [409, ""]];
+/** No answer, or one that says nothing about the offer. */
+const NOT_ANSWERED = [asked(503, "control_api_unavailable"), asked(503, ""), asked(503, "something_new"), asked(500, ""), asked(502, ""), asked(504, ""),
+  asked(429, ""), { kind: "unconfirmed", status: null, reason: "My workspace could not be read just now. Nothing is shown rather than something out of date." }];
+
+test("title, reason and Check again agree: a service that did not answer is not called unavailable, and a standing answer is not worded as an outage", () => {
+  for (const [status, code] of STANDING) {
+    const refusal = asked(status, code), at = `${status} ${code}`;
+    assert.equal(closedRefusal(refusal), refusal, at);
+    assert.equal(askingAgainCanHelp(refusal), false, at);
+    for (const view of ["runs", "run", "save"]) assert.equal(closedTitle(refusal, view), UNAVAILABLE_TITLE, at);
+    // A person who came for a report is told about reports.
+    assert.equal(closedTitle(refusal, "report"), "Private reports are not available on this deployment", at);
+    assert.equal(closedReason(refusal), notOfferedReason(status, code), at);
+    assert.doesNotMatch(closedReason(refusal), /did not answer|just now|could not/, at);
+  }
+  for (const refusal of NOT_ANSWERED) {
+    const at = JSON.stringify(refusal);
+    assert.equal(askingAgainCanHelp(refusal), true, at);
+    for (const view of Object.keys(VIEW_NAMES)) assert.equal(closedTitle(refusal, view), "My workspace could not be checked", at);
+    assert.match(closedReason(refusal), /did not answer|could not/, at);
+    assert.doesNotMatch(closedReason(refusal), /does not offer|not switched on|not available/, at);
+  }
+  // A 503 that names no reason decided nothing about the offer, so it is not reported as "does not offer".
+  assert.equal(notOfferedReason(503, ""), "The workspace service could not answer just now.");
+  // Every code of the contract is on one side or the other, or is not a refusal of the whole page.
+  for (const [code, status] of Object.entries(PERSONAL_ERRORS)) {
+    const refusal = closedRefusal(asked(status, code));
+    if (refusal) assert.equal(closedTitle(refusal, "runs") === UNAVAILABLE_TITLE, !askingAgainCanHelp(refusal), code);
+  }
+  for (const access of [null, { kind: "ok" }, { kind: "signed_out" }, { kind: "first_visit" }]) assert.equal(closedRefusal(access), null);
+});
+
+test("what Check again announces comes from the answer, differs for each kind of answer, and never says saved", () => {
+  const said = [{ kind: "ok" }, { kind: "first_visit" }, { kind: "signed_out" }, { kind: "not_found" }, ...STANDING.slice(0, 5).map(([status, code]) => asked(status, code)),
+    asked(503, "control_api_unavailable"), asked(503, ""), asked(500, "")].map(checkedAgainText);
+  assert.equal(new Set(said).size, said.length);
+  for (const text of said) {
+    assert.match(text, /^Checked again\. [A-Z].*\.$/);
+    assert.doesNotMatch(text, /saved/i);
+  }
+  assert.equal(checkedAgainText(asked(503, "control_api_unavailable")), "Checked again. The workspace service still did not answer.");
+  assert.equal(checkedAgainText(asked(403, "personal_workspace_not_offered")), "Checked again. Personal workspaces are not switched on for this deployment.");
+});
+
+test("an address asks for one view, and each view has its own heading and tab name", () => {
+  assert.equal(personalView({}), "runs");
+  assert.equal(personalView({ step: "save" }), "save");
+  assert.equal(personalView({ view: "report" }), "report");
+  assert.equal(personalView({ run: "RUN-0001", version: "1" }), "run");
+  assert.equal(personalView({ run: "someone" }), "run");
+  assert.equal(personalView({ version: "1" }), "run");
+  // A run in the address of a report only preselects it; the save step wins over both.
+  assert.equal(personalView({ view: "report", run: "RUN-0001", version: "1" }), "report");
+  assert.equal(personalView({ step: "save", view: "report", run: "RUN-0001" }), "save");
+  // Anything else is the list, never an empty page.
+  assert.equal(personalView({ step: "report", view: "save" }), "runs");
+  const names = Object.values(VIEW_NAMES);
+  assert.equal(names.length, 4);
+  for (const part of ["heading", "title"]) assert.equal(new Set(names.map((name) => name[part])).size, 4, part);
+  for (const { heading, title } of names) {
+    assert.match(heading, /My workspace$/);
+    assert.match(title, /My workspace$/);
+    assert.doesNotMatch(heading + title, /Saved to/);
+  }
+  assert.match(VIEW_NAMES.report.heading + VIEW_NAMES.report.title, /^Reports.*Reports/);
+});
+
+test("every state can say what the space is, who can open it and what a report is made from, without a figure or a saved label", () => {
+  assert.equal(ABOUT_TEXT.length, 2);
+  assert.match(ABOUT_TEXT[0], /private space.*runs you save.*reports/);
+  assert.match(ABOUT_TEXT[1], /^Only you can open it\./);
+  assert.match(REPORT_SOURCE_TEXT, /report.*from a run you saved/);
+  for (const text of [...ABOUT_TEXT, REPORT_SOURCE_TEXT]) assert.doesNotMatch(text, /\d|month|Saved to/);
 });
 
 test("a retry reuses the request key; a different request gets its own; the key is stored before anything is sent", async () => {

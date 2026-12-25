@@ -66,10 +66,17 @@ try {
 
     // S08 specification with recorded reference outputs: points to them, never claims none exist.
     await page.goto(base + "/models/vc-method-valuation/results");
-    await page.getByRole("heading", { name: "Recorded reference outputs, no run results" }).waitFor();
-    assert.doesNotMatch(await page.locator("main").innerText(), /none exist/);
+    await page.getByRole("heading", { name: "Recorded valuation cases · no run of yours" }).waitFor();
+    assert.doesNotMatch(await page.locator("main").innerText(), /none exist|no result\b|nothing has been run/i);
+    assert.equal(await page.locator("main [data-result-kind]").first().textContent(), "Research specification");
     assert.equal(await page.getByRole("link", { name: "Open the recorded valuation cases" }).getAttribute("href"), "/models/vc-method-valuation#vc-result-heading");
     await reflows(page);
+    // A registered study with its own page is one link away, and the model page's button says so before it is opened.
+    await page.goto(base + "/models/multifactor-ranking-engine");
+    await page.getByRole("link", { name: "Model results: Recorded ranking study · no run of yours" }).click();
+    await page.getByRole("heading", { name: "Recorded ranking study · no run of yours" }).waitFor();
+    await page.getByRole("link", { name: "Open the recorded ranking study" }).click();
+    await page.waitForURL("**/evaluation/ranking-backtest#ranking-outcome");
     row.reference = "recorded outputs link";
 
     // S08 run not resolved: alert, focus on its heading, nothing substituted.

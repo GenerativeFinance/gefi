@@ -1,4 +1,4 @@
-// #108 scenario comparison report on /reports. Success: the builder cites the base and comparison
+// #108 scenario comparison report on /reports, the type the builder starts on. Success: the builder cites the base and comparison
 // runs selected on the page at pinned model, assumption and origin versions, generates a preview with
 // the comparison headline and changed inputs, downloads it and prints it. Failure and recovery:
 // changing the page selection marks the preview stale and withholds the download until the draft is
@@ -35,7 +35,8 @@ try {
     await page.goto(base + "/reports?run=RUN-2291&compare=RUN-2292");
     await rb.scrollIntoViewIfNeeded();
 
-    // Choose the template with the keyboard: it cites the pair selected above, in order.
+    // The template is chosen already and cites the pair selected above, in order. Choosing it with the keyboard restarts it.
+    assert.equal(await scenarioRadio.isChecked(), true);
     assert.match(await text(scenarioRadio.locator("xpath=..")), /RUN-2291 against RUN-2292, the runs selected above/);
     await press(scenarioRadio, "Space");
     assert.equal(await scenarioRadio.isChecked(), true);
@@ -59,11 +60,15 @@ try {
     assert.equal(await active(), "rb-preview", "focus moves to the preview heading");
     const comparison = await text(rb.getByTestId("rb-comparison"));
     assert.match(comparison, /^Base RUN-2291 closes Dec 2028 USD 2,643,025 higher than comparison RUN-2292\. Closing-cash difference USD 2,643,025 Convention base closing cash minus comparison closing cash, Dec 2028, USD/);
-    assert.match(comparison, /Changed inputs Revenue growth: 6% per month → 2% per month$/);
+    assert.match(comparison, /Changed inputs Revenue growth: Base 6% per month · Comparison 2% per month$/);
+    // Each run's own result, and the one-dollar rounding difference said once where the two readings meet.
+    assert.match(await text(rb.getByTestId("rb-results")),
+      /^Result Base · RUN-2291 Comparison · RUN-2292 Closing cash, Dec 2028 \(USD\) 1,196,313 −1,446,713 Runway \(full months\) 24\+ 19 First month below zero None through Dec 2028 Aug 2028$/);
     const preview = await text(rb.getByTestId("rb-preview"));
     // Each cited run keeps its role in the preview and its print, not only in the builder.
     assert.match(preview, /Base RUN-2291 · Cash-flow run · MDL-0007 v1\.3 · ASM-0007 v4 · demo fixture/);
     assert.match(preview, /Comparison RUN-2292 · Cash-flow run · MDL-0007 v1\.3 · ASM-0007 v4 \+ A-03 override · demo fixture/);
+    assert.equal(preview.split("Subtracting the two rounded closing figures gives +2,643,026 USD instead.").length, 2, "one rounding note");
     const [file] = await Promise.all([page.waitForEvent("download"), press(download)]);
     const saved = `${output}/scenario-comparison-${width}.json`;
     await file.saveAs(saved);
@@ -73,12 +78,16 @@ try {
     assert.equal(json.comparison.comparison, "RUN-2292");
     assert.deepEqual(json.comparison.changedInputs.map((c) => c.id), ["A-03"]);
     assert.equal(typeof json.comparison.closingDifferenceUsd, "number");
+    assert.deepEqual(json.comparison.runs.map((r) => [r.runId, Math.round(r.closingUsd), r.runwayMonths, r.firstMonthBelowZero]),
+      [["RUN-2291", 1196313, "24+", null], ["RUN-2292", -1446713, "19", "Aug 2028"]]);
 
     // Reload: the same address rebuilds the same pinned runs and period.
     const pinned = () => rb.getByTestId("rb-preview").locator("dl dt").evaluateAll((terms) =>
       Object.fromEntries(terms.filter((term) => ["Period", "Sources"].includes(term.textContent)).map((term) => [term.textContent, term.nextElementSibling.textContent])));
     const beforeReload = await pinned();
     assert.match(beforeReload.Period, /Monthly horizon of the two cited runs/);
+    assert.equal(beforeReload.Period, json.period, "the file and the preview state the same period");
+    assert.match(json.period, /^Jan 2027–Dec 2028 \(24 periods\) · /);
     await page.reload();
     await rb.scrollIntoViewIfNeeded();
     await press(scenarioRadio, "Space");
@@ -105,6 +114,7 @@ try {
     const restart = rb.getByRole("button", { name: "Start a comparison of DEMO-UPSIDE-08 against RUN-2292" });
     await press(restart);
     assert.equal(await exportState(), "blocked", "the restarted draft needs its purpose again");
+    assert.match(await text(rb.getByTestId("rb-export")), /Still needed: a purpose\.$/);
     assert.equal(await rb.getByTestId("rb-selection-moved").count(), 0);
     assert.match(await text(rb.getByTestId("rb-sources").locator('[data-source="DEMO-UPSIDE-08"]')), /^Base DEMO-UPSIDE-08/);
     await rb.getByLabel("Purpose (required)").fill("Upside against downside");
@@ -113,6 +123,15 @@ try {
     assert.match(await text(rb.getByTestId("rb-comparison")), /^Base DEMO-UPSIDE-08 closes .* than comparison RUN-2292\./);
     assert.ok((await overflow()) <= 0, `no horizontal page overflow at ${width}px`);
     await page.screenshot({ path: `${output}/scenario-ready-${width}.png`, fullPage: true });
+
+    // Before a preview exists there is nothing to supersede: the draft follows the selection and keeps what was typed.
+    await page.goto(base + "/reports?run=RUN-2291&compare=RUN-2292");
+    await rb.getByLabel("Purpose (required)").fill("Follow the selection");
+    await page.getByLabel("Selected immutable demo run").selectOption("DEMO-UPSIDE-08");
+    await page.waitForURL(/run=DEMO-UPSIDE-08/);
+    await rb.getByTestId("rb-sources").locator('[data-source="DEMO-UPSIDE-08"]').waitFor();
+    assert.equal(await rb.getByTestId("rb-selection-moved").count(), 0);
+    assert.equal(await rb.getByLabel("Purpose (required)").inputValue(), "Follow the selection");
 
     // A run that is not in this tab blocks generation and names the reload limit.
     await page.goto(base + "/reports?run=RUN-2291&compare=RUN-9999");

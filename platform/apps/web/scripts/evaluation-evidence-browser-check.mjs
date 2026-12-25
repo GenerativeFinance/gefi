@@ -171,8 +171,12 @@ try {
       await page.getByRole("link", { name: "Evidence and checks for the selected run" }).click();
       await page.waitForURL((url) => url.pathname === "/evaluation/evidence" && url.searchParams.get("run") === local);
       await page.getByTestId("checks-summary").filter({ hasText: `You changed assumptions (ASM-0007 session revision` }).waitFor();
-      assert.match(await page.getByTestId("checks-summary").textContent(), new RegExp(`Only the reconciliation below has run on ${local}; no published study check has run on it`));
-      await page.getByTestId("check-reconciliation").getByText(`Recomputed in this browser for ${local}`).waitFor();
+      // The run is named by its changed input; its exact ID is on the page once, with a button to copy it.
+      await page.getByRole("heading", { name: "Your selected run · Atlas Runway Plan · Custom 0.03% growth" }).waitFor();
+      assert.equal((await page.locator("#workspace-main").innerText()).split(local).length, 2);
+      await page.getByRole("button", { name: `Copy ID ${local}` }).waitFor();
+      assert.match(await page.getByTestId("checks-summary").textContent(), /Only the reconciliation below has run on Custom 0\.03% growth; no published study check has run on it/);
+      await page.getByTestId("check-reconciliation").getByText("Recomputed in this browser for Custom 0.03% growth").waitFor();
       await page.getByTestId("check-gf-m38").getByText("Not run on this run").waitFor();
       steps.push(`changed A-03 to 0.03 → ${local}; evidence page states only the browser reconciliation ran on it`);
 

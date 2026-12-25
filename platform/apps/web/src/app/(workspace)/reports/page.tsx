@@ -17,11 +17,10 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
     <Shell project="Atlas Runway Plan" active="reports" crumbs={["Northwind Analytics", "Reports"]} role="Analyst">
 <div className="ph">
 <div><h1>Reports</h1><p>Every report states its sources, versions, period and audience before any chart is chosen. Delivery and scheduling are previews until a messaging service exists.</p></div>
-<div className="acts"><Link className="btn p" href="/reports/cash-receipt">Inspect a local cash receipt</Link></div>
+<div className="acts"><Link className="btn p" style={{ minHeight: 44 }} href="#report-builder">Build a report</Link><Link className="btn" style={{ minHeight: 44 }} href="/reports/saved">Saved reports · demo data</Link><Link className="btn" style={{ minHeight: 44 }} href="/reports/cash-receipt">Inspect a local cash receipt</Link></div>
 </div>
 
 {value("run") === undefined && <ReportContinuity />}
-<G08Screen screenKey="reports" screen={g08Screen("reports")} initialState={value("state")} embedded={{ title: "Start from the selected result", id: "reports-board" }} />
 <FinancialJourney view="reports" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
 <p><Link className="btn" href="/reports/documents">Read source-bound documents</Link></p>
 <p><Link className="btn" href="/reports/scenario-narratives">Inspect retained scenario narratives</Link></p>
@@ -29,6 +28,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 <ReportBuilder runId={value("run")} compareId={value("compare")} />
 {/* G08-S02: save, read-back and provider-adoption states of the builder above. The fields stay in ReportBuilder. */}
 <G08Screen screenKey="builder" screen={g08Screen("builder")} initialState={value("build")} embedded={{ title: "Save a report version · states", id: "build-states" }} showForm={false} />
+<G08Screen screenKey="reports" screen={g08Screen("reports")} initialState={value("state")} embedded={{ title: "Reports page · states", id: "reports-board" }} />
 <p><Link href="/reports/disclosure-lineage">Inspect disclosure revision and delivery evidence · public synthetic reference</Link></p>
 <p><Link href="/reports/trade-document-evidence">Inspect trade document discrepancies · public synthetic reference</Link></p>
 <p><Link href="/models/fund-performance-engine">Inspect fund reconciliation checks · public synthetic reference, no fund report</Link></p>

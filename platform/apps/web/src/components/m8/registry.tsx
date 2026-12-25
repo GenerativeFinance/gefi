@@ -10,6 +10,8 @@ import {
   type RegistryQuery,
 } from "@/lib/m8/model-workspace";
 import { CALCULATOR_SLUG, RESULTS_LINK, resultsHref } from "@/lib/m8/model-results";
+import reflow from "./g09-board.module.css";
+import styles from "./model-tables.module.css";
 import { ResultKindLabel } from "./result-kind-label";
 import { StatePanel } from "./state-panel";
 export function Registry({
@@ -88,7 +90,7 @@ export function Registry({
             <option value="name">Name</option>
           </select>
         </label>
-        <button className="btn p" type="submit">
+        <button className="btn" type="submit">
           Apply filters
         </button>
         <Link className="btn" href="/models?source=demo">
@@ -126,9 +128,9 @@ export function Registry({
               className="tw"
               tabIndex={0}
               role="region"
-              aria-label="Model records; scroll horizontally for all columns"
+              aria-label="Demo model records"
             >
-              <table className="tbl">
+              <table className={`tbl ${styles.names} ${reflow.stack}`}>
                 <caption>
                   Typed demo registry · lifecycle, review and execution remain
                   separate
@@ -151,22 +153,22 @@ export function Registry({
                     <tr key={model.id}>
                       <th scope="row">
                         {model.name}
-                        <div className="mono xs mu">
+                        <div className="mono sm mu">
                           {model.id} · {model.owner}
                         </div>
                       </th>
-                      <td>
+                      <td data-label="Project / class">
                         {model.project}
                         <div>{model.modelClass.replaceAll("_", " ")}</div>
                       </td>
-                      <td>v{model.version}</td>
-                      <td>{model.lifecycle} · fixture</td>
-                      <td>{model.review.replaceAll("_", " ")} · fixture</td>
-                      <td>
+                      <td data-label="Version">v{model.version}</td>
+                      <td data-label="Lifecycle">{model.lifecycle} · fixture</td>
+                      <td data-label="Review">{model.review.replaceAll("_", " ")} · fixture</td>
+                      <td data-label="Execution capability">
                         <div className="b">{demoResearchAvailability(model.capability)}</div>
                         {model.reason}
                       </td>
-                      <td>
+                      <td data-label="Next action">
                         <Link
                           className="btn s"
                           href={`/models/builder?model=${model.id}&source=demo`}
@@ -175,16 +177,16 @@ export function Registry({
                         </Link>
                       </td>
                       {model.id === "MDL-0007" && model.capability === "local_fixture" ? <>
-                        <td>
+                        <td className={styles.results} data-label="Results link opens">
                           <div>{RESULTS_LINK.calculator.opens}</div>
                           <Link className="btn s" href={resultsHref(CALCULATOR_SLUG)} aria-label={`Open results for ${model.name}`}>
                             Open results
                           </Link>
                         </td>
-                        <td><span className="row"><ResultKindLabel kind="demo_fixture" /> or <ResultKindLabel kind="browser_local" /></span></td>
+                        <td data-label="Result kind"><span className="row"><ResultKindLabel kind="demo_fixture" /> or <ResultKindLabel kind="browser_local" /></span></td>
                       </> : <>
-                        <td>{model.name} is unavailable — this model cannot be calculated in the demo workspace. The cash-flow model is not opened in its place.</td>
-                        <td>None</td>
+                        <td className={styles.results} data-label="Results link opens">{model.name} is unavailable — this model cannot be calculated in the demo workspace. The cash-flow model is not opened in its place.</td>
+                        <td data-label="Result kind">None</td>
                       </>}
                     </tr>
                   ))}

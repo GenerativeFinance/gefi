@@ -123,6 +123,16 @@ try {
   await page.locator('[data-board="licence"] [data-testid="board-status"]').getByRole("link").first().click();
   await page.locator('[data-board="allocations"][data-state="draft"]').waitFor();
   ok("1440: state links on the same route open their state (drift → review, Adjust by hand → override, licence → allocation draft)");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open("/portfolio");
+    await page.locator('#workspace-main a[href="/portfolio#pf-steps"]').first().press("Enter");
+    await page.waitForFunction(() => document.activeElement?.id === "pf-steps");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => !!document.activeElement?.closest("#pf-steps")), true, "the next Tab stays in the steps");
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  ok("1440, 390: a link to the rebalance steps moves keyboard focus to them");
 
   // 4. Holding row → journal filtered to the symbol, focus on the h1, count announced; search and Escape.
   for (const width of [1440, 390]) {

@@ -112,9 +112,12 @@ try {
     await page
       .getByRole("region", { name: "Connected financial demo" })
       .getByTestId("differs-A-03")
-      .filter({ hasText: `A-03 Revenue growth: 3% per month (${runId}) vs` })
+      .filter({ hasText: "A-03 Revenue growth: 3% per month (Custom 3% growth) vs" })
       .waitFor();
-    await page.getByText(`For ${runId}, A-03 is 3% per month.`).waitFor();
+    await page.getByText("For Custom 3% growth, A-03 is 3% per month.").waitFor();
+    // The name stands for the run; its exact ID stays readable once, with a button that copies it.
+    assert.equal(await region.getByText(runId, { exact: true }).filter({ visible: true }).count(), 1);
+    await region.getByRole("button", { name: `Copy ID ${runId}` }).waitFor();
     await region.getByRole("link", { name: "Scenarios", exact: true }).click();
     await page.waitForURL(/scenarios.*LOCAL-RUN-/);
     const selection = () => new URL(page.url()).searchParams;
@@ -169,7 +172,7 @@ try {
     await page.waitForURL((url) => url.pathname === "/reports" && url.searchParams.get("run") === runId);
     assert.equal(selection().get("run"), runId);
     assert.equal(selection().get("compare"), "RUN-2291");
-    await region.getByRole("link", { name: `How closing cash is calculated for ${runId}` }).click();
+    await region.getByRole("link", { name: "How closing cash is calculated for Custom 3% growth" }).click();
     await page.waitForURL((url) => url.pathname === "/learn" && url.searchParams.get("from-compare") === "RUN-2291");
     await page.goBack();
     await page.waitForURL((url) => url.pathname === "/reports" && url.searchParams.get("run") === runId && url.searchParams.get("compare") === "RUN-2291");

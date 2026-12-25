@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { forwardControlRequest } from "@/lib/control-proxy";
 import { allowedReturn, googleEnabled, readGoogleSession } from "@/lib/google-session";
+import { SiteIcon } from "@/components/site/icon";
+import { SignInChoices } from "@/components/site/sign-in-choices";
 
 export const metadata = { title: "Sign in — GeFi" };
 
@@ -36,32 +38,29 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const next = allowedReturn(query.next);
 
   return (
-    <section className="wrap" style={{ paddingBlock: "4rem" }}>
-      <h1>Sign in to GeFi</h1>
-      {session ? (
-        <>
-          {session.kind === "personal"
-            ? <p>Signed in as {session.email}. My workspace is private to you. Synthetic data only. Do not enter real company figures.</p>
-            : <p>Signed in as {session.email}. Your organization manages access to its projects.</p>}
-          <div className="row">
-            <Link className={session.kind === "personal" ? "btn" : "btn p"} href="/workspace/access">Check workspace access</Link>
-            <Link className={session.kind === "personal" ? "btn p" : "btn"} href={next ?? MY_WORKSPACE}>Open My workspace</Link>
-            <form action="/api/auth/sign-out" method="post"><button className="btn" type="submit">Sign out</button></form>
-          </div>
-        </>
-      ) : (
-        <>
-          {error && <p role="alert">{error}</p>}
-          {enabled ? <a className="btn p" href={next ? `/api/auth/google/start?next=${encodeURIComponent(next)}` : "/api/auth/google/start"}>Continue with Google</a>
-            : (
-              <>
-                <p>Google sign-in is unavailable on this deployment.</p>
-                <p>Sign-in is temporarily unavailable. <Link href="/explore/models/cash-flow-runway">Try the sample</Link> or <Link href="/contact?topic=access">request access</Link>.</p>
-              </>
-            )}
-          <p><Link href="/contact?topic=access">Request workspace access</Link></p>
-        </>
-      )}
+    <section className="sec" style={{ paddingTop: "56px" }}>
+      <div className="wrap">
+        <p className="eyebrow">Account</p>
+        <h1 className="h2" style={{ marginTop: "8px" }}>Sign in to GeFi</h1>
+        {session ? (
+          <>
+            {session.kind === "personal"
+              ? <p className="lead" style={{ marginTop: "10px", maxWidth: "760px", overflowWrap: "anywhere" }}>Signed in as {session.email}. My workspace is private to you. Synthetic data only. Do not enter real company figures.</p>
+              : <p className="lead" style={{ marginTop: "10px", maxWidth: "760px", overflowWrap: "anywhere" }}>Signed in as {session.email}. Your organization manages access to its projects.</p>}
+            <div className="row" style={{ marginTop: "24px" }}>
+              <Link className={session.kind === "personal" ? "btn" : "btn p"} href="/workspace/access">Check workspace access</Link>
+              <Link className={session.kind === "personal" ? "btn p" : "btn"} href={next ?? MY_WORKSPACE}>Open My workspace</Link>
+              <form action="/api/auth/sign-out" method="post"><button className="btn" type="submit">Sign out</button></form>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="lead" style={{ marginTop: "10px", maxWidth: "760px" }}>Signing in is for two things: a private space for your saved runs and reports, and your organization’s projects.</p>
+            {error && <p className="prov err" role="alert" style={{ marginTop: "20px", maxWidth: "760px", fontSize: "15px" }}><SiteIcon name="warn" /><span>{error}</span></p>}
+            <SignInChoices enabled={enabled} next={next} />
+          </>
+        )}
+      </div>
     </section>
   );
 }

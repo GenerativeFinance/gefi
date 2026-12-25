@@ -20,7 +20,7 @@ export function PublicEntry() {
       <div className="wrap">
         <h2 id="ways-in" className="h2">Ways in</h2>
         <p className="lead" style={{ marginTop: "8px", maxWidth: "720px" }}>
-          Model a financial outcome in your browser, look around the demo workspace, or use GeFi with your organization. Each way in says what it needs and what it keeps.
+          Try a model in your browser, look around the demo workspace, keep your own work, or use GeFi with your organization. Each way in says what it needs and what it keeps.
         </p>
         <p className="sr-only" role="status" aria-live="polite" data-testid="entry-status">{copy?.announce ?? ""}</p>
         {copy && (
@@ -32,7 +32,7 @@ export function PublicEntry() {
             </span>
           </div>
         )}
-        <ul className="g4 entry-cards" style={{ listStyle: "none", padding: 0, marginTop: "24px" }}>
+        <ul className="entry-cards" style={{ listStyle: "none", padding: 0, marginTop: "24px" }}>
           {ENTRY_CARDS.map((card) => (
             <li key={card.id} className="card" data-entry-card={card.id} style={{ display: "flex", flexDirection: "column" }}>
               <p className="eyebrow">{card.label}</p>
@@ -42,8 +42,8 @@ export function PublicEntry() {
                 <dt className="b">Keeps</dt><dd className="mu">{card.keeps}</dd>
               </dl>
               <p style={{ marginTop: "auto", paddingTop: "14px" }}>
-                <Link className="sm b" href={card.action.href} style={{ display: "inline-block", padding: "12px 0" }}>
-                  {card.action.label}{"\u00a0"}<SiteIcon name="arrow" size={14} />
+                <Link className="sm b" href={card.action.href} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "44px" }}>
+                  {card.action.label} <SiteIcon name="arrow" size={14} />
                 </Link>
               </p>
             </li>

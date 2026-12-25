@@ -9,6 +9,7 @@ import { ResultKindsGuide } from "@/components/m8/result-kinds-guide";
 import { StatePanel } from "@/components/m8/state-panel";
 import { initialRuns, journeyQuery, signedUsd, summarizeRun } from "@/lib/m8/model-workspace";
 import { RUNWAY_METHOD_HREF, WORKED_EXAMPLE } from "@/lib/m8/learning-context";
+import { registerRecordFor } from "@/lib/m8/model-register-record";
 import { DEFAULT_RUN, SAMPLE_EVALUATION, persistedRunHref, resolveModelResults, type ResultsQuery } from "@/lib/m8/model-results";
 import { AUTHORIZED_VS_LOCAL, RESULT_KINDS } from "@/lib/m8/result-kind";
 
@@ -53,7 +54,7 @@ function Heading({ title, lede, label, focus = false }: { title: string; lede: s
   const describedBy = label ? "result-kind-label" : undefined;
   return <div className="ph"><div className="col">
     {focus ? <FocusHeading level={1} describedBy={describedBy}>{title}</FocusHeading> : <h1 aria-describedby={describedBy}>{title}</h1>}
-    {label}
+    {label && <div>{label}</div>}
     <p>{lede}</p>
   </div></div>;
 }
@@ -73,16 +74,24 @@ export default async function ModelResults(props: Props) {
   if (result.view === "specification") {
     const back = { href: `/models/${definition.slug}`, label: "Back to the definition" };
     const { reference } = result;
+    const kind = RESULT_KINDS.research_specification;
+    const studies = registerRecordFor(definition.slug).evidence.items.length;
     return <Shell active="registry" crumbs={crumbs}
-      axes={axes(RESULT_KINDS.research_specification.chipText, "None")}>
-      <Heading focus title={`${definition.name} results`} label={<ResultKindLabel kind="research_specification" id="result-kind-label" />}
+      axes={axes(reference ? kind.label : kind.chipText, "None")}>
+      {/* The chip text ends in “no result”, so a definition with recorded results carries the label name only. */}
+      <Heading focus title={`${definition.name} results`} label={reference
+        ? <span id="result-kind-label" className="chip ol" data-result-kind={kind.kind}>{kind.label}</span>
+        : <ResultKindLabel kind="research_specification" id="result-kind-label" />}
         lede="What this results page can show for a research definition." />
-      {reference ? <StatePanel title="Recorded reference outputs, no run results" action={reference}>
-        {definition.name} ({definition.experimentId}) is a research definition. Its recorded reference outputs are shown on its definition page. It has not been run here, so this page has no run results, no run history and no chart of its own.
+      {reference ? <StatePanel title={reference.opens} action={reference}>
+        {definition.name} ({definition.experimentId}) is a research definition. This site shows recorded results for it, made with synthetic data. They are not a run of yours, so this page has no run results, no run history and no chart of its own.
       </StatePanel> : <StatePanel title="No results for a research specification" action={{ href: demoHref, label: "Open the runway result" }}>
-        {definition.name} ({definition.experimentId}) is a research definition. Nothing has been run, so there are no results, no run history and no chart. This is “none exist”, not zero and not an error.
+        {definition.name} ({definition.experimentId}) is a research definition. {studies
+          ? <>This site has no results, no run history and no chart to open for it. This is not zero and not an error. The evidence register lists {studies === 1 ? "one experiment or study" : `${studies} experiments and studies`} for it, each with its own outcome.</>
+          : <>Nothing has been run, so there are no results, no run history and no chart. This is “none exist”, not zero and not an error.</>}
       </StatePanel>}
-      <NextActions links={reference ? [back, { href: demoHref, label: "Open the runway result" }, REGISTRY] : [back, REGISTRY]} />
+      <NextActions links={reference ? [back, { href: demoHref, label: "Open the runway result" }, REGISTRY]
+        : [...studies ? [{ href: `${back.href}#register-heading`, label: "Read its experiments and studies" }] : [], back, REGISTRY]} />
       <ResultKindsGuide />
     </Shell>;
   }

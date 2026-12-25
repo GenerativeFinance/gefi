@@ -153,7 +153,7 @@ test("held functions are information only", () => {
 });
 
 test("the catalogue filters are carried and nothing else is", () => {
-  assert.deepEqual(catalogueValues({ q: "fund", family: ["a", "b"], evidence: "passed", fund: "rates", comparison: "x" }), [["q", "fund"], ["evidence", "passed"]]);
+  assert.deepEqual(catalogueValues({ q: "fund", family: ["a", "b"], evidence: "passed", availability: "recorded", fund: "rates", comparison: "x" }), [["q", "fund"], ["evidence", "passed"], ["availability", "recorded"]]);
 });
 
 test("formatting stays exact", () => {

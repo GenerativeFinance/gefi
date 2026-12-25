@@ -1,30 +1,23 @@
 "use client";
 
-// My workspace (#1256): the save step. It shows the calculation handed over by the calculator (this tab only), then
-// what the service answered: signed out, first visit, not offered on this deployment, or the consent form.
+// My workspace (#1256): the save step. First what the service answered (signed out, first visit, not offered or not
+// answered), then the calculation handed over by the calculator (this tab only), then the consent form.
 // "Saved to My workspace" appears only after the service returned a record this page could read.
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  CALCULATOR_HREF, NOTICE_TEXT, PERSONAL_ROUTE, firstNegativeText, inputRows, runHref, runwayText, sameResult, saveRun, savedAtText,
-  savedLabel, usdAmount, type Outcome, type Refusal, type RunVersionView, type WorkspaceView,
+  CALCULATOR_HREF, NOTICE_TEXT, PERSONAL_ROUTE, closedRefusal, firstNegativeText, inputRows, runHref, runwayText, sameResult, saveRun, savedAtText,
+  savedLabel, usdAmount, type Refusal, type RunVersionView,
 } from "@/lib/m8/personal-workspace";
 import { readHandoff, removeHandoff, tabStorage, type HandoffDraft, type HandoffReading } from "@/lib/site/runway-handoff";
-import { Checking, FirstVisit, SignedOut, Unavailable } from "./first-visit";
+import { Gate, type GateProps } from "./first-visit";
 import css from "./personal.module.css";
 
-type Props = {
-  access: Outcome<WorkspaceView> | null;
-  onCreated: (workspace: WorkspaceView) => void;
-  onRefusal: (refusal: Refusal) => void;
-  onRetry: () => void;
-};
-
-function DraftCard({ draft, saved }: { draft: HandoffDraft; saved: RunVersionView | null }) {
+function DraftCard({ draft, saved, closed }: { draft: HandoffDraft; saved: RunVersionView | null; closed: boolean }) {
   return (
     <section className={css.panel} aria-labelledby="personal-draft" data-testid="personal-draft">
       <div className={css.row}>
-        <h2 id="personal-draft" className={css.h2}>The calculation to save</h2>
+        <h2 id="personal-draft" className={css.h2}>{closed ? "Your calculation" : "The calculation to save"}</h2>
         {saved
           ? <span className={`${css.pill} ${css.pillSaved}`} data-testid="personal-save-state">{savedLabel(saved)}</span>
           : <span className={`${css.pill} ${css.pillUnsaved}`} data-testid="personal-save-state">In this tab · unsaved</span>}
@@ -40,8 +33,9 @@ function DraftCard({ draft, saved }: { draft: HandoffDraft; saved: RunVersionVie
         </table>
       </div>
       <p>
-        Calculated in this tab: runway <b>{runwayText(draft.tab.runwayMonths)}</b>, first month below zero <b>{firstNegativeText(draft.tab.firstNegativeLabel)}</b>,
-        cash at the end of Dec 2028 <b>{usdAmount(draft.tab.closingCash)}</b>.
+        Calculated in this tab: runway <b className={css.whole}>{runwayText(draft.tab.runwayMonths)}</b>,
+        first month below zero <b className={css.whole}>{firstNegativeText(draft.tab.firstNegativeLabel)}</b>,
+        cash at the end of Dec 2028 <b className={css.whole}>{usdAmount(draft.tab.closingCash)}</b>.
       </p>
       <details className={css.details}>
         <summary>Details</summary>
@@ -51,7 +45,7 @@ function DraftCard({ draft, saved }: { draft: HandoffDraft; saved: RunVersionVie
   );
 }
 
-function NoDraft({ reading }: { reading: Exclude<HandoffReading, { kind: "draft" }> }) {
+function NoDraft({ reading, open }: { reading: Exclude<HandoffReading, { kind: "draft" }>; open: boolean }) {
   return (
     <section className={css.panel} aria-labelledby="personal-no-draft" data-testid="personal-no-draft">
       <h2 id="personal-no-draft" className={css.h2}>{reading.kind === "none" ? "No calculation is waiting in this tab" : "This page could not read a calculation from this tab"}</h2>
@@ -61,8 +55,9 @@ function NoDraft({ reading }: { reading: Exclude<HandoffReading, { kind: "draft"
           : "The browser may be blocking tab storage, or what it holds is not a calculation this page can read. Nothing was sent and nothing was saved. Calculate the example again in this tab, then choose Save to My workspace."}
       </p>
       <div className={css.row}>
-        <Link className={`${css.button} ${css.primary}`} href={CALCULATOR_HREF}>Open the runway calculator</Link>
-        <Link className={css.link} href={PERSONAL_ROUTE}>All saved runs</Link>
+        {/* Before a workspace is open, the panel above holds the main action. */}
+        <Link className={open ? `${css.button} ${css.primary}` : css.button} href={CALCULATOR_HREF}>Open the runway calculator</Link>
+        {open && <Link className={css.link} href={PERSONAL_ROUTE}>All saved runs</Link>}
       </div>
     </section>
   );
@@ -148,7 +143,8 @@ function ConsentForm({ draft, onSaved, onRefusal }: { draft: HandoffDraft; onSav
   );
 }
 
-export function SaveRun({ access, onCreated, onRefusal, onRetry }: Props) {
+export function SaveRun({ gate }: { gate: GateProps }) {
+  const { access, onRefusal } = gate;
   // Read after mount: the server has no tab storage, so the first render is the same on both sides.
   const [reading, setReading] = useState<HandoffReading | null>(null);
   const [saved, setSaved] = useState<{ record: RunVersionView; replayed: boolean } | null>(null);
@@ -156,16 +152,14 @@ export function SaveRun({ access, onCreated, onRefusal, onRetry }: Props) {
   const draft = reading?.kind === "draft" ? reading.draft : null;
   // A 401 after a save clears the saved record from the page; the draft is this tab's own and stays.
   const shown = access?.kind === "ok" ? saved : null;
+  const closed = closedRefusal(access) !== null;
   return (
     <>
+      <Gate {...gate} view="save" draftKept={draft !== null} />
       {reading === null && <p className={css.message} role="status">Reading the calculation from this tab.</p>}
-      {reading && reading.kind !== "draft" && <NoDraft reading={reading} />}
-      {draft && <DraftCard draft={draft} saved={shown?.record ?? null} />}
-      {access === null && <Checking />}
-      {access?.kind === "signed_out" && <SignedOut step="save" draftKept={draft !== null} />}
-      {access?.kind === "first_visit" && <FirstVisit onCreated={onCreated} onRefusal={onRefusal} />}
-      {access && access.kind !== "ok" && access.kind !== "signed_out" && access.kind !== "first_visit"
-        && <Unavailable refusal={access} draftKept={draft !== null} onRetry={onRetry} />}
+      {/* While saving is refused, "calculate, then save" would lead round in a circle, so that card is left out. */}
+      {access && !closed && reading && reading.kind !== "draft" && <NoDraft reading={reading} open={access.kind === "ok"} />}
+      {draft && <DraftCard draft={draft} saved={shown?.record ?? null} closed={closed} />}
       {access?.kind === "ok" && draft && (shown
         ? <SavedPanel draft={draft} record={shown.record} replayed={shown.replayed} />
         : <ConsentForm draft={draft} onRefusal={onRefusal} onSaved={(record, replayed) => {

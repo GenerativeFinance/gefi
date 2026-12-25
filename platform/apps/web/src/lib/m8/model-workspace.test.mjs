@@ -208,7 +208,7 @@ test("changed inputs list only assumptions that differ from the baseline run", a
 });
 
 test("the rounded-figure difference is computed, not typed, and can differ from the unrounded one by 1", async () => {
-  const { roundedFigureDifference } = await import("./model-workspace.ts");
+  const { roundedFigureDifference, roundingNote } = await import("./model-workspace.ts");
   const [baseline, downside] = initialRuns();
   assert.equal(Math.round(comparisonSummary(downside, baseline).closingDifference), -2_643_025);
   assert.equal(roundedFigureDifference(downside, baseline), -2_643_026);
@@ -216,6 +216,10 @@ test("the rounded-figure difference is computed, not typed, and can differ from 
   assert.ok(local.ok);
   assert.equal(Math.round(comparisonSummary(local.run, downside).closingDifference), 518_997);
   assert.equal(roundedFigureDifference(local.run, downside), 518_998);
+  // The note states the other reading where the two differ, with the same direction, and is silent where they agree.
+  assert.match(roundingNote(baseline, downside), /Subtracting the two rounded closing figures gives \+2,643,026 USD instead\.$/);
+  assert.match(roundingNote(downside, baseline), /gives \u22122,643,026 USD instead\.$/);
+  assert.equal(roundingNote(local.run, baseline), null);
 });
 test("a decimal comma in a rate gets a period version only when that version is a valid entry", () => {
   const growth = { id: "A-03", unit: "%/month" }, margin = { id: "A-04", unit: "% of revenue" }, cash = { id: "A-01", unit: "USD" };

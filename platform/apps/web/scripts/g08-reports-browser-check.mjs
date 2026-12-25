@@ -23,9 +23,19 @@ const H1 = { reports: "Reports", saved: "Saved reports", detail: "Atlas runway �
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const errors = [], writes = [];
 const overflow = page => page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth));
+// On /reports the two boards are design references beside the reader's own report: closed until they are asked for.
+const references = page => page.locator("details#build-states, details#reports-board");
+const openReferences = async page => {
+  assert.deepEqual(await references(page).evaluateAll(all => all.map(d => d.open)), [false, false], "/reports starts with both design references closed");
+  for (const reference of await references(page).all()) {
+    await reference.locator("summary").first().focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await reference.evaluate(d => d.open), true, "a design reference opens with the keyboard");
+  }
+};
 // Wait for the streamed page and for React to hydrate the state tabs (their buttons carry React's props key).
 const ready = async page => {
-  await page.getByRole("tablist", { name: /^States of / }).first().waitFor();
+  await page.getByRole("tablist", { name: /^States of /, includeHidden: true }).first().waitFor({ state: "attached" });
   await page.waitForFunction(() => { const tab = document.querySelector('[role="tab"]'); return !!tab && Object.keys(tab).some(k => k.startsWith("__react")); });
 };
 const watch = page => {
@@ -43,6 +53,7 @@ try {
       assert.equal(response.status(), 200, path);
       // Pages behind loading.tsx stream in after the load event: wait for the board's state tabs.
       await ready(page);
+      if (key === "reports") await openReferences(page);
       await page.getByRole("heading", { level: 1, name: H1[key] }).waitFor();
       assert.equal(await page.locator("h1").count(), 1, `${path} one h1`);
       assert.equal((await page.locator("h1").textContent()).trim(), H1[key], `${path} h1`);
@@ -207,8 +218,31 @@ try {
   assert.equal(await ledgerRows.count(), 6);
 
   // 9a · The "Reopen a downloaded report" card goes to the reopen check, not to the save states.
-  await page.goto(base + "/reports"); await ready(page);
+  await page.goto(base + "/reports"); await ready(page); await openReferences(page);
   assert.equal(await page.getByRole("link", { name: /^See the local actions/ }).getAttribute("href"), "#report-reopen");
+
+  // 9b · "Build a report" opens the working form with focus on it and keeps the selected run; a reference never claims
+  // to describe that run, and an address that names a state opens its board alone.
+  await page.goto(base + "/reports?run=RUN-2291&compare=RUN-2292"); await ready(page);
+  const atForm = () => page.waitForFunction(() => {
+    const form = document.getElementById("report-builder"), top = form?.getBoundingClientRect().top;
+    return !!form && document.activeElement === form && top > -40 && top < innerHeight / 2;
+  });
+  await page.getByRole("link", { name: "Build a report", exact: true }).first().press("Enter");
+  await atForm();
+  assert.equal(new URL(page.url()).search, "?run=RUN-2291&compare=RUN-2292");
+  await page.keyboard.press("Tab");
+  assert.ok(await page.evaluate(() => document.getElementById("report-builder").contains(document.activeElement)), "Tab continues inside the form");
+  const board = page.locator("details#reports-board");
+  await board.locator("summary").first().click();
+  assert.match(await board.innerText(), /Design reference · fictional RUN-2292 example\. These figures do not change with the run selected on this page\./);
+  assert.match(await board.getByRole("tabpanel").getByRole("heading").innerText(), /^Example · /);
+  await page.goto(base + "/reports?state=offline#reports-board"); await ready(page);
+  assert.deepEqual(await references(page).evaluateAll(all => all.map(d => [d.id, d.open])), [["build-states", false], ["reports-board", true]]);
+  await page.goto(base + "/reports/saved"); await ready(page);
+  await page.getByRole("link", { name: "Build a report", exact: true }).first().click();
+  await page.waitForURL(/\/reports#report-builder$/);
+  await atForm();
 
   // 9 · Builder dataset source on /reports: local file only, delivered: false; Save is held.
   await page.goto(base + "/reports?build=datasetsource#build-states"); await ready(page);

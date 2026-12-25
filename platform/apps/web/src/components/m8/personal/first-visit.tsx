@@ -1,48 +1,131 @@
 "use client";
 
 // My workspace (#1256): the states before a workspace is open. Checking, signed out, not offered on this
-// deployment, and the first visit, where the person makes "My workspace" themselves. None of them shows anything
-// private, and none of them says saved.
+// deployment, not answered, and the first visit, where the person makes "My workspace" themselves. None of them
+// shows anything private, and none of them says saved.
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import {
-  CALCULATOR_HREF, NOTICE_TEXT, UNAVAILABLE_TITLE, createWorkspace, signInHref, type Refusal, type WorkspaceView,
+  CALCULATOR_HREF, NOTICE_TEXT, REPORT_SOURCE_TEXT, askingAgainCanHelp, closedReason, closedRefusal, closedTitle, createWorkspace, signInHref,
+  type ClosedRefusal, type Outcome, type PersonalView, type Refusal, type WorkspaceView,
 } from "@/lib/m8/personal-workspace";
 import css from "./personal.module.css";
 
-export function Checking() {
-  return <p className={css.message} role="status" data-testid="personal-checking">Checking My workspace. Nothing private is shown until the service answers.</p>;
+const MODELS_HREF = "/explore/models";
+type HeadingRef = RefObject<HTMLHeadingElement | null>;
+
+/** What the page knows before a workspace is open, and what a person can do about it. */
+export type GateProps = {
+  access: Outcome<WorkspaceView> | null;
+  /** The service offered My workspace earlier in this visit, so a refusal now is a change. */
+  offered: boolean;
+  /** "Check again" is waiting for its answer. The answer before it stays on the page until then. */
+  busy: boolean;
+  /** What "Check again" has to say in this view, or "". */
+  said: string;
+  onCreated: (workspace: WorkspaceView) => void;
+  onRefusal: (refusal: Refusal) => void;
+  onRetry: () => void;
+  /** The heading of a panel that replaced a control with focus. */
+  panelTitle: HeadingRef;
+};
+
+/** Every state before a workspace is open, then the line that announces "Check again". That line never unmounts. */
+export function Gate({ access, offered, busy, said, onCreated, onRefusal, onRetry, panelTitle, view, draftKept }: GateProps & { view: PersonalView; draftKept: boolean }) {
+  const refusal = closedRefusal(access);
+  return (
+    <>
+      {access === null && <Checking />}
+      {access?.kind === "signed_out" && <SignedOut view={view} draftKept={draftKept} title={panelTitle} />}
+      {access?.kind === "first_visit" && <FirstVisit view={view} onCreated={onCreated} onRefusal={onRefusal} />}
+      {refusal && <Unavailable refusal={refusal} view={view} draftKept={draftKept} offered={offered} busy={busy} onRetry={onRetry} title={panelTitle} />}
+      <p className={css.said} role="status" data-testid="personal-checked-again">{said}</p>
+    </>
+  );
 }
 
-export function SignedOut({ step, draftKept }: { step: "save" | null; draftKept: boolean }) {
+/** The ways on, for a state whose own panel does not already hold them. */
+export function WaysOn({ calculator }: { calculator: boolean }) {
+  return (
+    <div className={css.row} data-testid="personal-ways-on">
+      {calculator && <Link className={css.link} href={CALCULATOR_HREF}>Back to the calculator</Link>}
+      <Link className={css.link} href={MODELS_HREF}>Browse models</Link>
+    </div>
+  );
+}
+
+function Checking() {
+  return (
+    <>
+      <p className={css.message} role="status" data-testid="personal-checking">Checking My workspace. Nothing private is shown until the service answers.</p>
+      <WaysOn calculator />
+    </>
+  );
+}
+
+function SignedOut({ view, draftKept, title }: { view: PersonalView; draftKept: boolean; title: HeadingRef }) {
   return (
     <section className={css.panel} aria-labelledby="personal-signed-out" data-testid="personal-signed-out">
-      <h2 id="personal-signed-out" className={css.h2}>You are signed out</h2>
-      <p>My workspace belongs to one signed-in person. Sign in to open it. Nothing has been saved.</p>
-      {draftKept && <p>Your calculation is still in this tab. It has not been sent anywhere.</p>}
+      <h2 id="personal-signed-out" ref={title} tabIndex={-1} className={css.h2}>You are signed out</h2>
+      <p>My workspace belongs to one signed-in person. Sign in to open it. {view === "save" ? "Nothing has been saved." : "Nothing private is shown until you do."}</p>
+      {draftKept && <p>Your calculation is still in this tab. It has not been sent anywhere. After signing in you come back to this step.</p>}
+      {view === "report" && <p>{REPORT_SOURCE_TEXT} After signing in you come back to your saved runs. Choose Make a private report there.</p>}
+      {view === "run" && <p>After signing in you come back to your saved runs. Open the run from that list.</p>}
       <div className={css.row}>
-        <Link className={`${css.button} ${css.primary}`} href={signInHref(step)}>Sign in</Link>
+        <Link className={`${css.button} ${css.primary}`} href={signInHref(view === "save" ? "save" : null)}>Sign in</Link>
         <Link className={css.link} href={CALCULATOR_HREF}>Back to the calculator</Link>
+        <Link className={css.link} href={MODELS_HREF}>Browse models</Link>
       </div>
-      <p className={css.muted}>If the sign-in page says sign-in is unavailable, saving is not offered on this deployment. The calculator works without an account.</p>
+      <p className={css.muted}>
+        If the sign-in page says that sign-in is unavailable, nothing can be saved here for now. The calculator works without an account:
+        choose <b>Download result (JSON)</b> or <b>Keep in this browser</b> there to keep a result.
+      </p>
     </section>
   );
 }
 
-/** Any answer that is neither a workspace, a first visit nor signed out. The words depend on what was answered. */
-export function Unavailable({ refusal, draftKept, onRetry }: { refusal: Exclude<Refusal, { kind: "signed_out" | "first_visit" }>; draftKept: boolean; onRetry: () => void }) {
-  const offered = refusal.kind !== "not_offered";
-  const title = offered ? "My workspace could not be checked" : UNAVAILABLE_TITLE;
-  const reason = refusal.kind === "not_found" ? "The workspace service did not find this workspace." : refusal.reason;
+/** What a person can still do with a result or for a report. The names are those of the calculator's own controls. */
+function WhatNow({ view, draftKept }: { view: PersonalView; draftKept: boolean }) {
+  if (view === "report") return (
+    <p data-testid="personal-what-now">To make a report today, calculate the example and choose <b>Open in the demo workspace</b>. The Reports page there can print one from your result.</p>
+  );
+  if (draftKept) return (
+    <p data-testid="personal-what-now">
+      To keep this result today, go back to the calculator and calculate the six inputs below again. Then choose <b>Download result (JSON)</b> or <b>Keep in this browser</b>,
+      or <b>Open in the demo workspace</b> to print a report.
+    </p>
+  );
+  return <p data-testid="personal-what-now">The calculator works without an account. To keep a result today, choose <b>Download result (JSON)</b> or <b>Keep in this browser</b> there.</p>;
+}
+
+/**
+ * Any answer that is neither a workspace, a first visit nor signed out. The title and the reason are one pair: a
+ * service that did not answer is not called "not available". "Check again" is there only where asking again can help:
+ * when the service did not answer, or when My workspace was offered earlier in this visit and the answer has changed.
+ */
+function Unavailable({ refusal, view, draftKept, offered, busy, onRetry, title }: {
+  refusal: ClosedRefusal; view: PersonalView; draftKept: boolean; offered: boolean; busy: boolean; onRetry: () => void; title: HeadingRef;
+}) {
+  // The limit is no change: a first visit never says whether there is room, and asking again only leads back to Create.
+  const full = refusal.kind === "not_offered" && refusal.code === "workspace_limit_reached";
+  const changed = offered && !full && !askingAgainCanHelp(refusal);
   return (
     <section className={`${css.panel} ${css.warn}`} aria-labelledby="personal-unavailable" data-testid="personal-unavailable">
-      <h2 id="personal-unavailable" className={css.h2}>{title}</h2>
-      <p data-testid="personal-unavailable-reason">{reason}</p>
-      <p>{draftKept ? "Your calculation is still in this tab, unsaved. Nothing was copied." : "This page copied nothing. No saved run is shown."}</p>
+      <h2 id="personal-unavailable" ref={title} tabIndex={-1} className={css.h2}>{closedTitle(refusal, view)}</h2>
+      <p data-testid="personal-unavailable-reason">{closedReason(refusal)}</p>
+      {changed && <p>My workspace was offered earlier in this visit, so this has just changed and may change back.</p>}
+      {view === "report"
+        ? <p>{REPORT_SOURCE_TEXT} None can be shown until My workspace is available.</p>
+        : <p>{draftKept ? "Your calculation is still in this tab, unsaved. Nothing was copied." : "This page copied nothing. No saved run is shown."}</p>}
+      <WhatNow view={view} draftKept={draftKept} />
       <div className={css.row}>
-        <button type="button" className={css.button} onClick={onRetry}>Check again</button>
-        <Link className={css.link} href={CALCULATOR_HREF}>Back to the calculator</Link>
-        <Link className={css.link} href="/contact?topic=access">Ask about access</Link>
+        <Link className={`${css.button} ${css.primary}`} href={CALCULATOR_HREF}>Back to the calculator</Link>
+        {(changed || askingAgainCanHelp(refusal)) && <button type="button" className={css.button} onClick={onRetry} aria-disabled={busy}>Check again</button>}
+      </div>
+      <div className={css.row}>
+        <Link className={css.link} href="/home">Open the demo workspace</Link>
+        <Link className={css.link} href={MODELS_HREF}>Browse models</Link>
+        <Link className={css.link} href="/contact?topic=access">Request access</Link>
       </div>
     </section>
   );
@@ -52,7 +135,7 @@ export function Unavailable({ refusal, draftKept, onRetry }: { refusal: Exclude<
  * First visit: the person has no workspace yet. It is made only when they choose Create; nothing is made for them
  * silently. An organization invitation is a separate choice and leads to the organization's own access page.
  */
-export function FirstVisit({ onCreated, onRefusal }: { onCreated: (workspace: WorkspaceView) => void; onRefusal: (refusal: Refusal) => void }) {
+function FirstVisit({ view, onCreated, onRefusal }: { view: PersonalView; onCreated: (workspace: WorkspaceView) => void; onRefusal: (refusal: Refusal) => void }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   async function create() {
@@ -72,9 +155,10 @@ export function FirstVisit({ onCreated, onRefusal }: { onCreated: (workspace: Wo
     <section className={css.panel} aria-labelledby="personal-first-visit" data-testid="personal-first-visit">
       <h2 id="personal-first-visit" className={css.h2}>My workspace (Only you)</h2>
       <p>You do not have a workspace yet. Creating one gives you a private place for saved runs of the runway example.</p>
+      {view === "report" && <p>{REPORT_SOURCE_TEXT} Create My workspace first, then save a run.</p>}
       <dl className={css.facts}>
         <dt>Who can open it</dt><dd>Only you. It has no members, no invitations and no organization.</dd>
-        <dt>What it holds</dt><dd>Saved runs of the six-input runway example: six numbers and the result the service calculates.</dd>
+        <dt>What it holds</dt><dd>Saved runs of the six-input runway example: six numbers and the result the service calculates. If you save a report draft, it holds your choices only, with no figure.</dd>
         <dt>What it does not hold</dt><dd>No email address, no notes, no files and no other model.</dd>
         <dt>Where it is kept</dt><dd>On this deployment&rsquo;s workspace service. &ldquo;Only you&rdquo; describes who can open it, not a separate system.</dd>
       </dl>

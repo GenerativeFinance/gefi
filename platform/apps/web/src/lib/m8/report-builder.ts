@@ -44,7 +44,17 @@ export type Template = Readonly<{
   defaultTitle: string;
 }>;
 
+/** The runs selected on the page come first: that is the report a reader of /reports is most likely to want. */
 export const TEMPLATES: Readonly<Record<TemplateId, Template>> = {
+  scenario_comparison: {
+    id: "scenario_comparison",
+    label: "Scenario comparison report",
+    // Filled from the base and comparison runs selected on the page when the draft starts.
+    sources: [],
+    period: "Monthly horizon of the two cited runs",
+    methodology: "Deterministic comparison of two cash-flow runs. A difference is stated only when model, version, currency, horizon and period basis match.",
+    defaultTitle: "Runway scenario comparison",
+  },
   model_evidence: {
     id: "model_evidence",
     label: "Model evidence report",
@@ -60,15 +70,6 @@ export const TEMPLATES: Readonly<Record<TemplateId, Template>> = {
     period: "Jun 2 – Nov 30, 2026 (250 trading days of fixture history)",
     methodology: "Historical-simulation risk figures for the frozen PF-01 snapshot.",
     defaultTitle: "PF-01 scenario note",
-  },
-  scenario_comparison: {
-    id: "scenario_comparison",
-    label: "Scenario comparison report",
-    // Filled from the base and comparison runs selected on the page when the draft starts.
-    sources: [],
-    period: "Monthly horizon of the two cited runs, as recorded in their snapshots",
-    methodology: "Deterministic comparison of two cash-flow runs. A difference is stated only when model, version, currency, horizon and period basis match.",
-    defaultTitle: "Runway scenario comparison",
   },
 };
 
@@ -96,6 +97,14 @@ export function scenarioComparison(d: Draft, scenario?: ScenarioContext): Compar
   if (d.template !== "scenario_comparison" || !scenario || d.sources.length !== 2) return null;
   const [base, comparison] = d.sources.map((id) => scenario.runs.find((r) => r.id === id));
   return base && comparison ? comparisonReport(base, comparison) : null;
+}
+
+/** The template's period, with the cited runs' own dates in front once they can be compared. */
+export function reportingPeriod(d: Draft, scenario?: ScenarioContext): string {
+  const { period } = TEMPLATES[d.template];
+  const comparison = scenarioComparison(d, scenario);
+  if (comparison?.state !== "comparable") return period;
+  return `${comparison.checks.find((check) => check.field === "horizon")!.base} · ${period}`;
 }
 
 export type Visibility = "private" | "named" | "workspace" | "public";
@@ -168,6 +177,15 @@ export function startDraft(template: TemplateId, scenario?: Pick<ScenarioContext
 }
 
 export type Issue = Readonly<{ field: "title" | "purpose" | "visibility" | "recipients" | "sources"; message: string }>;
+
+/** What a draft still needs, in a few words per field, before the first attempt to generate. */
+export function stillNeeded(issues: readonly Issue[]): string {
+  const need: Record<Issue["field"], string> = {
+    title: "a title", purpose: "a purpose", visibility: "a visibility that is available",
+    recipients: "a named recipient", sources: "sources it can cite",
+  };
+  return [...new Set(issues.map((issue) => need[issue.field]))].join(", ");
+}
 
 /** Everything that blocks generation, each with the field it belongs to and the way out. */
 export function draftIssues(d: Draft, scenario?: ScenarioContext): Issue[] {
@@ -245,7 +263,6 @@ export function reportingMethodology(draft: Draft): string {
 /** The downloadable file: what was cited, at which versions, for whom, with its demo labels. */
 export function draftFile(preview: Preview, changes: readonly Change[], scenario?: ScenarioContext) {
   const d = preview.draft;
-  const t = TEMPLATES[d.template];
   const catalog = sourceCatalog(scenario, d.sources);
   const comparison = scenarioComparison(d, scenario);
   const sourceChanges = changes.filter((c) => c.seq <= preview.changesSeen && sourceChanged(d, c));
@@ -253,19 +270,28 @@ export function draftFile(preview: Preview, changes: readonly Change[], scenario
     format: REPORT_DRAFT_FORMAT,
     title: d.title.trim(),
     purpose: d.purpose.trim(),
-    template: t.label,
+    template: TEMPLATES[d.template].label,
     audience: {
       visibility: d.visibility,
       recipients: d.visibility === "named" ? [...d.recipients] : [],
       delivered: false,
     },
-    period: t.period,
+    period: reportingPeriod(d, scenario),
     methodology: reportingMethodology(d),
     sources: d.sources.map((id) => ({ id, kind: catalog[id].kind, version: catalog[id].version, label: catalog[id].label })),
     comparison: comparison?.state === "comparable"
       ? {
           base: d.sources[0],
           comparison: d.sources[1],
+          runs: comparison.runs.map((run) => ({
+            role: run.role,
+            runId: run.runId,
+            scenario: run.scenario,
+            assumptionVersion: run.assumptionVersion,
+            closingUsd: run.closing,
+            runwayMonths: run.runway,
+            firstMonthBelowZero: run.firstNegative,
+          })),
           headline: comparison.headline,
           closingDifferenceUsd: comparison.closingDifference,
           convention: comparison.convention,

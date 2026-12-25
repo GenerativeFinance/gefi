@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { LEGEND_PATH, type ChipTone, type EvidenceChip } from "@/lib/site/model-evidence";
-import { NOT_CONNECTED, REGISTER_HREF, UNRECORDED_FIELDS, runRecords, studyPageFor, type RegisterRecord } from "@/lib/m8/model-register-record";
+import { NOT_CONNECTED, REGISTER_HREF, STUDY_SUMMARIES, UNRECORDED_FIELDS, runRecords, studyPageFor, type RegisterRecord } from "@/lib/m8/model-register-record";
+import reflow from "./g09-board.module.css";
+import styles from "./model-tables.module.css";
 
 const TONE: Record<ChipTone, string> = {
   passed: "ok", failed: "bad", inconclusive: "wa", blocked: "wa", not_run: "ol", absent: "ol", unavailable: "wa",
 };
 
 const TARGET = { display: "inline-flex", alignItems: "center", minHeight: 44 } as const;
+const SUMMARY = { minHeight: 44, paddingBlock: 12 } as const;
 
 /** A register label in the workspace theme. Always printed in words; the colour only repeats it. */
 export function RegisterChip({ chip }: { chip: Pick<EvidenceChip, "label" | "tone"> }) {
@@ -54,16 +57,24 @@ export function ModelRegisterRecord({ record, showReason = false }: { record: Re
     {evidence.items.length > 0 && <>
       <h3 className="b">Experiment and studies</h3>
       <div className="tw" role="region" aria-label="Experiment and studies table" tabIndex={0}>
-        <table className="tbl">
+        <table className={`tbl ${styles.names} ${reflow.stack}`}>
           <caption>Each item keeps its own outcome</caption>
           <thead><tr><th scope="col">Record</th><th scope="col">Type</th><th scope="col">Outcome</th><th scope="col">Files</th></tr></thead>
           <tbody>{evidence.items.map((item) => {
             const study = studyPageFor(item);
             return <tr key={`${item.kind}:${item.id}`}>
-              <th scope="row" className="mono">{item.id}</th><td>{item.kindLabel}</td><td><RegisterChip chip={item.chip} /></td>
-              <td><a href={item.record.href} style={TARGET} aria-label={`Open the record of ${item.id}`}>Record</a>
-                {item.result && <>{" "}<a href={item.result.href} style={{ ...TARGET, marginLeft: 12 }}>{item.result.label}</a></>}
-                {study && <>{" "}<Link href={study.href} style={{ ...TARGET, marginLeft: 12 }} aria-label={`Open study ${study.studyId} on this site`} data-study-page>Open study</Link></>}</td>
+              <th scope="row" className="mono">{item.id}</th><td data-label="Type">{item.kindLabel}</td>
+              <td data-label="Outcome"><RegisterChip chip={item.chip} />
+                <div className="sm" style={{ marginTop: 4 }}>{item.meaning}</div>
+                {study && STUDY_SUMMARIES[study.studyId] && <div className="sm">{STUDY_SUMMARIES[study.studyId]}</div>}
+                {/* The only fact of a reference study is a plain sentence; the others are file names and hashes. */}
+                {item.kind === "reference_study" ? <div className="sm">{item.facts.join(" ")}</div>
+                  : <details className="sm"><summary style={SUMMARY}>Technical details</summary>{item.facts.map((fact) => <div key={fact} className="any">{fact}</div>)}</details>}</td>
+              <td data-label="Files"><div className="row" style={{ gap: "0 12px" }}>
+                {study && <Link href={study.href} style={TARGET} aria-label={`Open study ${study.studyId} on this site`} data-study-page>Open study</Link>}
+                <a href={item.record.href} style={TARGET} aria-label={`Raw record (JSON) of ${item.id}`}>Raw record (JSON)</a>
+                {item.result && <a href={item.result.href} style={TARGET} aria-label={`Raw result (JSON) of ${item.id}`}>Raw result (JSON)</a>}
+              </div></td>
             </tr>;
           })}</tbody>
         </table>
@@ -74,13 +85,13 @@ export function ModelRegisterRecord({ record, showReason = false }: { record: Re
       {versions.length ? <>
         <p className="sm">A declared version is a written description of a build. It is not a version you can start here. Its file holds any limits and permitted uses recorded for it.</p>
         <div className="tw" role="region" aria-label="Declared versions table" tabIndex={0}>
-          <table className="tbl">
+          <table className={`tbl ${styles.names} ${reflow.stack}`}>
             <caption>Declared versions and how each relates to the experiment</caption>
             <thead><tr><th scope="col">Version</th><th scope="col">Relation to the experiment</th><th scope="col">Declaration file</th><th scope="col">File hash (SHA-256)</th></tr></thead>
             <tbody>{versions.map((version) => <tr key={version.file}>
-              <th scope="row" className="mono">{version.version}</th><td>{version.meaning}</td>
-              <td><a href={version.href} style={TARGET} aria-label={`Read declaration ${version.file}`}>Read declaration</a><div className="sm mono">{version.file}</div></td>
-              <td className="mono" style={{ minWidth: 260, overflowWrap: "anywhere" }}>{version.sha256}</td>
+              <th scope="row" className="mono">{version.version}</th><td data-label="Relation to the experiment">{version.meaning}</td>
+              <td data-label="Declaration file"><a href={version.href} style={TARGET} aria-label={`Read declaration ${version.file}`}>Read declaration</a><div className="sm mono">{version.file}</div></td>
+              <td data-label="File hash (SHA-256)"><details><summary style={SUMMARY}><code>{version.sha256.slice(0, 12)}…</code> Show in full</summary><code className="any">{version.sha256}</code></details></td>
             </tr>)}</tbody>
           </table>
         </div>

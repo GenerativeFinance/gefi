@@ -497,3 +497,9 @@ export function changedInputs(run: RunSnapshot, baseline: RunSnapshot): Baseline
 export function roundedFigureDifference(base: RunSnapshot, comparison: RunSnapshot) {
   return Math.round(summarizeRun(base).closing) - Math.round(summarizeRun(comparison).closing);
 }
+/** The one sentence shown beside a difference where the two readings differ; null where they agree. */
+export function roundingNote(base: RunSnapshot, comparison: RunSnapshot): string | null {
+  const rounded = roundedFigureDifference(base, comparison);
+  if (rounded === Math.round(comparisonSummary(base, comparison).closingDifference)) return null;
+  return `The difference above is computed from unrounded values and then rounded. Subtracting the two rounded closing figures gives ${signedUsd(rounded)} USD instead.`;
+}

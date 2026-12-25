@@ -336,7 +336,7 @@ export function PersonalReport({ address, onRefusal }: Props) {
                   <label key={row.recordId} className={css.check}>
                     <input type="radio" name="personal-report-version" checked={chosenVersion?.recordId === row.recordId} onChange={() => choose({ runId: chosenRun, version: row.version })} />
                     <span>
-                      <b>v{row.version}</b> · saved {savedAtText(row.savedAt)} · runway {runwayText(row.summary.runwayMonths)} · cash, end of Dec 2028 {usdAmount(row.summary.closingCash)}
+                      <b>v{row.version}</b> · saved {savedAtText(row.savedAt)} · runway {runwayText(row.summary.runwayMonths)} · cash, end of Dec 2028 <span className={css.whole}>{usdAmount(row.summary.closingCash)}</span>
                       {!row.reproduced && <> · <b>does not reproduce</b></>}
                     </span>
                   </label>

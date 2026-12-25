@@ -12,6 +12,8 @@ import {
   type LearningOrigin,
 } from "@/lib/m8/learning-context";
 import type { RunSnapshot } from "@/lib/m8/model-workspace";
+import { withRunNames } from "@/lib/m8/run-name";
+import { RunId } from "./run-label";
 
 /** Help opened from a run: the short answer beside the metric, the method, and the state of the reader's run. */
 export function OriginHelp({ origin, runs }: { origin: LearningOrigin; runs: readonly RunSnapshot[] }) {
@@ -22,7 +24,7 @@ export function OriginHelp({ origin, runs }: { origin: LearningOrigin; runs: rea
   return (
     <section className="card col any" aria-labelledby="origin-help" data-testid="origin-help">
       <h2 className="b" id="origin-help">
-        Help for {metric ? metric.label : "this result"} · opened from {describeOrigin(origin)}
+        Help for {metric ? metric.label : "this result"} · opened from {withRunNames(describeOrigin(origin), runs)}
       </h2>
       {method ? (
         <>
@@ -79,7 +81,7 @@ export function OriginHelp({ origin, runs }: { origin: LearningOrigin; runs: rea
       {status === "comparison_lost" && (
         <p className="call wa sm" data-testid="origin-comparison-lost">
           Comparison run {origin.compare} is no longer in this session. Returning opens{" "}
-          {origin.run} without it; no other comparison was substituted.
+          {withRunNames(origin.run, runs)} without it; no other comparison was substituted.
         </p>
       )}
     </section>
@@ -118,12 +120,13 @@ export function RunwayChoice({
       {own && ownOrigin && !ownIsExample && status !== "run_lost" ? (
         <>
           <Link className="btn p wrap" href={returnHref(ownOrigin)}>
-            Return to your analysis: {describeOrigin(ownOrigin)}
+            Return to your analysis: {withRunNames(describeOrigin(ownOrigin), runs)}
           </Link>
           <p className="xs mu">
             Your run · {own.modelId} v{own.modelVersion} · {own.assumptionVersion}. Reading this
             guide or the example does not change it.
           </p>
+          {own.origin === "local_session" && <p className="sm mu">Run ID: <RunId run={own} /></p>}
           {mismatch && (
             <p className="call wa sm" data-testid="version-mismatch">
               This guide covers {guideVersion.modelId} v{guideVersion.modelVersion}. The method for

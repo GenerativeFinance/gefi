@@ -118,7 +118,7 @@ export const FUND_UNAVAILABLE_ACTIONS = [
 ] as const;
 /** The catalogue filters this model page already carries, so choosing a check keeps the way back to the catalogue. */
 export const catalogueValues = (params: Record<string, string | string[] | undefined>) =>
-  (["q", "family", "evidence"] as const).flatMap((key): [string, string][] => { const value = params[key]; return typeof value === "string" ? [[key, value]] : []; });
+  (["q", "family", "evidence", "availability"] as const).flatMap((key): [string, string][] => { const value = params[key]; return typeof value === "string" ? [[key, value]] : []; });
 
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 function unpack(value: { json: string; sha256: string }): unknown {

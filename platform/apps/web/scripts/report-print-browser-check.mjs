@@ -24,6 +24,7 @@ try {
   const preview = builder.getByTestId("rb-preview");
   const title = "Model evidence for the credit committee covering the retained out-of-time test period and open review conditions";
   assert.equal(await print.count(), 0);
+  await builder.getByRole("radio", { name: /Model evidence report/ }).check();
   await builder.getByLabel("Title").fill(title);
   await builder.getByLabel("Purpose (required)").fill("Brief the credit committee on readiness");
   await builder.getByRole("radio", { name: /Named recipients/ }).check();

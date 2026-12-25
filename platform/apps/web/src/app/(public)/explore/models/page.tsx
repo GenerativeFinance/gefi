@@ -67,6 +67,7 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
             {all.total} model records, each with its real availability. {all.run === 0 ? "None runs" : `${count(all.run, "One")} ${all.run === 1 ? "runs" : "run"}`} in your browser now{all.down > 0 ? ` (${all.down} temporarily unavailable)` : ""},{" "}
             {count(all.sample, "one")} {all.sample === 1 ? "has" : "have"} a sample result you can read, and {all.spec} are research specifications that describe intended behaviour.
           </p>
+          {all.run > 0 && <Link className="btn" href="/explore/models/cash-flow-runway#try" style={{ marginTop: 16 }}>Run now: Cash-flow &amp; runway</Link>}
         </div>
       </section>
 
@@ -93,7 +94,7 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
           <h2 id="filters" className="skip">Filters</h2>
           <div className="card" style={{ padding: 20 }}>
             <form role="search" className="row" style={{ gap: 12 }} action="/explore/models" method="get">
-              <div className="fld" style={{ flex: "1 1 320px" }}>
+              <div className="fld" style={{ flex: "1 1 320px", minWidth: 0 }}>
                 <label htmlFor="q">Search models</label>
                 <input id="q" name="q" type="search" defaultValue={q} autoFocus={empty} placeholder="e.g. runway, DCF, working capital" maxLength={100} />
               </div>

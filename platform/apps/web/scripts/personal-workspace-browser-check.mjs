@@ -5,10 +5,14 @@
 //   CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium node scripts/personal-workspace-browser-check.mjs
 // Covers: 1 signed out, calculate 4% (22 months), choose Save, signed-out state with the draft kept; 2 create the
 // workspace, consent by keyboard, save, RUN-0001 v1; 3 a new browser context lists and reopens it with the same
-// figures; 4 growth 5% makes v2 (24+ months, $378,073) and v1 still shows −$324,280; 5 a second identity sees an
-// empty list and not-found for the first one's address; 6 a deployment that answers 403, 503 or 409 shows the
-// unavailable words, no saved label, and the calculator still works; a 401 clears what was shown;
-// 7 no sideways overflow at 1440, 390 and 320 px.
+// figures; 4 growth 5% makes v2 (24+ months, $378,073) and v1 still shows −$324,280; 5 a second identity is refused
+// while the deployment is full, then sees an empty list and not-found for the first one's address; 6 a deployment
+// that answers 403, 503 or 409 shows the unavailable words, no saved label, and the calculator still works; a 401
+// clears what was shown; 7 no sideways overflow at 1440, 390 and 320 px.
+// Every state names its view in the heading and the tab, says what My workspace is and who can open it, and links to
+// the calculator and the models. 8 a service that does not answer: the title agrees with the reason, "Check again"
+// keeps focus and says what it found; it is not offered where the answer is a standing one. 9 the sign-in page a
+// signed-out person is sent to, where no provider is configured: both ways in, one sentence, and the way back.
 // Private report (?view=report): with two versions saved, v1 is picked from the list (no text field for an id),
 // previewed, the owner's checks are ticked and the JSON is downloaded; its source ids and figures equal v1. Choosing
 // v2 afterwards blocks the download until it is previewed again. The report is never stored: no write is sent.
@@ -52,6 +56,18 @@ const report = { identity: "simulated (a bearer word injected by this check; no 
 const errors = [];
 let browser;
 
+const ABOUT = ["A private space for the runs you save and the reports you build from them.", "Only you can open it. It has no members, no invitations and no organization."];
+const REPORT_SOURCE = "A private report is built here from a run you saved.";
+const NOT_CHECKED = "My workspace could not be checked";
+/** The heading and the tab name of each view. */
+const VIEWS = {
+  save: ["Save a run to My workspace", "Save a run — My workspace — GeFi"],
+  report: ["Reports in My workspace", "Reports — My workspace — GeFi"],
+  run: ["A saved run in My workspace", "Saved run — My workspace — GeFi"],
+  runs: ["My workspace", "My workspace — GeFi"],
+};
+const CALCULATOR = "/explore/models/cash-flow-runway#try";
+
 /** A new browser context is a new session: its own tab storage and no memory of an earlier one. */
 async function session(person, width = 1440) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -62,6 +78,29 @@ async function session(person, width = 1440) {
 }
 const fits = async (page, step) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${step} overflows sideways at ${page.viewportSize().width}px`);
 const text = (page) => page.locator("main").innerText();
+const hasFocus = (target) => target.evaluate((node) => node === document.activeElement);
+/** What every state of a view has in common: its one heading, its tab name, what the space is, who can open it, the notice and the ways on. */
+async function checkFrame(page, view) {
+  const [heading, title] = VIEWS[view];
+  const at = `${view} at ${new URL(page.url()).search || "/"} (${await page.getByTestId("personal-workspace").getAttribute("data-access")})`;
+  assert.equal(await page.getByRole("heading", { level: 1 }).innerText(), heading, at);
+  await page.waitForFunction((expected) => document.title === expected, title);
+  assert.deepEqual((await page.getByTestId("personal-about").innerText()).split(/\n+/), ABOUT, at);
+  assert.equal(await page.getByTestId("personal-notice").innerText(), NOTICE, at);
+  for (const href of [CALCULATOR, "/explore/models"]) assert.ok(await page.locator(`main a[href="${href}"]:visible`).count() >= 1, `${at}: a link to ${href}`);
+}
+/** The three figures of the 4% calculation, each on one line: "−" left at the end of a line would make a shortfall read as a surplus. */
+async function wholeFigures(page) {
+  const lines = await page.getByTestId("personal-draft").locator("p b").evaluateAll((nodes) => nodes.map((node) => [node.textContent, node.getClientRects().length]));
+  assert.deepEqual(lines, [["22 months", 1], ["Nov 2028", 1], ["−$324,280", 1]], `whole figures at ${page.viewportSize().width}`);
+}
+/** Every control in the page is at least 44 px high; a link inside a sentence is exempt. */
+async function tall(page, step) {
+  for (const target of await page.locator("main a:visible, main button:visible, main input[type=text]:visible").all()) {
+    const box = await target.boundingBox();
+    if (box && box.height > 0) assert.ok(box.height >= 44 || (await target.evaluate((node) => getComputedStyle(node).display === "inline")), `${step} at ${page.viewportSize().width}: a control is ${box.height}px high`);
+  }
+}
 const posts = () => owner.state.requests.filter((r) => r.method === "POST" && r.path === "/v1/personal/runs").length;
 const rowsOf = (subject) => owner.state.people.get(subject)?.rows ?? [];
 
@@ -115,16 +154,39 @@ try {
     assert.doesNotMatch(words, SAVED);
     assert.equal(await page.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href"), "/sign-in?next=%2Fworkspace%2Fpersonal%3Fstep%3Dsave");
     assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
-    // A reload keeps the draft in the tab.
+    await checkFrame(page, "save");
+    await wholeFigures(page);
+    // Arriving by a link puts focus on the heading that names the view. What to do comes before the figures.
+    assert.ok(await hasFocus(page.getByRole("heading", { level: 1 })), "focus is on the heading of the save step");
+    assert.ok((await page.getByTestId("personal-signed-out").boundingBox()).y < (await draft.boundingBox()).y, "the signed-out panel is above the calculation");
+    // A reload keeps the draft in the tab. A full page load moves no focus, so the first Tab reaches the skip link.
     await page.reload();
     await page.getByTestId("personal-signed-out").waitFor();
     assert.match(await page.getByTestId("personal-draft").innerText(), /4% a month/);
-    // The home view, signed out: nothing private, no list.
+    assert.equal(await page.evaluate(() => document.activeElement === document.body), true, "a page load moves no focus");
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent.trim()), "Skip to content");
+    // The home view, signed out: nothing private, no list. It does not say that nothing has been saved: it cannot know.
     await page.goto(`${base}/workspace/personal`);
     await page.getByTestId("personal-signed-out").waitFor();
     assert.equal(await page.getByTestId("personal-runs").count(), 0);
+    await checkFrame(page, "runs");
+    assert.equal(await page.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href"), "/sign-in?next=%2Fworkspace%2Fpersonal");
+    assert.doesNotMatch(await text(page), /Nothing has been saved/);
+    // Signed out is not a dead end: the page names the two ways to keep a result without an account.
+    assert.match(await page.getByTestId("personal-signed-out").innerText(), /works without an account:\s+choose Download result \(JSON\) or Keep in this browser there/);
+    await page.screenshot({ path: join(evidence, "signed-out-1440.png"), fullPage: true });
+    // A person who came for a report is told what it is made from. A named run is not repeated.
+    await page.goto(`${base}/workspace/personal?view=report`);
+    await page.getByTestId("personal-signed-out").waitFor();
+    await checkFrame(page, "report");
+    assert.ok((await page.getByTestId("personal-signed-out").innerText()).includes(REPORT_SOURCE));
+    await page.goto(`${base}/workspace/personal?run=RUN-0001&v=1`);
+    await page.getByTestId("personal-signed-out").waitFor();
+    await checkFrame(page, "run");
+    assert.doesNotMatch(await text(page), /RUN-0001/);
     assert.equal(posts(), 0);
-    report.steps.push("1 signed out: 22 months calculated, Save chosen, signed-out state, draft kept, no saved label");
+    report.steps.push("1 signed out: 22 months calculated, Save chosen, signed-out state, draft kept, no saved label; each view named, focus on its heading by link only");
     await context.close();
   }
 
@@ -138,9 +200,11 @@ try {
     assert.ok((await first.innerText()).includes(NOTICE));
     assert.equal(await first.getByRole("link", { name: "Open organization access" }).getAttribute("href"), "/workspace/access");
     assert.equal(owner.state.people.size, 0, "nothing is made before Create");
+    await checkFrame(page, "save");
     await first.getByRole("button", { name: "Create My workspace" }).click();
     const form = page.getByTestId("personal-consent");
     await form.waitFor();
+    assert.ok(await hasFocus(page.getByRole("heading", { level: 1 })), "the Create button went away with focus, so the heading has it");
     assert.equal(await page.getByTestId("personal-scope").innerText(), "My workspace · Only you · synthetic data only");
     const review = await form.innerText();
     assert.match(review, /Destination\s+My workspace · Only you/);
@@ -183,12 +247,15 @@ try {
     await page.goto(`${base}/workspace/personal`);
     const list = page.getByTestId("personal-runs");
     await list.getByRole("link", { name: /RUN-0001/ }).waitFor();
+    await checkFrame(page, "runs");
     assert.match(await list.innerText(), /RUN-0001[^\t]{0,40}\s+v1\s+25 Dec 2026, \d\d:\d\d UTC\s+22 months\s+−\$324,280/);
     assert.equal(await list.getByRole("textbox").count(), 0, "a run is chosen from the list, never typed");
     await list.getByRole("link", { name: /RUN-0001/ }).click();
     await page.waitForURL(`${base}/workspace/personal?run=RUN-0001&v=1`);
     const figures = page.getByTestId("personal-run-figures");
     await figures.waitFor();
+    await checkFrame(page, "run");
+    assert.ok(await hasFocus(page.getByRole("heading", { level: 1 })), "a run opened from the list puts focus on the heading");
     assert.match(await figures.innerText(), /Runway\s+22 months\s+First month below zero\s+Nov 2028\s+Cash, end of Dec 2028\s+−\$324,280/);
     assert.match(await page.getByTestId("personal-reproduced").innerText(), /got the stored result/);
     assert.equal(await page.getByTestId("personal-chart-differs").count(), 0);
@@ -263,6 +330,7 @@ try {
     assert.equal(await page.locator("main").getByRole("textbox").count(), 0, "the report page has no text field for an id");
     assert.equal(await page.locator("main input:not([type=radio]):not([type=checkbox]), main textarea, main select").count(), 0);
     assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
+    await checkFrame(page, "report");
     // Nothing is preselected without an address, and nothing can be downloaded before the review step.
     const runs = page.getByTestId("personal-report-runs");
     assert.equal(await runs.getByRole("radio", { checked: true }).count(), 0);
@@ -410,6 +478,24 @@ try {
   {
     const { context, page } = await session("person-b");
     await page.goto(`${base}/workspace/personal`);
+    await page.getByTestId("personal-first-visit").waitFor();
+    await checkFrame(page, "runs");
+    await page.goto(`${base}/workspace/personal?view=report`);
+    assert.ok((await page.getByTestId("personal-first-visit").innerText()).includes(REPORT_SOURCE));
+    // No room for one more workspace: a standing answer. Nothing says that it may change back, and no "Check again" leads round to Create.
+    const room = owner.state.workspaceLimit;
+    owner.state.workspaceLimit = owner.state.people.size;
+    await page.goto(`${base}/workspace/personal`);
+    await page.getByTestId("personal-first-visit").getByRole("button", { name: "Create My workspace" }).click();
+    const full = page.getByTestId("personal-unavailable");
+    await full.waitFor();
+    assert.equal(await full.getByRole("heading").innerText(), UNAVAILABLE);
+    assert.equal(await page.getByTestId("personal-unavailable-reason").innerText(), "This deployment has reached its limit of personal workspaces and is not creating more.");
+    assert.doesNotMatch(await full.innerText(), /offered earlier|change back/);
+    assert.equal(await page.getByRole("button", { name: "Check again" }).count(), 0, "asking again cannot help");
+    assert.ok(await hasFocus(full.getByRole("heading")), "the Create button went away with focus, so the refusal has it");
+    owner.state.workspaceLimit = room;
+    await page.goto(`${base}/workspace/personal`);
     await page.getByTestId("personal-first-visit").getByRole("button", { name: "Create My workspace" }).click();
     await page.getByTestId("personal-runs-empty").waitFor();
     assert.equal(await page.getByTestId("personal-runs").getByRole("link", { name: /RUN-/ }).count(), 0);
@@ -425,7 +511,7 @@ try {
     assert.doesNotMatch(await text(page), /378,073|324,280|22 months/);
     assert.equal(await page.getByTestId("personal-report-runs").count(), 0);
     assert.equal(rowsOf("simulated-subject-b").length, 0);
-    report.steps.push("5 simulated identity B: empty list; A's addresses answer as an unknown run");
+    report.steps.push("5 simulated identity B: a full deployment refuses without a retry; empty list; A's addresses answer as an unknown run");
     await context.close();
   }
 
@@ -449,11 +535,31 @@ try {
     assert.doesNotMatch(await text(page), SAVED);
     assert.equal(await page.getByTestId("personal-consent").count(), 0);
     assert.equal(await page.getByTestId("personal-scope").count(), 0);
+    await checkFrame(page, "save");
+    // A standing answer is not worded as an outage, and asking again is not offered. What still works is named.
+    const again = page.getByRole("button", { name: "Check again" });
+    assert.equal(await again.count(), 0, `${mode}: asking again cannot help`);
+    assert.doesNotMatch(await panel.innerText(), /did not answer|could not be checked/);
+    assert.match(await page.getByTestId("personal-what-now").innerText(), /calculate the six inputs below again[\s\S]*Download result \(JSON\)[\s\S]*Keep in this browser[\s\S]*Open in the demo workspace/);
+    for (const [name, href] of [["Open the demo workspace", "/home"], ["Browse models", "/explore/models"], ["Request access", "/contact?topic=access"]])
+      assert.equal(await panel.getByRole("link", { name, exact: true }).getAttribute("href"), href);
+    assert.ok((await panel.boundingBox()).y < (await draft.boundingBox()).y, "the refusal is above the calculation");
+    // A person who came for a report is told about reports, not about saving.
+    await page.goto(`${base}/workspace/personal?view=report`);
+    await panel.waitFor();
+    await checkFrame(page, "report");
+    assert.equal(await panel.getByRole("heading").innerText(), "Private reports are not available on this deployment");
+    assert.equal(await page.getByTestId("personal-unavailable-reason").innerText(), reason);
+    assert.ok((await panel.innerText()).includes(`${REPORT_SOURCE} None can be shown until My workspace is available.`));
+    assert.match(await page.getByTestId("personal-what-now").innerText(), /^To make a report today, calculate the example and choose Open in the demo workspace\./);
     // The home view and a run address say the same and show no record.
     for (const address of ["/workspace/personal", "/workspace/personal?run=RUN-0001&v=1"]) {
       await page.goto(base + address);
       await page.getByTestId("personal-unavailable").waitFor();
       assert.doesNotMatch(await text(page), /378,073|324,280|Saved to My workspace/, `${mode} ${address}`);
+      await checkFrame(page, address.includes("run=") ? "run" : "runs");
+      assert.equal(await panel.getByRole("heading").innerText(), UNAVAILABLE);
+      assert.equal(await again.count(), 0, `${mode} ${address}`);
     }
     // The calculator still works.
     await page.getByRole("link", { name: "Back to the calculator" }).click();
@@ -465,7 +571,23 @@ try {
     assert.equal(posts(), before, `${mode}: no save was attempted`);
     await context.close();
   }
-  report.steps.push("6 fake answering 403, 503 and 409: unavailable words with the reason, no saved label, calculator still works");
+  // The save step without a calculation, while saving is refused: only the refusal. "Calculate, then save" would lead back here.
+  {
+    owner.setMode("off");
+    const { context, page } = await session("person-a");
+    await page.goto(`${base}/workspace/personal?step=save`);
+    await page.getByTestId("personal-unavailable").waitFor();
+    assert.equal(await page.getByTestId("personal-no-draft").count(), 0);
+    assert.equal(await page.getByRole("link", { name: "Open the runway calculator" }).count(), 0);
+    assert.match(await page.getByTestId("personal-unavailable").innerText(), /This page copied nothing\. No saved run is shown\./);
+    // Once saving is offered, the same address says what the step needs.
+    owner.setMode("on");
+    await page.reload();
+    await page.getByTestId("personal-no-draft").getByRole("link", { name: "Open the runway calculator" }).waitFor();
+    assert.equal(await page.getByTestId("personal-unavailable").count(), 0);
+    await context.close();
+  }
+  report.steps.push("6 fake answering 403, 503 and 409: unavailable words with the reason, no saved label, no retry, reports named on the report view, calculator still works");
 
   // The switch goes off between the consent form and the save: the page changes state; nothing reads as saved.
   {
@@ -482,10 +604,15 @@ try {
     assert.doesNotMatch(await text(page), SAVED);
     assert.equal(await page.getByTestId("personal-save-state").innerText(), "In this tab · unsaved");
     assert.equal(rowsOf("simulated-subject-a").length, stored);
+    // The Save button went away with focus: the heading of the refusal has it, and says why asking again is offered here.
+    assert.ok(await hasFocus(page.getByTestId("personal-unavailable").getByRole("heading")), "focus is on the refusal");
+    assert.match(await page.getByTestId("personal-unavailable").innerText(), /My workspace was offered earlier in this visit/);
     // "Check again" after the switch is back on returns to the consent form with the same draft.
     owner.setMode("on");
     await page.getByRole("button", { name: "Check again" }).click();
     await page.getByTestId("personal-consent").waitFor();
+    assert.equal(await page.getByTestId("personal-checked-again").innerText(), "Checked again. My workspace is open.");
+    assert.ok(await hasFocus(page.getByRole("heading", { level: 1 })), "the button went away with focus, so the heading has it");
     assert.match(await page.getByTestId("personal-draft").innerText(), /2% a month/);
     assert.equal(rowsOf("simulated-subject-a").length, stored, "nothing is saved without a new tick and Save");
     await context.close();
@@ -498,30 +625,138 @@ try {
     await page.getByTestId("personal-consent").waitFor();
     await fits(page, "save step");
     await page.goto(`${base}/workspace/personal`);
-    await page.getByTestId("personal-runs").getByRole("link", { name: /RUN-0001/ }).waitFor();
+    const listed = page.getByTestId("personal-runs").getByRole("link", { name: /RUN-0001/ });
+    await listed.waitFor();
+    assert.equal(await listed.evaluate((node) => { const name = document.createRange(); name.selectNodeContents(node.firstChild); return name.getClientRects().length; }), 1, `the run name is in one piece at ${width}`);
     await fits(page, "saved runs");
+    // The caption of the chart names the lowest month-end cash of v1, in one piece.
+    await page.goto(`${base}/workspace/personal?run=RUN-0001&v=1`);
+    const lowest = page.getByTestId("personal-chart").locator("p").getByText("−$324,280", { exact: true });
+    await lowest.waitFor();
+    assert.equal(await lowest.evaluate((node) => node.getClientRects().length), 1, `the lowest cash is in one piece at ${width}`);
     await page.goto(`${base}/workspace/personal?run=RUN-0001&v=2`);
     await page.getByTestId("personal-difference").waitFor();
     await page.getByTestId("personal-chart").getByText("Exact values").click();
     await fits(page, "run view");
-    for (const target of await page.locator("main a:visible, main button:visible, main input[type=text]:visible").all()) {
-      const box = await target.boundingBox();
-      if (box && box.height > 0) assert.ok(box.height >= 44 || (await target.evaluate((node) => getComputedStyle(node).display === "inline")), `${width}: a control is ${box.height}px high`);
-    }
+    await tall(page, "run view");
     await page.screenshot({ path: join(evidence, `run-${width}.png`), fullPage: true });
     await context.close();
     const out = await session(null, width);
     await calculateAndChooseSave(out.page, "4", /22 months/);
     await out.page.getByTestId("personal-signed-out").waitFor();
     await fits(out.page, "signed out");
+    await tall(out.page, "signed out");
+    await wholeFigures(out.page);
+    await out.page.screenshot({ path: join(evidence, `signed-out-save-${width}.png`), fullPage: true });
     owner.setMode("off");
     await out.page.reload();
     await out.page.getByTestId("personal-unavailable").waitFor();
     await fits(out.page, "unavailable");
+    await tall(out.page, "unavailable");
+    await out.page.screenshot({ path: join(evidence, `not-offered-save-${width}.png`), fullPage: true });
+    await out.page.goto(`${base}/workspace/personal?view=report`);
+    await out.page.getByTestId("personal-unavailable").waitFor();
+    await fits(out.page, "report unavailable");
+    await tall(out.page, "report unavailable");
+    await out.page.screenshot({ path: join(evidence, `not-offered-report-${width}.png`), fullPage: true });
+    // The page title has the workspace size at this width.
+    assert.equal(await out.page.getByRole("heading", { level: 1 }).evaluate((node) => `${getComputedStyle(node).fontSize} ${getComputedStyle(node).fontWeight}`), "20px 700");
     owner.setMode("on");
     await out.context.close();
   }
   report.steps.push("7 no sideways overflow at 1440, 390 and 320 px; controls at least 44 px high");
+
+  // 8. The service does not answer: its connections are dropped, so the website's own proxy answers 503 for it.
+  {
+    let silent = true;
+    fake.server.on("connection", (socket) => { if (silent) socket.destroy(); });
+    fake.server.closeAllConnections();
+    const { context, page } = await session("person-a");
+    await page.goto(`${base}/workspace/personal`);
+    const panel = page.getByTestId("personal-unavailable"), reason = page.getByTestId("personal-unavailable-reason");
+    const again = panel.getByRole("button", { name: "Check again" }), said = page.getByTestId("personal-checked-again");
+    await panel.waitFor();
+    await checkFrame(page, "runs");
+    // The title agrees with the reason: nothing says that the deployment does not offer it.
+    assert.equal(await panel.getByRole("heading").innerText(), NOT_CHECKED);
+    assert.equal(await reason.innerText(), "The workspace service did not answer.");
+    assert.doesNotMatch(await text(page), /not available on this deployment/);
+    assert.equal(await page.getByRole("heading", { level: 1 }).evaluate((node) => `${getComputedStyle(node).fontSize} ${getComputedStyle(node).fontWeight}`), "24px 700");
+    await page.screenshot({ path: join(evidence, "no-answer-1440.png"), fullPage: true });
+    // By keyboard: focus stays on the button, and one status line that was there before says each step. Twice, so a repeated answer is said again.
+    assert.deepEqual([await said.getAttribute("role"), await said.innerText()], ["status", ""]);
+    await said.evaluate((line) => { window.said = []; new MutationObserver(() => window.said.push(line.textContent)).observe(line, { childList: true, characterData: true, subtree: true }); });
+    await again.focus();
+    const NO_ANSWER = ["Checking again.", "Checked again. The workspace service still did not answer."];
+    for (const times of [1, 2]) {
+      await page.keyboard.press("Enter");
+      await page.waitForFunction((n) => window.said.length >= n, times * 2);
+      assert.deepEqual(await page.evaluate(() => window.said), Array(times).fill(NO_ANSWER).flat());
+      assert.ok(await hasFocus(again), "focus stays on Check again");
+      assert.equal(await again.getAttribute("aria-disabled"), "false");
+      assert.equal(await panel.getByRole("heading").innerText(), NOT_CHECKED);
+    }
+    await page.screenshot({ path: join(evidence, "no-answer-checked-again-1440.png"), fullPage: true });
+    // The service answers, and the answer is a standing one: the button goes, and focus is on the heading that says so.
+    silent = false;
+    owner.setMode("off");
+    await page.keyboard.press("Enter");
+    await panel.getByRole("heading", { name: UNAVAILABLE }).waitFor();
+    assert.equal(await said.innerText(), "Checked again. Personal workspaces are not switched on for this deployment.");
+    assert.equal(await again.count(), 0);
+    assert.ok(await hasFocus(panel.getByRole("heading")), "focus is on the new answer");
+    // The report view asks the same question. When the service opens My workspace, focus is on the heading of the view.
+    silent = true;
+    fake.server.closeAllConnections();
+    owner.setMode("on");
+    await page.goto(`${base}/workspace/personal?view=report`);
+    await panel.waitFor();
+    await checkFrame(page, "report");
+    assert.equal(await panel.getByRole("heading").innerText(), NOT_CHECKED);
+    assert.ok((await panel.innerText()).includes(REPORT_SOURCE));
+    silent = false;
+    await again.press("Enter");
+    await page.getByTestId("personal-report").waitFor();
+    assert.equal(await said.innerText(), "Checked again. My workspace is open.");
+    assert.ok(await hasFocus(page.getByRole("heading", { level: 1 })), "focus is on the heading of the view");
+    // What it said belongs to that view only.
+    await page.getByRole("link", { name: "All saved runs" }).first().click();
+    await page.getByTestId("personal-runs").waitFor();
+    assert.equal(await said.innerText(), "");
+    await context.close();
+    report.steps.push("8 no answer: title and reason agree, Check again keeps focus and announces each step; a standing answer takes the button away");
+  }
+
+  // 9. The sign-in page a signed-out person is sent to. This server has no provider, so nothing offers one.
+  for (const width of [1440, 390, 320]) {
+    const { context, page } = await session(null, width);
+    await calculateAndChooseSave(page, "4", /22 months/);
+    await page.getByTestId("personal-signed-out").getByRole("link", { name: "Sign in", exact: true }).click();
+    await page.waitForURL(`${base}/sign-in?next=%2Fworkspace%2Fpersonal%3Fstep%3Dsave`);
+    await page.getByRole("heading", { level: 1, name: "Sign in to GeFi" }).waitFor();
+    assert.deepEqual(await page.getByRole("heading").allInnerTexts().then((all) => all.slice(0, 3)), ["Sign in to GeFi", "My workspace · Only you", "Your organization’s projects"]);
+    const words = await text(page);
+    assert.equal(words.split("Sign-in is temporarily unavailable. Try the sample or request access.").length, 2);
+    assert.equal(words.match(/unavailable/gi).length, 1);
+    for (const part of ["Your saved runs and the reports you build from them", "Only you", "Synthetic figures only for now"]) assert.ok(words.includes(part), part);
+    assert.equal(await page.locator('main a[href*="/api/auth/"], main form').count(), 0, "no sign-in is offered that cannot work");
+    for (const [name, href] of [["Try the sample", "/explore/models/cash-flow-runway"], ["Request access", "/contact?topic=access"], ["Open organization access", "/workspace/access"]])
+      assert.equal(await page.locator("main").getByRole("link", { name, exact: true }).getAttribute("href"), href);
+    // The two ways in have equal rank: the same heading level and size, side by side on a wide screen, one under the other on a phone.
+    const cards = await page.locator("main li.card").evaluateAll((nodes) => nodes.map((node) => { const { x, y, width: w } = node.getBoundingClientRect(); return { x, y, w, title: getComputedStyle(node.querySelector("h2")).fontSize }; }));
+    assert.equal(cards.length, 2);
+    assert.deepEqual([cards[0].w, cards[0].title], [cards[1].w, cards[1].title]);
+    assert.equal(cards[0].y === cards[1].y, width === 1440, `${width}: side by side only on a wide screen`);
+    await fits(page, "sign-in");
+    await tall(page, "sign-in");
+    await page.screenshot({ path: join(evidence, `sign-in-${width}.png`), fullPage: true });
+    // The way back leads to the calculation, which still waits in the tab.
+    await page.getByRole("link", { name: "Back to your calculation" }).click();
+    await page.waitForURL(`${base}/workspace/personal?step=save`);
+    assert.match(await page.getByTestId("personal-draft").innerText(), /4% a month/);
+    await context.close();
+  }
+  report.steps.push("9 sign-in page without a provider: both ways in as equal cards, one sentence, 44 px links, back to the calculation; 1440, 390 and 320 px");
 
   assert.deepEqual(errors, []);
   // Every personal request carried a request key on a write, and no request named a figure in its address.

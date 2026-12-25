@@ -53,13 +53,15 @@ try {
     await notice.waitFor();
     const text = await notice.innerText();
     assert.match(text, /demo baseline RUN-2291, not your latest run/);
-    assert.ok(text.includes(runId), "notice names the tab's latest run");
+    assert.match(text, /Your latest run in this browser tab is Custom 3% growth/);
+    assert.equal(text.split(runId).length, 2, "the notice gives the exact ID once");
+    await notice.getByRole("button", { name: `Copy ID ${runId}` }).waitFor();
     assert.match(text, /USD −927,715/);
     assert.match(text, /20 months of runway/);
     await page.screenshot({ path: `${output}/notice-${width}.png`, fullPage: false });
 
     // Keyboard: focus the offered report link and open it.
-    const open = notice.getByRole("link", { name: `Open the report for ${runId}` });
+    const open = notice.getByRole("link", { name: "Open the report for Custom 3% growth" });
     await open.focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(new RegExp(`run=${runId}`));

@@ -10,7 +10,7 @@ import { modelEvidenceFor } from "../site/model-evidence.ts";
 import { definitions } from "./catalogue.ts";
 import {
   EVIDENCE_FILTERS, catalogueReturn, definitionHref, describePublicCatalogue, evidenceStateLabel, evidenceStateOf,
-  filterDefinitionsByEvidence, filterPublicCatalogue, publicEvidenceState, readCatalogueFilters, workspaceEvidenceOptions,
+  filterDefinitionsByEvidence, filterPublicCatalogue, publicEvidenceState, readCatalogueFilters, workspaceAvailabilityOptions, workspaceEvidenceOptions,
 } from "./model-register-filter.ts";
 import { NOT_CONNECTED, VERSION_RELATIONS, registerCoverage, registerRecordFor, runRecords } from "./model-register-record.ts";
 import { RESULT_KINDS } from "./result-kind.ts";
@@ -97,9 +97,26 @@ test("an unknown evidence value matches nothing", () => {
   assert.match(cataloguePart, /Unknown evidence filter/);
 });
 
+test("availability counts add up to the catalogue and match the rows; an unknown value matches nothing", () => {
+  const options = workspaceAvailabilityOptions();
+  assert.equal(options.reduce((sum, option) => sum + option.count, 0), definitions.length);
+  for (const { value, count } of options) assert.equal(filterDefinitionsByEvidence("", "", "", value).length, count);
+  assert.deepEqual(filterDefinitionsByEvidence("", "", "", "calculate").map((model) => model.slug), ["startup-runway-tracker"]);
+  for (const value of ["run", "constructor"]) assert.equal(filterDefinitionsByEvidence("", "", "", value).length, 0);
+  assert.match(cataloguePart, /Unknown availability filter/);
+});
+
+test("the workspace search finds a model by its public name and address, in catalogue order", () => {
+  const found = (query) => filterDefinitionsByEvidence(query, "", "").map((model) => model.slug);
+  for (const query of ["Cash-flow & runway", "cash-flow-runway", "runway"]) assert.deepEqual(found(query), ["startup-runway-tracker"], query);
+  assert.deepEqual(found("cash-flow"), ["startup-runway-tracker", "fund-cash-flow-modeler"]);
+  for (const entry of INVENTORY) assert.ok(found(entry.name).includes(entry.sourceSlug), entry.name);
+});
+
 test("row links are plain without filters and carry only the active ones", () => {
   assert.equal(definitionHref("merger-model", readCatalogueFilters({})), "/models/merger-model");
   assert.equal(definitionHref("merger-model", readCatalogueFilters({ q: "a&b", evidence: "experiment_passed" })), "/models/merger-model?q=a%26b&evidence=experiment_passed");
+  assert.equal(definitionHref("merger-model", readCatalogueFilters({ availability: "specification" })), "/models/merger-model?availability=specification");
 });
 
 test("the back link is built from known filters; unknown, repeated and overlong values are dropped", () => {
@@ -109,7 +126,8 @@ test("the back link is built from known filters; unknown, repeated and overlong 
   assert.equal(url.pathname, "/models");
   assert.deepEqual([...url.searchParams], [["q", "cash"], ["family", family], ["evidence", "experiment_passed"]]);
   assert.equal(back.kept.length, 3);
-  assert.deepEqual(catalogueReturn({ q: ["a", "b"], family: "Nowhere", evidence: "passed" }), { href: "/models", kept: [] });
+  assert.deepEqual(catalogueReturn({ availability: "recorded" }), { href: "/models?availability=recorded", kept: ["availability “Recorded results only”"] });
+  assert.deepEqual(catalogueReturn({ q: ["a", "b"], family: "Nowhere", evidence: "passed", availability: "run" }), { href: "/models", kept: [] });
   assert.equal(catalogueReturn({ q: "x".repeat(121) }).href, "/models");
   assert.equal(catalogueReturn({}).href, "/models");
 });
@@ -117,6 +135,7 @@ test("the back link is built from known filters; unknown, repeated and overlong 
 test("the catalogue keeps its first two columns and says that nothing runs from it", () => {
   const heads = [...cataloguePart.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(([, text]) => text);
   assert.deepEqual(heads, ["Model definition", "Source category", "Recorded evidence", "Declared versions", "Run from this page", "Results link opens", "Result kind"]);
+  assert.match(cataloguePart, /The version and capability service is unavailable, so no specification can be started from this page\./);
   const coverage = registerCoverage();
   assert.deepEqual(coverage, {
     total: register.models.length,
@@ -128,7 +147,7 @@ test("the catalogue keeps its first two columns and says that nothing runs from 
 
 test("the filter form is not rebuilt when a filter is applied, so its button keeps focus", () => {
   assert.match(cataloguePart, /<Form action="\/models"/);
-  assert.equal(cataloguePart.match(/<(?:input|select) key=\{applied\}/g)?.length, 3);
+  assert.equal(cataloguePart.match(/<(?:input|select) key=\{applied\}/g)?.length, 4);
 });
 
 /* Workspace model page --------------------------------------------------------------------------- */
@@ -180,7 +199,7 @@ test("the missing records are named in order, for each kind of model", () => {
   assert.deepEqual(runRecords(recordOf("GF-M42")).missing, ["No API version is routed for this model."]);
   const failed = recordOf("GF-M64");
   assert.ok(failed.evidence.pairs.length > 0);
-  assert.equal(runRecords(failed).missing[0], "No passed experiment is recorded. The register says: Experiment failed.");
+  assert.equal(runRecords(failed).missing[0], "No passed result is recorded for this model’s own experiment. The register says: Experiment failed.");
   assert.match(runRecords(recordOf("GF-M06")).missing[0], /The register says: No admitted evidence\./);
   // A passed experiment on another version does not cover the declared one.
   assert.match(runRecords(recordOf("GF-M24")).missing[0], /did not measure any version declared here/);

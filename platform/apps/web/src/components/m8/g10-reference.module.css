@@ -33,7 +33,8 @@
 .search { display: flex; flex-direction: column; gap: 4px; max-width: 520px; }
 .search input { width: 100%; }
 .target { min-height: 44px; }
-.copy { min-height: 36px; }
+/* m8.css sizes .btn.s at 32 px with a stronger selector; a run ID is copied by touch at any width. */
+.copy { min-height: 44px !important; }
 .chart { width: 100%; max-width: 920px; height: auto; display: block; }
 .switch button[aria-pressed="true"] { background: var(--pris); border-color: var(--pri); font-weight: 600; }
 .cta { align-self: flex-start; }

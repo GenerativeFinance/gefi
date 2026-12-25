@@ -1,7 +1,7 @@
 // My workspace (#1256): the browser's only client for the personal routes, through the server-side proxy.
 // It sends the six inputs of the runway example and nothing else, and it reports a save only from a record the
 // service returned and this file could read. Every refusal is mapped to a plain state; none of them reads as saved.
-// The routes are proposed in docs/personal-workspace.md and no deployment switches them on, so on a real
+// The routes are described in docs/personal-workspace.md and no deployment switches them on, so on a real
 // deployment the usual answer is "not offered".
 import {
   CreateWorkspaceRequest,
@@ -28,6 +28,13 @@ export const PERSONAL_ROUTE = "/workspace/personal";
 export const CALCULATOR_HREF = "/explore/models/cash-flow-runway#try";
 export const SCOPE_LINE = "My workspace · Only you · synthetic data only";
 export const UNAVAILABLE_TITLE = "Saving to My workspace is not available on this deployment";
+/** What the space is and who can open it. Printed under the title in every state. */
+export const ABOUT_TEXT = [
+  "A private space for the runs you save and the reports you build from them.",
+  "Only you can open it. It has no members, no invitations and no organization.",
+] as const;
+/** What a private report is made from. Said on the report view while no report can be made yet. */
+export const REPORT_SOURCE_TEXT = "A private report is built here from a run you saved.";
 /** The notice text, shown on every personal screen and above every consent tick. */
 export const NOTICE_TEXT = PILOT_NOTICE.text;
 /** False would mean the page shows one notice version and the contract demands another; a test pins it true. */
@@ -73,6 +80,8 @@ export function notOfferedReason(status: number, code: string): string {
   if (code === "workspace_limit_reached") return "This deployment has reached its limit of personal workspaces and is not creating more.";
   if (code === "runtime_not_configured") return "This website is not connected to a workspace service.";
   if (code === "control_api_unavailable") return "The workspace service did not answer.";
+  // A 503 that names no reason comes from something in front of the service. It decides nothing about the offer.
+  if (status === 503) return "The workspace service could not answer just now.";
   if (status === 404) return "The workspace service has no personal workspace routes.";
   if (status === 403) return "The workspace service refused this sign-in for personal workspaces (answer 403).";
   return `The workspace service does not offer personal workspaces here (answer ${status}).`;
@@ -102,6 +111,58 @@ function unconfirmedReason(kind: Kind) {
   return kind === "write"
     ? "The save was not confirmed: the request was cut off or the answer could not be read. A record may or may not be stored. Trying again sends the same request key, so it cannot be saved twice."
     : "My workspace could not be read just now. Nothing is shown rather than something out of date.";
+}
+
+/** The view an address asks for. The save step comes first, then the report, then a named run, then the list. */
+export type PersonalView = "save" | "report" | "run" | "runs";
+export function personalView({ step, run, version, view }: { step?: string; run?: string; version?: string; view?: string }): PersonalView {
+  if (step === "save") return "save";
+  if (view === "report") return "report";
+  return run !== undefined || version !== undefined ? "run" : "runs";
+}
+
+/** What each view is called: its heading on the page, and its name in the browser tab. */
+export const VIEW_NAMES: Record<PersonalView, { heading: string; title: string }> = {
+  save: { heading: "Save a run to My workspace", title: "Save a run — My workspace" },
+  report: { heading: "Reports in My workspace", title: "Reports — My workspace" },
+  run: { heading: "A saved run in My workspace", title: "Saved run — My workspace" },
+  runs: { heading: "My workspace", title: "My workspace" },
+};
+
+/** A refusal that says nothing about the person: neither signed out nor a first visit. */
+export type ClosedRefusal = Exclude<Refusal, { kind: "signed_out" | "first_visit" }>;
+export function closedRefusal(access: Outcome<WorkspaceView> | null): ClosedRefusal | null {
+  return access === null || access.kind === "ok" || access.kind === "signed_out" || access.kind === "first_visit" ? null : access;
+}
+
+/**
+ * True when the same question may get another answer: the service did not answer, or its answer could not be read.
+ * False for a deployment's standing answer (demo mode, no store, not switched on, full, not connected, no such
+ * routes, a refused sign-in), which stays the same however often it is asked.
+ */
+export function askingAgainCanHelp(refusal: ClosedRefusal): boolean {
+  if (refusal.kind !== "not_offered") return true;
+  return refusal.status === 503 && refusal.code !== "personal_workspace_unavailable" && refusal.code !== "runtime_not_configured";
+}
+
+/** The title over a refusal. It agrees with the reason under it: a failed check is not called "not available". */
+export function closedTitle(refusal: ClosedRefusal, view: PersonalView): string {
+  if (askingAgainCanHelp(refusal)) return "My workspace could not be checked";
+  return view === "report" ? "Private reports are not available on this deployment" : UNAVAILABLE_TITLE;
+}
+
+/** Why, in one sentence. */
+export function closedReason(refusal: ClosedRefusal): string {
+  return refusal.kind === "not_found" ? "The workspace service did not find this workspace." : refusal.reason;
+}
+
+/** What is announced after "Check again", from the answer that came back. */
+export function checkedAgainText(outcome: Outcome<WorkspaceView>): string {
+  if (outcome.kind === "ok") return "Checked again. My workspace is open.";
+  if (outcome.kind === "first_visit") return "Checked again. The workspace service answered: you do not have a workspace yet.";
+  if (outcome.kind === "signed_out") return "Checked again. You are signed out.";
+  if (outcome.kind === "not_offered" && outcome.code === "control_api_unavailable") return "Checked again. The workspace service still did not answer.";
+  return `Checked again. ${closedReason(outcome)}`;
 }
 
 type Store = Pick<Storage, "getItem" | "setItem">;

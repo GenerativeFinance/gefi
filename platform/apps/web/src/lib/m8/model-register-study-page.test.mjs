@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { MODEL_EVIDENCE_REGISTER } from "../site/model-evidence.ts";
-import { STUDY_PAGES, registerRecordFor, studyPageFor } from "./model-register-record.ts";
+import { STUDY_PAGES, STUDY_SUMMARIES, registerRecordFor, studyPageFor } from "./model-register-record.ts";
 import { rankingBacktest } from "./retained-ranking-backtest.ts";
 
 const web = new URL("../../../", import.meta.url);
@@ -29,6 +29,12 @@ test("the ranking backtest page reads the exact study the GF-M67 record names", 
   assert.deepEqual(linked, [{ studyId: "gfm67-ranking-walk-forward", href: "/evaluation/ranking-backtest" }]);
 });
 
+test("the record quotes the study's own figures and keeps its limit", () => {
+  assert.deepEqual(Object.keys(STUDY_SUMMARIES), Object.keys(STUDY_PAGES));
+  assert.equal(STUDY_SUMMARIES["gfm67-ranking-walk-forward"],
+    "12 of 12 windows scored on 40 synthetic firms. Paired net advantage 116.9 bp, 95% interval 20.0 to 234.2 bp. Market performance was unmeasured.");
+});
+
 test("no other record gets a study link, and only registered studies can have one", () => {
   const linked = MODEL_EVIDENCE_REGISTER.models.flatMap((model) =>
     registerRecordFor(model.slug).evidence.items.filter((item) => studyPageFor(item)).map((item) => `${model.slug}:${item.id}`));
@@ -40,6 +46,6 @@ test("no other record gets a study link, and only registered studies can have on
 
 test("the record prints the link as a 44 px target whose name starts with its visible words", () => {
   const part = readFileSync(new URL("src/components/m8/model-register-record.tsx", web), "utf8");
-  assert.match(part, /<Link href=\{study\.href\} style=\{\{ \.\.\.TARGET, marginLeft: 12 \}\} aria-label=\{`Open study \$\{study\.studyId\} on this site`\} data-study-page>Open study<\/Link>/);
+  assert.match(part, /<Link href=\{study\.href\} style=\{TARGET\} aria-label=\{`Open study \$\{study\.studyId\} on this site`\} data-study-page>Open study<\/Link>/);
   assert.match(part, /const TARGET = \{ display: "inline-flex", alignItems: "center", minHeight: 44 \}/);
 });

@@ -1,4 +1,5 @@
 import { RUNWAY_METHOD_HREF } from "@/lib/m8/learning-context";
+import { PERSONAL_SIGN_IN_HREF } from "@/lib/site/public-entry";
 import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { SiteIcon } from "@/components/site/icon";
 import { ExampleChecks, ExampleChecksBadge } from "@/components/site/example-checks";
 import { RunwayTry } from "@/components/site/runway-try";
 
-export const metadata: Metadata = publicPageMetadata("/explore/models/cash-flow-runway", { title: "Cash-flow & runway model", description: "How many months will our cash last, and which assumption moves that most? Try it with your own numbers in your browser." });
+export const metadata: Metadata = publicPageMetadata("/explore/models/cash-flow-runway", { title: "Cash-flow & runway model", description: "How many months will our cash last, and which assumption moves that most? Change the sample figures and calculate in your browser." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Model-Runway
 export default function CashFlowRunwayPage() {
@@ -21,7 +22,7 @@ export default function CashFlowRunwayPage() {
 <p className="lead" style={{marginTop: "12px", maxWidth: "640px"}}>How many months will our cash last, and which assumption moves that most?</p>
 <div className="row" style={{gap: "8px", marginTop: "18px"}}><span className="st run"><SiteIcon name="check" size={14} />Available to run</span><span className="st out">Runs in your browser</span><ExampleChecksBadge /><span className="st out">Open to anyone</span></div>
 </div>
-<div className="b row" style={{alignSelf: "flex-end"}}><a className="btn p" href="#try">Try your own numbers</a><a className="btn" href="#method">Method</a></div>
+<div className="b row" style={{alignSelf: "flex-end"}}><a className="btn p" href="#try">Change the sample figures</a><a className="btn" href="#method">Method</a></div>
 </div>
 </div>
 </section>
@@ -94,8 +95,8 @@ export default function CashFlowRunwayPage() {
 
 <section className="sec" aria-labelledby="next">
 <div className="wrap card" style={{padding: "32px", display: "flex", flexWrap: "wrap", gap: "20px", justifyContent: "space-between", alignItems: "center"}}>
-<div><h2 id="next" className="h3">Want to keep your work or use your own data?</h2><p className="mu sm" style={{marginTop: "4px"}}>Saving and connected data need an account. Access is by request while sign-in is being built.</p></div>
-<div className="row"><Link className="btn p" href="/contact?topic=access">Request access</Link><Link className="btn" href="/use-cases/forecast-cash-runway">See the use case</Link></div>
+<div><h2 id="next" className="h3">Want to keep your work?</h2><p className="mu sm" style={{marginTop: "4px"}}>Where this site offers My workspace, sign in to save your runs and build reports from them. Only you can open them. Where it does not yet, access is by request. My workspace takes synthetic data only for now. Using your own company data is a separate, later step.</p></div>
+<div className="row"><Link className="btn p" href={PERSONAL_SIGN_IN_HREF}>Sign in</Link><Link className="btn" href="/contact?topic=access">Request access</Link><Link className="btn" href="/use-cases/forecast-cash-runway">See the use case</Link></div>
 </div>
 </section>
 

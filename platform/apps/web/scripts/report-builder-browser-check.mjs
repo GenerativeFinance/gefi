@@ -37,8 +37,17 @@ try {
     await page.goto(base + "/reports?run=RUN-2291");
     await rb.scrollIntoViewIfNeeded();
 
-    // Model-evidence report: blocked without a purpose; named recipients need a person.
+    // The form starts on the runs selected on the page and says what is missing before anything is attempted.
+    assert.equal(await rb.getByRole("radio", { name: /Scenario comparison report/ }).isChecked(), true);
     assert.equal(await exportState(), "blocked");
+    assert.match(await rb.getByTestId("rb-export").innerText(), /Not generated · no file exists yet · Still needed: a purpose\.$/);
+    assert.equal(await page.locator("#rb-field-purpose").evaluate((el) => document.getElementById(el.getAttribute("aria-describedby")).textContent),
+      "Needed before a preview can be made. It is printed on the report.");
+
+    // Model-evidence report: blocked without a purpose; named recipients need a person.
+    await rb.getByRole("radio", { name: /Model evidence report/ }).check();
+    assert.equal(await exportState(), "blocked");
+    assert.doesNotMatch(await rb.getByTestId("rb-export").innerText(), /Blocked/, "nothing is called blocked before the first attempt");
     assert.equal(await download.count(), 0, "no download before a preview exists");
     await rb.getByRole("radio", { name: /Named recipients/ }).check();
     await rb.getByRole("button", { name: "Generate preview" }).click();
@@ -47,6 +56,7 @@ try {
     assert.match(await issues.innerText(), /Say what decision or audience/);
     assert.match(await issues.innerText(), /Choose at least one named recipient/);
     assert.equal(await active(), "rb-issues", "focus moves to the issue summary");
+    assert.match(await rb.getByTestId("rb-export").innerText(), /Blocked · fix the items above · no download is offered\.$/);
     assert.equal(await rb.getByLabel("Purpose (required)").getAttribute("aria-invalid"), "true");
 
     // Each summary item is a link to its field; the same correction sits beside the field.

@@ -5,6 +5,7 @@ import { SiteIcon } from "@/components/site/icon";
 import { filterInventory } from "@/lib/site/inventory";
 import { ExampleChecks } from "@/components/site/example-checks";
 import { PublicEntry } from "@/components/site/public-entry";
+import { PERSONAL_SIGN_IN_HREF } from "@/lib/site/public-entry";
 import { findResourceGuide } from "@/lib/site/resource-guides";
 import { EXAMPLE_NAME, money, monthlyRows, pct, plain, runFor, runwayText, RUNS } from "@/lib/site/runway-example";
 
@@ -23,7 +24,7 @@ const homeGuides = ["scenario-comparisons", "calculated-forecast-generated"].map
 });
 const millions = (n: number) => "$" + (n / 1e6).toFixed(2) + "M";
 
-export const metadata: Metadata = publicPageMetadata("/", { title: "GeFi \u2014 financial models you can run, check and keep private", description: "Run financial models on your own numbers, see how each result was produced, and know exactly where your data goes." });
+export const metadata: Metadata = publicPageMetadata("/", { title: "GeFi \u2014 financial models you can run, check and keep private", description: "Run a financial model in your browser, change its figures, see how each result was produced, and know exactly where your data goes." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Home
 export default function HomePage() {
@@ -107,7 +108,7 @@ export default function HomePage() {
 <aside className="b card" aria-labelledby="pv">
 <p className="eyebrow">Your data in this example</p>
 <h2 id="pv" className="h3" style={{marginTop: "8px"}}>Nothing leaves your browser</h2>
-<p className="sm mu" style={{marginTop: "8px"}}>The runway example calculates in this tab. Your inputs aren’t sent to GeFi, aren’t stored and disappear when you reload. A download contains only the inputs, the 24 monthly rows and the explanation.</p>
+<p className="sm mu" style={{marginTop: "8px"}}>The runway example calculates in this tab. Your inputs aren’t sent to GeFi, aren’t stored and disappear when you reload, unless you choose to save them. A download contains only the inputs, the 24 monthly rows and the explanation.</p>
 <Link className="btn" href="/privacy" style={{marginTop: "16px"}}>What happens to my data</Link>
 </aside>
 </div>
@@ -124,7 +125,7 @@ export default function HomePage() {
 <div className="b"><h2 className="h3">Questions</h2>
 <div className="stack" style={{marginTop: "12px", gap: "0"}}>
 <details className="dis" style={{borderBottom: "1px solid #E2E5F0"}}><summary>Is the runway result a forecast? <SiteIcon name="chev" size={14} /></summary><p className="sm mu" style={{paddingBottom: "14px"}}>No. It calculates what follows from the inputs you give. Change an input and the result changes with it.</p></details>
-<details className="dis" style={{borderBottom: "1px solid #E2E5F0"}}><summary>Can I use my own numbers? <SiteIcon name="chev" size={14} /></summary><p className="sm mu" style={{paddingBottom: "14px"}}>Yes, in the browser example. Nothing is saved. To keep your work you need access, which is by request for now.</p></details>
+<details className="dis" style={{borderBottom: "1px solid #E2E5F0"}}><summary>Can I use my own numbers? <SiteIcon name="chev" size={14} /></summary><p className="sm mu" style={{paddingBottom: "14px"}}>Yes, in the runway example. It calculates in your browser and your figures are not sent to GeFi. To keep your work, <Link href={PERSONAL_SIGN_IN_HREF}>sign in to My workspace</Link>, where this site offers it. Where it does not yet, access is by request. My workspace takes synthetic data only for now, so do not enter real company figures if you plan to save.</p></details>
 <details className="dis" style={{borderBottom: "1px solid #E2E5F0"}}><summary>How many models can I run today? <SiteIcon name="chev" size={14} /></summary><p className="sm mu" style={{paddingBottom: "14px"}}>One, the runway model. There is one more sample result and 90 research specifications. The catalogue shows which is which.</p></details>
 </div></div>
 </div>
@@ -133,7 +134,7 @@ export default function HomePage() {
 
 <section className="sec" style={{paddingTop: "0"}} aria-labelledby="cta">
 <div className="wrap"><div className="card" style={{padding: "40px", display: "flex", flexWrap: "wrap", gap: "24px", alignItems: "center", justifyContent: "space-between"}}>
-<div><h2 id="cta" className="h2" style={{fontSize: "32px"}}>Try it on your own numbers</h2><p className="mu" style={{marginTop: "6px"}}>Five minutes, no account, nothing stored.</p></div>
+<div><h2 id="cta" className="h2" style={{fontSize: "32px"}}>Change the sample figures yourself</h2><p className="mu" style={{marginTop: "6px"}}>Five minutes, no account, nothing stored.</p></div>
 <div className="row"><Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway example</Link><Link className="btn" href="/contact?topic=access">Request access</Link></div>
 <p className="sm mu" style={{flexBasis: "100%"}}>Want to see the team workspace first? <Link href="/home">Open the demo workspace</Link>. It uses fictional Northwind Analytics records and does not sign you in.</p>
 </div></div>

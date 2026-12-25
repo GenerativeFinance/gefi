@@ -8,6 +8,7 @@
  */
 import { MODEL_EVIDENCE_REGISTER, REGISTER_PATH, modelEvidenceFor, type ModelEvidence, type RegisterFile } from "../site/model-evidence.ts";
 import { evidenceStateLabel } from "./model-register-filter.ts";
+import { rankingBacktest } from "./retained-ranking-backtest.ts";
 
 const REPOSITORY = "https://github.com/GenerativeFinance/gefi";
 const BLOB = `${REPOSITORY}/blob/main/`;
@@ -43,6 +44,14 @@ export type RegisterRecord = Readonly<{
  */
 export const STUDY_PAGES: Readonly<Record<string, string>> = Object.freeze({
   "gfm67-ranking-walk-forward": "/evaluation/ranking-backtest",
+});
+
+const bp = (ratio: number) => (ratio * 10_000).toFixed(1);
+const { advantage } = rankingBacktest;
+/** What a study with its own page measured, in that page's words. Figures come from the study's committed report only. */
+export const STUDY_SUMMARIES: Readonly<Record<string, string>> = Object.freeze({
+  "gfm67-ranking-walk-forward": `${rankingBacktest.scoredWindows} of ${rankingBacktest.declaredWindows} windows scored on ${rankingBacktest.firms} synthetic firms. `
+    + `Paired net advantage ${bp(advantage.value)} bp, ${advantage.confidence * 100}% interval ${bp(advantage.low)} to ${bp(advantage.high)} bp. Market performance was unmeasured.`,
 });
 
 /** The study id and in-app page of a register item, or null when the item is not a registered study with its own page. */
@@ -91,7 +100,7 @@ export function runRecords(record: RegisterRecord): RunRecords {
   const passed = record.evidence.headline.label === "Synthetic experiment passed";
   const missing = [
     record.versions.length === 0 && "No version of this model is declared.",
-    !passed && `No passed experiment is recorded. The register says: ${label}.`,
+    !passed && `No passed result is recorded for this model’s own experiment. The register says: ${label}.`,
     passed && record.versions.length > 0 && !record.versions.some((version) => version.relation === "admitted_version")
       && "The passed experiment did not measure any version declared here.",
     record.routedApiVersions.length === 0 && "No API version is routed for this model.",

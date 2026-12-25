@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PERSONAL_HREF, SIGN_IN_HREF } from "@/lib/site/public-entry";
 
 export function SiteFooter() {
   return (
@@ -21,6 +22,8 @@ export function SiteFooter() {
               <li><Link href="/use-cases">Use cases</Link></li>
               <li><Link href="/pricing">Pricing</Link></li>
               <li><Link href="/explore/models/cash-flow-runway#try">Runway example</Link></li>
+              <li><Link href={SIGN_IN_HREF}>Sign in</Link></li>
+              <li><Link href={PERSONAL_HREF}>My workspace</Link></li>
             </ul>
           </div>
           <div>

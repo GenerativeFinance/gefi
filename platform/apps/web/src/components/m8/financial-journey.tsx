@@ -20,7 +20,7 @@ import {
   readRunwayInput,
   percentText,
   resultSentence,
-  roundedFigureDifference,
+  roundingNote,
   signedUsd,
   sourceBoundExplanation,
   summarizeRun,
@@ -32,7 +32,6 @@ import { RemediationDraft } from "./remediation-draft";
 import {
   checkDecision,
   earlierDecisions,
-  MODEL_SCOPE_LIMITATION,
   REASON_TOO_SHORT,
   reviewFindings,
   type Finding,
@@ -41,7 +40,7 @@ import { latestLocalRun } from "@/lib/m8/report-continuity";
 import { StatePanel } from "./state-panel";
 import { PACKET_STATUS_LABEL, packetContents, packetCounts } from "@/lib/m8/packet-contents";
 import { ComparisonOutcome } from "./comparison-outcome";
-import { ComparisonReportPreview } from "./comparison-report-preview";
+import { LocalReport } from "./local-report";
 import { checkStatus, comparisonReport, compatibilityChecks, compatibilitySentence } from "@/lib/m8/report-comparison";
 import { calculationWarnings, comparedRunWarnings } from "@/lib/m8/run-warnings";
 import { c01Withheld, reconciliation } from "@/lib/m8/run-checks";
@@ -49,6 +48,8 @@ import { comparisonResultKind, RESULT_KINDS, runResultKind } from "@/lib/m8/resu
 import { ResultKindLabel } from "./result-kind-label";
 import { FocusHeading } from "./focus-heading";
 import { MonthEndCashChart } from "./month-end-cash-chart";
+import { citation, runName, withRunNames } from "@/lib/m8/run-name";
+import { RunId, RunLabel } from "./run-label";
 import { RunChecksTable } from "./run-checks-table";
 import {
   describeOrigin,
@@ -144,12 +145,13 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       return;
     }
     if (!target) return;
-    let message = `Showing ${runId}.`;
+    const nameOf = (id: string) => { const item = runs.find((candidate) => candidate.id === id); return item ? runName(item) : id; };
+    let message = `Showing ${nameOf(runId)}.`;
     if (target === "compare") {
       const base = runs.find((item) => item.id === runId);
       const other = runs.find((item) => item.id === comparison);
       const report = base && other ? comparisonReport(base, other) : undefined;
-      message = `Comparison is now ${comparison}.`;
+      message = `Comparison is now ${nameOf(comparison)}.`;
       if (report?.state === "comparable")
         message +=
           report.direction === "equal"
@@ -164,10 +166,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       }
       message =
         target === "report"
-          ? `Showing the report for ${runId}.`
+          ? `Showing the report for ${nameOf(runId)}.`
           : target === "run"
-            ? `Showing ${runId}.`
-            : `Comparison is now ${comparison}.`;
+            ? `Showing ${nameOf(runId)}.`
+            : `Comparison is now ${nameOf(comparison)}.`;
     } else {
       document.getElementById("outcome-h")?.focus();
     }
@@ -238,6 +240,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       />
     );
   const summary = summarizeRun(run);
+  const name = runName(run);
   const explanation = sourceBoundExplanation(run);
   const parsed = parseInputs(draft);
   const stale =
@@ -253,7 +256,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   // C-01 failing withholds the headline on every page; the figures stay in the period table for inspection.
   const rec = reconciliation(run);
   const c01 = rec.reconciled ? undefined : rec;
-  const comparisonWithheld = c01Withheld(run, "Comparison");
+  const comparisonWithheld = withRunNames(c01Withheld(run, "Comparison") ?? "", [run]);
   const baselineRun = runs.find((item) => item.id === "RUN-2291");
   const changes = baselineRun ? changedInputs(run, baselineRun) : [];
   const alternative = run.id === "RUN-2291" ? "RUN-2292" : "RUN-2291";
@@ -327,8 +330,8 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
     if (!previous) addRun(chosen);
     setFeedback(
       previous
-        ? `Opened existing ${chosen.id}; identical inputs do not create another run.`
-        : `Calculated ${chosen.id} locally. No server save occurred.`,
+        ? `Opened existing ${runName(chosen)}; identical inputs do not create another run.`
+        : `Calculated ${runName(chosen)} locally. No server save occurred.`,
     );
     router.push(
       `/models/builder?${journeyQuery(chosen.id, carriedCompare && carriedCompare !== chosen.id ? carriedCompare : run?.id !== chosen.id ? run?.id : undefined)}`,
@@ -349,7 +352,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
     setDecision(run.id, { choice: decision, reason: reason.trim() });
     setReviewDraft(run.id, { choice: decision, reason: "" });
     setFeedback(
-      `Draft saved in this session for ${run.id}. Not submitted. No one was notified.`,
+      `Draft saved in this session for ${runName(run)}. Not submitted. No one was notified.`,
     );
   }
   const compareHref = (id: string) => `${VIEW_PATH[view]}?${journeyQuery(run.id, id)}${carry}`;
@@ -366,9 +369,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             {c01 ? "—" : usd(summary.closing)}
           </div>
           <div className="ks">
-            {c01 ? "Withheld: C-01 does not reconcile" : `${run.id}/D-05/24 · local calculation`}
+            {c01 ? "Withheld: C-01 does not reconcile" : `${citation(run, "D-05/24")} · local calculation`}
           </div>
-          <Link className="xs" href={help("closing")} aria-label={`How closing cash is calculated for ${run.id}`}>
+          <Link className="sm no-print" href={help("closing")} aria-label={`How closing cash is calculated for ${name}`}>
             How is this calculated?
           </Link>
         </div>
@@ -380,7 +383,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               ? "Withheld: C-01 does not reconcile"
               : "24+ means no shortfall within this horizon, not unlimited funding."}
           </div>
-          <Link className="xs" href={help("runway")} aria-label={`How runway is calculated for ${run.id}`}>
+          <Link className="sm no-print" href={help("runway")} aria-label={`How runway is calculated for ${name}`}>
             How is this calculated?
           </Link>
         </div>
@@ -391,7 +394,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             Opening cash + sum of net cash flows = closing cash; tolerance USD
             0.50. No forecast-quality or proof claim.
           </div>
-          <Link className="xs" href={help("reconciliation")} aria-label={`How the C-01 reconciliation is checked for ${run.id}`}>
+          <Link className="sm no-print" href={help("reconciliation")} aria-label={`How the C-01 reconciliation is checked for ${name}`}>
             How is this checked?
           </Link>
         </div>
@@ -407,7 +410,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         >
           <div className="row">
             <h2 className="b" id="review-summary-title">
-              Review summary · <span className="mono" style={{ overflowWrap: "anywhere" }}>{run.id}</span>
+              Review summary · <RunLabel run={run} />
             </h2>
             <ResultKindLabel kind={kind} />
           </div>
@@ -429,9 +432,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             </dd>
             {compare && !sameRun && delta && (
               <>
-                <dt>Against {compare.id}</dt>
+                <dt>Against <RunLabel run={compare} /></dt>
                 <dd data-testid="review-summary-against">
-                  {c01 ? "— (withheld: C-01 does not reconcile)" : `${signedUsd(delta.closingDifference)} USD closing cash, ${run.id} minus ${compare.id}`}
+                  {c01 ? "— (withheld: C-01 does not reconcile)" : `${signedUsd(delta.closingDifference)} USD closing cash, ${name} minus ${runName(compare)}`}
                 </dd>
               </>
             )}
@@ -454,22 +457,24 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       <div className="call sim">
         <span>
           <b>Local financial demo</b> · {run.modelId} v{run.modelVersion} ·{" "}
-          {run.assumptionVersion} · {run.id} · {RESULT_KINDS[kind].label}.{" "}
+          {run.assumptionVersion} · <RunLabel run={run} /> · {RESULT_KINDS[kind].label}.{" "}
           {view === "scenarios" && (
             <>
-              Base: <b>{run.id}</b> · Comparison:{" "}
-              <b>{compare ? compare.id : `none (${comparison} is not available)`}</b>.{" "}
+              Base: <b>{name}</b> · Comparison:{" "}
+              <b>{compare ? runName(compare) : `none (${comparison} is not available)`}</b>.{" "}
             </>
           )}
           Browser memory only; refresh
           resets local runs. Verification not integrated; no recorded human
           approval.
+          {/* The report on /reports and the run list on /scenarios show the ID themselves. */}
+          {run.origin === "local_session" && view !== "reports" && view !== "scenarios" && <> Run ID: <RunId run={run} /></>}
         </span>
       </div>
       {exampleOrigin ? (
         <div className="call inf any" role="note" data-testid="worked-example-banner">
           <span>
-            <b>Worked example</b> · You opened {run.id} from the runway guide.
+            <b>Worked example</b> · You opened {name} from the runway guide.
             {run.id === WORKED_EXAMPLE.runId ? " It is a labelled demo fixture, not your analysis." : " It is not the analysis you came from."}{" "}
             {exampleStatus === "run_lost" ? (
               <>
@@ -482,7 +487,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                   exampleStatus === "comparison_lost" ? { ...exampleOrigin, compare: undefined } : exampleOrigin,
                 )}
               >
-                Return to your analysis: {describeOrigin(exampleOrigin)}
+                Return to your analysis: {withRunNames(describeOrigin(exampleOrigin), runs)}
               </Link>
             )}{" "}
             · <Link href={help()}>Return to the runway guide</Link>
@@ -528,9 +533,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           }}
         >
           {runs.map((run) => (
-            <option key={run.id} value={run.id}>
-              {run.id} · {run.scenario} · {run.assumptionVersion}
-            </option>
+            <option key={run.id} value={run.id}>{optionLabel(run)}</option>
           ))}
         </select>
       </label>
@@ -540,7 +543,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         {reviewDrafts[run.id]?.reason.trim() && (
           <p className="call inf" data-testid="return-to-review">
             <span>
-              You have an unsent review rationale for {run.id}.{" "}
+              You have an unsent review rationale for {name}.{" "}
               <Link href={`${href("reviews")}#decision-reason`}>
                 Return to the review packet
               </Link>{" "}
@@ -679,8 +682,8 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                 An edited input is waiting in the builder. The comparison still
                 uses the two recorded runs and says so; closing cash for{" "}
                 {compare && !sameRun
-                  ? `${compare.id} is still ${signedUsd(summarizeRun(compare).closing)} USD and for ${run.id} ${signedUsd(summary.closing)} USD`
-                  : `${run.id} is still ${signedUsd(summary.closing)} USD`}{" "}
+                  ? `${runName(compare)} is still ${signedUsd(summarizeRun(compare).closing)} USD and for ${name} ${signedUsd(summary.closing)} USD`
+                  : `${name} is still ${signedUsd(summary.closing)} USD`}{" "}
                 after you leave this page and come back.{" "}
                 <Link href={href("builder")}>Back to the selected result</Link>
               </>
@@ -688,7 +691,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               <>
                 The selected result and its explanation/review packet retain their
                 original inputs. Calculate the draft to create a new snapshot; old
-                evidence is not rewritten. {run.id} still reads{" "}
+                evidence is not rewritten. {name} still reads{" "}
                 {c01 ? "a withheld result" : `${signedUsd(summary.closing)} USD`}.{" "}
                 {(view === "reviews" || view === "reports") && (
                   <>
@@ -721,7 +724,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             Opening cash plus net cash flows is {signedUsd(c01.expected)} USD,
             but closing cash reads {signedUsd(c01.closing)} USD; they differ by
             more than 0.50 USD. The result headline is withheld, and review and
-            export are blocked for {run.id} until it is recalculated.
+            export are blocked for {name} until it is recalculated.
           </div>
           <Link className="btn s" href={href("builder")}>Back to the selected result</Link>
         </section>
@@ -730,10 +733,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         <div role="status" data-testid="calculation-warning">
           <StatePanel title="Result returned with a calculation warning" tone="warning">
             {shownWarnings.some((warning) => warning.role === "Comparison")
-              ? shownWarnings.map((warning) => `${warning.role} ${warning.runId}: ${warning.message}`).join(" ")
+              ? withRunNames(shownWarnings.map((warning) => `${warning.role} ${warning.runId}: ${warning.message}`).join(" "), runs)
               : shownWarnings.map((warning) => warning.message).join(" ")}{" "}
             Calculated in this browser from the month-end cash of{" "}
-            {[...new Set(shownWarnings.map((warning) => warning.runId))].join(" and ")}. It does not block
+            {withRunNames([...new Set(shownWarnings.map((warning) => warning.runId))].join(" and "), runs)}. It does not block
             comparison, review or export.
           </StatePanel>
         </div>
@@ -742,7 +745,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         <section className="card col" aria-labelledby="outcome-h" data-testid="selected-outcome">
           <div className="row">
             <h2 className="b" id="outcome-h" tabIndex={-1}>
-              Outcome · <span className="mono" style={{ overflowWrap: "anywhere" }}>{run.id}</span>
+              Outcome · <RunLabel run={run} />
             </h2>
             <ResultKindLabel kind={kind} />
           </div>
@@ -823,7 +826,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           <div className="tw" role="region" tabIndex={0} aria-labelledby="assumptions-cap">
             <table className="tbl">
               <caption id="assumptions-cap">
-                Inputs of {run.id} against baseline RUN-2291 · {changes.length} of {run.assumptions.length} changed
+                Inputs of {name} against baseline RUN-2291 · {changes.length} of {run.assumptions.length} changed
               </caption>
               <thead>
                 <tr>
@@ -843,8 +846,8 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                       <th scope="row">
                         {a.id} · {a.name}
                       </th>
-                      <td>{before ? formatAssumptionValue(before) : "— baseline not available"}</td>
-                      <td>{formatAssumptionValue(a)}</td>
+                      <td className="nw">{before ? formatAssumptionValue(before) : "— baseline not available"}</td>
+                      <td className="nw">{formatAssumptionValue(a)}</td>
                       <td>{change ? `${change.baseline} → ${change.value}` : "No"}</td>
                       <td>
                         {a.source.startsWith("User-defined demo override")
@@ -882,7 +885,35 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           </div>
         </section>
       ) : (
-        tiles
+        // The report carries these figures itself.
+        view !== "reports" && tiles
+      )}
+      {view === "reports" && (
+        <LocalReport
+          run={run}
+          compare={compare}
+          tiles={tiles}
+          drafted={Boolean(decisions[run.id])}
+          withheld={Boolean(c01)}
+          download={
+            <ReportDownload
+              run={run}
+              compare={compare}
+              decision={decisions[run.id]}
+              reviewHref={href("reviews")}
+              outOfDate={outOfDate}
+              blocked={
+                c01
+                  ? {
+                      title: "Export is unavailable: C-01 does not reconcile",
+                      reason: `Review and export are blocked for ${name} until it is recalculated. No file is made from a run whose cash does not reconcile.`,
+                      backHref: href("builder"),
+                    }
+                  : undefined
+              }
+            />
+          }
+        />
       )}
       {view === "evaluation" && (
         <RunChecksTable run={run} reviewHref={href("reviews")} builderHref={href("builder")} blocked={!!c01} />
@@ -893,7 +924,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         <section className="card col">
           <h2 className="b">Calculated scenarios · same model v1.3</h2>
           {view === "scenarios" && report?.state === "comparable" && !c01 && (
-            <p className="b" data-testid="comparison-headline">{report.headline}</p>
+            <p className="b" data-testid="comparison-headline">{withRunNames(report.headline, runs)}</p>
           )}
           <div className="row">
             <label className="col sm">
@@ -914,7 +945,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                 )}
                 {runs.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.id} · {item.scenario}
+                    {item.origin === "local_session" ? optionLabel(item) : `${item.id} · ${item.scenario}`}
                   </option>
                 ))}
               </select>
@@ -931,7 +962,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           {!compare ? (
             <MissingComparison
               id={comparison}
-              base={run.id}
+              base={name}
               alert={view === "scenarios"}
               action={{ href: compareHref(alternative), label: `Compare with ${alternative}` }}
             />
@@ -944,7 +975,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           ) : report?.state === "incompatible" ? (
             <section className="st err" role="alert" aria-labelledby="comparison-blocked-h" data-testid="comparison-blocked">
               <FocusHeading className="sm b" id="comparison-blocked-h" level={3}>These runs cannot be compared</FocusHeading>
-              <div className="sm mu">{report.message}</div>
+              <div className="sm mu">{withRunNames(report.message, runs)}</div>
               <ul className="sm">
                 {report.checks.map((check) => (
                   <li key={check.field}>
@@ -977,22 +1008,13 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                   <ComparisonLine delta={delta!} base={run} comparison={compare} />
                 </>
               )}
-              {view === "scenarios" &&
-                !comparisonWithheld &&
-                roundedFigureDifference(run, compare) !== Math.round(delta!.closingDifference) && (
-                  <p className="xs mu" data-testid="rounding-footnote">
-                    The difference above is computed from unrounded values and then
-                    rounded. Subtracting the two rounded closing figures gives{" "}
-                    {signedUsd(roundedFigureDifference(run, compare))} USD instead.
-                  </p>
-                )}
               <ul className="sm" aria-label="Assumptions that differ between the compared runs">
                 {run.assumptions
                   .filter((a) => compare.assumptions.find((b) => b.id === a.id)?.value !== a.value)
                   .map((a) => (
                     <li key={a.id} data-testid={`differs-${a.id}`}>
-                      {a.id} {a.name}: {formatAssumptionValue(a)} ({run.id}) vs{" "}
-                      {formatAssumptionValue(compare.assumptions.find((b) => b.id === a.id)!)} ({compare.id})
+                      {a.id} {a.name}: {formatAssumptionValue(a)} ({name}) vs{" "}
+                      {formatAssumptionValue(compare.assumptions.find((b) => b.id === a.id)!)} ({runName(compare)})
                     </li>
                   ))}
                 {run.assumptions.every((a) => compare.assumptions.find((b) => b.id === a.id)?.value === a.value) && (
@@ -1004,7 +1026,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           {view === "scenarios" && (
             <>
               <div className="tw" role="region" tabIndex={0} aria-labelledby="runs-cap" data-testid="session-runs">
-                <table className="tbl">
+                <table className="tbl" style={{ minWidth: 980 }}>
                   <caption id="runs-cap">Runs in this session · closing cash and runway</caption>
                   <thead>
                     <tr>
@@ -1023,14 +1045,15 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                       const role = item.id === run.id ? "Base" : item.id === compare?.id ? "Comparison" : "Not compared";
                       return (
                         <tr key={item.id}>
-                          <th scope="row">
-                            <span className="mono" style={{ overflowWrap: "anywhere", whiteSpace: "normal" }}>{item.id}</span>
+                          <th scope="row" style={{ whiteSpace: "normal" }}>
+                            <RunLabel run={item} />
+                            {item.origin === "local_session" && <div><RunId run={item} /></div>}
                           </th>
                           <td>{item.scenario}</td>
-                          <td>{RESULT_KINDS[runResultKind(item)].label}</td>
+                          <td className="nw">{RESULT_KINDS[runResultKind(item)].label}</td>
                           <td className="num r">{usd(itemSummary.closing)}</td>
                           <td className="num r">{itemSummary.runway}</td>
-                          <td>{role}</td>
+                          <td className="nw">{role}</td>
                           <td>
                             {role === "Not compared" ? (
                               <button
@@ -1041,10 +1064,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                                   go(run.id, item.id);
                                 }}
                               >
-                                Use {item.id} as comparison
+                                Use {runName(item)} as comparison
                               </button>
                             ) : (
-                              <span className="xs mu">In use as {role.toLowerCase()}</span>
+                              <span className="sm mu">In use as {role.toLowerCase()}</span>
                             )}
                           </td>
                         </tr>
@@ -1082,12 +1105,12 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               <thead>
                 <tr>
                   <th scope="col">Period</th>
-                  <th scope="col">Revenue · {run.id}</th>
+                  <th scope="col">Revenue · {name}</th>
                   <th scope="col">Gross profit</th>
                   <th scope="col">Opex</th>
                   <th scope="col">Net cash flow</th>
-                  <th scope="col">Cash · {run.id}</th>
-                  {compare && !sameRun && <th scope="col">Cash · {compare.id}</th>}
+                  <th scope="col">Cash · {name}</th>
+                  {compare && !sameRun && <th scope="col">Cash · {runName(compare)}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -1118,19 +1141,19 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           Source-bound explanation · deterministic template
         </h2>
         <p className="sm">
-          For {explanation.runId}, A-03 is{" "}
+          For {name}, A-03 is{" "}
           {percentText(explanation.growth)}% per month.{" "}
           {c01 ? (
             <span data-testid="explanation-withheld">
-              {c01Withheld(run, "Result")} Closing cash, runway and the first negative month are not stated; the
+              {withRunNames(c01Withheld(run, "Result")!, [run])} Closing cash, runway and the first negative month are not stated; the
               month-end figures stay in the period table for inspection.
             </span>
           ) : (
             <>
-              Closing cash in Dec 2028 is USD {usd(explanation.closing)} [{explanation.citations[0]}].
-              Runway is {explanation.runway} months [{explanation.citations[2]}].{" "}
+              Closing cash in Dec 2028 is USD {usd(explanation.closing)} [{citation(run, "D-05/24")}].
+              Runway is {explanation.runway} months [{citation(run, "O-02")}].{" "}
               {explanation.firstNegative
-                ? `First negative month: ${explanation.firstNegative.label}, USD ${usd(explanation.firstNegative.cash)} [${run.id}/D-05/${explanation.firstNegative.month}].`
+                ? `First negative month: ${explanation.firstNegative.label}, USD ${usd(explanation.firstNegative.cash)} [${citation(run, `D-05/${explanation.firstNegative.month}`)}].`
                 : "No negative closing month occurs in the 24-month horizon."}
             </>
           )}
@@ -1157,7 +1180,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           </h2>
           {compare && sameRun ? (
             <StatePanel title="Same run selected twice" tone="warning" headingLevel={3}>
-              Base and comparison are both {run.id}. A comparison needs two
+              Base and comparison are both {name}. A comparison needs two
               different runs, so no difference is calculated and no zero is
               shown as a result.
             </StatePanel>
@@ -1185,13 +1208,13 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           ) : (
             <MissingComparison
               id={comparison}
-              base={run.id}
+              base={name}
               action={view === "reports" ? { href: "#reopen-h", label: "Reopen a downloaded report" } : undefined}
             />
           )}
         </section>
       )}
-      {(view === "reviews" || view === "reports" || view === "governance") && (
+      {(view === "reviews" || view === "governance") && (
         <section className="card col">
           <h2 className="b" id="snapshot-inputs" tabIndex={-1}>
             Exact input and review packet
@@ -1199,7 +1222,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           <div className="tw" role="region" tabIndex={0} aria-labelledby="snapshot-inputs">
             <table className="tbl">
               <caption>
-                {run.id} · {run.assumptionVersion} · {run.modelId} v
+                {name} · {run.assumptionVersion} · {run.modelId} v
                 {run.modelVersion}
               </caption>
               <thead>
@@ -1255,12 +1278,12 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                   <span key={item.runId}>
                     The decision draft on{" "}
                     <Link href={`${VIEW_PATH.reviews}?${journeyQuery(item.runId, run.id)}`}>
-                      {item.runId}
+                      {withRunNames(item.runId, runs)}
                     </Link>{" "}
                     ({item.choice.replaceAll("_", " ")}) stays with that run.{" "}
                   </span>
                 ))}
-                {run.id} has different inputs and needs its own review.
+                {name} has different inputs and needs its own review.
               </span>
             </div>
           )}
@@ -1356,7 +1379,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           {decisions[run.id] && (
             <div className="call wa">
               <span>
-                Unsubmitted decision draft for {run.id}:{" "}
+                Unsubmitted decision draft for {name}:{" "}
                 {decisions[run.id].choice.replaceAll("_", " ")} ·{" "}
                 {decisions[run.id].reason}. Changed runs require a separate
                 decision.
@@ -1370,7 +1393,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                 headingLevel={3}
                 action={{ href: href("reports"), label: "Build the report" }}
               >
-                Bound to {run.id}. It is a local draft: it has no reviewer identity, no service timestamp and no receipt.
+                Bound to {name}. It is a local draft: it has no reviewer identity, no service timestamp and no receipt.
                 The text is kept in this session only.
               </StatePanel>
             </div>
@@ -1390,108 +1413,15 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           )}
         </section>
       )}
-      {view === "reports" && (
-        <section className="card col" aria-labelledby="local-report-h" data-testid="local-report">
-          <div className="row">
-            <h2 className="b" id="local-report-h">
-              Local evidence report · <span className="mono" style={{ overflowWrap: "anywhere" }}>{run.id}</span>
-            </h2>
-            <ResultKindLabel kind={compare && !sameRun ? comparisonResultKind(kind, runResultKind(compare)) : kind} />
-          </div>
-          <p className="sm" data-testid="report-pinned">
-            This report reads {run.id} (base){compare && !sameRun ? ` and ${compare.id} (comparison)` : ""} and nothing else.{" "}
-            {c01
-              ? "Its figures are withheld because C-01 does not reconcile."
-              : `${summary.firstNegative ? `Runway ${summary.runway} months; first month below zero ${summary.firstNegative.label} (${signedUsd(summary.firstNegative.cash)} USD)` : `Runway ${summary.runway} months; cash stays above zero through ${run.periods.at(-1)!.label}`}; closing cash ${run.periods.at(-1)!.label} ${signedUsd(summary.closing)} USD.`}{" "}
-            Sources are cited in order: base{compare && !sameRun ? ", then comparison" : ""}.
-          </p>
-          <p className="sm">
-            Audience: your local demo session. Includes exact assumptions, 24
-            periods, source-bound explanation, limitations and unrecorded-review
-            labels. No public sharing, permission grant, email, schedule or
-            server artifact is created.
-          </p>
-          <div className="tw" role="region" tabIndex={0} aria-labelledby="report-sections-cap" data-testid="report-sections">
-            <table className="tbl">
-              <caption id="report-sections-cap" className="sm">Report sections · {run.id}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Section</th>
-                  <th scope="col">Content</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Result</th>
-                  <td>{c01 ? "— (withheld: C-01 does not reconcile)" : resultSentence(run)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Changed inputs</th>
-                  <td>
-                    {report?.state === "comparable"
-                      ? report.changedInputs.length
-                        ? report.changedInputs.map((c) => `${c.id} ${c.name}: ${c.base} → ${c.comparison} (base → comparison)`).join("; ")
-                        : `None against ${compare!.id}`
-                      : "— (no comparison run is included)"}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Limitations</th>
-                  <td>{MODEL_SCOPE_LIMITATION} Seasonality is not modelled.</td>
-                </tr>
-                <tr>
-                  <th scope="row">Checks</th>
-                  <td>
-                    C-01 (opening cash plus net cash flows equals closing cash within 0.50 USD):{" "}
-                    {summary.reconciled ? "passes" : "fails"}. Assumption realism: not checked (a human judgement).
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Review status</th>
-                  <td>{decisions[run.id] ? "Unsubmitted draft in this session · not recorded" : "Not recorded"}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          {compare && <ComparisonReportPreview base={run} comparison={compare} />}
-          <div className="row">
-            <ReportDownload
-              run={run}
-              compare={compare}
-              decision={decisions[run.id]}
-              reviewHref={href("reviews")}
-              outOfDate={outOfDate}
-              blocked={
-                c01
-                  ? {
-                      title: "Export is unavailable: C-01 does not reconcile",
-                      reason: `Review and export are blocked for ${run.id} until it is recalculated. No file is made from a run whose cash does not reconcile.`,
-                      backHref: href("builder"),
-                    }
-                  : undefined
-              }
-            />
-            <button type="button" className="btn" onClick={printLocalReport}>
-              Print
-            </button>
-          </div>
-          {/* Service status, not report content: left out of a printed page. */}
-          <div className="no-print" data-testid="report-authorized-unavailable">
-          <StatePanel
-            title="Authorized report version: unavailable here"
-            headingLevel={3}
-            action={{ href: "/models?source=persisted", label: "About saved runs" }}
-          >
-            A saved, shareable report version needs the connected report service. Here you get a local preview or a JSON
-            download only. A hand-over to named recipients is a preview of source versions; nothing is delivered.
-          </StatePanel>
-          </div>
-          <Link className="sm" href="/workspace">Retrieve a separate local API calculation by UUID</Link>
-        </section>
-      )}
     </section>
   );
 }
+
+/** One line per run in a select or list. A session revision keeps two runs with similar names apart. */
+const optionLabel = (run: RunSnapshot) =>
+  run.origin === "local_session"
+    ? `${runName(run)} · ${run.assumptionVersion}`
+    : `${run.id} · ${run.scenario} · ${run.assumptionVersion}`;
 
 function ComparisonLine({
   delta,
@@ -1515,15 +1445,19 @@ function ComparisonLine({
         <span data-testid="comparison-checked">{checked}</span> No difference is shown.
       </StatePanel>
     );
+  const rounding = roundingNote(base, comparison);
   return (
-    <p className="sm" data-testid="comparison-delta">
-      Base <b>{delta.baseRunId}</b> closes Dec 2028 at USD {usd(delta.baseClosing)};
-      comparison <b>{delta.comparisonRunId}</b> closes at USD{" "}
-      {usd(delta.comparisonClosing)}. Signed difference (base minus comparison):{" "}
-      <b data-testid="comparison-signed">USD {signedUsd(delta.closingDifference)}</b>.
-      These are changed-assumption calculations, not generated forecasts.{" "}
-      <span data-testid="comparison-checked">{checked}</span>
-    </p>
+    <>
+      <p className="sm" data-testid="comparison-delta">
+        Base <b>{runName(base)}</b> closes Dec 2028 at USD {usd(delta.baseClosing)};
+        comparison <b>{runName(comparison)}</b> closes at USD{" "}
+        {usd(delta.comparisonClosing)}. Signed difference (base minus comparison):{" "}
+        <b data-testid="comparison-signed">USD {signedUsd(delta.closingDifference)}</b>.
+        These are changed-assumption calculations, not generated forecasts.{" "}
+        <span data-testid="comparison-checked">{checked}</span>
+      </p>
+      {rounding && <p className="sm mu" data-testid="rounding-footnote">{rounding}</p>}
+    </>
   );
 }
 function MissingComparison({
@@ -1569,7 +1503,7 @@ function CompatibilityPanel({ base, comparison }: { base: RunSnapshot; compariso
       <h3 className="b sm" id="compatibility-h">These runs can be compared</h3>
       <p className="sm">
         {compatibilitySentence(base, comparison)}{" "}
-        {base.id} is the base; {comparison.id} is the comparison. The comparison is labelled{" "}
+        {runName(base)} is the base; {runName(comparison)} is the comparison. The comparison is labelled{" "}
         {RESULT_KINDS[comparisonResultKind(runResultKind(base), runResultKind(comparison))].label}.
       </p>
       <div className="tw" role="region" tabIndex={0} aria-labelledby="compatibility-cap">
@@ -1578,8 +1512,8 @@ function CompatibilityPanel({ base, comparison }: { base: RunSnapshot; compariso
           <thead>
             <tr>
               <th scope="col">Check</th>
-              <th scope="col">Base · {base.id}</th>
-              <th scope="col">Comparison · {comparison.id}</th>
+              <th scope="col">Base · {runName(base)}</th>
+              <th scope="col">Comparison · {runName(comparison)}</th>
               <th scope="col">Status</th>
             </tr>
           </thead>
@@ -1607,7 +1541,7 @@ function AvailableRunChooser({
 }: {
   title: string;
   explanation: string;
-  options: { id: string; scenario: string; assumptionVersion: string }[];
+  options: readonly RunSnapshot[];
   hrefFor: (id: string) => string;
   actions: { href: string; label: string }[];
 }) {
@@ -1627,7 +1561,7 @@ function AvailableRunChooser({
         {options.map((option) => (
           <li key={option.id}>
             <Link href={hrefFor(option.id)}>
-              Open {option.id} · {option.scenario} · {option.assumptionVersion}
+              Open {optionLabel(option)}
             </Link>
           </li>
         ))}
@@ -1666,7 +1600,7 @@ function ReviewFindings({
           const snapshotAnchor = anchor.startsWith("draft-") ? anchor.replace("draft-", "snapshot-") : null;
           const binding = [run.id, run.modelId, run.modelVersion, run.assumptionVersion, finding.id, finding.citation.label,
             finding.citation.view, anchor];
-
+          const source = withRunNames(finding.citation.label, [run]);
           return (
             <li
               key={finding.id}
@@ -1694,7 +1628,7 @@ function ReviewFindings({
                 <dd>{finding.implication}</dd>
                 <dt>Cited source</dt>
                 <dd>
-                  <Link href={citationHref(finding)}>{finding.citation.label}</Link>
+                  <Link href={citationHref(finding)}>{source}</Link>
                 </dd>
                 <dt>Statement from</dt>
                 <dd>{finding.origin}</dd>
@@ -1705,10 +1639,8 @@ function ReviewFindings({
               </dl>
               {finding.status === "open" && (
                 <RemediationDraft key={JSON.stringify(binding)} binding={binding} proposal={finding.remediation}
-                  artifact={`${run.id} · ${run.modelId} v${run.modelVersion} · ${run.assumptionVersion}`}
-                  source={snapshotAnchor
-                    ? <FocusLink target={snapshotAnchor}>Frozen {finding.citation.label} assumption</FocusLink>
-                    : finding.citation.label} />
+                  artifact={`${runName(run)} · ${run.modelId} v${run.modelVersion} · ${run.assumptionVersion}`}
+                  source={snapshotAnchor ? <FocusLink target={snapshotAnchor}>Frozen {source} assumption</FocusLink> : source} />
               )}
             </li>
           );
@@ -1733,7 +1665,7 @@ function PacketContents({
   return (
     <section className="col" aria-labelledby="packet-contents" data-testid="packet-contents">
       <h3 className="b sm" id="packet-contents">
-        Packet contents for {run.id} · {counts.present} present · {counts.missing} missing ·{" "}
+        Packet contents for {runName(run)} · {counts.present} present · {counts.missing} missing ·{" "}
         {counts.not_established} not established
       </h3>
       <ul className="col sm" style={{ listStyle: "none", padding: 0, gap: 6 }}>
@@ -1743,14 +1675,14 @@ function PacketContents({
             <span className={`chip ${item.status === "present" ? "ok" : item.status === "missing" ? "bad" : "wa"}`}>
               {PACKET_STATUS_LABEL[item.status]}
             </span>{" "}
-            {item.detail}{" "}
+            {withRunNames(item.detail, [run])}{" "}
             {item.shownAt && "anchor" in item.shownAt && (
               <FocusLink target={item.shownAt.anchor}>
                 Show {item.label.toLowerCase()} on this page
               </FocusLink>
             )}
             {item.shownAt && "guide" in item.shownAt && (
-              <Link href={guide(item.shownAt.guide)}>Open the {item.label.toLowerCase()} for {run.id}</Link>
+              <Link href={guide(item.shownAt.guide)}>Open the {item.label.toLowerCase()} for {runName(run)}</Link>
             )}
           </li>
         ))}
@@ -1761,17 +1693,6 @@ function PacketContents({
 
 // In-page link that moves focus to its target without adding a history entry: a bare hash entry is not one the
 // router created, so Back from a later page would restore the URL without the page.
-/**
- * G02-S13: print only the pinned local report. The class scopes the print rules in m8.css and stops the report
- * builder's preview rule from taking over the printed page; it is removed once printing ends.
- */
-function printLocalReport() {
-  const root = document.documentElement;
-  root.classList.add("print-local-report");
-  window.addEventListener("afterprint", () => root.classList.remove("print-local-report"), { once: true });
-  window.print();
-}
-
 function FocusLink({ target, children }: { target: string; children: ReactNode }) {
   return (
     <a

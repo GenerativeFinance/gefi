@@ -56,7 +56,7 @@ export function SavedRuns({ workspace, onRefusal }: { workspace: WorkspaceView; 
               <tbody>
                 {state.data.runs.map((run) => (
                   <tr key={run.recordId}>
-                    <th scope="row"><Link className={css.link} href={runHref(run.displayId, run.version)}>{run.displayId}<span className="sr-only"> version {run.version}, open</span></Link></th>
+                    <th scope="row"><Link className={`${css.link} ${css.whole}`} href={runHref(run.displayId, run.version)}>{run.displayId}<span className="sr-only"> version {run.version}, open</span></Link></th>
                     <td>v{run.version}</td>
                     <td>{savedAtText(run.savedAt)}</td>
                     <td className={css.num}>{runwayText(run.summary.runwayMonths)}</td>

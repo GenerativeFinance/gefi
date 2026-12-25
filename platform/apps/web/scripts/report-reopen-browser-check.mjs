@@ -1,7 +1,9 @@
 // #108 acceptance: export the 3% runway case and reopen the file to verify USD −927,715,
 // 20 months and the original run; a comparison file reproduces both run IDs and the delta;
 // an edited file is flagged and a foreign file is refused with recovery. 1440/1024/390/320.
+// The printed report of that run is read back from its PDF: question, reader, date, inputs, months, method and limits.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -82,21 +84,72 @@ try {
       await rb.getByTestId("rb-preview").waitFor();
       await page.evaluate(() => { window.print = () => {}; });
       const localReport = page.getByTestId("local-report");
+      const pageTitle = await page.title();
+      await localReport.getByLabel(/^Prepared for/).fill("Test reader");
       await localReport.getByRole("button", { name: "Print", exact: true }).click();
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains("print-local-report")), true);
+      const date = (await localReport.getByTestId("report-date").innerText()).trim();
+      assert.match(date, /^\d{1,2} [A-Z][a-z]+ \d{4}$/);
+      assert.equal(await page.title(), `Cash runway report · Custom 3% growth · ${date}`, "the name offered for the PDF");
       await page.emulateMedia({ media: "print" });
       assert.ok(await localReport.isVisible(), "the local report is printed");
-      assert.match(await localReport.innerText(), new RegExp(`Local evidence report · ${runId}`));
+      const printed = (await localReport.innerText()).replace(/\s+/g, " ").trim();
+      assert.match(printed, /^Local evidence report · Custom 3% growth .*Synthetic demo data How many months will our cash last\? Cash lasts 20 full months\..* Prepared for/);
+      assert.equal(printed.split(runId).length, 2, "the exact ID is printed once");
+      assert.equal(await localReport.getByLabel(/^Prepared for/).inputValue(), "Test reader");
+      // The six inputs, the chart of this run and all 24 months, with nothing cut off by a scroll box.
+      assert.equal(await localReport.getByTestId("report-inputs").locator("tbody tr").count(), 6);
+      assert.match(printed, /A-03 · Revenue growth 3% per month Typed in this session, not verified\. The sample value is 6% per month\./);
+      assert.match(await localReport.getByRole("img").getAttribute("aria-label"), /This run Custom 3% growth closes Dec 2028 at −927,715 USD, first below zero Sep 2028/);
+      const months = localReport.getByTestId("report-months");
+      assert.equal(await months.locator("tbody tr").count(), 24);
+      assert.match((await months.locator("tbody tr").last().innerText()).replace(/\s+/g, " "), /^Dec 2028 .*−927,715/);
+      assert.deepEqual(await localReport.locator(".tw").evaluateAll((boxes) => boxes.filter((b) => b.checkVisibility() && b.scrollHeight > b.clientHeight + 1).map((b) => b.getAttribute("aria-labelledby"))), []);
+      // Paper: dark text on white and nothing to click.
+      assert.deepEqual(await localReport.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(document.body).backgroundColor]), ["rgb(17, 17, 17)", "rgb(255, 255, 255)"]);
+      assert.equal(await localReport.locator("button, a, summary").filter({ visible: true }).count(), 0, "no control is printed");
       assert.equal(await rb.getByTestId("rb-preview").isVisible(), false, "the builder preview is not printed");
       assert.equal(await reopen.isVisible(), false, "the reopen section is not printed");
       assert.equal(await page.getByRole("navigation", { name: "Workspace navigation" }).isVisible(), false);
-      await page.pdf({ path: `${output}/local-report-print.pdf` });
+      const pdf = `${output}/local-report-print.pdf`;
+      await page.pdf({ path: pdf, format: "A4" });
+      const sheets = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" }).split("\f").map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+      for (const [i, sheet] of sheets.entries()) {
+        assert.match(sheet, /Synthetic demo data · not reviewed/, `sheet ${i + 1} keeps the synthetic label`);
+        assert.match(sheet, new RegExp(`Page ${i + 1} of ${sheets.length}$`));
+        assert.doesNotMatch(sheet, /Preview JSON export|Copy ID|How is this|Authorized report version|Superseded/);
+      }
+      // Read again in reading order, so that a sentence in a table cell stays whole.
+      const paper = execFileSync("pdftotext", ["-raw", pdf, "-"], { encoding: "utf8" }).replace(/\s+/g, " ");
+      for (const text of [/How many months will our cash last\?/, /Prepared for Test reader/, new RegExp(`Report date ${date}`),
+        /Cash lasts 20 full months\. It first goes below zero in Sep 2028 \(−179,205 USD\)\. Closing cash in Dec 2028 is −927,715 USD\./,
+        /Jan 2027/, /Dec 2028/, /Method/, /Limitations No financing, .* Seasonality is not modelled\./,
+        /Numerical reconciliation is separate from source diligence, uncertainty, data rights and financial suitability\./, /No reviewer, approval or verification is recorded\./])
+        assert.match(paper, text);
       await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains("print-local-report")), false);
+      assert.equal(await page.title(), pageTitle, "the page's own title is back");
       // Without the class the builder's own print rule applies again.
       assert.equal(await localReport.isVisible(), false);
       await page.emulateMedia({ media: "screen" });
-      results.push({ step: "print local report", printed: `Local evidence report · ${runId}` });
+      results.push({ step: "print local report", printed: "Local evidence report · Custom 3% growth", sheets: sheets.length });
+    }
+
+    if (width === 1024) {
+      // The browser's own print command gives the same paper as the Print button, and leaves the page as it was.
+      const pageTitle = await page.title();
+      const pdf = `${output}/browser-print.pdf`;
+      await page.pdf({ path: pdf, format: "A4" });
+      const sheets = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" }).split("\f").map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
+      assert.match(sheets[0], /^Local evidence report · Custom 3% growth .*How many months will our cash last\?/);
+      for (const [i, sheet] of sheets.entries()) {
+        assert.match(sheet, new RegExp(`Synthetic demo data · not reviewed.*Page ${i + 1} of ${sheets.length}$`));
+        assert.doesNotMatch(sheet, /Preview JSON export|Copy ID|Reopen a downloaded report|Build a report|Workspace navigation/);
+      }
+      assert.match(sheets.join(" "), /Dec 2028 .*−927,715/);
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains("print-local-report")), false);
+      assert.equal(await page.title(), pageTitle, "the page's own title is back");
+      results.push({ step: "browser print command", sheets: sheets.length });
     }
 
     if (width === 390) {

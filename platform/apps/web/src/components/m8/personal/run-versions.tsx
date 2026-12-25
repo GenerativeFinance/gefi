@@ -58,13 +58,13 @@ function CashChart({ record }: { record: RunVersionView }) {
         </svg>
       </div>
       <p className={css.muted}>
-        USD. The vertical scale starts at {usdAmount(low)} and ends at {usdAmount(high)}; the line is zero. Bars below the line are months with cash below zero.
+        USD. The vertical scale starts at <span className={css.whole}>{usdAmount(low)}</span> and ends at {usdAmount(high)}; the line is zero. Bars below the line are months with cash below zero.
         Drawn in this tab from the stored inputs of {record.displayId} v{record.version}. The figures above the chart are the service&rsquo;s.
       </p>
       {!same && (
         <p className={`${css.message} ${css.warn}`} data-testid="personal-chart-differs">
           This tab calculates a different result from the stored inputs: runway {runwayText(tab.runwayMonths)}, first month below zero {firstNegativeText(tab.firstNegativeLabel)},
-          cash at the end of Dec 2028 {usdAmount(tab.closingCash)}. The service&rsquo;s record says {runwayText(record.summary.runwayMonths)}, {firstNegativeText(record.summary.firstNegativeLabel)} and {usdAmount(record.summary.closingCash)}. Both are shown; neither replaces the other.
+          cash at the end of Dec 2028 <span className={css.whole}>{usdAmount(tab.closingCash)}</span>. The service&rsquo;s record says {runwayText(record.summary.runwayMonths)}, {firstNegativeText(record.summary.firstNegativeLabel)} and <span className={css.whole}>{usdAmount(record.summary.closingCash)}</span>. Both are shown; neither replaces the other.
         </p>
       )}
       <details className={css.details}>

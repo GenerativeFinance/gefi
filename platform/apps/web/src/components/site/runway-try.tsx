@@ -54,7 +54,7 @@ import { useBrowserOffline } from "./use-browser-offline";
 import { RunwayCashChart } from "./runway-cash-chart";
 
 /**
- * Public "Try your own numbers" form for the cash-flow & runway model (G02-S03, S04, S05).
+ * Public "Change the sample figures" form for the cash-flow & runway model (G02-S03, S04, S05).
  * Reuses the workspace's bounded local calculator (calculateSessionRun): the calculation runs in
  * this tab and nothing is sent. A result survives reload only if the visitor keeps it in this
  * browser; a kept result is recalculated and compared on reload, and an address that names a
@@ -312,9 +312,9 @@ export function RunwayTry() {
   return (
     <div className="wrap split">
       <div className="a">
-        <h2 id="tryh" className="h2">Try your own numbers</h2>
+        <h2 id="tryh" className="h2">Change the sample figures</h2>
         <p className="mu" style={{ marginTop: 6 }}>
-          Change any input and select Calculate. Your result is compared with the sample baseline. Nothing leaves this browser tab.
+          Change any input and select Calculate. Your result is compared with the sample baseline.
         </p>
         <p id="try-net" role="status" aria-live="polite" className="sr-only">{net}</p>
         {!online && (
@@ -345,6 +345,10 @@ export function RunwayTry() {
               {run && <p style={{ marginTop: 4 }}>Your last result is marked out of date.</p>}
             </div>
           )}
+          <p className="prov" style={{ marginBottom: 12 }}>
+            <SiteIcon name="info" />
+            <span>Figures you type stay in this browser unless you save them to My workspace. It takes synthetic data only, so do not enter real company figures if you plan to save.</span>
+          </p>
           <p className="sm mu" id="try-number-format" style={{ marginBottom: 12 }}>
             Use a period for decimals, whatever your browser language. For USD, type 5400000 or 5,400,000.
             For rates, type 2.5 for 2.5%. Commas are only for grouping USD.

@@ -5,6 +5,7 @@
 // scripts/google-session-states.test.mjs keep covering the organisation sign-in, unchanged.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { register } from "node:module";
 import { test } from "node:test";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { allowedReturn, endGoogleSession, finishGoogle, readGoogleSession, startGoogle } from "../google-session.ts";
@@ -322,13 +323,146 @@ test("the fake owner API answers the personal session routes with the codes the 
   }
 });
 
+const SENTENCE = "Sign-in is temporarily unavailable. Try the sample or request access.";
+
 test("the sign-in page offers My workspace, carries only a listed return address, and does not import the personal client", () => {
-  const page = readFileSync(new URL("../../app/(public)/sign-in/page.tsx", import.meta.url), "utf8");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const page = read("../../app/(public)/sign-in/page.tsx"), choices = read("../../components/site/sign-in-choices.tsx");
   assert.match(page, /Open My workspace/);
-  assert.match(page, /Google sign-in is unavailable on this deployment\./);
-  assert.match(page, /Sign-in is temporarily unavailable\. <Link href="\/explore\/models\/cash-flow-runway">Try the sample<\/Link> or <Link href="\/contact\?topic=access">request access<\/Link>\./);
+  // One agreed sentence says that sign-in is off. Its two actions follow it as links.
+  assert.equal((page + choices).split(SENTENCE).length, 2, "the agreed sentence is written once");
+  assert.match(choices, /href="\/explore\/models\/cash-flow-runway">Try the sample<\/Link>/);
+  assert.match(choices, /href="\/contact\?topic=access">Request access<\/Link>/);
   // The address given to the start route is built from the checked value only.
   assert.match(page, /const next = allowedReturn\(query\.next\);/);
-  assert.equal(/query\.next/.test(page.replace("allowedReturn(query.next)", "")), false, "the raw value is used nowhere else");
-  assert.equal(/personal-workspace|components\/m8\/personal|\/api\/control/.test(page), false);
+  assert.match(page, /<SignInChoices enabled=\{enabled\} next=\{next\} \/>/);
+  assert.equal(/query\.next/.test((page + choices).replace("allowedReturn(query.next)", "")), false, "the raw value is used nowhere else");
+  assert.equal(/personal-workspace|components\/m8\/personal|\/api\/control/.test(page + choices), false);
+});
+
+// The real page in plain Node, as scripts/session-responses.test.mjs renders it: only `next/headers` and the Cloudflare
+// context are stubbed, so the session check, the return address and both states of the provider are the page's own.
+register("data:text/javascript," + encodeURIComponent(`
+import { existsSync } from "node:fs";
+import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
+const src = ${JSON.stringify(new URL("../../", import.meta.url).href)};
+const stubs = {
+  "next/headers": "export const headers = async () => globalThis.pageHeaders;",
+  "@opennextjs/cloudflare": "export const getCloudflareContext = () => { throw new Error('plain Node'); };",
+};
+export async function resolve(specifier, context, next) {
+  if (stubs[specifier]) return { url: "data:text/javascript," + encodeURIComponent(stubs[specifier]), shortCircuit: true };
+  if (specifier.startsWith("next/")) return next(specifier + ".js", context);
+  if (specifier.startsWith("@/") || /^\\.\\.?\\//.test(specifier) && context.parentURL?.startsWith(src)) {
+    const base = specifier.startsWith("@/") ? src + specifier.slice(2) : new URL(specifier, context.parentURL).href;
+    for (const suffix of ["", ".ts", ".tsx"]) if (/\\.[a-z]+$/.test(base + suffix) && existsSync(new URL(base + suffix))) return next(base + suffix, context);
+  }
+  return next(specifier, context);
+}
+export async function load(url, context, next) {
+  if (!url.endsWith(".tsx")) return next(url, context);
+  const { source } = await next(url, { ...context, format: "module" });
+  return { format: "module", shortCircuit: true, source: ts.transpileModule(source.toString(), {
+    compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText };
+}`), import.meta.url);
+
+/** The sign-in page as a visitor gets it. `offered` is a deployment where Google sign-in is configured. */
+async function signInPage(t, { offered, search = {}, session }) {
+  const { default: SignIn } = await import("../../app/(public)/sign-in/page.tsx");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const before = Object.fromEntries(Object.keys(env).map(name => [name, process.env[name]]));
+  t.after(() => { for (const [name, value] of Object.entries(before)) if (value === undefined) delete process.env[name]; else process.env[name] = value; });
+  Object.assign(process.env, env);
+  globalThis.pageHeaders = new Headers({ host: offered ? "gefi.io" : "preview.example", ...(session ? { cookie: session } : {}) });
+  const html = renderToStaticMarkup(await SignIn({ searchParams: Promise.resolve(search) }));
+  const text = html.replace(/<[^>]*>/g, "\n").replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+  const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, href, body]) => [body.replace(/<[^>]*>/g, ""), href.replaceAll("&amp;", "&")]);
+  const headings = [...html.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/g)].map(([, level, body]) => [level, body]);
+  return { html, text, links, headings };
+}
+const count = (text, part) => text.split(part).length - 1;
+const HEADINGS = [["h1", "Sign in to GeFi"], ["h2", "My workspace · Only you"], ["h2", "Your organization’s projects"]];
+
+test("signed out, both ways in are said, and a provider's button is shown only where that provider is configured", async (t) => {
+  for (const offered of [false, true]) {
+    const { html, text, links, headings } = await signInPage(t, { offered });
+    assert.deepEqual(headings, HEADINGS);
+    // What the private space is for, who can open it, and which figures it takes, before anybody signs in.
+    for (const line of ["Your saved runs and the reports you build from them", "Only you", "Synthetic figures only for now"]) assert.equal(count(text, `\n${line}\n`), 1, line);
+    // The lead says what signing in is for. It does not say that this deployment offers a private space.
+    assert.equal(count(text, "Signing in is for two things: a private space for your saved runs and reports, and your organization’s projects."), 1);
+    // The one button signs members in too. Their card says so, and only where that button is on the page.
+    assert.equal(count(text, "\nUse Continue with Google on this page\n"), offered ? 1 : 0);
+    assert.deepEqual(links.filter(([, href]) => href === "/workspace/access").length, 1);
+    assert.deepEqual(links.filter(([, href]) => href.startsWith("/contact")), [["Request access", "/contact?topic=access"]], "one way to ask for access");
+    assert.equal(/href="[^"]*"[^>]*>\s*<\/a>/.test(html), false, "no empty link");
+    const google = links.filter(([name, href]) => /google/i.test(name + href));
+    if (offered) {
+      assert.deepEqual(google, [["Continue with Google", "/api/auth/google/start"]]);
+      assert.equal(/unavailable/i.test(text), false);
+      assert.equal(links.some(([name]) => name === "Try the sample"), false);
+    } else {
+      assert.deepEqual(google, [], "nothing on the page starts a sign-in that cannot work");
+      assert.equal(/google/i.test(text), false);
+      assert.equal(count(text, SENTENCE), 1);
+      assert.equal(text.match(/unavailable/gi).length, 1, "sign-in being off is said once");
+      assert.deepEqual(links.filter(([name]) => name === "Try the sample"), [["Try the sample", "/explore/models/cash-flow-runway"]]);
+    }
+    assert.equal(/<form|<button|role="alert"|Signed in as/.test(html), false);
+  }
+});
+
+test("a listed return address is carried, and any other value leaves no trace on the page", async (t) => {
+  for (const offered of [false, true]) {
+    const plain = (await signInPage(t, { offered })).html;
+    for (const next of [WORKSPACE, SAVE]) {
+      const { links } = await signInPage(t, { offered, search: { next } });
+      assert.deepEqual(links.filter(([name]) => name === "Continue with Google"), offered ? [["Continue with Google", `/api/auth/google/start?next=${encodeURIComponent(next)}`]] : []);
+      // Only a person sent here from the save step has a calculation to go back to.
+      assert.deepEqual(links.filter(([name]) => name === "Back to your calculation"), next === SAVE ? [["Back to your calculation", SAVE]] : []);
+    }
+    for (const next of [...UNLISTED, undefined, [WORKSPACE], [SAVE, SAVE]]) assert.equal((await signInPage(t, { offered, search: { next } })).html, plain, JSON.stringify(next));
+  }
+});
+
+test("each known sign-in error is announced with its own sentence, and an unknown code says nothing", async (t) => {
+  const messages = {
+    google: "Google sign-in could not be completed. Please try again.",
+    mfa: "This workspace requires multi-factor sign-in. Turn on 2-Step Verification for your Google account, then sign in again.",
+    access: "This Google account does not have access to a workspace here. Ask your organization's administrator, or request access below.",
+    "sign-out": "You are signed out of this browser, but the session could not be ended on the server. It expires within an hour.",
+  };
+  for (const [error, message] of Object.entries(messages)) {
+    const { html, text, headings } = await signInPage(t, { offered: true, search: { error } });
+    assert.equal(count(html, 'role="alert"'), 1, error);
+    assert.equal(count(text, message), 1, error);
+    // The alert comes before the two cards, and "request access below" is true: the link follows it.
+    assert.ok(text.indexOf(message) > text.indexOf("Sign in to GeFi") && text.indexOf(message) < text.indexOf(headings[1][1]), error);
+    assert.ok(text.indexOf("Request access") > text.indexOf(message), error);
+  }
+  for (const error of ["", "constructor", "other", ["google"], undefined]) assert.equal(/role="alert"/.test((await signInPage(t, { offered: true, search: { error } })).html), false, String(error));
+});
+
+test("signed in, the page keeps its three actions and says whose session it is, for a person and for a member", async (t) => {
+  const services = fakeServices(t, { personal: true });
+  for (const [identity, sentence, primary] of [
+    [person, "My workspace is private to you. Synthetic data only. Do not enter real company figures.", "Open My workspace"],
+    [member, "Your organization manages access to its projects.", "Check workspace access"],
+  ]) {
+    const { session } = await signIn(services, identity);
+    for (const next of [undefined, SAVE]) {
+      const { html, text, links, headings } = await signInPage(t, { offered: true, session, search: { next } });
+      assert.deepEqual(headings, HEADINGS.slice(0, 1), "the two ways in are for a signed-out person");
+      assert.ok(text.includes(`Signed in as ${identity.email}. ${sentence}`));
+      assert.deepEqual(links, [["Check workspace access", ACCESS], ["Open My workspace", next ?? WORKSPACE]]);
+      assert.match(html, new RegExp(`class="btn p"[^>]*>${primary}</a>`));
+      assert.equal(count(html, "btn p"), 1, "one primary action");
+      assert.match(html, /<form action="\/api\/auth\/sign-out" method="post"><button class="btn" type="submit">Sign out<\/button><\/form>/);
+    }
+    // A session that was ended elsewhere reads as signed out, although its cookie is still here.
+    await signOut(session);
+    const ended = await signInPage(t, { offered: true, session });
+    assert.equal(/Signed in as/.test(ended.text), false);
+    assert.deepEqual(ended.headings, HEADINGS);
+  }
 });
