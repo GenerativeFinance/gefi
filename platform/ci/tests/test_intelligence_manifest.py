@@ -17,7 +17,9 @@ REPO = "GenerativeFinance/gefi"
 ATTRIBUTION = {"repository": "GenerativeFinance/gefi", "sha": SHA, "run_id": "49000000001", "run_attempt": 1,
                "job": "python", "job_id": "152000000001"}
 ENV = {"GITHUB_REPOSITORY": "GenerativeFinance/gefi", "GITHUB_SHA": SHA, "GITHUB_RUN_ID": "49000000001",
-       "GITHUB_RUN_ATTEMPT": "1", "GITHUB_JOB": "python", "CI_CHECK_RUN_ID": "152000000001"}
+       "GITHUB_RUN_ATTEMPT": "1", "GITHUB_JOB": "python", "CI_CHECK_RUN_ID": "152000000001",
+       "GITHUB_WORKFLOW_REF": "GenerativeFinance/gefi/.github/workflows/platform-ci.yml@refs/pull/1609/merge"}
+WORKFLOW = ".github/workflows/platform-ci.yml"
 
 
 def finding_keys(result):
@@ -88,7 +90,7 @@ class FixtureCases(unittest.TestCase):
 
 class Attribution(unittest.TestCase):
     def test_from_env_is_exact(self):
-        self.assertEqual(manifest.attribution_from_env(ENV), ATTRIBUTION)
+        self.assertEqual(manifest.attribution_from_env(ENV), {**ATTRIBUTION, "workflow": WORKFLOW})
         self.assertIsNone(manifest.attribution_from_env({**ENV, "CI_CHECK_RUN_ID": ""})["job_id"])
 
     def test_missing_or_malformed_env_fails_closed(self):
@@ -206,7 +208,7 @@ class Adversarial(Workspace):
         cases = {
             "manifest_unknown_field:extra": lambda m: m.update(extra=1),
             "manifest_field_missing:artifacts": lambda m: m.pop("artifacts"),
-            "schema_unsupported": lambda m: m.update(schema="gefi-ci-artifact-manifest/v2"),
+            "schema_unsupported": lambda m: m.update(schema="gefi-ci-artifact-manifest/v3"),
             "artifacts_invalid": lambda m: m.update(artifacts=[]),
             "artifact_entry_invalid": lambda m: m["artifacts"][0].update(note="x"),
             "artifact_path_invalid": lambda m: m["artifacts"][0].update(path="/etc/passwd"),
@@ -249,17 +251,71 @@ class Adversarial(Workspace):
         self.assertIn("unsafe_path:evidence/new\nline", finding_keys(manifest.verify(self.dir, {"sha": SHA, "repository": REPO})))
 
 
+class WorkflowBinding(Workspace):
+    def written(self, attribution):
+        value = manifest.build(self.dir, "python", attribution)
+        self.write_manifest(value)
+        return value
+
+    def verify(self, **expected):
+        result = manifest.verify(self.dir, {"sha": SHA, "repository": REPO, **expected})
+        return result["verdict"], finding_keys(result)
+
+    def test_a_v2_manifest_names_its_workflow(self):
+        value = self.written({**ATTRIBUTION, "workflow": WORKFLOW})
+        self.assertEqual((value["schema"], value["attribution"]["workflow"]), ("gefi-ci-artifact-manifest/v2", WORKFLOW))
+        self.assertEqual(self.verify(), ("verified", []))
+        self.assertEqual(self.verify(workflow=WORKFLOW), ("verified", []))
+        self.assertEqual(self.verify(workflow=".github/workflows/other.yml"), ("rejected", ["attribution_mismatch:workflow"]))
+
+    def test_a_retained_v1_manifest_verifies_but_cannot_show_a_workflow(self):
+        self.assertEqual(self.written(ATTRIBUTION)["schema"], "gefi-ci-artifact-manifest/v1")
+        self.assertEqual(self.verify(), ("verified", []))
+        self.assertEqual(self.verify(workflow=WORKFLOW), ("evidence_missing", ["workflow_unrecorded"]))
+
+    def test_the_version_and_the_field_must_agree(self):
+        for attribution, schema, detail in ((ATTRIBUTION, manifest.SCHEMA, "attribution_field_missing:workflow"),
+                                            ({**ATTRIBUTION, "workflow": WORKFLOW}, manifest.SCHEMA_V1,
+                                             "attribution_unknown_field:workflow")):
+            with self.subTest(schema=schema):
+                body = {k: v for k, v in manifest.build(self.dir, "python", attribution).items() if k != "manifest_sha256"}
+                body["schema"] = schema
+                self.write_manifest({**body, "manifest_sha256": canonical.digest(body)})
+                result = manifest.verify(self.dir, {"sha": SHA, "repository": REPO})
+                self.assertEqual((result["verdict"], result["findings"]),
+                                 ("rejected", [{"code": "manifest_malformed", "detail": detail}]))
+                (self.dir / manifest.MANIFEST_NAME).unlink()
+
+    def test_the_environment_must_name_a_workflow_of_this_repository(self):
+        for value in ("", None):
+            with self.subTest(value=value), self.assertRaisesRegex(manifest.AttributionError, "^attribution_field_missing:workflow$"):
+                manifest.attribution_from_env({**ENV, "GITHUB_WORKFLOW_REF": value})
+        for value in (f"evil/fork/{WORKFLOW}@refs/heads/main", f"{REPO}/{WORKFLOW}", f"{REPO}/{WORKFLOW}@",
+                      f"{REPO}/scripts/ci.yml@refs/heads/main", f"{REPO}/.github/workflows/../ci.yml@refs/heads/main",
+                      f"{REPO}/.github/workflows/a/ci.yml@refs/heads/main", f"{REPO}/.github/workflows/ci.yml\n@refs/heads/main",
+                      f"{REPO}/.github/workflows/ci.sh@refs/heads/main"):
+            with self.subTest(value=value), self.assertRaisesRegex(manifest.AttributionError, "^attribution_field_invalid:workflow$"):
+                manifest.attribution_from_env({**ENV, "GITHUB_WORKFLOW_REF": value})
+
+
 class SchemaDocument(unittest.TestCase):
     """The JSON Schema document states the same contract that manifest.py enforces."""
 
     def test_schema_matches_code(self):
         schema = json.loads((FIXTURES.parents[1] / "schemas" / "artifact-manifest.v1.schema.json").read_text())
-        self.assertEqual(schema["title"], manifest.SCHEMA)
-        self.assertEqual(schema["properties"]["schema"]["const"], manifest.SCHEMA)
+        self.check(schema, manifest.SCHEMA_V1, set())
+        schema = json.loads((FIXTURES.parents[1] / "schemas" / "artifact-manifest.v2.schema.json").read_text())
+        self.check(schema, manifest.SCHEMA, {"workflow"})
+        self.assertEqual(schema["properties"]["attribution"]["properties"]["workflow"]["pattern"],
+                         "^" + manifest._WORKFLOW.pattern + "$")
+
+    def check(self, schema, version, extra):
+        self.assertEqual(schema["title"], version)
+        self.assertEqual(schema["properties"]["schema"]["const"], version)
         self.assertEqual(sorted(schema["required"]), sorted(manifest.MANIFEST_FIELDS))
         attribution = schema["properties"]["attribution"]
-        self.assertEqual(sorted(attribution["required"]), sorted(manifest.ATTRIBUTION_REQUIRED))
-        self.assertEqual(sorted(attribution["properties"]), sorted(manifest.ATTRIBUTION_FIELDS))
+        self.assertEqual(sorted(attribution["required"]), sorted({*manifest.ATTRIBUTION_REQUIRED, *extra}))
+        self.assertEqual(sorted(attribution["properties"]), sorted({*manifest.ATTRIBUTION_FIELDS} - {"workflow"} | extra))
         self.assertEqual(attribution["properties"]["sha"]["pattern"], "^" + manifest._SHA1.pattern + "$")
         self.assertEqual(attribution["properties"]["run_id"]["pattern"], "^" + manifest._DIGITS.pattern + "$")
         self.assertEqual(attribution["properties"]["repository"]["pattern"], "^" + manifest._REPOSITORY.pattern + "$")

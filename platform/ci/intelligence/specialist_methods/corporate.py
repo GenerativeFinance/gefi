@@ -87,7 +87,7 @@ def cash_conversion(args, _evidence=None):
 
 
 METHODS = {"capital-cost": capital_cost, "enterprise-value": enterprise_value, "cash-conversion": cash_conversion}
-# Answered by Session 28's dispatcher (#1783). Named here so that the curriculum stays complete without a copy.
+# Answered by version 1 tools of the specialist dispatcher. Named here so that the curriculum stays complete without a copy.
 EXTERNAL = {"discount-cash-flows", "working-capital-bridge"}
 
 

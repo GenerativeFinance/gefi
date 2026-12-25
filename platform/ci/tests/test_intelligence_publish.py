@@ -23,6 +23,7 @@ ENV = {
     "GITHUB_RUN_ID": "9007199254740993",
     "GITHUB_RUN_ATTEMPT": "2",
     "GITHUB_JOB": "python",
+    "GITHUB_WORKFLOW_REF": "GenerativeFinance/gefi/.github/workflows/platform-ci.yml@refs/heads/main",
     "CI_JOB_ID": "123456789",
 }
 ATTRIBUTION = manifest.attribution_from_env({**ENV, "CI_CHECK_RUN_ID": ENV["CI_JOB_ID"]})
@@ -117,6 +118,27 @@ class NormalizedPublication(unittest.TestCase):
 
 
 class WorkflowSidecar(unittest.TestCase):
+    @staticmethod
+    def required_artifacts(workflow):
+        required = workflow.split("\n  required:\n", 1)[1]
+        selector = next(line.strip().removeprefix("pattern: ").strip("'\"")
+                        for line in required.splitlines() if line.strip().startswith("pattern: "))
+        prefix, end = "platform-{", "}"
+        if not selector.startswith(prefix) or not selector.endswith(end):
+            raise ValueError("required_download_must_allowlist_artifacts")
+        return {f"platform-{part}" for part in selector[len(prefix):-len(end)].split(",")}
+
+    def test_required_download_excludes_every_intelligence_sidecar(self):
+        workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
+        self.assertEqual(self.required_artifacts(workflow),
+                         {f"platform-{lane}" for lane in (*BASE_LANES, "changes", "containers", "financial")})
+
+    def test_wildcard_required_download_is_refused_by_the_isolation_check(self):
+        workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
+        allowed = "platform-{typescript,python,rust,contracts,changes,containers,financial}"
+        with self.assertRaisesRegex(ValueError, "^required_download_must_allowlist_artifacts$"):
+            self.required_artifacts(workflow.replace(allowed, "platform-*"))
+
     def test_base_lanes_upload_sidecars_without_changing_normalized_artifact_paths(self):
         workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
         for lane in BASE_LANES:
