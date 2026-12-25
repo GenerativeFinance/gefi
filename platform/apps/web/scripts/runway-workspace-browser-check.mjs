@@ -1,6 +1,7 @@
 // Run against the built workspace and a disposable authorized #726 fixture project.
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { chromium } from "playwright";
 import { fixture, scope, sha, versionId } from "./fixtures/gfm38-workspace-runway.mjs";
 
@@ -88,5 +89,8 @@ try {
   await browser.close();
 }
 const observed = JSON.stringify(results, null, 2) + "\n";
-if (process.env.WEB_TEST_EVIDENCE) writeFileSync(process.env.WEB_TEST_EVIDENCE, observed, { flag: "wx" });
+if (process.env.WEB_TEST_EVIDENCE) {
+  mkdirSync(process.env.WEB_TEST_EVIDENCE, { recursive: true });
+  writeFileSync(join(process.env.WEB_TEST_EVIDENCE, "runway-workspace.json"), observed);
+}
 process.stdout.write(observed);
