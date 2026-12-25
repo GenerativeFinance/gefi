@@ -62,5 +62,23 @@
         {"field": "next_action", "header": "Next action"}
       ]
     }
+  },
+  "reconciliation": {
+    "sheet_tab": "Canonical Reconciliation",
+    "status_note": "Headers from the read-only audit of 23 Dec 2026. A row whose 'Canonical candidate' differs from its own Agent:Wave:Original ID proposes a merge into that candidate. The sheet defines neither disposition value, so dispositions are stored verbatim and every proposal waits for a person.",
+    "id_fields": ["agent", "wave", "original_id"],
+    "candidate_field": "canonical_candidate",
+    "disposition_field": "disposition",
+    "required": ["agent", "wave", "original_id", "canonical_candidate", "disposition"],
+    "columns": [
+      {"field": "agent", "header": "Agent"},
+      {"field": "wave", "header": "Wave"},
+      {"field": "original_id", "header": "Original ID"},
+      {"field": "resource", "header": "Resource"},
+      {"field": "url", "header": "URL"},
+      {"field": "revision", "header": "Revision"},
+      {"field": "canonical_candidate", "header": "Canonical candidate"},
+      {"field": "disposition", "header": "Disposition"}
+    ]
   }
 }
