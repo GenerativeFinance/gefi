@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { loadProtocols } from "../gfm-experiment-admission.mts";
 import test from "node:test";
 import { bytesDigest } from "../../packages/schemas/src/domain/common.ts";
 import { admission, createdAt, manifestBody } from "../../packages/schemas/src/domain/fixtures.ts";
@@ -168,9 +168,8 @@ test("rejects unavailable or corrupt stored bytes, changed inputs, another engin
 });
 
 test("the wall-clock declaration equals what the registered protocols describe", () => {
-  const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url);
-  const protocols = readdirSync(folder).filter(name => name.endsWith(".json"))
-    .map(name => JSON.parse(readFileSync(new URL(name, folder), "utf8")));
+  // The versions that run, of every registered experiment.
+  const protocols = loadProtocols(new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname).map(({ protocol }) => protocol as any);
   assert.equal(protocols.length, 47);
   checkWallClockDeclaration(protocols);
   assert.deepEqual(Object.keys(WALL_CLOCK_METRICS).sort(), ["GF-M88", "GF-M89"]);
