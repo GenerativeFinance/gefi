@@ -45,6 +45,13 @@
    "test": "evaluation/tests/test_breakout_declaration.py::BreakoutDeclarationTests.test_worked_example_reproduces_with_failed_and_unobserved_outcomes"
   },
   {
+   "version": "breakout-1.1.0",
+   "entry": "gefi_quant.breakout_freshness.breakout_signals_with_freshness",
+   "evidence": "services/quant-engine/declarations/breakout-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_breakout_freshness.py::BreakoutFreshness.test_declaration_example_pins_and_hidden_mark"
+  },
+  {
    "version": "carry-trade-1.0.0",
    "entry": "gefi_quant.carry_trade.carry_trade",
    "evidence": "services/quant-engine/tests/reference_studies/carry-trade-2026-12-04-observed.json",
@@ -134,6 +141,13 @@
    "evidence": "evaluation/results/gfm52-exposure-check/output.json",
    "kind": "retained-output",
    "test": "evaluation/tests/test_gfm52_exposure_check.py::ReversionExposureCheckTests.test_all_frozen_references_and_retained_numeric_records_match"
+  },
+  {
+   "version": "cross-sectional-reversion-1.1.0",
+   "entry": "gefi_quant.cross_sectional_reversion_110.cross_sectional_reversion",
+   "evidence": "services/quant-engine/declarations/cross-sectional-reversion-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
    "version": "debt-1.0.0",
@@ -253,6 +267,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/fx-triangular-2026-12-04-observed.json",
    "kind": "retained-output",
    "test": "services/quant-engine/tests/test_m61_s06_reference_studies.py::Session06ReferenceStudies.test_every_study_replays"
+  },
+  {
+   "version": "fx-triangular-cycle-1.1.0",
+   "entry": "gefi_quant.fx_triangular_110.fx_triangular",
+   "evidence": "services/quant-engine/declarations/fx-triangular-cycle-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
    "version": "growth-equity-1.0.0",
@@ -381,6 +402,13 @@
    "test": "services/quant-engine/tests/test_macro_signal.py::MacroSignalTests.test_independent_versioned_reference_outputs"
   },
   {
+   "version": "macro-signal-1.1.0",
+   "entry": "gefi_quant.macro_signal_110.macro_signal",
+   "evidence": "services/quant-engine/declarations/macro-signal-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
    "version": "mbo-1.1.0",
    "entry": "gefi_quant.mbo.mbo_dated_vesting",
    "evidence": "services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json",
@@ -435,6 +463,13 @@
    "evidence": "services/quant-engine/declarations/pairs-financing-ledger-1.0.0-example.json",
    "kind": "worked-example",
    "test": "evaluation/tests/test_pairs_financing_declaration.py::PairsFinancingDeclarationTests.test_closed_schema_and_observed_example"
+  },
+  {
+   "version": "pairs-trading-1.0.0",
+   "entry": "gefi_quant.pairs_trading.pairs_trading",
+   "evidence": "services/quant-engine/declarations/pairs-trading-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_pairs_trading_declaration.py::PairsTradingDeclarationTests.test_observed_example_reproduces_and_stays_not_run"
   },
   {
    "version": "paper-book-execution-1.0.0",
@@ -655,6 +690,13 @@
    "test": "evaluation/tests/test_spin_off_perimeter_declaration.py::SpinOffPerimeterDeclaration.test_frozen_gf_m25_cases_replay_and_conform_through_1_1_0"
   },
   {
+   "version": "spin-off-statements-1.0.0",
+   "entry": "gefi_quant.spin_off_statements.spin_off_statements",
+   "evidence": "services/quant-engine/declarations/spin-off-statements-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_spin_off_statements_declaration.py::SpinOffStatementsDeclaration.test_example_replays"
+  },
+  {
    "version": "startup-1.0.0",
    "entry": "gefi_quant.startup.startup_model",
    "evidence": "services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json",
@@ -723,6 +765,13 @@
    "evidence": "evaluation/results/gfm51-roll-development/development-1.json",
    "kind": "retained-output",
    "test": "evaluation/tests/test_gfm51_roll_development.py::TrendRollDevelopmentTests.test_complete_retained_exercise_reproduces_without_the_registered_runner"
+  },
+  {
+   "version": "trend-following-1.1.0",
+   "entry": "gefi_quant.trend_following_110.trend_following",
+   "evidence": "services/quant-engine/declarations/trend-following-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_owner_decision_declarations.py::OwnerDecisionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
    "version": "underwriting-pricing-1.0.0",
