@@ -20,12 +20,16 @@ function View({ v }: { v: Values }) {
   return (
     <div style={st.screen}>
       <div style={st.stack6}>
-        <div style={st.tinyNote}>/funding/applications/APP-0017/timeline (proposed)</div>
-        <h2 style={st.title}>Application APP-0017 (demo) after it left GeFi</h2>
-        <p style={st.intro}>
-          Project PRJ-023, Coastal Flood Study (demo). People submitted outside GeFi and recorded here what the funder answered. POL-FUND r3
-          does not allow recording submissions or awards outside this demo, so everything here is a simulation.
-        </p>
+        <div style={st.tinyNote}>{v.hdN ? "/funding/applications" : "/funding/applications/APP-0017/timeline (proposed)"}</div>
+        <h2 style={st.title}>{v.hdN ? "Nothing to show here" : "Application APP-0017 (demo) after it left GeFi"}</h2>
+        {v.hdN ? (
+          <p style={st.intro}>This person has no access.</p>
+        ) : (
+          <p style={st.intro}>
+            Project PRJ-023, Coastal Flood Study (demo). People submitted outside GeFi and recorded here what the funder answered. POL-FUND
+            r3 does not allow recording submissions or awards outside this demo, so everything here is a simulation.
+          </p>
+        )}
       </div>
       {v.is?.primary && v.ok ? (
         <div style={st.kpiGrid}>
@@ -37,7 +41,22 @@ function View({ v }: { v: Values }) {
       ) : null}
       {v.is?.primary ? (
         <div ref={v.rootRef} style={st.screenBody}>
-          {v.jp ? (
+          {v.jpN ? (
+            <section style={st.panel}>
+              <div style={st.rowBetween}>
+                <h3 style={st.h15}>Nothing to show here</h3>
+                <span style={st.pill}>Not in the product yet</span>
+              </div>
+              <p id="jp1572" tabIndex={-1} role="status" style={st.answer}>
+                There is nothing to show here for J. Park.
+              </p>
+              <p style={st.smallMuted}>
+                A read-only member can see a grant application only if access to it is given separately. J. Park was not given it. A.
+                Okafor, the owner, decides who has access.
+              </p>
+            </section>
+          ) : null}
+          {v.jpY ? (
             <section style={st.panel}>
               <div style={st.rowBetween}>
                 <h3 style={st.h15}>What you can see</h3>
@@ -69,8 +88,8 @@ function View({ v }: { v: Values }) {
                 ))}
               </ol>
               <p style={st.smallMuted}>
-                Amounts, references and documents are not shown to a read-only member. Whether a read-only member may see an application at
-                all is still open. A. Okafor, the owner, decides.
+                J. Park was given access to this application separately. A read-only member can see a grant application only that way. What
+                the access shows is still open: this page proposes dates only, without amounts, references or documents.
               </p>
             </section>
           ) : null}
@@ -1260,6 +1279,12 @@ function View({ v }: { v: Values }) {
                     <option value="J-Park">J. Park, read-only</option>
                   </select>
                 </label>
+                {v.jp ? (
+                  <label style={st.checkRow}>
+                    <input type="checkbox" checked={!!v.ja} onChange={v.setJa} style={st.checkbox} />
+                    J. Park was given access to this application separately
+                  </label>
+                ) : null}
               </section>
               {v.ok ? (
                 <section style={st.panel}>
@@ -1338,11 +1363,11 @@ function View({ v }: { v: Values }) {
             <span aria-hidden="true" style={st.cardIcon}>
               ⊘
             </span>
-            <h3 style={st.h18}>J. Park sees dates only</h3>
+            <h3 style={st.h18}>There is nothing to show for J. Park</h3>
           </div>
           <p style={st.lead}>
-            Outside events only, with their dates. Amounts, references and documents are not shown to J. Park. A. Okafor, the owner, decides
-            who may see more. This view is proposed.
+            A read-only member can see a grant application only if access to it is given separately. J. Park was not given it. A. Okafor,
+            the owner, decides who has access. No back end checks this rule yet.
           </p>
           <div>
             <button type="button" onClick={v.back?.den} style={st.buttonPrimaryBase}>

@@ -42,7 +42,7 @@ function View({ v }: { v: Values }) {
                 There is nothing to show here for {v.denW}.
               </p>
               <p style={st.text}>
-                A. Okafor, the project owner, decides who has access. To continue, choose another person under Demo conditions.
+                {v.denR}A. Okafor, the project owner, decides who has access. To continue, choose another person under Demo conditions.
               </p>
             </section>
           ) : null}
@@ -1216,6 +1216,7 @@ function View({ v }: { v: Values }) {
                       <option value="rec">The notice cannot be checked again</option>
                       <option value="clo">The notice has closed</option>
                       <option value="run">RUN-2341 is no longer approved</option>
+                      <option value="use">RUN-2341 was reviewed for board cash use only</option>
                       <option value="sha">The right to share the data of RUN-2341 ends</option>
                       <option value="cal">The cash calculation changed</option>
                       <option value="wri">Writing the file fails</option>
@@ -1389,6 +1390,7 @@ function View({ v }: { v: Values }) {
                     <option value="write">Writing the file fails, once</option>
                     <option value="closed">The notice has closed</option>
                     <option value="run">RUN-2341 is no longer approved</option>
+                    <option value="board">RUN-2341 was reviewed for board cash use only</option>
                     <option value="share">The data of RUN-2341 may no longer be shared</option>
                     <option value="calc">The cash calculation changed</option>
                   </select>
@@ -1462,7 +1464,8 @@ function View({ v }: { v: Values }) {
             <h3 style={st.h15}>Nothing to show here</h3>
           </div>
           <p style={st.text}>
-            There is nothing to show here for {v.denW}. This person has no access. A. Okafor, the project owner, decides who has access.
+            There is nothing to show here for {v.denW}. This person has no access. {v.denR}A. Okafor, the project owner, decides who has
+            access.
           </p>
         </section>
       ) : null}
@@ -1531,8 +1534,8 @@ function View({ v }: { v: Values }) {
             <h3 style={st.h18}>There is nothing to show here</h3>
           </div>
           <p style={st.lead}>
-            J. Park, read-only, has no access here. Nothing more is said. A. Okafor, the project owner, decides who has access. This rule is
-            part of the demo, not the product.
+            J. Park, read-only, was not given access to this application. A read-only member can see a grant application only if access to
+            it is given separately. A. Okafor, the project owner, decides who has access. No back end checks this rule yet.
           </p>
           <div>
             <button type="button" onClick={v.back?.denied} style={st.buttonPrimaryBase}>

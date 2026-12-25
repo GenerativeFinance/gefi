@@ -502,11 +502,14 @@ const R = (() => {
     "J-Park": [],
   };
   const may = (person, kind) => (MAY[person] || []).includes(kind);
-  const visible = (app, person) =>
+  // [demo, owner rule] a read-only member sees an application only if access to it was given separately. The dates-only view is a proposal of this page
+  const visible = (app, person, given = false) =>
     person === "J-Park"
-      ? app.rows
-          .filter((r) => r.kind === "submission" && r.event.kind !== "portal_visited")
-          .map((r) => ({ kind: r.event.kind, at: r.event.occurredAt }))
+      ? !given
+        ? []
+        : app.rows
+            .filter((r) => r.kind === "submission" && r.event.kind !== "portal_visited")
+            .map((r) => ({ kind: r.event.kind, at: r.event.occurredAt }))
       : app.rows;
   const money = (minor) => {
     if (minor === null) return "Not recorded";
@@ -1153,6 +1156,7 @@ const TABS = {
 
 const START = () => ({
   who: MH,
+  ja: false,
   app: R.APPS["APP-0017"],
   pa: R.practice(),
   at: "now",
@@ -1545,7 +1549,7 @@ export class Screen extends ScreenLogic {
     const PK = { visit: "portal_visited", submit: "submission_stated", check: "acknowledgment_checked", answer: pf.ak },
       PI = { visit: "pr", submit: "pref", check: "cr", answer: "ak" },
       hc = CASES[s.hc];
-    const vis = R.visible(app, JP);
+    const vis = R.visible(app, JP, !!s.ja);
     let sbN = 0;
     const mx = Number(am.requested);
 
@@ -1564,6 +1568,12 @@ export class Screen extends ScreenLogic {
       {
         ok: !jp,
         jp,
+        jpY: jp && !!s.ja,
+        jpN: jp && !s.ja,
+        // like #1571: without access, not even the application's number or its story is named
+        hdN: (jp && !s.ja) || s.tab === "denied",
+        ja: !!s.ja,
+        setJa: (e) => set({ ja: e.target.checked }),
         jl: [...vis]
           .sort((a, b) => (a.at < b.at ? -1 : 1))
           .map((x) => ({
@@ -1840,7 +1850,13 @@ export class Screen extends ScreenLogic {
             jp
               ? {
                   h: "This example is not for J. Park",
-                  p: "It is for " + w + ". J. Park sees only the dates of what happened outside GeFi, so nothing else is shown here.",
+                  p:
+                    "It is for " +
+                    w +
+                    ". " +
+                    (s.ja
+                      ? "J. Park sees only the dates of what happened outside GeFi, so nothing else is shown here."
+                      : "J. Park was not given separate access to this application, so nothing is shown here."),
                   b: "See the example as " + w,
                 }
               : { h, p: t, b },
@@ -1849,7 +1865,7 @@ export class Screen extends ScreenLogic {
         back: {
           next: this.back({ who: AO, app: DONE("lateReceipt") }, "hd1572"),
           emp: this.back({ who: AO }, "pr1572"),
-          den: this.back({ who: JP }, "jp1572"),
+          den: this.back({ who: JP, ja: false }, "jp1572"),
           stale: this.back({ who: MH }, "ref1572"),
           rec: this.back({ who: MH, app: DONE("contradiction") }, "ds1572"),
         },

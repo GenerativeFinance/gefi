@@ -58,7 +58,7 @@ const R = (() => {
     callsPerDay: 1000,
     caps: { "PRJ-014": 25000, "PRJ-019": 15000 },
     addOns: [{ id: "DAD-01", name: "Sample market data (demo)", licence: "Synthetic data, use inside only", minimum: 2000 }],
-    rule: { succeeded: "charge", failed: "no_charge", cancelled: "no_charge" },
+    rule: { succeeded: "charge", failed: "charge", cancelled: "charge" }, // owner decision: measured use up to the stop counts, the rest is released
     afterDowngrade: "keep",
   };
   const DRAFT = {
@@ -448,7 +448,7 @@ const R = (() => {
     };
   };
 
-  const TEST = { "RUN-2272": 8400, "RUN-2275": 0, "RUN-2276": 320, "RUN-2277": 0, "RUN-2278": 410 };
+  const TEST = { "RUN-2272": 8400, "RUN-2275": 240, "RUN-2276": 320, "RUN-2277": 0, "RUN-2278": 410 };
   const test = (w, how = "asDelivered") => {
     let ev = w.events.filter((e) => e.run in TEST).map((e) => ({ ...e, got: undefined }));
     if (how === "reversed") ev = ev.reverse();
@@ -764,13 +764,16 @@ const NM = R.NAMES,
 const LATE = ["E-2276-5", "E-2276-6"];
 const SW = {
   charged: "Finished, charged",
-  failed: "Failed, not charged",
-  cancelled: "Cancelled, not charged",
+  failed: "Failed, use up to the stop charged",
+  cancelled: "Cancelled, use up to the stop charged",
   running: "Running",
   waiting: "Waiting to start",
   person: "Needs a person",
   cost_missing: "Finished, cost not in yet",
 };
+
+// a run cancelled before its first attempt used nothing
+const swd = (l) => (l.stage === "cancelled" && !l.cost ? "Cancelled before it started, nothing used" : SW[l.stage]);
 
 // what one person may see. Every figure on the page comes from here
 const view = (w, who, o) => {
@@ -828,7 +831,6 @@ const START = () =>
       sit: "now",
       sm: false,
       kp: "keep",
-      fl: false,
       ts: "asDelivered",
       tq: false,
       wq: false,
@@ -1126,7 +1128,7 @@ export class Screen extends ScreenLogic {
       const wt = l.stage === "waiting";
       return {
         n: l.run + ", " + U(l.reserved),
-        s: l.run === "RUN-2276" ? "Two messages are late" : l.stage === "running" ? "Running, attempt " + l.attempts : SW[l.stage],
+        s: l.run === "RUN-2276" ? "Two messages are late" : l.stage === "running" ? "Running, attempt " + l.attempts : swd(l),
         c: l.stage === "person" || l.stage === "cost_missing" ? AMB : BLU,
         w:
           l.stage === "running"
@@ -1173,7 +1175,7 @@ export class Screen extends ScreenLogic {
         ? "Two messages are late"
         : l.stage === "charged" && l.attempts > 1
           ? "Finished after " + PL(l.attempts, "attempt") + ", charged once"
-          : SW[l.stage]) +
+          : swd(l)) +
       (l.disputed ? ". Disputed, still counted" : "") +
       (l.credit ? ". Credit " + U(l.credit) : "");
     const runs = b.lines.map((l) => ({
@@ -1508,7 +1510,7 @@ export class Screen extends ScreenLogic {
       dA = { ...DR, approvedBy: "x", approvedOn: "x", afterDowngrade: s.kp },
       kpOk = R.allow(dA, "download", { revision: pg.revision }) === "ok",
       n0 = (n) => n.toLocaleString("en-US");
-    const wR = s.fl ? view({ ...w, pkg: { ...pg, rule: { ...pg.rule, failed: "charge" } } }, who, o_) : null;
+
     // ---- test of five runs, always on its own fresh copy
     const ts = R.test(W0, s.ts),
       TW = {
@@ -1574,6 +1576,18 @@ export class Screen extends ScreenLogic {
             wrow("Cost of each", (z) => (z.q.each === null ? "Not available" : U(z.q.each))),
           ]
         : [];
+    // owner decision: the cost of every run, failed and cancelled ones too, divided by the results that finished successfully
+    const fin_ = b.refused ? 0 : b.lines.filter((l) => l.stage === "charged").length,
+      perRes = fin_
+        ? "The cost per result is another figure. It takes the cost of every ended run, failed and cancelled ones too: " +
+          U(b.allCosts) +
+          " for " +
+          PL(fin_, "result") +
+          " that finished successfully, " +
+          U(Math.round(b.allCosts / fin_)) +
+          " each" +
+          (b.allCosts % fin_ ? ", rounded." : ".")
+        : "";
     const wfT = !wcY
       ? "Not shown yet. " + (s.late ? "Two messages are late, so one cost is not complete." : "No run has been reviewed.")
       : CC[0]
@@ -1745,7 +1759,7 @@ export class Screen extends ScreenLogic {
             : [],
         pfW: pSel
           ? "If recorded: " + U(pSel.l.charged) + " charged, " + U(pSel.l.released) + " released. Then " + res(pSel.b) + "."
-          : "The proof decides, not the person. A stopped run is not charged, a finished one is.",
+          : "The proof decides, not the person. A stopped run counts with what it used up to the stop, a finished one with its full cost. The rest is released.",
         pfGo,
         mP: say_("P"),
         dpH: cd ? "Dispute " + cd.id + " on " + cd.run : "Disputes",
@@ -1898,7 +1912,10 @@ export class Screen extends ScreenLogic {
                   pg.addOns[0].id + " " + pg.addOns[0].name + ", at least " + U(pg.addOns[0].minimum) + " a month. " + pg.addOns[0].licence,
                 ],
               ]),
-          ["Charging", "A finished run at its settled cost. A failed or cancelled run is not charged"],
+          [
+            "Charging",
+            "A finished run at its settled cost. A failed or cancelled run at the measured compute used up to the stop. The rest of its reservation is released",
+          ],
           ["To change it", "A new approved revision, not here"],
         ]),
         tp: s.tp,
@@ -1951,21 +1968,7 @@ export class Screen extends ScreenLogic {
               (R.allow(dA, "enrollment", { on: "2027-01-04", seats: R.IN_USE.seats }) === "ok"
                 ? "one more could join."
                 : "nobody could be added. What happens to the ninth person is not decided.")),
-        flO: s.fl,
-        flP: s.fl ? "true" : "false",
-        flT: s.fl ? "Hide the what-if for failed runs" : "Show what if failed runs were charged",
-        flF: () => set({ fl: !s.fl }),
-        flX: wR
-          ? "What-if only: " +
-            U(wR.total.used) +
-            " used and " +
-            U(wR.total.available) +
-            " available, instead of " +
-            U(t.used) +
-            " and " +
-            U(t.available) +
-            "."
-          : "",
+
         tsT,
         tsP,
         tsY: !ts.refused,
@@ -2001,7 +2004,8 @@ export class Screen extends ScreenLogic {
             (s.wc === "none"
               ? "What-if: nothing is reviewed."
               : (s.wc === "nosup" ? "What-if: no support cost is recorded. " : "") + "Reviewed so far: " + LST(R.REVIEWED) + ".") +
-            " “Observed” means recorded in this demo. The costs of open runs are not in yet."
+            " “Observed” means recorded in this demo. The costs of open runs are not in yet. " +
+            perRes
           : "It appears when every cost is in.",
         noOn: () => {
           set({ nop: true, err: {}, mg: {} });

@@ -26,7 +26,7 @@ function View({ v }: { v: Values }) {
       {v.is?.primary && v.ok ? (
         <div style={st.kpiGrid}>
           <Kpi label="Can it be used?" value={v.k1} note={v.k1s} />
-          <Kpi label="Difference still open" value={v.k2} note={v.k2s} />
+          <Kpi label="Difference in the file" value={v.k2} note={v.k2s} />
           <Kpi label="Closing cash" value={v.k3} note={v.k3s} />
           <Kpi label="Open points" value={v.k4} note={v.k4s} />
         </div>
@@ -1139,23 +1139,22 @@ function View({ v }: { v: Values }) {
                           ))}
                         </div>
                         <p style={st.small}>{v.duT}</p>
-                        {v.f3N ? (
+                        {v.dfB ? (
                           <>
                             <div style={st.row}>
                               <button type="button" aria-disabled="true" aria-describedby="hx1536" style={st.buttonHeld}>
-                                ⊘ Accept the difference
+                                ⊘ Let it through without an explanation
                               </button>
                             </div>
                             <p id="hx1536" style={st.tinyMuted}>
-                              Unavailable. Nobody can wave a difference away, not even one cent. No limit above zero is set. Setting one
-                              would be a decision for the owner of the rules.
+                              Unavailable. Any difference above zero blocks the file, also one cent, until it is explained or corrected.
                             </p>
                           </>
                         ) : null}
                       </div>
                       <div style={st.stack12min}>
                         <div style={st.boxStrong}>
-                          <h4 style={st.h14}>1. Take responsibility</h4>
+                          <h4 style={st.h14}>1. Explain the difference</h4>
                           {v.owD ? <p style={st.small}>{v.owT}</p> : null}
                           {v.owA ? (
                             <>
@@ -1172,7 +1171,7 @@ function View({ v }: { v: Values }) {
                               {v.aO?.yes ? (
                                 <>
                                   <label style={st.fieldStack}>
-                                    What is wrong, and what must be corrected?
+                                    What is the difference, and why is it there?
                                     <textarea
                                       id="ow1536"
                                       rows={2}
@@ -1192,12 +1191,12 @@ function View({ v }: { v: Values }) {
                                   <div style={st.row}>
                                     {v.owM ? (
                                       <button type="button" onClick={v.owGo} style={st.buttonPrimary}>
-                                        Take responsibility (simulated)
+                                        Save the explanation (simulated)
                                       </button>
                                     ) : null}
                                     {v.owL ? (
                                       <button type="button" onClick={v.owGo} style={st.button}>
-                                        Take responsibility (simulated)
+                                        Save the explanation (simulated)
                                       </button>
                                     ) : null}
                                   </div>
@@ -1207,7 +1206,7 @@ function View({ v }: { v: Values }) {
                           ) : null}
                         </div>
                         <div style={st.boxStrong}>
-                          <h4 style={st.h14}>2. Send the corrected file</h4>
+                          <h4 style={st.h14}>2. Or send a corrected file</h4>
                           <p
                             id="sd1536"
                             tabIndex={-1}
@@ -1263,16 +1262,9 @@ function View({ v }: { v: Values }) {
                                     ))}
                                   </div>
                                   <div style={st.row}>
-                                    {v.sdM ? (
-                                      <button type="button" onClick={v.sdGo} style={st.buttonPrimary}>
-                                        Send this file (simulated)
-                                      </button>
-                                    ) : null}
-                                    {v.sdL ? (
-                                      <button type="button" onClick={v.sdGo} style={st.button}>
-                                        Send this file (simulated)
-                                      </button>
-                                    ) : null}
+                                    <button type="button" onClick={v.sdGo} style={st.button}>
+                                      Send this file (simulated)
+                                    </button>
                                   </div>
                                 </>
                               ) : null}
@@ -1560,7 +1552,10 @@ function View({ v }: { v: Values }) {
                             No step turns an admitted file into a dataset. DS-081 would exist in this demo only. The datasets page takes
                             only a snapshot with one record. {v.rwN}
                           </li>
-                          <li>If Northwind’s own total is wrong, the only way on is to delete the upload and send the file again.</li>
+                          <li>
+                            If Northwind’s own total is wrong, A. Okafor can explain that here. The own total itself cannot be changed on
+                            this page.
+                          </li>
                         </ul>
                         <div style={st.row}>
                           <button type="button" id="li1536" aria-expanded={v.liP} onClick={v.liF} style={st.choice}>
@@ -1574,8 +1569,12 @@ function View({ v }: { v: Values }) {
                               idea of this board, and so is naming file 1 as the one before file 2.
                             </li>
                             <li>
-                              The proposed rules let any person except the sender admit a file, also the person who took responsibility.
-                              This page allows only M. Haddad.
+                              The proposed rules never admit a file with a difference, explained or not, and they need a named person and a
+                              reason before a correction. This page follows the owner’s decision: explained or corrected.
+                            </li>
+                            <li>
+                              The proposed rules let any person except the sender admit a file, also the person who explained it. This page
+                              allows only M. Haddad.
                             </li>
                             <li>
                               Two different corrected files for the same difference could both be admitted there. Here one upload has one
@@ -2007,7 +2006,10 @@ function View({ v }: { v: Values }) {
                       No step turns an admitted file into a dataset. DS-081 would exist in this demo only. The datasets page takes only a
                       snapshot with one record. {v.rwN}
                     </li>
-                    <li>If Northwind’s own total is wrong, the only way on is to delete the upload and send the file again.</li>
+                    <li>
+                      If Northwind’s own total is wrong, A. Okafor can explain that here. The own total itself cannot be changed on this
+                      page.
+                    </li>
                   </ul>
                   <div style={st.row}>
                     <button type="button" id="li1536" aria-expanded={v.liP} onClick={v.liF} style={st.choice}>
@@ -2021,8 +2023,12 @@ function View({ v }: { v: Values }) {
                         of this board, and so is naming file 1 as the one before file 2.
                       </li>
                       <li>
-                        The proposed rules let any person except the sender admit a file, also the person who took responsibility. This page
-                        allows only M. Haddad.
+                        The proposed rules never admit a file with a difference, explained or not, and they need a named person and a reason
+                        before a correction. This page follows the owner’s decision: explained or corrected.
+                      </li>
+                      <li>
+                        The proposed rules let any person except the sender admit a file, also the person who explained it. This page allows
+                        only M. Haddad.
                       </li>
                       <li>
                         Two different corrected files for the same difference could both be admitted there. Here one upload has one current
@@ -2180,9 +2186,9 @@ function View({ v }: { v: Values }) {
             <h3 style={st.h18}>File 3 agrees. M. Haddad decides next</h3>
           </div>
           <p style={st.lead}>
-            Simulated: A. Okafor took responsibility for the difference, R. Lindqvist sent file 3, and A. Okafor answered the question about
-            INV-3107 and INV-3108. No difference is left. M. Haddad opens file 3, checks it and may admit exactly that file as DS-081
-            version 1. This is an example. The button resets the demo and loads these steps.
+            Simulated: R. Lindqvist sent the corrected file 3, and A. Okafor answered the question about INV-3107 and INV-3108. No
+            difference is left. M. Haddad opens file 3, checks it and may admit exactly that file as DS-081 version 1. This is an example.
+            The button resets the demo and loads these steps.
           </p>
           <div>
             <button type="button" onClick={v.back?.next} style={st.buttonPrimaryBase}>

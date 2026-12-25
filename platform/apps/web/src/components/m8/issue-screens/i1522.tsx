@@ -1296,8 +1296,8 @@ function View({ v }: { v: Values }) {
                 <p style={st.smallMuted}>
                   Access that has ended counts from the next opening, stop request or worker step. A stop request is then answered as “not
                   found”. The message that travels holds only a demo fingerprint: no name, project or figure. It goes to the worker service
-                  only and can be claimed for 15 minutes at most. A message that was not delivered stays on the undelivered list. How long
-                  that list is kept is not decided yet. Region: US (demo), not proven.
+                  only and can be claimed for 15 minutes at most. The content of a message that was not delivered is kept for 30 days and
+                  then deleted. The record of the delivery stays. Neither step is built. Region: US (demo), not proven.
                 </p>
                 <div style={st.stack6min}>
                   <div style={st.row}>

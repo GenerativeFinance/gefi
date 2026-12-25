@@ -350,6 +350,10 @@ const R = (() => {
     GAP.runs.forEach((r) => {
       if (!ctx.runsApproved.includes(r)) out.push("gap_source_not_current:" + r);
     });
+    // [demo, owner rule] each use needs its own review: a review for board cash use only does not count here
+    GAP.runs.forEach((r) => {
+      if (!ctx.runsForApplication.includes(r)) out.push("gap_source_other_use:" + r);
+    });
     GAP.runs.forEach((r) => {
       if (!(ctx.runsShareable || []).includes(r)) out.push("gap_source_not_shareable:" + r);
     });
@@ -442,6 +446,8 @@ const R = (() => {
     gap_changed: "The cash calculation changed.",
     gap_for_another_project: "The cash calculation is for another project.",
     gap_source_not_current: "A cash run behind the calculation is no longer approved.",
+    gap_source_other_use:
+      "A cash run behind the calculation was reviewed for another use only. A funding application needs its own review.",
     gap_source_not_shareable: "The data of a cash run behind the calculation may not be shared outside the project now.",
     not_approved: "A reviewer has not approved this revision.",
     approval_for_another_package: "The approval was for different content.",
@@ -616,6 +622,7 @@ const ctx = (d, f, who, go) => ({
   who,
   at: d.at,
   runsApproved: f === "run" ? ["RUN-2340"] : R.GAP.runs,
+  runsForApplication: f === "board" ? ["RUN-2340"] : R.GAP.runs,
   runsShareable: R.shareable(d.at).filter((q) => f !== "share" || q !== "RUN-2341"),
   gapChanged: f === "calc",
   noticeChecked: !(go && f === "notice"),
@@ -678,7 +685,11 @@ const status = (d, f) => {
   const cutN = !!ap && hasC(faults, "notice_changed"),
     ended =
       ap && !cutN && hasC(why, "reviewer_grant_inactive") ? day(new Date(Date.parse(R.GRANTS[ap.reviewer].until) - 1).toISOString()) : "",
-    hold = !!ap && !ended && !!faults.length && faults.every((w) => hasC([w], "gap_source_not_current", "gap_source_not_shareable")),
+    hold =
+      !!ap &&
+      !ended &&
+      !!faults.length &&
+      faults.every((w) => hasC([w], "gap_source_not_current", "gap_source_other_use", "gap_source_not_shareable")),
     endT = ended
       ? "ended on " + ended + ", with the right to review of " + NM[ap.reviewer]
       : cutN
@@ -741,6 +752,9 @@ const TXT = (code, x) => {
     line_unsupported: () => "The travel line has no source.",
     hidden_content: () => "The budget workbook (" + id + ") still has hidden content.",
     gap_source_not_current: () => id + ", a cash run behind the calculation, is no longer approved.",
+    gap_source_other_use: () =>
+      id +
+      ", a cash run behind the calculation, was reviewed for board cash use only. A funding application needs its own review of the run.",
     gap_source_not_shareable: () => "The data of " + id + ", a cash run behind the calculation, may not be shared outside the project now.",
     above_notice_ceiling: () =>
       "The request is " + U(a.requested - n.ceiling) + " above the maximum of " + U(n.ceiling) + " in notice revision " + n.revision + ".",
@@ -814,6 +828,7 @@ const EX = {
     who: "lindqvist",
     at: T.now,
     runsApproved: R.GAP.runs,
+    runsForApplication: R.GAP.runs,
     runsShareable: R.shareable(T.now),
     gapChanged: false,
     noticeChecked: true,
@@ -960,6 +975,7 @@ const TESTS = [
   ["rec", "The notice cannot be checked again", { c: { noticeChecked: false } }, "notice_not_rechecked"],
   ["clo", "The notice has closed", { n: { state: "closed" } }, "notice_not_open"],
   ["run", "RUN-2341 is no longer approved", { c: { runsApproved: ["RUN-2340"] } }, "gap_source_not_current:RUN-2341"],
+  ["use", "RUN-2341 was reviewed for board cash use only", { c: { runsForApplication: ["RUN-2340"] } }, "gap_source_other_use:RUN-2341"],
   ["sha", "The right to share the data of RUN-2341 ends", { c: { runsShareable: ["RUN-2340"] } }, "gap_source_not_shareable:RUN-2341"],
   ["cal", "The cash calculation changed", { c: { gapChanged: true } }, "gap_changed"],
   ["wri", "Writing the file fails", { c: { fail: true } }, "file_not_written"],
@@ -1009,11 +1025,12 @@ const TW = {
   rec: "R. Lindqvist or A. Okafor tries again once the notice can be read.",
   clo: "Nobody here can reopen a call.",
   run: "The run needs approval again, or a new calculation.",
+  use: "The run needs its own review for a funding application. Each use needs its own review.",
   sha: "A. Okafor gives a new right, or a new calculation uses other data. A right to calculate is not a right to send.",
   cal: "R. Lindqvist uses the new calculation and asks for a new review.",
   wri: "Try again.",
   had: "R. Lindqvist or A. Okafor makes it.",
-  par: "A. Okafor decides who has access.",
+  par: "A read-only member sees an application only if A. Okafor gives access to it separately.",
   cei: "R. Lindqvist lowers the request, then a new review.",
   cop: "A. Okafor answers QST-0011.",
   cov: "A. Okafor answers QST-0011. A late answer still closes it.",
@@ -1318,6 +1335,15 @@ export class Screen extends ScreenLogic {
           ) + " It has to be approved again there.",
           "A reviewer, on the runs page",
         );
+      if (hasC(why, "gap_source_other_use"))
+        T_(
+          "A cash run was reviewed for another use",
+          TXT(
+            why.find((w) => is_(w, "gap_source_other_use")),
+            X,
+          ),
+          "A reviewer, on the runs page",
+        );
       if (hasC(why, "gap_source_not_shareable"))
         T_(
           "The cash data may not be shared outside",
@@ -1456,7 +1482,9 @@ export class Screen extends ScreenLogic {
                   ? " It is on hold until " +
                     (hasC(why, "gap_source_not_current")
                       ? "the cash run is approved again."
-                      : "the data of the cash run may be shared again.")
+                      : hasC(why, "gap_source_other_use")
+                        ? "the cash run is reviewed for a funding application."
+                        : "the data of the cash run may be shared again.")
                   : ap && X.faults.length
                     ? " It does not count now, because of what is listed below."
                     : "")
@@ -1615,8 +1643,8 @@ export class Screen extends ScreenLogic {
         chk("Deadline", ["deadline_passed"], "Before 26 Feb 2027, 17:00 New York (22:00 UTC)."),
         chk(
           "Cash calculation",
-          ["gap_changed", "gap_for_another_project", "gap_source_not_current"],
-          "CALC-0118 is unchanged and both runs are approved.",
+          ["gap_changed", "gap_for_another_project", "gap_source_not_current", "gap_source_other_use"],
+          "CALC-0118 is unchanged. Both runs are approved and were reviewed for use in a funding application. A review for board cash use only would not be enough.",
         ),
         chk(
           SHT,
@@ -1975,6 +2003,7 @@ export class Screen extends ScreenLogic {
         isG: gone && s.tab !== "primary",
         nc: !!s.nocall && !gone,
         denW: me,
+        denR: s.who === "park" ? "A read-only member can see a grant application only if access to it is given separately. " : "",
         backG: () => {
           set({ nocall: false, mg: {}, err: {} });
           foc("hd1571");

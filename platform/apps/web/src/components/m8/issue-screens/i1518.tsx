@@ -2210,7 +2210,8 @@ function View({ v }: { v: Values }) {
                       </button>
                     </div>
                     <p id="h31518" style={st.tinyMuted}>
-                      HLD-02. It is not decided who may do this.
+                      HLD-02. Not built. One authorized person releases a hold, and a second authorized person confirms it. Neither can do
+                      it alone. Who is authorized for a real organisation is not named yet.
                     </p>
                   </div>
                   <div style={st.stack6min}>

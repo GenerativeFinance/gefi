@@ -995,8 +995,7 @@ const SUG = {
 };
 const sugD = (k, day) => (k.id !== "CASE-031" ? day : mx(day, (SUG[k.st] || ["", ""])[rnd(k).rev && rnd(k).rev.rev === "r4" ? 1 : 0]));
 const TN = { "CTL-012": "model challenge", "CTL-019": "recovery test", "CTL-021": "access review", "CTL-024": "change approval test" };
-const REVN =
-  "It covers the board cash section only. Whether that is enough for the committee memo RPT-0042 or a funding submission is an owner decision.";
+const REVN = "It covers the board cash section only. The committee memo RPT-0042 and a funding submission each need their own review.";
 const cnt = (t) => t.n + " checked, " + t.bad + " failed",
   tst = (t) => fd(t.on) + " by " + PP[t.by] + ", " + t.res + ", " + cnt(t),
   eff_ = (o) => fd(o.vf || o.eff);

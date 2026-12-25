@@ -1082,7 +1082,8 @@ function View({ v }: { v: Values }) {
                           </button>
                         </div>
                         <p id="hi1553" style={st.tinyMuted}>
-                          Unavailable, also after approval. No link or file is made. Sharing outside needs a decision by the owner.
+                          Unavailable, also after approval. No link or file is made. Someone without access may get a total from private
+                          data only if the data owner approves that share: the person, the purpose and the end date.
                         </p>
                       </div>
                       <div style={st.stack6min}>
@@ -1330,6 +1331,17 @@ function View({ v }: { v: Values }) {
                           <span style={st.muted}>Chosen for this demo. The owner has not decided them.</span>
                         </li>
                         <li style={st.logEntry}>
+                          <strong>Data owner’s approval of each share, and a review for each use</strong>
+                          <br />
+                          None
+                          <br />
+                          <span style={st.muted}>
+                            Decided by the owner on 25 Dec 2026. Legal counsel has not reviewed the sharing rule. Neither is built. This
+                            page records no approval by the data owner: confirming the audience is not one. Who the data owner of DS-052 is,
+                            is not recorded.
+                          </span>
+                        </li>
+                        <li style={st.logEntry}>
                           <strong>Five ways to share</strong>
                           <br />
                           sharing.method
@@ -1380,8 +1392,8 @@ function View({ v }: { v: Values }) {
           </div>
           <p style={st.lead}>
             A. Okafor has confirmed the audience. M. Haddad, the second reviewer, now approves this exact copy or asks for changes. The page
-            checks the figures only. The source terms, S. Brandt’s identity and permission to share outside are not checked. Approval does
-            not send it: issuing is held.
+            checks the figures only. The source terms, S. Brandt’s identity and the data owner’s approval of this share are not checked.
+            Approval does not send it: issuing is held.
           </p>
           <div>
             <button type="button" onClick={v.back?.next} style={st.buttonPrimaryBase}>

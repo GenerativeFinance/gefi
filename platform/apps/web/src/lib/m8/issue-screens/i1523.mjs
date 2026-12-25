@@ -397,7 +397,7 @@ const R = (() => {
         ? ((k) => "Not known: the cost of " + k + (k === 1 ? " run is missing" : " runs is missing"))(
             jobs.filter((j) => j.cost === null).length,
           )
-        : "Not defined: 0 accepted results";
+        : "Not defined: no result finished successfully";
     const c = B(r.cost),
       k = B(r.results);
     return usd((c * 2n + k) / (2n * k)) + (c % k ? " (rounded from " + usd(c) + " / " + k + ")" : "");
@@ -1166,7 +1166,7 @@ export class Screen extends ScreenLogic {
           (w.adjusted.length ? "Later adjustments of " + U(String(Number(aft) - Number(SM.cost))) + " are kept apart. " : "") +
           (j && j.stage === "completed"
             ? "The service accepted the result receipt. Nobody has reviewed the result."
-            : "There is no result. Whether a cancelled run uses up the budget is not decided. The Budget page (#1576) proposes that it does not."),
+            : "There is no result. What the run used up to the stop counts against the budget. The rest of the reservation was released. The Budget page (#1576) counts it the same way."),
         "Nothing is left to decide here. No payment was made.",
       ],
       void: [
@@ -2041,7 +2041,11 @@ export class Screen extends ScreenLogic {
           pr: s.pr,
           setPr: (e) => set({ pr: e.target.value }),
           prT,
-          prP: pr[1].map((x) => (x.cost === null ? "not known" : U(x.cost))).join(" + ") + ", for " + PL(prN, "accepted result") + ".",
+          prP:
+            pr[1].map((x) => (x.cost === null ? "not known" : U(x.cost))).join(" + ") +
+            ", for " +
+            PL(prN, "result") +
+            " finished successfully.",
           fsN: !s.fs,
           fsY: !!s.fs,
           fsGo: once(() => {
