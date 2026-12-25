@@ -47,6 +47,8 @@ describe("frozen projection", () => {
   it("uses the newest review of a run, in whatever order the reviews arrive", async () => {
     const newer = await review(hash("a"), false, { revision: 2 });
     for (const reviews of [[run, newer], [newer, run]]) expect(project({}, figures, reviews).blocked).toContain("run_pending:quarter");
+    const refused = await review(hash("a"), false), approved = await review(hash("a"), true, { revision: 2 });
+    for (const reviews of [[refused, approved], [approved, refused]]) expect(project({}, figures, reviews).label).toBe("REVIEWED");
     const sameRevision = await review(hash("a"), false, { evidenceDigest: hash("e") });
     for (const reviews of [[run, sameRevision], [sameRevision, run]]) expect(project({}, figures, reviews).label).toBe("DRAFT");
   });
@@ -203,6 +205,11 @@ describe("recipient copies", () => {
     // Two sums that differ by one person on each side give away how those two differ.
     const x = fig("x", "1070", { contributors: 21, components: ["rest", "p1"] }), y = fig("y", "1030", { contributors: 21, components: ["rest", "p2"] });
     expect(await attempt([rest, p1, p2, x, y], ["x", "y"])).toEqual(["withheld_value_derivable", ["p1", "p2"]]);
+    // Together these two sides are five people, which is the minimum.
+    expect(await attempt([rest, { ...p1, contributors: 3 }, { ...p2, contributors: 2 }, x, y], ["x", "y"])).toBe("prepared");
+    // The entity's own amount is also in another sum, and still hides nothing.
+    const other20 = fig("other", "500"), elsewhere = fig("elsewhere", "509", { contributors: 20, components: ["other", "mine"] });
+    expect(await attempt([rest, p1, p2, mine, other20, mixed, elsewhere], ["mixed", "rest", "elsewhere"])).toEqual(["withheld_value_derivable", ["p1", "p2"]]);
   });
 
   it("refuses when there are too many small groups to check", async () => {
