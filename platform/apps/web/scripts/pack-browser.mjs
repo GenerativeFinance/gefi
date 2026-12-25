@@ -16,6 +16,7 @@ export async function openBrowser() {
   /** `intercept(route, request)` may answer a control request itself and return true. */
   async function person(name, width = 1440) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true });
+    context.setDefaultTimeout(12_000);
     const page = await context.newPage();
     const seen = [];
     const state = { name, intercept: null, seen, page, context };

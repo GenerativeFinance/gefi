@@ -63,6 +63,23 @@ export function printedRefusal(status: number, code: string): PrintedState {
     : refusal("refused-unrecognised", "Decision refused", `The API refused the decision with "${code}". No decision was recorded.`);
 }
 
+const REQUEST_REFUSALS: Record<string, string> = {
+  reviewer_is_requester: "You cannot name yourself as the reviewer.",
+  reviewer_is_run_creator: "The person who made the run cannot review it.",
+  reviewer_not_a_person: "An AI tool, job or service principal cannot review.",
+  reviewer_not_authorized: "Someone you chose may no longer review in this project. Reload to see who can.",
+  not_found: "The result does not exist in this project, or your access does not cover it.",
+  permission_denied: "You need permission to write evidence in this project.",
+};
+
+/** What to print when a review request was not confirmed. A lost or failed answer never says that nothing was stored. */
+export function printedRequestRefusal(status: number, code: string): PrintedState {
+  if (status < 400 || status === 499 || status >= 500) return refusal("request-unconfirmed", "Request not confirmed",
+    `No usable answer came back (${code}). It may have been recorded. Send it again unchanged; that cannot create a second request.`);
+  return refusal("request-refused", "Request refused", Object.hasOwn(REQUEST_REFUSALS, code) ? REQUEST_REFUSALS[code]!
+    : `The API refused the request with "${code}".`);
+}
+
 export type Decision = "approve" | "reject";
 
 /** A decision is sent only with the reviewer's own reason and the digest they read. The limit is the API's. */

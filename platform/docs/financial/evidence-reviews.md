@@ -46,7 +46,7 @@ Other refusals: 409 `evidence_review_stale`, `evidence_review_rejected`, `eviden
 ## In the web app
 
 `apps/web/src/lib/m8/bundle-review.ts` reads, decides and prints these states, and `evidence-pack-download.ts` checks an
-[export](evidence-exports.md) before offering it. No page uses them yet (#1295).
+[export](evidence-exports.md) before offering it. `/reviews/bundle` shows the evidence, takes requests and decisions, and exports (#1295).
 
 - An answer about another project or result, or a bundle whose digests do not recompute, is refused.
 - After a lost or failed answer the page must say the decision may have been recorded. Sending the same decision again is safe.

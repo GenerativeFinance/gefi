@@ -200,6 +200,19 @@ test("a changed tenant with the same project ID or a revoked grant never reaches
   }
 });
 
+test("a reviewer, who may not list projects, still reads a granted record, and receipts of two organizations are refused", async () => {
+  const listed = [at("att-1", "2027-01-01T00:00:00.000Z"), at("att-2", "2027-01-01T00:00:01.000Z", "att-1")];
+  const other = { scope: { tenantId: "org-2", projectId: link.projectId } };
+  for (const [second, kind] of [[receipt("att-2"), "record"], [receipt("att-2", other), "unavailable"]]) {
+    const fetches = stub({ "/v1/projects": () => [403, { error: "permission_denied" }], [`${base}/runs/${link.runId}`]: () => [200, run(listed)],
+      [`${base}/attempts/att-1`]: () => [200, { attempt: listed[0], receipts: [receipt("att-1")], evidence: null }],
+      [`${base}/attempts/att-2`]: () => [200, { attempt: listed[1], receipts: [second], evidence: null }] });
+    try { assert.equal((await readRunRecord(link)).kind, kind); } finally { fetches.restore(); }
+  }
+  const denied = stub({ "/v1/projects": () => [403, { error: "membership_required" }] });
+  try { assert.equal((await readRunRecord(link)).kind, "unavailable"); } finally { denied.restore(); }
+});
+
 test("substituted receipt metadata with identical artifact bytes is withheld before download", async () => {
   const r = receipt("att-1");
   for (const change of [{ attemptId: "att-2" }, { modelVersionId: "other-version" },

@@ -4,16 +4,18 @@
 // reader's current access; a failed read clears what was on screen. Reading stored evidence and asking for a new run are
 // separate controls with separate results.
 import Link from "next/link";
+import { noticeRefusal } from "@/lib/pilot-notice";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { printedReviewState, readSubjectReviews, type SubjectReviews } from "@/lib/m8/bundle-review";
 import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, replayRun, runAgain, runModel, runResponseLabel,
   savedRuns, statusText, type RecordLink, type RunRecordState, type SavedRun } from "@/lib/m8/run-record";
 import { compareBundles, printedItems, runStages, strongestReview } from "@/lib/m8/run-bundle";
+import { ExportPanel } from "../export/export-panel";
 import { EvidenceItems } from "./evidence-items";
 
 type RecordState = Extract<RunRecordState, { kind: "record" }>;
 type Evidence = { ok: true; view: SubjectReviews } | { ok: false; code: string };
-type Page = { kind: "loading" } | Exclude<RunRecordState, { kind: "record" }> | { kind: "record"; record: RecordState; evidence: Evidence; readAt: string };
+type Page = { kind: "loading" } | Closed | { kind: "record"; record: RecordState; evidence: Evidence; readAt: string };
 
 /** A valuation run pins a model; other runs are cash runs, or experiments adopted from an admission bundle. */
 async function readEvidence(record: RecordState): Promise<Evidence> {
@@ -47,8 +49,10 @@ export function Message({ id, title, children }: { id: string; title: string; ch
   );
 }
 
+export type Closed = Exclude<RunRecordState, { kind: "record" }>;
+
 /** The states in which no record content may be shown, shared with the other pages that open one stored result. */
-export function ClosedState({ state, retry }: { state: Exclude<RunRecordState, { kind: "record" }>; retry: () => void }) {
+export function ClosedState({ state, retry }: { state: Closed; retry: () => void }) {
   switch (state.kind) {
     case "invalid_link": return <Message id="G11-S10.invalid" title="This link does not name a project and a run."><Link className="btn" style={tall} href="/workspace/access">Go to your projects</Link></Message>;
     case "no_current_access": return <Message id="G11-S10.noaccess" title="You do not have access to this project now.">
@@ -152,6 +156,8 @@ function RecordBody({ record, evidence, readAt, compareId, reload }: { record: R
 
       <History record={record} compareId={compareId} view={view} />
 
+      {view && <ExportPanel projectId={link.projectId} view={view} />}
+
       <footer className="card flat sm mu any">
         <dl className="kvs">
           <dt>Record id</dt><dd className="mono xs">{run.manifestId}</dd>
@@ -227,7 +233,7 @@ function RunAgain({ record, view, reload }: { record: RecordState; view: Subject
     setBusy(false);
   }
   const refused = (status: number, error: string) => status === 0 || status === 499 || status >= 500 ? { retry: error }
-    : { state: "G11-S14.refused", text: `The owner did not run it: ${error}. Nothing was added.` };
+    : { state: "G11-S14.refused", text: noticeRefusal(error) ?? `The owner did not run it: ${error}. Nothing was added.` };
 
   return (
     <section className="card col" aria-labelledby="again-h">

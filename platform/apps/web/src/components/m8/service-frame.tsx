@@ -7,6 +7,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, Suspense, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Nav } from "@/components/nav";
+import { PrototypeLabel } from "@/components/web-mode";
 import { accessOutcome, serviceHeader, type ServiceSessionView } from "@/lib/m8/workspace-access-state";
 import { Shell, type Axis } from "./shell";
 
@@ -47,7 +48,7 @@ export function ServiceFrame({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Nav />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 focus:outline-none">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 focus:outline-none"><PrototypeLabel />{children}</main>
     </>
   );
   return <ServiceShell pathname={pathname} label={label}>{children}</ServiceShell>;

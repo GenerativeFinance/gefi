@@ -44,14 +44,18 @@ const GRANTS = { analyst: [...READ, "models:write", "models:activate", "runs:wri
 const ROLES = { analyst: "owner", partner: "reviewer", second: "reviewer", reader: "viewer", outsider: "analyst" };
 const VERSIONS = [["GF-M31", "startup-1_0_0"], ["GF-M32", "vc-valuation-1_0_0"], ["GF-M38", "runway-1_0_0"]];
 
-export async function startRoundPackApi({ databaseUrl, python, admissions, port = 0 }) {
+/** `mode: "staging"` serves the same project with the synthetic-data notice required (#1293); people then sign in with `signIn`. */
+export async function startRoundPackApi({ databaseUrl, python, admissions, port = 0, mode = "demo" }) {
   assert.ok(databaseUrl && python && admissions, "database URL, absolute Python path and admission bundle directory are required");
   const subjects = new Map(Object.values(people).map((person) => [person.authorization, person.subject]));
   const security = { mode: "authenticated", audience: "round-pack-fixture", identityEnvironment: "dev",
     verifyIdentity: async (request) => {
-      const subject = subjects.get(request.headers.get("authorization") ?? "");
+      const header = request.headers.get("authorization") ?? "";
+      // A browser token, as `signIn` makes it: unsigned claims, then the person. Its session decides whether it works.
+      const browser = people[/^Bearer e30\.[\w-]+\.([a-z]+)$/.exec(header)?.[1]]?.subject.replace("github", "google");
+      const subject = browser ?? subjects.get(header);
       const iat = Math.floor(Date.now() / 1000);
-      return subject ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "round-pack-fixture", iat, exp: iat + 60 } }
+      return subject ? { active: true, credential_type: "user", claims: { iss: browser ? "https://accounts.google.com" : "https://github.com", sub: subject, aud: "round-pack-fixture", iat, exp: iat + 60 } }
         : { active: false };
     } };
   const sql = postgres(databaseUrl, { onnotice: () => {} });
@@ -97,11 +101,23 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
         permittedUse: ["Synthetic fixture"], limitations: ["Caller-supplied inputs"], reason: "Recorded reference cases" }) });
     assert.equal(activation.status, 201, `${experiment}: ${await activation.clone().text()}`);
   }
+  /** Opens a browser session (#1273) and returns the headers the web proxy adds for it. */
+  const signIn = async (name) => {
+    const claims = { sub: name, nonce: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600 };
+    const authorization = `Bearer e30.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.${name}`;
+    const opened = await api.request("/v1/browser-sessions", { method: "POST", headers: { authorization } });
+    assert.equal(opened.status, 201, await opened.clone().text());
+    return { authorization, "x-gefi-session": (await opened.json()).id };
+  };
+  // The operator's set-up above ran without a session; the pilot's own API is the staging one.
+  // People there sign in through a browser, which has the Google issuer; a GitHub token cannot open a session.
+  if (mode === "staging") await sql`update users set identity_subject=replace(identity_subject,'github','google')`;
+  const api = mode === "staging" ? createApp(repository, ids.org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers, "staging") : app;
   const server = createServer(async (request, response) => {
     try {
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
-      const answer = await app.request(request.url, { method: request.method, headers: request.headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
+      const answer = await api.request(request.url, { method: request.method, headers: request.headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
       response.writeHead(answer.status, Object.fromEntries(answer.headers));
       response.end(Buffer.from(await answer.arrayBuffer()));
     } catch (error) { response.destroy(error); }
@@ -120,11 +136,11 @@ export async function startRoundPackApi({ databaseUrl, python, admissions, port 
   const setRevoked = (name, revoked) => sql`update domain_project_grants set revoked_at=case when ${revoked} then now() end
     where organization_id=${org} and project_id=${project} and user_id=${ids[name]}`;
   const close = async () => { server.close(); await Promise.allSettled([sql.end(), repository.close()]); };
-  return { url: `http://127.0.0.1:${server.address().port}`, app, sql, call, run, setGrant, setRevoked, grants: GRANTS, close };
+  return { url: `http://127.0.0.1:${server.address().port}`, app: api, sql, call, run, signIn, setGrant, setRevoked, grants: GRANTS, close };
 }
 
 export const startFromEnvironment = () => startRoundPackApi({ databaseUrl: process.env.GEFI_PACK_DATABASE_URL, python: process.env.GEFI_PACK_PYTHON,
-  admissions: process.env.GEFI_PACK_ADMISSIONS, port: Number(process.env.GEFI_PACK_API_PORT ?? 0) });
+  admissions: process.env.GEFI_PACK_ADMISSIONS, port: Number(process.env.GEFI_PACK_API_PORT ?? 0), mode: process.env.GEFI_PACK_MODE });
 
 /** The board's own fictional case (#1261), with the figures it was calculated to. */
 export const northwind = JSON.parse(readFileSync(resolve(platform, "docs/design/g11-workbench/data/northwind-vc.json"), "utf8"));
