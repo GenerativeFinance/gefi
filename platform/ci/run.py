@@ -11,6 +11,7 @@ from pathlib import Path
 import platform
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -251,6 +252,30 @@ def valid_counts(value):
             and value["skipped"] == 0)
 
 
+SOURCES = None  # set by main(): importing this module, or a unit test of a lane, never writes into a real run's sources
+
+
+def retain_source(lane, group, kind, raw, root, file=None, phase="run"):
+    """Keep one check's reporter output inside this job for the informational sidecar (intelligence/lane_assertions.py).
+
+    `raw` is the output text or the report's path. Nothing here can change a check: any problem means no source is
+    kept, which the sidecar records as `not_retained` or `refused`.
+    """
+    if SOURCES is None:
+        return
+    try:
+        data = raw.encode() if isinstance(raw, str) else Path(raw).read_bytes()
+        relative = root.resolve().relative_to(ROOT.resolve().parent).as_posix()
+        folder = SOURCES / lane
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{group}.{phase}.raw").write_bytes(data)
+        (folder / f"{group}.{phase}.json").write_text(json.dumps({
+            "group": group, "phase": phase, "format": kind, "file": file, "sha256": hashlib.sha256(data).hexdigest(),
+            "root": relative, "absolute_root": str(root.resolve())}))
+    except Exception as error:  # noqa: BLE001 - informational only, so it must never fail a lane
+        print(f"assertion source not kept for {group}: {type(error).__name__}", flush=True)
+
+
 def test_status(code, value):
     return "passed" if code == 0 and valid_counts(value) else "failed"
 
@@ -341,7 +366,11 @@ def web_check(web=None):
         at = command.index("--test-reporter=tap") + 1
         command[at:at] = ["--test-reporter-destination=stdout", f"--test-reporter={reporter}",
                           f"--test-reporter-destination={path}"]
+        cases = path.with_name("cases.jsonl")  # informational only: read by the sidecar, never by this check
+        command[at + 3:at + 3] = ["--test-reporter=" + Path(__file__).resolve().with_name("web-cases.mjs").as_uri(),
+                                  f"--test-reporter-destination={cases}"]
         code, output = execute(command, web)
+        retain_source("typescript", "web-tests", "node-events", cases, web)
         value = node_test_counts(output, None)
         per_file, reason = web_report(path, files, value)
     check = {"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
@@ -569,6 +598,9 @@ def postgres_checks():
                 if name in POSTGRES_WITH_RESTORE:
                     paths.append(Path(directory) / f"{name}-restore.json")
                 phases = [postgres_phase(path, suite) for path in paths]
+                for path in paths:
+                    phase = path.stem.removeprefix(name).lstrip("-") or "run"
+                    retain_source("typescript", name, "vitest-json", path, ROOT, phase=phase)
                 value = postgres_counts(phases)
                 absent = [case for path, phase in zip(paths, phases)
                           for case in POSTGRES_LIVE_CASES.get(path.stem, ()) if (phase or {}).get(case) != "passed"]
@@ -608,6 +640,7 @@ def typescript():
                     command += ["--exclude", suite]
             code, log = execute(command)
             raw, value = vitest_report(output)
+            retain_source("typescript", f"typescript-{package}", "vitest-json", output, ROOT / ("apps" if package == "api" else "packages") / package)
             checks.append(explain({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value},
                                   failures.first(failures.vitest_failure(raw), failures.from_output(log, ROOT / "packages" / package))))
             if package in ("api", "schemas"):
@@ -619,6 +652,7 @@ def typescript():
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../ci/tests/" + replay_suite])
     value = node_test_counts(output, replay_suite)
+    retain_source("typescript", "postgres-financial-replay-consumer", "node-tap", output, ROOT / "ci/tests", replay_suite)
     checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
                    "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
     # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
@@ -626,6 +660,8 @@ def typescript():
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
     value = node_test_counts(output, review_suite)
+    retain_source("typescript", "contribution-review-tests", "node-tap", output,
+                  ROOT / "services/fl-coordinator/contribution-evaluation/tests", review_suite)
     checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
                           failures.from_output(output)))
     # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
@@ -634,6 +670,8 @@ def typescript():
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
     value = node_test_counts(output, stability_suite)
+    retain_source("typescript", "contribution-allocation-stability-tests", "node-tap", output,
+                  ROOT / "services/fl-coordinator/contribution-evaluation/tests", stability_suite)
     checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
                            "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
                           failures.from_output(output)))
@@ -659,6 +697,7 @@ class SuiteLoader(unittest.TestLoader):
         return super()._match_path(path, full_path, pattern) and not any(
             fnmatch.fnmatch(path, rule) for rule in excluded)
 
+sys.stdout.reconfigure(line_buffering=True)  # keeps a test's own output before unittest's closing lines
 suite = SuiteLoader().discover(folder, pattern=pattern, top_level_dir=folder)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
@@ -755,6 +794,7 @@ def python_tests():
             continue
         log = []
         code, value = run_python_suite(folder, pattern, *extra, log=log)
+        retain_source("python", name, "unittest-verbose", "".join(log), folder)
         checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
                               failures.unittest_failure("".join(log))))
     for name, folder, variable, paths in pinned:
@@ -764,6 +804,7 @@ def python_tests():
             continue
         log = []
         code, value = run_python_suite(folder, "test_*.py", paths, python=python, log=log)
+        retain_source("python", name, "unittest-verbose", "".join(log), folder)
         checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
                               failures.unittest_failure("".join(log))))
     return write_report("python", checks)
@@ -774,7 +815,8 @@ def rust():
     for service, manifest in ((service, crate["manifest"]) for service, crate in rust_targets.CRATES.items()):
         checks.append(command_check(f"{service}-format", ["cargo", "fmt", "--manifest-path", manifest, "--", "--check"]))
         checks += [command_check(f"{service}-clippy", ["cargo", "clippy", "--locked", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"])]
-        code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest, "--", "--format", "terse"])
+        code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest])  # one line per case, for the sidecar
+        retain_source("rust", f"{service}-tests", "cargo-test", output, (ROOT / manifest).parent)
         matches = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", output)
         passed, failed, skipped = (sum(int(m[i]) for m in matches) for i in range(3))
         value = counts(passed + failed + skipped, passed, failed, skipped)
@@ -822,6 +864,7 @@ def contracts():
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
                 raw, value = vitest_report(output)
+                retain_source("contracts", "live-typescript-rust", "vitest-json", output, ROOT / "apps/api")
                 if not raw:
                     # #967: no report was written, so nothing was asserted: absent evidence, not a failed count.
                     checks.append({"name": "live-typescript-rust", "status": "blocked", "counts": value, "exit_code": code,
@@ -929,6 +972,7 @@ def financial_report(path, revision):
 def financial():
     log = []
     code, value = run_python_suite(ROOT / "ci/tests", "test_financial_owner_evidence.py", log=log)
+    retain_source("financial", "financial-owner-evidence-tests", "unittest-verbose", "".join(log), ROOT / "ci/tests")
     checks = [explain({"name": "financial-owner-evidence-tests", "status": test_status(code, value),
                        "exit_code": code, "counts": value}, failures.unittest_failure("".join(log)))]
     tsx = ["pnpm", "--filter", "@gefi/api", "exec", "tsx"]
@@ -944,6 +988,7 @@ def financial():
         env = {**os.environ, "ENG28_HANDOFF_ROOT": str(ROOT)} if name == "gfm-research-handoff" else None
         code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"], env=env)
         value = node_test_counts(output, suite)
+        retain_source("financial", f"{name}-tests", "node-tap", output, ROOT / "ci/tests", suite)
         checks.append(explain({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
                               failures.tap_failure(output)))
 
@@ -1059,6 +1104,9 @@ def main():
         return run_profile(args.profile, args.enable_benchmark, root=ROOT, results=RESULTS, execute=execute, identity=identity)
     if args.profile or args.enable_benchmark:
         parser.error("benchmark flags require the benchmark lane")
+    global SOURCES
+    SOURCES = RESULTS / "assertion-sources"
+    shutil.rmtree(SOURCES / args.lane, ignore_errors=True)  # never read a previous run's output
     return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts, "containers": containers,
             "release": release, "research": research, "financial": financial}[args.lane]()
 
