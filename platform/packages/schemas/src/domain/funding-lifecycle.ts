@@ -63,13 +63,17 @@ export function fundingStage(input: { approvalReasons: readonly string[]; withdr
 /* ---------- Obligations after an award ---------- */
 
 const Day = z.iso.date();
+export const TimeZone = z.string().min(1).refine(zone => { try { new Intl.DateTimeFormat("en", { timeZone: zone }); return true; } catch { return false; } }, "unknown time zone");
+/** The calendar day at this instant in the zone. */
+export const dayIn = (timeZone: string, now: string) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Timestamp.parse(now)));
 const Text = z.string().min(1).max(2000);
 export const AwardObligation = z.strictObject({
   id: Id, submissionId: Id, termsDigest: Digest, clause: Text, kind: z.enum(["milestone", "report", "match", "spending", "record_keeping"]),
-  milestoneId: Id.nullable(), dueOn: Day, ownerId: Id, reviewerId: Id, requiredEvidence: z.array(Id).min(1),
+  milestoneId: Id.nullable(), dueOn: Day, /** Where the due day ends. */ timeZone: TimeZone, ownerId: Id, reviewerId: Id, requiredEvidence: z.array(Id).min(1),
 }).refine(o => (o.kind === "milestone") === (o.milestoneId !== null), "only a milestone names one").refine(o => o.ownerId !== o.reviewerId, "the owner cannot review their own evidence")
   .refine(o => new Set(o.requiredEvidence).size === o.requiredEvidence.length, "evidence is listed once");
 export type AwardObligation = z.infer<typeof AwardObligation>;
+/** `on` is the day in the obligation's own time zone. */
 const entry = { id: Id, obligationId: Id, actorId: Id, on: Day };
 export const ObligationEvent = z.discriminatedUnion("kind", [
   z.strictObject({ ...entry, kind: z.literal("evidence"), evidenceId: Id, sha256: Digest, occurredOn: Day }),
@@ -88,9 +92,12 @@ export function checkObligations(input: unknown, submissionId: string, award: Su
   if (acceptedTermsDigest === null) problems.push("terms_not_accepted");
   if (new Set(rows.map(o => o.id)).size !== rows.length) problems.push("obligation_duplicate");
   for (const o of rows) {
+    const promised = preview.milestones.find(m => m.id === o.milestoneId);
     if (o.submissionId !== submissionId) problems.push(`obligation_for_another_award:${o.id}`);
     if (acceptedTermsDigest !== null && o.termsDigest !== acceptedTermsDigest) problems.push(`terms_changed:${o.id}`);
-    if (o.milestoneId !== null && !preview.milestones.some(m => m.id === o.milestoneId)) problems.push(`milestone_unknown:${o.id}`);
+    if (o.milestoneId !== null && !promised) problems.push(`milestone_unknown:${o.id}`);
+    // A later day needs an extension, which carries the funder's document.
+    if (promised && o.dueOn > promised.dueOn) problems.push(`later_than_promised:${o.id}`);
   }
   for (const m of preview.milestones) if (!rows.some(o => o.milestoneId === m.id)) problems.push(`milestone_untracked:${m.id}`);
   return problems.sort();
@@ -98,17 +105,19 @@ export function checkObligations(input: unknown, submissionId: string, award: Su
 
 function read(obligation: AwardObligation, events: readonly ObligationEvent[]) {
   const evidence = new Map<string, { sha256: string; occurredOn: string }>();
-  let dueOn = obligation.dueOn, waived = false, decision: "accept" | "return" | null = null;
+  let dueOn = obligation.dueOn, waived = false, decision: "accept" | "return" | null = null, acceptedOn = "";
+  const finished = () => [...evidence.values()].map(v => v.occurredOn).sort().at(-1) ?? "";
   for (const e of events) {
     if (e.obligationId !== obligation.id) continue;
     // New or withdrawn evidence was not what the reviewer saw, so an earlier decision no longer counts.
     if (e.kind === "evidence") { evidence.set(e.evidenceId, { sha256: e.sha256, occurredOn: e.occurredOn }); decision = null; }
     if (e.kind === "evidence_withdrawn") { evidence.delete(e.evidenceId); decision = null; }
-    if (e.kind === "review") decision = e.decision;
+    // Accepted evidence that finished late cannot be recorded again with an earlier day.
+    if (e.kind === "review") { decision = e.decision; if (decision === "accept" && finished() > acceptedOn) acceptedOn = finished(); }
     if (e.kind === "extension") dueOn = e.dueOn;
     if (e.kind === "waiver") waived = true;
   }
-  return { evidence, dueOn, waived, decision, missing: obligation.requiredEvidence.filter(id => !evidence.has(id)).sort() };
+  return { evidence, dueOn, waived, decision, acceptedOn, missing: obligation.requiredEvidence.filter(id => !evidence.has(id)).sort() };
 }
 
 export function recordObligation(obligationInput: unknown, events: readonly ObligationEvent[], input: unknown): { events: readonly ObligationEvent[]; result: string } {
@@ -135,11 +144,10 @@ export function recordObligation(obligationInput: unknown, events: readonly Obli
 }
 
 /** Where each obligation stands. A late one stays marked late, and none of this records money received. */
-export function obligationStates(obligationInput: unknown, events: readonly ObligationEvent[], today: string): ObligationState[] {
-  Day.parse(today);
+export function obligationStates(obligationInput: unknown, events: readonly ObligationEvent[], now: string): ObligationState[] {
   return z.array(AwardObligation).parse(obligationInput).map((o): ObligationState => {
-    const r = read(o, events), finishedOn = [...r.evidence.values()].map(v => v.occurredOn).sort().at(-1);
-    const state = r.waived ? "waived" as const : r.decision === "accept" && !r.missing.length ? (finishedOn! > r.dueOn ? "met_late" as const : "met" as const)
+    const r = read(o, events), today = dayIn(o.timeZone, now);
+    const state = r.waived ? "waived" as const : r.decision === "accept" && !r.missing.length ? (r.acceptedOn > r.dueOn ? "met_late" as const : "met" as const)
       // Complete evidence is waiting for the reviewer, so the owner is not late for the time a review takes.
       : r.decision === null && !r.missing.length ? "in_review" as const : today > r.dueOn ? "overdue" as const : r.decision === "return" ? "returned" as const : "open" as const;
     return { obligationId: o.id, state, dueOn: r.dueOn, ownerId: o.ownerId, missing: r.missing };

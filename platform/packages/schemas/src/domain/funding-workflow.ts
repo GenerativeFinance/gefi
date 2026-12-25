@@ -2,7 +2,7 @@
  * recorded about it afterwards. It never submits, pays, contacts anyone or changes a project's cash. */
 import { z } from "zod";
 import { Digest, Id, Timestamp, canonical, digest, immutable } from "./common";
-import { gapProblems } from "./funding-lifecycle";
+import { TimeZone, gapProblems } from "./funding-lifecycle";
 
 const Currency = z.string().regex(/^[A-Z]{3}$/);
 const Positive = z.string().regex(/^[1-9][0-9]{0,29}$/);
@@ -109,7 +109,7 @@ export const Application = z.strictObject({
   milestones: z.array(z.strictObject({ id: Id, dueOn: z.iso.date() })).min(1),
   claims: z.array(z.strictObject({ id: Id, text: Text, sourceDigest: Digest.nullable(), ownerId: Id, disclosure: z.enum(["permitted", "confidential", "unlicensed"]), generated: z.boolean(), reviewed: z.boolean() })),
   attachments: z.array(z.strictObject({ id: Id, sha256: Digest, disclosure: z.enum(["permitted", "confidential", "unlicensed"]) })), requiredAttachmentIds: z.array(Id),
-}).refine(a => new Set(a.budget.map(b => b.id)).size === a.budget.length && new Set(a.claims.map(c => c.id)).size === a.claims.length && new Set(a.attachments.map(x => x.id)).size === a.attachments.length, "ids must be unique");
+}).refine(a => new Set(a.budget.map(b => b.id)).size === a.budget.length && new Set(a.claims.map(c => c.id)).size === a.claims.length && new Set(a.attachments.map(x => x.id)).size === a.attachments.length && new Set(a.milestones.map(m => m.id)).size === a.milestones.length, "ids must be unique");
 export type Application = z.infer<typeof Application>;
 
 export type RecipientPreview = { applicationId: string; audienceId: string; notice: { id: string; revision: string }; fundingGapRunDigest: string; requested: z.infer<typeof Money>; matchMinor: string;
@@ -163,7 +163,7 @@ export const verifyApplicationFile = async (bytes: string, packageDigest: string
 
 /* ---------- Submissions and decisions (#1572) ---------- */
 
-const external = { externalReference: z.string().min(1).max(200), evidenceDigest: Digest, occurredAt: Timestamp, sourceTimeZone: z.string().min(1) };
+const external = { externalReference: z.string().min(1).max(200), evidenceDigest: Digest, occurredAt: Timestamp, sourceTimeZone: TimeZone };
 const step = { id: Id, actorId: Id, recordedAt: Timestamp, submissionId: Id };
 export const SubmissionEvent = z.discriminatedUnion("kind", [
   z.strictObject({ ...step, kind: z.literal("portal_visited"), portalUrl: z.url() }),
@@ -186,7 +186,7 @@ export function submissionView(events: readonly SubmissionEvent[], submissionId:
   let state: SubmissionState = "none", award: SubmissionView["award"] = null, lateReceipt = false;
   for (const e of own) {
     if (e.kind === "submission_stated") state = "submission_stated";
-    if (e.kind === "acknowledgment_checked") { if (state === "submission_stated" || state === "discrepancy") state = e.matches ? "acknowledged" : "discrepancy"; else lateReceipt = true; }
+    if (e.kind === "acknowledgment_checked") { if (state === "submission_stated" || state === "discrepancy" || state === "acknowledged") state = e.matches ? "acknowledged" : "discrepancy"; else lateReceipt = true; }
     if (e.kind === "returned_for_changes" || e.kind === "withdrawn" || e.kind === "declined") state = e.kind;
     if (e.kind === "award_recorded") award = { ...e.amount, restrictions: e.restrictions, outstandingConditions: e.outstandingConditions };
     // A different amount is a contradiction for a person to settle. The first documented award stays on record.
@@ -197,8 +197,8 @@ export function submissionView(events: readonly SubmissionEvent[], submissionId:
   return { submissionId, state, portalVisited: own.some(e => e.kind === "portal_visited"), lateReceipt, award, next, cashAvailableChangeMinor: "0" };
 }
 
-/** Add one manual record. `exports` lists the packages that were reviewed and exported. */
-export function recordSubmission(events: readonly SubmissionEvent[], input: unknown, exports: readonly { packageDigest: string; noticeRevision: string }[], approvedPortals: readonly string[]): { events: readonly SubmissionEvent[]; result: string } {
+/** Add one manual record. `exports` lists the packages that were reviewed and exported, and when. */
+export function recordSubmission(events: readonly SubmissionEvent[], input: unknown, exports: readonly { packageDigest: string; noticeRevision: string; exportedAt: string }[], approvedPortals: readonly string[]): { events: readonly SubmissionEvent[]; result: string } {
   const e = SubmissionEvent.parse(input), no = (result: string) => ({ events, result });
   const before = events.find(x => x.id === e.id);
   if (before) return no(canonical(before) === canonical(e) ? "duplicate" : "event_id_conflict");
@@ -208,9 +208,11 @@ export function recordSubmission(events: readonly SubmissionEvent[], input: unkn
   const { state } = submissionView(events, e.submissionId), stated = events.find(x => x.kind === "submission_stated" && x.submissionId === e.submissionId) as Extract<SubmissionEvent, { kind: "submission_stated" }> | undefined;
   if (e.kind === "submission_stated") {
     if (stated) return no("already_submitted");
-    if (!exports.some(x => x.packageDigest === e.packageDigest && x.noticeRevision === e.noticeRevision)) return no("package_not_exported");
+    const exported = exports.filter(x => x.packageDigest === e.packageDigest && x.noticeRevision === e.noticeRevision);
+    if (!exported.length) return no("package_not_exported");
+    if (!exported.some(x => Date.parse(x.exportedAt) <= Date.parse(e.occurredAt))) return no("submitted_before_export");
     const earlier = events.filter(x => x.kind === "submission_stated");
-    if (e.replaces === null) return earlier.some(x => x.packageDigest === e.packageDigest) ? no("package_already_submitted") : yes();
+    if (e.replaces === null) return earlier.some(x => x.packageDigest === e.packageDigest) ? no("package_already_submitted") : earlier.length ? no("earlier_submission_not_named") : yes();
     const old = earlier.find(x => x.submissionId === e.replaces);
     if (!old || submissionView(events, e.replaces).state !== "returned_for_changes") return no("resubmission_not_open");
     return old.packageDigest === e.packageDigest ? no("resubmission_unchanged") : earlier.some(x => x.replaces === e.replaces) ? no("already_resubmitted") : yes();
