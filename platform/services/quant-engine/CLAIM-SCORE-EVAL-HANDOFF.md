@@ -65,3 +65,11 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declaration (#125)
+
+`declarations/claim-score-eval-1.0.0.json` declares `evaluate_claim_scores`. The producer is unchanged. `evaluation/tests/test_evaluator_declarations_a.py` replays the examples, checks the hand-worked values and every refusal code, and sends seeded random inputs through the schemas.
+
+Known gap, listed in the declaration: the split check does not compare `claimId` or time. One claim whose images carry different claimant ids can be in both partitions, and the split is still reported as clean.
+
+No study has measured this entry. The registered claim-image study failed and measured `claim-anomaly-1.0.0`.
