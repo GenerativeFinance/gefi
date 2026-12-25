@@ -1,0 +1,34 @@
+{
+ "blobs": {
+  "a missing object is an error": true,
+  "another project cannot read it": true,
+  "approved bytes read back": true,
+  "first write creates": true,
+  "nothing is stored after that refusal": true,
+  "one of 16 racing writers creates": true,
+  "other bytes under a digest are refused": true,
+  "quarantined bytes are withheld": true,
+  "same bytes again do not": true,
+  "wrong checksum is refused by the engine": true
+ },
+ "database": {
+  "as_expected_on_both": 76,
+  "differences": [],
+  "foreign_key_violations": 0,
+  "migrations": 6,
+  "rows_equal": true,
+  "rows_sha256": "d75514c03c108ddbf8f2229a12978c4a417387e544c1c8b57e31db76348c01c1",
+  "schema_equal": true,
+  "schema_objects": 76,
+  "statements": 76
+ },
+ "inputs_sha256": "167a5a9e33256ca1a3fa11b86f2fd8a9a3042eaf19fca55a9008211c4e814c48",
+ "passed": true,
+ "runtime": {
+  "miniflare": "5.20261201.0-beta",
+  "workerd": "1.20261201.1",
+  "wrangler": "4.171.0"
+ },
+ "schema": "gefi.intel-store-local-engine.v1",
+ "scope": "local Workers runtime in memory; not a provisioned D1 database or R2 bucket"
+}
