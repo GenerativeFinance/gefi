@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../../api/src/index.ts';
 import { postgresRepository } from '../../../packages/db/src/index.ts';
+import { insertAuditEvents } from '../../../packages/db/tests/audit-event-fixture.ts';
 
 const fromDb = createRequire(new URL('../../../packages/db/package.json', import.meta.url));
 const postgres = fromDb('postgres') as typeof import('postgres').default;
@@ -46,9 +47,8 @@ await admin`insert into models(id,organization_id,project_id,name) values
 const events: [string, string, string][] = [['model.created', 'model', mAlpha], ['model.created', 'model', mBeta]];
 for (let i = 0; i < 150; i += 1) events.push(['billing.operation.recorded', 'billing_operation', `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`]);
 events.push(['model.updated', 'model', mAlpha], ['model.updated', 'model', mBeta]);
-for (const [i, [kind, subjectType, subjectId]] of events.entries())
-  await admin`insert into audit_events(organization_id,actor_id,kind,subject_type,subject_id,payload,created_at)
-    values(${org},${owner},${kind},${subjectType},${subjectId},${JSON.stringify({ synthetic: true })}::jsonb,${new Date(Date.UTC(2026, 11, 1, 0, i)).toISOString()})`;
+await insertAuditEvents(admin, events.map(([kind, subjectType, subjectId], i) => ({ organizationId: org, actorId: owner, kind, subjectType, subjectId,
+  payload: { synthetic: true }, createdAt: new Date(Date.UTC(2026, 11, 1, 0, i)) })));
 
 let verifierDown = false;
 const api = createApp(postgresRepository(url), org, { mode: 'authenticated', audience: 'local-browser-fixture', async verifyIdentity(request: Request) {
