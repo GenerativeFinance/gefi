@@ -9,7 +9,6 @@ keys and people are synthetic. Each hostile case names the stage that must stop 
 import hashlib
 import json
 import shutil
-import sqlite3
 import tempfile
 import unittest
 from dataclasses import replace
