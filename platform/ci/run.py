@@ -144,6 +144,10 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-recovery-driver": (
+        "recovery driver as the operator role dumps and restores every organisation without superuser rights and leaves "
+        "the application role confined",
+    ),
     "postgres-route-authorization": (
         "route inventory and two-tenant authorization against PostgreSQL runs the default route matrix as the fixture superuser",
     ),
