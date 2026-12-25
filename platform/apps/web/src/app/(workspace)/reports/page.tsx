@@ -31,6 +31,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 <G08Screen screenKey="builder" screen={g08Screen("builder")} initialState={value("build")} embedded={{ title: "Save a report version · states", id: "build-states" }} showForm={false} />
 <p><Link href="/reports/disclosure-lineage">Inspect disclosure revision and delivery evidence · public synthetic reference</Link></p>
 <p><Link href="/reports/trade-document-evidence">Inspect trade document discrepancies · public synthetic reference</Link></p>
+<p><Link href="/models/fund-performance-engine">Inspect fund reconciliation checks · public synthetic reference, no fund report</Link></p>
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="tw" role="region" tabIndex={0} aria-label="Original static reference reports"><table className="tbl">
 <thead><tr><th>Report</th><th>Template</th><th>Sources · versions</th><th>Period</th><th>State</th><th>Visibility</th><th>Next action</th></tr></thead>

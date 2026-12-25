@@ -1,0 +1,283 @@
+{
+  "schema": "gefi.credit-outcome-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "note": "Inputs are the invented cases in evaluation/tests/test_credit_outcome_validation.py and test_credit_vintage_admission.py. The first two producers do the calculations; the other three are the gefi_quant files they import.",
+  "producers": [
+    {
+      "path": "evaluation/credit_outcome_validation.py",
+      "sourceRevision": "e9e989ce9295214eb33ee7dad8ad472d627805c7",
+      "sha256": "831dbab2544b683b9e36f548e4dcade4e7ea05cef81d8371a9c9af023fa6ddd6"
+    },
+    {
+      "path": "evaluation/credit_vintage_admission.py",
+      "sourceRevision": "ab4d7625c440f0b4f4a0237ec3a78bc9c96194b9",
+      "sha256": "2fcc55fbc1260a48e6f1bc3e69095922e7cd150c22d89c46d1f3b26f54e1cf45"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "sourceRevision": "3a5e016c532177a0953adc3424bfcc80494c8f7d",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/forecast_common.py",
+      "sourceRevision": "94d581706a45fae6ab8c9de1fb10b0178af5c9c0",
+      "sha256": "ef8438dcbc7be2adc02c7bb952f5ee4d3058a35b41af9f8ef7192551f1590fb9"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/reference_common.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    }
+  ],
+  "retainedStudy": {
+    "attempt": {
+      "path": "evaluation/results/credit-concentration/attempt-1.json",
+      "sha256": "9401d67e09eebff284323bbd5aed7d7b920ee1e29b32d3c9c8377b69cbd9bd76"
+    },
+    "protocolPath": "evaluation/protocols/credit-concentration-v1.json",
+    "runnerPath": "evaluation/credit_concentration_study.py"
+  },
+  "exits": {
+    "cohort": {
+      "origin": "2025-01-01",
+      "horizonEnd": "2025-06-30",
+      "dataAsOf": "2025-07-01",
+      "loanCount": 100,
+      "followUpThrough": "2025-06-30",
+      "followUpAvailableOn": "2025-07-01",
+      "firstExits": [
+        {
+          "fromLoan": 0,
+          "toLoan": 50,
+          "kind": "prepay",
+          "on": "2025-02-01"
+        },
+        {
+          "fromLoan": 50,
+          "toLoan": 70,
+          "kind": "default",
+          "on": "2025-03-01"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "id": "complete",
+        "label": "All 100 loans followed to the end",
+        "changes": []
+      },
+      {
+        "id": "late-follow-up",
+        "label": "One follow-up published after the data date",
+        "changes": [
+          {
+            "path": [
+              "loans",
+              99,
+              "followUpAvailableOn"
+            ],
+            "value": "2025-07-02"
+          }
+        ]
+      },
+      {
+        "id": "not-mature",
+        "label": "Data date before the end of the period",
+        "changes": [
+          {
+            "path": [
+              "dataAsOf"
+            ],
+            "value": "2025-06-29"
+          }
+        ]
+      },
+      {
+        "id": "probability-field",
+        "label": "A loan carries an unlabelled probability",
+        "changes": [
+          {
+            "path": [
+              "loans",
+              0,
+              "probability"
+            ],
+            "value": "0.2",
+            "adds": true
+          }
+        ]
+      }
+    ]
+  },
+  "workouts": {
+    "input": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "exposureAtDefaultMinor": "10000",
+      "defaultOn": "2024-01-01",
+      "asOf": "2025-03-01",
+      "annualRate": "0.10",
+      "entries": [
+        {
+          "id": "recovery",
+          "kind": "recovery",
+          "cashOn": "2024-12-31",
+          "availableOn": "2025-01-02",
+          "amountMinor": "6600"
+        },
+        {
+          "id": "cost",
+          "kind": "expense",
+          "cashOn": "2024-01-01",
+          "availableOn": "2024-01-01",
+          "amountMinor": "1000"
+        }
+      ],
+      "resolution": {
+        "resolvedOn": "2025-01-03",
+        "availableOn": "2025-01-04"
+      }
+    },
+    "cases": [
+      {
+        "id": "recovery-at-default",
+        "label": "Recovery received on the default date",
+        "changes": [
+          {
+            "path": [
+              "entries",
+              0,
+              "cashOn"
+            ],
+            "value": "2024-01-01"
+          }
+        ]
+      },
+      {
+        "id": "recovery-a-year-later",
+        "label": "The same recovery 365 days later",
+        "changes": []
+      },
+      {
+        "id": "recovery-not-published",
+        "label": "Recovery not yet published",
+        "changes": [
+          {
+            "path": [
+              "asOf"
+            ],
+            "value": "2024-12-31"
+          }
+        ]
+      },
+      {
+        "id": "workout-open",
+        "label": "Workout not closed",
+        "changes": [
+          {
+            "path": [
+              "resolution"
+            ],
+            "value": null
+          }
+        ]
+      }
+    ]
+  },
+  "admission": {
+    "input": {
+      "trainingCutoff": "2025-07-01",
+      "dataAsOf": "2025-12-31",
+      "horizonMonths": 3,
+      "holdoutBorrowerGroupIds": [
+        "held"
+      ],
+      "facilities": [
+        {
+          "facilityId": "T",
+          "borrowerGroupId": "train",
+          "originatedOn": "2025-01-31",
+          "featuresAvailableOn": "2025-01-31",
+          "defaultEvidence": null,
+          "nonDefaultEvidence": {
+            "confirmedThrough": "2025-04-30",
+            "availableOn": "2025-07-01"
+          }
+        },
+        {
+          "facilityId": "H",
+          "borrowerGroupId": "held",
+          "originatedOn": "2025-07-01",
+          "featuresAvailableOn": "2025-07-01",
+          "defaultEvidence": {
+            "defaultOn": "2025-10-01",
+            "availableOn": "2025-10-02"
+          },
+          "nonDefaultEvidence": null
+        },
+        {
+          "facilityId": "Leak-1",
+          "borrowerGroupId": "train",
+          "originatedOn": "2025-07-01",
+          "featuresAvailableOn": "2025-07-01",
+          "defaultEvidence": null,
+          "nonDefaultEvidence": null
+        },
+        {
+          "facilityId": "Leak-2",
+          "borrowerGroupId": "held",
+          "originatedOn": "2025-02-01",
+          "featuresAvailableOn": "2025-02-01",
+          "defaultEvidence": null,
+          "nonDefaultEvidence": null
+        },
+        {
+          "facilityId": "Immature",
+          "borrowerGroupId": "held",
+          "originatedOn": "2025-10-01",
+          "featuresAvailableOn": "2025-10-01",
+          "defaultEvidence": {
+            "defaultOn": "2025-11-01",
+            "availableOn": "2025-11-02"
+          },
+          "nonDefaultEvidence": null
+        },
+        {
+          "facilityId": "Pending",
+          "borrowerGroupId": "held",
+          "originatedOn": "2025-07-02",
+          "featuresAvailableOn": "2025-07-02",
+          "defaultEvidence": {
+            "defaultOn": "2025-08-01",
+            "availableOn": "2026-01-01"
+          },
+          "nonDefaultEvidence": null
+        },
+        {
+          "facilityId": "Dup",
+          "borrowerGroupId": "train",
+          "originatedOn": "2025-01-01",
+          "featuresAvailableOn": "2025-01-01",
+          "defaultEvidence": null,
+          "nonDefaultEvidence": null
+        },
+        {
+          "facilityId": "Dup",
+          "borrowerGroupId": "held",
+          "originatedOn": "2025-07-01",
+          "featuresAvailableOn": "2025-07-01",
+          "defaultEvidence": null,
+          "nonDefaultEvidence": null
+        },
+        {
+          "facilityId": "T",
+          "borrowerGroupId": "train",
+          "originatedOn": "2025-01-31",
+          "featuresAvailableOn": "2025-02-01",
+          "defaultEvidence": null,
+          "nonDefaultEvidence": null
+        }
+      ]
+    }
+  }
+}

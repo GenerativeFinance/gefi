@@ -4,6 +4,7 @@ import { LeaseBuyResults } from "@/components/m8/lease-buy-result";
 import { PaymentQuoteRecovery } from "@/components/m8/payment-quote-recovery";
 import { FraudAlertReview } from "@/components/m8/fraud-alert-review";
 import { FactorConfigurationPolicy } from "@/components/m8/factor-configuration-policy";
+import { FundReconciliationView } from "@/components/m8/fund-reconciliation-view";
 import { PaymentQuoteStates } from "@/components/m8/payment-quote-states";
 import { PaymentReadback } from "@/components/m8/payment-readback";
 import { GrowthEquityDefinitionHelp } from "@/components/m8/growth-equity-definition-help";
@@ -21,8 +22,9 @@ import { resultsHref, resultsLinkFor } from "@/lib/m8/model-results";
 import { ModelRegisterRecord, RegisterRunReason } from "@/components/m8/model-register-record";
 import { catalogueReturn } from "@/lib/m8/model-register-filter";
 import { registerRecordFor } from "@/lib/m8/model-register-record";
+import { FUND_MODEL_SLUG } from "@/lib/m8/fund-reconciliation-view";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Partial<Record<"settlement" | "quote" | "comparison" | "q" | "family" | "evidence", string | string[]>>> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Partial<Record<"settlement" | "quote" | "comparison" | "q" | "family" | "evidence" | "fund", string | string[]>>> };
 
 export async function generateMetadata({ params }: Props) {
   const model = findDefinition((await params).slug);
@@ -62,6 +64,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
     </section>
     {/* The VC page has no "Executable version unavailable" panel, so the record itself gives the reason there. */}
     <ModelRegisterRecord record={record} showReason={vc} />
+    {model.slug === FUND_MODEL_SLUG && <FundReconciliationView params={await searchParams} />}
     {model.experimentId === "GF-M09" && <VendorAlertReadback />}
     {model.experimentId === "GF-M12" && <Link className="btn" href="/models/claim-fraud-vision/screening">Inspect retained claim screening states</Link>}
     {model.slug === "renewable-project-modeler" && <section className="card col" aria-labelledby="renewable-recorded-results">
