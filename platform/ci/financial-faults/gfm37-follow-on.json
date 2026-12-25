@@ -1,0 +1,386 @@
+{
+  "model": "GF-M37",
+  "module": "gefi_quant/follow_on.py",
+  "producerVersion": "follow-on-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "follow_on.py",
+      "old": "        raise NumericalError(\"UNSUPPORTED_PREFERENCE_OR_OBJECTIVE\", \"policy\")",
+      "new": "        raise NumericalError(\"UNSUPPORTED_PREFERENCE_OR_OBJECTIVE\", \"policy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "policy-ignored",
+      "rule": "only the declared policy is supported",
+      "file": "follow_on.py",
+      "old": "        raise NumericalError(\"UNSUPPORTED_PREFERENCE_OR_OBJECTIVE\", \"policy\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_unsupported_preferences_and_weights_are_not_guessed"
+      ]
+    },
+    {
+      "id": "scenario-limit",
+      "rule": "there are at most five scenarios",
+      "file": "follow_on.py",
+      "old": "1 <= len(scenarios) <= 5",
+      "new": "1 <= len(scenarios) <= 6",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_scenarios"
+      ]
+    },
+    {
+      "id": "scenario-twice",
+      "rule": "a scenario appears once",
+      "file": "follow_on.py",
+      "old": "if identity in scenario_ids or exit_date",
+      "new": "if exit_date",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_scenarios"
+      ]
+    },
+    {
+      "id": "exit-today",
+      "rule": "an exit is after the decision",
+      "file": "follow_on.py",
+      "old": "exit_date <= now",
+      "new": "exit_date < now",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_scenarios"
+      ]
+    },
+    {
+      "id": "weights-sum",
+      "rule": "the weights add up to one",
+      "file": "follow_on.py",
+      "old": "        raise NumericalError(\"OBJECTIVE_WEIGHTS_SUM\", \"scenarios\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_unsupported_preferences_and_weights_are_not_guessed"
+      ]
+    },
+    {
+      "id": "company-limit",
+      "rule": "there are at most eight companies",
+      "file": "follow_on.py",
+      "old": "<= len(config[\"companies\"]) <= 8",
+      "new": "<= len(config[\"companies\"]) <= 9",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_companies"
+      ]
+    },
+    {
+      "id": "company-twice",
+      "rule": "a company appears once",
+      "file": "follow_on.py",
+      "old": "if identity in seen or not total",
+      "new": "if not total",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_companies"
+      ]
+    },
+    {
+      "id": "units-zero",
+      "rule": "a company has units",
+      "file": "follow_on.py",
+      "old": "or not total or not pre",
+      "new": "or not pre",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_companies"
+      ]
+    },
+    {
+      "id": "value-zero",
+      "rule": "a company has a value",
+      "file": "follow_on.py",
+      "old": "or not total or not pre",
+      "new": "or not total",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_companies"
+      ]
+    },
+    {
+      "id": "held-over",
+      "rule": "no more is held than exists",
+      "file": "follow_on.py",
+      "old": " or held > total",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_companies"
+      ]
+    },
+    {
+      "id": "right-over",
+      "rule": "a right is at most the round",
+      "file": "follow_on.py",
+      "old": " or right > raised",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_companies"
+      ]
+    },
+    {
+      "id": "exits-aligned",
+      "rule": "each scenario has an exit value",
+      "file": "follow_on.py",
+      "old": "            raise NumericalError(\"EXIT_SCENARIO_ALIGNMENT\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_companies"
+      ]
+    },
+    {
+      "id": "price-post",
+      "rule": "the price is before the round",
+      "file": "follow_on.py",
+      "old": "price = Fraction(pre, total)",
+      "new": "price = Fraction(pre + raised, total)",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_hand_ownership_reserve_and_competing_choices",
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "round-dilutes",
+      "rule": "the round adds units",
+      "file": "follow_on.py",
+      "old": "post_units = total + Fraction(raised) / price",
+      "new": "post_units = Fraction(total)",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_hand_ownership_reserve_and_competing_choices",
+        "test_fund_position_limits.FollowOnLimits.test_a_tie_spends_nothing",
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "only-own-spend",
+      "rule": "others fill the rest of the round",
+      "file": "follow_on.py",
+      "old": "ownership = (held + new) / post_units",
+      "new": "ownership = (held + new) / (total + new)",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_hand_ownership_reserve_and_competing_choices",
+        "test_fund_position_limits.FollowOnLimits.test_a_tie_spends_nothing",
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "half-is-full",
+      "rule": "half takes half the right",
+      "file": "follow_on.py",
+      "old": "(\"half\", 500000)",
+      "new": "(\"half\", 1000000)",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_hand_ownership_reserve_and_competing_choices",
+        "test_fund_position_limits.FollowOnLimits.test_concentration",
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "spend-free",
+      "rule": "a gain is after the money spent",
+      "file": "follow_on.py",
+      "old": "* exit_value - spend for",
+      "new": "* exit_value for",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_concentration_and_same_scenario_downside_pass",
+        "test_follow_on.FollowOnTests.test_hand_ownership_reserve_and_competing_choices",
+        "test_fund_position_limits.FollowOnLimits.test_a_tie_spends_nothing",
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "gain-total",
+      "rule": "a gain leaves out what is held anyway",
+      "file": "follow_on.py",
+      "old": "(ownership - no_ownership) * exit_value",
+      "new": "ownership * exit_value",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_hand_ownership_reserve_and_competing_choices",
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "concentration-spend",
+      "rule": "new money raises the share of the fund",
+      "file": "follow_on.py",
+      "old": "Fraction(mark + spend, fund_nav)",
+      "new": "Fraction(mark, fund_nav)",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_concentration_and_same_scenario_downside_pass",
+        "test_fund_position_limits.FollowOnLimits.test_concentration"
+      ]
+    },
+    {
+      "id": "limit-boundary",
+      "rule": "a holding can be exactly at the limit",
+      "file": "follow_on.py",
+      "old": "and concentration <= limit",
+      "new": "and concentration < limit",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_concentration"
+      ]
+    },
+    {
+      "id": "none-allowed",
+      "rule": "doing nothing is always allowed",
+      "file": "follow_on.py",
+      "old": "\"eligible\": spend == 0\n                    or concentration",
+      "new": "\"eligible\": concentration",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_concentration"
+      ]
+    },
+    {
+      "id": "no-fund-value",
+      "rule": "a fund without value cannot invest",
+      "file": "follow_on.py",
+      "old": "concentration is not None\n                    and concentration <= limit",
+      "new": "(concentration is None\n                    or concentration <= limit)",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_concentration"
+      ]
+    },
+    {
+      "id": "fund-reconciles",
+      "rule": "the fund holds its cash and marks",
+      "file": "follow_on.py",
+      "old": "        raise NumericalError(\"FUND_NAV_CASH_MARK_RECONCILIATION\", \"fundNavMinor\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_unsupported_preferences_and_weights_are_not_guessed"
+      ]
+    },
+    {
+      "id": "reserve-over",
+      "rule": "no more is spent than the reserve",
+      "file": "follow_on.py",
+      "old": "        if spend > reserve or any(",
+      "new": "        if any(",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_hand_ownership_reserve_and_competing_choices"
+      ]
+    },
+    {
+      "id": "reserve-all",
+      "rule": "all of the reserve can be spent",
+      "file": "follow_on.py",
+      "old": "        if spend > reserve or any(",
+      "new": "        if spend >= reserve + (reserve == 0) or any(",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_hand_ownership_reserve_and_competing_choices",
+        "test_fund_position_limits.FollowOnLimits.test_concentration",
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "limit-ignored",
+      "rule": "a choice over the limit is left out",
+      "file": "follow_on.py",
+      "old": " or any(not o[\"eligible\"] for o in selected)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_concentration_and_same_scenario_downside_pass",
+        "test_fund_position_limits.FollowOnLimits.test_concentration"
+      ]
+    },
+    {
+      "id": "weights-ignored",
+      "rule": "scenarios count by weight",
+      "file": "follow_on.py",
+      "old": "gain * Fraction(weight, 1000000)",
+      "new": "gain * Fraction(1, len(weights))",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "worst-chosen",
+      "rule": "the best choice is chosen",
+      "file": "follow_on.py",
+      "old": "key=lambda row: (-row[0], row[1])",
+      "new": "key=lambda row: (row[0], row[1])",
+      "expectedFailingTests": [
+        "test_follow_on.FollowOnTests.test_concentration_and_same_scenario_downside_pass",
+        "test_follow_on.FollowOnTests.test_hand_ownership_reserve_and_competing_choices",
+        "test_fund_position_limits.FollowOnLimits.test_concentration",
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "tie-spends-more",
+      "rule": "a tie spends less",
+      "file": "follow_on.py",
+      "old": "key=lambda row: (-row[0], row[1])",
+      "new": "key=lambda row: (-row[0], tuple(-i for i in row[1]))",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_a_tie_spends_nothing"
+      ]
+    },
+    {
+      "id": "regret-sign",
+      "rule": "regret is the best less the chosen",
+      "file": "follow_on.py",
+      "old": "max(row[3][j] for row in feasible) - best[3][j]",
+      "new": "best[3][j] - max(row[3][j] for row in feasible)",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "exit-date",
+      "rule": "each return uses its own exit date",
+      "file": "follow_on.py",
+      "old": "dates[j]: posted",
+      "new": "dates[0]: posted",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    },
+    {
+      "id": "multiple-net",
+      "rule": "a multiple is of all money back",
+      "file": "follow_on.py",
+      "old": "ratio(incremental_proceeds / spend)",
+      "new": "ratio(gain / spend)",
+      "expectedFailingTests": [
+        "test_fund_position_limits.FollowOnLimits.test_two_scenarios"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "scenario-limit",
+      "scenario-twice",
+      "exit-today",
+      "company-limit",
+      "company-twice",
+      "units-zero",
+      "value-zero",
+      "held-over",
+      "right-over",
+      "exits-aligned",
+      "limit-boundary",
+      "none-allowed",
+      "no-fund-value",
+      "weights-ignored",
+      "tie-spends-more",
+      "regret-sign",
+      "exit-date",
+      "multiple-net"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fund_position_limits",
+      "test_follow_on"
+    ]
+  }
+}

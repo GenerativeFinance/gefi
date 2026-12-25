@@ -25,6 +25,7 @@ import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js
 import { verifyAuditChains } from "../src/audit-chain";
 import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
+import { cashRunDenials } from "./cash-run-denials.js";
 import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
 import { admitJourneyVersion, journey, scenarioInput, scenarioInputs, seedJourneyModel } from "./cash-journey-fixture.js";
 import { adoptAdmissionBundle } from "../../../apps/api/src/admission-bundle-adoption.js";
@@ -1009,6 +1010,18 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     }
     await expect(sql`update domain_cash_replays set result='{}' where idempotency_key='exact-cash'`).rejects.toMatchObject({ code: "23514" });
   }, 30_000);
+
+  // Each case stands alone and restores what it changes. The ids are stable, so a gate can name them (#1231).
+  it.runIf(!restored).each([["SR-05", "membershipRemoved"], ["SR-06", "grantRevoked"], ["SR-07", "tenantSwitched"], ["SR-08", "noMembership"]] as const)(
+    "%s: every surface of a stored cash run denies the next read and leaks nothing: %s (#1231)", async (_id, name) => {
+      const [stored] = await sql`select r.id, p.id as replay, w.id as review, w.reason from domain_cash_runs r
+        join domain_cash_replays p on p.original_run_id=r.id and p.idempotency_key='exact-cash'
+        join domain_cash_reviews w on w.run_id=r.id and w.idempotency_key='board-pack' where r.idempotency_key='durable-main'`;
+      const cases = await cashRunDenials({ sql, app, foreignApp: createApp(second, foreignOrg, security, undefined, undefined, undefined, undefined, options, bundles),
+        foreignOrg, headers, strangerHeaders: as("foreign"), org, user, project, runId: stored!.id, replayId: stored!.replay, reviewId: stored!.review,
+        privateValues: [stored!.reason, "9007199254740993"] });
+      await cases[name]();
+    }, 30_000);
 
   it.runIf(restored)("returns identical bytes from the restored database with a new API instance", async () => {
     const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
