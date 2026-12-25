@@ -1,6 +1,7 @@
 """Post-deploy /health check for the Cloudflare API Worker, with bounded retries (#966, #93).
 
-deploy-cloudflare.yml's smoke step runs this file. The loop it replaced ran
+No workflow runs this file since #1256 retired the gefi-api deploy; deploy-cloudflare.yml's smoke step ran it until then.
+The loop that step replaced ran
 `curl -fsS "https://$HOST/health" | tee /tmp/health.json` inside `if ...; then break; fi` under GitHub's default
 `bash -e {0}` shell, which has no `pipefail`. The pipeline's status was tee's, so a failed curl (503, refused
 connection, timeout) still counted as success: the loop stopped retrying on the first attempt and the later
@@ -11,7 +12,7 @@ This checker treats an attempt as healthy only when the response is HTTP 2xx, th
 `ok` member is the JSON value `true`. Anything else is retried until the attempts are used up; the last attempt's
 reason is reported. A redirect is not followed (curl did not follow one either): another URL's `ok` says nothing
 about this deployment. It writes the last body it received (if any) and prints a JSON summary with the start of
-that body, and never deploys anything. Standard library only: the deploy job runs it with the runner's own python3.
+that body, and never deploys anything. Standard library only, so a runner's own python3 can run it.
 
     python3 platform/ci/cloudflare_health.py --url https://staging-api.gefi.io/health --attempts 6 --delay 5 \
         --body /tmp/health.json
