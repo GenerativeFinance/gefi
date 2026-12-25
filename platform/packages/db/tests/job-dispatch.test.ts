@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createApp } from "../../../apps/api/src/index.js";
 import { createDurableJobs, jobReceipt, type JobServices } from "../../../apps/api/src/durable-jobs.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
@@ -18,8 +19,8 @@ const id = (n: number) => `15220000-0000-4000-8000-${String(n).padStart(12, "0")
 const ORG = id(1), OTHER = id(2);
 const analyst = { organizationId: ORG, subject: "github|15220011" }, worker = { organizationId: ORG, subject: "github|15220012" };
 const viewer = { organizationId: ORG, subject: "github|15220013" }, stranger = { organizationId: OTHER, subject: "github|15220014" };
-const people = [[id(11), analyst, "owner", ["jobs:write", "jobs:recover", "runs:read", "runs:write"]], [id(12), worker, "developer", ["jobs:work", "runs:read", "runs:write"]],
-  [id(13), viewer, "viewer", ["runs:read"]], [id(14), stranger, "owner", ["jobs:write", "jobs:work", "jobs:recover", "runs:read", "runs:write"]]] as const;
+const people = [[id(11), analyst, "owner", ["jobs:write", "jobs:recover", "runs:read", "runs:write", "jobs:read"]], [id(12), worker, "developer", ["jobs:work", "runs:read", "runs:write"]],
+  [id(13), viewer, "viewer", ["runs:read", "jobs:read"]], [id(14), stranger, "owner", ["jobs:write", "jobs:work", "jobs:recover", "runs:read", "runs:write"]]] as const;
 const scope = { tenantId: ORG, projectId: "dispatch" };
 const bytes = Buffer.from('{"value":"1.00"}');
 const artifact = { id: "dispatch-result", mediaType: "application/json", bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
@@ -270,4 +271,62 @@ describe.skipIf(!url)("job dispatch against PostgreSQL", () => {
     await expect(jobsFor(analyst).get(scope, "bulk-0")).rejects.toThrow("not_found");
     await expect(jobsFor(analyst).cancel(scope, "rights")).rejects.toThrow("not_found");
   });
+
+  it("lets another session reopen a job after a lost response, shows its real state, and cancels only for those allowed", async () => {
+    await sql`update domain_project_grants set revoked_at = null`;
+    // The routes read the real clock, which this file's own clock has left behind.
+    vi.useFakeTimers({ toFake: ["Date"], now: clock });
+    const app = createApp(first, ORG, { mode: "authenticated", audience: "canonical:test", verifyIdentity: async (request: Request) => ({
+      active: true, credential_type: "user", claims: { iss: "https://github.com", sub: `github|${request.headers.get("authorization")!.slice("Bearer gho_".length)}`, aud: "canonical:test",
+        iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60, roles: ["owner"], tenant_id: ORG } }) });
+    const call = async (who: { subject: string }, path = "", method = "GET") => {
+      const response = await app.request(`/v1/projects/dispatch/jobs${path}`, { method, headers: { authorization: `Bearer ${who.subject.replace("github|", "gho_")}` } });
+      return { status: response.status, body: await response.json() as Record<string, any> };
+    };
+    const audited = () => sql`select actor_id, subject_id, payload from audit_events where kind = 'job.cancel_requested' and subject_id = 'dispatch:desk'`;
+
+    const reference = await submitted("desk");
+    expect(await call(viewer, "/desk")).toEqual({ status: 200, body: expect.objectContaining({ jobId: "desk", runId: "desk-run", status: "queued",
+      capacityHeld: false, attempt: 0, maxAttempts: 2, result: { status: "none" }, canCancel: false, history: [expect.objectContaining({ stage: "queued", attempt: 0 })] }) });
+    vi.setSystemTime(clock += 5);
+    const { job } = await jobsFor(worker).deliver(reference);
+    const running = await call(analyst, "/desk");
+    expect(running.body).toMatchObject({ status: "running", stage: "preparing", capacityHeld: true, attempt: 1, canCancel: true });
+    // Who works on it and with which fence is for the supervisor only.
+    expect(JSON.stringify(running.body)).not.toMatch(/fence|lease|github|idempotency/i);
+
+    expect(await call(viewer, "/desk/cancellation", "POST")).toEqual({ status: 403, body: { error: "permission_denied" } });
+    await sql`update domain_project_grants set permissions = array_remove(permissions, 'jobs:write') where organization_id = ${ORG} and user_id = ${id(11)}`;
+    expect((await call(analyst, "/desk")).body.canCancel).toBe(false);
+    expect(await call(analyst, "/desk/cancellation", "POST")).toEqual({ status: 404, body: { error: "not_found" } });
+    await sql`update domain_project_grants set permissions = permissions || array['jobs:write'] where organization_id = ${ORG} and user_id = ${id(11)}`;
+    expect(await audited()).toHaveLength(0);
+
+    const stopping = await call(analyst, "/desk/cancellation", "POST");
+    expect(stopping).toMatchObject({ status: 200, body: { status: "stopping", capacityHeld: true, canCancel: false } });
+    expect((await call(analyst, "/desk/cancellation", "POST")).body).toEqual(stopping.body);
+    expect(await audited()).toEqual([{ actor_id: id(11), subject_id: "dispatch:desk", payload: { revision: 2, attempt: 1, stage: "cancel_requested" } }]);
+    expect((await call(viewer, "/desk")).body).toMatchObject({ status: "stopping", capacityHeld: true });
+    stopped.add("desk");
+    await jobsFor(worker).acknowledgeCancel(scope, "desk", job!.fence);
+    expect((await call(viewer, "/desk")).body).toMatchObject({ status: "canceled", capacityHeld: false, result: { status: "none" } });
+
+    // Completed first: the late cancellation changes nothing and says so.
+    const second = await jobsFor(worker).deliver(await submitted("desk-done"));
+    await finish("desk-done", second.job!.fence);
+    expect((await call(analyst, "/desk-done/cancellation", "POST")).body).toMatchObject({ status: "completed", result: { status: "accepted", receiptId: "desk-done-r1" }, canCancel: false });
+
+    const list = (await call(viewer)).body;
+    expect(list.jobs.length).toBe(Math.min(list.total, 50));
+    expect(list.jobs.map((each: { submittedAt: string }) => each.submittedAt)).toEqual(list.jobs.map((each: { submittedAt: string }) => each.submittedAt).toSorted().reverse());
+
+    // Without runs:read there is no result to follow, and a revoked viewer sees no job at all.
+    const grant = (set: string) => sql.unsafe(`update domain_project_grants set ${set} where organization_id = '${ORG}' and user_id = '${id(13)}'`);
+    await grant("permissions = '{jobs:read}'");
+    expect((await call(viewer, "/desk-done")).body.result).toEqual({ status: "withheld", reason: "runs_read_required" });
+    await grant("revoked_at = now()");
+    for (const path of ["", "/desk-done", "/no-such-job"]) expect(await call(viewer, path)).toEqual({ status: 404, body: { error: "not_found" } });
+    expect((await call(stranger, "/desk-done")).status).toBe(403);
+    vi.useRealTimers();
+  }, 30_000);
 });
