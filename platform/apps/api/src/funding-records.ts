@@ -1,5 +1,6 @@
 // Stored funding applications (#1569-#1573): package, notice check, independent review, export, manual submission records
-// and award obligations. No route calls this yet. It never contacts a funder, submits, pays or changes cash.
+// and award obligations, served by funding-routes.ts. It never contacts a funder, submits, pays or changes cash. Until the permitted
+// funding activities of each institution and market are reviewed (#1566, #2064), only a fictional or synthetic funder is accepted.
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { FundingRecordRow, MemoryStore, Repository } from "@gefi/db";
@@ -214,6 +215,7 @@ export function createFundingRecords(repository: Repository, principal: Verified
     prepare(projectId: string, key: string, raw: unknown) {
       const input = FundingPackage.parse(raw), { application } = input;
       if (application.projectId !== projectId) throw new Error("project_mismatch");
+      if (!/^(fictional|synthetic)-/.test(application.audienceId)) throw new Error("funding_funder_not_synthetic");
       return write(projectId, application.id, key, WRITE, input, async (tx, rows, save) => {
         if (application.preparedBy !== tx.actor.userId) throw new AccessError(403, "preparer_mismatch");
         open(rows);

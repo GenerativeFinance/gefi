@@ -8,10 +8,10 @@ import type { Repository } from "../src/index.js";
 export const gap = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/fixtures/project-funding-gap.expected.json", import.meta.url), "utf8"));
 export const PROJECT: string = gap.sources.dated.projectId;
 export const ORG = "15690000-0000-4000-8000-00000000000a", OTHER = "15690000-0000-4000-8000-00000000000b";
-const PEOPLE = ["preparer", "reviewer", "cash", "finance", "viewer", "outsider"] as const;
+export const PEOPLE = ["preparer", "reviewer", "cash", "finance", "viewer", "outsider"] as const;
 export type Person = typeof PEOPLE[number];
 export const personId = (org: string, person: Person) => `15690000-0000-4000-8000-0000000${org.at(-1)}00${(PEOPLE.indexOf(person) + 1).toString().padStart(2, "0")}`;
-const subject = (org: string, person: Person) => `synthetic|funding|${org.at(-1)}|${person}`;
+export const subject = (org: string, person: Person) => `synthetic|funding|${org.at(-1)}|${person}`;
 const PERMISSIONS: Record<Person, string[]> = {
   preparer: ["runs:read", "evidence:read", "evidence:write", "results:review"], reviewer: ["runs:read", "evidence:read", "results:review"], cash: ["runs:read", "evidence:read", "models:read", "results:review"],
   finance: ["runs:read", "evidence:read", "evidence:write"], viewer: ["runs:read", "evidence:read"], outsider: [],

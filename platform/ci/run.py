@@ -89,6 +89,7 @@ POSTGRES_FIXTURES = {
     "test-funding-records.sh": {
         "postgres-funding-records": "tests/funding-records.test.ts",
         "postgres-funding-records-restart": "tests/funding-records-restart.test.ts",
+        "postgres-funding-routes": "tests/funding-routes.test.ts",
     },
     # #1551-#1553, #1556: stored institutional reports from real cash runs, then a dump restored into a new database.
     "test-institutional-reports.sh": {
@@ -211,6 +212,12 @@ POSTGRES_LIVE_CASES = {
     )),
     "postgres-funding-records-restart": (
         "funding records after a PostgreSQL restart keeps the award, its obligations and the digests of deleted content",),
+    "postgres-funding-routes": tuple("funding applications over HTTP on PostgreSQL " + case for case in (
+        "refuses a funder that is not fictional, before anything is stored",
+        "takes an approved calculation through review, a manual submission, an award and its obligations, without moving cash",
+        "stops the export after a changed deadline, a rejection, a withdrawn call or a withdrawn application",
+        "stops a person whose access was revoked at the next request, and shows nothing to anyone outside",
+    )),
     "postgres-institutional-reports": tuple("institutional reports on PostgreSQL " + case for case in (
         "runs as an application role that cannot bypass row-level security",
         "releases a report only after the panel approves, with every figure taken from the stored run",

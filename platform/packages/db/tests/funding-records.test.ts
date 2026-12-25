@@ -54,7 +54,7 @@ describe.skipIf(!url)("funding records on PostgreSQL", () => {
     expect(await as("finance").exportPackage(PROJECT, id, "journey-export")).toEqual(exported);
     await as("finance").recordSubmission(PROJECT, id, "journey-stated", stated(packageDigest));
     expect(await stage(id)).toBe("submitted:submission_stated");
-    expect(await outcome(as("preparer").prepare(PROJECT, "after", fundingPackage(id, { matchMinor: "0", audienceId: "someone-else" })))).toBe("funding_already_submitted");
+    expect(await outcome(as("preparer").prepare(PROJECT, "after", fundingPackage(id, { matchMinor: "0", audienceId: "fictional-someone-else" })))).toBe("funding_already_submitted");
     expect(await outcome(as("finance").withdraw(PROJECT, id, "late-withdrawal", { reason: "x" }))).toBe("funding_already_submitted");
     const check = { id: "check", kind: "acknowledgment_checked", submissionId: "s1", packageDigest, matches: true, discrepancy: null, ...external };
     expect(await outcome(as("finance").recordSubmission(PROJECT, id, "own-check", check))).toBe("funding_check_not_independent");
@@ -78,7 +78,7 @@ describe.skipIf(!url)("funding records on PostgreSQL", () => {
     await prepared("deadline");
     expect(await reasons("deadline", () => new Date("2027-01-20T12:00:00Z"))).toEqual(["deadline_passed"]);
     await prepared("edited");
-    await as("preparer").prepare(PROJECT, "edited-again", fundingPackage("edited", { audienceId: "another-funder" }));
+    await as("preparer").prepare(PROJECT, "edited-again", fundingPackage("edited", { audienceId: "fictional-another-funder" }));
     expect(await reasons("edited")).toEqual(["not_approved"]);
     await prepared("other-gap", { change: { fundingGapRunDigest: hash("0") } });
     expect(await reasons("other-gap")).toEqual(["gap_for_another_calculation"]);
@@ -162,7 +162,7 @@ describe.skipIf(!url)("funding records on PostgreSQL", () => {
   it("shows a changed package after a return as its own draft, linked to the first submission", async () => {
     await answered("returned", "returned_for_changes");
     expect(await stage("returned")).toBe("draft:returned_by_funder");
-    const { packageDigest } = await as("preparer").prepare(PROJECT, "returned-again", fundingPackage("returned", { audienceId: "second-round" }));
+    const { packageDigest } = await as("preparer").prepare(PROJECT, "returned-again", fundingPackage("returned", { audienceId: "fictional-second-round" }));
     expect(await stage("returned")).toBe("draft:not_approved");
     await as("reviewer").review(PROJECT, "returned", "returned-review-2", approval(packageDigest));
     expect(await stage("returned")).toBe("approved:ready_for_a_person_to_submit");

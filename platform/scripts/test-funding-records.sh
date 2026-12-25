@@ -33,3 +33,6 @@ export TEST_FUNDING_HANDOFF="$fixture/handoff.json"
 run_suite postgres-funding-records tests/funding-records.test.ts
 "$pg_bin/pg_ctl" -D "$fixture/data" -l "$fixture/postgres.log" -o "$server_options" -m fast -w restart
 run_suite postgres-funding-records-restart tests/funding-records-restart.test.ts
+# The same records over HTTP, in a database of its own (the suite above leaves rows behind for the restart check).
+"$pg_bin/createdb" gefi_funding_routes
+TEST_FUNDING_DATABASE_URL=postgresql:///gefi_funding_routes run_suite postgres-funding-routes tests/funding-routes.test.ts

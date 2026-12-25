@@ -86,6 +86,13 @@ export function isReportRoute(method: string, path: string) {
     method === "POST" && new RegExp(`${report}(?:/[^/]+/(?:decisions|revisions|withdrawal|copies|questions)|/[^/]+/copies/[^/]+/(?:decisions|revocation))?$|${copies}/[^/]+/(?:openings|acknowledgment)$|^/v1/projects/[^/]+/run-impacts/[^/]+/(?:holds|releases)$|^/v1/projects/[^/]+/report-schedules(?:/[^/]+/(?:versions|due-periods|periods(?:/[^/]+/copies)?))?$`).test(path);
 }
 
+/** Stored funding applications (#1569-#1573). The service checks project grants; the route only keeps support staff out. */
+export function isFundingRoute(method: string, path: string) {
+  const funding = /^\/v1\/projects\/[^/]+\/funding/.source, application = `${funding}/applications/[^/]+`;
+  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${application}(?:/audit|/review-copy)?)$`).test(path) ||
+    method === "POST" && new RegExp(`^(?:${funding}/applications|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
+}
+
 /** The stored control register of one project (#1555). The service checks project grants; the route only keeps support staff out. */
 export function isControlRoute(method: string, path: string) {
   const register = /^\/v1\/projects\/[^/]+\/control-register/.source;
@@ -172,7 +179,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isControlRoute(method, path)) {
+  if (isControlRoute(method, path) || isFundingRoute(method, path)) {
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     return;
   }
