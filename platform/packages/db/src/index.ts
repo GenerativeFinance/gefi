@@ -136,6 +136,8 @@ export type MemoryStore = {
   cashRuns: CashRunRow[];
   cashReviews: CashReviewRow[];
   cashReviewDecisions: CashReviewDecisionRow[];
+  fundingRecords: FundingRecordRow[];
+  reportRecords: ReportRecordRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   cashReplays: CashReplayRow[];
@@ -215,6 +217,8 @@ export function createMemoryStore(): MemoryStore {
   cashRuns: [],
   cashReviews: [],
   cashReviewDecisions: [],
+  fundingRecords: [],
+  reportRecords: [],
   modelActivations: [],
   modelActivationRevocations: [],
   cashReplays: [],
@@ -395,6 +399,21 @@ export type CashRunRow = {
   createdAt: Date;
 };
 
+/** One application's funding history (#1569-#1573). `record` is null only after retention deleted the content. */
+export type FundingRecordRow = {
+  id: string; organizationId: string; projectId: string; applicationId: string; sequence: number;
+  kind: "package" | "notice" | "review" | "export" | "withdrawal" | "submission" | "obligations" | "obligation";
+  actorId: string; record: unknown; recordDigest: string; previousDigest: string | null; packageDigest: string | null;
+  decision: "approve" | "reject" | null; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One report's history (#1551-#1553), or the error holds on one run (#1556). `record` is null only after retention deleted the content. */
+export type ReportRecordRow = {
+  id: string; organizationId: string; projectId: string; reportId: string; sequence: number;
+  kind: "issue" | "review" | "withdrawal" | "copy" | "copy_review" | "revocation" | "opening" | "acknowledgment" | "question" | "hold" | "release" | "schedule" | "occurrence";
+  actorId: string; record: unknown; recordDigest: string; previousDigest: string | null;
+  /** What the record is about: the revision, the copy, or for a hold the run's output. */
+  subjectDigest: string | null; copyId: string | null; outcome: string | null; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
 /** One immutable request to review the exact output bytes of one cash run. */
 export type CashReviewRow = {
   id: string;
