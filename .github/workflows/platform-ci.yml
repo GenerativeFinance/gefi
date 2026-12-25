@@ -37,7 +37,9 @@ jobs:
   typescript:
     name: Platform / TypeScript
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # A passing run takes 13 to 20 minutes, depending on the hosted runner. With a limit of 20, slower runners were
+    # cancelled during or just after the build, the last check, and `Platform / Required` failed.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,9 +126,9 @@ jobs:
   python:
     name: Platform / Python
     runs-on: ubuntu-24.04
-    # The suites take 8 to 10 minutes on a hosted runner (the yield-curve modules alone about 5), so 10 left no
-    # headroom and a slower runner was cancelled after every suite had passed.
-    timeout-minutes: 15
+    # A passing run takes 8 to 15 minutes, depending on the hosted runner. With a limit of 15, slower runners were
+    # cancelled during the last suites or while the report was printed, after every suite had passed.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
