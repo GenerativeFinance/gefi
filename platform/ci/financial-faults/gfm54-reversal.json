@@ -1,0 +1,554 @@
+{
+  "model": "GF-M54",
+  "module": "gefi_quant/reversal_detector.py",
+  "producerVersion": "reversal-detector-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "reversal_detector.py",
+      "old": "prices[i] > max(before)",
+      "new": "prices[i] > max(before)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "top-equal",
+      "rule": "a top is a new high",
+      "file": "reversal_detector.py",
+      "old": "prices[i] > max(before)",
+      "new": "prices[i] >= max(before)",
+      "expectedFailingTests": [
+        "test_reversal_detector_duplicates_purge.DuplicateEvents.test_labels_are_unique_and_voided_by_a_higher_close_before_confirmation"
+      ]
+    },
+    {
+      "id": "bottom-equal",
+      "rule": "a bottom is a new low",
+      "file": "reversal_detector.py",
+      "old": "prices[i] < min(before)",
+      "new": "prices[i] <= min(before)",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_equal_prices"
+      ]
+    },
+    {
+      "id": "horizon-last",
+      "rule": "the last bar of the window counts",
+      "file": "reversal_detector.py",
+      "old": "min(n, i + horizon + 1)",
+      "new": "min(n, i + horizon)",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_hand_reference_labels_and_confirmation_bars"
+      ]
+    },
+    {
+      "id": "top-break-equal",
+      "rule": "an equal high does not end a top",
+      "file": "reversal_detector.py",
+      "old": "if p > prices[i]:",
+      "new": "if p >= prices[i]:",
+      "expectedFailingTests": [
+        "test_reversal_detector_duplicates_purge.DuplicateEvents.test_labels_are_unique_and_voided_by_a_higher_close_before_confirmation"
+      ]
+    },
+    {
+      "id": "bottom-break-equal",
+      "rule": "an equal low does not end a bottom",
+      "file": "reversal_detector.py",
+      "old": "if p < prices[i]:",
+      "new": "if p <= prices[i]:",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_equal_prices"
+      ]
+    },
+    {
+      "id": "top-move-equal",
+      "rule": "a fall of the minimum itself counts",
+      "file": "reversal_detector.py",
+      "old": "if p <= prices[i] * (1 - minimum_move):",
+      "new": "if p < prices[i] * (1 - minimum_move):",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_equal_prices"
+      ]
+    },
+    {
+      "id": "bottom-move-equal",
+      "rule": "a rise of the minimum itself counts",
+      "file": "reversal_detector.py",
+      "old": "if p >= prices[i] * (1 + minimum_move):",
+      "new": "if p > prices[i] * (1 + minimum_move):",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_equal_prices",
+        "test_reversal_detector.ReversalDetectorTests.test_hand_reference_labels_and_confirmation_bars",
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "feature-first",
+      "rule": "the first full window counts",
+      "file": "reversal_detector.py",
+      "old": "    if t < lookback:",
+      "new": "    if t <= lookback:",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_bars_without_features_abstain",
+        "test_event_signal_limits.ReversalLimits.test_features",
+        "test_event_signal_limits.ReversalLimits.test_the_training_rate_stops_at_the_partition",
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs",
+        "test_reversal_detector_duplicates_purge.PurgedLabels.test_training_base_rate_counts_only_labels_confirmed_inside_their_partition"
+      ]
+    },
+    {
+      "id": "half",
+      "rule": "the window is split in the middle",
+      "file": "reversal_detector.py",
+      "old": "half = lookback // 2",
+      "new": "half = (lookback + 1) // 2",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_features"
+      ]
+    },
+    {
+      "id": "high-low",
+      "rule": "distances use the high and the low",
+      "file": "reversal_detector.py",
+      "old": "high, low = max(window), min(window)",
+      "new": "high, low = window[0], window[0]",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_features"
+      ]
+    },
+    {
+      "id": "momentum-sign",
+      "rule": "the change is recent less earlier",
+      "file": "reversal_detector.py",
+      "old": "'momentumChange': recent - earlier",
+      "new": "'momentumChange': earlier - recent",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_features"
+      ]
+    },
+    {
+      "id": "roles",
+      "rule": "both kinds of partition are needed",
+      "file": "reversal_detector.py",
+      "old": "        raise NumericalError('PARTITION_ROLES', 'partitions')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_partitions_and_signals"
+      ]
+    },
+    {
+      "id": "role-name",
+      "rule": "the kind of a partition is known",
+      "file": "reversal_detector.py",
+      "old": " or p['role'] not in ('train', 'test'):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_partitions_and_signals"
+      ]
+    },
+    {
+      "id": "touching",
+      "rule": "partitions can touch",
+      "file": "reversal_detector.py",
+      "old": "if b[2] < a[3]:",
+      "new": "if b[2] <= a[3]:",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_partitions_and_signals",
+        "test_reversal_detector.ReversalDetectorTests.test_abstention_invalid_inputs_proof_and_immutability",
+        "test_reversal_detector.ReversalDetectorTests.test_features_read_no_future_bars_and_leakage_trap_detects_future_reads",
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs",
+        "test_reversal_detector.ReversalDetectorTests.test_missed_reversals_late_signals_and_calibration_bins",
+        "test_reversal_detector.ReversalDetectorTests.test_perfect_signals_precision_recall_lead_lag_and_costs",
+        "test_reversal_detector.ReversalDetectorTests.test_purge_and_embargo_prevent_overlapping_target_windows",
+        "test_reversal_detector_duplicates_purge.DuplicateEvents.test_declared_policy_counts_every_repeated_signal_and_finding_against_one_to_one",
+        "test_reversal_detector_duplicates_purge.PurgedLabels.test_purge_matches_an_independent_brute_force_over_seeded_layouts"
+      ]
+    },
+    {
+      "id": "purge-prior",
+      "rule": "the window before a test bar is kept clear",
+      "file": "reversal_detector.py",
+      "old": "hi >= ts - prior_bars and lo",
+      "new": "hi >= ts and lo",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_abstention_invalid_inputs_proof_and_immutability",
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs",
+        "test_reversal_detector.ReversalDetectorTests.test_missed_reversals_late_signals_and_calibration_bins",
+        "test_reversal_detector.ReversalDetectorTests.test_perfect_signals_precision_recall_lead_lag_and_costs",
+        "test_reversal_detector.ReversalDetectorTests.test_purge_and_embargo_prevent_overlapping_target_windows",
+        "test_reversal_detector_duplicates_purge.DuplicateEvents.test_declared_policy_counts_every_repeated_signal_and_finding_against_one_to_one",
+        "test_reversal_detector_duplicates_purge.PurgedLabels.test_purge_matches_an_independent_brute_force_over_seeded_layouts"
+      ]
+    },
+    {
+      "id": "purge-after",
+      "rule": "the window after a test bar is kept clear",
+      "file": "reversal_detector.py",
+      "old": "lo <= te - 1 + horizon for",
+      "new": "lo <= te - 1 for",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_purge_and_embargo_prevent_overlapping_target_windows",
+        "test_reversal_detector_duplicates_purge.PurgedLabels.test_purge_matches_an_independent_brute_force_over_seeded_layouts"
+      ]
+    },
+    {
+      "id": "purge-edge",
+      "rule": "the edge of a window counts",
+      "file": "reversal_detector.py",
+      "old": "lo <= te - 1 + horizon for",
+      "new": "lo < te - 1 + horizon for",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_purge_and_embargo_prevent_overlapping_target_windows",
+        "test_reversal_detector_duplicates_purge.PurgedLabels.test_purge_matches_an_independent_brute_force_over_seeded_layouts"
+      ]
+    },
+    {
+      "id": "embargo",
+      "rule": "bars after a test are left out",
+      "file": "reversal_detector.py",
+      "old": "any(te <= t < te + embargo for ts, te in tests)",
+      "new": "False",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_purge_and_embargo_prevent_overlapping_target_windows",
+        "test_reversal_detector_duplicates_purge.PurgedLabels.test_purge_matches_an_independent_brute_force_over_seeded_layouts"
+      ]
+    },
+    {
+      "id": "embargo-last",
+      "rule": "the last bar of that gap is left out",
+      "file": "reversal_detector.py",
+      "old": "te <= t < te + embargo",
+      "new": "te <= t < te + embargo - 1",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_purge_and_embargo_prevent_overlapping_target_windows",
+        "test_reversal_detector_duplicates_purge.PurgedLabels.test_purge_matches_an_independent_brute_force_over_seeded_layouts"
+      ]
+    },
+    {
+      "id": "overlap-check",
+      "rule": "the result is checked for overlaps",
+      "file": "reversal_detector.py",
+      "old": "return sum(1 for p in parts if p['role'] == 'train' for t in p['bars']",
+      "new": "return sum(0 for p in parts if p['role'] == 'train' for t in p['bars']",
+      "expectedFailingTests": [
+        "test_reversal_detector_duplicates_purge.PurgedLabels.test_purge_matches_an_independent_brute_force_over_seeded_layouts"
+      ]
+    },
+    {
+      "id": "null-signal",
+      "rule": "an empty signal is no signal",
+      "file": "reversal_detector.py",
+      "old": "            out.append(None)\n            continue",
+      "new": "            out.append(('top', 0.0))\n            continue",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_abstention_invalid_inputs_proof_and_immutability",
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "direction",
+      "rule": "the direction of a signal is known",
+      "file": "reversal_detector.py",
+      "old": "            raise NumericalError('SIGNAL_DIRECTION', 'signals.direction')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_partitions_and_signals"
+      ]
+    },
+    {
+      "id": "base-confirmed",
+      "rule": "a label counts once it is confirmed",
+      "file": "reversal_detector.py",
+      "old": "by_bar[(t, d)]['confirmationBar'] < end",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_the_training_rate_stops_at_the_partition",
+        "test_reversal_detector_duplicates_purge.PurgedLabels.test_training_base_rate_counts_only_labels_confirmed_inside_their_partition"
+      ]
+    },
+    {
+      "id": "base-edge",
+      "rule": "a label confirmed at the end is outside",
+      "file": "reversal_detector.py",
+      "old": "['confirmationBar'] < end",
+      "new": "['confirmationBar'] <= end",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_the_training_rate_stops_at_the_partition"
+      ]
+    },
+    {
+      "id": "abstain-early",
+      "rule": "the first bars are not scored",
+      "file": "reversal_detector.py",
+      "old": "abstained = [t for t in test if feats[t] is None or signals[t] is None]",
+      "new": "abstained = [t for t in test if signals[t] is None]",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_bars_without_features_abstain"
+      ]
+    },
+    {
+      "id": "direction-match",
+      "rule": "a signal is scored for its own direction",
+      "file": "reversal_detector.py",
+      "old": "return 1 if (t, d) in by_bar else 0",
+      "new": "return 1 if any((t, x) in by_bar for x in DIRECTIONS) else 0",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_a_signal_of_the_wrong_direction"
+      ]
+    },
+    {
+      "id": "brier-square",
+      "rule": "errors are squared",
+      "file": "reversal_detector.py",
+      "old": "(signals[t][1] - target(t, signals[t][0])) ** 2",
+      "new": "abs(signals[t][1] - target(t, signals[t][0]))",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_a_signal_of_the_wrong_direction",
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "bin-last",
+      "rule": "a probability of one is in the last group",
+      "file": "reversal_detector.py",
+      "old": "lo <= signals[t][1] < hi or b == bins - 1 and signals[t][1] == 1",
+      "new": "lo <= signals[t][1] < hi",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_the_highest_probability_and_the_threshold"
+      ]
+    },
+    {
+      "id": "bin-edge",
+      "rule": "a value at an edge is in the upper group",
+      "file": "reversal_detector.py",
+      "old": "lo <= signals[t][1] < hi or",
+      "new": "lo < signals[t][1] <= hi or",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs",
+        "test_reversal_detector.ReversalDetectorTests.test_missed_reversals_late_signals_and_calibration_bins"
+      ]
+    },
+    {
+      "id": "threshold-equal",
+      "rule": "the threshold itself is a signal",
+      "file": "reversal_detector.py",
+      "old": "signals[t][1] >= threshold]",
+      "new": "signals[t][1] > threshold]",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_the_highest_probability_and_the_threshold"
+      ]
+    },
+    {
+      "id": "match-direction",
+      "rule": "a match has the same direction",
+      "file": "reversal_detector.py",
+      "old": "if l['direction'] == d and abs(s - l['bar']) <= tolerance]",
+      "new": "if abs(s - l['bar']) <= tolerance]",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_a_signal_of_the_wrong_direction",
+        "test_event_signal_limits.ReversalLimits.test_the_nearest_turn_is_matched"
+      ]
+    },
+    {
+      "id": "tolerance-edge",
+      "rule": "the tolerance itself is a match",
+      "file": "reversal_detector.py",
+      "old": "if l['direction'] == d and abs(s - l['bar']) <= tolerance]",
+      "new": "if l['direction'] == d and abs(s - l['bar']) < max(tolerance, 1)]",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_the_nearest_turn_is_matched",
+        "test_reversal_detector.ReversalDetectorTests.test_missed_reversals_late_signals_and_calibration_bins",
+        "test_reversal_detector_duplicates_purge.DuplicateEvents.test_declared_policy_counts_every_repeated_signal_and_finding_against_one_to_one"
+      ]
+    },
+    {
+      "id": "nearest",
+      "rule": "the nearest turn is matched",
+      "file": "reversal_detector.py",
+      "old": "key=lambda l: (abs(s - l['bar']), l['bar'])",
+      "new": "key=lambda l: l['bar']",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_the_nearest_turn_is_matched"
+      ]
+    },
+    {
+      "id": "nearest-tie",
+      "rule": "of two equal turns the earlier is matched",
+      "file": "reversal_detector.py",
+      "old": "key=lambda l: (abs(s - l['bar']), l['bar'])",
+      "new": "key=lambda l: (abs(s - l['bar']), -l['bar'])",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_the_nearest_turn_is_matched"
+      ]
+    },
+    {
+      "id": "lag-sign",
+      "rule": "a late signal has a positive lag",
+      "file": "reversal_detector.py",
+      "old": "lead_lag.append(s - match['bar'])",
+      "new": "lead_lag.append(match['bar'] - s)",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_the_nearest_turn_is_matched",
+        "test_reversal_detector.ReversalDetectorTests.test_missed_reversals_late_signals_and_calibration_bins",
+        "test_reversal_detector_duplicates_purge.DuplicateEvents.test_declared_policy_counts_every_repeated_signal_and_finding_against_one_to_one"
+      ]
+    },
+    {
+      "id": "entry-delay",
+      "rule": "a trade starts after the delay",
+      "file": "reversal_detector.py",
+      "old": "entry, exit_ = s + delay, s + delay + horizon",
+      "new": "entry, exit_ = s, s + delay + horizon",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_trades"
+      ]
+    },
+    {
+      "id": "exit-last",
+      "rule": "a trade can end on the last bar",
+      "file": "reversal_detector.py",
+      "old": "if exit_ >= n:",
+      "new": "if exit_ >= n - 1:",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_trades"
+      ]
+    },
+    {
+      "id": "trade-sign",
+      "rule": "a top is sold",
+      "file": "reversal_detector.py",
+      "old": "sign = -1 if d == 'top' else 1",
+      "new": "sign = 1",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs",
+        "test_reversal_detector.ReversalDetectorTests.test_perfect_signals_precision_recall_lead_lag_and_costs"
+      ]
+    },
+    {
+      "id": "cost-twice",
+      "rule": "costs are paid twice",
+      "file": "reversal_detector.py",
+      "old": "gross - 2 * cost",
+      "new": "gross - cost",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs",
+        "test_reversal_detector.ReversalDetectorTests.test_perfect_signals_precision_recall_lead_lag_and_costs"
+      ]
+    },
+    {
+      "id": "hit-direction",
+      "rule": "a hit has the same direction",
+      "file": "reversal_detector.py",
+      "old": "<= tolerance and d == signals[s][0]",
+      "new": "<= tolerance",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_a_signal_of_the_wrong_direction"
+      ]
+    },
+    {
+      "id": "missed",
+      "rule": "turns without a signal are counted",
+      "file": "reversal_detector.py",
+      "old": "'missedReversals': len(selected_labels) - found",
+      "new": "'missedReversals': found",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs",
+        "test_reversal_detector.ReversalDetectorTests.test_missed_reversals_late_signals_and_calibration_bins",
+        "test_reversal_detector.ReversalDetectorTests.test_perfect_signals_precision_recall_lead_lag_and_costs",
+        "test_reversal_detector_duplicates_purge.DuplicateEvents.test_declared_policy_counts_every_repeated_signal_and_finding_against_one_to_one"
+      ]
+    },
+    {
+      "id": "incomplete",
+      "rule": "open trades are counted",
+      "file": "reversal_detector.py",
+      "old": "sum(1 for t in selected_trades if t['status'] != 'complete')",
+      "new": "0",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_trades",
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs",
+        "test_reversal_detector_duplicates_purge.DuplicateEvents.test_declared_policy_counts_every_repeated_signal_and_finding_against_one_to_one"
+      ]
+    },
+    {
+      "id": "regime-label",
+      "rule": "turns belong to their own regime",
+      "file": "reversal_detector.py",
+      "old": "[l for l in test_labels if regimes[l['bar']] == regime]",
+      "new": "test_labels",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "regime-trade",
+      "rule": "trades belong to their own regime",
+      "file": "reversal_detector.py",
+      "old": "[t for t in trades if t['regime'] == regime]",
+      "new": "trades",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "early-late",
+      "rule": "early and late are counted apart",
+      "file": "reversal_detector.py",
+      "old": "'early': sum(1 for v in lags if v < 0)",
+      "new": "'early': sum(1 for v in lags if v > 0)",
+      "expectedFailingTests": [
+        "test_event_signal_limits.ReversalLimits.test_the_nearest_turn_is_matched"
+      ]
+    },
+    {
+      "id": "no-signal",
+      "rule": "without signals every turn is missed",
+      "file": "reversal_detector.py",
+      "old": "'missedReversals': len(test_labels), 'netReturn': 0",
+      "new": "'missedReversals': 0, 'netReturn': 0",
+      "expectedFailingTests": [
+        "test_reversal_detector.ReversalDetectorTests.test_independent_versioned_reference_outputs"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "bottom-equal",
+      "bottom-break-equal",
+      "top-move-equal",
+      "half",
+      "high-low",
+      "momentum-sign",
+      "roles",
+      "role-name",
+      "direction",
+      "base-edge",
+      "abstain-early",
+      "direction-match",
+      "bin-last",
+      "threshold-equal",
+      "match-direction",
+      "nearest",
+      "nearest-tie",
+      "entry-delay",
+      "exit-last",
+      "hit-direction",
+      "early-late"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "high-low"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_reversal_detector",
+      "test_reversal_detector_duplicates_purge",
+      "test_event_signal_limits"
+    ]
+  }
+}

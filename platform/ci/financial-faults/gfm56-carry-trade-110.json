@@ -1,0 +1,229 @@
+{
+  "model": "GF-M56",
+  "module": "gefi_quant/carry_trade_110.py",
+  "producerVersion": "carry-trade-1.1.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "carry_trade_110.py",
+      "old": "if 1 + increment <= 0:",
+      "new": "if 1 + increment <= 0:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "factor-zero",
+      "rule": "a factor of zero is refused",
+      "file": "carry_trade_110.py",
+      "old": "if 1 + increment <= 0:",
+      "new": "if 1 + increment < 0:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_the_quoted_rate_is_checked_to_the_maturity",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_exact_21_tenor_sweep_stops_at_zero",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_quote_leg_only_and_act365f_boundaries",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_rate_range_and_explicit_scenario_policy",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_start_of_interval_mark_and_cumulative_simple_accrual"
+      ]
+    },
+    {
+      "id": "age",
+      "rule": "old quotes are left to the first version",
+      "file": "carry_trade_110.py",
+      "old": "    if (start - quoted_on).days > max_age:\n        return False\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_stale_infeasible_and_proof_refusals_remain_explicit"
+      ]
+    },
+    {
+      "id": "age-edge",
+      "rule": "the oldest allowed age is used",
+      "file": "carry_trade_110.py",
+      "old": "if (start - quoted_on).days > max_age:",
+      "new": "if (start - quoted_on).days >= max_age:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_accrual_checks_at_the_limits"
+      ]
+    },
+    {
+      "id": "leverage-edge",
+      "rule": "the highest leverage itself is used",
+      "file": "carry_trade_110.py",
+      "old": ") <= positive(\n        p['maxLeverage']",
+      "new": ") < positive(\n        p['maxLeverage']",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_accrual_checks_at_the_limits"
+      ]
+    },
+    {
+      "id": "mark-limit",
+      "rule": "the number of marks has a limit",
+      "file": "carry_trade_110.py",
+      "old": "not 1 <= len(marks) <= 2000",
+      "new": "not marks",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_accrual_requests"
+      ]
+    },
+    {
+      "id": "mark-dates",
+      "rule": "marks follow each other",
+      "file": "carry_trade_110.py",
+      "old": "            raise NumericalError('MARK_DATES', 'marks.date')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_accrual_requests"
+      ]
+    },
+    {
+      "id": "sum-check",
+      "rule": "the sum of the intervals is checked",
+      "file": "carry_trade_110.py",
+      "old": "            _check_factor(accumulated[leg], f'marks.{i}.{leg}CumulativeAccrual', start, when)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_start_of_interval_mark_and_cumulative_simple_accrual"
+      ]
+    },
+    {
+      "id": "sum-add",
+      "rule": "intervals are added",
+      "file": "carry_trade_110.py",
+      "old": "accumulated[leg] += increments[leg]",
+      "new": "accumulated[leg] = increments[leg]",
+      "expectedFailingTests": [
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_start_of_interval_mark_and_cumulative_simple_accrual"
+      ]
+    },
+    {
+      "id": "next-rate",
+      "rule": "each interval has its own rate",
+      "file": "carry_trade_110.py",
+      "old": "        current_rates = {leg: rate(mark[key], f'marks.{key}') for leg, key in LEGS.items()}\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_start_of_interval_mark_and_cumulative_simple_accrual"
+      ]
+    },
+    {
+      "id": "next-date",
+      "rule": "each interval has its own start",
+      "file": "carry_trade_110.py",
+      "old": "        previous = when\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_start_of_interval_mark_and_cumulative_simple_accrual"
+      ]
+    },
+    {
+      "id": "case-limit",
+      "rule": "the number of cases has a limit",
+      "file": "carry_trade_110.py",
+      "old": "not 1 <= len(scenarios) <= 20",
+      "new": "not scenarios",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_accrual_checks_at_the_limits"
+      ]
+    },
+    {
+      "id": "case-shift",
+      "rule": "each case has its own rates",
+      "file": "carry_trade_110.py",
+      "old": "rates[leg] + decimal(scenario[f'{key}ShiftBps'], paths[leg]) / 10000",
+      "new": "rates[leg]",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_accrual_checks_at_the_limits",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_rate_range_and_explicit_scenario_policy"
+      ]
+    },
+    {
+      "id": "quote-check",
+      "rule": "the quoted rates are checked",
+      "file": "carry_trade_110.py",
+      "old": "    _interval_increments(rates, day_counts, start, maturity, {leg: f'quote.{key}' for leg, key in LEGS.items()})\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_the_quoted_rate_is_checked_to_the_maturity"
+      ]
+    },
+    {
+      "id": "day-count",
+      "rule": "the day count is known",
+      "file": "carry_trade_110.py",
+      "old": "        raise NumericalError('DAY_COUNT', 'dayCounts')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_accrual_requests"
+      ]
+    },
+    {
+      "id": "dates",
+      "rule": "the dates are in order",
+      "file": "carry_trade_110.py",
+      "old": "        raise NumericalError('QUOTE_DATES', 'quote')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_accrual_requests"
+      ]
+    },
+    {
+      "id": "marks-used",
+      "rule": "the marks are checked",
+      "file": "carry_trade_110.py",
+      "old": "        _validate_marks(request['marks'], rates, day_counts, start, maturity)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_start_of_interval_mark_and_cumulative_simple_accrual"
+      ]
+    },
+    {
+      "id": "cases-used",
+      "rule": "the cases are checked",
+      "file": "carry_trade_110.py",
+      "old": "        _validate_scenarios(request['scenarios'], rates, day_counts, start, maturity)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_accrual_checks_at_the_limits",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_rate_range_and_explicit_scenario_policy"
+      ]
+    },
+    {
+      "id": "version",
+      "rule": "the result names this version",
+      "file": "carry_trade_110.py",
+      "old": "{**_historical(request), **meta}",
+      "new": "{**meta, **_historical(request)}",
+      "expectedFailingTests": [
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_exact_21_tenor_sweep_stops_at_zero",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_quote_leg_only_and_act365f_boundaries",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_rate_range_and_explicit_scenario_policy",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_stale_infeasible_and_proof_refusals_remain_explicit"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "age-edge",
+      "leverage-edge",
+      "mark-limit",
+      "mark-dates",
+      "case-limit",
+      "quote-check",
+      "day-count",
+      "dates"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_carry_trade_accrual_boundary",
+      "test_carry_trade_independent_accrual",
+      "test_carry_trade_positive_accrual",
+      "test_carry_merger_limits"
+    ]
+  }
+}

@@ -14,7 +14,7 @@ tables below do not restate it; they link the register rows. A proposed default 
 It may be recorded only on or after its date, and only as "default applied, not decided", in the
 register with a dated #1250 entry.
 
-On 23 December 2026 the owner answered 17 rows on #1255 to #1258 (register, E-1255A to E-1258B). On 24 December they answered the rest of #1255 part 1 (E-1255C), all of parts 2 and 3 (E-1255E, E-1255D) all of #1254 (E-1254A) and the rest of #1256 (E-1256D). Counsel has not reviewed the answers to #1254 or #1255 part 2. The facts in each card are dated and describe the state before that.
+On 23 December 2026 the owner answered 17 rows on #1255 to #1258 (register, E-1255A to E-1258B). On 24 December they answered the rest of #1255 part 1 (E-1255C), all of parts 2 and 3 (E-1255E, E-1255D), all of #1254 (E-1254A) and the rest of #1256 (E-1256D). On 25 December they answered the rest of #1257 (E-1257B), so every row has an owner answer. Counsel has not reviewed the answers to #1254, #1255 part 2 or #1257. The facts in each card are dated and describe the state before that.
 
 | Card | Issue | Decider | Questions | Register rows (status) |
 |---|---|---|---|---|
