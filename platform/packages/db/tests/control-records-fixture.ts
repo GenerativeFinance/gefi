@@ -9,7 +9,7 @@ const PERMISSIONS = { owner: [...WRITE, "results:review"], successor: [...WRITE,
 export type Person = keyof typeof PERMISSIONS;
 const PEOPLE = Object.keys(PERMISSIONS) as Person[];
 export const personId = (person: Person, org = ORG) => `15550000-0000-4000-8000-0000000${org.at(-1)}00${(PEOPLE.indexOf(person) + 1).toString().padStart(2, "0")}`;
-const subject = (org: string, person: Person) => `synthetic|control|${org.at(-1)}|${person}`;
+export const subject = (org: string, person: Person) => `synthetic|control|${org.at(-1)}|${person}`;
 
 export async function provision(admin: postgres.Sql) {
   for (const org of [ORG, OTHER]) {

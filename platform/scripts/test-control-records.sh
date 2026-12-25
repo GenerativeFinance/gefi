@@ -33,3 +33,6 @@ export TEST_CONTROL_HANDOFF="$fixture/handoff.json"
 run_suite postgres-control-records tests/control-records.test.ts
 "$pg_bin/pg_ctl" -D "$fixture/data" -l "$fixture/postgres.log" -o "$server_options" -m fast -w restart
 run_suite postgres-control-records-restart tests/control-records-restart.test.ts
+# The same register over HTTP, in a database of its own (the suite above leaves rows behind for the restart check).
+"$pg_bin/createdb" gefi_control_routes
+TEST_CONTROL_DATABASE_URL=postgresql:///gefi_control_routes run_suite postgres-control-register-routes tests/control-register-routes.test.ts

@@ -102,6 +102,7 @@ POSTGRES_FIXTURES = {
     "test-control-records.sh": {
         "postgres-control-records": "tests/control-records.test.ts",
         "postgres-control-records-restart": "tests/control-records-restart.test.ts",
+        "postgres-control-register-routes": "tests/control-register-routes.test.ts",
     },
     "test-deposit-evidence.sh": {
         "postgres-deposit-evidence": "tests/deposit-retention-evidence.test.ts",
@@ -271,6 +272,12 @@ POSTGRES_LIVE_CASES = {
     )),
     "postgres-control-records-restart": (
         "control records after a PostgreSQL restart keeps the open case and the digests of deleted content",),
+    "postgres-control-register-routes": tuple("control register over HTTP on PostgreSQL " + case for case in (
+        "refuses an obligation that does not say it is synthetic, before anything is stored",
+        "runs obligation, applicability, owner, evidence, failed test, exception, case, independent retest and close through the API",
+        "writes a retried request once, refuses a reused key with other content, and needs a key",
+        "shows a reader only the entities a reviewer granted, until the grant ends, and nothing to anyone else",
+    )),
     "postgres-venture-round-pack": tuple(
         f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
         for experiment in ("GF-M31", "GF-M32", "GF-M38")),

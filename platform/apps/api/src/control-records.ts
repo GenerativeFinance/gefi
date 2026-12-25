@@ -1,5 +1,7 @@
-// Stored obligations, controls, tests and remediation cases for one project (#1555). No route calls this yet: a real register needs the
-// reviewed activity and territory scope of #1254. It records reviewers' judgements. It decides no legal applicability and certifies nothing.
+// Stored obligations, controls, tests and remediation cases for one project (#1555), served by control-routes.ts. A real register needs the
+// reviewed activity and territory scope of #1254, which counsel has not reviewed (#2064). Until then only synthetic obligations are accepted:
+// a `fictional-` or `synthetic-` framework, cited at a reserved test domain. It records reviewers' judgements. It decides no legal
+// applicability and certifies nothing.
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { ControlRecordRow, MemoryStore, Repository } from "@gefi/db";
@@ -35,6 +37,12 @@ const READ = ["runs:read", "evidence:read"] as const;
 const WRITE = [...READ, "evidence:write"] as const;
 const REVIEW = [...READ, "results:review"] as const;
 const dayOf = (at: Date) => at.toISOString().slice(0, 10);
+/** RFC 2606 and RFC 6761 names, which can never cite a real rule. */
+const reservedHost = (host: string) => /(^|\.)(example|invalid|test|localhost)$/.test(host) || /(^|\.)example\.(com|net|org)$/.test(host);
+/** Until the scope review of #1254, an obligation must say it is made up, in its framework and in its reference. */
+export function requireSyntheticObligation(obligation: Pick<Obligation, "framework" | "reference">) {
+  if (!/^(fictional|synthetic)-/.test(obligation.framework) || !reservedHost(new URL(obligation.reference).hostname)) throw new Error("control_obligation_not_synthetic");
+}
 
 /** What a test was made against: the current version of every mapped obligation and the control itself, without its next due date. */
 const basisOf = ({ dueOn: _dueOn, ...control }: ControlRecord["definition"], obligations: Register["obligations"]) =>
@@ -162,7 +170,8 @@ export function createControlRecords(repository: Repository, principal: Verified
       cases: past.cases.filter(item => shown.has(item.controlId)).map(item => ({ ...item, overdue: item.state !== "closed" && asOf > item.dueOn })),
       /** Every applicability decision ever made, next to the current gap. */
       decisions: past.decisions.filter(d => grant.entityIds.includes(d.entityId)),
-      limitations: ["These are reviewers' records. They are not a certification, legal advice or a regulator's acceptance."],
+      limitations: ["These are reviewers' records. They are not a certification, legal advice or a regulator's acceptance.",
+        "Only synthetic obligations can be recorded until the entity, activity and territory scope has been reviewed (#1254)."],
     };
   }
 
@@ -200,6 +209,7 @@ export function createControlRecords(repository: Repository, principal: Verified
     recordObligation(projectId: string, key: string, raw: unknown) {
       const given = obligationInput.parse(raw), decided = given["applicability"] !== "unknown";
       const { reviewerId: _reviewer, ...obligation } = Obligation.parse({ ...given, reviewerId: decided ? "reviewer" : null });
+      requireSyntheticObligation(obligation);
       return write(projectId, key, decided ? REVIEW : WRITE, { obligation }, (tx, current) => {
         const { reviewerId: _before, ...before } = current.obligations.get(obligation.id) ?? { reviewerId: null };
         if (canonical(before) === canonical(obligation)) throw new Error("control_unchanged");

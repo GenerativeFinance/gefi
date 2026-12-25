@@ -86,6 +86,13 @@ export function isReportRoute(method: string, path: string) {
     method === "POST" && new RegExp(`${report}(?:/[^/]+/(?:decisions|revisions|withdrawal|copies|questions)|/[^/]+/copies/[^/]+/(?:decisions|revocation))?$|${copies}/[^/]+/(?:openings|acknowledgment)$|^/v1/projects/[^/]+/run-impacts/[^/]+/(?:holds|releases)$|^/v1/projects/[^/]+/report-schedules(?:/[^/]+/(?:versions|due-periods|periods(?:/[^/]+/copies)?))?$`).test(path);
 }
 
+/** The stored control register of one project (#1555). The service checks project grants; the route only keeps support staff out. */
+export function isControlRoute(method: string, path: string) {
+  const register = /^\/v1\/projects\/[^/]+\/control-register/.source;
+  return method === "GET" && new RegExp(`${register}(?:/audit)?$`).test(path) ||
+    method === "POST" && new RegExp(`${register}/(?:obligations|controls|readers/[^/]+|controls/[^/]+/(?:evidence|evidence-withdrawals|tests|exceptions|case-steps))$`).test(path);
+}
+
 /** Project-scoped activation and revocation of one admitted model version capability. */
 export function isModelActivationRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/activations(?:\/[^/]+\/revocations)?$/.test(path);
@@ -164,6 +171,10 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
+  }
+  if (isControlRoute(method, path)) {
+    if (principal.role === "support") throw new AccessError(403, "permission_denied");
+    return;
   }
   if (isReportRoute(method, path)) {
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
