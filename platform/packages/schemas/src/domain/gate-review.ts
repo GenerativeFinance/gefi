@@ -25,6 +25,10 @@ export const P0_GATE_ROWS = [
 ] as const;
 
 export type GateRowId = (typeof P0_GATE_ROWS)[number]["id"];
+/** Who approves the gate (#1258 row 7, decided 23 December 2026). A record can add a role, but it cannot leave one of these out. */
+export const SECURITY_REVIEWER_ROLE = "external security reviewer";
+export const GATE_APPROVER_ROLES = ["founder", SECURITY_REVIEWER_ROLE] as const;
+
 const ROW_IDS = P0_GATE_ROWS.map((row) => row.id) as [GateRowId, ...GateRowId[]];
 
 const Url = z.string().regex(/^https:\/\/\S+$/);
@@ -54,6 +58,8 @@ export const Approval = z.object({
   role: z.string().min(1),
   decision: z.enum(["go", "no-go"]).nullable(),
   date: Day.nullable(),
+  // The security reviewer's written findings, which #1258 row 7 requires with their approval.
+  findings: Url.optional(),
 }).strict();
 
 export const GateReviewRecord = z.object({
@@ -66,7 +72,7 @@ export const GateReviewRecord = z.object({
   }).strict(),
   rows: z.array(GateRow),
   externalTest: z.object({ findings: z.array(Finding) }).strict(),
-  // Roles #1258 decision 7 requires. Empty while that decision is open: the record cannot reach "go".
+  // At least the GATE_APPROVER_ROLES. Records written before that decision hold an empty list and cannot reach "go".
   requiredApproverRoles: z.array(z.string().min(1)),
   approvals: z.array(Approval),
 }).strict();
@@ -116,6 +122,8 @@ export function assessGateReview(raw: unknown, today: string): GateReviewAssessm
   }
 
   if (record.requiredApproverRoles.length === 0) reasons.push("approvers_undecided:#1258");
+  for (const role of GATE_APPROVER_ROLES) if (!record.requiredApproverRoles.includes(role)) reasons.push(`approver_role_missing:${role}`);
+  if (!record.approvals.some((approval) => approval.role === SECURITY_REVIEWER_ROLE && approval.findings)) reasons.push("reviewer_findings_missing");
   for (const role of record.requiredApproverRoles) {
     const decisions = record.approvals.filter((approval) => approval.role === role);
     if (decisions.length !== 1 || decisions[0]!.decision !== "go" || !decisions[0]!.date) reasons.push(`approval_missing:${role}`);

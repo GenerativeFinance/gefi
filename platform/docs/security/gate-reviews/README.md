@@ -46,11 +46,11 @@ A record must be written by the people the gate review names. An AI session, or 
 
   Without these, the reason is `candidate_absent:#1284`.
 - **External test findings.** A finding must be `fixed` with a link, or `accepted` with an owner role and an expiry date that has not passed. An `open` finding keeps the decision "no-go".
-- **Approvers.** The roles come from #1258 decision 7. With an empty list the reason is `approvers_undecided:#1258`. Each required role needs exactly one dated `go`. Any `no-go` keeps the decision "no-go".
+- **Approvers.** A record must list the founder and an external security reviewer (`GATE_APPROVER_ROLES`, #1258 decision 7). A record that leaves one out keeps `approver_role_missing:<role>`, and one with no roles, like the 14 December packet, also keeps `approvers_undecided:#1258`. The reviewer's approval must link their written findings, or the reason is `reviewer_findings_missing`. Each required role needs exactly one dated `go`. Any `no-go` keeps the decision "no-go".
 - **Results.** Results use the `Status` vocabulary in `common.ts`: `not_run`, `blocked`, `failed`, `passed` and `inconclusive`. Nothing upgrades `not_run`, `blocked` or `inconclusive` to `passed`.
 - **Production refusal.** `productionRefusalLifted` is always `false`.
 
-## Approvers
+## Approvers (decided 23 December 2026)
 
 The owner answered #1258 on [23 December 2026](https://github.com/GenerativeFinance/gefi/issues/1258#issuecomment-8008707435):
 
@@ -59,4 +59,5 @@ The owner answered #1258 on [23 December 2026](https://github.com/GenerativeFina
 - **Decision 9.** An external penetration test of staging (web, API and identity) takes place before real data, after an
   internal adversarial review.
 
-No reviewer or tester is named yet, and no test is commissioned. The decision therefore stays no-go.
+No reviewer or tester is named, and no test is commissioned or paid for. An AI session cannot fill either role.
+The decision therefore stays no-go.

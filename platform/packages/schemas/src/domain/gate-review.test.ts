@@ -16,7 +16,7 @@ function complete(): GateReviewRecord {
       candidateRevision: revision, checkedAt: "2027-04-30T12:00:00Z" })),
     externalTest: { findings: [{ id: "F1", severity: "medium", disposition: "fixed", link: "https://example.invalid/fix" }] },
     requiredApproverRoles: ["founder", "external security reviewer"],
-    approvals: [{ role: "founder", decision: "go", date: "2027-05-01" }, { role: "external security reviewer", decision: "go", date: "2027-05-01" }],
+    approvals: [{ role: "founder", decision: "go", date: "2027-05-01" }, { role: "external security reviewer", decision: "go", date: "2027-05-01", findings: "https://example.invalid/findings" }],
   };
 }
 
@@ -54,6 +54,11 @@ describe("P0 gate review (#1287)", () => {
     ["accepted finding with no owner", (r: GateReviewRecord) => { r.externalTest.findings[0]! = { id: "F1", severity: "low", disposition: "accepted", expires: "2027-12-01" }; }, "finding_acceptance_incomplete:F1"],
     ["expired acceptance", (r: GateReviewRecord) => { r.externalTest.findings[0]! = { id: "F1", severity: "low", disposition: "accepted", ownerRole: "founder", expires: "2027-04-01" }; }, "finding_acceptance_expired:F1"],
     ["approver roles undecided", (r: GateReviewRecord) => { r.requiredApproverRoles = []; r.approvals = []; }, "approvers_undecided:#1258"],
+    ["the founder alone", (r: GateReviewRecord) => { r.requiredApproverRoles.pop(); r.approvals.pop(); }, "approver_role_missing:external security reviewer"],
+    ["the reviewer alone", (r: GateReviewRecord) => { r.requiredApproverRoles.shift(); r.approvals.shift(); }, "approver_role_missing:founder"],
+    ["another role in the reviewer's place", (r: GateReviewRecord) => { r.requiredApproverRoles[1] = r.approvals[1]!.role = "second engineer"; }, "approver_role_missing:external security reviewer"],
+    ["no written findings from the reviewer", (r: GateReviewRecord) => { delete r.approvals[1]!.findings; }, "reviewer_findings_missing"],
+    ["findings attached by the founder only", (r: GateReviewRecord) => { delete r.approvals[1]!.findings; r.approvals[0]!.findings = "https://example.invalid/findings"; }, "reviewer_findings_missing"],
     ["one approver missing", (r: GateReviewRecord) => { r.approvals.pop(); }, "approval_missing:external security reviewer"],
     ["one approver says no-go", (r: GateReviewRecord) => { r.approvals[1]!.decision = "no-go"; }, "approver_no_go:external security reviewer"],
     ["review not held", (r: GateReviewRecord) => { r.reviewDate = null; }, "review_not_held"],
