@@ -44,6 +44,23 @@ persistence, independent evidence authenticity, contamination investigation,
 raw solution storage, and the production approval publisher are separately
 operated authorities.
 
+## From a withdrawn source to the scores built on it
+
+`Custody.invalidate` names the solution checkouts behind a leaked fixture. The review and level ledgers do not
+know which of their scores used them. `evidence_links.EvidenceLinks` keeps that record in an authority-owned
+SQLite file.
+
+| Operation | Who | Effect |
+| --- | --- | --- |
+| `bind` | Evaluator | Records what a patch receipt or level observation rests on, once. No source, or a withdrawn one, is refused. |
+| `require_clean` | Anyone | Refuses a score that was never bound, or that rests on something withdrawn. Call it before approval, publication or promotion. |
+| `withdraw` | Revoker | Withdraws checkouts, receipts or observations, and returns every score they reach, through any depth. |
+
+`void_scores` then withdraws those scores from both ledgers, which blocks publication and lowers levels. Both
+steps are safe to repeat. The ledgers do not call this register themselves, so an evaluator who never binds a
+score leaves a gap that only `require_clean` reveals. To roll back, stop using the register; the ledgers work
+without it.
+
 Run from the repository root.
 
 ```sh
