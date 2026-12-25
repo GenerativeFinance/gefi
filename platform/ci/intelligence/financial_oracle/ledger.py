@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from .money import Money, OracleError, convert
+from .money import Money, OracleError, convert, in_range
 
 CONTRACT = "gefi.financial-oracle.ledger.v1"
 TYPES = ("asset", "liability", "equity", "income", "expense")
@@ -43,6 +43,7 @@ class Ledger:
         self.balances: dict[tuple[str, str, int], int] = {}  # (account, currency, scale) -> debit-positive
         self.cash_flows: dict[tuple[str, int], dict[str, int]] = {}
         self.entries = 0
+        self._closed = False
 
     # -- posting ---------------------------------------------------------------------------------
 
@@ -57,7 +58,7 @@ class Ledger:
             if not isinstance(line, tuple) or len(line) != 3:
                 raise OracleError("ENTRY_LINE", "lines")
             account, amount, side = line
-            if account not in self.chart:
+            if not isinstance(account, str) or account not in self.chart:
                 raise OracleError("UNKNOWN_ACCOUNT", str(account))
             if not isinstance(amount, Money) or amount.minor <= 0:
                 raise OracleError("LINE_AMOUNT", account)
@@ -77,6 +78,8 @@ class Ledger:
                 raise OracleError("UNCLASSIFIED_CASH_MOVEMENT", "activity")
         elif activity is not None and activity not in ACTIVITIES:
             raise OracleError("ACTIVITY", "activity")
+        if self._closed:  # the first entry after a close starts a new cash-flow period
+            self.cash_flows, self._closed = {}, False
         for key, signed in staged:
             self.balances[key] = self.balances.get(key, 0) + signed
         for key, value in cash_delta.items():
@@ -111,7 +114,20 @@ class Ledger:
         return t["asset"] == t["liability"] + t["equity"] + t["income"] - t["expense"]
 
     def close_period(self) -> None:
-        """Move income and expense balances to retained earnings, one balanced entry per currency."""
+        """Move income and expense balances to retained earnings, one balanced entry per currency.
+
+        All currencies close or none does. The cash-flow statement keeps showing the closed period until the next entry.
+        """
+        before = dict(self.balances), {k: dict(v) for k, v in self.cash_flows.items()}, self.entries, self._closed
+        try:
+            self._close()
+        except OracleError:
+            self.balances, self.cash_flows, self.entries, self._closed = before
+            raise
+        self._closed = True
+
+    def _close(self) -> None:
+        self._closed = False  # closing entries belong to the period they close
         for (currency, scale) in sorted({(c, s) for (_, c, s) in self.balances}):
             lines = []
             result = 0
@@ -142,23 +158,34 @@ class Ledger:
         books. Returns the translated amounts, the unrealised gain (positive) or loss (negative),
         and one balanced functional-currency adjustment entry for those books. It does not post
         into this multi-currency ledger, whose balances stay in their transaction currencies.
+
+        A carrying amount is required for every open foreign balance; it is never assumed to be
+        zero. An account whose foreign balance is settled still releases the amount it carries.
+        Rounding applies to the signed amount, so ``floor`` and ``ceiling`` keep their direction.
         """
         if self.chart.get(fx_account) not in ("income", "expense"):
             raise OracleError("FX_ACCOUNT", str(fx_account))
-        needed = sorted({c for (a, c, s) in self.balances if a in monetary and c != functional})
+        foreign = {k: v for k, v in sorted(self.balances.items()) if k[0] in monetary and k[1] != functional}
+        needed = sorted({c for (_, c, _), value in foreign.items() if value})
         missing = [c for c in needed if c not in rates]
         if missing:
             raise OracleError("FX_RATE_REQUIRED", ",".join(missing))
-        translated: dict[str, int] = {}
-        for (account, currency, scale), value in sorted(self.balances.items()):
-            if account not in monetary or currency == functional or value == 0:
+        for account in sorted({a for (a, _, _), value in foreign.items() if value}):
+            if account not in carried:
+                raise OracleError("CARRYING_AMOUNT_REQUIRED", account)
+        for account in carried:
+            if account not in {a for a, _, _ in foreign}:
+                raise OracleError("CARRYING_AMOUNT_ACCOUNT", str(account))
+            in_range(carried[account], str(account))
+        translated: dict[str, int] = {account: 0 for account in carried}
+        for (account, currency, scale), value in foreign.items():
+            if value == 0:
                 continue
-            sign = 1 if value > 0 else -1
-            target = convert(Money(currency, scale, abs(value)), functional, functional_scale, rates[currency], rounding).minor * sign
+            target = convert(Money(currency, scale, value), functional, functional_scale, rates[currency], rounding).minor
             translated[account] = translated.get(account, 0) + target
         lines, total = [], 0
         for account, target in sorted(translated.items()):
-            delta = target - carried.get(account, 0)
+            delta = target - carried[account]
             if delta:
                 lines.append((account, Money(functional, functional_scale, abs(delta)), "debit" if delta > 0 else "credit"))
                 total += delta
