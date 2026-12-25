@@ -9,15 +9,16 @@ The code is `review-decisions.ts` and `reviewed-reports.ts` in `platform/package
 - A review binds the run, assumptions, evidence, attachments and scope by digest. Any change to them is a new review.
 - The preparer, a conflicted reviewer, an expired or revoked grant, and a decision on another revision are refused. The refusal is kept in the history.
 - Dissent stays with the result. The policy says whether it blocks use or travels with it.
-- A condition is met only by the approved amount, on time. A different amount or a late event needs reassessment.
+- A condition is met only by the approved amount, on time. A different amount or a late event needs reassessment, and only the reviewer who set the condition can clear that, by deciding again.
 - Revoking a reviewer stops new decisions. Their past decision stays.
 - Reassignment is possible only before a decision, and copies no signature.
 
 ## Reports
 
-- Every figure carries its source field, formula, run digest and caveats.
+- Every figure carries its source field, formula, run digest and caveats. `tables.csv` leaves out the formula and does not say whether the report is a draft; the page and `projection.json` do.
+- The newest review of a run and its assumptions decides, whatever order the reviews arrive in.
 - An unreviewed run, changed assumptions or a second currency keeps the report in draft, with the reasons listed.
-- A section with a missing value shows the reason and no total.
+- A section with a missing value shows the reason and no total. A total that would count a part twice is refused.
 - `projection.json`, `tables.csv` and `report.html` come from the same frozen projection. `verifyPackage` reopens them with only the manifest digest recorded at issue, and draws the tables and page again to compare.
 - An amount in a currency other than the report's is not printed. The row says which currency the source uses.
 - `report.html` is one page with no script and nothing to load. Each note sits under its own figure, table headers repeat on every printed page, and a missing or withheld row is named. Sections with 2 to 24 amounts also get bars; the table before them is the full text alternative.
@@ -29,7 +30,9 @@ The code is `review-decisions.ts` and `reviewed-reports.ts` in `platform/package
 - A copy is a new projection. A withheld row leaves only a count, and its section total is withheld too.
 - Values with too few contributors are withheld even when the policy lists them.
 - The entity's own figure needs no contributor count. A total cannot be called the entity's own when any of its parts has a count. A figure listed without its parts cannot be checked this way, so that label depends on whoever supplies it.
-- A copy is refused when the shown sums give a withheld value away. The check covers declared components only. It does not cover what a recipient already knows, or what several copies reveal together.
+- A copy is refused when the shown sums give a withheld value away, or give the sum or difference of a group of people smaller than the minimum. The check covers declared components only. It adds people across figures, so a person counted in two of them counts twice.
+- It does not cover what a recipient already knows, what several copies reveal together, or what a sign reveals: a total of zero over amounts that cannot be negative shows that every part is zero.
+- `readCopy` trusts the files it is given. The caller checks them with `verifyPackage`.
 - A second person approves the exact copy. Each read checks the recipient, purpose, expiry, revocation, source permission and both approvals again.
 - Copies already downloaded are outside our control. `correctionRecipients` lists who needs a notice.
 
