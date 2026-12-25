@@ -1135,6 +1135,29 @@ export const domainReportRecords = pgTable("domain_report_records", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** One append-only history of obligations and controls per project (#1555). Its rules are triggers in the migration. */
+export const domainControlRecords = pgTable("domain_control_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  subjectId: text("subject_id").notNull(),
+  outcome: text("outcome"),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record"),
+  recordDigest: text("record_digest").notNull(),
+  previousDigest: text("previous_digest"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_control_record_sequence").on(table.organizationId, table.projectId, table.sequence),
+  unique("domain_control_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_control_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** Internal orchestration records for grounded drafts (#188-#192); shared model/run/result envelopes stay unchanged. */
 export const groundedRecords=pgTable("grounded_records",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),modelId:uuid("model_id").notNull().references(()=>models.id),projectId:text("project_id").notNull(),kind:text("kind").notNull(),body:jsonb("body").notNull(),sha256:text("sha256").notNull(),createdBy:uuid("created_by").notNull().references(()=>users.id),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()

@@ -98,6 +98,11 @@ POSTGRES_FIXTURES = {
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
     },
+    # #1555: the stored control register through the restricted application role, then a server restart.
+    "test-control-records.sh": {
+        "postgres-control-records": "tests/control-records.test.ts",
+        "postgres-control-records-restart": "tests/control-records-restart.test.ts",
+    },
     "test-deposit-evidence.sh": {
         "postgres-deposit-evidence": "tests/deposit-retention-evidence.test.ts",
         "postgres-deposit-readback-restart": "tests/deposit-readback-restart.test.ts",
@@ -254,6 +259,17 @@ POSTGRES_LIVE_CASES = {
     )),
     "postgres-institutional-journey-restore": (
         "the institution's case after a database restore keeps the report, the application, the award and the audit events, and still refuses both deliveries",),
+    "postgres-control-records": tuple("control records on PostgreSQL " + case for case in (
+        "keeps unknown, excluded and in-scope obligations apart and leaves partial evidence unresolved",
+        "turns a failed test into a case that closes only after an independent retest",
+        "reopens the case and the test when the policy changes, and still shows the earlier days",
+        "shows a restricted auditor only the granted entities and stops when the grant ends",
+        "writes a retried request once across two processes and refuses a reused key",
+        "refuses a direct writer who skips the rules, edits history or reaches another organization",
+        "lets only the operator role delete content, and keeps every digest",
+    )),
+    "postgres-control-records-restart": (
+        "control records after a PostgreSQL restart keeps the open case and the digests of deleted content",),
     "postgres-venture-round-pack": tuple(
         f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
         for experiment in ("GF-M31", "GF-M32", "GF-M38")),
