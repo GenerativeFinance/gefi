@@ -105,9 +105,15 @@ describe("application package", () => {
 
   it.each([
     [{}, { ceilingMinor: "9999999" }, "above_notice_ceiling"], [{}, { revision: "r2" }, "notice_changed"], [{}, { state: "closed" }, "notice_not_open"], [{}, { deadline: now }, "deadline_passed"], [{}, { currency: "EUR" }, "notice_currency_mismatch"],
-    [{ grantUntil: now }, {}, "reviewer_grant_inactive"], [{ reviewerId: "preparer" }, {}, "approval_not_independent"], [{ decision: "reject" }, {}, "not_approved"], [{ conditions: [{ id: "k", dueAt: now, met: false }] }, {}, "condition_outstanding"], [{ packageDigest: hash("0") }, {}, "approval_for_another_package"],
+    [{ grantUntil: now }, {}, "reviewer_grant_inactive"], [{ at: "2027-03-01T00:00:01Z" }, {}, "reviewer_grant_inactive"], [{ grantFrom: "2027-02-20T00:00:01Z" }, {}, "reviewer_grant_inactive"], [{ reviewerId: "preparer" }, {}, "approval_not_independent"], [{ decision: "reject" }, {}, "not_approved"], [{ conditions: [{ id: "k", dueAt: now, met: false }] }, {}, "condition_outstanding"], [{ packageDigest: hash("0") }, {}, "approval_for_another_package"],
   ])("refuses export with approval %o and notice %o", async (approval, n, reason) => {
     expect(await exportApplication(application(), await approve(application(), approval), notice(n), context)).toEqual({ exported: false, reasons: [reason] });
+  });
+
+  it("refuses two parts with the same id", async () => {
+    const a = application();
+    for (const twice of [{ milestones: [...a.milestones, ...a.milestones] }, { budget: [...a.budget, a.budget[0]!] }, { claims: [...a.claims, a.claims[0]!] }, { attachments: [...a.attachments, a.attachments[0]!] }])
+      await expect(previewApplication({ ...a, ...twice })).rejects.toThrow("ids must be unique");
   });
 
   it("invalidates the approval when any reviewed part changes and hides a project that was lost", async () => {
@@ -134,7 +140,7 @@ describe("source evidence", () => {
 });
 
 describe("submissions", () => {
-  const exports = [{ packageDigest: hash("a"), noticeRevision: "r1" }, { packageDigest: hash("b"), noticeRevision: "r1" }], portals = ["https://portal.example.invalid/apply"];
+  const exportedAt = "2027-03-02T00:00:00Z", exports = [{ packageDigest: hash("a"), noticeRevision: "r1", exportedAt }, { packageDigest: hash("b"), noticeRevision: "r1", exportedAt }], portals = ["https://portal.example.invalid/apply"];
   let events: readonly SubmissionEvent[], n = 0;
   const send = (kind: string, change: object = {}) => { const next = recordSubmission(events, { id: `e${++n}`, kind, actorId: "preparer", recordedAt: "2027-03-05T00:00:00Z", submissionId: "s1", externalReference: "REF-1", evidenceDigest: hash("e"), occurredAt: "2027-03-02T10:00:00Z", sourceTimeZone: "America/New_York", ...change }, exports, portals); events = next.events; return next.result; };
   const state = (change = {}) => send("submission_stated", { packageDigest: hash("a"), noticeRevision: "r1", replaces: null, ...change });
@@ -158,10 +164,21 @@ describe("submissions", () => {
     expect(view()).toMatchObject({ state: "discrepancy", next: "preparer" });
     expect([acknowledge(), acknowledge({ evidenceDigest: hash("7") })]).toEqual(["receipt_already_recorded", "recorded"]);
     expect(view().state).toBe("acknowledged");
+    // A receipt that contradicts the acknowledged one has to be settled before an award.
+    expect([acknowledge({ evidenceDigest: hash("8"), packageDigest: hash("b") }), acknowledge({ evidenceDigest: hash("8"), packageDigest: hash("b"), matches: false, discrepancy: "Another package" }), award()]).toEqual(["check_inconsistent", "recorded", "not_allowed_from_discrepancy"]);
+    expect(view()).toMatchObject({ state: "discrepancy", lateReceipt: false });
+  });
+
+  it("checks when and where a submission was made", () => {
+    start();
+    expect([state({ occurredAt: "2027-03-01T23:59:59Z" }), state({ noticeRevision: "r2" })]).toEqual(["submitted_before_export", "package_not_exported"]);
+    expect(() => state({ sourceTimeZone: "Not/AZone" })).toThrow("unknown time zone");
+    expect(state({ occurredAt: exportedAt })).toBe("recorded");
   });
 
   it("records one award, apart from the request and from cash", () => {
     start(); state(); acknowledge();
+    expect(award({ externalReference: "REF-2" })).toBe("reference_mismatch");
     expect([award(), award(), send("declined")]).toEqual(["recorded", "not_allowed_from_conditional_award", "not_allowed_from_conditional_award"]);
     expect(view()).toMatchObject({ state: "conditional_award", award: { currency: "USD", minor: "8000000", restrictions: ["Research only"] }, cashAvailableChangeMinor: "0", next: "finance_owner" });
     expect(amend()).toBe("recorded");
@@ -178,6 +195,13 @@ describe("submissions", () => {
     expect(send("returned_for_changes")).toBe("recorded");
     expect([again({ packageDigest: hash("a") }), state({ submissionId: "s2" }), again(), again({ submissionId: "s3" })]).toEqual(["resubmission_unchanged", "package_already_submitted", "recorded", "already_resubmitted"]);
     expect([view("s1").state, view("s2").state]).toEqual(["returned_for_changes", "submission_stated"]);
+  });
+
+  it("does not let a second, unlinked submission hide the first", () => {
+    start(); state(); acknowledge(); award();
+    expect(state({ submissionId: "s2", packageDigest: hash("b") })).toBe("earlier_submission_not_named");
+    start(); state(); acknowledge(); send("returned_for_changes");
+    expect(state({ submissionId: "s2", packageDigest: hash("b") })).toBe("earlier_submission_not_named");
   });
 
   it("keeps a late receipt from reviving a withdrawal", () => {

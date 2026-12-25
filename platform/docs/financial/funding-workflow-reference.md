@@ -21,7 +21,7 @@ The code is `funding-workflow.ts` and `funding-lifecycle.ts` in `platform/packag
 
 ## Source evidence
 
-- An application names the digest of one funding-gap calculation (#1568). Export recomputes that digest from the stored output.
+- An application names the digest of one funding-gap calculation (#1568). Export recomputes that digest from the output it is given. That shows the file has not changed since its digest was made. It does not show that GeFi made the calculation, so the reviewer has to check the amounts against the source runs.
 - The calculation must be for the same project and currency, and both of its source runs must still be approved. A corrected run, or one whose approval was withdrawn, stops the export.
 - `gapCoverage` compares the request with the gap. Money expected on or after the breach day leaves the whole gap open. It says nothing about whether an award is likely.
 - The tests read the output of the Python calculation, and a Python test reproduces that file.
@@ -40,15 +40,17 @@ The code is `funding-workflow.ts` and `funding-lifecycle.ts` in `platform/packag
 ## Submissions
 
 - A portal visit, an export, a stated submission and an independently checked acknowledgment are four different records.
-- A resubmission is a separately reviewed package, linked to one that was returned.
+- A resubmission is a separately reviewed package, linked to one that was returned. A second submission that names no earlier one is refused.
+- A submission cannot be dated before its export. One dated after the notice deadline is accepted without a mark, because a funder may allow it.
 - One award is recorded. A contradictory amount becomes a dispute for a reviewer, and the first documented amount stays.
-- A late receipt is kept and does not revive a withdrawn application.
+- A receipt that contradicts an acknowledged one reopens the discrepancy. A late receipt is kept and does not revive a withdrawn application.
 
 ## After an award
 
-- Each obligation cites a clause of the accepted terms. Every milestone in the submitted package needs one.
+- Each obligation cites a clause of the accepted terms. Every milestone in the submitted package needs one, due no later than the package promised.
+- Each obligation names the time zone in which its due day ends.
 - An obligation is met when all its evidence is present and its reviewer, who is not its owner, accepts it. Corrected or withdrawn evidence cancels that acceptance.
-- Only a document from the funder moves a date or waives a duty. Late evidence stays marked late.
+- Only a document from the funder moves a date or waives a duty. Accepted late evidence stays marked late, even if it is recorded again with an earlier day.
 - Meeting an obligation records no payment. Spending and receipts stay in the merged award reconciliation (#1573).
 
 ## Not done

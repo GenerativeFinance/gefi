@@ -30,7 +30,7 @@ describe("stage", () => {
 
 describe("obligations", () => {
   const terms = hash("f"), preview = { milestones: [{ id: "m1", dueOn: "2027-09-01" }] };
-  const milestone = { id: "o1", submissionId: "s1", termsDigest: terms, clause: "Deliver the pilot study", kind: "milestone", milestoneId: "m1", dueOn: "2027-09-01", ownerId: "owner", reviewerId: "reviewer", requiredEvidence: ["report", "data"] } as AwardObligation;
+  const milestone = { id: "o1", submissionId: "s1", termsDigest: terms, clause: "Deliver the pilot study", kind: "milestone", milestoneId: "m1", dueOn: "2027-09-01", timeZone: "America/New_York", ownerId: "owner", reviewerId: "reviewer", requiredEvidence: ["report", "data"] } as AwardObligation;
   const report = { ...milestone, id: "o2", kind: "report", milestoneId: null, clause: "Financial report", dueOn: "2027-08-01", requiredEvidence: ["statement"] } as AwardObligation;
   const all = [milestone, report], check = (rows: object[], award = view("confirmed_award"), accepted: string | null = terms, id = "s1") => checkObligations(rows, id, award, accepted, preview);
 
@@ -39,15 +39,16 @@ describe("obligations", () => {
     expect([check(all, view("acknowledged")), check(all, view("award_disputed")), check(all, view("confirmed_award"), terms, "s2")]).toEqual([["award_not_on_record"], ["award_not_on_record"], ["award_not_on_record"]]);
     expect(check(all, view("conditional_award"), null)).toEqual(["terms_not_accepted"]);
     expect(check([report])).toEqual(["milestone_untracked:m1"]);
+    expect([check([{ ...milestone, dueOn: "2027-09-02" }]), check([{ ...milestone, dueOn: "2027-08-31" }])]).toEqual([["later_than_promised:o1"], []]);
     expect(check([{ ...milestone, termsDigest: hash("0") }, { ...milestone, submissionId: "s9", milestoneId: "m9" }])).toEqual(["milestone_unknown:o1", "obligation_duplicate", "obligation_for_another_award:o1", "terms_changed:o1"]);
-    for (const wrong of [{ reviewerId: "owner" }, { milestoneId: null }, { requiredEvidence: ["a", "a"] }]) expect(() => check([{ ...milestone, ...wrong }])).toThrow();
+    for (const wrong of [{ reviewerId: "owner" }, { milestoneId: null }, { requiredEvidence: ["a", "a"] }, { timeZone: "Not/AZone" }]) expect(() => check([{ ...milestone, ...wrong }])).toThrow();
   });
 
   let events: readonly ObligationEvent[] = [], n = 0;
   const send = (kind: string, on: string, change: object = {}) => { const next = recordObligation(all, events, { id: `e${++n}`, obligationId: "o1", actorId: kind === "review" ? "reviewer" : "owner", on, kind, ...change }); events = next.events; return next.result; };
   const add = (evidenceId: string, on: string, change: object = {}) => send("evidence", on, { evidenceId, sha256: hash("a"), occurredOn: on, ...change });
   const decide = (on: string, decision = "accept", change: object = {}) => send("review", on, { decision, reason: "Read", ...change });
-  const states = (today: string) => Object.fromEntries(obligationStates(all, events, today).map(s => [s.obligationId, s.state]));
+  const states = (today: string) => Object.fromEntries(obligationStates(all, events, `${today}T17:00:00Z`).map(s => [s.obligationId, s.state]));
 
   it("is met only by complete evidence that somebody else accepted", () => {
     events = [];
@@ -62,9 +63,25 @@ describe("obligations", () => {
     expect(add("data", "2027-08-25", { sha256: hash("b") })).toBe("recorded");
     expect(states("2027-08-26").o1).toBe("in_review");
     expect([decide("2027-08-27"), send("evidence_withdrawn", "2027-08-28", { evidenceId: "report", reason: "Wrong file" }), send("evidence_withdrawn", "2027-08-28", { evidenceId: "report", reason: "Again" })]).toEqual(["recorded", "recorded", "evidence_unknown"]);
-    expect(obligationStates(all, events, "2027-08-29").find(s => s.obligationId === "o1")).toMatchObject({ state: "open", missing: ["report"] });
+    expect(obligationStates(all, events, "2027-08-29T17:00:00Z").find(s => s.obligationId === "o1")).toMatchObject({ state: "open", missing: ["report"] });
     expect(events.filter(e => e.kind === "review")).toHaveLength(2);
     expect([add("report", "2027-09-05"), decide("2027-09-06"), states("2027-09-07").o1]).toEqual(["recorded", "recorded", "met_late"]);
+  });
+
+  it("keeps accepted late evidence late, unless the funder extends the date", () => {
+    expect([add("report", "2027-09-08", { occurredOn: "2027-08-30" }), decide("2027-09-09"), states("2027-09-10").o1]).toEqual(["recorded", "recorded", "met_late"]);
+    expect([send("extension", "2027-09-10", { dueOn: "2027-09-05", funderEvidenceDigest: hash("d") }), states("2027-09-10").o1]).toEqual(["recorded", "met"]);
+  });
+
+  it("counts the due day where the obligation says", () => {
+    const at = (timeZone: string, now: string) => obligationStates([{ ...report, timeZone }], [], now)[0]!.state;
+    // 1 August, 21:00 in New York is already 2 August in UTC. 2 August, 08:00 in Auckland is still 1 August in UTC.
+    expect([at("America/New_York", "2027-08-02T01:00:00Z"), at("UTC", "2027-08-02T01:00:00Z"), at("Pacific/Auckland", "2027-08-01T20:00:00Z"), at("UTC", "2027-08-01T20:00:00Z")]).toEqual(["open", "overdue", "overdue", "open"]);
+  });
+
+  it("does not let a person who supplied evidence review it", () => {
+    const handedOver = [{ ...report, reviewerId: "owner", ownerId: "successor" }], one = recordObligation([report], [], { id: "x1", obligationId: "o2", actorId: "owner", on: "2027-07-01", kind: "evidence", evidenceId: "statement", sha256: hash("a"), occurredOn: "2027-07-01" });
+    expect(recordObligation(handedOver, one.events, { id: "x2", obligationId: "o2", actorId: "owner", on: "2027-07-02", kind: "review", decision: "accept", reason: "Read" }).result).toBe("review_not_independent");
   });
 
   it("moves a date or waives a duty only with the funder's document, and keeps retries single", () => {
