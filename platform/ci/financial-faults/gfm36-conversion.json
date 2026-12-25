@@ -1,0 +1,416 @@
+{
+  "model": "GF-M36",
+  "module": "gefi_quant/conversion.py",
+  "producerVersion": "conversion-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "conversion.py",
+      "old": "        base == 0\n        or ",
+      "new": "        base == 0\n        or ",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "base-zero",
+      "rule": "there are shares before the round",
+      "file": "conversion.py",
+      "old": "        base == 0\n        or ",
+      "new": "        ",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_shares_and_price_are_above_zero"
+      ]
+    },
+    {
+      "id": "price-zero",
+      "rule": "a price is above zero",
+      "file": "conversion.py",
+      "old": "    if not numerator or not denominator:",
+      "new": "    if not denominator:",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_shares_and_price_are_above_zero"
+      ]
+    },
+    {
+      "id": "instrument-limit",
+      "rule": "there are at most 10 instruments",
+      "file": "conversion.py",
+      "old": "<= len(config[\"instruments\"]) <= 10",
+      "new": "<= len(config[\"instruments\"]) <= 11",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_number_of_instruments"
+      ]
+    },
+    {
+      "id": "instrument-twice",
+      "rule": "an instrument appears once",
+      "file": "conversion.py",
+      "old": "            raise NumericalError(\"DUPLICATE_INSTRUMENT\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_number_of_instruments"
+      ]
+    },
+    {
+      "id": "before-issue",
+      "rule": "an instrument converts after it is issued",
+      "file": "conversion.py",
+      "old": "            raise NumericalError(\"CONVERSION_DATE_ORDER\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_dates"
+      ]
+    },
+    {
+      "id": "issue-day",
+      "rule": "an instrument can convert on the day it is issued",
+      "file": "conversion.py",
+      "old": "        if conversion < issued:",
+      "new": "        if conversion <= issued:",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_dates"
+      ]
+    },
+    {
+      "id": "principal-zero",
+      "rule": "an instrument has an amount",
+      "file": "conversion.py",
+      "old": "        if principal == 0:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_amounts_and_terms"
+      ]
+    },
+    {
+      "id": "cap-zero",
+      "rule": "a cap is above zero",
+      "file": "conversion.py",
+      "old": "        if cap == 0:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_amounts_and_terms"
+      ]
+    },
+    {
+      "id": "minimum-round",
+      "rule": "the round must be large enough",
+      "file": "conversion.py",
+      "old": "            raise NumericalError(\"QUALIFIED_FINANCING_NOT_MET\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_circular_singular_and_missing_clauses_block",
+        "test_conversion_scenarios.ConversionScenarioTests.test_blocked_primary_leaves_deltas_unavailable",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes",
+        "test_conversion_settlement.ConversionSettlementTests.test_missing_policy_and_slice1_outcomes_block_settlement",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "minimum-boundary",
+      "rule": "a round of exactly the minimum counts",
+      "file": "conversion.py",
+      "old": "        if investment < _nonnegative(",
+      "new": "        if investment <= _nonnegative(",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_blocked_primary_leaves_deltas_unavailable",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "rule-unknown",
+      "rule": "only the known conversion rule is used",
+      "file": "conversion.py",
+      "old": "            raise NumericalError(\"UNRESOLVED_CONVERSION_CLAUSE\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_conversion_settlement.ConversionSettlementTests.test_missing_policy_and_slice1_outcomes_block_settlement"
+      ]
+    },
+    {
+      "id": "safe-interest",
+      "rule": "a SAFE has no interest",
+      "file": "conversion.py",
+      "old": "                raise NumericalError(\"UNRESOLVED_SAFE_CLAUSE\", identity)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_circular_singular_and_missing_clauses_block",
+        "test_conversion_scenarios.ConversionScenarioTests.test_invalid_scenarios_raise_specific_codes"
+      ]
+    },
+    {
+      "id": "note-treatment",
+      "rule": "a note states how interest converts",
+      "file": "conversion.py",
+      "old": "                raise NumericalError(\"UNRESOLVED_NOTE_CLAUSE\", identity)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_amounts_and_terms"
+      ]
+    },
+    {
+      "id": "after-maturity",
+      "rule": "a note converts by its end date",
+      "file": "conversion.py",
+      "old": "                raise NumericalError(\"MATURITY_CONVERSION_TERMS_REQUIRED\", identity)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_conversion_scenarios.ConversionScenarioTests.test_day_count_and_maturity_readings_of_a_note",
+        "test_deal_limits.ConversionLimits.test_dates"
+      ]
+    },
+    {
+      "id": "maturity-day",
+      "rule": "a note can convert on its end date",
+      "file": "conversion.py",
+      "old": "if conversion > maturity or",
+      "new": "if conversion >= maturity or",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_dates"
+      ]
+    },
+    {
+      "id": "interest-lost",
+      "rule": "interest converts too",
+      "file": "conversion.py",
+      "old": "checked(principal + interest)",
+      "new": "checked(principal)",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_day_count_and_maturity_readings_of_a_note",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "interest-to-maturity",
+      "rule": "interest runs until conversion",
+      "file": "conversion.py",
+      "old": "issued.isoformat(), conversion.isoformat()",
+      "new": "issued.isoformat(), maturity.isoformat()",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion.ConversionTests.test_note_zero_interest_and_leap_day",
+        "test_conversion_scenarios.ConversionScenarioTests.test_day_count_and_maturity_readings_of_a_note",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "policy-unknown",
+      "rule": "the share count to use is stated",
+      "file": "conversion.py",
+      "old": "            raise NumericalError(\"UNRESOLVED_CAPITALIZATION_OR_CUSTOM_CYCLE\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_circular_singular_and_missing_clauses_block",
+        "test_conversion_scenarios.ConversionScenarioTests.test_partial_reinterpretation_blocks_and_is_counted",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "discount-ignored",
+      "rule": "a discount lowers the price",
+      "file": "conversion.py",
+      "old": "round_price * Fraction(1_000_000 - discount, 1_000_000)",
+      "new": "round_price",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes",
+        "test_conversion_settlement.ConversionSettlementTests.test_cap_versus_discount_switch_settles_at_binding_price",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "higher-price",
+      "rule": "the lower price is used",
+      "file": "conversion.py",
+      "old": "            min(discounted, fixed_cap_price)\n",
+      "new": "            max(discounted, fixed_cap_price)\n",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_blocked_primary_leaves_deltas_unavailable",
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario",
+        "test_conversion_scenarios.ConversionScenarioTests.test_identical_alternative_is_still_reported_separately",
+        "test_conversion_scenarios.ConversionScenarioTests.test_partial_reinterpretation_blocks_and_is_counted",
+        "test_conversion_scenarios.ConversionScenarioTests.test_pre_versus_post_reading_moves_simultaneous_instrument",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reconciliation_and_share_residual_recomputed_per_run",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes",
+        "test_conversion_settlement.ConversionSettlementTests.test_block_fractional_lists_units_and_allows_whole_results",
+        "test_conversion_settlement.ConversionSettlementTests.test_cap_versus_discount_switch_settles_at_binding_price",
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_in_lieu_rounds_half_even_with_explicit_residual",
+        "test_conversion_settlement.ConversionSettlementTests.test_cash_only_unit_is_retained_without_issuance_event",
+        "test_conversion_settlement.ConversionSettlementTests.test_invalid_inputs_raise_specific_codes",
+        "test_conversion_settlement.ConversionSettlementTests.test_missing_policy_and_slice1_outcomes_block_settlement",
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_aggregation_changes_whole_share_count",
+        "test_conversion_settlement.ConversionSettlementTests.test_per_holder_different_prices_are_separate_units_and_ownership_deltas",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute",
+        "test_deal_limits.ConversionLimits.test_dates",
+        "test_deal_limits.ConversionLimits.test_number_of_instruments"
+      ]
+    },
+    {
+      "id": "post-as-pre",
+      "rule": "a post-money cap counts all conversions",
+      "file": "conversion.py",
+      "old": "                Fraction(r[\"_cap\"], base + total)\n                if r[\"_post\"]",
+      "new": "                Fraction(r[\"_cap\"], base)\n                if r[\"_post\"]",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_pre_versus_post_reading_moves_simultaneous_instrument",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes",
+        "test_conversion_settlement.ConversionSettlementTests.test_post_money_safe_settlement",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "alpha-boundary",
+      "rule": "converted holders cannot own everything",
+      "file": "conversion.py",
+      "old": "        if alpha >= 1:",
+      "new": "        if alpha > 1:",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_holders_cannot_convert_into_the_whole_company"
+      ]
+    },
+    {
+      "id": "invalid-kept",
+      "rule": "a guess that does not fit is dropped",
+      "file": "conversion.py",
+      "old": "                valid = False\n                break",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_partial_reinterpretation_blocks_and_is_counted",
+        "test_conversion_scenarios.ConversionScenarioTests.test_pre_versus_post_reading_moves_simultaneous_instrument",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes",
+        "test_conversion_settlement.ConversionSettlementTests.test_post_money_safe_settlement",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "many-solutions",
+      "rule": "there must be exactly one answer",
+      "file": "conversion.py",
+      "old": "    if len(candidates) != 1:",
+      "new": "    if len(candidates) < 1:",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the shares each instrument gets are the larger of a constant and a line in the total, so the total has at most one solution while the active caps take up less than the whole company, and other cases are skipped. 329,751 random cases gave none or one. Acceptance is the owner's decision"
+    },
+    {
+      "id": "new-shares-lost",
+      "rule": "new money adds shares",
+      "file": "conversion.py",
+      "old": "final_denominator = base + total + new_shares",
+      "new": "final_denominator = base + total",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_blocked_primary_leaves_deltas_unavailable",
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario",
+        "test_conversion_scenarios.ConversionScenarioTests.test_day_count_and_maturity_readings_of_a_note",
+        "test_conversion_scenarios.ConversionScenarioTests.test_pre_versus_post_reading_moves_simultaneous_instrument",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reconciliation_and_share_residual_recomputed_per_run",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "binding-tie",
+      "rule": "a tie is shown as a tie",
+      "file": "conversion.py",
+      "old": "\"cap_discount_tie\"",
+      "new": "\"cap\"",
+      "expectedFailingTests": [
+        "test_deal_limits.ConversionLimits.test_a_cap_equal_to_the_round_price_is_a_tie"
+      ]
+    },
+    {
+      "id": "binding-cap",
+      "rule": "a binding cap is shown",
+      "file": "conversion.py",
+      "old": "price < row[\"_discounted\"]",
+      "new": "price > row[\"_discounted\"]",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes",
+        "test_conversion_settlement.ConversionSettlementTests.test_cap_versus_discount_switch_settles_at_binding_price",
+        "test_conversion_settlement.ConversionSettlementTests.test_versioned_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "ownership-before",
+      "rule": "ownership is after the round",
+      "file": "conversion.py",
+      "old": "ratio(shares / final_denominator)",
+      "new": "ratio(shares / (base + total))",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_blocked_primary_leaves_deltas_unavailable",
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario",
+        "test_conversion_scenarios.ConversionScenarioTests.test_day_count_and_maturity_readings_of_a_note",
+        "test_conversion_scenarios.ConversionScenarioTests.test_pre_versus_post_reading_moves_simultaneous_instrument",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reconciliation_and_share_residual_recomputed_per_run",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "base-ownership",
+      "rule": "the first holders are diluted by the round",
+      "file": "conversion.py",
+      "old": "ratio(Fraction(base) / final_denominator)",
+      "new": "ratio(Fraction(base) / (base + total))",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario",
+        "test_conversion_scenarios.ConversionScenarioTests.test_pre_versus_post_reading_moves_simultaneous_instrument",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reconciliation_and_share_residual_recomputed_per_run",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    },
+    {
+      "id": "new-ownership",
+      "rule": "new money owns a share of everything",
+      "file": "conversion.py",
+      "old": "ratio(new_shares / final_denominator)",
+      "new": "ratio(new_shares / (base + new_shares))",
+      "expectedFailingTests": [
+        "test_conversion.ConversionTests.test_hand_conversion_prices_and_simultaneous_denominators",
+        "test_conversion_scenarios.ConversionScenarioTests.test_cap_versus_discount_switch_is_a_separate_divergent_scenario",
+        "test_conversion_scenarios.ConversionScenarioTests.test_pre_versus_post_reading_moves_simultaneous_instrument",
+        "test_conversion_scenarios.ConversionScenarioTests.test_reference_study_spec_executes"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "base-zero",
+      "price-zero",
+      "instrument-limit",
+      "instrument-twice",
+      "before-issue",
+      "issue-day",
+      "principal-zero",
+      "cap-zero",
+      "note-treatment",
+      "maturity-day",
+      "alpha-boundary",
+      "many-solutions",
+      "binding-tie"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_deal_limits",
+      "test_conversion",
+      "test_conversion_scenarios",
+      "test_conversion_settlement",
+      "test_recapitalization_equity_rounds"
+    ]
+  }
+}
