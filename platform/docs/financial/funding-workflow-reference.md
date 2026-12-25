@@ -67,7 +67,7 @@ pnpm exec vitest run src/domain/funding-workflow.test.ts src/domain/funding-life
 
 ## Stored applications
 
-`apps/api/src/funding-records.ts` keeps each application as one append-only history in `domain_funding_records` (migration 0045). It stores the package and its funding-gap calculation, the notice check, the review, the export, the manual submission records and the award obligations. No route calls it, so no user can reach it yet.
+`apps/api/src/funding-records.ts` keeps each application as one append-only history in `domain_funding_records` (migration 0048). It stores the package and its funding-gap calculation, the notice check, the review, the export, the manual submission records and the award obligations. No route calls it, so no user can reach it yet.
 
 - **Rules:** the service applies the reference functions above. The database repeats the ones a direct writer could skip: the order of the history, an independent reviewer, and an approved package before an export.
 - **People:** the server sets the actor and the time. Reading needs `runs:read` and `evidence:read`; writing adds `evidence:write`; reviewing needs `results:review` instead. No new permission was added.

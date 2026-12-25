@@ -258,6 +258,11 @@ class Binding(unittest.TestCase):
 
 
 class Digest(unittest.TestCase):
+    def test_stream_collects_a_body_at_the_byte_limit(self):
+        policy = c.Policy(REPO, download_hosts=HOSTS, max_archive_bytes=len(GOOD))
+        result, _ = run(fake=Fake(headers={"Content-Length": str(len(GOOD))}), policy=policy)
+        self.assertEqual((result["status"], result["bytes"]), ("collected", len(GOOD)))
+
     def test_mismatch_is_quarantined_and_not_opened(self):
         tampered = archive({"lanes/python.json": '{"lane": "python", "status": "failed"}'})
         ledger = c.Ledger()

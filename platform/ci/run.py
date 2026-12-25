@@ -30,6 +30,11 @@ POSTGRES_FIXTURES = {
         "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-browser-sessions": "tests/browser-sessions.test.ts",
         "postgres-audit-scope": "tests/audit-scope.test.ts",
+        "postgres-audit-chain": "tests/audit-chain.test.ts",
+        "postgres-project-administration": "tests/project-administration.test.ts",
+        "postgres-member-administration": "tests/member-administration.test.ts",
+        "postgres-job-dispatch": "tests/job-dispatch.test.ts",
+        "postgres-output-store": "tests/output-store.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
@@ -41,6 +46,7 @@ POSTGRES_FIXTURES = {
         "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
+        "postgres-spend-cap": "tests/spend-cap.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
         "postgres-migration-order": "tests/migration-order.test.ts",
         "postgres-restore": "src/restore.test.ts",
@@ -102,6 +108,17 @@ POSTGRES_FIXTURES = {
     "test-model-scenario-idempotency.sh": {
         "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
     },
+    "test-project-evidence.sh": {
+        "postgres-basel-project-policy": "tests/basel-project-policy.test.ts",
+        "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
+        "postgres-debt-runtime-boundary": "tests/debt-runtime-boundary.test.ts",
+        "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
+        "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
+        "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
+        "postgres-renewable-run-boundary": "tests/renewable-run-boundary.test.ts",
+        "postgres-reserving-interval-evidence": "tests/reserving-interval-evidence.test.ts",
+        "postgres-securitization-run-binding": "tests/securitization-run-binding.test.ts",
+    },
     # #1279: the venture round pack through the project API, each run reproduced from its stored bundle.
     "test-venture-round-pack.sh": {
         "postgres-venture-round-pack": "tests/venture-round-pack.test.ts",
@@ -109,7 +126,7 @@ POSTGRES_FIXTURES = {
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
-    "postgres-audit-scope",
+    "postgres-audit-scope", "postgres-audit-chain",
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb", "postgres-run-lineage",
@@ -146,6 +163,10 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-recovery-driver": (
+        "recovery driver as the operator role dumps and restores every organisation without superuser rights and leaves "
+        "the application role confined",
+    ),
     "postgres-route-authorization": (
         "route inventory and two-tenant authorization against PostgreSQL runs the default route matrix as the fixture superuser",
     ),
@@ -158,6 +179,45 @@ POSTGRES_LIVE_CASES = {
         "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
+    ),
+    "postgres-basel-project-policy": (
+        "binds the computed model, permitted pack snapshot and currency in a scoped result, then enforces "
+        "revocation",
+    ),
+    "postgres-credit-project-evidence": (
+        "reopens both retained outcomes through authenticated project evidence and receipt routes",
+    ),
+    "postgres-debt-runtime-boundary": (
+        "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
+    ),
+    "postgres-ecl-project-readback": (
+        "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
+    ),
+    "postgres-fund-cash": (
+        "activated valuation runs in PostgreSQL GF-M39 adopts actual producer evidence, executes with receipt, "
+        "and enforces scope",
+        # #1231: a stored run stops being served as soon as its reader loses access.
+        "activated valuation runs in PostgreSQL #1231 SR-01: removing the membership denies every stored-run "
+        "read on the next request, and re-adding restores it",
+        "activated valuation runs in PostgreSQL #1231 SR-02: revoking the project grant denies every stored-run "
+        "read without disclosure, and restoring it serves them",
+        "activated valuation runs in PostgreSQL #1231 SR-03: after a tenant switch, the same person sees nothing "
+        "of workspace A's stored run in workspace B",
+        "activated valuation runs in PostgreSQL #1231 SR-04: an identity with no membership in the organization "
+        "is denied every stored-run read",
+    ),
+    "postgres-liquidity-project-execution": (
+        "refuses new liquidity attempts with a current project snapshot through the configured valuation API",
+    ),
+    "postgres-renewable-run-boundary": (
+        "records exact authorized project-route refusals without minting a renewable attempt or receipt",
+    ),
+    "postgres-reserving-interval-evidence": (
+        "Supplemental GF-M92 project evidence serves the exact failed replay with its candidate version under "
+        "live project authorization",
+    ),
+    "postgres-securitization-run-binding": (
+        "retains exact selection/input on the real project refusal path without fabricating a project attempt",
     ),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
@@ -510,6 +570,7 @@ def postgres_checks():
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         env.setdefault("TEST_RECAP_PYTHON", sys.executable)
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
+        env.setdefault("TEST_PROJECT_EVIDENCE_PYTHON", sys.executable)
         env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
@@ -554,7 +615,7 @@ def typescript():
     # assertion that was the first failure of most failed TypeScript jobs. Every later check still runs and is counted.
     checks = [web_check()]
     # Do not invoke workspace placeholder test scripts. Each suite must collect.
-    for package in ("schemas", "db", "api", "calc", "ai-tools"):
+    for package in ("schemas", "audit-events", "db", "api", "calc", "ai-tools"):
         with tempfile.TemporaryDirectory(prefix="gefi-vitest-") as directory:
             output = Path(directory) / "result.json"
             command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]
@@ -681,6 +742,9 @@ def python_tests():
         # basel-rwa-1.0.1, kyb-graph-1.1.0 and fraud-graph-transaction-1.0.0 declarations held to their builder and producers. They need the CI jsonschema environment and import builders and helpers from tests/.
         ("python-s11-version-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_s11_version_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        # The GF-M51, GF-M52, GF-M55 and GF-M62 1.1.0 declarations held to their builder and producers. They need the CI jsonschema environment and import the builder from tests/.
+        ("python-owner-decision-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_owner_decision_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),

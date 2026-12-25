@@ -1,6 +1,7 @@
 // Stored funding applications (#1569-#1573): package, notice check, independent review, export, manual submission records
 // and award obligations. No route calls this yet. It never contacts a funder, submits, pays or changes cash.
 import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { FundingRecordRow, MemoryStore, Repository } from "@gefi/db";
 import { digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
 import { AwardObligation, checkObligations, fundingStage, gapProblems, obligationStates, recordObligation, type ObligationEvent } from "@gefi/schemas/domain/funding-lifecycle";
@@ -110,7 +111,7 @@ export function createFundingRecords(repository: Repository, principal: Verified
     const rows = history(tx.state, projectId, applicationId), last = rows.at(-1);
     const base = { projectId, applicationId, sequence: rows.length + 1, kind: entry.kind, actorId: tx.actor.userId, record: entry.record, previousDigest: last?.recordDigest ?? null, createdAt: tx.now };
     tx.state.fundingRecords.push({ id: randomUUID(), organizationId, ...base, recordDigest: await recordDigest(base), packageDigest: entry.packageDigest ?? null, decision: entry.decision ?? null, idempotencyKey: key, inputHash });
-    tx.state.auditEvents.push({ id: randomUUID(), organizationId, actorId: tx.actor.userId, kind: `funding.${entry.kind}.recorded`, subjectType: "funding_application", subjectId: applicationId,
+    appendAuditEvent(tx.state, { organizationId, actorId: tx.actor.userId, kind: `funding.${entry.kind}.recorded`, subjectType: "funding_application", subjectId: applicationId,
       payload: { projectId, sequence: base.sequence, ...(entry.packageDigest ? { packageDigest: entry.packageDigest } : {}), ...(entry.decision ? { decision: entry.decision } : {}) }, createdAt: tx.now });
   }
 
