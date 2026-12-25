@@ -243,7 +243,7 @@ if (url) describe("forced row-level security through the restricted application 
     expect(await unprotectedTables(admin)).toEqual([]);
     const counted = await admin`select count(*)::int as n from pg_class c join pg_namespace n on n.oid=c.relnamespace
       where n.nspname='public' and c.relforcerowsecurity`;
-    expect(counted[0]!.n).toBe(75);
+    expect(counted[0]!.n).toBe(86);
   });
 
   it("the catalogue test fails for a table added without a policy", async () => {
@@ -263,7 +263,11 @@ if (url) describe("forced row-level security through the restricted application 
     const withOrg = await admin`select table_name from information_schema.columns where table_schema='public' and column_name='organization_id' and table_name in ${admin(derived)}`;
     expect(withOrg).toEqual([]);
     const restrictive = await admin`select tablename, cmd from pg_policies where schemaname='public' and permissive='RESTRICTIVE' order by tablename, cmd`;
-    expect(restrictive).toEqual(RLS_PROVISIONING_ONLY_TABLES.flatMap(tablename => [{ tablename, cmd: "DELETE" }, { tablename, cmd: "INSERT" }]));
+    expect(restrictive).toEqual([
+      // #1547: holdout labels are readable only after a committed exposure record.
+      { tablename: "domain_holdout_labels", cmd: "SELECT" },
+      ...RLS_PROVISIONING_ONLY_TABLES.flatMap(tablename => [{ tablename, cmd: "DELETE" }, { tablename, cmd: "INSERT" }]),
+    ]);
   });
 
   it("live: organizations, users and the legacy model and round tables are confined to the tenant", async () => {
