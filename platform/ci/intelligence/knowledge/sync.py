@@ -59,7 +59,10 @@ class LocalStore:
             raise
 
     def _stored_revocations(self, stored: Signed):
-        issued = canonical.strict_loads(stored.body)["issued_at"]
+        try:
+            issued = canonical.strict_loads(stored.body)["issued_at"]
+        except (KeyError, TypeError, ValueError, UnicodeError, RecursionError):
+            raise Refused("stored_revocations_corrupt") from None
         try:
             return verify_revocations(stored, self.trust, issued)
         except Refused as refusal:

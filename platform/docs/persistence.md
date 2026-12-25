@@ -165,6 +165,8 @@ The API must connect as `gefi_app`. The append-only and write-scope triggers sti
 
 **The one exception (#1276, migration `0047`).** An invited person's account is created when they first sign in. The function `gefi_invited_user` does this as its owner, `gefi_migrator`, so the API needs no operator credentials. It creates an account only for an open invitation of the current organisation, with the invited email. It finds an existing account by verified identity, never by email. `PUBLIC` may not execute it; `setup-database-roles.sql` grants it to `gefi_app`, so run that script after the migration.
 
+`domain_holdout_labels` (migration `0049_holdout_studies`, #1547) carries one more restrictive policy, `gefi_holdout_labels_after_exposure`: a label row is readable only after a transaction that recorded the read has committed.
+
 **Enumeration test.** `tests/row-level-security.test.ts` (`TEST_RLS_DATABASE_URL`, superuser on an empty disposable database) fails when any other table lacks forced row-level security and the policy, so every later tenant table must add its own policy in its migration. The same test checks reads and writes as `gefi_app` across organisations and with no tenant setting, both live and on a `pg_dump`/`pg_restore` copy made by `gefi_operator`. CI runs it as the PostgreSQL check `postgres-row-level-security` (`scripts/test-row-level-security.sh`).
 
 **Route matrix as `gefi_app`.** Run `tests/route-authorization.test.ts` with `TEST_AUTH_APPLICATION_ROLE=1` and a superuser `TEST_AUTH_DATABASE_URL`. The suite seeds as the superuser, creates the roles, and then serves every route through `gefi_app`. Its last case checks in `pg_stat_activity` that the repository's connections belong to `gefi_app` without `BYPASSRLS`.
