@@ -44,6 +44,23 @@ docker exec "$container" createdb -U gefi gefi_audit_scope_test
 TEST_AUDIT_SCOPE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_scope_test" \
 TEST_AUDIT_SCOPE_EVIDENCE="$artifacts/audit-scope.json" \
   run_suite postgres-audit-scope tests/audit-scope.test.ts
+# #1275 audit hash chain: migration over existing rows, concurrent writers, tampering, then a pg_restore copy.
+docker exec "$container" createdb -U gefi gefi_audit_chain_test
+TEST_AUDIT_CHAIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_chain_test" \
+  run_suite postgres-audit-chain tests/audit-chain.test.ts
+docker exec "$container" pg_dump -U gefi -d gefi_audit_chain_test -Fc > "$artifacts/audit-chain.dump"
+docker exec "$container" createdb -U gefi gefi_audit_chain_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_audit_chain_restored_test --exit-on-error < "$artifacts/audit-chain.dump"
+RESTORE_AUDIT_CHAIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_chain_restored_test" \
+  run_suite postgres-audit-chain-restore tests/audit-chain.test.ts
+# #1522 job outbox: duplicate and lost deliveries, expiry and redrive, cancellation against completion at twenty points.
+docker exec "$container" createdb -U gefi gefi_job_dispatch_test
+TEST_JOB_DISPATCH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_job_dispatch_test" \
+  run_suite postgres-job-dispatch tests/job-dispatch.test.ts
+# #1525 run outputs: create-once publication by the lease holder, storage faults, download checks and cleanup.
+docker exec "$container" createdb -U gefi gefi_output_store_test
+TEST_OUTPUT_STORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_output_store_test" \
+  run_suite postgres-output-store tests/output-store.test.ts
 # Recovery reconciliation across additive migrations (#93): only a rewrite or backfill reads as changed state.
 docker exec "$container" createdb -U gefi gefi_recovery_driver_test
 TEST_RECOVERY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_driver_test" \
@@ -85,6 +102,10 @@ docker exec "$container" createdb -U gefi gefi_billing_scenario_test
 TEST_BILLING_SCENARIO_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_scenario_test" \
 BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
   run_suite postgres-billing-scenarios tests/billing-scenarios.test.ts -t '^customer-visible billing outcomes'
+# #1523 approved cap, funds and slot reserved together, costs of every attempt, one settlement. Invented prices.
+docker exec "$container" createdb -U gefi gefi_spend_cap_test
+TEST_SPEND_CAP_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_spend_cap_test" \
+  run_suite postgres-spend-cap tests/spend-cap.test.ts
 docker exec "$container" createdb -U gefi gefi_identity_test
 TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
   run_suite postgres-identity tests/identity-composition.test.ts
