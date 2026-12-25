@@ -29,7 +29,7 @@ class Engine(runner.Docker):
     """Runs the real worker as a plain process, so everything except the container's own limits is exercised."""
 
     def __init__(self, program=None):
-        self.program = program or [sys.executable, "-c", "import sys; sys.path[:0] = [%r, %r]; import worker; sys.exit(worker.main(sys.argv[1]))"
+        self.program = program or [sys.executable, "-c", "import sys; sys.path[:0] = [%r, %r]; import worker; sys.exit(worker.supervised(lambda: worker.main(sys.argv[1])))"
                                    % (str(FOLDER), str(PLATFORM / "services/quant-engine"))]
         self.containers, self.removable, self.calls, self.exit, self.oom = {}, True, [], 0, False
 
@@ -191,6 +191,20 @@ class SupervisorTest(unittest.TestCase):
             original(container)
         engine.remove = slow_remove
         self.assertEqual(self.run_one(supervisor, make(attemptId="late"))["reason"], "grant_expired")
+        self.assertEqual(self.published, [])
+
+    def test_the_worker_names_a_memory_kill_that_the_engine_does_not_report(self):
+        program = ("import os, sys; sys.path.insert(0, %r); import worker; worker.memory_kills = lambda: %d; "
+                   "sys.exit(worker.supervised(lambda: %s))")
+        kill = "os.kill(os.getpid(), 9)"
+        for name, kills, run, reason in (("memory", 1, kill, "memory_limit"), ("another kill", 0, kill, "worker_exit:137"),
+                                         ("a failure after a kill elsewhere", 1, "4", "worker_exit:4"),
+                                         ("another signal", 1, "os.kill(os.getpid(), 15)", "worker_exit:143")):
+            with self.subTest(name):
+                supervisor = self.open(Engine([sys.executable, "-c", program % (str(FOLDER), kills, run)]))
+                record = self.run_one(supervisor, make(attemptId=name.replace(" ", "-")))
+                self.assertEqual((record["status"], record["reason"], record["output"]), ("failed", reason, None))
+                supervisor.close()
         self.assertEqual(self.published, [])
 
     def test_cpu_over_the_ceiling_is_refused_even_if_the_kernel_did_not_stop_it(self):
