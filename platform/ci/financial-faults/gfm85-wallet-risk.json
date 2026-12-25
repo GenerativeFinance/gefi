@@ -1,0 +1,412 @@
+{
+  "model": "GF-M85",
+  "module": "gefi_quant/wallet_risk.py",
+  "producerVersion": "wallet-risk-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "wallet_risk.py",
+      "old": " or int(value) > UINT256",
+      "new": " or int(value) > UINT256",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "amount-over",
+      "rule": "an amount fits in 256 bits",
+      "file": "wallet_risk.py",
+      "old": " or int(value) > UINT256",
+      "new": "",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_transfers"
+      ]
+    },
+    {
+      "id": "bridge-same-chain",
+      "rule": "a bridge goes to another chain",
+      "file": "wallet_risk.py",
+      "old": " or t['counterpartChain'] == chain",
+      "new": "",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_transfers"
+      ]
+    },
+    {
+      "id": "self-transfer",
+      "rule": "a transfer has two parties",
+      "file": "wallet_risk.py",
+      "old": "            raise NumericalError('SELF_TRANSFER', 'transfers')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_transfers"
+      ]
+    },
+    {
+      "id": "kind-unknown",
+      "rule": "a transfer has a known kind",
+      "file": "wallet_risk.py",
+      "old": "            raise NumericalError('TRANSFER_KIND', 'transfers.kind')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_transfers"
+      ]
+    },
+    {
+      "id": "range-first",
+      "rule": "the first block counts",
+      "file": "wallet_risk.py",
+      "old": "if not first <= block <= last",
+      "new": "if not first < block <= last",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_first_block_and_dust"
+      ]
+    },
+    {
+      "id": "range-last",
+      "rule": "the last block counts",
+      "file": "wallet_risk.py",
+      "old": "if not first <= block <= last",
+      "new": "if not first <= block < last",
+      "expectedFailingTests": [
+        "test_wallet_risk.WalletRiskTests.test_reconciliation_finality_reorg_dust_and_bridge",
+        "test_wallet_risk.WalletRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "finality-boundary",
+      "rule": "a block with exactly enough confirmations is final",
+      "file": "wallet_risk.py",
+      "old": "head - block + 1 < confirmations",
+      "new": "head - block + 1 <= confirmations",
+      "expectedFailingTests": [
+        "test_wallet_risk.WalletRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "finality-off-by-one",
+      "rule": "the block itself is one confirmation",
+      "file": "wallet_risk.py",
+      "old": "head - block + 1 < confirmations",
+      "new": "head - block < confirmations",
+      "expectedFailingTests": [
+        "test_wallet_risk.WalletRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "dust-boundary",
+      "rule": "an amount at the limit is not dust",
+      "file": "wallet_risk.py",
+      "old": "elif amount < dust",
+      "new": "elif amount <= dust",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_first_block_and_dust"
+      ]
+    },
+    {
+      "id": "dust-outbound",
+      "rule": "only money received counts as received dust",
+      "file": "wallet_risk.py",
+      "old": "if reason == 'dust_below_threshold' and t['to'] == subject:",
+      "new": "if reason == 'dust_below_threshold':",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_first_block_and_dust"
+      ]
+    },
+    {
+      "id": "cluster-twice",
+      "rule": "a cluster appears once",
+      "file": "wallet_risk.py",
+      "old": "if cid in clusters or cl",
+      "new": "if cl",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_labels_and_clusters_are_unique_and_consistent"
+      ]
+    },
+    {
+      "id": "member-twice",
+      "rule": "a member appears once",
+      "file": "wallet_risk.py",
+      "old": " or len(set(cl['members'])) != len(cl['members'])",
+      "new": "",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_labels_and_clusters_are_unique_and_consistent"
+      ]
+    },
+    {
+      "id": "retraction-twice",
+      "rule": "a label is withdrawn once",
+      "file": "wallet_risk.py",
+      "old": " or r['labelId'] in retracted",
+      "new": "",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_labels_and_clusters_are_unique_and_consistent"
+      ]
+    },
+    {
+      "id": "label-twice",
+      "rule": "a label appears once",
+      "file": "wallet_risk.py",
+      "old": "if lid in label_ids or lab",
+      "new": "if lab",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_labels_and_clusters_are_unique_and_consistent"
+      ]
+    },
+    {
+      "id": "cluster-chain",
+      "rule": "a cluster label is for the same chain",
+      "file": "wallet_risk.py",
+      "old": " or clusters[lab['target']['value']]['chain'] != lab['chain']",
+      "new": "",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_labels_and_clusters_are_unique_and_consistent"
+      ]
+    },
+    {
+      "id": "cutoff-boundary",
+      "rule": "a label from the last day counts",
+      "file": "wallet_risk.py",
+      "old": "elif observed > as_of",
+      "new": "elif observed >= as_of",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_label_dates"
+      ]
+    },
+    {
+      "id": "retraction-boundary",
+      "rule": "a label withdrawn on the last day is gone",
+      "file": "wallet_risk.py",
+      "old": "retracted[lid] <= as_of",
+      "new": "retracted[lid] < as_of",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_label_dates"
+      ]
+    },
+    {
+      "id": "stale-boundary",
+      "rule": "a label at the age limit counts",
+      "file": "wallet_risk.py",
+      "old": "(as_of - observed).days > max_age",
+      "new": "(as_of - observed).days >= max_age",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_label_dates"
+      ]
+    },
+    {
+      "id": "cluster-future",
+      "rule": "a cluster found later is not used",
+      "file": "wallet_risk.py",
+      "old": "if status == 'applied' and cl['_observed'] > as_of",
+      "new": "if False",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_label_dates"
+      ]
+    },
+    {
+      "id": "confidence-boundary",
+      "rule": "a link at the lowest confidence counts",
+      "file": "wallet_risk.py",
+      "old": "cl['_confidence'] < floor",
+      "new": "cl['_confidence'] <= floor",
+      "expectedFailingTests": [
+        "test_wallet_risk.WalletRiskTests.test_label_cutoff_freshness_retraction_reuse_and_uncertain_cluster",
+        "test_wallet_risk.WalletRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "newest-label",
+      "rule": "of two equal labels the newest counts",
+      "file": "wallet_risk.py",
+      "old": "item['ageDays'], item['labelId'])",
+      "new": "-item['ageDays'], item['labelId'])",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_the_newest_of_two_equal_labels"
+      ]
+    },
+    {
+      "id": "time-order-in",
+      "rule": "money cannot leave before it arrives, going back",
+      "file": "wallet_risk.py",
+      "old": "e['block'] > bound if direction == 'inbound'",
+      "new": "False if direction == 'inbound'",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_money_moves_forward_in_time"
+      ]
+    },
+    {
+      "id": "time-order-out",
+      "rule": "money cannot leave before it arrives, going on",
+      "file": "wallet_risk.py",
+      "old": "else e['block'] < bound)",
+      "new": "else False)",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_money_moves_forward_in_time"
+      ]
+    },
+    {
+      "id": "same-block",
+      "rule": "transfers in one block can follow each other",
+      "file": "wallet_risk.py",
+      "old": "e['block'] > bound if direction == 'inbound'",
+      "new": "e['block'] >= bound if direction == 'inbound'",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_money_moves_forward_in_time"
+      ]
+    },
+    {
+      "id": "loop",
+      "rule": "a path does not return to a wallet",
+      "file": "wallet_risk.py",
+      "old": "if nxt in visited or (",
+      "new": "if (",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_a_path_does_not_return_to_the_wallet"
+      ]
+    },
+    {
+      "id": "widest",
+      "rule": "a path carries at most its smallest transfer",
+      "file": "wallet_risk.py",
+      "old": "min(bottleneck, e['amount'])",
+      "new": "max(bottleneck, e['amount'])",
+      "expectedFailingTests": [
+        "test_wallet_risk.WalletRiskTests.test_hand_reference_exposures_and_reason_codes",
+        "test_wallet_risk.WalletRiskTests.test_reconciliation_finality_reorg_dust_and_bridge",
+        "test_wallet_risk.WalletRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "bridge-traced",
+      "rule": "a path stops at a bridge",
+      "file": "wallet_risk.py",
+      "old": "                                   'status': 'unresolved_cross_chain_boundary_not_traced'})\n                continue",
+      "new": "                                   'status': 'unresolved_cross_chain_boundary_not_traced'})",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_a_path_stops_at_a_bridge"
+      ]
+    },
+    {
+      "id": "hops-boundary",
+      "rule": "the longest path has the set number of steps",
+      "file": "wallet_risk.py",
+      "old": "if hops < max_hops",
+      "new": "if hops < max_hops - 1",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_path_length"
+      ]
+    },
+    {
+      "id": "stop-at-label",
+      "rule": "a path goes on past a labelled wallet",
+      "file": "wallet_risk.py",
+      "old": "            if hops < max_hops:",
+      "new": "            if hops < max_hops and nxt not in attributed:",
+      "expectedFailingTests": [
+        "test_wallet_risk.WalletRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "largest-lost",
+      "rule": "the largest path to a wallet is kept",
+      "file": "wallet_risk.py",
+      "old": "best['maxPathUpperBoundBaseUnits'] = max(best['maxPathUpperBoundBaseUnits'], f['pathUpperBoundBaseUnits'])",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_a_larger_indirect_path_is_kept"
+      ]
+    },
+    {
+      "id": "largest-direct",
+      "rule": "direct transfers are not in the indirect number",
+      "file": "wallet_risk.py",
+      "old": "if s['minimumHops'] > 1]",
+      "new": "if s['minimumHops'] > 0]",
+      "expectedFailingTests": [
+        "test_wallet_risk.WalletRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "outbound-state",
+      "rule": "money sent to a listed wallet counts",
+      "file": "wallet_risk.py",
+      "old": "'direct' if any(dim[d]['nearestHops'] == 1 for d in ('inbound', 'outbound'))",
+      "new": "'direct' if any(dim[d]['nearestHops'] == 1 for d in ('inbound',))",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_money_sent_to_a_listed_wallet"
+      ]
+    },
+    {
+      "id": "subject-label-lost",
+      "rule": "a label on the wallet itself is shown",
+      "file": "wallet_risk.py",
+      "old": "in sorted(attributed.get(subject, {}).items()):\n        reasons",
+      "new": "in ():\n        reasons",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_a_path_does_not_return_to_the_wallet",
+        "test_wallet_risk.WalletRiskTests.test_label_cutoff_freshness_retraction_reuse_and_uncertain_cluster"
+      ]
+    },
+    {
+      "id": "attributed-inbound",
+      "rule": "only labelled senders count as known",
+      "file": "wallet_risk.py",
+      "old": "if attributed.get(e['from']))",
+      "new": ")",
+      "expectedFailingTests": [
+        "test_wallet_risk.WalletRiskTests.test_reconciliation_finality_reorg_dust_and_bridge",
+        "test_wallet_risk.WalletRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "review-off",
+      "rule": "any reason needs a person to look",
+      "file": "wallet_risk.py",
+      "old": "'manualReviewRequired': bool(reasons)",
+      "new": "'manualReviewRequired': len(reasons) > 1",
+      "expectedFailingTests": [
+        "test_digital_asset_limits.WalletLimits.test_the_newest_of_two_equal_labels"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "amount-over",
+      "bridge-same-chain",
+      "self-transfer",
+      "kind-unknown",
+      "range-first",
+      "dust-boundary",
+      "dust-outbound",
+      "cluster-twice",
+      "member-twice",
+      "retraction-twice",
+      "label-twice",
+      "cluster-chain",
+      "cutoff-boundary",
+      "retraction-boundary",
+      "stale-boundary",
+      "cluster-future",
+      "newest-label",
+      "time-order-in",
+      "time-order-out",
+      "same-block",
+      "loop",
+      "bridge-traced",
+      "hops-boundary",
+      "largest-lost",
+      "outbound-state",
+      "review-off"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_digital_asset_limits",
+      "test_wallet_risk"
+    ]
+  }
+}

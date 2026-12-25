@@ -20,6 +20,44 @@ docker exec "$container" pg_isready -h 127.0.0.1 -U gefi
 port=$(docker port "$container" 5432/tcp | sed 's/.*://')
 export TEST_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_test"
 docker exec "$container" psql -U gefi -d gefi_test -Atc 'select version();'
+# PostgreSQL clients for the suites that dump and restore. Always the fixture container's own: a host client older
+# than the server (GitHub runners ship PostgreSQL 16; the fixture is postgres:17) aborts the dump. The user comes from
+# the URL each suite passes, so a dump the driver asks for as gefi_operator runs as gefi_operator (#1274).
+restore_bin="$artifacts/pg-bin"
+mkdir -p "$restore_bin"
+cat > "$restore_bin/pg_dump" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+file=""; db=""; format="p"; extra=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --file) file=$2; shift 2 ;;
+    --dbname) db=$2; shift 2 ;;
+    --format=*) format=${1#--format=}; shift ;;
+    --format) format=$2; shift 2 ;;
+    --no-owner) shift ;;
+    *) extra+=("$1"); shift ;;
+  esac
+done
+user=${db#postgres://}; user=${user%%[:@]*}
+docker exec "$GEFI_RESTORE_CONTAINER" pg_dump -U "$user" -d "${db##*/}" --format="$format" --no-owner "${extra[@]}" > "$file"
+EOF
+cat > "$restore_bin/pg_restore" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+db=""; file=""; extra=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dbname) db=$2; shift 2 ;;
+    --*) extra+=("$1"); shift ;;
+    *) file=$1; shift ;;
+  esac
+done
+user=${db#postgres://}; user=${user%%[:@]*}
+docker exec -i "$GEFI_RESTORE_CONTAINER" pg_restore -U "$user" -d "${db##*/}" "${extra[@]}" < "$file"
+EOF
+chmod +x "$restore_bin/pg_dump" "$restore_bin/pg_restore"
+export GEFI_RESTORE_CONTAINER="$container" TEST_RECOVERY_PG_BIN="$restore_bin"
 run_suite postgres-persistence src/repository.test.ts
 # Separate database for the canonical two-tenant authorization matrix.
 pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
@@ -44,6 +82,30 @@ docker exec "$container" createdb -U gefi gefi_audit_scope_test
 TEST_AUDIT_SCOPE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_scope_test" \
 TEST_AUDIT_SCOPE_EVIDENCE="$artifacts/audit-scope.json" \
   run_suite postgres-audit-scope tests/audit-scope.test.ts
+# #1275 audit hash chain: migration over existing rows, concurrent writers, tampering, then a pg_restore copy.
+docker exec "$container" createdb -U gefi gefi_audit_chain_test
+TEST_AUDIT_CHAIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_chain_test" \
+  run_suite postgres-audit-chain tests/audit-chain.test.ts
+docker exec "$container" pg_dump -U gefi -d gefi_audit_chain_test -Fc > "$artifacts/audit-chain.dump"
+docker exec "$container" createdb -U gefi gefi_audit_chain_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_audit_chain_restored_test --exit-on-error < "$artifacts/audit-chain.dump"
+RESTORE_AUDIT_CHAIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_chain_restored_test" \
+  run_suite postgres-audit-chain-restore tests/audit-chain.test.ts
+# #1276 project creation, archiving and grants: concurrent retries, refusals, rollback and the restricted role.
+docker exec "$container" createdb -U gefi gefi_project_admin_test
+TEST_PROJECT_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_project_admin_test" \
+  run_suite postgres-project-administration tests/project-administration.test.ts
+docker exec "$container" createdb -U gefi gefi_member_admin_test
+TEST_MEMBER_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_member_admin_test" \
+  run_suite postgres-member-administration tests/member-administration.test.ts
+# #1522 job outbox: duplicate and lost deliveries, expiry and redrive, cancellation against completion at twenty points.
+docker exec "$container" createdb -U gefi gefi_job_dispatch_test
+TEST_JOB_DISPATCH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_job_dispatch_test" \
+  run_suite postgres-job-dispatch tests/job-dispatch.test.ts
+# #1525 run outputs: create-once publication by the lease holder, storage faults, download checks and cleanup.
+docker exec "$container" createdb -U gefi gefi_output_store_test
+TEST_OUTPUT_STORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_output_store_test" \
+  run_suite postgres-output-store tests/output-store.test.ts
 # Recovery reconciliation across additive migrations (#93): only a rewrite or backfill reads as changed state.
 docker exec "$container" createdb -U gefi gefi_recovery_driver_test
 TEST_RECOVERY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_driver_test" \
@@ -85,6 +147,10 @@ docker exec "$container" createdb -U gefi gefi_billing_scenario_test
 TEST_BILLING_SCENARIO_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_billing_scenario_test" \
 BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
   run_suite postgres-billing-scenarios tests/billing-scenarios.test.ts -t '^customer-visible billing outcomes'
+# #1523 approved cap, funds and slot reserved together, costs of every attempt, one settlement. Invented prices.
+docker exec "$container" createdb -U gefi gefi_spend_cap_test
+TEST_SPEND_CAP_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_spend_cap_test" \
+  run_suite postgres-spend-cap tests/spend-cap.test.ts
 docker exec "$container" createdb -U gefi gefi_identity_test
 TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
   run_suite postgres-identity tests/identity-composition.test.ts
@@ -109,50 +175,15 @@ docker exec "$container" pg_isready -h 127.0.0.1 -U gefi
 # Docker can reassign an ephemeral host port when the container restarts.
 port=$(docker port "$container" 5432/tcp | sed 's/.*://')
 export TEST_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_test"
-# pg_dump uses a consistent MVCC snapshot of all tables (including migrations).
-docker exec "$container" pg_dump -U gefi -d gefi_test -Fc > "$artifacts/accepted-state.dump"
-docker exec "$container" createdb -U gefi gefi_restored_test
-docker exec -i "$container" pg_restore -U gefi -d gefi_restored_test --exit-on-error < "$artifacts/accepted-state.dump"
+# pg_dump uses a consistent MVCC snapshot of all tables (including migrations). As docs/persistence.md says, the roles
+# script runs after the migrations, and gefi_operator, which is no superuser, makes the dump and the restore (#1274).
+docker exec -i "$container" psql -U gefi -d gefi_test -q -v ON_ERROR_STOP=1 < packages/db/scripts/setup-database-roles.sql
+docker exec "$container" pg_dump -U gefi_operator -d gefi_test -Fc > "$artifacts/accepted-state.dump"
+docker exec "$container" createdb -U gefi -O gefi_migrator gefi_restored_test
+docker exec -i "$container" pg_restore -U gefi_operator --role=gefi_migrator -d gefi_restored_test --exit-on-error < "$artifacts/accepted-state.dump"
 export RESTORE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_restored_test"
 run_suite postgres-restore src/restore.test.ts
 # #1285 scheduled restore check: pg_dump of a migrated source, restored into an isolated copy.
-# Always use the fixture container's binaries. A host client older than the server
-# (GitHub runners ship PostgreSQL 16; the fixture is postgres:17) aborts the dump.
-restore_bin="$artifacts/pg-bin"
-mkdir -p "$restore_bin"
-cat > "$restore_bin/pg_dump" <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-file=""; db=""; format="p"; extra=()
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --file) file=$2; shift 2 ;;
-    --dbname) db=$2; shift 2 ;;
-    --format=*) format=${1#--format=}; shift ;;
-    --format) format=$2; shift 2 ;;
-    --no-owner) shift ;;
-    *) extra+=("$1"); shift ;;
-  esac
-done
-name=${db##*/}
-docker exec "$GEFI_RESTORE_CONTAINER" pg_dump -U gefi -d "$name" --format="$format" --no-owner "${extra[@]}" > "$file"
-EOF
-cat > "$restore_bin/pg_restore" <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-db=""; file=""; extra=()
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --dbname) db=$2; shift 2 ;;
-    --exit-on-error|--no-owner) extra+=("$1"); shift ;;
-    *) file=$1; shift ;;
-  esac
-done
-name=${db##*/}
-docker exec -i "$GEFI_RESTORE_CONTAINER" pg_restore -U gefi -d "$name" "${extra[@]}" < "$file"
-EOF
-chmod +x "$restore_bin/pg_dump" "$restore_bin/pg_restore"
-export GEFI_RESTORE_CONTAINER="$container"
 export TEST_RESTORE_CHECK_ADMIN_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/postgres"
 export TEST_RESTORE_CHECK_PG_BIN="$restore_bin"
 run_suite postgres-restore-check tests/restore-check.test.ts

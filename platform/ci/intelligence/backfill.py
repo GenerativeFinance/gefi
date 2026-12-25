@@ -36,8 +36,9 @@ The item key is `run_id/run_attempt/artifact_id`.
 **Checkpoint file**
 - Canonical JSON with `checkpoint_sha256` over the rest of the body.
 - Written to a temporary file in the same directory, flushed and fsynced, then moved into place with `os.replace`.
-- Saved after every item, so a crash loses at most the item in flight; that item was not recorded as done and is
-  processed again.
+- Saved before and after every item. A crash loses at most the item in flight: it was not recorded as done and is
+  processed again, but the attempt counts (`process_lost`), so an item that always kills the process ends in
+  `dead_letter`. A deliberate stop also uses one attempt of the item in flight.
 
 Stdlib only.
 """
@@ -63,6 +64,7 @@ DIGEST = re.compile(r"^sha256:[0-9a-f]{64}\Z")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
 CONTRACT_NAME = re.compile(r"^[a-z0-9.-]+\.v[0-9]+\Z")
 TIMESTAMP = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z")
+PROCESS_LOST = "process_lost"  # the process ended during the attempt, so no outcome was recorded
 DONE_STATUSES = frozenset({"collected", "duplicate"})
 
 CHECKPOINT_REASONS = frozenset({"checkpoint_not_json", "checkpoint_contract_mismatch", "checkpoint_tampered",
@@ -169,6 +171,20 @@ _KEYS = {"contract", "binding", "max_attempts", "cursor", "done", "failed", "dea
          "runs", "checkpoint_sha256"}
 
 
+def _entries_valid(value: Mapping) -> bool:
+    for entry in (*value["done"].values(), *value["failed"].values(), *value["dead_letter"].values()):
+        if not isinstance(entry, dict) or not isinstance(entry.get("artifact_digest"), str) \
+                or not DIGEST.fullmatch(entry["artifact_digest"]):
+            return False
+    if not all(isinstance(e.get("sha"), str) and SHA.fullmatch(e["sha"]) for e in value["done"].values()):
+        return False
+    if not all(_positive_int(e.get("attempts")) for e in (*value["failed"].values(), *value["dead_letter"].values())):
+        return False
+    cursor = value["cursor"]
+    return cursor is None or (isinstance(cursor, list) and len(cursor) == 4 and isinstance(cursor[0], str)
+                              and all(_positive_int(part) for part in cursor[1:]))
+
+
 def load(path: Path, binding: Binding) -> dict:
     """Read and verify a checkpoint; a missing file gives a new one. Raises `CheckpointRefused`."""
     path = Path(path)
@@ -182,14 +198,18 @@ def load(path: Path, binding: Binding) -> dict:
         raise CheckpointRefused("checkpoint_shape_invalid")
     if value["contract"] != CONTRACT:
         raise CheckpointRefused("checkpoint_contract_mismatch")
-    if seal(value)["checkpoint_sha256"] != value["checkpoint_sha256"]:
+    try:
+        sealed = seal(value)
+    except (ValueError, RecursionError):  # an unpaired surrogate parses as JSON but cannot be hashed
+        raise CheckpointRefused("checkpoint_not_json") from None
+    if sealed["checkpoint_sha256"] != value["checkpoint_sha256"]:
         raise CheckpointRefused("checkpoint_tampered")
     if value["binding"] != binding.as_dict():
         stored = value["binding"] if isinstance(value["binding"], dict) else {}
         changed = sorted(k for k in binding.as_dict() if stored.get(k) != getattr(binding, k))
         raise CheckpointRefused("checkpoint_binding_mismatch", ",".join(changed))
     if not all(isinstance(value[k], dict) for k in ("done", "failed", "dead_letter", "conflicts", "rejected")) \
-            or not _positive_int(value["max_attempts"]) or not isinstance(value["runs"], int):
+            or not _positive_int(value["max_attempts"]) or type(value["runs"]) is not int or not _entries_valid(value):
         raise CheckpointRefused("checkpoint_shape_invalid")
     return {k: v for k, v in value.items() if k != "checkpoint_sha256"}
 
@@ -220,12 +240,15 @@ def run(path: Path, binding: Binding, descriptors: Iterable, process: Process, l
             continue
         valid.append(descriptor)
     save(path, checkpoint)
+    attempted = set()
     for descriptor in sorted(valid, key=order_key):
         key, digest = item_key(descriptor), descriptor["artifact_digest"]
         previous = (checkpoint["done"].get(key) or checkpoint["failed"].get(key)
                     or checkpoint["dead_letter"].get(key))
-        if previous is not None and previous["artifact_digest"] != digest:
-            checkpoint["conflicts"][key] = {"kept": previous["artifact_digest"], "seen": digest}
+        if previous is not None and (previous["artifact_digest"] != digest
+                                     or previous.get("sha", descriptor["sha"]) != descriptor["sha"]):
+            checkpoint["conflicts"][key] = {"kept": previous["artifact_digest"], "seen": digest,
+                                            "kept_sha": previous.get("sha"), "seen_sha": descriptor["sha"]}
             summary["conflict"] += 1
             save(path, checkpoint)
             continue
@@ -235,10 +258,27 @@ def run(path: Path, binding: Binding, descriptors: Iterable, process: Process, l
         if key in checkpoint["dead_letter"]:
             summary["dead_letter"] += 1
             continue
+        if key in attempted:  # listed twice: a failed item is retried on a later run, not in this one
+            summary["duplicate"] += 1
+            continue
+        attempts = checkpoint["failed"].get(key, {}).get("attempts", 0)
+        entry = {"artifact_digest": digest, "sha": descriptor["sha"], "attempts": attempts, "reason": PROCESS_LOST}
+        if attempts >= checkpoint["max_attempts"]:  # the last attempt ended with the process
+            checkpoint["failed"].pop(key, None)
+            checkpoint["dead_letter"][key] = entry
+            summary["dead_letter"] += 1
+            save(path, checkpoint)
+            continue
         if limit is not None and summary["processed"] >= limit:
             summary["remaining"] += 1
             continue
         summary["processed"] += 1
+        attempted.add(key)
+        # Recorded before the call. If the item kills the process, the attempt still counts, and the item cannot block
+        # the ones behind it forever.
+        attempts += 1
+        checkpoint["failed"][key] = {**entry, "attempts": attempts}
+        save(path, checkpoint)
         try:
             outcome = process(dict(descriptor))
             status = outcome.get("status") if isinstance(outcome, Mapping) else None
@@ -261,8 +301,7 @@ def run(path: Path, binding: Binding, descriptors: Iterable, process: Process, l
                 checkpoint["cursor"] = list(order_key(descriptor))
             summary["done"] += 1
         else:
-            attempts = checkpoint["failed"].get(key, {}).get("attempts", 0) + 1
-            entry = {"artifact_digest": digest, "attempts": attempts, "reason": str(reason)[:200]}
+            entry = {**entry, "attempts": attempts, "reason": str(reason)[:200]}
             if attempts >= checkpoint["max_attempts"]:
                 checkpoint["failed"].pop(key, None)
                 checkpoint["dead_letter"][key] = entry
@@ -272,5 +311,6 @@ def run(path: Path, binding: Binding, descriptors: Iterable, process: Process, l
                 summary["failed"] += 1
         save(path, checkpoint)
     summary["complete"] = not checkpoint["failed"] and summary["remaining"] == 0 and not summary["rejected"] \
-        and not checkpoint["dead_letter"] and not checkpoint["conflicts"]
+        and not checkpoint["dead_letter"] and not checkpoint["conflicts"] \
+        and bool(valid)  # an empty listing is missing evidence, not a finished backfill
     return summary
