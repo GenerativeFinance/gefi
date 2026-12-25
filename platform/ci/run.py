@@ -160,6 +160,8 @@ POSTGRES_LIVE_CASES = {
     "postgres-holdout-studies": tuple(f"durable holdout register on PostgreSQL {title}" for title in (
         "two racing jobs get one reservation, and the winner's second delivery and a crashed server change nothing",
         "a mismatched retry, a missing permission, another project and another tenant get no labels and no hint",
+        "a colleague cannot cancel a reservation and take the holdout",
+        "a report gives no digest to test guesses against until the labels were read",
         "a revoked grant stops the next read of labels",
         "every unsuccessful attempt is kept, and cancelling gives the holdout back only before the labels were read",
         "a reproduction links to its original and adds no independent evaluation",
