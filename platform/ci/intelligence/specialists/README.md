@@ -75,6 +75,30 @@ identifies the request digest, policy, source revision, operation, and
 exact evidence selected. SHA-256 identities provide reproducibility, while
 independent review and trusted admission supply authority.
 
+## Requests from the GeFi application
+
+`application.py` is the contract through which the application asks for a specialist for one exact model version. The
+request names the project, the model version, the tool, the datasets with their digests and use, and the evidence the
+caller needs. The answer repeats them, with the qualification it relied on and the tool's receipt.
+
+| Part | Comes from |
+| --- | --- |
+| Request | The application. It has no authority and can only ask for more evidence |
+| `Entitlement`: project, model versions, roles, datasets and uses | The application's own session, never the request |
+| Qualification records and revocations | The operator. A revocation list that cannot be read refuses |
+
+A qualification covers one model version, tool, tool table and source commit. It always needs `independent_reference` and
+`independent_review`, and no setting removes them. **No independent review is recorded today, so every real request is
+refused.** A refusal lists each failed check.
+
+The answer marks the arguments as `not_verified`: this module cannot see where the numbers came from, so the caller that
+loads the data must bind it to the dataset digests. Training is not a permitted use. The records are digested, not signed,
+so the caller must read them from a store that the request cannot reach.
+
+`packages/schemas/src/domain/specialist-request.ts` is the same request shape for the application. Both sides run the cases
+in `fixtures/application-v1.json`. The application must send the parsed request, not the text it received, because
+`JSON.parse` reads `1.0` as 1 and Python does not. No API route uses the contract yet.
+
 Run from the repository root.
 
 ```sh
