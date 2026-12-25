@@ -33,6 +33,7 @@ import re
 from typing import Iterable, Mapping
 
 from . import canonical
+from .redaction import Redactor
 
 FINGERPRINT_CONTRACT = "gefi.ci-intel.failure-fingerprint.v2"
 # Frozen: the tag hashed into every fingerprint. The v2 receipt renamed attribution fields only, so fingerprints
@@ -77,11 +78,14 @@ _RULES = (
 )
 
 
+_REDACTOR = Redactor()
+
+
 def normalize_message(message) -> str | None:
     """The message with run-specific values replaced; `None` stays `None`."""
     if message is None:
         return None
-    text = str(message)
+    text = _REDACTOR.redact_text(str(message))[0]  # the receipt is uploaded, and a hash can be guessed from
     for pattern, replacement in _RULES:
         text = pattern.sub(replacement, text)
     text = text.strip()

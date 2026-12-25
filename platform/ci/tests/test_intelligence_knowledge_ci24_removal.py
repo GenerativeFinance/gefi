@@ -37,7 +37,7 @@ REMOVALS = {
                      "if False:", {"negative"})],
     "jsonl": [(CODE + "strict_jsonl.py", "object_pairs_hook=_no_duplicates, ", "", {"negative"})],
     "attribution": [(CODE + "bundle.py", "if theirs.get(field) != attribution.get(field):", "if False:", {"negative"})],
-    "sidecar_isolation": [(WORKFLOW, "pattern: 'platform-{changes,containers,contracts,financial,python,rust,typescript}'",
+    "sidecar_isolation": [(WORKFLOW, "pattern: platform-{typescript,python,rust,contracts,changes,containers,financial}",
                            "pattern: platform-*", {"positive", "negative"}),
                           (CODE + "isolation.py", "        elif not pattern or not below_verdicts:", "        elif False:", {"negative"}),
                           (CODE + "isolation.py", 'if any(name.startswith("platform-intelligence") for name in names):', "if False:",

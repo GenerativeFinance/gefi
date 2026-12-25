@@ -19,10 +19,10 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 113,
+    "declaredVersions": 114,
     "registeredStudiesOfCatalogueModels": 72,
-    "studiesResultsUnread": 18,
-    "studiesNoResults": 3,
+    "studiesResultsUnread": 19,
+    "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
     "modelsWithRoutedApiVersion": 10,
@@ -858,7 +858,7 @@
           "experimentId": "GF-M15",
           "protocolFile": "gfm15-kyb-registry-corrections-v1.json",
           "protocolSha256": "caf1b7896fa974b6c7a4356490c0b97ed8efe3e33e67e7be43e74d3703888a70",
-          "discovery": "no_results",
+          "discovery": "results_unread",
           "outcome": null
         },
         {
@@ -1327,6 +1327,13 @@
           "version": "spin-off-1.1.0",
           "file": "spin-off-1.1.0.json",
           "sha256": "860a889551f19b0096ffc053821e3a865b167f4ce7db82331ec64a3bf799d083",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "spin-off-statements-1.0.0",
+          "file": "spin-off-statements-1.0.0.json",
+          "sha256": "8dd2238d2d04fb54618ba149f35a4ccf4a8717a3209ed7cb0615f5a0fbb5488e",
           "relation": "separate_producer",
           "importClosure": "complete"
         }
@@ -2796,6 +2803,13 @@
           "sha256": "d4056c458cbe54b6dc42ca0aafbcf5f9df61f89f669ae26a1599e641e196dde5",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
+        },
+        {
+          "version": "breakout-1.1.0",
+          "file": "breakout-1.1.0.json",
+          "sha256": "47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -3064,6 +3078,13 @@
           "version": "pairs-financing-ledger-1.0.0",
           "file": "pairs-financing-ledger-1.0.0.json",
           "sha256": "cd4c7fb6c98c210f7c32b9f215f7271c40edc757650c5709629606b2171ae0db",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "pairs-trading-1.0.0",
+          "file": "pairs-trading-1.0.0.json",
+          "sha256": "a9cb9355c550f407389738f8050c030db5b11fb1207400f5faffef7d9e6e518e",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }

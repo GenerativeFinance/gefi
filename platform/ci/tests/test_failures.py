@@ -65,6 +65,18 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(found["line"], 88)
         self.assertIsNone(failures.tap_failure("ok 1 - fine\n"))
 
+    def test_tap_keeps_the_text_of_a_multi_line_error(self):
+        tap = ("not ok 1 - {name}\n  ---\n  duration_ms: 1\n  location: '/nowhere/a.test.mjs:21:1'\n  failureType: 'testCodeFailure'\n"
+               "  error: {marker}\n    Expected values to be equal:\n    \n    {values}\n    location: 'inside the error'\n"
+               "  code: 'ERR_ASSERTION'\n  ...\nok 2 - later\n")
+        for marker in ("|-", "|", "|+", ">-"):
+            found = failures.tap_failure(tap.format(name="t", marker=marker, values="1 !== 2"))
+            self.assertEqual((found["message"], found["line"]),
+                             ("Expected values to be equal: 1 !== 2 location: 'inside the error'", 21))
+        self.assertNotEqual(*(failures.tap_failure(tap.format(name="t", marker="|-", values=values))["message"]
+                              for values in ("+ 'a'", "+ 'b'")))
+        self.assertEqual(failures.tap_failure("not ok 1 - t\n  ---\n  failureType: 'x'\n  error: |-\n  ...\n")["message"], "x")
+
     def test_compiler_errors_are_placed_at_their_repository_file_once(self):
         found = failures.compiler_error(TSC, base=run.ROOT / "packages/db")
         self.assertEqual((found["test_id"], found["line"]), ("TS2345", 170))
@@ -647,22 +659,21 @@ class WorkflowWiringTests(unittest.TestCase):
             action = re.search(r"uses: actions/(upload|download)-artifact@", step)
             if not action:
                 continue
-            raw = re.search(r"\n {10}(?:name|pattern): (.+)", step).group(1).strip()
-            brace = re.fullmatch(r"'([^{}']+)\{([^{}]+)\}'", raw)
-            names = [brace.group(1) + part for part in brace.group(2).split(",")] if brace else [raw]
+            name = re.search(r"\n {10}(?:name|pattern): (.+)", step).group(1).strip()
             if action.group(1) == "upload":
                 job = re.findall(r"\n  ([a-z_]+):\n", self.TEXT[:self.TEXT.index(step)])[-1]
                 overwrite = re.search(r"\n {10}overwrite: (\w+)", step)
-                for name in names:
-                    uploads.setdefault(name, []).append((job, overwrite and overwrite.group(1) == "true"))
+                uploads.setdefault(name, []).append((job, overwrite and overwrite.group(1) == "true"))
             else:
-                downloaded.update(names)
+                braces = re.fullmatch(r"([^{}]*)\{([^{}]+)\}([^{}]*)", name)  # the action also expands {a,b}
+                downloaded.update([braces[1] + part + braces[3] for part in braces[2].split(",")] if braces else [name])
         consumed = {artifact for artifact in uploads
                     if artifact in downloaded or any(fnmatch.fnmatchcase(artifact, p) for p in downloaded if p)}
         # The genuine tier's native proof (dispatch only, next to FZKML) keeps its own discipline and is out of scope.
         consumed.discard("native-proof-${{ github.sha }}")
         self.assertGreaterEqual(consumed, {"platform-typescript", "platform-python", "platform-rust", "platform-contracts",
-                                           "platform-containers", "platform-financial", "financial-conformance-summary",
+                                           "platform-containers", "platform-financial", "platform-changes",
+                                           "financial-conformance-summary",
                                            "research-summary"})
         for artifact in sorted(consumed):
             for job, overwrite in uploads[artifact]:
