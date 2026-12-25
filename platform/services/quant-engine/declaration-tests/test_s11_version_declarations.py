@@ -8,6 +8,7 @@ here before the pin check does.
 """
 import copy
 from hashlib import sha256
+import importlib
 import json
 from pathlib import Path
 import sys
@@ -47,6 +48,18 @@ class S11VersionDeclarationTests(unittest.TestCase):
             with self.subTest(version=version):
                 self.assertEqual(load(f"{version}.json"), json.loads(json.dumps(declaration)))
                 self.assertEqual(load(f"{version}-example.json"), json.loads(json.dumps(example)))
+
+    def test_each_example_names_the_entry_that_produced_it(self):
+        entries = {"basel-rwa-1.0.1": "gefi_quant.basel_rwa_101.basel_rwa",
+                   "kyb-graph-1.1.0": "gefi_quant.kyb_graph_110.analyse_kyb_graph",
+                   "fraud-graph-transaction-1.0.0": "gefi_quant.fraud_graph_transaction.score_transaction"}
+        for version, entry in entries.items():
+            with self.subTest(version=version):
+                example = load(f"{version}-example.json")
+                self.assertEqual((example["entry"], load(f"{version}.json")["producer"]["entry"]), (entry, entry))
+                module, function = entry.rsplit(".", 1)
+                live = getattr(importlib.import_module(module), function)(copy.deepcopy(example["input"]))
+                self.assertEqual(example["output"], json.loads(json.dumps(live)))
 
     def test_pins_identity_and_separate_module(self):
         parents = {"basel-rwa-1.0.1": "gefi_quant.basel_rwa", "kyb-graph-1.1.0": "gefi_quant.kyb_graph",
