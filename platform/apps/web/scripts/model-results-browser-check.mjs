@@ -1,5 +1,5 @@
 // G02-S06 / S07 / S08 / S16: result-kind labels, registry results columns, typed results answers by record type,
-// and the honest "saved runs are not connected" state. Each route at 1440, 390 and 320 CSS px; the page never
+// and the honest "this page cannot open saved runs" state. Each route at 1440, 390 and 320 CSS px; the page never
 // scrolls sideways. Run against a production server: WEB_TEST_URL=http://localhost:3235.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -28,6 +28,11 @@ try {
     assert.equal(await page.locator("main [data-result-kind]").first().textContent(), "Demo fixture");
     assert.match(await page.locator("main").innerText(), /\+1,196,313 USD/);
     assert.equal(await page.getByRole("heading", { level: 1 }).getAttribute("aria-describedby"), "result-kind-label");
+    // GF-M38 and the MDL-0007 calculator are not presented as one model.
+    const calculator = await page.locator("main").innerText();
+    assert.match(calculator, /demo calculator\. It is not the GF-M38 model, and no mapping between them is verified/);
+    assert.doesNotMatch(calculator, /repository name of/);
+    assert.equal(await page.getByRole("link", { name: "Read how MDL-0007 v1.3 is calculated" }).getAttribute("href"), "/resources/methods/runway-calculation#mdl-0007-v1-3");
     await h1Focused(page);
     await reflows(page);
     row.calculator = "explicit link";
@@ -77,20 +82,26 @@ try {
     await reflows(page);
     row.unresolved = "alert, focused";
 
-    // S16 saved runs not connected: no figures, no authorized label.
+    // S16 this page cannot open saved runs: no figures, no authorized label.
     await page.goto(base + "/models/startup-runway-tracker/results?source=persisted&run=RUN-2301");
-    await page.getByRole("alert").filter({ hasText: "Saved runs are not connected" }).waitFor();
+    await page.getByRole("alert").filter({ hasText: "This page cannot open saved runs" }).waitFor();
     await page.waitForFunction(() => document.activeElement?.id === "saved-runs-heading");
     await page.keyboard.press("Tab");
     assert.equal(await focusedText(page), "Open the demo result");
     const text = await page.locator("main").innerText();
     assert.doesNotMatch(text, /1,196,313|Authorized run · saved/);
     assert.match(text, /RUN-2301/);
+    assert.doesNotMatch(text, /Saved (models, assumptions and )?runs (are )?not connected/i);
+    assert.match(text, /You need access to the project\. They are a different calculation from the MDL-0007 demo/);
+    assert.equal(await page.getByRole("link", { name: "Open authorized cash runs" }).getAttribute("href"), "/reviews/cash", "the run ID is not passed on");
+    await page.keyboard.press("Tab");
+    assert.equal(await focusedText(page), "Open authorized cash runs");
+    await reflows(page);
     await page.getByRole("region", { name: "Behaviour table: browser-local run and authorized run" }).waitFor();
     await page.goto(base + "/models/startup-runway-tracker/results?source=persisted&run=" + encodeURIComponent("<b>x</b>"));
     assert.doesNotMatch(await page.locator("main").innerText(), /<b>x<\/b>/);
     await reflows(page);
-    row.savedRuns = "not connected, no figures";
+    row.savedRuns = "cannot open here, no figures";
 
     // Unknown slug stays a 404.
     response = await page.goto(base + "/models/unknown-model-0000/results");
@@ -110,6 +121,8 @@ try {
     await page.goto(base + "/models?source=persisted");
     await page.getByRole("status").filter({ hasText: "Persisted registry unavailable" }).waitFor();
     assert.equal(await page.getByRole("link", { name: "Check saved runs" }).getAttribute("href"), "/models/startup-runway-tracker/results?source=persisted");
+    assert.equal(await page.getByRole("link", { name: "Open authorized models" }).getAttribute("href"), "/workspace/models");
+    await reflows(page);
     row.registry = "columns, named actions";
     results.push(row);
     await page.close();

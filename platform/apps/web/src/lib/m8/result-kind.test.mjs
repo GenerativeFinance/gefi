@@ -27,6 +27,18 @@ test("only the authorized run is not available today, and its copy says what is 
   assert.match(RESULT_KINDS.authorized_run.export, /not connected/);
 });
 
+test("the authorized run copy speaks for these pages only, because other pages read stored cash runs", () => {
+  const { tag, reviewAllowed, export: exported, rows } = RESULT_KINDS.authorized_run;
+  assert.equal(tag, "Not on these pages");
+  for (const text of [reviewAllowed, exported]) {
+    assert.match(text, /the demo pages are not connected/);
+    assert.doesNotMatch(text, /service is not connected/);
+  }
+  const today = new Map(rows).get("Today");
+  assert.doesNotMatch(today, /Saved runs are not connected/);
+  assert.match(today, /authorized cash page, for people with access to the project/);
+});
+
 test("explanatory copy carries no design commentary or issue numbers", () => {
   const text = JSON.stringify([RESULT_KINDS, AUTHORIZED_VS_LOCAL]);
   assert.doesNotMatch(text, /#\d|proposed|observed|fixture ·|△/i);

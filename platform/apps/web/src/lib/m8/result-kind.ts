@@ -21,7 +21,7 @@ export type ResultKindInfo = Readonly<{
   export: string;
   /** Explanatory card rows: [term, value]. */
   rows: readonly (readonly [string, string])[];
-  /** True only when results with this label can be produced today. */
+  /** True only when a page that uses these labels can show such a result today. */
   available: boolean;
 }>;
 
@@ -65,15 +65,15 @@ export const RESULT_KINDS: Readonly<Record<ResultKind, ResultKindInfo>> = Object
     available: true,
   },
   authorized_run: {
-    kind: "authorized_run", label: "Authorized run", chipText: "Authorized run · saved", tag: "Not connected",
+    kind: "authorized_run", label: "Authorized run", chipText: "Authorized run · saved", tag: "Not on these pages",
     privacyScope: "People with access to the project", survivesReload: "Yes, for people who still have access",
-    reviewAllowed: "With a recorded decision and receipt; the review service is not connected",
-    export: "Authorized report version; the report service is not connected",
+    reviewAllowed: "With a recorded decision and receipt; the demo pages are not connected to the review service",
+    export: "Authorized report version; the demo pages are not connected to the report service",
     rows: [["What it is", "A run recorded by the workspace service for people with access"],
       ["Numbers", "Stored with the run; reloaded exactly"],
       ["Identifier", "A durable run ID with model, assumptions and dataset versions"],
       ["Survives reload", "Yes, for people who still have access"],
-      ["Today", "Saved runs are not connected, so no result carries this label yet"]],
+      ["Today", "The demo and results pages cannot open a saved run, so none of their results carries this label yet. Stored cash runs open on the authorized cash page, for people with access to the project"]],
     available: false,
   },
 });

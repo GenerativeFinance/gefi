@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { usd } from "@/lib/m8/fixtures";
 import {
   draftFile,
@@ -21,6 +21,7 @@ import {
   VISIBILITY,
   type Change,
   type Draft,
+  type Issue,
   type Preview,
   type ScenarioContext,
   type SourceId,
@@ -31,6 +32,20 @@ import { useWorkspace } from "./workspace-provider";
 import styles from "./report-builder.module.css";
 
 const TONE = { blocked: "bad", not_generated: "", stale: "wa", ready: "ok" } as const;
+
+const fieldId = (field: Issue["field"]) => `rb-field-${field}`;
+const errorId = (field: Issue["field"]) => `rb-error-${field}`;
+
+/** The corrections for one field, beside it. The summary is the alert, so these are not announced a second time. */
+function FieldErrors({ field, issues }: { field: Issue["field"]; issues: readonly Issue[] }) {
+  const own = issues.filter((i) => i.field === field);
+  if (!own.length) return null;
+  return (
+    <div id={errorId(field)} className="col sm" style={{ gap: 4, color: "var(--bad)", overflowWrap: "anywhere" }}>
+      {own.map((i) => <p key={i.message} style={{ margin: 0 }}>{i.message}</p>)}
+    </div>
+  );
+}
 
 /**
  * Report builder (#108). Audience, sources at pinned versions, period and methodology come first;
@@ -62,6 +77,7 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
   const issues = draftIssues(draft, scenario);
   const shown = attempted ? issues : [];
   const invalid = (field: string) => shown.some((i) => i.field === field);
+  const described = (field: Issue["field"]) => ({ "aria-invalid": invalid(field) || undefined, "aria-describedby": invalid(field) ? errorId(field) : undefined });
   const state = exportState(draft, preview, changes, scenario);
   const moved = selectionMoved(draft, scenario);
   const lastChange = changes.findLast((c) => sourceChanged(draft, c));
@@ -76,6 +92,22 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
     setPreview(null);
     setAttempted(false);
     setNote("");
+  }
+  /** From the summary to the control that fixes the issue: the source it says is missing, the current choice, or the first control. */
+  function openField(event: MouseEvent<HTMLAnchorElement>, issue: Issue) {
+    event.preventDefault();
+    const field = document.getElementById(fieldId(issue.field));
+    if (!(field instanceof HTMLFieldSetElement)) {
+      field?.focus();
+      return;
+    }
+    // A cited source that no longer exists starts the message; a required one that is not cited is named inside it.
+    const source = draft.sources.find((id) => issue.message.startsWith(`${id} `))
+      ?? template.sources.find((id) => !draft.sources.includes(id) && issue.message.includes(id));
+    const control = (source && field.querySelector<HTMLElement>(`[data-source="${CSS.escape(source)}"] input:enabled`))
+      || field.querySelector<HTMLElement>('input[type="radio"]:checked:enabled')
+      || field.querySelector<HTMLElement>("input:enabled, button:enabled");
+    (control || field).focus();
   }
   function generate() {
     setAttempted(true);
@@ -127,16 +159,23 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
 
       <div className="col" style={{ gap: 10 }}>
         <h3 className="sec">2 · Audience</h3>
-        <label className="col sm" style={{ gap: 4 }}>
-          <span className="b">Title</span>
-          <input className="btn" style={{ textAlign: "left" }} value={draft.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} aria-invalid={invalid("title") || undefined} />
-        </label>
-        <label className="col sm" style={{ gap: 4 }}>
-          <span className="b">Purpose (required)</span>
-          <input className="btn" style={{ textAlign: "left" }} value={draft.purpose} maxLength={200} placeholder="For example: brief the credit committee on readiness" onChange={(e) => set({ purpose: e.target.value })} aria-invalid={invalid("purpose") || undefined} />
-        </label>
-        <fieldset className="col" style={{ border: 0, padding: 0, margin: 0, gap: 6 }} aria-invalid={invalid("visibility") || undefined}>
+        <div className="col" style={{ gap: 4 }}>
+          <label className="col sm" style={{ gap: 4 }}>
+            <span className="b">Title</span>
+            <input id={fieldId("title")} className="btn" style={{ textAlign: "left" }} value={draft.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} {...described("title")} />
+          </label>
+          <FieldErrors field="title" issues={shown} />
+        </div>
+        <div className="col" style={{ gap: 4 }}>
+          <label className="col sm" style={{ gap: 4 }}>
+            <span className="b">Purpose (required)</span>
+            <input id={fieldId("purpose")} className="btn" style={{ textAlign: "left" }} value={draft.purpose} maxLength={200} placeholder="For example: brief the credit committee on readiness" onChange={(e) => set({ purpose: e.target.value })} {...described("purpose")} />
+          </label>
+          <FieldErrors field="purpose" issues={shown} />
+        </div>
+        <fieldset id={fieldId("visibility")} tabIndex={-1} className="col" style={{ border: 0, padding: 0, margin: 0, gap: 6 }} {...described("visibility")}>
           <legend className="sm b" style={{ marginBottom: 4 }}>Intended visibility</legend>
+          <FieldErrors field="visibility" issues={shown} />
           {VISIBILITY.map((v) => (
             <label key={v.id} className="row sm" style={{ gap: 8, flexWrap: "nowrap", alignItems: "flex-start" }}>
               <input type="radio" name="rb-visibility" value={v.id} checked={draft.visibility === v.id} onChange={() => set({ visibility: v.id })} style={{ marginTop: 3, flexShrink: 0 }} />
@@ -145,8 +184,9 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
           ))}
         </fieldset>
         {draft.visibility === "named" && (
-          <fieldset className="col" style={{ border: 0, padding: 0, margin: 0, gap: 4 }} aria-invalid={invalid("recipients") || undefined}>
+          <fieldset id={fieldId("recipients")} tabIndex={-1} className="col" style={{ border: 0, padding: 0, margin: 0, gap: 4 }} {...described("recipients")}>
             <legend className="sm b" style={{ marginBottom: 4 }}>Named recipients</legend>
+            <FieldErrors field="recipients" issues={shown} />
             {PEOPLE.map((p) => (
               <label key={p} className="row sm" style={{ gap: 8 }}>
                 <input type="checkbox" checked={draft.recipients.includes(p)} onChange={(e) => set({ recipients: toggle(draft.recipients, p, e.target.checked) })} style={{ flexShrink: 0 }} />
@@ -177,8 +217,9 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
         )}
       </div>
 
-      <fieldset className="col" style={{ border: 0, padding: 0, margin: 0, gap: 6 }} data-testid="rb-sources">
+      <fieldset id={fieldId("sources")} tabIndex={-1} className="col" style={{ border: 0, padding: 0, margin: 0, gap: 6 }} data-testid="rb-sources" {...described("sources")}>
         <legend className="sec" style={{ marginBottom: 6 }}>3 · Sources, pinned versions</legend>
+        <FieldErrors field="sources" issues={shown} />
         {isScenario && <p className="xs mu" style={{ margin: 0 }}>Cited in order: base, then comparison, as selected above. Changing that selection marks this draft for a restart.</p>}
         {templateSources.map((id: SourceId, index) => {
           const s = catalog[id];
@@ -226,7 +267,11 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
       {shown.length > 0 && (
         <div ref={issuesRef} tabIndex={-1} className="call bad col" role="alert" data-testid="rb-issues" style={{ gap: 4 }}>
           <b className="sm">The preview was not generated. {shown.length === 1 ? "One item needs" : `${shown.length} items need`} attention:</b>
-          <ul className="sm" style={{ margin: 0, paddingLeft: 18 }}>{shown.map((i) => <li key={i.message}>{i.message}</li>)}</ul>
+          <ul className="sm" style={{ margin: 0, paddingLeft: 18 }}>{shown.map((i) => (
+            <li key={i.message}>
+              <a href={`#${fieldId(i.field)}`} onClick={(event) => openField(event, i)} style={{ display: "inline-flex", alignItems: "center", minHeight: 44, textDecoration: "underline", overflowWrap: "anywhere" }}>{i.message}</a>
+            </li>
+          ))}</ul>
         </div>
       )}
 

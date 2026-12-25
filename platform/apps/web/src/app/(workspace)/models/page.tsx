@@ -29,7 +29,9 @@ export default async function RegistryPage({ searchParams }: {
         <RegistrySummary />
         <Registry source="demo" query={{ q: value("q"), class: value("class"), project, sort: value("sort") }} />
       </>
-      : <div role="status"><StatePanel title="Persisted registry unavailable" tone="warning" action={{ href: persistedRunHref(), label: "Check saved runs" }}>Saved models, versions and capabilities from your workspace are not connected. The list is empty because nothing could be read, not because you have no models. No demo model is shown in its place.</StatePanel></div>}
+      : <><div role="status"><StatePanel title="Persisted registry unavailable" tone="warning" action={{ href: persistedRunHref(), label: "Check saved runs" }}>This page cannot read saved models, versions or capabilities. The list is empty because nothing was read, not because you have no models. No demo model is shown in its place.</StatePanel></div>
+        <p className="sm">Models saved in a project are on the authorized models page. You need to sign in and have access to the project.</p>
+        <div><Link className="btn" style={{ minHeight: 44 }} href="/workspace/models">Open authorized models</Link></div></>}
     <DeveloperViewLinks screens={["mine", "version"]} />
   </Shell>;
 }
@@ -45,7 +47,7 @@ function RegistrySummary() {
       <dt>Research definitions</dt>
       <dd>{definitions.length} repository definitions, the same as the public catalogue; choose Repository catalogue to browse them</dd>
       <dt>Saved models</dt>
-      <dd>None shown. The persisted workspace is not connected; this is not a count of zero.</dd>
+      <dd>None shown. This page does not read saved models, so this is not a count of zero. <Link href="/workspace/models">Authorized models</Link> lists them for people with access to the project.</dd>
     </dl>
   </section>;
 }

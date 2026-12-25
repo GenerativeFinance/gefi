@@ -8,6 +8,7 @@ import { ResultKindLabel } from "@/components/m8/result-kind-label";
 import { ResultKindsGuide } from "@/components/m8/result-kinds-guide";
 import { StatePanel } from "@/components/m8/state-panel";
 import { initialRuns, journeyQuery, signedUsd, summarizeRun } from "@/lib/m8/model-workspace";
+import { RUNWAY_METHOD_HREF, WORKED_EXAMPLE } from "@/lib/m8/learning-context";
 import { DEFAULT_RUN, SAMPLE_EVALUATION, persistedRunHref, resolveModelResults, type ResultsQuery } from "@/lib/m8/model-results";
 import { AUTHORIZED_VS_LOCAL, RESULT_KINDS } from "@/lib/m8/result-kind";
 
@@ -101,7 +102,7 @@ export default async function ModelResults(props: Props) {
     const summary = fixture && summarizeRun(fixture);
     return <Shell active="registry" project="Atlas Runway Plan" crumbs={crumbs} axes={axes(RESULT_KINDS[result.kind].chipText, "Local calculation")}>
       <Heading focus title={`${definition.name} results`} label={<ResultKindLabel kind={result.kind} id="result-kind-label" />}
-        lede="Startup Runway Tracker is the repository name of Cash-flow & runway." />
+        lede={`This address opens the ${WORKED_EXAMPLE.modelId} v${WORKED_EXAMPLE.modelVersion} demo calculator. It is not the ${definition.experimentId} model, and no mapping between them is verified.`} />
       <section className="card col" aria-labelledby="calculator-heading">
         <h2 id="calculator-heading">Cash-flow & runway results open on the selected run</h2>
         <p>Its results are the selected run of MDL-0007 v1.3: outcome, period, units, changed inputs, baseline, chart and table. You choose to open it; this page does not redirect on its own.</p>
@@ -116,6 +117,7 @@ export default async function ModelResults(props: Props) {
           </>}
         </dl>
         <Link className="btn p" href={result.href}>Open the selected result</Link>
+        <Link className="btn" href={RUNWAY_METHOD_HREF}>Read how {WORKED_EXAMPLE.modelId} v{WORKED_EXAMPLE.modelVersion} is calculated</Link>
       </section>
       <NextActions links={[REGISTRY]} />
       <ResultKindsGuide />
@@ -133,27 +135,29 @@ export default async function ModelResults(props: Props) {
     <ResultKindsGuide />
   </Shell>;
 
-  // G02-S16: only the “not connected” state can be shown honestly; no figures sit under an authorized label.
-  return <Shell active="registry" project="Atlas Runway Plan" crumbs={["Models", definition.name, "Authorized run"]} axes={axes("Saved runs not connected", "None")}>
+  // G02-S16: this page has no project, so it cannot look a run up; no figures sit under an authorized label.
+  return <Shell active="registry" project="Atlas Runway Plan" crumbs={["Models", definition.name, "Authorized run"]} axes={axes("No saved run opened", "None")}>
     <Heading title="Authorized run" lede="A saved run opens with the same result after reload or on another device, for people who have access to the project." />
     <section className="card col" role="alert" aria-labelledby="saved-runs-heading">
-      <FocusHeading id="saved-runs-heading">Saved runs are not connected</FocusHeading>
-      <p>Saved models, assumptions and runs are not connected, and nothing was put in their place. {result.run
-        ? <>No values are shown for <code>{result.run}</code> under an authorized label until the run can be read back.</>
-        : result.runSupplied ? "The address does not name a valid run ID. No values are shown." : "No values are shown under an authorized label until a run can be read back."}</p>
+      <FocusHeading id="saved-runs-heading">This page cannot open saved runs</FocusHeading>
+      <p>A saved run is found inside its project, and this address names no project. Nothing was put in its place. {result.run
+        ? <>No values are shown for <code>{result.run}</code>.</>
+        : result.runSupplied ? "The address does not name a valid run ID. No values are shown." : "No values are shown."}</p>
       <dl className="kvs">
-        <dt>Saved runs</dt><dd>Not connected</dd>
+        <dt>Saved runs</dt><dd>Cannot be opened on this page</dd>
         <dt>Values shown</dt><dd>None. Nothing was put in their place</dd>
-        <dt>What works now</dt><dd>Demo and browser-local results</dd>
+        <dt>What works on this page</dt><dd>Demo and browser-local results</dd>
       </dl>
       <Link className="btn p" href={demoHref}>Open the demo result</Link>
       <p className="sm mu">The demo result is <code>{DEFAULT_RUN}</code>, labelled {RESULT_KINDS.demo_fixture.label}.</p>
+      <Link className="btn" href="/reviews/cash">Open authorized cash runs</Link>
+      <p className="sm mu">That page reads exact cash runs stored for a project. You need access to the project. They are a different calculation from the {WORKED_EXAMPLE.modelId} demo.{result.run ? " We have not checked whether the run you asked for is there." : ""}</p>
     </section>
     <section className="card col" aria-labelledby="authorized-difference">
       <h2 id="authorized-difference">How an authorized run differs from a browser-local run</h2>
       <div className="tw" tabIndex={0} role="region" aria-label="Behaviour table: browser-local run and authorized run">
         <table className="tbl">
-          <caption>What an authorized run will do once saved runs are connected; saved runs are not connected yet</caption>
+          <caption>What an authorized run is meant to do. This page cannot open one</caption>
           <thead><tr><th scope="col">Behaviour</th><th scope="col">Browser-local run</th><th scope="col">Authorized run</th></tr></thead>
           <tbody>{AUTHORIZED_VS_LOCAL.map(([behaviour, local, authorized]) => <tr key={behaviour}>
             <th scope="row">{behaviour}</th><td>{local}</td><td>{authorized}</td>

@@ -10,7 +10,7 @@ import {
   type ReviewStatus,
 } from "@/lib/m8/governance-review";
 import { effectiveDecision, reviewHistory, scopeChanges, withdrawnReleases } from "@/lib/m8/governance-review-history";
-import { readReviewLocation, readSubmittedReviewArtifact, reviewRecordHref, type ReviewLocation } from "@/lib/m8/governance-review-finding";
+import { readReviewLocation, readSubmittedReviewArtifact, REVIEW_ID_ERROR, reviewLinkError, reviewRecordHref, type ReviewLocation } from "@/lib/m8/governance-review-finding";
 import { ActionNotice, GovernanceReviewActions, type ActionNoticeValue } from "./governance-review-actions";
 import { StatePanel } from "./state-panel";
 
@@ -189,6 +189,10 @@ export function GovernanceReviewReader() {
   const [notice, setNotice] = useState<ActionNoticeValue | null>(null);
   const [location, setLocation] = useState<ReviewLocation>({});
   const [reviewInput, setReviewInput] = useState("");
+  // The field has no maxLength: cutting a pasted ID (a leading space is enough) would make a good ID look bad.
+  // A bad ID is a field error, not a service answer. A new `attempt` remounts the alert, so it is announced again.
+  const [idError, setIdError] = useState<{ message: string; attempt: number } | null>(null);
+  const idField = useRef<HTMLInputElement>(null);
   const loadedId = useRef<string | undefined>(undefined);
   const request = useRef<AbortController | null>(null);
   const outcome = useRef<HTMLDivElement>(null);
@@ -226,10 +230,12 @@ export function GovernanceReviewReader() {
       typeof value === "string" ? value.trim().toLowerCase() : value,
     );
     if (!id.success) {
-      setView({
-        phase: "error",
-        message: "Enter the UUID of a submitted review.",
-      });
+      loadedId.current = undefined;
+      select();
+      setNotice(null);
+      setView(null);
+      setIdError(previous => ({ message: REVIEW_ID_ERROR, attempt: (previous?.attempt ?? 0) + 1 }));
+      idField.current?.focus();
       return;
     }
     const next = location.reviewId === id.data ? location : { reviewId: id.data };
@@ -294,6 +300,7 @@ export function GovernanceReviewReader() {
     request.current?.abort();
     select();
     setReviewInput(id ?? "");
+    setIdError(null);
     setNotice(null);
     setView(id ? { phase: "loading" } : null);
     if (id) void load(id, true);
@@ -305,6 +312,9 @@ export function GovernanceReviewReader() {
       focusNext.current = true;
       setLocation(next);
       if (next.reviewId !== loadedId.current) openReview(next.reviewId);
+      // Explained on arrival, without moving focus to the field.
+      const message = reviewLinkError(window.location.search);
+      setIdError(message ? { message, attempt: 0 } : null);
     };
     sync();
     window.addEventListener("popstate", sync);
@@ -331,30 +341,40 @@ export function GovernanceReviewReader() {
     <div className="col">
       <form
         className="card col"
+        noValidate
         onSubmit={read}
         aria-busy={view?.phase === "loading"}
       >
         <label className="col">
           Review ID
           <input
+            ref={idField}
             className="btn"
+            style={{ minHeight: 44 }}
             name="reviewId"
             autoComplete="off"
             required
-            maxLength={36}
             value={reviewInput}
+            aria-invalid={idError ? true : undefined}
+            aria-describedby={idError ? "review-id-error" : undefined}
             onChange={event => {
               request.current?.abort();
               loadedId.current = undefined;
               setReviewInput(event.currentTarget.value);
+              setIdError(null);
               select();
               setNotice(null);
               setView(null);
             }}
           />
         </label>
+        {idError && (
+          <p key={idError.attempt} id="review-id-error" role="alert" className="sm" style={{ color: "var(--bad)", overflowWrap: "anywhere" }}>
+            {idError.message}
+          </p>
+        )}
         <div>
-          <button className="btn p">Read or refresh review record</button>
+          <button className="btn p" style={{ minHeight: 44 }}>Read or refresh review record</button>
         </div>
       </form>
       {view?.phase === "loading" && (
