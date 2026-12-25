@@ -13,6 +13,7 @@ import type { AppEnv } from "./index.js";
 import type { JobWorkerOptions } from "./job-worker-routes.js";
 import { createOutputStore, type OutputObjects, type OutputServices } from "./output-store.js";
 import { resolveProjectGrants } from "./project-admission.js";
+import { recoveryHold, type RecoveryReport } from "./recovery-checkpoint.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
 
 // Every request of an organisation reads its manifests, inputs included, so inputs stay small and few may wait.
@@ -35,7 +36,9 @@ const Configuration = z.object({
   calculations: z.array(Calculation).min(1).max(50),
 }).strict().refine(value => new Set(value.calculations.map(row => row.id)).size === value.calculations.length, "duplicate_calculation");
 type Calculation = z.infer<typeof Calculation>;
-export type CalculationOptions = { configuration: z.infer<typeof Configuration>; workers: JobWorkerOptions["credentials"] };
+export type CalculationOptions = { configuration: z.infer<typeof Configuration>; workers: JobWorkerOptions["credentials"];
+  /** Set after a restore: jobs with an open finding are not dispatched. */
+  recovery?: RecoveryReport };
 
 /** PostgreSQL cannot store NUL, half a surrogate pair is not text, and readers give up at different nesting depths. */
 function storable(value: unknown, depth = 0): boolean {
@@ -89,6 +92,7 @@ export function createCalculationServices(options: CalculationOptions, objects: 
     retryAttemptId: (spec, attempt) => `${spec.runId}-a${attempt}`, maxWaitingJobs: MAX_WAITING,
     ...change,
   };
+  if (options.recovery) jobs.approveRun = recoveryHold(options.recovery, jobs.approveRun);
   const outputs: OutputServices = { resolveGrants: resolveProjectGrants, checkBindings: artifacts.checkBindings, approveArtifactRead: artifacts.approveArtifactRead!,
     // No source of legal holds exists yet (#1253), so a clean-up may remove nothing.
     objects, held: () => true, graceMs: 24 * 3_600_000, now: change.now };

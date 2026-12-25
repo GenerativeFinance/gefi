@@ -2,6 +2,10 @@
 // moment, and the object store is a map copied at its own moment. Synthetic jobs only.
 //   TEST_RECOVERY_CHECKPOINT_DATABASE_URL=postgres://<superuser>@127.0.0.1:5432/<empty *_test database>
 import { createHash } from "node:crypto";
+import { rmSync, writeFileSync } from "node:fs";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -10,10 +14,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDurableJobs, type JobServices } from "../../../apps/api/src/durable-jobs.js";
 import { createOutputStore, outputKey, type OutputObjects } from "../../../apps/api/src/output-store.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
-import { captureCheckpoint, recoveryHold, verifyRestored, type RecoveryCheckpoint } from "../../../apps/api/src/recovery-checkpoint.js";
+import { captureCheckpoint, recoveryHold, recoveryReportFromEnvironment, verifyRestored, type RecoveryCheckpoint } from "../../../apps/api/src/recovery-checkpoint.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
+import { appendAuditEvent } from "../../audit-events/src/index.js";
 import { verifyAuditChains } from "../src/audit-chain.js";
+import { systemIdentity } from "../src/migration-state.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 
 const url = process.env.TEST_RECOVERY_CHECKPOINT_DATABASE_URL;
@@ -65,12 +71,12 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
   /** The whole check again, with the real chain verifier. */
   async function check(target: string, repo: Repository, bucket: Bucket, checkpoint: RecoveryCheckpoint) {
     const chain = (await verifyAuditChains(target, { [ORG]: checkpoint.audit })).organizations.find(row => row.organizationId === ORG)!;
-    return verifyRestored(repo, objectsOf(bucket), checkpoint, chain);
+    return verifyRestored(repo, objectsOf(bucket), checkpoint, chain, await systemIdentity(target), clock);
   }
   const copy = async (from: string, to: string) => { await admin.unsafe(`drop database if exists "${copyName(to)}"`); await admin.unsafe(`create database "${copyName(to)}" template "${from}"`); };
   /** Saves both stores and the checkpoint. The live database must have no open connection while it is copied. */
   async function save(label: string) {
-    moments[label] = { bucket: new Map(live), checkpoint: await using(url!, repo => captureCheckpoint(repo, ORG, clock)) };
+    moments[label] = { bucket: new Map(live), checkpoint: await using(url!, async repo => captureCheckpoint(repo, ORG, await systemIdentity(url!), clock)) };
     await copy(new URL(url!).pathname.slice(1), label);
   }
   /** Restores the ledger of one moment and the objects of another, and compares them with the latest checkpoint. */
@@ -117,6 +123,7 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
       await finish(repo, live, "running", running);
       expect((await storeOn(repo, live).reconcile()).removed).toBe(1);
       await submit(repo, "queued");
+      await repo.transaction(ORG, async state => { appendAuditEvent(state, { organizationId: ORG, actorId: USER, kind: "spend.settled", subjectType: "job", subjectId: "restore:done", createdAt: new Date(clock), payload: { costMinor: "940" } }); });
     });
     const later = postgres(url!, { max: 1 });
     await later`update domain_project_grants set revoked_at = now() where user_id = ${VIEWER}`;
@@ -145,9 +152,22 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
   it("closes everything when the ledger is older than the checkpoint, and shows what it has forgotten", async () => {
     const { repo, report, found } = await restore("early", "late");
     expect(report.ledgerTrusted).toBe(false);
-    expect(found).toEqual(["ledger:ledger_behind_checkpoint", "queued:job_missing_from_ledger", "running-r:output_missing_from_ledger", "running:attempt_uncertain", "running:job_missing_from_ledger"]);
+    expect(found).toEqual(["done:settlement_missing_from_ledger", "ledger:access_returned", "ledger:ledger_behind_checkpoint", "queued:job_missing_from_ledger", "running-r:output_missing_from_ledger", "running:attempt_uncertain", "running:job_missing_from_ledger"]);
     const approve = recoveryHold(report, () => true);
     await expect(submit(repo, "new", approve)).rejects.toThrow("job_policy_unavailable");
+    // A server with this report does not start, because the viewer could read again.
+    const file = join(await mkdtemp(join(tmpdir(), "gefi-recovery-")), "report.json"), start = (body: unknown, organization = ORG) => {
+      writeFileSync(file, JSON.stringify(body));
+      return recoveryReportFromEnvironment({ GEFI_RECOVERY_REPORT: file, GEFI_ORGANIZATION_ID: organization });
+    };
+    const open = { organizationId: ORG, usable: false, ledgerTrusted: true, findings: [{ subjectId: "restore:running", reason: "attempt_uncertain" }] };
+    try {
+      expect(() => start(report)).toThrow("recovery_not_accepted");
+      expect(() => start({ ...open, findings: [{ subjectId: null, reason: "access_returned" }] })).toThrow("recovery_not_accepted");
+      expect(() => start(open, "15260000-0000-4000-8000-000000000002")).toThrow("recovery_report_for_another_organisation");
+      expect(start(open)).toEqual(open);
+      expect(recoveryReportFromEnvironment({})).toBeUndefined();
+    } finally { rmSync(dirname(file), { recursive: true }); }
     // A worker from before the restore still has a matching fence. The hold is what stops it from finishing twice.
     await expect(jobsOn(repo, approve).advance(scope, "running", running, "evaluating")).rejects.toThrow("job_policy_unavailable");
     expect((await jobsOn(repo).get(scope, "running")).stage).toBe("preparing");
@@ -173,6 +193,9 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
 
     const other = { ...moments.late!.checkpoint, audit: { ...moments.late!.checkpoint.audit, hash: "f".repeat(64) } };
     expect((await restore("late", "late", undefined, other)).found).toEqual(["ledger:ledger_diverged"]);
+
+    const system = { ...moments.late!.checkpoint.system, migrations: "f".repeat(64) };
+    expect((await restore("late", "late", undefined, { ...moments.late!.checkpoint, system })).found).toEqual(["ledger:system_differs"]);
 
     const edited = await restore("late", "late"), sql = postgres(edited.target, { max: 1 });
     await sql.unsafe("set session_replication_role = replica; update audit_events set actor_id = 'someone-else' where sequence = 1");

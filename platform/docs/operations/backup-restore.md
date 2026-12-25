@@ -97,6 +97,42 @@ Proposed CI registration, for S02: add a `postgres-restore-check` entry to `POST
 `ci/run.py`, and a `run_suite postgres-restore-check tests/restore-check.test.ts` line in `scripts/test-persistence.sh`
 with `TEST_RESTORE_CHECK_ADMIN_URL` set to the container's admin database (the test creates and drops its own databases). The runner also needs PostgreSQL client tools whose `pg_restore` can read the server's dump format.
 
+## Bring one organisation back (#1526)
+
+The restore check above says whether a backup is whole. This says whether the restored platform may serve an organisation
+again. Code: `platform/apps/api/src/recovery-checkpoint.ts` and `recovery-cli.ts`.
+
+1. **Every few minutes, while all is well:** save a checkpoint and keep it away from the database. It holds ids and digests, no results.
+
+   ```bash
+   RECOVERY_DATABASE_URL=… pnpm --filter @gefi/api exec tsx src/recovery-cli.ts capture <organisation id> <new checkpoint file>
+   ```
+
+2. **After an incident:** restore into a new database. Start no API and no worker yet.
+3. Compare the restored database with the newest checkpoint:
+
+   ```bash
+   RECOVERY_DATABASE_URL=… pnpm --filter @gefi/api exec tsx src/recovery-cli.ts verify <checkpoint file> <new report file>
+   ```
+
+4. Start the API with `GEFI_RECOVERY_REPORT=<report file>`. Keep the variable until a new report has no findings.
+
+| Finding | Effect | What to do |
+|---|---|---|
+| `ledger_behind_checkpoint`, `ledger_diverged`, `audit_chain_broken`, `system_differs` | The API does not start. | Use a newer backup, or find the difference. The other findings show what is lost. |
+| `access_returned` | The API does not start. | Someone who had lost access has it again. Take it away again, then verify again. |
+| `attempt_uncertain` | That job is not dispatched. | Start the worker's client on the host that ran it. It stops the attempt and says so. Then verify again. |
+| `job_missing_from_ledger`, `settlement_missing_from_ledger` | That job is not dispatched. | Compare with the provider before anything is charged or run again. |
+| `object_missing`, `object_changed`, `output_missing_from_ledger` | That result is not served. | Copy the object back from another copy. |
+| `removed_object_returned` | None by itself. | Remove it again. |
+
+The drill in `platform/packages/db/tests/calculation-jobs.test.ts` does all of this with a real dump, the real client and
+GF-M38. It checks that the old result is unchanged, a revoked person stays out, waiting work runs once, a new job is accepted and the exit
+package can be read offline. On 25 December 2026 it was usable again after 5 seconds, with no committed work lost. That is a small
+synthetic database on one machine: it says nothing about staging, where nothing has been measured.
+
+Not covered: a hosted backup, objects in a separate store in another region, and the reviewed venture pack.
+
 ## Notification
 
 `restoreNotification` decides whether a notification is owed:

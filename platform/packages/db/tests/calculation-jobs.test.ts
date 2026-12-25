@@ -14,6 +14,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { calculationOptionsFromEnvironment } from "../../../apps/api/src/calculation-jobs.js";
+import type { RecoveryReport } from "../../../apps/api/src/recovery-checkpoint.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { exportTenant } from "../src/tenant-exit.js";
 import { setTenantFreeze } from "../src/tenant-freeze";
@@ -48,7 +49,7 @@ const MIB = 2 ** 20;
 
 describe.skipIf(!url)("calculation jobs from submission to download", () => {
   let sql: ReturnType<typeof postgres>, runtime: ReturnType<typeof createRuntime>, other: ReturnType<typeof createRuntime>, server: Server, address: string, folder: string;
-  let open: (organization: string, change?: object) => ReturnType<typeof createRuntime>;
+  let open: (organization: string, change?: object, database?: string, recovery?: RecoveryReport) => ReturnType<typeof createRuntime>;
   let input: Record<string, unknown>, expected: unknown, refused: Record<string, unknown>;
   const path = `/v1/projects/${PROJECT}/jobs`;
   const call = (who: Person, target: string, body?: unknown, at = runtime) => at.app.request(target, { method: body === undefined ? "GET" : "POST",
@@ -96,8 +97,8 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
       GEFI_CALCULATIONS: JSON.stringify({ capacity: { cpuSlots: 2, memoryBytes: 256 * MIB, gpuCount: 0 }, calculations: [calculation, { ...calculation, id: "short", ceilings: { ...calculation.ceilings, cpuSeconds: 20 }, maxAttempts: 1 }] }),
       GEFI_CALCULATION_WORKERS: JSON.stringify([["worker", "supervisor"], ["second", "secondSupervisor"]].map(([worker, supervisor]) =>
         ({ subject: subject(people[worker as Person][0]), token: token(worker as Person), supervisor: { subject: subject(people[supervisor as Person][0]), token: token(supervisor as Person) } }))) };
-    open = (organization, change = {}) => { const all = { ...env, GEFI_ORGANIZATION_ID: organization, GEFI_CALCULATIONS: env.GEFI_CALCULATIONS.replace(JSON.stringify(calculation), JSON.stringify({ ...calculation, ...change })) };
-      return createRuntime(all, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, calculationOptionsFromEnvironment(all)); };
+    open = (organization, change = {}, database = url!, recovery) => { const all = { ...env, DATABASE_URL: database, GEFI_ORGANIZATION_ID: organization, GEFI_CALCULATIONS: env.GEFI_CALCULATIONS.replace(JSON.stringify(calculation), JSON.stringify({ ...calculation, ...change })) };
+      return createRuntime(all, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { ...calculationOptionsFromEnvironment(all)!, recovery }); };
     runtime = open(ORG); other = open(OTHER);
     server = createServer(async (request, response) => {
       const chunks: Buffer[] = [];
@@ -270,6 +271,69 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     const edited = changedPackage(whole, join(folder, "edited"), "domain_run_output_objects", row => ({ ...row, bytes: "\\x7b7d0a" }));
     expect(readPackage(edited).report.error).toMatch(/^output_changed:/);
   });
+
+  // The targets of #1281, declared before the drill: at most 15 minutes of lost work, service within 4 hours.
+  it("becomes usable again from a real backup, repeats nothing and keeps a revoked person out", async () => {
+    const done = (await submit("whole")).body.jobId, waiting = (await submit("backup-waiting")).body.jobId, cut = (await submit("backup-cut", { calculation: "short" })).body.jobId;
+    const cutRun = await runOf(cut), waitingRun = await runOf(waiting);
+    await call("owner", `${path}/${waiting}/cancellation`, {}); // Only so that the next pass takes the other job first.
+    const queued = (await submit("backup-queued")).body.jobId, queuedRun = await runOf(queued);
+    expect((await pass("main", "die")).code).toBe(9); // The host stops during the calculation, and then the backup is made.
+    await sql`update domain_project_grants set revoked_at = now() where user_id = ${id(people.reader[0])}`;
+
+    const live = new URL(url!), copy = new URL(url!), dump = join(folder, "backup.dump"), maintenance = new URL(url!);
+    copy.pathname = live.pathname.replace(/_test$/, "_restored_test"); maintenance.pathname = "/postgres";
+    const files = { checkpoint: join(folder, "checkpoint.json"), first: join(folder, "first.json"), second: join(folder, "second.json") };
+    const operator = (database: URL, ...args: string[]) => new Promise<number>(resolve => {
+      execFile("pnpm", ["--silent", "--filter", "@gefi/api", "exec", "tsx", "src/recovery-cli.ts", ...args], { cwd: fileURLToPath(new URL("../../..", import.meta.url)), env: { ...process.env, RECOVERY_DATABASE_URL: database.href } },
+        error => resolve(error ? Number(error.code) : 0));
+    });
+    const tool = (name: string) => process.env.TEST_RECOVERY_PG_BIN ? join(process.env.TEST_RECOVERY_PG_BIN, name) : name;
+    execFileSync(tool("pg_dump"), ["--format=custom", "--no-owner", "--file", dump, "--dbname", live.href]);
+    expect(await operator(live, "capture", ORG, files.checkpoint)).toBe(0);
+    const admin = postgres(maintenance.href, { max: 1, onnotice: () => undefined }), before = runtime, database = copy.pathname.slice(1);
+    let restored: ReturnType<typeof createRuntime> | undefined;
+    try {
+      const started = Date.now();
+      await admin.unsafe(`create database "${database}"`);
+      execFileSync(tool("pg_restore"), ["--exit-on-error", "--no-owner", "--dbname", copy.href, dump]);
+      expect(await operator(copy, "verify", files.checkpoint, files.first)).toBe(1);
+      const report = JSON.parse(await readFile(files.first, "utf8"));
+      expect(report).toEqual({ organizationId: ORG, usable: false, ledgerTrusted: true, findings: [{ subjectId: `${PROJECT}:${cut}`, reason: "attempt_uncertain" }] });
+      runtime = restored = open(ORG, {}, copy.href, report);
+
+      // The frozen result is the recorded one. The revoked person stays out.
+      expect(await (await call("viewer", `${path}/${done}/result`)).json()).toEqual(expected);
+      expect((await call("reader", `${path}/${done}`)).status).toBe(404);
+      // The host that ran the interrupted attempt confirms its end. That job stays closed, and the other one runs.
+      let seen: any;
+      await waitFor(async () => { const { output } = await pass("main"); seen = { recovered: { ...seen?.recovered, ...output.recovered }, runs: [...(seen?.runs ?? []), ...output.runs] }; return Object.keys(output.recovered).length > 0; });
+      expect(seen.recovered).toEqual({ [cut]: "failed" });
+      expect(seen.runs).toEqual([{ jobId: queued, attemptId: `${queuedRun}-a1`, status: "completed", reason: null }]);
+      expect(await operator(copy, "verify", files.checkpoint, files.second)).toBe(0);
+      const usableAfter = Date.now() - started;
+
+      // The next allowed write, and nothing twice.
+      await restored.calculationJobs?.close(); await restored.repository.close(); await restored.readiness.close();
+      runtime = restored = open(ORG, {}, copy.href, JSON.parse(await readFile(files.second, "utf8")));
+      const next = (await submit("after-restore")).body.jobId;
+      expect(await submit("whole")).toMatchObject({ status: 202, body: { jobId: done } });
+      expect((await pass("main")).output.runs).toMatchObject([{ jobId: next, status: "completed" }]);
+      const check = postgres(copy.href, { max: 1 });
+      try { expect(await check`select run_id from domain_run_outputs group by run_id having count(*) > 1`).toEqual([]);
+        expect(await check`select 1 from domain_run_outputs where run_id in (${cutRun}, ${waitingRun})`).toEqual([]); } finally { await check.end(); }
+      const { folder: whole } = await exportTenant({ url: copy.href, organizationId: ORG, folder: join(folder, "restored-exit") });
+      expect(readPackage(whole)).toMatchObject({ status: 0, report: { ok: true } });
+      const lost = report.findings.filter((finding: { reason: string }) => finding.reason.endsWith("missing_from_ledger")).length;
+      console.log(`recovery drill: backup fidelity passed, application compatibility passed, service usability passed; ${lost} committed records lost; usable after ${usableAfter} ms`);
+      expect(usableAfter).toBeLessThan(4 * 3_600_000);
+    } finally {
+      runtime = before;
+      await Promise.all([restored?.calculationJobs?.close(), restored?.repository.close(), restored?.readiness.close()]);
+      await admin.unsafe(`drop database if exists "${database}" with (force)`);
+      await admin.end();
+    }
+  }, 120_000);
 });
 
 describe("calculation settings", () => {

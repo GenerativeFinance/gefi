@@ -5,6 +5,7 @@ import { cashOptionsFromEnvironment } from "./project-admission.js";
 import { admissionBundleOptionsFromEnvironment } from "./admission-bundle-runtime.js";
 import { valuationOptionsFromEnvironment } from "./valuation-producer.js";
 import { calculationOptionsFromEnvironment } from "./calculation-jobs.js";
+import { recoveryReportFromEnvironment } from "./recovery-checkpoint.js";
 import { createRuntime } from "./runtime.js";
 import { bindHostname } from "./runtime-config.js";
 
@@ -12,7 +13,9 @@ const identity = createNodeIdentity(process.env);
 const cash = await cashOptionsFromEnvironment(process.env);
 const bundles = await admissionBundleOptionsFromEnvironment(process.env);
 const valuations = await valuationOptionsFromEnvironment(process.env);
+const recovery = recoveryReportFromEnvironment(process.env);
 const calculations = calculationOptionsFromEnvironment(process.env);
+if (calculations) calculations.recovery = recovery;
 const { app, config, readiness, repository, tenantId, calculationJobs } = createRuntime(
   process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles, valuations, calculations,
 );

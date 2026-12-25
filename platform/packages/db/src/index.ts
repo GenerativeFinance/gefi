@@ -3,6 +3,7 @@ export * from "./repository";
 export * from "./output-objects";
 export * from "./tenant-client";
 export * from "./migration-state";
+export { verifyAuditChains } from "./audit-chain";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
