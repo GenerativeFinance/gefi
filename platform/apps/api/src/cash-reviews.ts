@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { CashReviewDecisionRow, CashReviewRow, CashRunRow, MemoryStore } from "@gefi/db";
 import { digest, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { z } from "zod";
@@ -90,10 +91,10 @@ export function cashReviewMethods(core: CashReviewCore) {
     };
   }
 
-  function audit(state: MemoryStore, actor: Principal, row: CashRunRow, kind: string, payload: Record<string, unknown>) {
+  function audit(state: MemoryStore, actor: Principal, row: CashRunRow, kind: string, payload: Record<string, unknown>, decision?: CashReviewDecisionRow) {
     // Cash-run subjects are excluded from organization-wide audit and stay project-scoped.
-    state.auditEvents.push({ id: randomUUID(), organizationId: tenant, actorId: actor.userId, kind: `financial.cash.review.${kind}`,
-      subjectType: "cash_run", subjectId: row.id, payload, createdAt: new Date() });
+    appendAuditEvent(state, { organizationId: tenant, actorId: actor.userId, kind: `financial.cash.review.${kind}`,
+      subjectType: "cash_run", subjectId: row.id, payload, ...(decision && { record: { table: "domain_cash_review_decisions" as const, row: decision } }) });
   }
 
   return {
@@ -168,7 +169,7 @@ export function cashReviewMethods(core: CashReviewCore) {
         const decision: CashReviewDecisionRow = { id: randomUUID(), organizationId: tenant, projectId: row.projectId,
           reviewId: review.id, actorId: actor.userId, decision: input.decision, reason: input.reason, createdAt: new Date() };
         state.cashReviewDecisions.push(decision);
-        audit(state, actor, row, "decided", { reviewId: review.id, decisionId: decision.id, decision: decision.decision });
+        audit(state, actor, row, "decided", { reviewId: review.id, decisionId: decision.id, decision: decision.decision }, decision);
         return view(state, actor, accessFor, row, review);
       });
     },

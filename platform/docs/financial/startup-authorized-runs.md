@@ -74,11 +74,17 @@ separated by a database restart.
   bind to.
 - **#707:** the unit-economics version. It is not dispatched here.
 
+## CI
+
+Since #1206, the TypeScript job runs `scripts/test-startup-runs.sh` as the PostgreSQL check `postgres-startup`
+(`platform/ci/run.py`, `POSTGRES_FIXTURES` and `POSTGRES_WITH_RESTORE`), on the PostgreSQL server binaries it finds on
+the runner. The writer phase reports to `postgres-startup` and the reader phase, after a server restart, to
+`postgres-startup-restore`.
+
 ## Not established here
 
 - Forecast error against permitted actual observations (`forecastError` stays `unavailable`).
 - Debt or other non-equity financing policies.
 - Real company data and its rights.
 - A web run surface (Session 04).
-- CI wiring (Session 02).
 - Hosted acceptance.

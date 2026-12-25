@@ -1,0 +1,123 @@
+{
+  "byKind": {
+    "amount": {
+      "compared": 168,
+      "mismatches": 0
+    },
+    "display-value": {
+      "compared": 316,
+      "mismatches": 0
+    },
+    "enumeration": {
+      "compared": 24,
+      "mismatches": 0
+    },
+    "hand-check": {
+      "compared": 25,
+      "mismatches": 0
+    },
+    "legs": {
+      "compared": 240,
+      "mismatches": 0
+    },
+    "metadata": {
+      "compared": 77,
+      "mismatches": 0
+    },
+    "net-after-cost": {
+      "compared": 72,
+      "mismatches": 0
+    },
+    "partial": {
+      "compared": 66,
+      "mismatches": 0
+    },
+    "quantity-limit": {
+      "compared": 48,
+      "mismatches": 0
+    },
+    "reciprocal": {
+      "compared": 80,
+      "mismatches": 0
+    },
+    "residual-unmarked": {
+      "compared": 28,
+      "mismatches": 0
+    },
+    "side": {
+      "compared": 72,
+      "mismatches": 0
+    },
+    "stale": {
+      "compared": 96,
+      "mismatches": 0
+    },
+    "status": {
+      "compared": 56,
+      "mismatches": 0
+    }
+  },
+  "command": [
+    "python3",
+    "evaluation/gfm62_receipt_readback.py",
+    "--write"
+  ],
+  "counts": {
+    "computedOutputs": 12,
+    "cycles": 24,
+    "fieldsCompared": 1368,
+    "handChecks": 25,
+    "legs": 72,
+    "mismatches": 0,
+    "partialFills": 14,
+    "reciprocalCycles": 2,
+    "refusals": 4,
+    "scenarioCases": 9,
+    "studyCases": 7
+  },
+  "executionStatus": "simulated_only",
+  "experimentStatus": "not_run",
+  "format": "gfm62-receipt-readback-v1",
+  "gitHeadAtRecording": "7ea8ec5531817c3022e870ff180d952d09533ff6",
+  "inputs": {
+    "declaration": {
+      "path": "services/quant-engine/declarations/fx-triangular-cycle-1.0.0.json",
+      "sha256": "83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04"
+    },
+    "inputs": {
+      "path": "services/quant-engine/tests/reference_studies/fx-triangular-2026-12-04-inputs.json",
+      "sha256": "5fabb29cf2ad6b9cde1509ca7f6704bc924b702f7546f46b89226b518d26b9f8"
+    },
+    "manifest": {
+      "path": "services/quant-engine/tests/reference_studies/fx-declaration-2026-12-07/manifest.json",
+      "sha256": "2bd1008161d784b5af7f1b348f68a55872cefd168f2d76d01c91a31456727db6"
+    },
+    "scenarios": {
+      "path": "services/quant-engine/tests/reference_studies/fx-declaration-2026-12-07/observed-scenarios.json",
+      "sha256": "e4cbbcca0b618e2bb35b0a19dc59736a93744cbf50b8a3105ef6f5c4faf89ab9"
+    },
+    "study": {
+      "path": "services/quant-engine/tests/reference_studies/fx-triangular-2026-12-04-observed.json",
+      "sha256": "6d6dabbe626002b01f4e9148e9d749b6e19ac37dc13b8a51d22407f3f8be0ec2"
+    }
+  },
+  "issue": 174,
+  "mismatches": [],
+  "model": "GF-M62",
+  "moduleSha256": "4424e1b5c0625852dff65fd130ab2c20ffb5a1441736d32a8322ef4c988a0191",
+  "notClaimed": [
+    "permitted or licensed quotes",
+    "authorized execution or routing",
+    "realized or market opportunity",
+    "empirical GF-M62 result (not_run)",
+    "complete-workload proof (unsupported)"
+  ],
+  "pinFailures": [],
+  "producerImportedByReadback": false,
+  "producerVersion": "fx-triangular-cycle-1.0.0",
+  "python": "3.13.18",
+  "readOnly": true,
+  "scope": "synthetic_numerical_receipt_conformance_only_empirical_not_run",
+  "status": "passed",
+  "workingTreeCleanAtRecording": false
+}
