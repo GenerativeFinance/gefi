@@ -202,6 +202,8 @@ POSTGRES_LIVE_CASES = {
         "refuses a period that is early, missed, paused, stale or not covered by the run",
         "keeps generation, approval, availability and retrieval apart for each reader",
         "keeps issued periods when the schedule changes",
+        "stops the copies of a reader who is taken off the schedule",
+        "refuses holidays that fill a month, and lists schedules whose report was deleted",
         "stops a period on a recorded error and delivers the corrected version again",
         "refuses a direct writer who issues a period twice or names another report",
         "stops the remaining copies when the data provider withdraws before delivery",
