@@ -41,7 +41,7 @@ export function useBoardState(screen: BoardScreen, initial: string, param: strin
 
 export function PaperBoardScreen({
   screen, screenKey, stateKey, onStateChange, level = 1, nav, rows: rowsOverride, kv: kvOverride, initialQuery = "",
-  tableSlot, formSlot, afterStatus, onSubmit, hideStatePicker = false, statusOverride, focusHeadingOnMount = false,
+  tableSlot, formSlot, afterStatus, afterCards, onSubmit, hideStatePicker = false, statusOverride, focusHeadingOnMount = false,
 }: {
   screen: BoardScreen; screenKey: string; stateKey: string; onStateChange: (key: string) => void;
   /** 1: the page's h1. 2: a section inside a page (h2 and below). */
@@ -49,6 +49,8 @@ export function PaperBoardScreen({
   /** Rows computed from the logic, replacing the fixture rows for this state. */
   rows?: BoardRow[] | null; kv?: [string, string][] | null; initialQuery?: string;
   tableSlot?: ReactNode; formSlot?: ReactNode; afterStatus?: ReactNode;
+  /** A section of the page that follows the screen's own figures and cards. */
+  afterCards?: ReactNode;
   onSubmit?: (values: Record<string, string>) => FormOutcome; hideStatePicker?: boolean;
   /** A result calculated in this tab replaces the example's title and text. */
   statusOverride?: { title: string; text: string } | null;
@@ -144,6 +146,8 @@ export function PaperBoardScreen({
         {c.off && <p className="xs mu">{c.off}</p>}
       </section>)}</div>
     </section>}
+
+    {afterCards}
 
     {screen.tables?.map(t => <ExtraTable key={t.title} table={t} H={H} />)}
 

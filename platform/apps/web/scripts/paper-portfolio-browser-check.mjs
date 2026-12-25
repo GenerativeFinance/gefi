@@ -285,6 +285,104 @@ try {
   await page.locator('[data-board="allocations"][data-state="draft"]').waitFor();
   ok("1440: allocation draft refuses a date on the last valuation and moves to the draft state when valid");
 
+  // 10. The overview shows the demo history of the performance page, and withholds it when a price cannot be used (#1545).
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open("/portfolio/performance");
+    const total = (await page.getByRole("region", { name: "Month by month (USD; returns in %)" }).getByRole("row", { name: /^1 Jul – 30 Nov/ }).getByRole("cell").allInnerTexts());
+    const measures = await page.locator("dl[aria-label$=': summary']").innerText();
+    await open("/portfolio");
+    const history = page.getByTestId("pf-demo-history");
+    const [linked, bench, money] = await history.locator("dd").allInnerTexts();
+    assert.equal(linked, `${total[4]}%`);
+    assert.equal(bench, `${total[5]}%`);
+    assert.ok(measures.includes(money), `${money} is on the performance page`);
+    await history.getByText("No recorded history exists.", { exact: false }).waitFor();
+    assert.doesNotMatch(await page.locator("main").innerText(), /TWR\/MWR|not a dated cash-flow history/);
+    for (const state of ["missingprice", "loading", "stale", "unsupported"]) {
+      await open(`/portfolio?state=${state}`);
+      assert.deepEqual(await page.getByTestId("pf-demo-history").locator("dd").allInnerTexts(), ["Withheld", "Withheld", "Withheld"], state);
+    }
+    await basics(`${width} demo history`);
+    ok(`${width}: overview and performance show the same time-weighted, benchmark and money-weighted returns; an unusable price withholds them`);
+  }
+
+  // 11. Allocation, selection and interaction: figures only where every input exists (#1545).
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const state of ["month", "offline"]) {
+      await open(`/portfolio/performance/attribution?state=${state}`);
+      const effects = page.getByRole("region", { name: "Allocation, selection and interaction, November 2026" });
+      for (const [name, value] of [["Allocation", "−0.09"], ["Selection", "+0.25"], ["Interaction", "0.00"], ["Rounding", "−0.01"], ["Difference from BM-01", "+0.15"]])
+        assert.equal(await effects.getByRole("row", { name: new RegExp(`^${name}`) }).getByRole("cell").first().innerText(), value, `${state} ${name}`);
+      assert.equal(await page.getByText("Retained copy · not refreshed", { exact: true }).count(), state === "offline" ? 1 : 0);
+      await basics(`${width} effects ${state}`);
+    }
+    const section = page.getByTestId("attribution-effects");
+    for (const [state, label, reason] of [["missing", "Withheld", /NVDA has no 31 Oct 2026 close/], ["nobenchmark", "Withheld", /benchmark is not supplied/], ["insufficient", "Withheld", /Only one valuation/], ["traded", "Not calculated for this month", /November 2026 only/]]) {
+      await open(`/portfolio/performance/attribution?state=${state}`);
+      await section.getByRole("heading", { name: label, exact: true }).waitFor();
+      assert.match(await section.innerText(), reason);
+      assert.equal(await section.getByRole("table").count(), 0, `${state}: no figures`);
+      await basics(`${width} effects ${state}`);
+    }
+    // The section follows the picker without a reload.
+    await page.getByLabel("Show a labelled example state").selectOption("denied");
+    await section.waitFor({ state: "detached" });
+    ok(`${width}: attribution splits November into three effects and a Rounding row, names what is missing in other states, and shows nothing when denied`);
+  }
+
+  // 12. Risk: shortfall and limits are named as withheld and not checked; falls the reader types are calculated locally (#1545).
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open("/portfolio/risk");
+    const main = page.locator("main");
+    await main.getByText("Withheld · no daily prices; confidence level and horizon not decided (decision)", { exact: true }).waitFor();
+    await main.getByText("Not checked · no portfolio mandate has been accepted; this is not a pass (decision)", { exact: true }).waitFor();
+    const stress = page.getByTestId("risk-stress");
+    const shares = stress.getByLabel("Fall in shares: VTI and the four stocks (%)"), bond = stress.getByLabel("Fall in the bond fund: BND (%)");
+    const button = stress.getByRole("button", { name: "Calculate the loss" });
+    assert.deepEqual([await shares.inputValue(), await bond.inputValue()], ["", ""], "no fall is suggested");
+    await button.click();
+    assert.equal((await active()).id, "pf-fall-shares");
+    await stress.getByRole("status").filter({ hasText: "Nothing was calculated. Correct the marked fields." }).waitFor();
+    await shares.fill("20");
+    await bond.fill("10,50");
+    await button.click();
+    assert.equal((await active()).id, "pf-fall-bond");
+    assert.equal(await bond.getAttribute("aria-invalid"), "true");
+    assert.equal(await bond.inputValue(), "10,50");
+    assert.match(await stress.locator("#pf-fall-bond-help").innerText(), /Use a period for decimals/);
+    await stress.getByRole("status").filter({ hasText: "Nothing was calculated. Correct the marked field." }).waitFor();
+    await bond.fill("5");
+    await button.click();
+    await stress.getByRole("heading", { name: "Loss of USD 17,336.40, 16.02% of the portfolio" }).waitFor();
+    assert.match((await active()).text, /^Loss of USD 17,336\.40/);
+    await stress.getByRole("status").filter({ hasText: "Calculated loss: USD 17,336.40, 16.02% of the portfolio." }).waitFor();
+    assert.doesNotMatch(await main.innerText(), /within (the |its )?limit|limit (is |was )?(met|breached)|no breach/i);
+    for (const control of [shares, bond, button]) assert.ok((await control.boundingBox()).height >= 44, "44px target");
+    await basics(`${width} stress result`);
+    await page.screenshot({ path: `${output}/${width}-risk-stress.png`, fullPage: true });
+    await shares.fill("21");
+    assert.equal(await stress.getByRole("heading", { name: /^Loss of USD/ }).count(), 0, "an edit removes the old result");
+    await shares.fill("22");
+    await stress.getByRole("status").filter({ hasText: "Inputs changed, so the earlier result was removed." }).waitFor();
+    for (const [state, reason] of [["missing", /NVDA has no price/], ["flat", /holds only cash/]]) {
+      await page.getByLabel("Show a labelled example state").selectOption(state);
+      await stress.getByText("Not available in this example.").waitFor();
+      assert.match(await stress.innerText(), reason);
+      assert.ok(await button.isDisabled() && await shares.isDisabled() && await bond.isDisabled(), state);
+      await basics(`${width} stress ${state}`);
+    }
+    // No access: the reason alone, with no field label that would name what the account holds.
+    await page.getByLabel("Show a labelled example state").selectOption("denied");
+    await stress.getByText("cannot read PF-01 risk", { exact: false }).waitFor();
+    assert.equal(await stress.locator("input, button").count(), 0, "denied: no form");
+    assert.doesNotMatch(await stress.innerText(), /VTI|BND|stocks|bond|holdings/i, "denied: no holding is named");
+    await basics(`${width} stress denied`);
+    ok(`${width}: shortfall reads withheld and limits not checked; a decimal comma focuses its field; falls of 20% and 5% lose 17,336.40; missing and cash-only turn it off; denied names no holding`);
+  }
+
   assert.deepEqual(writes, [], "no non-GET request was sent");
   assert.deepEqual(errors, []);
   writeFileSync(`${output}/checks.json`, JSON.stringify({ base, checks }, null, 2) + "\n");
