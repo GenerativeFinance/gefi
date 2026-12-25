@@ -106,3 +106,19 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement. Latency belongs in a scheduled tier, not in PR gating.
 
 No TypeScript/UI integration is included.
+
+## Declarations
+
+Two entries of `payment-route-eval-1.0.0` are declared, each under its own name:
+
+- `declarations/payment-route-eval-availability-1.0.0.json` declares `evaluate_route_availability`.
+- `declarations/payment-route-eval-settlement-1.0.0.json` declares `evaluate_settlement_calibration`.
+
+`measure_selection_latency` is not declared. It reads a wall clock, so its result cannot be replayed.
+
+`evaluation/tests/test_evaluator_declarations_b.py` replays each example, checks its values by hand arithmetic and runs seeded input changes. No accountable owner is recorded yet (#1255). GF-M14 stays `not_run`.
+
+Two limits are recorded in the declarations. The producer is unchanged.
+
+- Dates must be in years 1001 to 9998, for the same reasons as in the payment calendar.
+- `maxPaths` limits complete routes only. A graph with many partial routes that never reach the destination can run for hours. This comes from `payment-router-1.0.0`.
