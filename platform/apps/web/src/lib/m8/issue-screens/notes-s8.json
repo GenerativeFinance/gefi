@@ -1,1 +1,846 @@
-[]
+[
+ {
+  "n": 1517,
+  "title": "Delegated access lifecycle and access review",
+  "line": "/workspace/access and /admin (proposed page) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "What would I. Falk (demo) lose as read-only, and is it applied? At the start 6 of 8 items change, 4 of them are lost, and nothing is applied. Choose who takes over the weekly close report first.",
+     "For: A. Okafor, owner and only administrator. T. Weber decides one review finding. M. Haddad is a reviewer and cannot approve higher access. All these rights are proposed."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read the first card: the answer, then the role to compare with. Press Enter on a role. The answer and the list change, and focus stays on the button.",
+     "The list is read item by item: name, “Now”, “After” and what happens to it. The groups are headings, for example “Lost, 4”.",
+     "Tab to “New owner of the weekly report” and choose a person. Then press “Record the preview (simulated)”. Focus moves to “GCR-0091 recorded (simulated). I. Falk is still an analyst.”",
+     "Choose how trying the items again ended. “5 of 6 refused. Not confirmed. LNK-0071 still opens.” is announced.",
+     "Tab to “Show why I cannot approve it” and press Enter. Focus moves to the refusal. There is no dialog.",
+     "Choose a change to A. Okafor, the only owner. The refusal and the way out are announced.",
+     "Press Enter on a finding to open it. Choose an answer, write a reason and save. A missing answer or reason moves focus to the place to correct.",
+     "“Apply the change”, “Connect a directory” and “Give real access” can be reached. Each is announced as unavailable, with the reason."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the next step stands beside the list, or below it when the screen is narrow. The four main figures wrap.",
+     "390: “Now” and “After” of each item stand below its name. The access list becomes a card for each person.",
+     "320: one column. Buttons may wrap to two lines and are never cut. No sideways scrolling.",
+     "200% zoom: the page reflows like the narrow layouts."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "A refusal is announced, and focus moves to the explanation. This holds for approving your own request and for every refused entry.",
+     "Pending, stopped and confirmed changes stand in three groups with their names in words. Only “Confirmed” names a receipt of a removal, GCR-0088. GCR-0091 says “Simulated, not applied”.",
+     "The before and after list repeats “Now” and “After” in every item, so it can be read without seeing the columns. Lost items have a dashed frame and the words “No access”.",
+     "The evidence has tables with a title and headings, and the same content as plain text.",
+     "Unavailable buttons are marked as disabled for assistive technology and name the reason.",
+     "Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Applying directory changes, and connecting a directory: Unavailable in the pilot. Nothing on this screen gives or takes real access. The owner and the security reviewer decide after the pilot rules for sign-in and access are stable.",
+     "Emergency access: Unavailable. The five steps are a proposal, and the two people who would confirm the need are not named. That decision is due 29 Dec 2026.",
+     "Adding an owner, or approving your own request: Not possible here. Nobody can be made owner on this screen, and your own request needs a second administrator, who does not exist yet.",
+     "Sending the evidence outside Northwind: Unavailable. It can only be read on this screen."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts after the pilot rules for sign-in, sessions, organisations and roles (#1272, #1273, #1274, #1276) are stable. All four are open."
+    ],
+    "items": [
+     "#61 identity integration and separate participant sign-in, open",
+     "#1272 accepted sign-in services and second sign-in step, open",
+     "#1273 ending and renewing sessions, open",
+     "#1274 separation of organisations in the database, open",
+     "#1276 project membership, invitations and roles, open",
+     "#1231 sign-in and access tests, rights ended during a run, open",
+     "#95 workspace shell and onboarding design, open",
+     "#112 administration design, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open",
+     "#1275 numbered activity record, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "The directory and its group rules are invented. No real directory is connected.",
+     "A change can only be previewed. Nobody gets or loses access from this screen.",
+     "Higher access needs a second person, a reason and an end of at most 7 days. Nobody approves their own request."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The implementation or decision record with its exact revision, and repeatable tests: a new person, a move, a departure, an outage and a changed address. Give observed against expected results and the open limits.",
+     "A test that ends access and then tries every job, report, file and link again. Each try must be refused, while finished runs still name who ran them.",
+     "An access review of two invented organisations with similar project names, with the redacted evidence. Named reviewer role: independent validator. This screen cannot show that a real removal worked."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1518,
+  "title": "Tenant exit and model retirement checklist",
+  "line": "/admin/exit · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Is the exit rehearsal ready to be confirmed, and what would stay behind, for how long and with whom? It is a rehearsal in a separate organisation. Northwind Analytics is not leaving.",
+     "For: A. Okafor, owner and only administrator, who decides. M. Haddad reviews the exceptions and may run the check outside GeFi. Nobody else can open the page."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card: the answer, the next step, the five states, then the eight steps with their evidence.",
+     "Tab to “Continue the export from part 3 (simulated)” and press Enter. The result is announced once, at the end, and focus moves to it.",
+     "Only a person who may act sees the control. For the other person, “Continue as …” changes the viewer and moves focus to the next step.",
+     "For the date, “Go to the date for Service logs” moves focus to the date field. A wrong date keeps focus there and the reason is announced.",
+     "To record the plan, type PKX-0003 and press Enter on “Record the plan (simulated)”. Other text is refused beside the field.",
+     "Show buttons open the ten kinds, the history, the recipients, the instructions and the restored records, and close them again.",
+     "Tab reaches “Confirm exit and erase”. It is announced as unavailable, with the reason."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: paired cards stand below each other when there is no room. The notes may move below the screen.",
+     "390: every table row becomes a card with labelled values.",
+     "320: one column. The progress of each part is written as text as well as drawn as a bar.",
+     "200% zoom: the page reflows with no sideways scrolling. The deadline and the next step stay near the top."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The bar of each part only repeats the state and the size beside it in text.",
+     "Done, Next, Open, Held and Would end are words, never colour alone.",
+     "Focus moves to the result of every action, and the message disappears when what it describes changes.",
+     "A held-back result says why everywhere and never shows a figure.",
+     "An error marks only the field to correct and says what is allowed.",
+     "Every control in the screen is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Ending access, erasing and confirming the exit: GeFi cannot remove a member, erase records or confirm an exit yet. Only a permission for a single project can end today. The security review (#1287) has not approved real customer data, and the rules for deletion (#1253) and member removal (#1276) are not in the product. The owner decides after the review.",
+     "Offline copies: CPY-0041 cannot be erased from here. It stays as an exception with an owner and a date.",
+     "Handing the package to anyone outside: There is no download. The export and its reader are proposed code. No person outside GeFi has tried the reader.",
+     "Releasing a hold: HLD-02 has a review day. That day does not end it. Who may place and release a hold is not decided.",
+     "Stopping new jobs for a real organisation: The cutoff exists only in this rehearsal."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts before any pilot promises portability, termination or retention periods."
+    ],
+    "items": [
+     "#1253 data classes, retention and deletion, open",
+     "#1275 numbered activity record, open",
+     "#1276 project membership, invitations and roles, open",
+     "#1285 backups and disaster recovery, closed",
+     "#1287 security review before real customer data, open",
+     "#1515 provider rights and procurement evidence, open",
+     "#1520 where institutional data is processed and stored, open",
+     "#1250 research plan and order of work, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "The exit is a rehearsal on invented records in a separate organisation. No live record is exported, held, ended or erased.",
+     "Each place of storage must pass this drill before it is used. None has done so yet.",
+     "Ending access and deletion are previews. Confirmed completion stays at 0 on this page. Recording the plan ends no access and deletes nothing."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The exact revision, with an exit drill on invented records: the cutoff, each open job settled once, and a package from which a person outside GeFi rebuilt one result. State observed against expected results and the open limits.",
+     "The restore of an older backup in which deleted records stay deleted and ended access stays ended, with the exceptions by owner and date.",
+     "A retirement drill in which older results did not change. Named reviewer role: independent validator. This page cannot show that anything was deleted."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1522,
+  "title": "Durable run drawer with retries and cancellation",
+  "line": "/deployments/jobs · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Is RUN-2360 running, which attempt counts, and what happens if I stop it? At 11:00 UTC it is running and attempt 2 counts. A stop can be asked for. It counts as stopped only after proof that the work has ended. The run does not need to be started again.",
+     "For: R. Lindqvist, the analyst who launched the run, and A. Okafor, treasurer and owner. Both may ask to stop it. On this page M. Haddad reads accepted result receipts only. J. Park, read-only, stays in the project but has nothing to see here. An unnamed demo viewer shows what happens when access ends."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card: the answer, the three marks for asked, proven and stopped, then the buttons.",
+     "Tab to “Ask to stop” and press Enter. Focus moves to the question “Ask to stop RUN-2360?”. “Yes, ask to stop (simulated)” records the request and moves focus to the new status. “Leave it as it is” returns to the button.",
+     "While the run is Stopping, “Proof arrives (simulated)” and then “Worker closes the run (simulated)” lead to Stopped. Focus moves to the status each time. “Back to 11:00:00” removes the simulated steps of the run on the page.",
+     "“Read again” only reads. Focus moves to the line that says when the record was read and whether it changed.",
+     "“Close the run” shows the list of background runs and names the job that uses the slot. “Open RUN-2360” reads the stored record again. Neither changes the run.",
+     "“Show every entry and delivery” opens the full history as a table. Focus stays on the button.",
+     "Choose an order such as “Completed first” to see its steps. Nothing above changes until you press “Load this order on the page (simulated)”.",
+     "In the launch card, change a value and press “Ask again (simulated)”. The answer is announced and takes focus.",
+     "The Next step tab follows the present state. The buttons in the Empty, Denied, Stale and Recovery tabs reset the demo and load an example. A person who may not see the run gets no detail of it on any tab.",
+     "No control starts, stops or sends a real job."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the cards stand below each other, and boxes that sit side by side stack when there is no room. The timeline stays a drawing, and its labels stand on separate rows.",
+     "390: the timeline becomes a list of moments in order. Every table row becomes a card with labelled values.",
+     "320: one column. The repeat key, the fingerprints and the times wrap and are never cut. Buttons are at least 44 px high.",
+     "200% zoom: the page reflows with no sideways scrolling, and the list replaces the drawing when space is short."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The status is announced when it changes. A warning about an old reading is announced at once.",
+     "Stopping and Stopped differ in word, symbol and sentence, not only in colour.",
+     "The timeline is one picture with a full text description. The history table holds the same times.",
+     "After each action that removes its own button, focus moves to the result.",
+     "Keys and fingerprints are shown in full, never shortened."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Sending an undelivered message again: Unavailable. It would need an approval by A. Okafor and fresh checks of right, waiting job, deadline, rules, remaining limits and region. The page shows the checks but never sends.",
+     "Releasing a deployment: Unavailable in the pilot (#1250). It is not part of this page.",
+     "Starting, opening or stopping a real background run: Unavailable. The product has no way for people to do this yet, and no hosted message list. Every action on this page is simulated.",
+     "Proof that work has ended: Unavailable until #1521 is done and connected to jobs. TR-0380 and TR-0381 are demo ids."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts once a supervisor can prove when an attempt has stopped (#1521). That is not met yet, so this screen is a proposal. Code for stored jobs exists, but no page for people uses it. The code for messages, receipts and result files is proposed and tested on its own. It is not part of the running product."
+    ],
+    "items": [
+     "#1521 one reference calculation in an isolated container, with proof of stop, open",
+     "#84 stored jobs, cancellation and recovery, closed",
+     "#82 model workspace APIs, open",
+     "#1231 sign-in and access tests, rights ended during a run, open",
+     "#1525 checked files in private storage, open",
+     "#1523 cost quotes and limits for each job, open",
+     "#1256 hosting, region and sign-in decision, open",
+     "#1275 numbered activity record, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Fictional jobs only. A run never leads to a trade, a payment or a submission. No cash figure is shown, because the result has not been reviewed.",
+     "Sending an undelivered message again needs an authorised person and fresh checks. It is never one click, and here it is unavailable.",
+     "Releasing deployments is not available from this page."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "A link to the change with its exact revision and repeatable test steps. Ten jobs with twenty deliveries each and two interrupted senders: expected 10 jobs, 10 attempts and no duplicate accepted result, against what was observed.",
+     "The results at twenty pause points, with the stop request before, after and together with the worker step. An old worker cannot publish, and the slot stays in use until there is proof.",
+     "A run reopened in another session after a lost answer, and a viewer whose access has ended seeing nothing, checked in the browser by an independent validator. State the open limits too. This screen cannot show that a real stop worked."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1523,
+  "title": "Pre-run cost sheet with cap and settlement",
+  "line": "/workspace (pre-run cost sheet) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "May the test run RUN-2361 start, and what is the most it can cost? The estimate is USD 12.00. The cap asked for is USD 15.00. All prices are invented. The page opens as a replay of 08:20. The run has since finished at USD 9.40.",
+     "For: A. Okafor, budget owner, who approves the cap but does not start the run. R. Lindqvist, analyst, makes the quote, asks and starts. Both may ask to cancel. M. Haddad, reviewer, reads the sheet and decides nothing here."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The header says that this is a replay. Its button opens the receipt of the finished run. Then read down from the first card: the answer, the six amounts, the next step.",
+     "The page opens as A. Okafor. Tab to “Cap you approve, in USD”, type the cap and press Enter on “Approve this cap (simulated)”. “Approval recorded” is announced with the cap.",
+     "Only the person who may act sees the form. For anyone else, “Continue as …” changes the person and moves focus to the next step.",
+     "After each step, focus moves to the result. If the amount is wrong, focus moves to that field and the reason is announced.",
+     "The moments are buttons in time order. Press Enter on one to see the page as it was. A later step of the service has its own button.",
+     "Press Enter on “What if nobody acts before …” to let the quote expire. “Quote expired” is announced once. There is no countdown.",
+     "After settlement, “Pay an invoice” can be reached with Tab. It is unavailable, and its reason is read out.",
+     "Details open with a Show button and close with the same button."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the six amounts and the next step stand below each other when there is no room. The notes may move below the screen.",
+     "390: every table row becomes a card with labelled values.",
+     "320: one column. Each amount keeps its own label and line. Amounts are never cut.",
+     "200% zoom: the page reflows with no sideways scrolling. Estimate, cap and final cost are never merged."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The first lines of the page say that all prices are invented (simulated). The six amounts and every table with amounts repeat it in their titles, not only in a tag.",
+     "The bars repeat amounts that stand beside them as text. The drawing of the two slots has a table with the waits.",
+     "A price nobody has shown reads “Price not known”, never USD 0.00. An amount that does not exist yet reads “Not yet”.",
+     "Expired, refused, cancelled and approved are words, never colour alone.",
+     "An error marks only the field to correct. A refusal says who can act.",
+     "Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Checkout, prices and payment: No charges or payments in the pilot. Real prices are not decided (#1255), and neither is what a customer pays after a cancellation (#1233).",
+     "Payouts: Supplier payouts are out of scope and not authorized.",
+     "Starting a real run, holding real money or a real slot: Every step on this page is simulated. Asking for approval sends nothing.",
+     "A stored budget and a budget owner role: Neither exists in the product.",
+     "A quote on 16 Dec 2026: Nobody has shown a price for transfer from that day, so there is no quote and no total."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts once every run keeps one fixed id through all its attempts (#1522). Invented prices only. The rules are proposed code, tested on its own, not part of the running product."
+    ],
+    "items": [
+     "#1522 background jobs and cancelling them, open",
+     "#71 billing prices tied to access rights, and safe repeats, closed",
+     "#1233 one operation gives one bill, open",
+     "#1255 first paid workflow and pilot route, open",
+     "#1576 budgets and pilot invoices, open",
+     "#1521 one reference calculation in an isolated container, with proof of stop, open",
+     "#1537 source permissions at every step, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "All prices are invented (simulated), from price list RC-SYN-03. No real price is published.",
+     "There is no checkout, payment or payout. Money that is held is an entry in this demo only.",
+     "A run begins only when money and slot are taken together in one step: both or neither."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The implementation or decision record with its exact revision: a versioned quote, the approval of the cap, and tests for requests at the same moment, expired approvals and changed inputs. State observed against expected results and the open limits.",
+     "Replay results for #1233: a repeated request, a lost answer, a cancellation in start-up and a late invoice. They must show one settlement and amounts that agree to the cent in each currency.",
+     "A check against the amended invented invoice that leaves the quote unchanged and makes no payment. Named reviewer role: independent validator. This page cannot show that money was held or settled."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1527,
+  "title": "Service operations report: delivery and cost per result",
+  "line": "/admin/operations · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "How many results arrived on time last week, and can that be stated at all? When the page opens: between 86% and 92% of 100 test operations. 6 have a receipt but no record of when they finished, so the internal target of 90% cannot be judged. Investigate those 6 first.",
+     "For: the service owner and the reliability role, both without a name. These roles are proposed and do not exist in the product. A. Okafor, administrator of Northwind, and J. Park cannot open the page."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Tab from the heading to the two weeks. Press Enter to change the week. The page then shows that week.",
+     "The first card reads the answer and the reason, then the picture as one sentence: between 86% and 92%, 86 on time, 6 without evidence, 8 late, internal target 90%.",
+     "Press Enter on “Investigate the 6 missing records”. INQ-0031 opens, and focus moves to its status in the second card.",
+     "“Read the original job list again (simulated)” and then “Accept 6 found records (simulated)” settle the range. Focus moves to the status each time. Only the service owner can accept.",
+     "“Open INQ-0032 for the lost traces” stands beside it and changes no figure.",
+     "“Read one again (simulated)” raises only the number of repeated reads. The answer is announced.",
+     "“Show” buttons open detail in place, and focus stays on the button.",
+     "In the weekly review, a refused note is explained beside the field and focus returns to it. A kept version opens and closes with Enter.",
+     "The Next step tab follows the present state. The buttons in the Empty, Denied, Stale and Recovery tabs reset the demo and load an example.",
+     "The buttons for a real alert channel, sending the review and publishing a service objective can be reached and announce why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: boxes that stand side by side move below each other when there is no room.",
+     "390: every table row becomes a card with labelled values. The range picture stays, because its labels fit.",
+     "320: one column. The two investigations stand below each other, and long names wrap. Buttons are at least 44 px high.",
+     "200% zoom: the page reflows with no sideways scrolling, and nothing is shortened."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The range picture and the chart by day each have a text with the same figures. The outcomes and the days can also be opened as tables.",
+     "When a rate is withheld, the screen says “Not shown” and why. It never shows a blank, a dash or zero.",
+     "Results without evidence have a stripe pattern and a label, not only a colour.",
+     "The answer is announced when it changes, and refusals are announced at once.",
+     "After each action that removes its own button, focus moves to the result."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Customer service objectives and uptime claims: Unavailable. Journeys, deadlines, targets and who responds are still open in #1282. The 90% on this page is an internal target for test operations only.",
+     "A real alert channel: Unavailable. The page rehearses alerts with a test inbox. No alert service is connected, and nobody is named to receive alerts.",
+     "Starting or repeating real jobs: Never done here. Reading the original job list again is simulated and starts nothing.",
+     "Sending or storing the weekly review: Unavailable. A prepared review stays on this page until the demo is reset or an example is loaded."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts when test jobs and their measured attempts can be matched (#1522, #1523). Code for the report is proposed and tested on its own. It is not part of the running product, and no page uses it."
+    ],
+    "items": [
+     "#1522 background jobs and cancelling them, open",
+     "#1523 cost quotes and limits for each job, open",
+     "#1281 threat model and security gates, open",
+     "#1282 secrets list and incident runbook, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Internal only. The report shows totals of invented test operations, no single operation and nothing about a customer. Investigations and reviews are simulated on the page.",
+     "No service objective, uptime figure or promise to customers appears.",
+     "Alerts go only to a test inbox in a rehearsal. Nothing is sent to anyone."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "A link to the change with its exact revision and repeatable test steps. 100 operations, 20 second attempts and 5 repeated reads: expected 120 attempts, 100 receipts and 0 added by the reads, against what was observed.",
+     "The scan for a private text in logs, traces, errors and attached text: expected 0 exported records that contain it, with replaced values counted and visible.",
+     "A rehearsal in which lost traces change nothing and lost result records change the range, with an alert received, escalated, answered and closed in the test inbox. Checked by an independent validator, with the open limits stated. This screen cannot show that the report is right."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1576,
+  "title": "Institution budget and usage statement",
+  "line": "/admin/budget (proposed) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "What can still be spent in December, and what needs a decision? At the start USD 142.60 can be reserved for new runs. USD 222.60 of USD 500.00 is available, but USD 80.00 of it is not assigned to a project. RUN-2294 needs proof of what happened, and DPT-007 needs a decision. The December statement can only be interim.",
+     "For: A. Okafor, budget owner and administrator, and M. Haddad, reviewer. R. Lindqvist, analyst, sees PRJ-014 only on this page. All these rights are proposed."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card: the answer, the bar with its three parts, then the next step.",
+     "Tab to the proof for RUN-2294. “Continue as M. Haddad (demo)” changes the person and moves focus to the proof. Choose what the proof shows, then press “Record this proof (simulated)”. Focus moves to the result.",
+     "Tab to dispute DPT-007. Uphold or reject it, enter a credit if it is upheld, and give a reason. A wrong entry moves focus to the field to correct. “Credit USD 4.10 recorded” is announced.",
+     "In the project table each row names the project, then each amount. Below it are the reserved amounts and what each one waits for.",
+     "Press Enter on the retry, the released reservation or the disputed line to open its steps. Focus stays on the row.",
+     "“Make the interim statement (simulated)” moves focus to “Statement made, not sent”. Then choose a check of the statement.",
+     "Type an amount under “Try a reservation”. The answer below is announced and focus stays in the field.",
+     "Choose how the messages of the five test runs arrive. The result is announced.",
+     "Buying and paying are plain text. No control for them is in the tab order."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the four main figures wrap when there is no room for a row. The two decisions stand side by side, or below each other when the screen is narrow.",
+     "390: every table row becomes a card with labelled amounts. The bar stays, and its three amounts stand below it.",
+     "320: one column. Amounts, run numbers and buttons wrap and are never cut.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The bar has a text equivalent with the same three amounts and their sum. The amounts are also written below it.",
+     "Entries someone may not see are not listed. Their own amounts stay right, and the page says that other entries are not shown to them.",
+     "The disputed line says “Disputed, still counted” in words, not only by colour. Reserved is told from used by its stripes and its label.",
+     "If the statement cannot be made, this is announced and focus moves to the message with “Make the statement again”.",
+     "Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Buying, checkout, prices and payment: Unavailable. No real offer has been approved, and nothing here can charge or pay. The package is approved in this demo only. The commercial owner and procurement decide.",
+     "Supplier payouts: Unavailable. They stay apart from the usage statement.",
+     "Checks on the server: Proposed. The server checks no seat, call limit, project cap or reservation of this package today.",
+     "Changing a cap or the package: Not possible here. It takes a new package revision with its own approval.",
+     "Closing or sending the December statement: Not possible here. It stays interim until 31 Dec 2026 has passed and every run is settled."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts only after an approved commercial pilot and permission for billing in test mode. Neither is recorded, so this screen is a proposal."
+    ],
+    "items": [
+     "#1523 cost quotes and limits for each job, open",
+     "#1527 delivery and cost per financial result, open",
+     "#1516 pilot comparison and rule for a paid continuation, open",
+     "#1515 provider rights and procurement evidence, open",
+     "#71 billing prices tied to access rights, and safe repeats, closed",
+     "#1233 one operation gives one bill, open",
+     "#1254 contracting entity, countries and counsel review, open",
+     "#1255 first paid workflow and pilot route, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "All runs and amounts are invented. No real charge, no price and no bank details.",
+     "There is no control for buying, checkout or payment. A short text in the statement card says that they are unavailable.",
+     "The usage statement is not a bill. It is kept apart from project funding and supplier payouts."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The implementation or decision record with its exact revision, and a repeatable test with a failed run, an approved retry, a cancelled run and repeated messages in any order. Give expected against observed amounts. On this screen all five runs match, USD 91.30.",
+     "The four server checks: adding a person, reserving, starting a run and opening a record, with expected against observed answers. None of them exists today.",
+     "The private usage statement and the dispute history, checked by an independent validator, with no real charge. Also the open decisions: whether a run or an attempt is the unit, whether failed and cancelled runs are charged, whether records are kept after a smaller package, and whether the allowance is money or a number of runs. This screen cannot show that a real charge would be right."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1577,
+  "title": "Hosted result vs imported receipt comparison",
+  "line": "/evidence/compare · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "What does receipt RCI-0012 prove about a result GeFi did not calculate, and what not? Is that enough to continue, narrow or stop this work?",
+     "For: T. Weber, independent validator, who checks and drafts. A. Okafor decides for the buyer, and the GeFi security owner, a role without a name, decides for security."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card: the answer, the next step, what the receipt shows and does not show, then 13 properties side by side.",
+     "Press Enter on an example such as “Key withdrawn later”. The result is announced. The list below it holds all 22 examples.",
+     "“Show each step of this check” lists what was checked before the check stopped.",
+     "Choose an example of two runs from the list. The answer at the top of that card changes and is announced.",
+     "The page opens as T. Weber, who may keep a comparison and save the draft. For anyone else, “Continue as …” or “Decide as …” opens the form and moves focus there.",
+     "Press Enter on “Save the draft (simulated)”. Focus moves to the result. If something is missing, focus moves to that field.",
+     "As A. Okafor or the security owner, choose continue, narrow or stop, give a reason and record it. If the choice is missing, focus moves to the first choice.",
+     "“Send to Northwind” and “Switch the route on” can be reached with Tab. They say that they are unavailable, and why."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: cards that sit side by side stack when there is no room. The notes may move below the screen.",
+     "390: every table row becomes a card with labelled values: hosted result, receipt, result.",
+     "320: one column. Fingerprints wrap and are shown in full. Amounts are never cut.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Checked, only stated, still open and cannot be shown are words, never colour alone.",
+     "Fingerprints are shown in full, so nothing is hidden in a shortened form.",
+     "A comparison without figures says why. It is never shown as zero.",
+     "A changed result is announced. After a step, focus moves to its message.",
+     "An error marks only the field to correct. A refusal says who can act.",
+     "Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Results from Northwind’s own systems as a route: Off and outside the pilot. There is no qualifying pair of runs and no route is built. A. Okafor and the security owner can decide about further work, but not switch it on.",
+     "Hardware attestation: GeFi does not claim it and cannot check it.",
+     "Sending the request to Northwind: The page only drafts ER-0045.",
+     "Approving or withdrawing a real key: The key history here is demo data. No real one is built.",
+     "A badge or a higher grade for a receipt: A receipt stays a receipt, also when every check passes."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts only when a buyer needs the calculation to run on its own systems and GeFi’s own hosted execution has qualified. Neither is recorded, so this screen is a proposal."
+    ],
+    "items": [
+     "#1528 approved calculation image rebuilt and rerun offline, open",
+     "#1515 provider rights and procurement evidence, open",
+     "#1543 monitoring of model use, open",
+     "#91 stored evidence, exact replay and approximate rerun kept apart, closed",
+     "#101 capability matrix and evidence inspector, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open",
+     "Pull request #2049 (receipt check), open, not on main"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "The concept is outside the pilot. No result from a customer’s own systems counts as a GeFi calculation.",
+     "GeFi keeps one hosting service. No second one is set up, and nothing is run at the institution.",
+     "No claim of hardware attestation. Fictional data only, no ledger content."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "A decision record with the three kinds of evidence and the open question whether the input was complete, with its exact revision.",
+     "Repeatable offline tests that refuse changed fingerprints, an ended or withdrawn key, a number used again with other content and a missing origin. Show observed against expected.",
+     "Results from x86-64 and ARM with every difference kept, the check of outgoing fields and failure logs, and the decision of buyer and security owner. Name the reviewer role: independent validator. This page uses a demo signature and invented runs, so it cannot show that a receipt is valid."
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1578,
+  "title": "Method-neutral multi-institution sharing decision",
+  "line": "/evidence/sharing · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "May the three institutions share one more figure now, what would each of them learn, and is one agreed figure from each enough without a more complex method?",
+     "For: M. Haddad, reviewer, who decides the risk part, and A. Okafor, owner, who decides the owner part, both for Northwind only. R. Lindqvist prepares the comparison."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card: the answer, the next step, then what each institution would give and learn.",
+     "Press Enter on “Read the permissions again (simulated)”. Focus moves to the result.",
+     "“Try other answers” opens three questions above the comparison. The way that fits is announced.",
+     "Press Enter on a test such as “No delivery”. The answer is announced. The list below holds all 16 tests.",
+     "Press Space on “Suppose a third institution joins and all sign”. The number of missing conditions is announced.",
+     "The page opens as R. Lindqvist, who saves the comparison. Focus moves to the result. If the reason is too short, focus moves to that field.",
+     "“Decide as M. Haddad” or “Decide as A. Okafor” appears after that. Choose an answer, give a reason and record it.",
+     "“Share the evidence” and “Start a round” can be reached with Tab. They say that they are unavailable, and why."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: cards that sit side by side stack when there is no room. The notes may move below the screen.",
+     "390: every table row becomes a card. In the comparison, each point lists the three ways below each other.",
+     "320: one column. Amounts and the receipt wrap and are never cut.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Current, withdrawn, met, missing and unavailable are words, never colour alone.",
+     "The bar of the budget counter has a sentence with the same numbers.",
+     "A figure that would belong to another institution is not shown, and the text says why.",
+     "A changed answer is announced. After a recorded step, focus moves to its message.",
+     "An error marks only the field to correct. A refusal says who can act.",
+     "Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Starting a round between institutions: The hold stands, and there is no separate decision to start. A round also needs a current permission from every institution, and GeFi accepts only members of one organisation in a round.",
+     "Zero-knowledge machine learning: One optional method. Unavailable, and not needed for this use case.",
+     "Payment for a contribution: Kept outside the calculation. Activity never shows what a contribution was worth.",
+     "Sharing the evidence: The page shows a preview. Nothing leaves.",
+     "Signing, enrolling or withdrawing for an institution: Only the institution itself can do that, and GeFi has no function for it yet.",
+     "Freeing a held amount or deleting a delivery: Neither is built."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts only after a use case is approved separately and the hold on this function (#1250) is released. Neither has happened, so this screen is a proposal."
+    ],
+    "items": [
+     "#1250 research plan and order of work, open. The hold is not released",
+     "#1537 source permissions at every step, open",
+     "#1577 receipt from the institution beside a hosted result, open",
+     "#63 enrolled institutions, signed deliveries and a fixed group, open",
+     "#64 a stated privacy method and a lasting record of what was disclosed, open",
+     "#78 checked inputs and private adding-up, open",
+     "#79 rehearsal with separate roles, closed",
+     "#80 conditions for zero-knowledge machine learning, closed",
+     "#90 fair ways to value a contribution, open",
+     "#101 capability matrix and evidence inspector, open",
+     "#102 screens for federated rounds, open",
+     "#1253 data classes, retention and deletion, open",
+     "#1254 contracting entity, countries and counsel review, open",
+     "#1520 where institutional data is processed and stored, open",
+     "Pull request #1948 (withdrawal tests and comparison of the ways), open, not on main"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "The hold on sharing between institutions stands. This whole screen is outside the pilot.",
+     "A simulated check never counts as a real one. No optional method is shown as ready.",
+     "No round starts, no data is sent, and no payment is worked out from activity. Fictional data only."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "A decision record that compares the three ways, with lawful basis, output, what the coordinator sees, costs, withdrawal and why a simpler way is not enough. Costs and lawful basis are still unknown.",
+     "Repeatable tests for a withdrawal, a repeated delivery, a missing delivery, a group too small and a used-up budget. #1948 at 10461a935, run on 24 Dec 2026 together with the delivery tests on main: 33 passed, 1 skipped, because it needs a second database.",
+     "The recorded release of the hold and a separate decision to start. Name the reviewer role: privacy reviewer. Open limits: one organisation for each round, no way to enrol or withdraw, deliveries kept after a withdrawal. This page cannot show that a permission or privacy is real."
+    ],
+    "ordered": false
+   }
+  ]
+ }
+]
