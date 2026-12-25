@@ -788,6 +788,48 @@ export const domainCashReplays = pgTable("domain_cash_replays", {
   foreignKey({ name: "domain_cash_replay_output", columns: [table.organizationId, table.outputReceiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
 ]);
 
+/** #1264: one request to review an exact evidence bundle for one use, and each reviewer's append-only decision. */
+export const domainEvidenceReviews = pgTable("domain_evidence_reviews", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  subjectKind: text("subject_kind").notNull(),
+  subjectId: text("subject_id").notNull(),
+  resultId: text("result_id").notNull(),
+  scope: text("scope").notNull(),
+  subjectDigest: text("subject_digest").notNull(),
+  runCreatedBy: uuid("run_created_by").notNull().references(() => users.id),
+  requestedBy: uuid("requested_by").notNull().references(() => users.id),
+  reviewerIds: uuid("reviewer_ids").array().notNull(),
+  reason: text("reason").notNull(),
+  protocol: text("protocol"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_evidence_review_idempotency").on(table.organizationId, table.projectId, table.requestedBy, table.idempotencyKey),
+  unique("domain_evidence_review_scope").on(table.organizationId, table.projectId, table.id),
+  foreignKey({ name: "domain_evidence_review_result", columns: [table.organizationId, table.resultId],
+    foreignColumns: [domainExperimentResults.organizationId, domainExperimentResults.id] }),
+]);
+
+export const domainEvidenceReviewDecisions = pgTable("domain_evidence_review_decisions", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  reviewId: uuid("review_id").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  actorRole: text("actor_role").notNull(),
+  actorPermissions: text("actor_permissions").array().notNull(),
+  decision: text("decision").notNull(),
+  reason: text("reason").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_evidence_review_decision_once").on(table.reviewId, table.actorId),
+  foreignKey({ name: "domain_evidence_review_decision_review", columns: [table.organizationId, table.projectId, table.reviewId],
+    foreignColumns: [domainEvidenceReviews.organizationId, domainEvidenceReviews.projectId, domainEvidenceReviews.id] }),
+]);
+
 /** #1265: replays of a valuation run. Its trigger, runner checks and row-level security are in 0039. */
 export const domainValuationReplays = pgTable("domain_valuation_replays", {
   id: uuid("id").primaryKey(),
