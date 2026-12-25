@@ -1,0 +1,496 @@
+{
+  "model": "GF-M56",
+  "module": "gefi_quant/carry_trade.py",
+  "producerVersion": "carry-trade-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "carry_trade.py",
+      "old": "if not -F(1, 10) <= result <= 1:",
+      "new": "if not -F(1, 10) <= result <= 1:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "rate-low",
+      "rule": "a rate has a lower limit",
+      "file": "carry_trade.py",
+      "old": "if not -F(1, 10) <= result <= 1:",
+      "new": "if not result <= 1:",
+      "expectedFailingTests": [
+        "test_carry_trade_accrual_boundary.PerLegFactorTests.test_rate_range_refusal_is_unchanged",
+        "test_carry_trade_accrual_boundary.ScenarioShiftTests.test_scenario_rates_below_floor_and_nonpositive_factors_are_accepted",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_rate_range_and_explicit_scenario_policy"
+      ]
+    },
+    {
+      "id": "rate-high",
+      "rule": "a rate has an upper limit",
+      "file": "carry_trade.py",
+      "old": "if not -F(1, 10) <= result <= 1:",
+      "new": "if not -F(1, 10) <= result:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_requests"
+      ]
+    },
+    {
+      "id": "cip-swap",
+      "rule": "the quote rate raises the forward",
+      "file": "carry_trade.py",
+      "old": "spot * (1 + quote_rate * tau_quote) / (1 + base_rate * tau_base)",
+      "new": "spot * (1 + base_rate * tau_base) / (1 + quote_rate * tau_quote)",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_exact_day_counts_and_cip_forward",
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs",
+        "test_carry_trade_accrual_boundary.AccrualFactorSweepTests.test_21_tenor_sweep_records_historical_1_0_0_behaviour",
+        "test_carry_trade_accrual_boundary.PerLegFactorTests.test_base_leg_only_zero_factor_raises_in_cip_forward",
+        "test_carry_trade_accrual_boundary.PerLegFactorTests.test_mixed_sign_factors_return_a_negative_forward_without_refusal",
+        "test_carry_trade_accrual_boundary.PerLegFactorTests.test_quote_leg_only_zero_factor_raises_at_basis_step"
+      ]
+    },
+    {
+      "id": "same",
+      "rule": "the two currencies differ",
+      "file": "carry_trade.py",
+      "old": "        raise NumericalError('SAME_CURRENCY', 'pair')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_stale_quote_leverage_bound_invalid_and_proof"
+      ]
+    },
+    {
+      "id": "quoted-later",
+      "rule": "a quote is not from later",
+      "file": "carry_trade.py",
+      "old": "if quoted_on > as_of or maturity <= as_of:",
+      "new": "if maturity <= as_of:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_requests"
+      ]
+    },
+    {
+      "id": "maturity",
+      "rule": "the maturity is later",
+      "file": "carry_trade.py",
+      "old": "if quoted_on > as_of or maturity <= as_of:",
+      "new": "if quoted_on > as_of or maturity < as_of:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_requests"
+      ]
+    },
+    {
+      "id": "hedged-type",
+      "rule": "the hedge is yes or no",
+      "file": "carry_trade.py",
+      "old": "        raise NumericalError('INPUT_TYPE', 'position.hedged')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_requests"
+      ]
+    },
+    {
+      "id": "cost-negative",
+      "rule": "costs are not negative",
+      "file": "carry_trade.py",
+      "old": "        raise NumericalError('NEGATIVE_COST', 'position')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_requests"
+      ]
+    },
+    {
+      "id": "basis-sign",
+      "rule": "a dear forward has a positive basis",
+      "file": "carry_trade.py",
+      "old": "(fwd / theory - 1) * 10000",
+      "new": "(theory / fwd - 1) * 10000",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs",
+        "test_carry_trade_accrual_boundary.PerLegFactorTests.test_mixed_sign_factors_return_a_negative_forward_without_refusal",
+        "test_carry_trade_accrual_boundary.PerLegFactorTests.test_quote_leg_only_zero_factor_raises_at_basis_step"
+      ]
+    },
+    {
+      "id": "leverage",
+      "rule": "the leverage is the position over the capital",
+      "file": "carry_trade.py",
+      "old": "leverage = quote_value / capital",
+      "new": "leverage = notional / capital",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_expected_carry_separates_deposit_and_funding",
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs",
+        "test_carry_trade.CarryTradeTests.test_stale_quote_leverage_bound_invalid_and_proof",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_leverage_exactly_at_the_cap_computes_and_one_minor_unit_less_capital_is_infeasible",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions",
+        "test_carry_trade_positive_accrual.PositiveAccrualTests.test_stale_infeasible_and_proof_refusals_remain_explicit"
+      ]
+    },
+    {
+      "id": "age-edge",
+      "rule": "the oldest allowed age is allowed",
+      "file": "carry_trade.py",
+      "old": "if (as_of - quoted_on).days > max_age:",
+      "new": "if (as_of - quoted_on).days >= max_age and max_age:",
+      "expectedFailingTests": [
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "leverage-edge",
+      "rule": "the highest leverage itself is allowed",
+      "file": "carry_trade.py",
+      "old": "if leverage > max_leverage:",
+      "new": "if leverage >= max_leverage:",
+      "expectedFailingTests": [
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_leverage_exactly_at_the_cap_computes_and_one_minor_unit_less_capital_is_infeasible"
+      ]
+    },
+    {
+      "id": "implied-sign",
+      "rule": "a cheap forward earns carry",
+      "file": "carry_trade.py",
+      "old": "(spot / fwd - 1) * 10000",
+      "new": "(fwd / spot - 1) * 10000",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_expected_carry_separates_deposit_and_funding",
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "mark-limit",
+      "rule": "the number of marks has a limit",
+      "file": "carry_trade.py",
+      "old": "not 1 <= len(marks) <= 2000",
+      "new": "not marks",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_requests"
+      ]
+    },
+    {
+      "id": "mark-late",
+      "rule": "marks end with the maturity",
+      "file": "carry_trade.py",
+      "old": "if d <= prev_date or d > maturity:",
+      "new": "if d <= prev_date:",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_stale_quote_leverage_bound_invalid_and_proof"
+      ]
+    },
+    {
+      "id": "mark-same",
+      "rule": "marks are on different days",
+      "file": "carry_trade.py",
+      "old": "if d <= prev_date or d > maturity:",
+      "new": "if d < prev_date or d > maturity:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_requests"
+      ]
+    },
+    {
+      "id": "rate-next",
+      "rule": "an interval uses its first rate",
+      "file": "carry_trade.py",
+      "old": "r_b = rb if not daily else daily[-1]['_rb']",
+      "new": "r_b = rate(m['baseRate'], 'marks.baseRate')",
+      "expectedFailingTests": [
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_rates_set_at_a_mark_apply_only_to_the_next_interval",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "funding-next",
+      "rule": "funding uses the first rate of an interval",
+      "file": "carry_trade.py",
+      "old": "r_q = rq if not daily else daily[-1]['_rq']",
+      "new": "r_q = rate(m['quoteRate'], 'marks.quoteRate')",
+      "expectedFailingTests": [
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_rates_set_at_a_mark_apply_only_to_the_next_interval",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "base-count",
+      "rule": "the deposit has its own day count",
+      "file": "carry_trade.py",
+      "old": "accrued_base = notional * r_b * year_fraction(prev_date, d, dc_base)",
+      "new": "accrued_base = notional * r_b * year_fraction(prev_date, d, dc_quote)",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs",
+        "test_carry_trade.CarryTradeTests.test_realised_path_currency_conversion_identity",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_rates_set_at_a_mark_apply_only_to_the_next_interval",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "quote-count",
+      "rule": "the loan has its own day count",
+      "file": "carry_trade.py",
+      "old": "funding = quote_value * r_q * year_fraction(prev_date, d, dc_quote)",
+      "new": "funding = quote_value * r_q * year_fraction(prev_date, d, dc_base)",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs",
+        "test_carry_trade.CarryTradeTests.test_realised_path_currency_conversion_identity",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "carry-spot",
+      "rule": "interest is converted at its own date",
+      "file": "carry_trade.py",
+      "old": "carry_quote = accrued_base * s\n",
+      "new": "carry_quote = accrued_base * prev_spot\n",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs",
+        "test_carry_trade.CarryTradeTests.test_realised_path_currency_conversion_identity",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_rates_set_at_a_mark_apply_only_to_the_next_interval",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "interest-moves",
+      "rule": "earlier interest moves with the rate",
+      "file": "carry_trade.py",
+      "old": " + (deposit_base - accrued_base) * (s - prev_spot)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs",
+        "test_carry_trade.CarryTradeTests.test_realised_path_currency_conversion_identity",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "exit-spot",
+      "rule": "the exit is at the last rate",
+      "file": "carry_trade.py",
+      "old": "exit_cost = notional * end_spot * exit_bps / 10000",
+      "new": "exit_cost = notional * spot * exit_bps / 10000",
+      "expectedFailingTests": [
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "exit-left",
+      "rule": "the exit costs money",
+      "file": "carry_trade.py",
+      "old": "- entry_cost - exit_cost\n",
+      "new": "- entry_cost\n",
+      "expectedFailingTests": [
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "entry-left",
+      "rule": "the entry costs money",
+      "file": "carry_trade.py",
+      "old": "- entry_cost - exit_cost\n",
+      "new": "- exit_cost\n",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_the_entry_cost_is_a_loss_from_the_start",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "path-entry",
+      "rule": "the path starts after the entry cost",
+      "file": "carry_trade.py",
+      "old": "path, total = [], -entry_cost",
+      "new": "path, total = [], F(0)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_the_entry_cost_is_a_loss_from_the_start"
+      ]
+    },
+    {
+      "id": "hedge-cost",
+      "rule": "the hedge costs money",
+      "file": "carry_trade.py",
+      "old": "* (1 + rq * tau_q) - hedge_cost - entry_cost",
+      "new": "* (1 + rq * tau_q) - entry_cost",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_hedged_case_pays_basis_and_cost_not_free",
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs",
+        "test_carry_trade_accrual_boundary.AccrualFactorSweepTests.test_21_tenor_sweep_records_historical_1_0_0_behaviour",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "hedge-entry",
+      "rule": "the hedged position has an entry cost",
+      "file": "carry_trade.py",
+      "old": "* (1 + rq * tau_q) - hedge_cost - entry_cost",
+      "new": "* (1 + rq * tau_q) - hedge_cost",
+      "expectedFailingTests": [
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "residual",
+      "rule": "the two sums are compared",
+      "file": "carry_trade.py",
+      "old": "identity_residual = sum(exact_pnl) - (",
+      "new": "identity_residual = 0 * (",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the daily results add up to the final holdings by algebra, in exact fractions, so the difference is always zero. Acceptance is the owner's decision"
+    },
+    {
+      "id": "scenario-limit",
+      "rule": "the number of cases has a limit",
+      "file": "carry_trade.py",
+      "old": "not 1 <= len(c['scenarios']) <= 20",
+      "new": "not c['scenarios']",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_requests"
+      ]
+    },
+    {
+      "id": "total-fall",
+      "rule": "a rate cannot fall to zero",
+      "file": "carry_trade.py",
+      "old": "        if move <= -1:",
+      "new": "        if move < -1:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_requests"
+      ]
+    },
+    {
+      "id": "shift-base",
+      "rule": "the base rate can shift",
+      "file": "carry_trade.py",
+      "old": "srb, srq = rb + decimal(sc['baseRateShiftBps'], 'scenarios') / 10000,",
+      "new": "srb, srq = rb,",
+      "expectedFailingTests": [
+        "test_carry_trade_accrual_boundary.ScenarioShiftTests.test_scenario_rates_below_floor_and_nonpositive_factors_are_accepted"
+      ]
+    },
+    {
+      "id": "case-entry",
+      "rule": "a case has the entry cost",
+      "file": "carry_trade.py",
+      "old": "pnl = carry + mtm - entry_cost - notional * s_end",
+      "new": "pnl = carry + mtm - notional * s_end",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_the_costs_of_a_case"
+      ]
+    },
+    {
+      "id": "case-exit",
+      "rule": "a case has the exit cost",
+      "file": "carry_trade.py",
+      "old": " - entry_cost - notional * s_end * exit_bps / 10000",
+      "new": " - entry_cost",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_the_costs_of_a_case"
+      ]
+    },
+    {
+      "id": "case-minor",
+      "rule": "amounts are in minor units",
+      "file": "carry_trade.py",
+      "old": "str(posted(pnl * 10 ** minor))",
+      "new": "str(posted(pnl))",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_the_costs_of_a_case"
+      ]
+    },
+    {
+      "id": "total-minor",
+      "rule": "the total is in minor units",
+      "file": "carry_trade.py",
+      "old": "str(posted(unhedged * 10 ** minor))",
+      "new": "str(posted(unhedged))",
+      "expectedFailingTests": [
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    },
+    {
+      "id": "tolerance-sign",
+      "rule": "a basis of either sign counts",
+      "file": "carry_trade.py",
+      "old": "abs(basis_bps) <= max_basis",
+      "new": "basis_bps <= max_basis",
+      "expectedFailingTests": [
+        "test_carry_trade_accrual_boundary.PerLegFactorTests.test_mixed_sign_factors_return_a_negative_forward_without_refusal"
+      ]
+    },
+    {
+      "id": "tolerance-edge",
+      "rule": "the tolerance itself is allowed",
+      "file": "carry_trade.py",
+      "old": "abs(basis_bps) <= max_basis",
+      "new": "abs(basis_bps) < max_basis",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.CarryLimits.test_a_basis_at_the_tolerance"
+      ]
+    },
+    {
+      "id": "annual-carry",
+      "rule": "carry is per year",
+      "file": "carry_trade.py",
+      "old": "float(forward_carry_bps / tau_q)",
+      "new": "float(forward_carry_bps * tau_q)",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "risk-carry",
+      "rule": "carry is over the risk of the position",
+      "file": "carry_trade.py",
+      "old": "/ (float(quote_value) * sigma_h)",
+      "new": "/ float(quote_value)",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs"
+      ]
+    },
+    {
+      "id": "return-capital",
+      "rule": "the return is over the capital",
+      "file": "carry_trade.py",
+      "old": "'totalNetReturn': float(unhedged / capital)",
+      "new": "'totalNetReturn': float(unhedged / quote_value)",
+      "expectedFailingTests": [
+        "test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs",
+        "test_carry_trade_independent_accrual.CarryIndependentAccrualTests.test_seeded_positions_match_the_independent_definitions"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "rate-high",
+      "quoted-later",
+      "maturity",
+      "hedged-type",
+      "cost-negative",
+      "mark-limit",
+      "mark-same",
+      "path-entry",
+      "residual",
+      "scenario-limit",
+      "total-fall",
+      "case-entry",
+      "case-exit",
+      "case-minor",
+      "tolerance-edge"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "quoted-later",
+      "maturity",
+      "mark-same",
+      "path-entry",
+      "case-entry",
+      "case-exit"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_carry_trade",
+      "test_carry_trade_accrual_boundary",
+      "test_carry_trade_independent_accrual",
+      "test_carry_trade_positive_accrual",
+      "test_carry_merger_limits"
+    ]
+  }
+}
