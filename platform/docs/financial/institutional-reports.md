@@ -1,0 +1,68 @@
+# Stored institutional reports
+
+Issues: #1551 (review and dissent), #1552 (board, committee and risk reports), #1553 (disclosure to named readers), #1556 (errors and corrections) and #1558 (questions).
+Synthetic data only. Counsel review of the data policy is still outstanding (#1257).
+
+## What it does
+
+1. A project member builds a report from one approved cash run. The request names the run and the panel, never a figure.
+2. At least two people who prepared neither the report nor the run decide on that exact version. Dissent, conditions and changed decisions stay with it.
+3. A member prepares a copy for one named reader. A panel reviewer who is neither its preparer nor its reader approves the exact copy.
+4. The reader opens it without gaining access to the project. Each opening is recorded, and so is each refusal. A repeated request with the same key counts as one opening, and the audit log records each time the file was handed over.
+5. A person who can review results may record an error in a run. Every report, copy and funding application that uses it stops at once. Someone else must lift the hold. Both need a role that reviews results.
+6. A corrected version keeps the earlier one, lists exact differences, ends the earlier copies and asks each reader who opened one to confirm the notice.
+   A confirmation answers one event. A later error or correction, or opening the copy again, needs a new one. The same figures can go to a new panel, for example when a reviewer has left.
+7. Anyone who prepares or reviews reports can ask a question about a version or one figure. An important question stops approval and release
+   until the person asked, who cannot be the one who asked it, answers it with evidence. A corrected version asks it again.
+
+`packages/db/tests/institutional-journey.test.ts` runs one institution's whole case on stored records (#1513): run, report, copy, funding application, error,
+correction, submission record, award, withdrawal of the data and a database restore. Funding has no route yet, so that part calls its service. GeFi stores
+no dated 13-week run either, so the test sets the days inside each month.
+
+## Month-end reports (#1554)
+
+A schedule names the audience, reviewers, readers, their figures, the due time and time zone, holidays and the oldest data allowed. Every change is a new version.
+
+- A person issues each month from an approved run that covers it. The database allows one report per schedule and month.
+- A month that is early, paused, stale or not covered by the run is refused and leaves nothing behind. A missed month needs an explicit late issue.
+- Each reader's copy is prepared and approved separately. One refused reader stops nobody else. "Opened" needs a recorded opening.
+- A reader taken off the schedule can no longer open the copies they got through it, and gets no new ones.
+- A correction is a new version of the same month's report, and needs new copies.
+- `POST .../report-schedules/:scheduleId/due-periods` sweeps the due months. A month is issued only when exactly one approved, unheld run covers it. Two
+  approved scenarios, no approved run, or a missed month are left to a person, and the answer says which. Each month has its own transaction and derived key,
+  so a retried or concurrent sweep issues it once.
+- Nothing calls the sweep on a timer, and nothing is emailed. Session 01's queue outbox (#1522) is merged but has no caller in the running platform, and real
+  dispatch waits on #1521 and hosting (#1256). Until a timer calls the sweep, #1554 is not complete.
+
+Service: `apps/api/src/report-schedules.ts`. Rules: `packages/schemas/src/domain/report-schedules.ts`. Migration `0056_report_schedules.sql`.
+
+Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0055_report_records.sql`.
+
+## What is checked on every use
+
+The run's bytes and digest, every figure, the run's own approval, dataset rights, the panel's current access, holds, withdrawal, the copy's approval, expiry,
+the reader's membership and purpose. The stored history, and that of any recorded error, is hashed again before anything is shown.
+
+Calculating with a dataset does not allow passing the result on. A copy needs the dataset policy to permit `marketplace_redistribution` of
+`aggregate_metrics`, the same right that publishing a result's evidence needs. Without it the report stays inside its project.
+
+A copy is refused when the shown figures would reveal a withheld one. The check includes what the same reader has, or can still open, from other copies of the
+same run. The preparer is told which figure it is. It does not compare different runs, so a corrected run may show more than the first one did.
+
+The database repeats the order of the history, the panel, expiry, rejection and error rules. It cannot check who a direct writer claims to be, or whether a
+person still has access; the service does.
+
+## Limits
+
+- Only cash runs feed a report, for at most 24 months. Valuation, portfolio and risk-model results have no path yet.
+- Nothing is emailed. No report is issued on a timer: the due-month sweep runs only when somebody with write access asks for it.
+- A file that was opened cannot be recalled. The notice records only that its reader confirmed it.
+- A database restored from before a withdrawal does not know about that withdrawal. Recorded deletions and withdrawals must be applied again before it serves anyone (#1539).
+- A question can only be asked about a report. Other work in a project has no question list yet.
+- Nobody is notified outside the page. The list of open questions carries no question text or amount.
+- A run with no dataset behind it has no provider terms to check, so its report can be shared. Publishing evidence follows the same rule.
+
+## Run the checks
+
+`scripts/test-institutional-reports.sh` starts and removes its own PostgreSQL. It needs the server binaries and an absolute `TEST_REPORT_PYTHON`.
+`apps/web/scripts/institutional-reports-browser-check.mjs` runs the same journey in a browser.

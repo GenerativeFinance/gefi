@@ -45,6 +45,7 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
   const changes = lazy(() => indexBy(state.toolChanges, row => row.id));
   const artifacts = lazy(() => indexBy(state.artifacts, row => row.id));
   const activations = lazy(() => indexBy(state.modelActivations, row => row.id));
+  const reports = lazy(() => indexBy(state.reportRecords, row => row.reportId));
   const runProjects = lazy(() => {
     const map = new Map<string, Set<string>>();
     for (const row of state.runAttempts) map.set(row.runId, (map.get(row.runId) ?? new Set()).add(row.projectId));
@@ -110,6 +111,11 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         // Approver identities and record digests follow the evidence:read boundary of version detail.
         const activation = activations().get(id);
         return !!activation && projectGrants(activation.projectId, "models:read", "evidence:read");
+      }
+      case "institutional_report": {
+        // Same boundary as reading the report: a recipient without project access sees no history.
+        const report = reports().get(id);
+        return !!report && projectGrants(report.projectId, "models:read", "runs:read", "evidence:read");
       }
       case "tool_call":
         // A tool call names no stored subject; only its own caller may see it.
