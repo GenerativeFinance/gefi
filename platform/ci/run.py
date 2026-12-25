@@ -652,13 +652,6 @@ def postgres_checks():
         return checks
 
 
-def static_checks():
-    """Typecheck, lint and build: one after the other, because the web typecheck and build share a generated folder."""
-    return [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
-            command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
-            command_check("platform-build", ["pnpm", "build"])]
-
-
 def typescript():
     # The web package's tests run first: they need only the frozen install, take seconds, and hold the capability-register
     # assertion that was the first failure of most failed TypeScript jobs. Every later check still runs and is counted.
@@ -680,42 +673,39 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    # The PostgreSQL suites mostly wait for containers and servers, and nothing they run reads what the build writes. One
-    # after the other, the lane took 13 to 20 minutes and was cancelled at its limit while linting (#1908). The unit
-    # suites above still run alone. The report keeps its order: the static checks stay last.
+    # The database suites mostly wait for servers to start and stop, so the compiler, lint and production build run beside
+    # them. On a slow runner the job was cancelled at its limit during the build, after every suite had passed. These
+    # three stay one after the other: the build writes files the web package's typecheck reads.
     with ThreadPoolExecutor(max_workers=1) as pool:
-        static = pool.submit(static_checks)
-        checks.extend(database_checks())
-        checks.extend(static.result())
+        compiled = pool.map(lambda entry: command_check(*entry), (
+            ("typescript-typecheck", ["pnpm", "typecheck"]),
+            ("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
+            ("platform-build", ["pnpm", "build"])))
+        checks += postgres_checks()
+        replay_suite = "financial-replay-consumer.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../ci/tests/" + replay_suite])
+        value = node_test_counts(output, replay_suite)
+        checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
+                       "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
+        # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
+        review_suite = "review.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
+        value = node_test_counts(output, review_suite)
+        checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.from_output(output)))
+        # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
+        # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
+        stability_suite = "allocation-stability.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
+        value = node_test_counts(output, stability_suite)
+        checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
+                               "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
+                              failures.from_output(output)))
+        checks += compiled
     return write_report("typescript", checks)
-
-
-def database_checks():
-    """The PostgreSQL suites, then the three consumers that run after them."""
-    checks = postgres_checks()
-    replay_suite = "financial-replay-consumer.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../ci/tests/" + replay_suite])
-    value = node_test_counts(output, replay_suite)
-    checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
-                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
-    # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
-    review_suite = "review.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
-    value = node_test_counts(output, review_suite)
-    checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
-                          failures.from_output(output)))
-    # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
-    # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
-    stability_suite = "allocation-stability.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
-    value = node_test_counts(output, stability_suite)
-    checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
-                           "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
-                          failures.from_output(output)))
-    return checks
 
 
 def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):
