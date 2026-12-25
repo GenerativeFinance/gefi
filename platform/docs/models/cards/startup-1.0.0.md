@@ -63,4 +63,7 @@ Source: `docs/financial/model-evidence-register.json`. Each result stands alone.
 | Field | Value | Source |
 | --- | --- | --- |
 | Experiment replay | exact_reproduction | `docs/financial/model-evidence-register.json` |
-| Evidence bundle of the pack run | Not recorded | #1279 |
+| Input of the pack run, SHA-256 | `a13c2e6a95e6f53e1615f022db890759a3501c4e2aadb655b75c412108210043` | `packages/db/tests/fixtures/venture-round-pack.json` |
+| Output of the pack run, SHA-256 | `ab92c7f7d8a2a4a8d08cfd01bcf6140c004b94f4e1f6ac5040480a080cc6b5a4` | `packages/db/tests/fixtures/venture-round-pack.json` |
+
+The CI suite `postgres-venture-round-pack` runs this input through the project API, builds the run's evidence bundle and reproduces the output from that bundle. It fails if the output digest differs. A bundle names its run, so every run has another bundle digest and none is printed here.
