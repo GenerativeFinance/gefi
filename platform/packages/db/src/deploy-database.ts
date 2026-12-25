@@ -14,6 +14,8 @@ export type DeployStep = "migrate" | "setup";
 export type DeployOptions = {
   /** A role that may use `gefi_operator`, for example the break-glass group of managed PostgreSQL. `setup` only. */
   operatorMember?: string;
+  /** Creates pgAudit, which the provider must have loaded, so that changes are logged. `setup` only. */
+  audit?: boolean;
   rolesScript?: string;
 };
 
@@ -37,6 +39,7 @@ export async function deployDatabase(connectionString: string, step: DeployStep,
     if (step === "setup") {
       // One transaction, so a refused attribute leaves no half-made roles.
       await client.begin(async sql => {
+        if (options.audit) await sql`create extension if not exists pgaudit`;
         await sql.unsafe(options.rolesScript ?? readFileSync(rolesFile, "utf8"));
         if (options.operatorMember) {
           // Quoted here: the driver's own identifier helper splits a name at each dot, and these names are email addresses.

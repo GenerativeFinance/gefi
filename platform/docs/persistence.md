@@ -170,7 +170,7 @@ The API must connect as `gefi_app`. The append-only and write-scope triggers sti
 ./node_modules/.bin/tsx ../../packages/db/scripts/deploy-database.ts migrate  # every later release, as gefi_migrator
 ```
 
-`setup` may be repeated to renew the roles and grants. It sets no password. `GEFI_OPERATOR_MEMBER` names one role that may use `gefi_operator`.
+`setup` may be repeated to renew the roles and grants. It sets no password. `GEFI_OPERATOR_MEMBER` names one role that may use `gefi_operator`. `GEFI_ENABLE_PGAUDIT=1` also creates the pgAudit extension.
 
 **Enumeration test.** `tests/row-level-security.test.ts` (`TEST_RLS_DATABASE_URL`, superuser on an empty disposable database) fails when any other table lacks forced row-level security and the policy, so every later tenant table must add its own policy in its migration. The same test checks reads and writes as `gefi_app` across organisations and with no tenant setting, both live and on a `pg_dump`/`pg_restore` copy made by `gefi_operator`. CI runs it as the PostgreSQL check `postgres-row-level-security` (`scripts/test-row-level-security.sh`).
 
