@@ -1,0 +1,265 @@
+{
+  "model": "GF-M92",
+  "module": "gefi_quant/reserving_intervals.py",
+  "producerVersion": "reserving-intervals-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "reserving_intervals.py",
+      "old": "MINIMUM_COHORTS = 12",
+      "new": "MINIMUM_COHORTS = 12",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "minimum-eleven",
+      "rule": "an interval needs 12 finished years",
+      "file": "reserving_intervals.py",
+      "old": "MINIMUM_COHORTS = 12",
+      "new": "MINIMUM_COHORTS = 11",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_eleven_years_are_too_few"
+      ]
+    },
+    {
+      "id": "minimum-thirteen",
+      "rule": "12 finished years are enough",
+      "file": "reserving_intervals.py",
+      "old": "MINIMUM_COHORTS = 12",
+      "new": "MINIMUM_COHORTS = 13",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_twelve_years_use_the_largest_error"
+      ]
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency code is checked",
+      "file": "reserving_intervals.py",
+      "old": "    format_money('0', c['currency'], c['minorDigits'])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_unknown_currency_or_method"
+      ]
+    },
+    {
+      "id": "maturity-part-year",
+      "rule": "an age is in whole years",
+      "file": "reserving_intervals.py",
+      "old": "if maturity % 12 or valuation",
+      "new": "if valuation",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_age_and_valuation_date_agree"
+      ]
+    },
+    {
+      "id": "valuation-date",
+      "rule": "the valuation is at the end of the year",
+      "file": "reserving_intervals.py",
+      "old": " or valuation != date(target + maturity // 12 - 1, 12, 31):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_age_and_valuation_date_agree"
+      ]
+    },
+    {
+      "id": "method-unknown",
+      "rule": "the method is known",
+      "file": "reserving_intervals.py",
+      "old": "        raise NumericalError('RESERVING_POLICY', 'method')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_unknown_currency_or_method"
+      ]
+    },
+    {
+      "id": "calibration-limit",
+      "rule": "there are at most 50 past years",
+      "file": "reserving_intervals.py",
+      "old": "len(calibration) > 50",
+      "new": "len(calibration) > 51",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_at_most_fifty_years"
+      ]
+    },
+    {
+      "id": "target-in-sample",
+      "rule": "the year itself is not in the sample",
+      "file": "reserving_intervals.py",
+      "old": "year >= target or",
+      "new": "year > target or",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: a year is finished three years later, and the valuation is at most two years after the target year, so a past year equal to the target is always refused as finished after the valuation. Acceptance is the owner's decision"
+    },
+    {
+      "id": "duplicate-year",
+      "rule": "a past year is counted once",
+      "file": "reserving_intervals.py",
+      "old": " or year in years",
+      "new": "",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_unsuitable_past_years_are_refused"
+      ]
+    },
+    {
+      "id": "other-method",
+      "rule": "errors come from the same method",
+      "file": "reserving_intervals.py",
+      "old": " or row['method'] != c['method']",
+      "new": "",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_unsuitable_past_years_are_refused"
+      ]
+    },
+    {
+      "id": "other-maturity",
+      "rule": "errors come from the same age",
+      "file": "reserving_intervals.py",
+      "old": " or row['maturityMonths'] != maturity",
+      "new": "",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_unsuitable_past_years_are_refused"
+      ]
+    },
+    {
+      "id": "resolved-date",
+      "rule": "a year is finished after 48 months",
+      "file": "reserving_intervals.py",
+      "old": "resolved != date(year + 3, 12, 31) or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_unsuitable_past_years_are_refused"
+      ]
+    },
+    {
+      "id": "future-error",
+      "rule": "an error known later is not used",
+      "file": "reserving_intervals.py",
+      "old": " or resolved > valuation):",
+      "new": "):",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_error_known_only_after_the_valuation"
+      ]
+    },
+    {
+      "id": "signed-errors",
+      "rule": "the size of an error counts",
+      "file": "reserving_intervals.py",
+      "old": "errors.append(abs(amount(row['signedErrorMinor'], 'calibration.signedErrorMinor')))",
+      "new": "errors.append(amount(row['signedErrorMinor'], 'calibration.signedErrorMinor'))",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_twelve_years_use_the_largest_error"
+      ]
+    },
+    {
+      "id": "rank-infinite-sample",
+      "rule": "the rank allows for the new year",
+      "file": "reserving_intervals.py",
+      "old": "((count + 1) * 9 + 9) // 10",
+      "new": "(count * 9 + 9) // 10",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_twelve_years_use_the_largest_error",
+        "test_reserving_intervals.ReservingIntervalTests.test_twenty_years_use_the_nineteenth_error"
+      ]
+    },
+    {
+      "id": "rank-floor",
+      "rule": "the rank is rounded up",
+      "file": "reserving_intervals.py",
+      "old": "((count + 1) * 9 + 9) // 10",
+      "new": "((count + 1) * 9) // 10",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_twelve_years_use_the_largest_error",
+        "test_reserving_intervals.ReservingIntervalTests.test_twenty_years_use_the_nineteenth_error"
+      ]
+    },
+    {
+      "id": "rank-off",
+      "rule": "the rank counts from one",
+      "file": "reserving_intervals.py",
+      "old": "sorted(errors)[rank - 1]",
+      "new": "sorted(errors)[rank - 2]",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_twelve_years_use_the_largest_error",
+        "test_reserving_intervals.ReservingIntervalTests.test_twenty_years_use_the_nineteenth_error"
+      ]
+    },
+    {
+      "id": "unsorted",
+      "rule": "errors are ranked by size",
+      "file": "reserving_intervals.py",
+      "old": "sorted(errors)[rank - 1]",
+      "new": "errors[rank - 1]",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_twelve_years_use_the_largest_error",
+        "test_reserving_intervals.ReservingIntervalTests.test_twenty_years_use_the_nineteenth_error"
+      ]
+    },
+    {
+      "id": "lower-floor-zero",
+      "rule": "the lower end is the point less the error",
+      "file": "reserving_intervals.py",
+      "old": "checked(point - radius)",
+      "new": "checked(max(0, point - radius))",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_twelve_years_use_the_largest_error",
+        "test_reserving_intervals.ReservingIntervalTests.test_twenty_years_use_the_nineteenth_error"
+      ]
+    },
+    {
+      "id": "width-half",
+      "rule": "the width covers both sides",
+      "file": "reserving_intervals.py",
+      "old": "checked(2 * radius)",
+      "new": "checked(radius)",
+      "expectedFailingTests": [
+        "test_reserving_intervals.ReservingIntervalTests.test_twelve_years_use_the_largest_error",
+        "test_reserving_intervals.ReservingIntervalTests.test_twenty_years_use_the_nineteenth_error"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "minimum-eleven",
+      "minimum-thirteen",
+      "currency-check",
+      "maturity-part-year",
+      "valuation-date",
+      "method-unknown",
+      "calibration-limit",
+      "target-in-sample",
+      "duplicate-year",
+      "other-method",
+      "other-maturity",
+      "resolved-date",
+      "future-error",
+      "signed-errors",
+      "rank-infinite-sample",
+      "rank-floor",
+      "rank-off",
+      "unsorted",
+      "lower-floor-zero",
+      "width-half"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "minimum-eleven",
+      "minimum-thirteen",
+      "other-method",
+      "other-maturity",
+      "signed-errors",
+      "rank-infinite-sample",
+      "rank-floor",
+      "rank-off",
+      "lower-floor-zero",
+      "width-half"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_reserving_intervals"
+    ]
+  }
+}

@@ -100,12 +100,15 @@ export function AuthorizedCashReview() {
   const [loadedProject, setLoadedProject] = useState("");
   const [loadedVersion, setLoadedVersion] = useState("");
 
-  // Move focus to a recovery only after the reader acted (focus is on a control). A failure of the automatic
+  /** The reader has used a control here. The pressed button is disabled while it waits, which drops focus to the page. */
+  const acted = useRef(false);
+
+  // Move focus to a recovery only after the reader acted (or focus is on a control). A failure of the automatic
   // read on page load is announced by the region without taking focus, so the first Tab still reaches the skip link (#96).
   useEffect(() => {
     if (!recovery) return;
     const active = document.activeElement;
-    if (active && active !== document.body && active !== document.documentElement) recoveryRegion.current?.focus();
+    if (acted.current || (active && active !== document.body && active !== document.documentElement)) recoveryRegion.current?.focus();
   }, [recovery]);
 
   const fail = useCallback((status: number, error: string, clear = false, operation: "read" | "decision" = "read") => {
@@ -472,7 +475,8 @@ export function AuthorizedCashReview() {
   const counted = review?.decisions.filter((decision) => decision.counted && decision.decision === "approve").length ?? 0;
 
   return (
-    <section className="col" aria-label="Authorized cash result review">
+    <section className="col" aria-label="Authorized cash result review"
+      onClickCapture={() => { acted.current = true; }} onChangeCapture={() => { acted.current = true; }}>
       {recovery && (
         <section ref={recoveryRegion} tabIndex={-1} role="alert" className={`st ${recovery.kind === "pending_approval" ? "warn" : "err"}`}
           aria-label="Recovery">
