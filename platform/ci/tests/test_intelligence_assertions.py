@@ -152,6 +152,13 @@ class Compare(unittest.TestCase):
             with self.subTest(value), self.assertRaises(assertions.AssertionInputError):
                 assertions.compare(self.document(["passed"]), [value])
 
+    def test_conflicting_outcomes_never_overwrite_the_same_assertion(self):
+        failure, success = self.document(["failed", "passed"])["assertions"]
+        success["id"] = failure["id"]
+        for records in ([failure, success], [success, failure]):
+            with self.assertRaisesRegex(assertions.AssertionInputError, "^observed_id_conflict$"):
+                assertions.compare({"assertions": records})
+
 
 class Adversarial(unittest.TestCase):
     def test_tap_without_a_file_cannot_be_attributed(self):
