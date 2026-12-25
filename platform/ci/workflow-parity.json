@@ -67,6 +67,8 @@
      "class": "duplicate", "assertion": "exit", "runtimes": ["node"], "canonical": [["typescript", "typescript-api"]],
      "note": "skipped on pull_request only; main pushes and dispatches keep it as coverage independent of cancellable canonical main runs"},
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "pnpm --filter @gefi/web test:runtime", "class": "unique"},
+    {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "python3 platform/services/calculation-supervisor/check_container.py", "class": "unique",
+     "note": "#1521: the only run of the isolated calculation container against a real engine; its engine-free rules run in ci/tests"},
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "python3 platform/scripts/docker-smoke.py", "class": "unique",
      "note": "#963 merged (#997): Platform / Containers runs this smoke as container-smoke only when a changed path reaches a Docker context, so it is not an unconditional equivalent; keep this row unique until a removal decision under #968 names the condition"},
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "python platform/ci/image_evidence.py", "class": "unique",

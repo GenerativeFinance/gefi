@@ -85,10 +85,9 @@ done here.
   (6 minutes) has passed, then start with an empty table: every envelope that could be replayed has expired by then.
 - **Transport limits:** the caller must cap the incoming stream before buffering it and set the verifier limit
   no higher than the queue's limit. Refusals consume no nonce.
-- **Durable handoff:** the SQLite composition test exercises parsing, redaction, verification and enqueue in order.
-  A deployed adapter still needs a single atomic nonce-and-delivery write, or an inbox in the nonce transaction
-  with recoverable dispatch. Otherwise a crash between verification and enqueue can consume a nonce without
-  retaining the delivery.
+- **Durable handoff:** use `intake.Intake` ([INTAKE.md](INTAKE.md)). It consumes the nonce and queues the redacted
+  delivery in one transaction. `verify` followed by a separate `enqueue` can lose a delivery: a crash between them
+  spends the nonce, and the retry is refused as a replay. A deployed D1 adapter must keep the same single write.
 - **Rollback:** delete `ingest_auth.py`, this file and `tests/test_intelligence_ingest_auth.py`. Nothing else imports
   them, and nothing was provisioned.
 

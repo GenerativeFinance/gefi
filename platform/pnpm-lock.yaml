@@ -27,6 +27,9 @@ importers:
       '@gefi/ai-tools':
         specifier: workspace:*
         version: link:../../packages/ai-tools
+      '@gefi/audit-events':
+        specifier: workspace:*
+        version: link:../../packages/audit-events
       '@gefi/calc':
         specifier: workspace:*
         version: link:../../packages/calc
@@ -157,9 +160,15 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@types/node':
+        specifier: ^22.20.2
+        version: 22.20.7
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@22.20.7)(vite@7.3.8(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/calc:
     dependencies:
@@ -188,6 +197,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@gefi/audit-events':
+        specifier: workspace:*
+        version: link:../audit-events
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(gel@2.2.0)(postgres@3.4.10)

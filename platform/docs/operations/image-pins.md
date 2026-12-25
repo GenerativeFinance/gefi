@@ -9,6 +9,7 @@ or compose `image:`. It is collected by the existing `python-ci-tests` suite, so
 | File | Tag | Digest (OCI image index) |
 |---|---|---|
 | `Dockerfile.api`, `Dockerfile.web` (build) | `node:24.22.3-bookworm-slim` | `sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530` |
+| `Dockerfile.calculation` | `python:3.12-slim-bookworm` | `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2` |
 | `Dockerfile.quant` | `python:3.12-slim-bookworm` | `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2` |
 | `Dockerfile.verifier` (builder) | `rust:1.91.1-bookworm` | `sha256:c1e5f19e773b7878c3f7a805dd00a495e747acbdc76fb2337a4ebf0418896b33` |
 | `Dockerfile.api`, `Dockerfile.web`, `Dockerfile.verifier` (runtime) | `debian:bookworm-slim` | `sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c` |

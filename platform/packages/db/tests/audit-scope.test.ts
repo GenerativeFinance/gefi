@@ -7,6 +7,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { postgresRepository } from "../src/repository";
 import { createApp } from "../../../apps/api/src/index";
+import { insertAuditEvents } from "./audit-event-fixture";
 
 // #83/#112: GET /v1/audit returns only events whose subject the caller may read now. Synthetic identities only.
 const url = process.env.TEST_AUDIT_SCOPE_DATABASE_URL, restore = process.env.RESTORE_AUDIT_SCOPE_DATABASE_URL;
@@ -87,8 +88,7 @@ describe.skipIf(!url)("subject-scoped audit feed against PostgreSQL", () => {
     for (let i = 0; i < HIDDEN; i++) events.push(["fixture.hidden", "governance_review", reviewOwner, owner]);
     events.push(["fixture.model.last", "model", mLegacy, owner]);
     for (const [i, [kind, subjectType, subjectId, actorId]] of events.entries())
-      await admin`insert into audit_events(organization_id,actor_id,kind,subject_type,subject_id,payload,created_at)
-        values(${org},${actorId},${kind},${subjectType},${subjectId},'{}',${at(i)})`;
+      await insertAuditEvents(admin, [{ organizationId: org, actorId, kind, subjectType, subjectId, createdAt: new Date(at(i)) }]);
   });
   afterAll(async () => { await repo?.close(); await admin?.end(); });
 
@@ -191,8 +191,7 @@ describe.skipIf(!url)("audit feed paging, empty page and repeated reads against 
   };
   let second = 0;
   const event = async (kind: string, subjectType: string, subjectId: string) =>
-    db`insert into audit_events(organization_id,actor_id,kind,subject_type,subject_id,payload,created_at)
-      values(${tenant},${pager},${kind},${subjectType},${subjectId},'{}',${new Date(Date.UTC(2026, 11, 2, 0, 0, second++)).toISOString()})`;
+    insertAuditEvents(db, [{ organizationId: tenant, actorId: pager, kind, subjectType, subjectId, createdAt: new Date(Date.UTC(2026, 11, 2, 0, 0, second++)) }]);
   const rows = async () => Number((await db`select count(*)::int as n from audit_events where organization_id=${tenant}`)[0]!.n);
 
   let db: ReturnType<typeof postgres>, store: ReturnType<typeof postgresRepository>;
@@ -275,8 +274,7 @@ describe.skipIf(!url)("audit feed paging, empty page and repeated reads against 
   it("orders events with equal timestamps by event id, the repository's declared tie-breaker, on every read", async () => {
     const tie = new Date(Date.UTC(2026, 11, 2, 1, 0, 0)).toISOString();
     for (const kind of ["tie.c", "tie.a", "tie.b"])
-      await db`insert into audit_events(organization_id,actor_id,kind,subject_type,subject_id,payload,created_at)
-        values(${tenant},${pager},${kind},'model',${mPaged},'{}',${tie})`;
+      await insertAuditEvents(db, [{ organizationId: tenant, actorId: pager, kind, subjectType: "model", subjectId: mPaged, createdAt: new Date(tie) }]);
     // The repository loads audit_events "order by created_at, id"; insertion order is not the tie-breaker.
     const declared = (await db`select kind from audit_events where organization_id=${tenant} and created_at=${tie} order by created_at, id`)
       .map(row => row.kind);

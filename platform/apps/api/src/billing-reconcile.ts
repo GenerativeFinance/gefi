@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { appendAuditEvent } from '@gefi/audit-events';
 import type { Repository, MemoryStore, BillingObservation, BillingSubscription } from '@gefi/db';
 import { canonical } from './contributions.js';
 import { compareEvidence, dominatesAll, evidenceOf, type Evidence } from './billing-evidence.js';
@@ -56,7 +57,7 @@ export function entitlementOf(subscription: BillingSubscription | undefined, now
 export function createBillingReconciler(repository: Repository, tenantId: string, options: ReconcileOptions) {
     const { now } = options;
     const tx = <T>(work: (state: MemoryStore) => Promise<T>) => repository.transaction(tenantId, work);
-    const audit = (s: MemoryStore, kind: string, subjectId: string, payload: Record<string, unknown>) => s.auditEvents.push({ id: randomUUID(), organizationId: tenantId, actorId: 'provider', kind: `billing.${kind}`, subjectType: 'billing_operation', subjectId, payload, createdAt: new Date(now()) });
+    const audit = (s: MemoryStore, kind: string, subjectId: string, payload: Record<string, unknown>) => appendAuditEvent(s, { organizationId: tenantId, actorId: 'provider', kind: `billing.${kind}`, subjectType: 'billing_operation', subjectId, payload, createdAt: new Date(now()) });
     const backoff = (attempts: number) => new Date(now() + Math.min(options.leaseMs * 2 ** Math.max(0, attempts - 1), maxBackoffMs));
 
     async function processEvent(eventRowId: string, eventType: string | null = null): Promise<Reply> {
