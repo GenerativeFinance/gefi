@@ -34,9 +34,17 @@ const FIGURE = /\p{N}|[%‰]|\b(?:zero|one|two|three|four|five|six|seven|eight|n
 const LINK = /[a-z][a-z0-9+.-]*:\/\/|www\.|\]\(|<[^>]*>|data:|mailto:/i;
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Co}\p{Cn}]/u;
 const PLACEHOLDER = /\{\{([A-Za-z0-9_-]{1,128})\/([A-Za-z0-9_-]{1,128})\}\}/g;
-// What may not touch a placeholder: a sign, an operator, a bracket that reads as a loss, or a scale. Each changes the figure.
-const CHANGES_BEFORE = /(?:[\p{Pd}\p{Sm}(*/^]|\b(?:minus|negative|less))\s*$/iu;
-const CHANGES_AFTER = /^(?:[\p{L}\p{M}'’]|\s*(?:[\p{Sm}*/^]|(?:k|m|mm|mn|mio|bn|b|tn|t|x|bps?|grand|lakhs?|crores?|tenths?|hundredths?|thousandths?|(?:m|b|tr)illionths?)\b))/iu;
+// Only these may stand beside a placeholder. A list of what may not could never name every scale, bracket and language.
+const FITS_BEFORE = /(?:^|[,;:.]\s+|(?:^|\s)(?:is|was|are|were|be|of|at|to|by|from|than|and|or|with|against|between|see)\s+)$/iu;
+const FITS_AFTER = /^(?:$|[,;:.](?=\s|$)|\s+(?:is|was|are|were|may|and|or|but|in|at|on|as|for|from|to|with|against|which|that|than|before|after|because|while)(?=[\s,;:.]|$))/iu;
+// Words that state a figure's scale, currency or period. The figure carries its own, so prose never gives them.
+const SCALE = /\b(?:mm|mn|mio|bn|tn|mrd|bps?|basis points?|pips?|grand|lakhs?|crores?|tenths?|hundredths?|thousandths?|(?:m|b|tr)illionths?)\b/iu;
+const CURRENCY_NAME = /\p{Sc}|\b(?:dollars?|euros?|pounds?|sterling|yen|francs?|yuan|renminbi|rupees?|pesos?|cents?|pence)\b/iu;
+const CURRENCY_CODES = new Set(Intl.supportedValuesOf("currency"));
+const PERIOD_WORD = /\b(?:january|february|march|april|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|today|tomorrow|ytd|annual(?:ly|i[sz]ed)?|yearly|monthly|weekly|daily|quarterly|(?:last|next|previous|prior|coming|earlier|later|per|a|each|every)[ -](?:day|week|month|quarter|year|period)s?)\b/iu;
+const MAY = /\S\s+May\b/u;
+// Words that turn a figure's sign round. Allowed only when the cited figure is itself named that way, such as `net_loss`.
+const SIGN_WORD = /\b(?:minus|negative|less|loss|losses|lost|deficit|shortfall|overdrawn|overdraft|owed|owes|owing|fell|falls?|fallen|falling|drop(?:s|ped)?|declined?|declines|declining|decreased?|decreases|decreasing|down|rose|rises?|risen|rising|grew|grows?|gain(?:s|ed)?|increased?|increases|increasing|up)\b/giu;
 
 class Unsupported extends Error {}
 const refuse = (reason: string): never => { throw new Unsupported(reason); };
@@ -85,11 +93,20 @@ export function checkAnswer(raw: unknown, sources: readonly EvidenceSource[], re
       if (LINK.test(claim.text)) refuse("external_reference");
       const cited = new Set(claim.cites.map(ref => `${ref.sourceId}/${ref.factId}`)), used = new Set([...claim.text.matchAll(PLACEHOLDER)].map(match => `${match[1]}/${match[2]}`));
       if (FIGURE.test(claim.text.replace(PLACEHOLDER, " "))) refuse("uncited_figure");
+      const prose = claim.text.replace(PLACEHOLDER, " ");
+      if (SCALE.test(prose) || CURRENCY_NAME.test(prose) || (prose.match(/\b[A-Z]{3}\b/g) ?? []).some(code => CURRENCY_CODES.has(code)) || PERIOD_WORD.test(prose) || MAY.test(prose)) refuse("figure_altered");
       for (const match of claim.text.matchAll(PLACEHOLDER)) {
-        if (CHANGES_BEFORE.test(claim.text.slice(0, match.index)) || CHANGES_AFTER.test(claim.text.slice(match.index + match[0].length))) refuse("figure_altered");
+        if (!FITS_BEFORE.test(claim.text.slice(0, match.index)) || !FITS_AFTER.test(claim.text.slice(match.index + match[0].length))) refuse("figure_altered");
       }
       if (cited.size !== used.size || [...used].some(key => !cited.has(key))) refuse("citation_not_used");
-      return claim.text.replace(PLACEHOLDER, (_, sourceId: string, factId: string) => shown(resolve({ sourceId, factId }).fact));
+      const facts = claim.cites.map(resolve), named = new Set(facts.flatMap(({ fact }) => fact.metric.toLowerCase().split(/[_-]/)));
+      if ((prose.match(SIGN_WORD) ?? []).some(word => !named.has(word.toLowerCase()))) refuse("figure_altered");
+      // Figures of different periods in one sentence each show their own.
+      const periods = new Set(facts.map(({ source }) => canonical(source.payload.period))).size > 1;
+      return claim.text.replace(PLACEHOLDER, (_, sourceId: string, factId: string) => {
+        const { source, fact } = resolve({ sourceId, factId });
+        return shown(fact) + (periods ? ` [${source.payload.period.start} to ${source.payload.period.end}]` : "");
+      });
     });
     return { status: "supported", statements };
   } catch (error) {
