@@ -15,6 +15,7 @@ import { createRegistryModelVersions } from "../../../apps/api/src/registry-mode
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
+import { storedRunDenials } from "./stored-run-denials.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { ExperimentResult } from "../../schemas/src/domain/evidence.js";
@@ -25,6 +26,7 @@ const database = process.env.TEST_FUND_DATABASE_URL;
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const digest = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 const org = "e1510000-0000-4000-8000-000000000001";
+const foreignOrg = "e1510000-0000-4000-8000-000000000005";
 const user = "e1510000-0000-4000-8000-000000000002";
 const reader = "e1510000-0000-4000-8000-000000000003";
 const model = "e1510000-0000-4000-8000-000000000004";
@@ -34,7 +36,7 @@ const subject = "github|8151";
 const readerSubject = "github|8152";
 const headers = { Authorization: "Bearer gho_valuationOwner", "Content-Type": "application/json" };
 const asReader = { ...headers, Authorization: "Bearer gho_valuationReader" };
-const security: ApiSecurity = {
+const security: Extract<ApiSecurity, { mode: "authenticated" }> = {
   mode: "authenticated", identityEnvironment: "dev", audience: "valuation-test",
   verifyIdentity: async request => ({ active: true, credential_type: "user",
     claims: { iss: "https://github.com", sub: request.headers.get("authorization") === asReader.Authorization ? readerSubject : subject,
@@ -42,7 +44,8 @@ const security: ApiSecurity = {
 };
 const cases = [{ experiment: "GF-M39", version: "fund-cash-model-1_0_0", example: "fund-cash-model-1.0.0-example.json" }] as const;
 
-if (!database) it("verifies retained GF-M39 lifecycle bundle without granting project authorization", async () => {
+// Runs with or without the database, so registering this file keeps it (#1216).
+it("verifies retained GF-M39 lifecycle bundle without granting project authorization", async () => {
   const { verifyAdmissionBundle } = await import("../../../ci/gfm-admission-bundle.mts");
   const bundle = await verifyAdmissionBundle(JSON.parse(readFileSync(join(root, "evaluation/results/gfm39-fund-lifecycle/attempt-1/admission-bundle.json"), "utf8")));
   expect(bundle.status).toBe("passed"); expect(bundle.experimentVersion).toBe("fund-lifecycle-v1");
@@ -55,6 +58,9 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
   const reopenedRepo = postgresRepository(database!);
   let app: ReturnType<typeof createApp>, second: ReturnType<typeof createApp>, unconfigured: ReturnType<typeof createApp>;
   let producers: Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>;
+  const denials = storedRunDenials({ sql, repo: reopenedRepo, app: () => unconfigured, security, headers, org, user, project, model,
+    versionId: "fund-cash-model-1_0_0", foreignOrg, privateTo: (parameters, artifact) => [JSON.stringify(parameters.input).slice(1, 200),
+      JSON.stringify(artifact.output).slice(1, 200)] });
 
   beforeAll(async () => {
     producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_FUND_PYTHON });
@@ -64,14 +70,15 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     second = createApp(reopenedRepo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
     unconfigured = createApp(reopenedRepo, org, security, undefined, undefined, undefined, undefined, undefined, bundles);
     await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
-    await sql`insert into organizations(id,name,slug) values (${org},'Valuations','fund151-fixture')`;
+    await sql`insert into organizations(id,name,slug) values (${org},'Valuations','fund151-fixture'), (${foreignOrg},'Foreign valuation','fund151-foreign')`;
     await sql`insert into users(id,email,display_name,identity_subject) values
       (${user},'valuation-owner@example.test','Owner',${subject}), (${reader},'valuation-reader@example.test','Reader',${readerSubject})`;
-    await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner'), (${org},${reader},'viewer')`;
-    await sql`insert into domain_projects(organization_id,id) values (${org},${project})`;
+    await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner'), (${org},${reader},'viewer'), (${foreignOrg},${user},'owner')`;
+    await sql`insert into domain_projects(organization_id,id) values (${org},${project}), (${foreignOrg},${project})`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
       (${org},${project},${user},ARRAY['models:read','models:write','models:activate','runs:read','runs:write','evidence:read','evidence:write']),
-      (${org},${project},${reader},ARRAY['models:read','runs:read'])`;
+      (${org},${project},${reader},ARRAY['models:read','runs:read']),
+      (${foreignOrg},${project},${user},ARRAY['models:read','runs:read','runs:write','evidence:read'])`;
     const content = '{"fixture":"valuation"}';
     const sha = digest(content);
     await repo.transaction(org, async state => {
@@ -87,7 +94,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
   afterAll(async () => { await Promise.all([repo.close(), reopenedRepo.close(), sql.end()]); });
 
   for (const item of cases) {
-    it(`${item.experiment} adopts actual producer evidence, executes with receipt, and enforces scope`, async () => {
+    it("GF-M39 adopts actual producer evidence, executes with receipt, and enforces scope", async () => {
       const bytes = readFileSync(join(root, "evaluation/results/gfm39-fund-lifecycle/attempt-1/admission-bundle.json"));
       const bundle = JSON.parse(bytes.toString("utf8"));
       const adoption = await app.request(`/v1/projects/${project}/model-evidence/admission-bundles`, {
@@ -189,4 +196,10 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       await sql`update domain_project_grants set permissions=ARRAY['models:read','runs:read'] where project_id=${project} and user_id=${reader}`;
     }, 60_000);
   }
+
+  // #1231 part 2, shared with the other suite that stores a run (stored-run-denials.ts).
+  it("#1231 SR-01: removing the membership denies every stored-run read on the next request, and re-adding restores it", () => denials.membershipRemoved(), 30_000);
+  it("#1231 SR-02: revoking the project grant denies every stored-run read without disclosure, and restoring it serves them", () => denials.grantRevoked(), 30_000);
+  it("#1231 SR-03: after a tenant switch, the same person sees nothing of workspace A's stored run in workspace B", () => denials.tenantSwitched(), 30_000);
+  it("#1231 SR-04: an identity with no membership in the organization is denied every stored-run read", () => denials.noMembership(), 30_000);
 });

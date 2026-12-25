@@ -94,7 +94,9 @@ if (database) it("retains exact selection/input on the real project refusal path
   } };
   try {
     const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_SECURITIZATION_PYTHON });
-    expect([...producers!.keys()].sort()).toEqual(["liquidation-1_0_0", "real-options-1_0_0", "runway-1_0_0"]);
+    // The runtime is configured, but not for this version. Its other producers are not listed: that list grows.
+    expect(producers!.size).toBeGreaterThan(0);
+    for (const id of [versionId, supplemental.producer.modelVersionId]) expect(producers!.has(id)).toBe(false);
     await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
     await sql`insert into organizations(id,name,slug) values (${org},'Synthetic waterfall fixture',${project})`;
     await sql`insert into users(id,email,display_name,identity_subject) values (${user},${user + '@example.test'},'Fixture',${subject})`;
