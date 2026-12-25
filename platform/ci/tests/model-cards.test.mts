@@ -11,6 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const temporary = mkdtempSync(join(tmpdir(), "gefi-model-cards-"));
 after(() => rmSync(temporary, { recursive: true, force: true }));
 const register = "docs/financial/model-evidence-register.json";
+const pack = "packages/db/tests/fixtures/venture-round-pack.json";
 const declarations = "services/quant-engine/declarations";
 const version = "vc-valuation-1.0.0";
 let copies = 0;
@@ -18,7 +19,7 @@ let copies = 0;
 /** A copy of the cards and their sources, so that the checkout is not edited. */
 function copy() {
   const platform = join(temporary, String(copies++));
-  for (const path of [CARD_DIRECTORY, register, ...CARD_VERSIONS.flatMap(name => [`${declarations}/${name}.json`, `${declarations}/accountability/${name}.json`])]) {
+  for (const path of [CARD_DIRECTORY, register, pack, ...CARD_VERSIONS.flatMap(name => [`${declarations}/${name}.json`, `${declarations}/accountability/${name}.json`])]) {
     mkdirSync(dirname(join(platform, path)), { recursive: true });
     cpSync(join(root, path), join(platform, path), { recursive: true });
   }
@@ -43,6 +44,7 @@ test("a changed source field makes its card stale", () => {
     [accountability, (value: any) => { value.dataRequirement = "snapshot"; }],
     [register, (value: any) => { row(value).referenceStudies[0].status = "failed"; }],
     [register, (value: any) => { row(value).experiment.replay = "not_run"; }],
+    [pack, (value: any) => { value["GF-M32"].outputSha256 = "0".repeat(64); }],
   ] as const) {
     const platform = copy();
     assert.deepEqual(staleCards(platform), []);
@@ -78,6 +80,8 @@ test("sources that disagree, or lack a field, stop the generator", () => {
     [register, (value: any) => { row(value).evidenceState = "experiment_failed"; }, /disagrees with evidenceState/],
     [`${declarations}/accountability/${version}.json`, (value: any) => { value.owner = " "; }, /model_card_field_missing:owner/],
     [`${declarations}/accountability/${version}.json`, (value: any) => { value.prohibitedUses = []; }, /model_card_field_missing:prohibitedUses/],
+    [pack, (value: any) => { delete value["GF-M32"]; }, /model_card_field_missing:pack.inputSha256/],
+    [pack, (value: any) => { value["GF-M32"].outputSha256 = "abc"; }, /model_card_field_invalid:pack.outputSha256/],
   ] as const;
   for (const [path, change, error] of cases) {
     const platform = copy();
@@ -86,8 +90,12 @@ test("sources that disagree, or lack a field, stop the generator", () => {
   }
 });
 
-test("the cards say what is not recorded", () => {
-  for (const name of CARD_VERSIONS) assert.match(modelCard(root, name), /\| Evidence bundle of the pack run \| Not recorded \| #1279 \|/);
+test("the cards print the digests that the pack's CI suite checks", () => {
+  const frozen = JSON.parse(readFileSync(join(root, pack), "utf8"));
+  for (const [name, experiment] of [["startup-1.0.0", "GF-M31"], ["vc-valuation-1.0.0", "GF-M32"], ["runway-1.0.0", "GF-M38"]] as const) {
+    for (const digest of [frozen[experiment].inputSha256, frozen[experiment].outputSha256]) assert.ok(modelCard(root, name).includes(`| \`${digest}\` | \`${pack}\` |`));
+  }
+  assert.match(readFileSync(join(root, "scripts/test-venture-round-pack.sh"), "utf8"), /run_suite postgres-venture-round-pack /);
 });
 
 test("the claims lint finds only one known negation, copied from a declaration", () => {
