@@ -66,6 +66,10 @@ const TENANT = [
   "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
   "POST /v1/federation/rounds", "GET /v1/federation/rounds/:roundId", "POST /v1/federation/rounds/:roundId/updates",
   "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/federation/rounds/:roundId/proofs/verify",
+  "GET /v1/projects/:projectId/model-uses", "POST /v1/projects/:projectId/model-uses", "POST /v1/projects/:projectId/model-uses/thresholds",
+  "GET /v1/projects/:projectId/model-uses/:id", "POST /v1/projects/:projectId/model-uses/releases/:id/issue",
+  ...["observations", "releases", "validations", "reinstatements", "suspensions", "remediations", "dissents", "presentations"]
+    .map(action => `POST /v1/projects/:projectId/model-uses/:id/${action}`),
 ];
 
 const orgA = randomUUID(), orgB = randomUUID(), userA = randomUUID(), userB = randomUUID();
