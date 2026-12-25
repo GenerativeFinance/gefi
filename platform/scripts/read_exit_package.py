@@ -185,6 +185,14 @@ def cash_months(terms):
     return rows, str(later)
 
 
+def checked_output(row):
+    """Checks one stored output and lets go of its bytes, because all of them together may not fit in memory."""
+    data = row.pop("bytes", None)
+    if data is not None:  # PostgreSQL writes bytes as \\x and hexadecimal. The key ends in their digest.
+        require(data.startswith("\\x") and sha256(bytes.fromhex(data[2:])) == row["key"][-64:], f"output_changed:{row['key']}")
+    return {**row, "checked": data is not None}
+
+
 def check_runs(tables):
     manifests = {row["id"]: row for row in tables["domain_run_manifests"]}
     outputs = {row["id"]: row for row in tables["domain_run_outputs"]}
@@ -198,10 +206,7 @@ def check_runs(tables):
         if "content" in row:
             require(sha256(row["content"]) == row["sha256"], f"artifact_changed:{row['id']}")
             contents += 1
-    for row in tables["domain_run_output_objects"]:
-        if "bytes" in row:  # PostgreSQL writes bytes as \\x and hexadecimal. The key ends in their digest.
-            require(row["bytes"].startswith("\\x") and sha256(bytes.fromhex(row["bytes"][2:])) == row["key"][-64:], f"output_changed:{row['key']}")
-            contents += 1
+    contents += sum(row["checked"] for row in tables["domain_run_output_objects"])
     done, skipped = [], []
     for run in tables["domain_cash_runs"]:
         receipt = outputs[run["receipt_id"]]["receipt"] if run["receipt_id"] else None
@@ -230,23 +235,25 @@ def read(folder, expected=None):
     held = {(row["table"], row["id"]): row["column"] for row in manifest["withheldValues"]}
     tables = {}
     for name, digest in listed.items():
+        found = hashlib.sha256()
         with open(os.path.join(folder, name), "rb") as handle:
-            data = handle.read()
-        require(sha256(data) == digest, f"file_changed:{name}")
+            while data := handle.read(1 << 20):
+                found.update(data)
+        require(found.hexdigest() == digest, f"file_changed:{name}")
     for table in manifest["tables"]:
         name = table["name"]
         if not table["file"]:
             require(table["withheld"] and table["withheld"]["reason"], f"withheld_without_reason:{name}")
             continue
         with open(os.path.join(folder, table["file"]), encoding="utf-8", newline="\n") as handle:
-            rows = [load(line) for line in handle]
+            rows = [checked_output(load(line)) if name == "domain_run_output_objects" else load(line) for line in handle]
         require(len(rows) == int(table["rows"]), f"row_count_differs:{name}")
         for row in rows:
             owner = row["id"] if name == "organizations" else row.get("organization_id", manifest["organizationId"])
             require(owner == manifest["organizationId"], f"row_of_another_organisation:{name}")
             require(not set(table["withheldColumns"]) & set(row), f"withheld_column_present:{name}")
-            column = held.pop((name, row.get("id")), None)
-            require(column is None or column not in row, f"withheld_value_present:{name}")
+            column = held.pop((name, row["key"] if name == "domain_run_output_objects" else row.get("id")), None)
+            require(column is None or column not in row and not row.get("checked"), f"withheld_value_present:{name}")
         tables[name] = rows
     require(not held, "withheld_value_unknown")
     return {"ok": True, "organizationId": manifest["organizationId"], "cutoff": manifest["cutoff"], "exitJsonSha256": sha256(raw),

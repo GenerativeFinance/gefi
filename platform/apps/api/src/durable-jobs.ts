@@ -30,6 +30,8 @@ export type JobServices = {
   dispatchDeadlineMs?: number;
   /** Names the attempt a recovered job continues with. Without it somebody else has to record that attempt first. */
   retryAttemptId?(spec: Readonly<JobSpec>, attempt: number): string;
+  /** A project's queued jobs beyond this number are refused. */
+  maxWaitingJobs?: number;
 };
 
 const DISPATCH_DEADLINE_MS = 15 * 60_000;
@@ -40,6 +42,9 @@ export type Delivery = { ack: boolean; status: "claimed" | "not_pending" | "expi
 export const jobReceipt = (job: JobState) => immutable({
   jobId: job.spec.id, scope: job.spec.scope, specDigest: job.specDigest, admittedAt: job.events[0]!.at,
 });
+
+export const waitingJobs = (state: MemoryStore, projectId: string) =>
+  state.durableJobs.filter(row => row.projectId === projectId && (row.body as JobSnapshot).stage === "queued").length;
 
 const nextStages: Partial<Record<JobStage, readonly JobStage[]>> = {
   preparing: ["training", "proving", "evaluating"],
@@ -221,6 +226,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
           if (job.specDigest !== specDigest) throw new Error("idempotency_conflict");
           return result(state, previous, job);
         }
+        if (waitingJobs(state, spec.scope.projectId) >= (services.maxWaitingJobs ?? Infinity)) throw new Error("too_many_waiting_jobs");
         const manifestRow = state.runManifests.find(row => row.projectId === spec.scope.projectId && row.id === spec.manifestId);
         const root = state.runAttempts.find(attempt => attempt.projectId === spec.scope.projectId
           && attempt.manifestId === spec.manifestId && attempt.runId === spec.runId && attempt.parentAttemptId === null);

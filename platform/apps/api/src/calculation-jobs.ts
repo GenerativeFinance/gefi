@@ -7,7 +7,7 @@ import type { JobSpec } from "@gefi/schemas/domain/jobs";
 import { buildManifest, ResourceCeilings, RunManifest } from "@gefi/schemas/domain/manifests";
 import { z } from "zod";
 import type { Principal } from "./authorization.js";
-import { createDurableJobs, jobReceipt, type JobServices } from "./durable-jobs.js";
+import { createDurableJobs, jobReceipt, waitingJobs, type JobServices } from "./durable-jobs.js";
 import type { VerifiedDomainPrincipal } from "./domain-access.js";
 import type { AppEnv } from "./index.js";
 import type { JobWorkerOptions } from "./job-worker-routes.js";
@@ -15,7 +15,9 @@ import { createOutputStore, type OutputObjects, type OutputServices } from "./ou
 import { resolveProjectGrants } from "./project-admission.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
 
-const INPUT_LIMIT = 4 * 1024 * 1024;
+// Every request of an organisation reads its manifests, inputs included, so inputs stay small and few may wait.
+const INPUT_LIMIT = 256 * 1024;
+const MAX_WAITING = 50;
 /** What the isolated runner checks before it starts a container (#1521). The image is named by its content, never by a tag. */
 const Pins = z.object({
   entry: Id, modelVersion: z.string().min(1).max(128), image: z.string().regex(/^sha256:[a-f0-9]{64}$/), architecture: z.enum(["amd64", "arm64"]),
@@ -35,6 +37,12 @@ const Configuration = z.object({
 type Calculation = z.infer<typeof Calculation>;
 export type CalculationOptions = { configuration: z.infer<typeof Configuration>; workers: JobWorkerOptions["credentials"] };
 
+/** PostgreSQL cannot store NUL, half a surrogate pair is not text, and readers give up at different nesting depths. */
+function storable(value: unknown, depth = 0): boolean {
+  if (typeof value === "string") return !/[\0\p{Surrogate}]/u.test(value);
+  if (value === null || typeof value !== "object") return true;
+  return depth < 64 && Object.entries(value).every(([key, item]) => key !== "__proto__" && storable(key) && storable(item, depth + 1));
+}
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 const pinsOf = (row: Calculation) => Pins.parse(Object.fromEntries(Object.keys(Pins.shape).map(key => [key, row[key as keyof Calculation]])));
 /** Any change to the configured calculation gives another digest, and jobs admitted under the old one are no longer approved. */
@@ -58,7 +66,7 @@ export function createCalculationServices(options: CalculationOptions, objects: 
     const row = calculations.find(candidate => policyOf(candidate) === manifest.body.policies[0]);
     const parameters = manifest.body.parameters;
     return row && manifest.body.policies.length === 1 && manifest.body.datasets.length === 0 && manifest.body.modelVersionId === row.modelVersionId
-      && Object.keys(parameters).sort().join() === "calculation,input" && canonical(parameters.calculation) === canonical(pinsOf(row))
+      && Object.keys(parameters).sort().join() === "calculation,input,name" && parameters.name === row.id && canonical(parameters.calculation) === canonical(pinsOf(row))
       && canonical(manifest.body.ceilings) === canonical(row.ceilings) ? row : undefined;
   };
   const artifacts: RunManifestServices = {
@@ -78,7 +86,7 @@ export function createCalculationServices(options: CalculationOptions, objects: 
         && spec.maxAttempts === row.maxAttempts && spec.leaseSeconds === row.leaseSeconds;
     },
     executionStopped: stopConfirmed, exposureReceiptIds: () => [],
-    retryAttemptId: (spec, attempt) => `${spec.runId}-a${attempt}`,
+    retryAttemptId: (spec, attempt) => `${spec.runId}-a${attempt}`, maxWaitingJobs: MAX_WAITING,
     ...change,
   };
   const outputs: OutputServices = { resolveGrants: resolveProjectGrants, checkBindings: artifacts.checkBindings, approveArtifactRead: artifacts.approveArtifactRead!,
@@ -99,11 +107,26 @@ export const Submission = z.object({ calculation: Id, idempotencyKey: Id, input:
 /** Stores the manifest, the first attempt and the job. Each step can be repeated, so a retry after any failure finishes the
  * submission or returns the receipt of the first one. The server chooses everything except the input. */
 export async function submitCalculation(repository: Repository, principal: VerifiedDomainPrincipal, services: CalculationServices, scope: Scope, body: unknown) {
+  if (!storable(body)) throw new Error("invalid_calculation_input"); // Before the schema, which follows any depth.
   const submission = Submission.parse(body);
-  const row = services.calculations.find(candidate => candidate.id === submission.calculation);
-  if (!row) throw new Error("calculation_unavailable");
   let input: string;
   try { input = canonical(submission.input); } catch { throw new Error("invalid_calculation_input"); }
+  const runs = createRunManifestRepository(repository, principal, services.artifacts);
+  const jobs = createDurableJobs(repository, principal, services.jobs);
+  const id = `job-${sha256(canonical([scope.tenantId, scope.projectId, submission.idempotencyKey])).slice(0, 40)}`;
+  // A repeated request gets its receipt also after the calculation was changed or withdrawn. `get` checks access; a person
+  // without it is refused below, like for a new job.
+  const accepted = await jobs.get(scope, id).catch(error => { if (error instanceof Error && error.message === "not_found") return null; throw error; });
+  const { stored, waiting } = await repository.transaction(principal.organizationId, async state => ({
+    stored: accepted && state.runManifests.find(row => row.projectId === scope.projectId && row.id === accepted.spec.manifestId), waiting: waitingJobs(state, scope.projectId) }));
+  if (accepted) {
+    const { name, input: first } = RunManifest.parse(stored!.manifest).body.parameters;
+    if (name !== submission.calculation || canonical(first) !== input) throw new Error("idempotency_conflict");
+    return jobReceipt(accepted);
+  }
+  if (waiting >= MAX_WAITING) throw new Error("too_many_waiting_jobs"); // `admit` decides; this keeps a refused input from being stored.
+  const row = services.calculations.find(candidate => candidate.id === submission.calculation);
+  if (!row) throw new Error("calculation_unavailable");
   const inputBytes = Buffer.byteLength(input);
   if (inputBytes > row.maxInputBytes) throw new Error("capacity_or_input_limit");
   const pins = pinsOf(row), described = canonical(pins);
@@ -111,29 +134,22 @@ export async function submitCalculation(repository: Repository, principal: Verif
     sourceRevision: row.sourceRevision, sourceDigest: row.sourceSha256, environmentDigest: row.image.slice("sha256:".length),
     // The engine is the pinned description the runner checks, because the platform holds no copy of the image itself.
     engine: { id: row.entry, mediaType: "application/json", bytes: Buffer.byteLength(described), sha256: sha256(described) },
-    datasets: [], transforms: [], numericalSemanticsId: row.rounding, parameters: { calculation: pins, input: JSON.parse(input) },
+    datasets: [], transforms: [], numericalSemanticsId: row.rounding, parameters: { name: row.id, calculation: pins, input: JSON.parse(input) },
     policies: [policyOf(row)], ceilings: row.ceilings, requestedAssurance: "none" });
-  const id = `job-${sha256(canonical([scope.tenantId, scope.projectId, submission.idempotencyKey])).slice(0, 40)}`;
-  const runs = createRunManifestRepository(repository, principal, services.artifacts);
-  const jobs = createDurableJobs(repository, principal, services.jobs);
+  // The run is named after its manifest too. If this stops before the job is stored, the key still works after a settings change.
+  const runId = `run-${sha256(canonical([id, manifest.manifestId])).slice(0, 40)}`;
   await runs.admit(manifest);
   try {
-    await runs.attempt({ id: `${id}-a1`, runId: id, manifestId: manifest.manifestId, parentAttemptId: null, createdAt: new Date(services.jobs.now?.() ?? Date.now()).toISOString() });
+    await runs.attempt({ id: `${runId}-a1`, runId, manifestId: manifest.manifestId, parentAttemptId: null, createdAt: new Date(services.jobs.now?.() ?? Date.now()).toISOString() });
   } catch (error) {
     if (!(error instanceof Error && error.message === "attempt_exists")) throw error;
   }
-  try {
-    return jobReceipt(await jobs.admit({ schemaVersion: DOMAIN_VERSION, id, idempotencyKey: submission.idempotencyKey, scope, runId: id, manifestId: manifest.manifestId,
+  return jobReceipt(await jobs.admit({ schemaVersion: DOMAIN_VERSION, id, idempotencyKey: submission.idempotencyKey, scope, runId, manifestId: manifest.manifestId,
       ceilings: row.ceilings, inputBytes, maxInputBytes: row.maxInputBytes, cpuSlots: row.cpuSlots, maxAttempts: row.maxAttempts, leaseSeconds: row.leaseSeconds }));
-  } catch (error) {
-    // The first attempt under this key belongs to another input, and its job was never stored.
-    if (error instanceof Error && error.message === "not_found") throw new Error("idempotency_conflict");
-    throw error;
-  }
 }
 
-const REFUSALS: Record<string, 400 | 404 | 409 | 413 | 422> = { organization_frozen: 409, not_found: 404, calculation_unavailable: 404,
-  idempotency_conflict: 409, job_policy_unavailable: 409, capacity_or_input_limit: 413, invalid_calculation_input: 422 };
+const REFUSALS: Record<string, 400 | 404 | 409 | 413 | 422 | 429> = { not_found: 404, calculation_unavailable: 404,
+  idempotency_conflict: 409, job_policy_unavailable: 409, capacity_or_input_limit: 413, invalid_calculation_input: 422, too_many_waiting_jobs: 429, organization_frozen: 409 };
 
 export function registerCalculationRoutes(app: Hono<AppEnv>, repository: Repository, services: CalculationServices) {
   const handle = async (c: Context<AppEnv>, work: (principal: Principal, scope: Scope) => Promise<Response>) => {
@@ -160,7 +176,7 @@ export function registerCalculationRoutes(app: Hono<AppEnv>, repository: Reposit
     // The same answer for an unknown job and for one without a result. The store repeats every access check.
     if (!receiptId) throw new Error("not_found");
     const { receipt, bytes } = await createOutputStore(repository, principal, services.outputs).download(scope, receiptId);
-    return c.body(new Uint8Array(bytes), 200, { "Content-Type": receipt.artifact.mediaType, "X-Content-SHA256": receipt.artifact.sha256 });
+    return c.body(new Uint8Array(bytes), 200, { "Content-Type": "application/json", "X-Content-SHA256": receipt.artifact.sha256 });
   }));
 }
 

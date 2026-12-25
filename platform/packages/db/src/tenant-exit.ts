@@ -15,7 +15,7 @@ const readerSource = fileURLToPath(new URL("../../../scripts/read_exit_package.p
 
 type Scope = "organization" | "self" | "membership" | "model" | "round";
 /** `key` lists the columns that name a row of a table without an `id` column, or whose `id` repeats across projects. */
-type Rule = { section: string; scope?: Scope; key?: string[]; columns?: Record<string, string>; withheld?: { reason: string; alternative: string } };
+type Rule = { section: string; scope?: Scope; key?: string[]; columns?: Record<string, string>; /** Rows can be tens of megabytes. */ large?: boolean; withheld?: { reason: string; alternative: string } };
 
 const PERSONAL = "Personal data of an individual. Release needs the privacy decision in #1257.";
 const LEASE = "A credential for work in progress. It has no use after the exit.";
@@ -63,7 +63,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_run_attempts: { section: "runs" },
   domain_run_outputs: { section: "runs" },
   domain_run_output_artifacts: { section: "runs" },
-  domain_run_output_objects: { section: "runs", key: ["key"] },
+  domain_run_output_objects: { section: "runs", key: ["key"], large: true },
   domain_cash_policies: { section: "runs" },
   domain_cash_runs: { section: "runs" },
   domain_cash_replays: { section: "runs" },
@@ -279,14 +279,14 @@ async function writeTable(sql: Sql, folder: string, name: string, organizationId
   let rows = 0;
   try {
     // The database writes the JSON, so a number keeps every digit it was stored with.
-    const query = sql.unsafe<{ id: string; row: string }[]>(`select ${rowId(name)} as id, (to_jsonb(t) - $2::text[])::text as row ${from} order by ${keys(name).join(", ")}`,
-      [organizationId, Object.keys(rule.columns ?? {})]);
-    for await (const batch of query.cursor(500)) {
+    // It also leaves out the withheld values: a second query cannot run while this one still has rows to give.
+    const mine = [...held.values()].filter(value => value.table === name);
+    if (new Set(mine.map(value => value.column)).size > 1) throw new Error(`exit_withheld_columns_differ:${name}`);
+    const query = sql.unsafe<{ row: string }[]>(`select (to_jsonb(t) - $2::text[] - case when ${rowId(name)} = any($3::text[]) then $4::text[] else '{}' end)::text as row ${from} order by ${keys(name).join(", ")}`,
+      [organizationId, Object.keys(rule.columns ?? {}), mine.map(value => value.id), mine.slice(0, 1).map(value => value.column)]);
+    for await (const batch of query.cursor(rule.large ? 1 : 500)) {
       let text = "";
-      for (const { id, row } of batch) {
-        const value = held.get(`${name}:${id}`);
-        text += (value ? (await sql<{ row: string }[]>`select (${row}::text::jsonb - ${value.column}::text)::text as row`)[0].row : row) + "\n";
-      }
+      for (const { row } of batch) text += `${row}\n`;
       digest.update(text);
       await handle.write(text);
       rows += batch.length;

@@ -64,7 +64,17 @@ Every step needs the owner's approval. Commands run in this folder.
    terraform apply -var-file=staging.tfvars -target=google_artifact_registry_repository.gefi
    ```
 
-   Push the four images and put their digests in `staging.tfvars`.
+   Build the images from one clean commit. The command prints the tags to push:
+
+   ```bash
+   python3 platform/scripts/release_images.py build --repository REGISTRY/PROJECT/gefi --out record.json
+   ```
+
+   After the push, this prints the digests for `staging.tfvars`. Add the `cloudflared` digest by hand:
+
+   ```bash
+   python3 platform/scripts/release_images.py pushed --record record.json
+   ```
 4. Create the secret containers and the database:
 
    ```bash
@@ -99,11 +109,22 @@ Do not use `gcloud sql users create` for the GeFi roles: Cloud SQL would make th
 
 For a new release, put the new digests in `staging.tfvars`, plan and apply, run the migration job, then check `/ready`.
 
+Then compare what runs with the build record. Keep both files with the release:
+
+```bash
+gcloud beta run worker-pools describe POOL --region REGION --format=json > observed.json
+```
+
+```bash
+python3 platform/scripts/release_images.py check --record record.json --observed observed.json --out readback.json
+```
+
 To remove staging, set `deletion_protection` and `deletion_protection_enabled` to `false`, apply, then run
 `terraform destroy`. That deletes the database and its backups for good. The state bucket and Cloudflare are removed by hand.
 
 ## Not proven yet
 
+- **The image build record and the comparison** are tested with stand-in Docker and platform answers, not with a real registry or pool.
 - **Setup on Cloud SQL.** The migrator and operator roles need `BYPASSRLS`. Whether Cloud SQL's administrator may grant it is
   unconfirmed. If not, setup stops with an error and changes nothing.
 - **Certificate check.** `sslmode=require` encrypts the connection but does not verify the server's certificate.

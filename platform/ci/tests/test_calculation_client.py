@@ -101,14 +101,19 @@ class ClientTest(unittest.TestCase):
         api.answers["expired"] = {"attempts": [{"jobId": "job-1", "attemptId": "job-1-a1", "claimedAt": stamp(0)}]}
         self.assertEqual(worker.recover_expired(), {"job-1": "stop_unconfirmed"})
         engine.removable = True
-        self.assertEqual(worker.start(), {"job-1": "queued"})
+        # The next look at the queue tries again, without a restart.
+        self.assertEqual((worker.recover_expired(), engine.containers), ({"job-1": "queued"}, type(engine.containers)()))
 
     def test_an_attempt_without_a_record_never_started_only_if_this_directory_is_older(self):
         api = Script()
         worker = self.worker(api)
         api.answers["expired"] = {"attempts": [{"jobId": "job-1", "attemptId": "job-1-a1", "claimedAt": stamp(0)}]}
         self.assertEqual(worker.recover_expired(), {"job-1": "stop_unconfirmed"})
+        # So this directory claims nothing until every attempt it could claim is recognisably younger, on either clock.
+        self.assertEqual((worker.run_pending(), "pending" in api.calls), ([], False))
         worker.since -= 2 * client.CLOCK_MARGIN
+        self.assertEqual(worker.recover_expired(), {"job-1": "queued"})
+        api.answers["expired"]["attempts"][0]["claimedAt"] = stamp(-client.CLOCK_MARGIN)
         self.assertEqual(worker.recover_expired(), {"job-1": "queued"})
 
     def test_a_refused_or_unanswered_publication_is_not_a_result(self):
@@ -128,16 +133,11 @@ class ClientTest(unittest.TestCase):
         self.assertEqual((result["status"], result["reason"], engine.calls), ("refused", "workload_pins", []))
         self.assertEqual(api.calls[-2:], ["confirm_stop", "acknowledge_cancel"])
 
-    def test_a_redirect_is_not_followed_and_only_idempotent_commands_are_repeated(self):
-        seen = []
-
+    def serve(self, answer):
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 self.rfile.read(int(self.headers["Content-Length"]))
-                seen.append(self.path)
-                self.send_response(302 if "redirect" in self.path else 503)
-                self.send_header("Location", "/stolen")
-                self.end_headers()
+                answer(self)
 
             def log_message(self, *_):
                 pass
@@ -145,7 +145,33 @@ class ClientTest(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        api = client.Api(f"http://127.0.0.1:{server.server_port}", "alpha", "w" * 64, "s" * 64)
+        return client.Api(f"http://127.0.0.1:{server.server_port}", "alpha", "w" * 64, "s" * 64)
+
+    def test_a_broken_answer_counts_as_no_answer(self):
+        def broken(status, length, body):
+            def answer(request):
+                request.send_response(status)
+                request.send_header("Content-Length", str(length or len(body)))
+                request.end_headers()
+                request.wfile.write(body)
+            return answer
+        for answer in (broken(200, 100, b'{"lea'), broken(200, None, b"[" * 100_000 + b"]" * 100_000), broken(429, None, b"{}"),
+                       lambda request: request.wfile.write(b"nonsense\r\n\r\n")):
+            api = self.serve(answer)
+            self.assertRaises(client.Unavailable, api.job, "one", "heartbeat", fence=1)
+            stopped = threading.Event()
+            with client.Lease(api, "one", 1, time.time() + 0.3, 0.1, lambda: stopped.set() or True):
+                self.assertTrue(stopped.wait(5))
+
+    def test_a_redirect_is_not_followed_and_only_idempotent_commands_are_repeated(self):
+        seen = []
+
+        def answer(request):
+            seen.append(request.path)
+            request.send_response(302 if "redirect" in request.path else 503)
+            request.send_header("Location", "/stolen")
+            request.end_headers()
+        api = self.serve(answer)
         with self.assertRaises(client.Refusal) as refused:
             api.job("redirect", "heartbeat", fence=1)
         self.assertNotIn("w" * 64, str(refused.exception))

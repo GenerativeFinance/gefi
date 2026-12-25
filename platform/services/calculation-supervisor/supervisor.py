@@ -1,4 +1,4 @@
-"""Run one approved calculation in one isolated container (#1521). Synthetic data only; nothing in the platform calls it.
+"""Run one approved calculation in one isolated container (#1521). Synthetic data only. `client.py` gives it jobs of the platform.
 
 The supervisor is trusted and stays outside. The container is not trusted. It gets the input bytes on standard input
 and gives output bytes on standard output, and nothing else: no network, no credential, no tenant name, no mounted

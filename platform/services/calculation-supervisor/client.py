@@ -14,6 +14,7 @@ import argparse
 import base64
 from datetime import datetime, timezone
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -51,30 +52,31 @@ class Api:
         self._tokens = {"worker": worker_token, "supervisor": supervisor_token}
         self._open = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect).open
 
-    def _post(self, who, path, body, tries=1):
+    def _post(self, who, path, body, tries=1, timeout=None):
         request = urllib.request.Request(f"{self.url}/internal/v1/{path}", data=json.dumps(body).encode(), method="POST",
                                          headers={"Authorization": f"Bearer {self._tokens[who]}", "Content-Type": "application/json"})
         for left in reversed(range(tries)):
             try:
-                with self._open(request, timeout=self.timeout) as response:
-                    return json.loads(response.read())
-            except urllib.error.HTTPError as error:
-                with error:
-                    text = error.read(4096)
-                if error.code < 500:
-                    try:
-                        code = json.loads(text)["error"]
-                    except (ValueError, KeyError, TypeError):
-                        code = f"http_{error.code}"
-                    raise Refusal(code) from None
-            except (OSError, ValueError):
-                pass
+                try:
+                    with self._open(request, timeout=timeout or self.timeout) as response:
+                        return json.loads(response.read())
+                except urllib.error.HTTPError as error:
+                    with error:
+                        text = error.read(4096)
+                    if error.code < 500 and error.code not in (408, 429):  # Those two say "later", not "no".
+                        try:
+                            code = str(json.loads(text)["error"])
+                        except (ValueError, KeyError, TypeError):
+                            code = f"http_{error.code}"
+                        raise Refusal(code) from None
+            except (OSError, ValueError, RecursionError, http.client.HTTPException):
+                pass  # Nothing came, or only part of an answer.
             if left:
                 time.sleep(0.2)
         raise Unavailable(path.split("/")[0])
 
-    def job(self, job, command, tries=1, **fields):
-        return self._post("worker", f"jobs/{self.project}/{job}", {"command": command, **fields}, tries)
+    def job(self, job, command, tries=1, timeout=None, **fields):
+        return self._post("worker", f"jobs/{self.project}/{job}", {"command": command, **fields}, tries, timeout)
 
     def dispatch(self, command, **fields):
         return self._post("worker", f"job-dispatches/{self.project}", {"command": command, **fields})
@@ -107,10 +109,10 @@ class Lease:
     def _renew(self):
         while not self._done.wait(self.every):
             try:
-                self.until = seconds(self.api.job(self.job, "heartbeat", fence=self.fence)["leaseUntil"])
+                self.until = seconds(self.api.job(self.job, "heartbeat", timeout=max(1, self.every), fence=self.fence)["leaseUntil"])
             except Refusal:
                 return self._stop()  # Canceled, replaced or no longer allowed. Asking again cannot help.
-            except (Unavailable, KeyError, TypeError, AttributeError):
+            except Exception:  # Whatever went wrong, this thread must live: it is what stops a calculation without a lease.
                 if time.time() >= self.until - self.every:
                     return self._stop()
 
@@ -128,7 +130,9 @@ class Worker:
         # When this directory began to record attempts. An older attempt may belong to a lost directory.
         started = supervisor.directory / "since"
         if not started.exists():
-            started.write_text(repr(time.time()))
+            unfinished = started.with_suffix(".new")
+            unfinished.write_text(repr(time.time()))
+            unfinished.replace(started)
         self.since = float(started.read_text())
 
     def _name(self, attempt):
@@ -136,11 +140,11 @@ class Worker:
 
     def start(self):
         """Call once per process, before the first job: stops what the previous process left behind."""
-        self.supervisor.recover()
         return self.recover_expired()
 
     def recover_expired(self):
         """Hand back attempts whose lease ran out, each only once its execution is known to have ended."""
+        self.supervisor.recover()  # Tries again to stop what an unresponsive engine left running.
         stages = {}
         for expired in self.api.supervise("expired")["attempts"]:
             record = self.supervisor.record(self._name(expired["attemptId"]))
@@ -158,6 +162,8 @@ class Worker:
     def run_pending(self):
         """Claim and run the waiting jobs one after another. Returns what became of each claimed job."""
         results = []
+        if time.time() < self.since + 2 * CLOCK_MARGIN:
+            return results  # An attempt claimed now could later look older than this directory, and never be handed back.
         for reference in self.api.dispatch("pending")["references"]:
             delivery = self.api.dispatch("deliver", reference=reference)
             if delivery["status"] == "claimed":
