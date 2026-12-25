@@ -14,11 +14,16 @@ means the output moved without the entry point saying a row was absent.
 age, a coverage count, a named exclusion or a partition) and the output shows it, so ``flagged`` or ``ignored`` meets
 it. Whether flagging is enough for a product surface is still #1238's Q3.
 """
+from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 from datetime import date, timedelta
+import importlib
 import json
+from pathlib import Path
 import sys
+from types import ModuleType
 import unittest
+from unittest import mock
 
 import test_leakage_conformance as leakage
 import test_provider_integrity_conformance as slice1
@@ -81,10 +86,11 @@ class GFM01(Route):
         return out
 
     def is_flagged(self, raw, reference_raw):
-        return raw['computationStatus'] == 'unavailable'
+        return raw['computationStatus'] == 'unavailable' != reference_raw['computationStatus']
 
     def stale(self, base):
-        # Nowcast of 2025Q1 a year later on the same tape: March 2024 is the newest indicator.
+        # Nowcast of 2025Q1 a year later on the same tape: March 2024 is the newest indicator. The estimate is
+        # unavailable with or without that row (no month of the target quarter), so the status does not flag its age.
         late = {**deepcopy(base), 'origin': '2025-03-15T00:00:00Z', 'targetPeriod': '2025Q1'}
         return {'reference': leakage.m01_without(late, leakage.m01_find(late, '2024-03', 1)), 'mutated': late}
 
@@ -379,11 +385,18 @@ class GFM52(Route):
     not_applicable = {'currency_geography': 'snapshots hold unitless returns: no currency or region field', 'altered_history': SINGLE}
 
     def stale(self, base):
-        # The last projected snapshot is a year old, relabelled as that date's row.
+        # Every snapshot before the inner run is 730 days older, still in order. The first formation (lookback 2) reads
+        # the last one before the hole; the reference holds another return there, which no other step reads.
+        start, holed = self.inner.window['innerStart'], deepcopy(base)
+        for row in holed['rows'][:start]:
+            for holder, key in ((row, 'publishedAt'), (row, 'availableAt'), (row['snapshot'], 'date')):
+                day = date.fromisoformat(holder[key][:10]) - timedelta(days=730)
+                holder[key] = day.isoformat() + holder[key][10:]
+            self.inner.replay.rehash(row)
+
         def change(row):
-            row['snapshot']['date'] = year_before(row['snapshot']['date'])
-            row['publishedAt'] = row['snapshot']['date'] + 'T16:00:00Z'
-        return {'reference': base, 'mutated': self.inner.edited(base, self.inner.last, change)}
+            row['snapshot']['assets'][0]['returnSincePrior'] = '0.050000'
+        return {'reference': self.inner.edited(holed, start - 1, change), 'mutated': holed}
 
     def conflicting_providers(self, base):
         out = deepcopy(base)
@@ -586,9 +599,9 @@ M68 = {'stale': FLAGGED, 'currency_geography': NA, 'altered_history': NA, 'missi
        'provider_fallback': SOURCE}
 
 TABLE = {
-    # The bridge has no indicator month inside the target quarter and says the estimate is unavailable.
-    'GF-M01 direct nowcast': {'stale': FLAGGED, **M01},
-    'GF-M01 release calendar': {'stale': FLAGGED, **M01},
+    # The estimate is unavailable with or without the old month; informationSet.observationsUsed counts it, no field names its age.
+    'GF-M01 direct nowcast': {'stale': AGE, **M01},
+    'GF-M01 release calendar': {'stale': AGE, **M01},
     # The factor model extrapolates four quarters and completes; only currentQuarterObservedMonths shows zero.
     'GF-M01 factor bridge': {'stale': AGE, **M01},
     'GF-M68 prepared (point-in-time) route': M68,
@@ -616,7 +629,7 @@ TABLE = {
         'conflicting_providers': owner('ignored', 'Q1'),
         'altered_history': NA, 'missing_observation': refused('shifted_source'), 'provider_fallback': SOURCE},
     'GF-M52 nested replay': {
-        'control': CONTROL, 'stale': refused('source_clock_or_order'), 'currency_geography': NA,
+        'control': CONTROL, 'stale': AGE, 'currency_geography': NA,
         'conflicting_providers': refused('source_clock_or_order'), 'altered_history': NA,
         'missing_observation': refused('HELD_RETURN_MISSING'), 'provider_fallback': SOURCE},
     'GF-M53 event replay': {
@@ -730,10 +743,59 @@ class RouteTableTests(unittest.TestCase):
                          'regenerate with: python3 test_provider_integrity_routes.py --write-twins')
 
 
-class SeededFaultTests(unittest.TestCase):
-    """A changed treatment moves the cell. Applied to a scratch adapter; no producer is edited."""
+@contextmanager
+def changed_producer(name, old, new):
+    """The module ``name`` with one passage replaced, in memory only, for imports made inside the block."""
+    real = importlib.import_module(name)
+    source = Path(real.__file__).read_text()
+    if source.count(old) != 1:
+        raise AssertionError(f'{name}: the seeded passage occurs {source.count(old)} times')
+    copy = ModuleType(name)
+    copy.__dict__.update(__file__=real.__file__, __package__=real.__package__)
+    with mock.patch.dict(sys.modules, {name: copy}):
+        exec(compile(source.replace(old, new), real.__file__, 'exec'), copy.__dict__)
+        yield copy
 
-    def test_seeded_change_per_family(self):
+
+class SeededFaultTests(unittest.TestCase):
+    """A changed input and a changed producer each move the cell. The producer change is a copy in memory; no file is edited."""
+
+    def test_seeded_producer_fault_per_family(self):
+        nowcast, repeated = 'gefi_quant.macro_nowcast', "raise NumericalError('DUPLICATE_VINTAGE', f'releases.{i}')"
+        seeds = {
+            # The maximum quote age is not checked: the old mark has the fresh mark's price, so nothing shows its age.
+            'stale': (GFM61, 'gefi_quant.merger_arbitrage', '(cutoff - quote_date).days > max_quote_age', 'False', 'ignored'),
+            # The discharge port is taken from the request, not from the report, so another port's cargo counts here.
+            'currency_geography': (GFM05, 'gfm05_source_vintage', 'record = vintage["observation"]\n        arrival',
+                                   'vintage = {**vintage, "observation": {**vintage["observation"], '
+                                   '"dischargePort": partition["dischargePort"]}}\n'
+                                   '        record = vintage["observation"]\n        arrival', 'used'),
+            # The first of two values for one vintage wins without a word.
+            'conflicting_providers': (GFM01Direct, nowcast, repeated, 'continue', 'ignored'),
+            # The quarter average reads its last month only, so a rewritten January is not seen.
+            'altered_history': (GFM01Direct, nowcast, 'sum(values, F(0)) / len(values), len(values)', 'values[-1], len(values)', 'ignored'),
+            # A held asset without a return counts as zero.
+            'missing_observation': (GFM52, 'gefi_quant.cross_sectional_reversion',
+                                    'raise NumericalError("HELD_RETURN_MISSING", f"{a}@{when[t + 1]}")', 'continue', 'used'),
+            # The first vintage is read instead of the latest one, so the substitute is not seen.
+            'provider_fallback': (GFM01Direct, nowcast, 'frozen[key] = visible[-1]', 'frozen[key] = visible[0]', 'ignored'),
+        }
+        self.assertEqual(set(seeds), set(FAMILIES) - {'control'})
+        for family, (cls, name, old, new, expected) in seeds.items():
+            route = cls()
+            spec = getattr(route, family)(route.base())
+            with self.subTest(family=family, entry=route.name):
+                recorded = TABLE[route.name][family][0]
+                self.assertEqual(route.outcome(spec['mutated'], spec['reference'])[0], recorded)
+                with changed_producer(name, old, new) as copy:
+                    # The merger replay binds its producer when it is imported; the other routes import theirs per call.
+                    with (mock.patch.object(route.inner.replay, 'merger_arbitrage', copy.merger_arbitrage)
+                          if cls is GFM61 else nullcontext()):
+                        found = route.outcome(spec['mutated'], spec['reference'])[0]
+                self.assertNotEqual(found, recorded)
+                self.assertEqual(found, expected)
+
+    def test_seeded_input_change_per_family(self):
         def without(kind, key):
             def edit(route, request):
                 out = deepcopy(request)
