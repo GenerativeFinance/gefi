@@ -36,6 +36,13 @@ describe("route policy",()=>{
    expect(()=>authorizeRoute({...principal,role:"analyst"},"POST","/v1/models")).not.toThrow();
    expect(()=>authorizeRoute({...principal,role:"analyst"},"POST","/v1/federation/rounds/round/aggregate")).toThrow("permission_denied");
  });
+ it("lets analysts keep the model-use register, reviewers decide, members read and object, and no one reach a neighbouring path",()=>{
+   const may=(role:string,method:string,path:string)=>{try{authorizeRoute({...principal,role} as Principal,method,`/v1/projects/p1/model-uses${path}`);return true;}catch{return false;}};
+   const work=["","/thresholds","/releases/r/issue","/u/observations","/u/releases","/u/suspensions","/u/remediations"],decide=["/u/validations","/u/reinstatements"],open=["/u/presentations","/u/dissents"];
+   for(const path of [...work,...decide,...open])expect(["analyst","reviewer","viewer","support"].map(role=>may(role,"POST",path)),path).toEqual([true,!work.includes(path),open.includes(path),false]);
+   for(const path of ["","/u"])expect(["viewer","reviewer","support"].map(role=>may(role,"GET",path)),path).toEqual([true,true,false]);
+   for(const [method,path] of [["DELETE","/u"],["PUT",""],["POST","/u"],["GET","/u/observations"],["POST","/u/validations/x"],["GET","s"]] as const)expect(may("owner",method,path),`${method} ${path}`).toBe(false);
+ });
 });
 
 describe("private binding adapter",()=>{

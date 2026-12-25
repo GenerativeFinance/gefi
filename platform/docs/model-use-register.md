@@ -2,7 +2,7 @@
 
 Issue #1543. The register records who relies on an activated model version, for which purpose and under which
 thresholds, and it stops showing a claim when its support fails. It lives in `apps/api/src/model-use.ts` and migration
-`0050_model_use`. It has no HTTP route, screen or scheduled job yet, and its tests use synthetic data only.
+`0050_model_use`. It has HTTP routes but no screen or scheduled job yet, and its tests use synthetic data only.
 
 ## Flow
 
@@ -48,3 +48,19 @@ A realized loss is judged even when labels or the sample are missing. An arithme
 
 All six tables are append-only with forced row-level security. A reader without `evidence:read` sees the status, the
 number of out-of-scope flags and the expiry date, but no people, restrictions, exceptions or reasons.
+
+## Routes
+
+All are under `/v1/projects/{projectId}/model-uses`. The route checks the organization role; the register then checks the project grant in the same transaction. Requests for a new use, observation or release need an `Idempotency-Key`. A broken rule answers 409 with its `reason`.
+
+| Route | Does |
+| --- | --- |
+| `GET` | Lists the project's uses |
+| `POST` | Registers a use |
+| `POST /thresholds` | Registers a threshold set |
+| `GET /{useId}` | One use. Without `evidence:read`, `detail` is null |
+| `POST /{useId}/observations`, `/validations`, `/suspensions`, `/remediations`, `/reinstatements`, `/dissents` | The steps above |
+| `POST /{useId}/releases`, `POST /releases/{releaseId}/issue` | Schedules a release, then issues it when due |
+| `POST /{useId}/presentations` | What a reader may see for one purpose. An unapproved purpose is recorded |
+
+The support role has no access. Reviewers may validate, reinstate, read and object. Viewers may read and object.

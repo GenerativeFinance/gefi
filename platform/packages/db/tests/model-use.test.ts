@@ -7,11 +7,12 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApp } from "../../../apps/api/src/index.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
 import {
   activationsAs, admitVersion, hash, INSURER, LENDER, observation, personId, predictiveThresholds, PROJECT, provision, reconciliationThresholds,
-  scopeOf, strategyThresholds, testClock, useRequest, usesAs, type Overrides, type Person,
+  scopeOf, principal, strategyThresholds, testClock, useRequest, usesAs, type Overrides, type Person,
 } from "./model-use-fixture.js";
 
 const url = process.env.TEST_MODEL_USE_DATABASE_URL;
@@ -392,6 +393,55 @@ describe.skipIf(!url)("model-use register on PostgreSQL", () => {
       const { observationId } = await observe(contested.useId);
       await as("second").reinstate(lender, contested.useId, { observationId, ...validity() });
     }
+  });
+
+  it("carries one use over HTTP from its thresholds to a shown result and a withdrawn one, with the same rules and no leaked detail", async () => {
+    const wall = testClock(); // the routes run on the server's own clock
+    const app = createApp(repository, LENDER, { mode: "authenticated", audience: "canonical:test", verifyIdentity: async request => ({ active: true, credential_type: "user",
+      claims: { iss: "https://github.com", sub: principal(LENDER, (request.headers.get("authorization") ?? "").slice("Bearer gho_".length) as Person).subject,
+        aud: "canonical:test", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }) });
+    const call = async (person: Person, method: string, path: string, body?: unknown, key: string | null = randomUUID()) => {
+      const response = await app.request(`/v1/projects/${PROJECT}/model-uses${path}`, { method, headers: { authorization: `Bearer gho_${person}`, "content-type": "application/json", ...(key ? { "idempotency-key": key } : {}) },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+      return { status: response.status, cache: response.headers.get("cache-control"), body: await response.json() as Record<string, any> };
+    };
+    const version = await admitVersion(repository, LENDER, "over-http", [LENDING]);
+    const set = await call("developer", "POST", "/thresholds", { ...predictiveThresholds, rationale: "Synthetic limits for the HTTP case" });
+    expect(set).toMatchObject({ status: 201, cache: "private, no-store" });
+    const asked = useRequest(LENDER, "over-http", set.body.thresholdSetId, [LENDING]);
+    expect(await call("developer", "POST", "", asked, null)).toMatchObject({ status: 400, body: { error: "idempotency_key_required" } });
+    const registered = await call("developer", "POST", "", asked, "http-use"), path = `/${registered.body.useId}`;
+    expect(registered).toMatchObject({ status: 201, body: { status: "pending_validation" } });
+    // A lost answer is asked for again; the same key with another request is refused.
+    expect((await call("developer", "POST", "", asked, "http-use")).body.useId).toBe(registered.body.useId);
+    expect(await call("developer", "POST", "", { ...asked, materiality: { level: "low", rationale: "Changed" } }, "http-use")).toMatchObject({ status: 409, body: { error: "idempotency_conflict" } });
+    expect(await call("viewer", "POST", "", asked)).toMatchObject({ status: 404 });
+
+    await new Promise(resolve => setTimeout(resolve, 5));
+    const from = new Date(Date.now() - 1).toISOString();
+    const seen = { ...observation(wall), window: { from, to: new Date().toISOString() } };
+    const measured = await call("monitor", "POST", `${path}/observations`, seen);
+    expect(measured).toMatchObject({ status: 201, body: { outcome: "within_thresholds" } });
+    const decision = { observationId: measured.body.observationId, evidenceExpiresAt: wall.at(240), nextReviewAt: wall.at(120), statement: "Synthetic decision" };
+    expect(await call("second", "POST", `${path}/validations`, decision)).toMatchObject({ status: 409, body: { reason: "named_validator_required" } });
+    expect(await call("validator", "POST", `${path}/validations`, decision)).toMatchObject({ status: 201, body: { status: "active" } });
+    const planned = await call("admin", "POST", `${path}/releases`, { receiptId: version.receiptId, claim: "Synthetic ranking", scheduledFor: new Date().toISOString() });
+    expect(await call("admin", "POST", `/releases/${planned.body.releaseId}/issue`)).toMatchObject({ status: 200, body: { status: "released" } });
+
+    const shown = () => call("viewer", "POST", `${path}/presentations`, { requestedUse: LENDING });
+    expect(await shown()).toMatchObject({ status: 200, body: { status: "current", claim: "Synthetic ranking", valueKind: "estimated" } });
+    expect((await call("viewer", "POST", `${path}/presentations`, { requestedUse: "Set synthetic retail prices" })).body).toEqual({ status: "out_of_scope", flagId: expect.any(String) });
+    const read = [await call("viewer", "GET", path), await call("viewer", "GET", "")];
+    expect(read[0]).toMatchObject({ status: 200, body: { status: "active", outOfScopeFlags: 1, detail: null } });
+    for (const secret of ["RESTRICTED", personId(LENDER, "validator")]) expect(JSON.stringify(read)).not.toContain(secret);
+
+    expect(await call("developer", "POST", `${path}/suspensions`, { reason: "Synthetic withdrawal" })).toMatchObject({ status: 201, body: { status: "suspended" } });
+    expect((await shown()).body).toEqual({ status: "withheld", reason: "suspended" });
+    expect(await call("second", "POST", `${path}/reinstatements`, decision)).toMatchObject({ status: 409, body: { reason: "remediation_required" } });
+    expect(await call("developer", "POST", `${path}/remediations`, { statement: "Synthetic fix", sourceBaselines: [] })).toMatchObject({ status: 201 });
+    expect(await call("owner", "POST", `${path}/dissents`, { statement: "Synthetic objection" })).toMatchObject({ status: 201 });
+    expect(await call("developer", "POST", `${path}/suspensions`, { reason: "x", status: "active" })).toMatchObject({ status: 400 });
+    expect(await call("developer", "GET", `/${randomUUID()}`)).toMatchObject({ status: 404 });
   });
 
   it("refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself", async () => {
