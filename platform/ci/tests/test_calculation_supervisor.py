@@ -8,7 +8,6 @@ import sys
 import tempfile
 import threading
 import unittest
-from unittest import mock
 
 PLATFORM = Path(__file__).resolve().parents[2]
 FOLDER = PLATFORM / "services/calculation-supervisor"
@@ -30,7 +29,7 @@ class Engine(runner.Docker):
     """Runs the real worker as a plain process, so everything except the container's own limits is exercised."""
 
     def __init__(self, program=None):
-        self.program = program or [sys.executable, "-c", "import sys; sys.path[:0] = [%r, %r]; import worker; sys.exit(worker.main(sys.argv[1]))"
+        self.program = program or [sys.executable, "-c", "import sys; sys.path[:0] = [%r, %r]; import worker; sys.exit(worker.supervised(lambda: worker.main(sys.argv[1])))"
                                    % (str(FOLDER), str(PLATFORM / "services/quant-engine"))]
         self.containers, self.removable, self.calls, self.exit, self.oom = {}, True, [], 0, False
 
@@ -194,29 +193,19 @@ class SupervisorTest(unittest.TestCase):
         self.assertEqual(self.run_one(supervisor, make(attemptId="late"))["reason"], "grant_expired")
         self.assertEqual(self.published, [])
 
-    def test_a_memory_kill_reported_after_the_exit_is_still_one(self):
-        killed = [sys.executable, "-c", "import os; os.kill(os.getpid(), 9)"]
-        for name, reported_at, reason in (("late", 3, "memory_limit"), ("never", None, "worker_exit:137")):
-            with self.subTest(name), mock.patch.object(runner, "MEMORY_REPORT_SECONDS", 0.5):
-                engine, asked = Engine(killed), []
-
-                def state(container):
-                    engine.process.wait()
-                    asked.append(container)
-                    return {"running": False, "exitCode": 137, "outOfMemory": len(asked) == reported_at, "pid": 0}
-                engine.state = state
-                supervisor = self.open(engine)
-                record = self.run_one(supervisor, make(attemptId=name))
+    def test_the_worker_names_a_memory_kill_that_the_engine_does_not_report(self):
+        program = ("import os, sys; sys.path.insert(0, %r); import worker; worker.memory_kills = lambda: %d; "
+                   "sys.exit(worker.supervised(lambda: %s))")
+        kill = "os.kill(os.getpid(), 9)"
+        for name, kills, run, reason in (("memory", 1, kill, "memory_limit"), ("another kill", 0, kill, "worker_exit:137"),
+                                         ("a failure after a kill elsewhere", 1, "4", "worker_exit:4"),
+                                         ("another signal", 1, "os.kill(os.getpid(), 15)", "worker_exit:143")):
+            with self.subTest(name):
+                supervisor = self.open(Engine([sys.executable, "-c", program % (str(FOLDER), kills, run)]))
+                record = self.run_one(supervisor, make(attemptId=name.replace(" ", "-")))
                 self.assertEqual((record["status"], record["reason"], record["output"]), ("failed", reason, None))
                 supervisor.close()
         self.assertEqual(self.published, [])
-
-    def test_only_a_kill_waits_for_the_memory_report(self):
-        engine, asked = Engine([sys.executable, "-c", "import sys; sys.exit(4)"]), []
-        state = engine.state
-        engine.state = lambda container: asked.append(container) or state(container)
-        self.assertEqual(self.run_one(self.open(engine))["reason"], "worker_exit:4")
-        self.assertEqual(len(asked), 1)
 
     def test_cpu_over_the_ceiling_is_refused_even_if_the_kernel_did_not_stop_it(self):
         engine = Engine()

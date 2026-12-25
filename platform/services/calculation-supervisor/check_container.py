@@ -97,18 +97,17 @@ def references(runs, image):
     return rows
 
 
-class Watched(runner.Docker):
-    """Notes, for each attempt, whether the engine already reported the memory kill the first time it was asked after the exit."""
+class Unreported(runner.Docker):
+    """Hides the engine's own report of a memory kill, which can come late or never, and notes what it was."""
 
     def __init__(self):
         super().__init__()
-        self.first = {}
+        self.reported = {}
 
     def state(self, container):
         found = super().state(container)
-        if not found["running"]:
-            self.first.setdefault(container, found["outOfMemory"])
-        return found
+        self.reported[container] = found["outOfMemory"]
+        return {**found, "outOfMemory": False}
 
 
 def memory(state, runs, image):
@@ -124,16 +123,16 @@ def memory(state, runs, image):
     print(f"    peak memory: {fits['usage']}", flush=True)
     tight = runs.go(make_spec(image, "monte-carlo", data, limits={"memoryBytes": 12 * MIB}), data)
     expect("the same run is killed at 12 MiB", (tight["status"], tight["reason"], runs.output(tight)), ("failed", "memory_limit", None))
-    # The engine can report the kill after the exit. One run rarely shows that, so repeat it and count.
-    watched = Watched()
-    repeated = Runs(state / "memory", watched)
+    # The worker must name every kill by itself.
+    engine = Unreported()
+    repeated = Runs(state / "memory", engine)
     reasons = [repeated.go(make_spec(image, "monte-carlo", data, limits={"memoryBytes": 12 * MIB}), data)["reason"] for _ in range(MEMORY_KILLS)]
-    late = sum(not reported for reported in watched.first.values())
-    print(f"    memory kills reported after the exit: {late} of {len(watched.first)}", flush=True)
-    expect("every repeated kill is recorded as one of memory", reasons, ["memory_limit"] * MEMORY_KILLS)
+    missed = sum(not reported for reported in engine.reported.values())
+    print(f"    memory kills the engine had not reported at the exit: {missed} of {len(engine.reported)}", flush=True)
+    expect("every repeated kill is recorded as one of memory without the engine's report", reasons, ["memory_limit"] * MEMORY_KILLS)
     rows = [{"memoryLimit": record["spec"]["limits"]["memoryBytes"], "status": record["status"], "reason": record["reason"],
              "wallSeconds": record["wallSeconds"], **record["usage"]} for record in (fits, again, tight)]
-    return {"runs": rows, "repeatedKills": {"attempts": len(watched.first), "reportedAfterExit": late}}
+    return {"runs": rows, "repeatedKills": {"attempts": len(engine.reported), "unreportedByEngine": missed}}
 
 
 def isolation(runs, probe):
