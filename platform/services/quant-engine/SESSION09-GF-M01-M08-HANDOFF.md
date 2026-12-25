@@ -51,6 +51,7 @@ The full quant-engine suite collects 293 methods (243 before this session) with 
 - **Rolling evaluation:** monthly curves must be consecutive. Tenors, compounding and construction version must stay unchanged, otherwise `CURVE_CONVENTION_CHANGE`.
 - **Metrics:** basis-point RMSE by tenor for the model, the unchanged curve and the forward-implied curve, plus the count of forward-implied tenors that were unavailable. Interval coverage comes from earlier-origin absolute errors. Factor RMSE is also reported, and every metric is split by calm/stressed regime.
 - **Not implemented:** bootstrapping from coupon instruments.
+- **Forecast entry:** `yield_curve_forecast.curve_forecast` (`yield-curve-forecast-1.0.0`) returns the expected curve from a published history, without needing the target curve. It uses the same method as `rolling_forecast`, and a test checks that the two agree at every origin. Bands use only errors whose target curve is already published. No study was run on it, and nothing shows that it beats an unchanged curve.
 
 ## GF-M05 commodity flows
 
