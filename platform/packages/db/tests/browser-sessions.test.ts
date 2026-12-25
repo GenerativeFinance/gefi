@@ -9,6 +9,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { acknowledgeSessionNotice, revokeUserSessions } from "../../../apps/api/src/browser-sessions";
 import { createApp } from "../../../apps/api/src/index";
+import { PILOT_NOTICE_VERSION, createsRun } from "../../../apps/api/src/pilot-notice";
 import { postgresRepository } from "../src/repository";
 
 const url = process.env.TEST_BROWSER_SESSION_DATABASE_URL;
@@ -181,6 +182,79 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
     expect(await me(session.bearer, session.id)).toEqual(REVOKED);
     expect((await audited(session.id)).at(-1)).toEqual(["browser_session.revoked", "membership_removed", user(OWNER)]);
     await expect(repo.transaction(ORG, async store => acknowledgeSessionNotice(store, session.id, "late"))).rejects.toThrow("session_revoked");
+  });
+
+  describe("in staging (#1293)", () => {
+    const accept = (session: { bearer: string; id: string }, noticeVersion = PILOT_NOTICE_VERSION) =>
+      call("POST", "/v1/browser-sessions/current/acknowledgements", session.bearer, session.id, { noticeVersion });
+    const NOT_ACKNOWLEDGED = { status: 403, body: { error: "pilot_notice_not_acknowledged" } };
+    let other: typeof app;
+    beforeAll(() => {
+      other = app;
+      app = createApp(repo, ORG, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "staging");
+    });
+    afterAll(() => { app = other; });
+    const runs = () => (app as unknown as { routes: { method: string; path: string }[] }).routes.filter(route => route.method !== "ALL" && createsRun(route.method, route.path))
+      .map(route => `${route.method} ${route.path}`);
+    // A refused tool call leaves its usual rejection record; nothing else may appear.
+    const written = async () => (await sql`select (select count(*) from calculations) + (select count(*) from domain_run_attempts) + (select count(*) from domain_cash_runs)
+      + (select count(*) from audit_events where kind not like 'browser_session.%' and kind <> 'ai.request.rejected') as n`)[0]!.n;
+
+    it("refuses every run-creating route until this session accepts the notice, and writes nothing", async () => {
+      expect(runs()).toEqual(expect.arrayContaining(["POST /v1/models/:modelId/calculations", "POST /v1/models/:modelId/validations", "POST /v1/financial/cash-runs",
+        "POST /v1/ai/tools/project_cash", "POST /v1/financial/cash-runs/:id/replays", "POST /v1/projects/:projectId/model-registry/:versionId/runs",
+        "POST /v1/generative/attempts", "POST /v1/federation/rounds", "POST /v1/federation/rounds/:roundId/aggregate"]));
+      const session = await open(OWNER), before = await written();
+      for (const route of runs()) {
+        const [method, path] = route.split(" ") as [string, string];
+        expect(await call(method, path.replace(/:[a-zA-Z]+/g, "x"), session.bearer, session.id, {}), route).toEqual(NOT_ACKNOWLEDGED);
+      }
+      expect(await written()).toBe(before);
+      // Reading stays open, and one session's acknowledgement does not cover another session of the same user.
+      expect((await call("GET", "/v1/models", session.bearer, session.id)).status).toBe(200);
+      const second = await open(OWNER);
+      expect((await accept(second)).status).toBe(201);
+      expect(await call("POST", "/v1/financial/cash-runs", session.bearer, session.id, {})).toEqual(NOT_ACKNOWLEDGED);
+      for (const route of runs()) {
+        const [method, path] = route.split(" ") as [string, string];
+        expect((await call(method, path.replace(/:[a-zA-Z]+/g, "x"), second.bearer, second.id, {})).body.error, route).not.toBe("pilot_notice_not_acknowledged");
+      }
+    });
+
+    it("refuses a direct token without a session, whoever holds it", async () => {
+      expect(await call("POST", "/v1/financial/cash-runs", "gho_9", undefined, {})).toEqual(NOT_ACKNOWLEDGED);
+      expect((await call("POST", "/v1/browser-sessions/current/acknowledgements", "gho_9", undefined, { noticeVersion: PILOT_NOTICE_VERSION })).body.error).toBe("session_required");
+      expect(await call("POST", "/v1/financial/cash-runs", token(OWNER), undefined, {})).toEqual({ status: 401, body: { error: "session_required" } });
+    });
+
+    it("records the accepted version once, with one audit event, and shows it to the session's own holder", async () => {
+      const session = await open(ANALYST), notice = { required: true, version: PILOT_NOTICE_VERSION };
+      const read = () => call("GET", "/v1/browser-sessions/current", session.bearer, session.id);
+      expect(await read()).toMatchObject({ status: 200, body: { notice: { ...notice, acknowledgedVersion: null, acknowledgedAt: null } } });
+      expect(await accept(session, "pilot-notice-0")).toEqual({ status: 409, body: { error: "pilot_notice_version_changed" } });
+      expect((await call("POST", "/v1/browser-sessions/current/acknowledgements", session.bearer, session.id, { noticeVersion: PILOT_NOTICE_VERSION, extra: 1 })).status).toBe(400);
+      expect((await row(session.id)).notice_version).toBeNull();
+      const first = await accept(session), again = await accept(session);
+      expect([first.status, again.status, again.body]).toEqual([201, 200, first.body]);
+      expect((await read()).body).toEqual(first.body);
+      expect((await audited(session.id)).map(event => event[0])).toEqual(["browser_session.created", "browser_session.notice_acknowledged"]);
+    });
+
+    it("asks for a new sign-in when the session accepted an earlier text", async () => {
+      const session = await open(ANALYST);
+      await repo.transaction(ORG, async store => acknowledgeSessionNotice(store, session.id, "pilot-notice-0"));
+      expect(await accept(session)).toEqual({ status: 409, body: { error: "pilot_notice_sign_in_again" } });
+      expect(await call("POST", "/v1/financial/cash-runs", session.bearer, session.id, {})).toEqual(NOT_ACKNOWLEDGED);
+    });
+
+    it("leaves other modes as they were", async () => {
+      const staging = app; app = other;
+      try {
+        const session = await open(ANALYST);
+        expect((await call("POST", "/v1/financial/cash-runs", session.bearer, session.id, {})).body.error).not.toBe("pilot_notice_not_acknowledged");
+        expect((await call("GET", "/v1/browser-sessions/current", session.bearer, session.id)).body).toMatchObject({ notice: { required: false } });
+      } finally { app = staging; }
+    });
   });
 
   it("the database refuses a longer lifetime, an undone revocation, a moved identity, a second notice and deletion", async () => {

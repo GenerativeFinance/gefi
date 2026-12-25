@@ -43,6 +43,7 @@ export function acknowledgeSessionNotice(store: MemoryStore, sessionId: string, 
   if (session.noticeVersion !== null) return;
   session.noticeVersion = version;
   session.noticeAcknowledgedAt = new Date();
+  audit(store, session, "browser_session.notice_acknowledged", session.userId, { noticeVersion: version });
 }
 
 function revoke(store: MemoryStore, row: MemoryStore["browserSessions"][number], reason: RevocationReason, actorId: string) {

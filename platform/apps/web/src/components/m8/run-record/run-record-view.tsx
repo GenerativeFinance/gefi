@@ -4,6 +4,7 @@
 // reader's current access; a failed read clears what was on screen. Reading stored evidence and asking for a new run are
 // separate controls with separate results.
 import Link from "next/link";
+import { noticeRefusal } from "@/lib/pilot-notice";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { printedReviewState, readSubjectReviews, type SubjectReviews } from "@/lib/m8/bundle-review";
 import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, replayRun, runAgain, runModel, runResponseLabel,
@@ -232,7 +233,7 @@ function RunAgain({ record, view, reload }: { record: RecordState; view: Subject
     setBusy(false);
   }
   const refused = (status: number, error: string) => status === 0 || status === 499 || status >= 500 ? { retry: error }
-    : { state: "G11-S14.refused", text: `The owner did not run it: ${error}. Nothing was added.` };
+    : { state: "G11-S14.refused", text: noticeRefusal(error) ?? `The owner did not run it: ${error}. Nothing was added.` };
 
   return (
     <section className="card col" aria-labelledby="again-h">

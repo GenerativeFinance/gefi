@@ -3,6 +3,7 @@
 // #1294: the venture round pack at /venture-round-pack?project=…. Three stored runs (GF-M32, GF-M38 and, if wanted, GF-M31)
 // and a range of further GF-M32 runs. The address names each run, so a reload or a shared link shows those runs and never a
 // newer one. Every figure is read back from the stored output after its digest was checked.
+import { noticeRefusal } from "@/lib/pilot-notice";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cashForm, emptyCash, emptyPlan, emptyRound, planForm, planInput, roundForm, roundInput, runwayInput, unscaled,
@@ -217,8 +218,8 @@ function NoAnswer<V extends PackVersion>({ state, retry }: { state: Closed; retr
   if (state.kind === "unavailable" && state.status !== 401) {
     const refused = state.status >= 400 && state.status < 499;
     return <div className="st" data-state={refused ? "G11-S22.requestrefused" : "G11-S22.unavailable"} data-answered={retry.answered}>
-      <p>{refused ? "The service refused the request, so there is no result. Your inputs are kept."
-        : "The model service did not answer; nothing is shown in its place. Your inputs are kept. Calculate again to repeat the same request; it cannot make a second run."}</p><p>Code: <code>{state.code}</code></p></div>;
+      <p>{noticeRefusal(state.code) ?? (refused ? "The service refused the request, so there is no result. Your inputs are kept."
+        : "The model service did not answer; nothing is shown in its place. Your inputs are kept. Calculate again to repeat the same request; it cannot make a second run.")}</p><p>Code: <code>{state.code}</code></p></div>;
   }
   return state.kind === "unavailable" ? <ClosedState state={state} retry={() => {}} /> : <Message id="G11-S20.noaccess" title="You do not have access to this project now. No new figures are shown."><p>Ask a project owner.</p></Message>;
 }
