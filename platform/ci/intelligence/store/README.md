@@ -187,9 +187,11 @@ traffic. Keep a successful drill record before any operator promotes the restore
    and need separate authorization.
 2. Check out the code revision whose migrations match the manifest.
 3. Restore with the recorded `manifest_sha256` and compare the drill record with the manifest.
-4. Replay every withdrawal and every `denied` or `unknown` rights decision recorded after `snapshot_created_at` (in the
-   drill record). The snapshot does not know about them, so a right denied since then reads as `granted` again, and a
-   withdrawn artifact as approved. Restore does not do this step and cannot detect that it was missed.
+4. Replay every withdrawal, rights decision, contradiction, claim status and source recorded after `snapshot_created_at` (in the drill record), in the
+   original order and with the original basis and decider. The snapshot does not know about them, so a right denied since
+   then reads as `granted` again, and a withdrawn artifact as approved. Restore does not do this step and cannot detect
+   that it was missed. Admission can: `knowledge/store_evidence.py` compares the store with the decision heads recorded
+   outside it and refuses with `rights_history_rollback` or `decision_history_rollback` until the replay is complete.
 5. Only after comparison and replay does an owner decide whether to switch readers to the restored store.
 
 **Proposed targets (not approved; owner decision in #1608):** RPO 24 h (daily snapshot), RTO 4 h, retention of 7
