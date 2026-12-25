@@ -13,6 +13,9 @@ implies another. Some uses need more than one right, because each depends on an 
 Admission is deny-by-default. A use is allowed only when every right it needs is recorded as `granted`. An `unknown`
 decision, an absent row and a `denied` decision all deny, each with its own reason code. Every change is kept in
 `rights_history` (migration 0002), and a rights row cannot be deleted.
+
+Rights alone are not enough. A withdrawn artifact is denied for every use, and one still in quarantine for every use
+but storage, whatever rights were granted.
 """
 from __future__ import annotations
 
@@ -55,10 +58,14 @@ def decide(writer: Writer, artifact_id: str, kind: str, decision: str, *, basis:
 def admission(store: ProjectStore, artifact_id: str, use: str) -> Admission:
     if use not in REQUIRES:
         raise StoreError("value_invalid", f"use {use}")
-    if store.artifact(artifact_id) is None:
+    artifact = store.artifact(artifact_id)
+    if artifact is None:
         return Admission(use, False, ("artifact_missing",))
     recorded = store.rights(artifact_id)
     reasons = []
+    state = artifact["storage_state"]
+    if state != "approved" and not (state == "quarantine" and use == "storage"):
+        reasons.append(f"artifact_not_approved:{state}")
     for kind in REQUIRES[use]:
         decision = recorded.get(kind)
         if decision is None:
