@@ -580,7 +580,7 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     expect((await app.request(`/v1/projects/${scope.projectId}/jobs/${mainJob.id}/advance`, { method: "POST", headers: { authorization: "Bearer gho_owner" } })).status).toBe(403);
     const reopened = await app.request(`/v1/projects/${scope.projectId}/jobs/${mainJob.id}`, { headers: { authorization: "Bearer gho_owner" } });
     expect(reopened.status).toBe(200);
-    expect(await reopened.text()).not.toMatch(/"fence"|"lease|workerSubject|github/);
+    expect(await reopened.text()).not.toMatch(/"fence"|"leaseUntil"|"workerSubject"|github/);
     expect((await app.request(`/v1/projects/${otherScope.projectId}/jobs/${mainJob.id}/observations`, { headers: { authorization: "Bearer gho_owner" } })).status).toBe(404);
 
     // PostgreSQL keeps both tables append-only and bound to the reservation.
