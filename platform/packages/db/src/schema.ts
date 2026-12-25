@@ -253,7 +253,12 @@ export const auditEvents = pgTable("audit_events", {
   subjectId: text("subject_id").notNull(),
   payload: jsonb("payload").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+  // #1275: the per-organisation hash chain. Null only on rows from before migration 0038.
+  sequence: integer("sequence"),
+  previousHash: text("previous_hash"),
+  hash: text("hash"),
+  // Constraint audit_events_chained (0038): PostgreSQL refuses a new row without a sequence.
+}, table => [unique("audit_events_sequence_once").on(table.organizationId, table.sequence)]);
 
 /** Immutable round input contract, retained with accepted-state backups. */
 export const roundManifests = pgTable("round_manifests", {
@@ -783,7 +788,7 @@ export const domainCashReplays = pgTable("domain_cash_replays", {
   foreignKey({ name: "domain_cash_replay_output", columns: [table.organizationId, table.outputReceiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
 ]);
 
-/** #1265: replays of a valuation run. Its trigger, runner checks and row-level security are in 0038. */
+/** #1265: replays of a valuation run. Its trigger, runner checks and row-level security are in 0039. */
 export const domainValuationReplays = pgTable("domain_valuation_replays", {
   id: uuid("id").primaryKey(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),

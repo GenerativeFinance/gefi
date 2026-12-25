@@ -59,3 +59,7 @@ cover the grid's monotonicity, break-even bracketing (net > 0 at the floor and
 < 0 just above the ceiling, by rerunning the engine), overlapping folds left
 uncompounded, and grid/assurance validation. Descriptive only; GF-M51 stays
 `not_run`.
+
+## Evidence packet (S15-T06)
+
+GF-M51's position lag (`replay-mismatch-count` 0/640 and `lookahead-violation-count` 0/320 in both retained attempts) and its roll and parameter refusals (0/80) are mapped to their collected tests and recomputed from the registered criteria. The primary `sharpe-difference` stays **inconclusive** in both attempts and `not_admitted`. The final per-market rows stay unavailable because they were never retained. The packet, the blockers and their decision owners are in `platform/evaluation/GFM51-53-54-EVIDENCE-PACKET.md`. **Refs #163**.

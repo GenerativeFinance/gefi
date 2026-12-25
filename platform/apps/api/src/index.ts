@@ -23,6 +23,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
 import { z } from "zod";
 import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
+import { appendAuditEvent } from "@gefi/audit-events";
 import { memoryRepository, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
@@ -108,7 +109,7 @@ export function createApp(
     const id=randomUUID(),status=c.res.status;
     try {
       await repository.transaction(tenantId,async store=>{
-        store.auditEvents.push({id,organizationId:principal.organizationId,actorId:principal.userId,kind:"ai.request.rejected",subjectType:"tool_call",subjectId:id,payload:{method:c.req.method,path:c.req.path.slice(0,256),httpStatus:status,...(status===413?{requestBodyLimitBytes:256*1024,artifactLimitBytes:4*1024*1024}:{})},createdAt:new Date()});
+        appendAuditEvent(store,{id,organizationId:principal.organizationId,actorId:principal.userId,kind:"ai.request.rejected",subjectType:"tool_call",subjectId:id,payload:{method:c.req.method,path:c.req.path.slice(0,256),httpStatus:status,...(status===413?{requestBodyLimitBytes:256*1024,artifactLimitBytes:4*1024*1024}:{})}});
       });
       c.header("X-GeFi-Audit-ID",id);
     }catch{console.error("tool rejection audit unavailable");}
@@ -195,8 +196,7 @@ export function createApp(
       createdAt: new Date(),
     };
     store.organizations.push(org);
-    store.auditEvents.push({
-      id: randomUUID(),
+    appendAuditEvent(store, {
       organizationId: org.id,
       actorId: "system",
       kind: "organization.created",
@@ -486,7 +486,7 @@ export function createApp(
       createdAt: new Date(),
     };
     store.clientUpdates.push(update);
-    if(!demo) store.auditEvents.push({id:randomUUID(),organizationId:tenantId,actorId:body.participantId,kind:"federation.contribution.accepted",subjectType:"client_update",subjectId:update.id,payload:{roundId,signedContextDigest:contextDigest!,contributionDigest:payloadDigest!},createdAt:new Date()});
+    if(!demo) appendAuditEvent(store,{organizationId:tenantId,actorId:body.participantId,kind:"federation.contribution.accepted",subjectType:"client_update",subjectId:update.id,payload:{roundId,signedContextDigest:contextDigest!,contributionDigest:payloadDigest!}});
     store.updateCommitments.push({ id: randomUUID(), roundId, participantId: update.participantId,
       modelVersionHash: round.modelVersionHash, updateCommitment: update.updateCommitment,
       datasetSnapshotCommitment: update.datasetSnapshotCommitment,

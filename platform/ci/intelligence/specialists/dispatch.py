@@ -8,11 +8,11 @@ from types import MappingProxyType
 from typing import Callable
 
 from ..local_runtime.common import HEX64, IDENT, REVISION, Refusal, canonical, digest, require_str
+from ..specialist_methods import corporate, quant, reporting, risk
 from . import tools
 
 REQUEST = "gefi.intel.specialist-request.v1"
 RECEIPT = "gefi.intel.specialist-receipt.v1"
-POLICY = "gefi.intel.specialist-policy.v1"
 _NO_EVIDENCE = "abstained"
 
 CORPORATE = "corporate-finance"
@@ -31,7 +31,22 @@ class Tool:
     invoke: Callable[[dict, dict], dict]
 
 
-TOOLS = MappingProxyType({
+@dataclass(frozen=True)
+class Policy:
+    """One closed tool table. A published version never changes: retained studies pin its digest."""
+
+    schema: str
+    tools: MappingProxyType
+
+    @property
+    def digest(self):
+        return digest(self.schema, {
+            name: {"role": tool.role, "subrole": tool.subrole, "scope": tool.scope, "escalation": tool.escalation}
+            for name, tool in self.tools.items()
+        })
+
+
+POLICY_V1 = Policy("gefi.intel.specialist-policy.v1", MappingProxyType({
     "discount-cash-flows": Tool(CORPORATE, None, "domain", "corporate-model-owner", tools.dcf),
     "working-capital-bridge": Tool(CORPORATE, None, "model", "corporate-model-owner", tools.working_capital),
     "option-calibration-bounds": Tool(QUANT, None, "model", "quant-method-review", tools.calibration_bounds),
@@ -44,12 +59,33 @@ TOOLS = MappingProxyType({
     "verification-readback": Tool(PLATFORM, "verification-readback", "domain", "verification-owner", tools.read_verification),
     "platform-config-review": Tool(PLATFORM, "platform-config", "domain", "platform-owner", tools.review_config),
     "secure-review-readback": Tool(PLATFORM, "secure-code-review", "domain", "security-owner", tools.read_secure_review),
-})
-POLICY_DIGEST = digest(POLICY, {
-    name: {"role": tool.role, "subrole": tool.subrole, "scope": tool.scope,
-           "escalation": tool.escalation}
-    for name, tool in TOOLS.items()
-})
+}))
+
+
+def _methods(role, module, scopes):
+    """Register every method a module offers. One without a declared scope, or a scope without a method, fails import."""
+    if set(scopes) != set(module.METHODS):
+        raise RuntimeError("specialist_method_scope_undeclared")
+    owner = module.ESCALATION
+    return {name: Tool(role, None, scopes[name], owner if isinstance(owner, str) else owner[name], method)
+            for name, method in module.METHODS.items()}
+
+
+# Version 2 adds the #1651-#1654 methods. `model` scope needs an exact model reference, as in version 1.
+POLICY_V2 = Policy("gefi.intel.specialist-policy.v2", MappingProxyType({
+    **POLICY_V1.tools,
+    **_methods(CORPORATE, corporate, {"capital-cost": "domain", "enterprise-value": "domain", "cash-conversion": "model"}),
+    **_methods(QUANT, quant, {"option-price": "model", "calibrate-volatility": "model", "vintage-panel": "domain",
+                              "split-leakage": "domain"}),
+    **_methods(RISK, risk, {"minimum-variance": "model", "stress-loss": "model", "scenario-tail": "domain"}),
+    **_methods(DATA, reporting, {"schema-check": "domain", "vintage-match": "domain", "journal-check": "domain",
+                                 "report-provenance": "model"}),
+}))
+if len(POLICY_V2.tools) != len(POLICY_V1.tools) + 14:
+    raise RuntimeError("specialist_tool_name_collision")
+CURRENT_POLICY = POLICY_V2
+TOOLS = CURRENT_POLICY.tools
+POLICY_DIGEST = CURRENT_POLICY.digest
 _MAX_REFERENCE_BYTES = 8192
 _MODEL_VERSION = re.compile(r"[a-z0-9][a-z0-9._+-]{0,127}")
 
@@ -124,11 +160,11 @@ def _model(raw):
     return model_id, version
 
 
-def dispatch(request, *, grant, library):
-    """Route one typed request. Grant and Library are supplied outside request data."""
+def dispatch(request, *, grant, library, policy=CURRENT_POLICY):
+    """Route one typed request. Grant, Library and Policy are supplied outside request data."""
     require_str(grant.repository_revision, "source_revision", REVISION)
     body = {"schema": RECEIPT, "source_revision": grant.repository_revision,
-            "policy_digest": POLICY_DIGEST, "request_digest": None,
+            "policy_digest": policy.digest, "request_digest": None,
             "authority": "synthetic_read_only", "status": "refused", "reason": None,
             "tool": None, "escalation": "specialist-supervisor", "reference": None, "result": None}
     try:
@@ -146,7 +182,7 @@ def dispatch(request, *, grant, library):
             require_str(subrole, "request_subrole", IDENT)
         if (role, subrole) not in grant.roles:
             raise Refusal("role_or_subrole_not_granted")
-        definition = TOOLS.get(name)
+        definition = policy.tools.get(name)
         if definition is None or (definition.role, definition.subrole) != (role, subrole):
             raise Refusal("tool_outside_role")
         body.update(tool=name, escalation=definition.escalation)

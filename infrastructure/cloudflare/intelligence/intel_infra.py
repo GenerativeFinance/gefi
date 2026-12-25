@@ -107,6 +107,12 @@ def loads_strict(text: str):
         return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constants)
     except json.JSONDecodeError as exc:
         raise InputError(f"invalid JSON: {exc.msg} at line {exc.lineno} column {exc.colno}") from None
+    except RecursionError:
+        raise InputError("JSON is nested too deeply") from None
+    except InputError:
+        raise
+    except ValueError:  # an integer beyond the interpreter's digit limit
+        raise InputError("a number is too long") from None
 
 
 def strip_jsonc(text: str) -> str:
@@ -145,8 +151,8 @@ def strip_jsonc(text: str) -> str:
     return re.sub(r",(\s*[}\]])", r"\1", stripped)
 
 
-def parse_wrangler(path: Path):
-    text = path.read_text(encoding="utf-8")
+def parse_wrangler(path: Path, data: bytes | None = None):
+    text = (path.read_bytes() if data is None else data).decode("utf-8")
     if path.suffix == ".toml":
         try:
             return tomllib.loads(text)
@@ -175,14 +181,12 @@ def wrangler_configs(root: Path):
     if found is None:
         found = [p.relative_to(root).as_posix() for p in root.rglob("*")
                  if p.name in WRANGLER_FILES and p.is_file()]
-    keep = []
-    for rel in found:
-        parts = rel.split("/")
-        if "node_modules" in parts or rel == INTEL_DIR or rel.startswith(INTEL_DIR + "/"):
-            continue
-        if parts[-1] in WRANGLER_FILES:
-            keep.append(rel)
-    return sorted(set(keep))
+    return sorted(_production_config_paths(found))
+
+
+def _production_config_paths(paths):
+    return {rel for rel in paths if Path(rel).name in WRANGLER_FILES
+            and "node_modules" not in Path(rel).parts and not rel.startswith(INTEL_DIR + "/")}
 
 
 def _host_of(value: str):
@@ -319,7 +323,7 @@ def production_inventory(root: Path) -> Inventory:
         path = root / rel
         try:
             data = path.read_bytes()
-            config = parse_wrangler(path)
+            config = parse_wrangler(path, data)
         except (OSError, UnicodeDecodeError, InputError) as exc:
             inv.findings.append(finding("production_inventory_unreadable", rel, str(exc)))
             continue
@@ -434,7 +438,7 @@ def validate_isolation(spec, inv: Inventory):
             out.append(finding("malformed", path, "expected an object"))
             continue
         rtype = res.get("type")
-        if rtype not in RESOURCE_TYPES:
+        if not isinstance(rtype, str) or rtype not in RESOURCE_TYPES:
             out.append(finding("resource_type_forbidden", f"{path}.type", f"{rtype!r} is not one of {sorted(RESOURCE_TYPES)}"))
         _keys(res, D1_KEYS if rtype == "d1" else RESOURCE_KEYS, path, out)
         rid = res.get("id")
@@ -499,7 +503,7 @@ def validate_isolation(spec, inv: Inventory):
             if not _keys(b, BINDING_KEYS, bpath, out):
                 continue
             btype, bname, target = b.get("type"), b.get("binding"), b.get("resource")
-            if btype not in BINDING_TYPES:
+            if not isinstance(btype, str) or btype not in BINDING_TYPES:
                 out.append(finding("binding_type_forbidden", f"{bpath}.type",
                                    f"{btype!r} is not in the allowlist {sorted(BINDING_TYPES)}"))
                 continue
@@ -580,6 +584,23 @@ def _git(root, *args):
         return None
 
 
+def revision_paths(root, sha):
+    """List all paths in the pinned commit, independent of the index and checkout."""
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return None
+    names = _git(root, "ls-tree", "-rz", "--name-only", sha)
+    return set(names.decode("utf-8", errors="surrogateescape").split("\0")) - {""} if names is not None else None
+
+
+def file_attribution_reasons(root, sha, sources, kind):
+    reasons = []
+    for source in sources:
+        blob = _git(root, "cat-file", "blob", f"{sha}:{source['path']}") if isinstance(sha, str) else None
+        if blob is None or sha256(blob) != source["sha256"]:
+            reasons.append(f"{kind} {source['path']} is not the blob in revision {sha}")
+    return reasons
+
+
 def attribution(root: Path, rel: str, data: bytes, source_sha=None):
     """(sha, verified, reason): whether `data` is exactly the blob at `rel` in revision `source_sha` (or HEAD)."""
     sha = source_sha
@@ -590,6 +611,8 @@ def attribution(root: Path, rel: str, data: bytes, source_sha=None):
         sha = head.decode().strip()
     if not isinstance(sha, str) or not re.match(r"^[0-9a-f]{40}$", sha):
         return sha, False, "source sha is not a full 40-character commit id"
+    if _git(root, "cat-file", "-t", sha) != b"commit\n":
+        return sha, False, f"{sha} is not a commit"
     blob = _git(root, "cat-file", "blob", f"{sha}:{rel}")
     if blob is None:
         return sha, False, f"{rel} is not in revision {sha}"
@@ -642,11 +665,17 @@ def build_evidence(check, root, subjects, findings, source_sha=None, tools=(), e
     tool_entries = [{"path": f"{INTEL_DIR}/{t.name}", "sha256": sha256(t.read_bytes())} for t in tool_paths]
     for entry, t in zip(tool_entries, tool_paths):
         pin(entry["path"], t.read_bytes(), "tool")
-    for source in ((extra or {}).get("production_inventory") or {}).get("sources", []):
-        blob = _git(root, "cat-file", "blob", f"{sha}:{source['path']}") if isinstance(sha, str) else None
-        if blob is None or sha256(blob) != source["sha256"]:
+    inventory = (extra or {}).get("production_inventory")
+    if inventory is not None:
+        sources = inventory["sources"]
+        names = revision_paths(root, sha)
+        if names is None or _production_config_paths(names) != {source["path"] for source in sources}:
             verified = False
-            reasons.append(f"inventory {source['path']} is not the blob in revision {sha}")
+            reasons.append(f"production inventory path set differs from revision {sha}")
+        mismatches = file_attribution_reasons(root, sha, sources, "inventory")
+        if mismatches:
+            verified = False
+            reasons.extend(mismatches)
     result = "failed" if findings else ("passed" if verified else "inconclusive")
     report = {
         "schema": EVIDENCE_SCHEMA,

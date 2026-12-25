@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { appendAuditEvent } from "@gefi/audit-events";
 import type { MemoryStore, Repository } from "@gefi/db";
 import { CONTRACT_VERSION } from "@gefi/schemas";
 import { authorize, bytesDigest, canonical, Digest, digest, Id, type Scope } from "@gefi/schemas/domain/common";
@@ -366,7 +367,7 @@ export async function executeValuation(repository: Repository, principal: Princi
         kind: "export", content, sha256: artifact.sha256, mediaType: artifact.mediaType, createdBy: actor.userId, createdAt });
       state.runOutputs.push({ ...common, id: scopedDomainId(scope.projectId, receipt.id), attemptId, runId, receipt, createdAt: new Date(receipt.createdAt) });
     }
-    state.auditEvents.push({ id: randomUUID(), organizationId: scope.tenantId, actorId: actor.userId, kind: `financial.valuation.${status}`,
+    appendAuditEvent(state, { organizationId: scope.tenantId, actorId: actor.userId, kind: `financial.valuation.${status}`,
       subjectType: "valuation_run", subjectId: runId, payload: { manifestId: manifest.manifestId, receiptId: receipt?.id ?? null }, createdAt });
     return { manifest, attempt, result, receipt, replayed: false };
   }, scope.projectId);
