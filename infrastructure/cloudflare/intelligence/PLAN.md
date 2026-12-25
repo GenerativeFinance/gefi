@@ -12,6 +12,7 @@
 | `mode` / `ready_to_apply` | always `dry_run` / `false` |
 | `result` | `planned` (exit 0), `refused` (1) or `inconclusive` (3) |
 | `source`, `inputs`, `tools` | the commit; the four contract files and four tool files, each with its sha256 |
+| `production_inventory`, `pipeline_inputs` | the scanned production configurations, workspace manifest and workflow files, each with its sha256 |
 | `rendered` | one wrangler config per Worker, by file name and sha256 |
 | `steps` | 19 ordered steps, each naming its #1606 identity and whether it is just in time, standing or external. Order: provision (D1, R2, Queue, Access app, R2 lifecycle rule), deploy (secrets by name, `wrangler deploy --dry-run` first), verify (auditor read-back; kill switch engaged), teardown (shutdown runbook, then delete in reverse) |
 | `approvals` | 10 pending decisions: owner authorization, independent review, budget, caps and retention, separate account, separate zone, live permission names, identity provider and holders, the #1281 gate rows, a usage-evidence source |
@@ -39,13 +40,19 @@ The planner re-checks its own output and refuses (`rendered_*`) on any of these:
 ## Safeguards around the existing pipeline
 
 The plan is refused if:
-- `infrastructure/cloudflare/pnpm-workspace.yaml` brings `intelligence/` into the workspace (`intelligence*`, `*`,
-  `**`), or cannot be read;
+- `infrastructure/cloudflare/pnpm-workspace.yaml` selects any package root outside the reviewed list of
+  product package patterns, uses unsupported syntax, or cannot be read;
 - any workflow names `gefi-intel-` or `cloudflare/intelligence`;
 - a `wrangler.*` file exists in this folder;
 - any contract is invalid (`contracts_invalid`, followed by the contract's own findings).
 
-Inputs not attributed to the named commit give `inconclusive`, and nothing is written.
+The planner binds its own source, contract inputs, the production inventory and the pipeline scan to one
+commit. It compares inventory and workflow path membership as well as file bytes. A plan without findings
+but with unverifiable attribution gives `inconclusive`, and nothing is written. Output-directory refusals
+also carry a digest of the final refusal report.
+
+The workflow scan checks literal references. Review of indirect workflow invocation and live Cloudflare
+permissions is part of independent qualification.
 
 ## Rollback
 
