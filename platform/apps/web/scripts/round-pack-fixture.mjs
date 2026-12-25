@@ -33,15 +33,17 @@ const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export const ids = {
   org: "c1000000-0000-4000-8000-000000000001", model: "c1000000-0000-4000-8000-000000000002", project: "PRJ-014",
   analyst: "c1000000-0000-4000-8000-000000000011", partner: "c1000000-0000-4000-8000-000000000012",
-  second: "c1000000-0000-4000-8000-000000000013", reader: "c1000000-0000-4000-8000-000000000014", outsider: "c1000000-0000-4000-8000-000000000015",
+  second: "c1000000-0000-4000-8000-000000000013", reader: "c1000000-0000-4000-8000-000000000014", outsider: "c1000000-0000-4000-8000-000000000015", admin: "c1000000-0000-4000-8000-000000000016",
 };
 /** Fixture bearer token and identity subject of each person. */
-export const people = Object.fromEntries(["analyst", "partner", "second", "reader", "outsider"].map((name, index) =>
+export const people = Object.fromEntries(["analyst", "partner", "second", "reader", "outsider", "admin"].map((name, index) =>
   [name, { authorization: `Bearer gho_pack${name}`, subject: `github|${7001 + index}` }]));
 const READ = ["models:read", "runs:read", "evidence:read"];
+/** A pilot reviewer replays a run before deciding (owner decision 1265-2). A replay needs `runs:write`, but the reviewer role still cannot start a new run. */
+export const PILOT_REVIEWER = [...READ, "results:review", "replay:read", "replay:run", "runs:write"];
 const GRANTS = { analyst: [...READ, "models:write", "models:activate", "runs:write", "evidence:write", "replay:read", "replay:run"],
-  partner: [...READ, "results:review"], second: [...READ, "results:review"], reader: READ };
-const ROLES = { analyst: "owner", partner: "reviewer", second: "reviewer", reader: "viewer", outsider: "analyst" };
+  partner: PILOT_REVIEWER, second: PILOT_REVIEWER, reader: READ };
+const ROLES = { analyst: "owner", partner: "reviewer", second: "reviewer", reader: "viewer", outsider: "analyst", admin: "admin" };
 const VERSIONS = [["GF-M31", "startup-1_0_0"], ["GF-M32", "vc-valuation-1_0_0"], ["GF-M38", "runway-1_0_0"]];
 
 /** `mode: "staging"` serves the same project with the synthetic-data notice required (#1293); people then sign in with `signIn`. */

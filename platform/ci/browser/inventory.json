@@ -1197,6 +1197,21 @@
       "last_true_pass": null
     },
     {
+      "script": "pack-journey-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "GEFI_PACK_ADMISSIONS",
+        "GEFI_PACK_PYTHON",
+        "PATH"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet; also needs POST /v1/projects (#1903) and POST /v1/projects/:projectId/model-registry/:versionId (#2038)",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "pack-start-browser-check.mjs",
       "package_script": [],
       "needs": [],

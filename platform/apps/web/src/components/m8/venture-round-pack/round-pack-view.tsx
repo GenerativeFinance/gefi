@@ -16,6 +16,7 @@ import { DATASET_STATEMENT, planVersionId, runwayVersionId, vcVersionId, type Pa
 import { ClosedState, Message, recordHref, type Closed } from "../run-record/run-record-view";
 import { Choice, ErrorSummary, Field, Figure, focusField, tall } from "./fields";
 import { RangeTable } from "./range-table";
+import { setupHref } from "./pack-setup";
 import { SendForReview } from "./send-for-review";
 
 export type PackLink = { project: string | null; model: string | null; valuation: string | null; runway: string | null; plan: string | null; range: string[] };
@@ -92,6 +93,7 @@ function Pack({ link, tenantId, models, valuation: v0, runway: r0, plan: p0 }: {
         {models.length > 1 && <Choice id="model" label="Stored on model" value={modelId} onChange={setModelId} options={[["", "Choose a model"], ...models.map((row): [string, string] => [row.id, `${row.name} · version ${row.version}`])]} />}
         {model && models.length === 1 && <p>Runs are stored on {model.name}, version {model.version}.</p>}
         {cannot && <p data-testid="read-only">{cannot}</p>}
+        {models.length === 0 && <p><Link href={setupHref(project)}>Set up this project</Link>, if you are an owner or administrator.</p>}
         {model && <SavedRounds link={link} modelId={model.id} current={valuation.run?.runId ?? null} />}
       </section>
 

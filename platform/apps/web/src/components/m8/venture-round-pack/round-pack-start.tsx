@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { newRequestKey } from "@/lib/m8/venture-round-pack";
 import { createProject, listProjects, projectNameProblem, type Created, type ProjectRow } from "@/lib/m8/projects";
+import { setupHref } from "./pack-setup";
 import { ClosedState } from "../run-record/run-record-view";
 
 const open = (id: string) => `/venture-round-pack?${new URLSearchParams({ project: id })}`;
@@ -44,8 +45,8 @@ export function RoundPackStart() {
   const locked = pending.current !== null;
   return <div className="col" style={{ gap: 20, maxWidth: 760, minWidth: 0 }}>
     {made && <section className="call ok col" aria-labelledby="made" data-state="pack-start.created"><h2 className="b" id="made" tabIndex={-1} ref={done}>Project created: {made.name}</h2>
-      <p className="sm">It is empty. Before it can calculate, it needs a saved model, and an operator must add the approved model versions. There is no page for that step yet.</p>
-      <Link className="btn wrap" style={{ alignSelf: "flex-start", minHeight: 44 }} href={open(made.id)}>Open {made.name}</Link></section>}
+      <p className="sm">It is empty. Before it can calculate, it needs a saved model and approved model versions.</p>
+      <Link className="btn wrap" style={{ alignSelf: "flex-start", minHeight: 44 }} href={setupHref(made.id)}>Set up {made.name}</Link></section>}
     <section className="card col" aria-labelledby="open-project"><h2 className="b" id="open-project">Open a project</h2>
       {listing.kind === "loading" ? <p role="status" data-state="pack-start.loading">Reading your projects…</p>
         : listing.kind === "closed" ? <p data-state="pack-start.nolist">Your role cannot list projects. Open the pack from the link you were sent.</p>

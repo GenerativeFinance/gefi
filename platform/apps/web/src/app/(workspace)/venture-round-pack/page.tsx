@@ -1,5 +1,6 @@
 import { Id } from "@gefi/schemas/domain/common";
 import { Shell } from "@/components/m8/shell";
+import { PackSetup } from "@/components/m8/venture-round-pack/pack-setup";
 import { RoundPackStart } from "@/components/m8/venture-round-pack/round-pack-start";
 import { RoundPackView, type PackLink } from "@/components/m8/venture-round-pack/round-pack-view";
 
@@ -24,7 +25,8 @@ export default async function VentureRoundPackPage({ searchParams }: { searchPar
         <p>What pre-money still reaches your target return after later rounds, and does the company have the cash to reach its next one?</p>
       </div></div>
       {/* Only a plain address starts here. A link with a part missing or malformed says so instead. */}
-      {Object.values(query).every((value) => value === undefined) ? <RoundPackStart /> : <RoundPackView key={JSON.stringify(link)} link={link} />}
+      {Object.values(query).every((value) => value === undefined) ? <RoundPackStart />
+        : query.setup === "1" && link.project ? <PackSetup key={link.project} project={link.project} change={id(query.change)} /> : <RoundPackView key={JSON.stringify(link)} link={link} />}
     </Shell>
   );
 }

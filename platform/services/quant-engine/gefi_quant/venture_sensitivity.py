@@ -14,6 +14,9 @@ from .vc_valuation import vc_valuation
 
 VERSION = "venture-sensitivity-1.0.0"
 MAX_ROWS = 100
+MODEL_VERSION = "vc-valuation-1.0.0"
+INPUT_DEPENDENCY = "vc-valuation-input"
+REQUEST = {"schemaVersion", "projectId", "definitionId", "version", "materialSha256", "approvedOnVersion", "reviewerId", "dependencyId", "modelVersion", "inputSha256", "input"}
 DRIVERS = ("exitMultiplePpm", "dilutionPpm", "exitDate", "targetPpm")
 UNSUPPORTED = ["probability weights or a most likely value", "liquidation preferences, options and convertible notes", "assumptions that move together", "fair value for accounting"]
 
@@ -79,3 +82,17 @@ def venture_sensitivity(config, approved_sha256, changes):
                         "The target is a multiple of money, which has no time in it: the holding period does not change the value here."] + ([] if config["dilutionRounds"] else ["The approved case has no later round, so dilution is not varied."]),
         "unsupported": UNSUPPORTED,
     }
+
+
+def approved_sensitivity(request, changes):
+    """Run the sensitivity on the request the definition register returned for an approved version (`approvedInput`).
+
+    The register decided the approval when it made the request; this function checks that the request is for this model and
+    that its input is the one named. It cannot see a withdrawal made afterwards.
+    """
+    if not isinstance(request, dict) or set(request) != REQUEST or request["schemaVersion"] != "gefi.approved-calculation-input.v1":
+        raise NumericalError("INPUT_FIELDS", "request")
+    if request["dependencyId"] != INPUT_DEPENDENCY or request["modelVersion"] != MODEL_VERSION:
+        raise NumericalError("MODEL_NOT_APPROVED", "request")
+    result = venture_sensitivity(request["input"], request["inputSha256"], changes)
+    return result | {"definition": {key: request[key] for key in ("projectId", "definitionId", "version", "materialSha256", "approvedOnVersion", "reviewerId")}}

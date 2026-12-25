@@ -74,6 +74,28 @@ class ReleaseTests(unittest.TestCase):
                                "candidate_digests": list(candidates)})
         return Signed(raw, self.revoker.sign(raw))
 
+    def test_revocation_history_and_minimum_epoch_guards_hold(self):
+        revoked = "a" * 64
+        self.local.refresh_revocations(self.feed(2, candidates=(revoked,)), NOW)
+        with self.assertRaisesRegex(Refused, "^revocation_history_missing$"):
+            self.local.refresh_revocations(self.feed(3), NOW)
+        with self.assertRaisesRegex(Refused, "^revocations_behind_generation$"):
+            self.local.activate(self.release(1, epoch=3), self.members, NOW)
+        # A database restored from before the operator's recorded epoch is not usable, and an old feed cannot repair it.
+        restored = LocalStore(self.database, self.trust, minimum_epoch=5)
+        self.addCleanup(restored.close)
+        with self.assertRaisesRegex(Refused, "^revocation_rollback$"):
+            restored.context(NOW)
+        with self.assertRaisesRegex(Refused, "^revocation_rollback$"):
+            restored.refresh_revocations(self.feed(4, candidates=(revoked,)), NOW)
+
+    def test_a_corrupt_stored_feed_has_a_stable_refusal(self):
+        self.local.refresh_revocations(self.feed(2), NOW)
+        for body in (b"{", b"[]", b"{}", b"\xff"):
+            with self.subTest(body=body), self.assertRaisesRegex(Refused, "^stored_revocations_corrupt$"):
+                self.local.db.execute("UPDATE local_knowledge_state SET revocations = ?", (body,))
+                self.local.refresh_revocations(self.feed(3), NOW)
+
     def test_generation_is_deterministic_and_verifies_original_bytes(self):
         first = self.release()
         self.assertEqual(first, self.release())
