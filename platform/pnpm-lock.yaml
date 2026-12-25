@@ -205,6 +205,9 @@ importers:
       '@gefi/audit-events':
         specifier: workspace:*
         version: link:../audit-events
+      '@gefi/schemas':
+        specifier: workspace:*
+        version: link:../schemas
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(gel@2.2.0)(postgres@3.4.10(patch_hash=dd4bb137e2c3e6b20353f89ccc91eef48958d21a5a69f877be55b02c8c0b3d77))

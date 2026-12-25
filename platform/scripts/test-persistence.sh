@@ -91,6 +91,10 @@ docker exec "$container" createdb -U gefi gefi_audit_chain_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_audit_chain_restored_test --exit-on-error < "$artifacts/audit-chain.dump"
 RESTORE_AUDIT_CHAIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_chain_restored_test" \
   run_suite postgres-audit-chain-restore tests/audit-chain.test.ts
+# #1518 exit package: every table classified, one organisation's rows, withheld values, and the standalone reader.
+docker exec "$container" createdb -U gefi gefi_tenant_exit_test
+TEST_TENANT_EXIT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_tenant_exit_test" \
+  run_suite postgres-tenant-exit tests/tenant-exit.test.ts
 # #1276 project creation, archiving and grants: concurrent retries, refusals, rollback and the restricted role.
 docker exec "$container" createdb -U gefi gefi_project_admin_test
 TEST_PROJECT_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_project_admin_test" \
@@ -151,6 +155,10 @@ BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
 docker exec "$container" createdb -U gefi gefi_spend_cap_test
 TEST_SPEND_CAP_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_spend_cap_test" \
   run_suite postgres-spend-cap tests/spend-cap.test.ts
+# #1527 internal service report: 100 operations, 120 attempts, lost responses read again and lost outcome records.
+docker exec "$container" createdb -U gefi gefi_service_report_test
+TEST_SERVICE_REPORT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_service_report_test" \
+  run_suite postgres-service-report tests/service-report.test.ts
 docker exec "$container" createdb -U gefi gefi_identity_test
 TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_identity_test" \
   run_suite postgres-identity tests/identity-composition.test.ts
