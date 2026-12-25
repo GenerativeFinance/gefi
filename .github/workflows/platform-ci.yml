@@ -418,8 +418,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          # Intelligence sidecars contain lane-shaped files and must not join the Required input directory.
-          pattern: 'platform-{changes,containers,contracts,financial,python,rust,typescript}'
+          # Lane reports only, by name. `platform-intelligence-<lane>-attempt-<n>` holds a copy of the lane report of
+          # every attempt; downloaded here, an earlier attempt's copy could replace the report of a rerun (#1223).
+          pattern: platform-{typescript,python,rust,contracts,changes,containers,financial}
           merge-multiple: true
           path: platform/ci-results
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

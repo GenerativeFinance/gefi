@@ -212,10 +212,14 @@ def verify(h: dict) -> list[dict]:
     check("development-exclusions-verbatim", h["excludedUnits"]["development"] == h["retainedExcluded"]["development"],
           len(h["excludedUnits"]["development"]), f"excluded development units and reasons equal {DEV_ATTEMPT}")
     history_reads = 0
+    flows = {}  # monthly flow record ids of each entity, in snapshot order
+    for rid, record in records.items():
+        if record["kind"] == "monthly_flows":
+            flows.setdefault(record["entity"], []).append(rid)
     for d in h["units"]:
         o = d["originAt"]
-        reported = [rid for rid in records if records[rid]["kind"] == "monthly_flows" and records[rid]["entity"] == d["entity"]
-                    and d["history"]["from"] <= records[rid]["month"] <= d["history"]["through"]]
+        reported = [rid for rid in flows.get(d["entity"], ())
+                    if d["history"]["from"] <= records[rid]["month"] <= d["history"]["through"]]
         if sha256(canonical(sorted(reported))) != d["history"]["recordIdsSha256"] or len(reported) != d["history"]["records"]:
             raise ValueError(f"handoff check failed: history-records: {d['id']}")
         if not all(records[rid]["availableAt"] <= o and records[rid]["eventTime"] < o for rid in reported):
