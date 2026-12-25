@@ -22,6 +22,8 @@ export function AuthorizedCashEditor(props: Props) {
   const [change, setChange] = useState<Change | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  /** The automatic read of the current inputs failed. Shown and announced, but it never takes focus from a field in use. */
+  const [unread, setUnread] = useState("");
   const [busy, setBusy] = useState(false);
   const [load, setLoad] = useState(0);
   /** What the proposal form holds now, to compare with the current amount. The form itself keeps the text. */
@@ -35,19 +37,21 @@ export function AuthorizedCashEditor(props: Props) {
   useEffect(() => { if (error) status.current?.focus(); }, [error]);
   useEffect(() => {
     const abort = new AbortController();
-    setSnapshot(null); setChange(null); setError("");
+    setSnapshot(null); setChange(null); setError(""); setUnread("");
     if (!current) return;
     void (async () => {
       try {
         const response = await fetch(`${API_BASE}/v1/artifacts/${encodeURIComponent(current.snapshotArtifactId)}`, { cache: "no-store", signal: abort.signal });
         if (!response.ok) throw new Error(`Current input snapshot unavailable (${response.status}). Recheck project access and retry.`);
         const bytes = await response.arrayBuffer();
-        const parsed = cashSnapshotResponse.parse(JSON.parse(new TextDecoder().decode(bytes)));
+        let parsed: Snapshot;
+        try { parsed = cashSnapshotResponse.parse(JSON.parse(new TextDecoder().decode(bytes))); }
+        catch { throw new Error("The current input snapshot is not in a form this page can read. Editing and recalculation are withheld."); }
         if (await sha256Hex(bytes) !== current.snapshotDigest || parsed.model.id !== props.modelId || parsed.model.version !== current.modelVersion)
           throw new Error("Current input snapshot does not match this model revision. Editing and recalculation are withheld.");
         if (!abort.signal.aborted) setSnapshot(parsed);
       } catch (e) {
-        if (!abort.signal.aborted) setError(e instanceof Error ? e.message : "Current input snapshot unavailable.");
+        if (!abort.signal.aborted) setUnread(e instanceof Error ? e.message : "Current input snapshot unavailable.");
       }
     })();
     return () => abort.abort();
@@ -152,8 +156,9 @@ export function AuthorizedCashEditor(props: Props) {
     <h2 className="b">Edit inputs and calculate a new result</h2>
     <p className="sm">Changes are proposed for this model and scenario, independently reviewed, then applied as a new version. The historical result and its approved bytes stay attached to their original version.</p>
     {error && <p className="st err sm" role="alert" tabIndex={-1} ref={status}>{error}</p>}
+    {unread && <p className="st err sm" role="alert" data-testid="inputs-unread">{unread}</p>}
     {notice && <p className="sm" role="status">{notice}</p>}
-    {!snapshot ? <div className="col"><p className="sm">{current ? "Current inputs are being read, or could not be verified." : "The owner has not returned a current revision. Editing and recalculation are unavailable."}</p><button type="button" className="btn" style={TARGET} onClick={() => setLoad(n => n + 1)}>Retry current inputs</button></div> : <>
+    {!snapshot ? <div className="col"><p className="sm">{current ? unread ? "Current inputs could not be verified." : "Current inputs are being read." : "The owner has not returned a current revision. Editing and recalculation are unavailable."}</p><button type="button" className="btn" style={TARGET} onClick={() => setLoad(n => n + 1)}>Retry current inputs</button></div> : <>
       <p className="sm">Current input snapshot verified · model version {snapshot.model.version} · <code>{current?.snapshotDigest}</code></p>
       <form className="col" data-unsent="input-change" onSubmit={e => void propose(e)}>
         <label className="col sm">Assumption<select name="key" className="btn" style={TARGET} value={proposal.key} onChange={e => { const key = e.currentTarget.value as EditableCashKey; setProposal(now => ({ ...now, key })); }}><option value="monthly_payments">Monthly payments</option><option value="monthly_receipts">Monthly receipts</option></select></label>

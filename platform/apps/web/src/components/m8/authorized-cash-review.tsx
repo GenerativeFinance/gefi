@@ -785,14 +785,14 @@ export function AuthorizedCashReview() {
         {exactCash?.status === "available" && (
           <p className="sm" role="status">Exact cash available · {exactCash.profile}. Recorded project results below retain the version that produced each run.</p>
         )}
-        {projectId && runs.length > 0 && <>
+        {projectId && (runs.length > 0 || run) && <>
           <h3 className="b">Recorded project results</h3>
           <p className="sm">Historical results can be reviewed even when new calculations are unavailable. Opening a run checks current access and verifies its original version and currency against the recorded bytes.</p>
           <p className="sm">Newest first. Shows up to 100 of the latest runs you can read. A link to an older run still opens it.</p>
           {run && !runs.some((candidate) => candidate.runId === run.runId) && (
             <p className="sm" data-testid="run-outside-list">Run <code>{run.runId}</code> is open below. It is not in this list.</p>
           )}
-          <ul className="col" aria-label="Recorded runs">
+          {runs.length > 0 && <ul className="col" aria-label="Recorded runs">
             {runs.map((candidate) => {
               const context = contexts.find((item) => item.modelId === candidate.modelId && item.scenarioId === candidate.scenarioId);
               return (
@@ -804,7 +804,7 @@ export function AuthorizedCashReview() {
                 </li>
               );
             })}
-          </ul>
+          </ul>}
         </>}
       </section>
       {loadingRun && <p className="sm" role="status">Reading run {loadingRun} and its current review…</p>}

@@ -41,8 +41,13 @@ try {
     const page = await context.newPage();
     page.on("pageerror", (error) => errors.push(String(error)));
     let actor = "owner";
-    await page.route(base + "/api/control/**", (route) =>
-      route.continue({ headers: { ...route.request().headers(), authorization: tokens[actor][0] } }));
+    // The first read of the current inputs is held, so that its failure arrives while the owner is typing.
+    let releaseInputs;
+    const inputsHeld = new Promise((resolve) => { releaseInputs = resolve; });
+    await page.route(base + "/api/control/**", async (route) => {
+      if (new URL(route.request().url()).pathname.startsWith("/api/control/v1/artifacts/")) await inputsHeld;
+      return route.continue({ headers: { ...route.request().headers(), authorization: tokens[actor][0] } });
+    });
     const downloads = [];
     page.on("download", (download) => downloads.push(download));
     const actions = [];
@@ -65,7 +70,13 @@ try {
 
     await region().getByLabel(/Reviewer member IDs/).fill(`${ids.reviewerOne}, ${ids.reviewerTwo}`);
     await region().getByLabel("Reason for review").fill("Board pack check");
-    await region().getByLabel("Reason for review").press("Enter");
+    await region().getByLabel("Reason for review").focus();
+    releaseInputs();
+    const unread = region().getByTestId("inputs-unread");
+    await unread.waitFor();
+    assert.match(await unread.innerText(), /^The current input snapshot is not in a form this page can read\./, "no raw validation error is shown");
+    assert.equal(await region().getByLabel("Reason for review").evaluate((el) => el === document.activeElement), true, "a late read failure leaves focus in the field");
+    await page.keyboard.press("Enter");
     await region().getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
     actions.push("owner: requested review from two independent reviewers");
 
