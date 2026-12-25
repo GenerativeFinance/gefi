@@ -14,6 +14,7 @@ import { adoptAdmissionBundle, BundleRejected, type AdmissionBundleOptions } fro
 import { bodyLimit } from "hono/body-limit";
 import { createDomainAccess } from "./domain-access.js";
 import { executeValuation, valuationAvailability, valuationRunHistory } from "./valuation-runs.js";
+import { readValuationReplay, replayValuation } from "./valuation-replays.js";
 import { supportsValuationVersion, type ValuationProducers } from "./valuation-producer.js";
 
 const catalogueDefinitions = validateRegistry(catalogue);
@@ -155,6 +156,39 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
         return c.json({ error: "valuation_integrity_unavailable" }, 503);
       }
     });
+
+  // #1265: replay one stored valuation run. The stored run is read, never changed.
+  const replayRoute = (status: (view: Awaited<ReturnType<typeof replayValuation>>) => 200 | 202 | 422 | 503,
+    handler: (c: Context<AppEnv>, principal: NonNullable<AppEnv["Variables"]["principal"]>, scope: { tenantId: string; projectId: string },
+      versionId: string, runId: string) => ReturnType<typeof replayValuation>) => async (c: Context<AppEnv>) => {
+    const principal = c.get("principal");
+    if (!principal || repository.kind !== "postgres") return c.json({ error: "valuation_runtime_unavailable" }, 503);
+    c.header("Cache-Control", "private, no-store");
+    try {
+      const { projectId, versionId, runId } = z.object({ projectId: Id, versionId: Id, runId: Digest }).parse(
+        { projectId: c.req.param("projectId"), versionId: c.req.param("versionId"), runId: c.req.param("runId") });
+      const view = await handler(c, principal, { tenantId: principal.organizationId, projectId }, versionId, runId);
+      return c.json(view, status(view));
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "";
+      if (reason === "not_found") return c.json({ error: reason }, 404);
+      if (error instanceof z.ZodError || ["idempotency_key_required", "noncanonical_number"].includes(reason)) {
+        return c.json({ error: "invalid_valuation_replay_request" }, 400);
+      }
+      if (reason === "dataset_use_denied") return c.json({ error: reason }, 403);
+      if (["idempotency_conflict", "replay_input_already_stored", "valuation_output_unavailable"].includes(reason)) return c.json({ error: reason }, 409);
+      if (reason === "valuation_runtime_unavailable") return c.json({ error: reason }, 503);
+      return c.json({ error: "valuation_integrity_unavailable" }, 503);
+    }
+  };
+  app.post("/v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
+    bodyLimit({ maxSize: 512 * 1024, onError: c => c.json({ error: "valuation_request_too_large" }, 413) }), replayRoute(
+      ({ completedAt, replay }) => completedAt === null ? 202 : replay.status === "blocked" ? 503 : replay.status === "failed" ? 422 : 200,
+      async (c, principal, scope, versionId, runId) => replayValuation(repository, principal, scope, versionId, runId,
+        c.req.header("Idempotency-Key") ?? "", await c.req.json().catch(() => undefined), valuations)));
+  app.get("/v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays/:replayId", replayRoute(() => 200,
+    async (c, principal, scope, versionId, runId) => readValuationReplay(repository, principal, scope, versionId, runId,
+      z.uuid().parse(c.req.param("replayId")))));
 
   // Operator adoption of the financial tier's exported GF-M admission bundle (the exact retrieved bytes) into one project.
   const bundleBytes = 512 * 1024;

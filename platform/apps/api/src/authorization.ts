@@ -85,6 +85,13 @@ export function isValuationRunRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
 }
 
+/** #1265: replay of one stored valuation run, and the read of that replay. Project replay grants decide the rest. */
+export function isValuationReplayRoute(method: string, path: string) {
+  const replays = /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs\/[^/]+\/replays/;
+  return method === "POST" && new RegExp(replays.source + "$").test(path) ||
+    method === "GET" && new RegExp(replays.source + "\\/[^/]+$").test(path);
+}
+
 /** Evidence-only job lifecycle observations: supervisors append, project readers retrieve. */
 export function isJobObservationRoute(method: string, path: string) {
   return (method === "GET" || method === "POST") && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/observations$/.test(path);
@@ -137,11 +144,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if(['reviewer','support'].includes(principal.role)) {
     if(governanceRead||(principal.role==='reviewer'&&governanceReview))return;
     if (principal.role === "reviewer" && method === "GET" &&
-        (isCashRoute(method, path) || isProjectEvidenceRoute(method, path))) return;
+        (isCashRoute(method, path) || isValuationReplayRoute(method, path) || isProjectEvidenceRoute(method, path))) return;
     throw new AccessError(403,'permission_denied');
   }
   if (isProjectEvidenceRoute(method, path)) return;
-  if (isCashRoute(method, path) || isValuationRunRoute(method, path)) {
+  if (isCashRoute(method, path) || isValuationRunRoute(method, path) || isValuationReplayRoute(method, path)) {
     if (method === "GET" || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }

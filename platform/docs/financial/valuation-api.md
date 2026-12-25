@@ -42,6 +42,37 @@ For GF-M32, `passed` reports a computed result with a feasible required ownershi
 
 Reopen a retained run at `GET /v1/projects/:projectId/runs/:runId`. It returns the catalogue version, manifest identity, and attempt identifiers. Each attempt and its output receipt can be read through the scoped `/attempts/:attemptId` and `/receipts/:receiptId` routes. Fetch `artifact.uri` under current project grants. Verify the bytes against `receipt.artifact.sha256` and `X-Content-SHA256`. Share that receipt URI only through the authenticated API. A revoked activation prevents new execution. Historical output remains available to readers who still hold the current project grants.
 
+## Replay a stored run
+
+`POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays` with an `Idempotency-Key` runs the pinned
+producer again on the run's own input. `GET` on the same path with `/:replayId` reads the outcome. The caller needs
+`models:read`, `runs:read`, `runs:write`, `evidence:read`, `replay:read` and `replay:run`, plus `datasets:read` for a run on a
+snapshot. Reading needs neither `runs:write` nor `replay:run`. An active activation is not required: a replay checks a
+stored result and does not produce a new one.
+
+| `mode` | Runs when | Outcome |
+| --- | --- | --- |
+| `exact_replay` | the model, source, engine, configuration and environment are the original's | `passed` when the output bytes equal the original receipt's, otherwise `failed` / `output_digest_mismatch` |
+| `approximate_rerun` | the same, but the environment may differ | always `inconclusive`. Compare `replay.outputDigest` with the original; the output is not stored |
+
+A replay adds a child attempt and one replay record with the runner's identity. The original manifest, attempt, receipt
+and result are only read. The database refuses a passed exact replay without a complete runner identity, with another
+runner than the original's, or with other output bytes.
+
+| HTTP | Meaning |
+| --- | --- |
+| 200 | `passed`, or `inconclusive` for an approximate rerun |
+| 202 | A request with this key is still running |
+| 422 | `failed`: other output, a producer error, or a process lost for more than 30 seconds |
+| 503 | `blocked`: this runner is not the original one, or `input_not_stored` |
+| 409 | `idempotency_conflict`, `valuation_output_unavailable` (the run kept no output) or `replay_input_already_stored` |
+
+The manifest of a run on a dataset snapshot holds only its input's digest. Send the same complete input in `input`; without
+it, or with other bytes, the replay reads `blocked` / `input_not_stored`. The snapshot's current policy must still permit the
+use, otherwise the answer is 403 `dataset_use_denied`.
+
+To check a run without this API, build an evidence bundle file and run `pnpm evidence:reproduce`.
+
 ## Execute against a selected dataset snapshot
 
 An optional `datasetSnapshotId` selects a provider-enrolled tenant snapshot

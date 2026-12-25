@@ -5,13 +5,13 @@ import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createApp } from "../../../apps/api/src/index.js";
 import { createProvisionedDatasetRepository, resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
-import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
+import { valuationOptionsFromEnvironment, type ValuationProducer } from "../../../apps/api/src/valuation-producer.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { verifyManifest, OutputReceipt, Attempt } from "../../schemas/src/domain/manifests.js";
 import { canonical, digest } from "../../schemas/src/domain/common.js";
@@ -329,7 +329,211 @@ if (!database) {
     }
   };
 
+  // #1265: exact and approximate replay of the run stored above, and what the database refuses.
+  const replayFixture = async () => {
+    const evidencePath = process.env.TEST_RUNWAY_EVIDENCE!;
+    const prior = JSON.parse(readFileSync(evidencePath, "utf8"));
+    const receipt = OutputReceipt.parse(prior.receipt);
+    const sql = postgres(database, { onnotice: () => {} });
+    const repo = postgresRepository(database);
+    const grant = (list: string[]) => sql`update domain_project_grants set permissions=${list}
+      where organization_id=${org} and project_id=${projectId} and user_id=${user}`;
+    const replaying = [...permissions, "replay:read", "replay:run"];
+    try {
+      const producers = (await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_RUNWAY_PYTHON }))!;
+      const producer = producers.get(versionId)!;
+      const appWith = (changed: Partial<ValuationProducer> = {}) => createApp(repo, org, {
+        mode: "authenticated", audience: "runway-test",
+        verifyIdentity: async request => request.headers.get("authorization") === token
+          ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "runway-test",
+              iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } } : { active: false },
+      }, undefined, undefined, undefined, undefined, undefined, undefined, undefined, new Map([[versionId, { ...producer, ...changed }]]));
+      const app = appWith();
+      const path = `${base}/runs/${receipt.runId}/replays`;
+      const replay = async (key: string, body: unknown = { mode: "exact_replay" }, target = app, url = path) => {
+        const response = await target.request(url, { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(body) });
+        return { status: response.status, body: await response.json() };
+      };
+      const read = async (id: string, url = path) => {
+        const response = await app.request(`${url}/${id}`, { headers });
+        return { status: response.status, body: await response.json() };
+      };
+      const replays = async () => (await sql`select count(*)::int as n from domain_valuation_replays`)[0]!.n as number;
+      // The stored run as the database holds it: replays may only add rows beside it.
+      const originalRows = async () => JSON.stringify(await sql`select
+        (select jsonb_agg(m.manifest order by m.id) from domain_run_manifests m) as manifests,
+        (select jsonb_agg(to_jsonb(a) order by a.id) from domain_run_attempts a where parent_attempt_id is null) as attempts,
+        (select jsonb_agg(to_jsonb(o) order by o.id) from domain_run_outputs o join domain_run_attempts a on a.id=o.attempt_id
+          where a.parent_attempt_id is null) as outputs,
+        (select jsonb_agg(to_jsonb(r) order by r.id) from domain_experiment_results r) as results,
+        (select jsonb_agg(to_jsonb(x) order by x.id) from artifacts x) as artifacts`);
+      const runner = { sourceRevision: producer.sourceRevision, sourceDigest: producer.sourceDigest,
+        engineSha256: producer.engine.sha256, environmentDigest: producer.environmentDigest };
+      const evidenceFile = evidencePath + ".replays.json";
+
+      await grant(replaying);
+      const before = await originalRows();
+      const historyOf = async () => (await (await app.request(`${base}/runs?modelId=${model}`, { headers })).json()).runs;
+      const history = await historyOf();
+
+      if (reader) {
+        // After a restore, the stored replay reads the same and the run replays again to the same bytes.
+        const saved = JSON.parse(readFileSync(evidenceFile, "utf8"));
+        expect(await read(saved.replay.requestAttemptId)).toEqual({ status: 200, body: saved });
+        expect((await replay("exact")).body).toEqual(saved);
+        const again = await replay("exact-after-restore");
+        expect(again).toMatchObject({ status: 200, body: { replay: { status: "passed", outputDigest: receipt.artifact.sha256 }, runner } });
+        await expect(sql`delete from domain_valuation_replays where id=${saved.replay.requestAttemptId}`).rejects.toMatchObject({ code: "23514" });
+        expect(history.find((row: { runId: string }) => row.runId === receipt.runId)).toMatchObject({ attemptId: receipt.attemptId, status: "passed" });
+        expect(await originalRows()).toBe(before);
+        return;
+      }
+
+      // Exact replay: a new attempt under the same manifest, on the recorded runner, returning the original bytes.
+      const exact = await replay("exact");
+      expect(exact).toMatchObject({ status: 200, body: { runId: receipt.runId, runner, requestedBy: user,
+        attempt: { runId: receipt.runId, manifestId: receipt.manifestId, parentAttemptId: receipt.attemptId },
+        replay: { mode: "exact_replay", status: "passed", reason: "exact_output_digest_match", inputMatch: true, outputMatch: true,
+          originalReceiptId: receipt.id, originalAttemptId: receipt.attemptId, engineDigest: producer.engine.sha256, outputDigest: receipt.artifact.sha256 } } });
+      expect(exact.body.attempt.id).not.toBe(receipt.attemptId);
+      expect(exact.body.output).toMatchObject({ attemptId: exact.body.attempt.id, artifact: receipt.artifact });
+      expect(runner).toEqual({ sourceRevision: prior.manifest.body.sourceRevision, sourceDigest: prior.manifest.body.sourceDigest,
+        engineSha256: prior.manifest.body.engine.sha256, environmentDigest: prior.manifest.body.environmentDigest });
+      expect(await read(exact.body.replay.requestAttemptId)).toEqual({ status: 200, body: exact.body });
+      writeFileSync(evidenceFile, JSON.stringify(exact.body, null, 2) + "\n");
+
+      // One key names one request, also when it is sent twice at once.
+      expect(await replay("exact")).toEqual(exact);
+      expect(await replay("exact", { mode: "approximate_rerun" })).toEqual({ status: 409, body: { error: "idempotency_conflict" } });
+      const count = await replays();
+      const twice = await Promise.all([replay("twice"), replay("twice", undefined, appWith())]);
+      expect(twice.map(item => item.body.replay.requestAttemptId)[0]).toBe(twice[1]!.body.replay.requestAttemptId);
+      expect(await replays()).toBe(count + 1);
+
+      // An approximate rerun never passes and keeps no output, on the same runner or another environment.
+      const approximate = { status: 200, body: { output: null, replay: { mode: "approximate_rerun", status: "inconclusive", outputMatch: null,
+        outputDigest: receipt.artifact.sha256, reason: "new_attempt_no_exact_reproduction_claim" } } };
+      expect(await replay("approximate", { mode: "approximate_rerun" })).toMatchObject(approximate);
+      const elsewhere = appWith({ environmentDigest: "e".repeat(64) });
+      expect(await replay("approximate-elsewhere", { mode: "approximate_rerun" }, elsewhere)).toMatchObject({ ...approximate,
+        body: { ...approximate.body, runner: { ...runner, environmentDigest: "e".repeat(64) } } });
+      const unavailable = { status: 503, body: { output: null, runner: null, replay: { status: "blocked", outputDigest: null,
+        reason: "exact_engine_environment_or_determinism_unavailable" } } };
+      expect(await replay("exact-elsewhere", undefined, elsewhere)).toMatchObject(unavailable);
+      for (const [name, change] of Object.entries({ source: { sourceDigest: "d".repeat(64) }, revision: { sourceRevision: "d".repeat(40) },
+        engine: { engine: { ...producer.engine, sha256: "d".repeat(64) } }, configuration: { configuration: { ...producer.configuration, sha256: "d".repeat(64) } } })) {
+        for (const mode of ["exact_replay", "approximate_rerun"]) {
+          expect(await replay(`${name}-${mode}`, { mode }, appWith(change)), name).toMatchObject(unavailable);
+        }
+      }
+
+      // Different output, and a runner that fails, are recorded as failures with the runner that produced them.
+      const different = appWith({ produce: async () => ({ output: { ...worked.observed, model: "GF-M00" }, exitCode: 0 }) });
+      expect(await replay("different", undefined, different)).toMatchObject({ status: 422, body: { output: null, runner,
+        replay: { status: "failed", outputMatch: false, reason: "output_digest_mismatch" } } });
+      const failing = appWith({ produce: async () => ({ reason: "valuation_producer_execution_failed", exitCode: 1 }) });
+      expect(await replay("failing", undefined, failing)).toMatchObject({ status: 422, body: { output: null, runner,
+        replay: { status: "failed", outputMatch: null, outputDigest: null, reason: "runner_or_output_admission_failed" } } });
+
+      // Refused before any row: bad requests, input for a run that stores its own, a run without output, and other scopes.
+      const rows = await replays();
+      expect((await replay("bad key!")).status).toBe(400);
+      expect((await replay("bad-mode", { mode: "retrieve_evidence" })).status).toBe(400);
+      expect((await replay("extra", { mode: "exact_replay", note: "x" })).status).toBe(400);
+      expect(await replay("input", { mode: "exact_replay", input: request.input })).toEqual({ status: 409, body: { error: "replay_input_already_stored" } });
+      const [unproved] = await sql`select run_id from domain_experiment_results where result->'wire'->>'reason'='UNSUPPORTED_CAPABILITY'`;
+      expect(await replay("no-output", undefined, app, `${base}/runs/${unproved!.run_id}/replays`)).toEqual({ status: 409, body: { error: "valuation_output_unavailable" } });
+      const missing = { status: 404, body: { error: "not_found" } };
+      const otherBase = path.replace(`/${projectId}/`, `/${otherProject}/`);
+      expect(await replay("unknown", undefined, app, `${base}/runs/${"0".repeat(64)}/replays`)).toEqual(missing);
+      expect(await replay("other-project", undefined, app, otherBase)).toEqual(missing);
+      expect(await replay("other-version", undefined, app, path.replace(versionId, "startup-1_0_0"))).toEqual(missing);
+      expect(await read(exact.body.replay.requestAttemptId, otherBase)).toEqual(missing);
+      expect(await read(randomUUID())).toEqual(missing);
+      for (const needed of ["replay:run", "runs:write", "replay:read", "runs:read", "evidence:read", "models:read"]) {
+        await grant(replaying.filter(permission => permission !== needed));
+        expect(await replay(`without-${needed}`), needed).toEqual(missing);
+        expect((await read(exact.body.replay.requestAttemptId)).status, needed).toBe(["replay:run", "runs:write"].includes(needed) ? 200 : 404);
+        // The replay's output receipt also needs the replay grant; the original receipt does not.
+        if (needed === "replay:read") {
+          const artifact = (id: string) => app.request(`/v1/projects/${projectId}/receipts/${id}/artifact`, { headers });
+          expect((await artifact(exact.body.output.id)).status).toBe(403);
+          expect((await artifact(receipt.id)).status).toBe(200);
+        }
+      }
+      await grant(replaying);
+      expect(await replays()).toBe(rows);
+
+      // Access withdrawn while the producer runs: nothing is disclosed and the request is closed as blocked.
+      for (const lost of [["replay:run"], ["runs:write"], ["replay:read", "replay:run"], replaying]) {
+        const key = `withdrawn-${lost.length}-${lost[0]!}`;
+        const withdrawn = appWith({ produce: async input => {
+          await grant(replaying.filter(permission => !lost.includes(permission)));
+          return producer.produce(input);
+        } });
+        expect(await replay(key, undefined, withdrawn), key).toEqual(missing);
+        expect((await sql`select result, runner_source_revision, output_receipt_id from domain_valuation_replays where idempotency_key=${key}`)[0], key)
+          .toMatchObject({ result: { status: "blocked", reason: "rerun_policy_denied", outputDigest: null }, runner_source_revision: null, output_receipt_id: null });
+        await grant(replaying);
+      }
+
+      // A pending request, held open by its producer.
+      let release!: () => void;
+      const held = new Promise<void>(resolve => { release = resolve; });
+      const pending = replay("pending", undefined, appWith({ produce: async input => { await held; return producer.produce(input); } }));
+      const pendingRow = async () => (await sql`select id, result, completed_at from domain_valuation_replays where idempotency_key='pending'`)[0];
+      await vi.waitFor(async () => expect(await pendingRow()).toBeDefined(), 5_000);
+      const { id } = (await pendingRow())!;
+      expect(await replay("pending")).toMatchObject({ status: 202, body: { completedAt: null, replay: { reason: "execution_in_progress" } } });
+      const passed = { ...(await pendingRow())!.result, status: "passed", outputMatch: true, outputDigest: receipt.artifact.sha256 };
+      const finish = (values: Record<string, unknown>) => sql`update domain_valuation_replays set ${sql({
+        result: sql.json(passed), completed_at: new Date(), runner_source_revision: runner.sourceRevision, runner_source_digest: runner.sourceDigest,
+        runner_engine_sha256: runner.engineSha256, runner_environment_digest: runner.environmentDigest, ...values } as never)} where id=${id}`;
+      const refused = async (values: Record<string, unknown>, message: string) =>
+        expect(finish(values), message).rejects.toMatchObject({ code: "23514", message: expect.stringContaining(message) });
+      const noRunner = { runner_source_revision: null, runner_source_digest: null, runner_engine_sha256: null, runner_environment_digest: null };
+      await refused(noRunner, "needs its runner identity");
+      for (const field of Object.keys(noRunner)) await refused({ [field]: null }, "needs its runner identity");
+      for (const field of Object.keys(noRunner)) {
+        await refused({ [field]: "f".repeat(field === "runner_source_revision" ? 40 : 64) }, "not the original runner");
+      }
+      await refused({}, "must return the original output");
+      await refused({ output_receipt_id: `${projectId}:${receipt.id}` }, "output binding mismatch");
+      await refused({ result: sql.json({ ...passed, mode: "approximate_rerun" }) }, "mode is fixed");
+      await refused({ result: sql.json({ ...passed, outputDigest: "f".repeat(64) }), output_receipt_id: `${projectId}:${receipt.id}` }, "original output");
+      await refused({ result: sql.json({ ...passed, status: "failed" }), output_receipt_id: `${projectId}:${receipt.id}` }, "only a passed");
+      await refused({ result: sql.json({ ...passed, status: "failed" }), runner_engine_sha256: null }, "domain_valuation_replay_runner");
+      await refused({ original_run_id: "0".repeat(64) }, "transition once");
+      // Its process is presumed lost after 30 seconds. An outcome that arrives later does not replace that record.
+      const clock = Date.now;
+      vi.spyOn(Date, "now").mockImplementation(() => clock() + 31_000);
+      try {
+        expect(await read(id)).toMatchObject({ status: 200, body: { replay: { status: "failed", reason: "execution_outcome_unavailable" }, runner: null } });
+      } finally { vi.restoreAllMocks(); }
+      release();
+      expect(await pending).toMatchObject({ status: 422, body: { output: null, replay: { status: "failed", reason: "execution_outcome_unavailable" } } });
+
+      await expect(sql`update domain_valuation_replays set completed_at=now() where idempotency_key='exact'`).rejects.toMatchObject({ code: "23514" });
+      await expect(sql`delete from domain_valuation_replays where idempotency_key='exact'`).rejects.toMatchObject({ code: "23514" });
+      await expect(sql`insert into domain_valuation_replays select (jsonb_populate_record(r, jsonb_build_object('id', gen_random_uuid(), 'idempotency_key', 'forged'))).*
+        from domain_valuation_replays r where idempotency_key='exact'`).rejects.toMatchObject({ code: "23514", message: expect.stringContaining("pending request") });
+
+      // The run itself, its history entry and an idempotent return of it are what they were before any replay.
+      expect(await originalRows()).toBe(before);
+      expect(await historyOf()).toEqual(history);
+      const returned = await app.request(`${base}/runs`, { method: "POST", headers: { ...headers, "Idempotency-Key": "fresh-runway" }, body: JSON.stringify(request) });
+      expect(await returned.json()).toMatchObject({ replayed: true, attempt: { id: receipt.attemptId }, receipt: { id: receipt.id } });
+      const audit = await sql`select kind, count(*)::int as n from audit_events where kind like 'financial.valuation_replay.%' group by kind order by kind`;
+      expect(audit.map(row => row.kind)).toEqual(["blocked", "failed", "inconclusive", "passed"].map(status => `financial.valuation_replay.${status}`));
+    } finally {
+      await grant(permissions);
+      await Promise.all([repo.close(), sql.end()]);
+    }
+  };
+
   // Both phase receipts must collect the same tests, with each body run once.
   it.skipIf(reader)("runs the pinned producer with current activation and persists a new scoped runway receipt", runFixture, 60_000);
   it.skipIf(!reader)("reads the exact runway receipt in a fresh API process and enforces current grants", runFixture, 60_000);
+  it.skipIf(reader)("replays the stored runway run exactly on its recorded runner and refuses every other pass (#1265)", replayFixture, 60_000);
+  it.skipIf(!reader)("reads the stored replay after a restore and replays the run again to the same bytes (#1265)", replayFixture, 60_000);
 }
