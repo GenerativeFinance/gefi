@@ -23,6 +23,7 @@ const PAGES: Record<string, string> = {
   "/workspace/access": "Authorized workspace",
   "/workspace/access/sign-in": "Sign in through your organization",
   "/workspace/models": "Authorized models",
+  "/workspace/model-uses": "Models in use",
 };
 
 /** Provenance of the service pages: records come from the owner API, never from the demo fixtures. */

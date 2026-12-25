@@ -27,6 +27,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/workspace", page: "apps/web/src/app/(services)/workspace/page.tsx", reader: "CalculationReader", call: "GET /v1/calculations/{id}" },
   { route: "/workspace/access", page: "apps/web/src/app/(services)/workspace/access/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/workspace/models", page: "apps/web/src/app/(services)/workspace/models/page.tsx", reader: "ProjectModelRegistry", call: "GET /v1/auth/me, /v1/projects" },
+  { route: "/workspace/model-uses", page: "apps/web/src/app/(services)/workspace/model-uses/page.tsx", reader: "ProjectModelUses", call: "GET /v1/auth/me, /v1/projects; /v1/projects/{id}/model-uses/**" },
   { route: "/admin", page: "apps/web/src/app/(workspace)/admin/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/reviews/cash", page: "apps/web/src/app/(workspace)/reviews/cash/page.tsx", reader: "AuthorizedCashReview", call: "GET /v1/financial/cash-runs/{id}/artifact" },
   { route: "/reviews/record", page: "apps/web/src/app/(workspace)/reviews/record/page.tsx", reader: "GovernanceReviewReader", call: "GET /v1/governance/reviews/{id}" },
