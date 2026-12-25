@@ -273,3 +273,9 @@ test("ledgers follow the state: hidden without a session, grant or job; event lo
   assert.ok(withheld.slice(3).every((value) => value.startsWith("Unknown")));
   assert.ok(!JSON.stringify(withheld).includes("3,412"));
 });
+
+test("the board does not say the live workspace cannot run a runway projection", () => {
+  const text = JSON.stringify(SCREEN_KEYS.map(getScreen));
+  assert.doesNotMatch(text, /Running or activating a model is not offered here/);
+  assert.match(text, /In the live workspace, a runway projection runs only when a person asks for it\./);
+});

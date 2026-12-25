@@ -71,7 +71,10 @@
     "test:evidence-routing-browser": "node scripts/evidence-routing-browser-check.mjs",
     "test:access-states-browser": "node scripts/access-states-browser-check.mjs",
     "test:developer-work-browser": "node scripts/developer-work-browser-check.mjs",
-    "test:marketplace-board-browser": "node scripts/marketplace-board-browser-check.mjs"
+    "test:marketplace-board-browser": "node scripts/marketplace-board-browser-check.mjs",
+    "test:runway-draft-browser": "node scripts/runway-draft-browser-check.mjs",
+    "test:model-evidence-browser": "node scripts/model-evidence-browser-check.mjs",
+    "test:privacy-claims-browser": "node scripts/privacy-claims-browser-check.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",

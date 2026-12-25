@@ -6,7 +6,7 @@ import { failureFor, readProjectResponse, type Outcome } from "./project-model-r
 const modelId = z.uuid();
 const versionNumber = z.number().int().positive().safe();
 const workspaceModels = z.object({ items: z.array(z.object({ id: modelId, organizationId: z.uuid(),
-  projectId: Id.nullish(), name: z.string().min(1) })) });
+  projectId: Id.nullish(), name: z.string().min(1), version: versionNumber.optional() })) });
 const revision = z.object({
   status: z.enum(["current", "stale", "unavailable"]),
   used: z.object({ modelVersion: versionNumber, snapshotDigest: Digest }),
@@ -25,6 +25,14 @@ const selection = z.object({ model: modelId.optional(), scenario: z.uuid().optio
   .refine(value => value.model || !(value.scenario || value.run || value.after));
 export type ValuationSelection = z.infer<typeof selection>;
 export type RetainedValuation = { run: z.infer<typeof retainedRun>; record: z.infer<typeof attemptRecord> };
+
+const warningsIdentity = z.object({ receiptId: Id, runId: Id, attemptId: Id, manifestId: Digest, modelVersionId: Id, artifactSha256: Digest });
+const storedWarnings = z.discriminatedUnion("warningsStatus", [
+  warningsIdentity.extend({ warningsStatus: z.literal("reported"), warnings: z.array(z.string().min(1)).min(1) }),
+  warningsIdentity.extend({ warningsStatus: z.literal("none_reported"), warnings: z.array(z.string()).length(0) }),
+  warningsIdentity.extend({ warningsStatus: z.enum(["not_reported_by_producer", "unreadable"]), warnings: z.null() }),
+]);
+export type StoredWarnings = Pick<z.infer<typeof storedWarnings>, "warningsStatus" | "warnings">;
 
 const malformed = { kind: "malformed", status: 200 } as const;
 const readAt = (path: string, scope: Scope) => `/api/control/v1/projects/${encodeURIComponent(scope.projectId)}/${path}`;
@@ -105,4 +113,15 @@ export async function readValuationArtifact(receipt: OutputReceipt, signal: Abor
     if (signal.aborted) throw error;
     return { kind: "unavailable", status: null };
   }
+}
+
+/** The warnings kept in a receipt's stored output. An answer for any other receipt, run or artifact is refused. */
+export async function readReceiptWarnings(receipt: OutputReceipt, signal: AbortSignal, fetcher = fetch): Promise<Outcome<StoredWarnings>> {
+  const answer = await readProjectResponse(readAt(`receipts/${encodeURIComponent(receipt.id)}/warnings`, receipt.scope), storedWarnings, signal, fetcher);
+  if (answer.kind !== "ok") return answer;
+  const { warningsStatus, warnings, ...identity } = answer.data;
+  if (identity.receiptId !== receipt.id || identity.runId !== receipt.runId || identity.attemptId !== receipt.attemptId ||
+      identity.manifestId !== receipt.manifestId || identity.modelVersionId !== receipt.modelVersionId ||
+      identity.artifactSha256 !== receipt.artifact.sha256) return malformed;
+  return { kind: "ok", data: { warningsStatus, warnings } };
 }
