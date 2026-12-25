@@ -39,7 +39,7 @@ describe("evidence pack", () => {
     expect(await buildEvidenceBundle(back.records)).toEqual(bundle);
     expect(back.records.artifact).toEqual(records.artifact);
     const referenced = new Set(Object.values(bundle.items).flatMap(item => ("bound" in item ? item.bound.map(ref => ref.sha256) : [])).concat(bundle.replays.map(ref => ref.sha256)));
-    const own = new Set(["bundle.json", "records/subject.json", "summary.md"]);
+    const own = new Set(["bundle.json", "records/subject.json", "records/summary.json", "summary.md"]);
     expect(built.contents.members.filter(member => !own.has(member.path)).map(member => [member.path, referenced.has(member.sha256)])).toEqual([
       ["records/attempt.json", true], ["records/manifest.json", true], ["records/plan.json", true], ["records/protocol.json", true], ["records/receipt.json", true],
       ["records/replay-1.json", true], ["records/reproduction.json", true], ["records/result.json", true], ["records/review-1.json", true], ["artifacts/output.json", true]]);
@@ -63,6 +63,24 @@ describe("evidence pack", () => {
     const other = await buildEvidenceExport({ bundleDigest: "0".repeat(64), members });
     expect(await verifyEvidenceExport(other.archive)).toMatchObject({ ok: true });
     await expect(readEvidencePack(other.archive)).rejects.toThrow("bundle.json|export_bundle_digest_mismatch");
+  });
+
+  it("refuses a summary that no longer says what the records say, although the archive itself is whole", async () => {
+    const { contents, files } = await readEvidenceExport((await pack()).built.archive);
+    const rebuilt = async (path: string, change: (text: string) => string) => {
+      const before = text(files.get(path)!), after = change(before);
+      expect(after, path).not.toBe(before);
+      const members = contents.members.map((member): ExportMember => ({ ...member, bytes: member.path === path ? new TextEncoder().encode(after) : files.get(member.path)! }));
+      const { archive } = await buildEvidenceExport({ bundleDigest: contents.bundleDigest, members });
+      expect(await verifyEvidenceExport(archive)).toMatchObject({ ok: true });
+      return readEvidencePack(archive);
+    };
+    await expect(rebuilt("summary.md", s => s.replace("| `paper_use` | none |", "| `paper_use` | approved |"))).rejects.toThrow("summary.md|export_summary_mismatch");
+    await expect(rebuilt("summary.md", s => s.replace(/(\| `result\.metrics\.[^|]+\| `)[^`]+/, "$1999999"))).rejects.toThrow("summary.md|export_summary_mismatch");
+    // A use shown as approved or rejected needs that decision among the reviews in the archive.
+    for (const state of ["approved", "rejected"])
+      await expect(rebuilt("records/summary.json", s => s.replace('"paper_use":"none"', `"paper_use":"${state}"`))).rejects.toThrow("records/summary.json|export_review_state_mismatch");
+    await expect(rebuilt("records/review-1.json", s => s.replace('"decision":"approve"', '"decision":"reject"'))).rejects.toThrow("records/summary.json|export_review_state_mismatch");
   });
 
   it("gives every figure its run, field, label and input origin", async () => {
