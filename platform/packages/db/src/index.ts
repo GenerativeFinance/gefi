@@ -136,6 +136,7 @@ export type MemoryStore = {
   cashRuns: CashRunRow[];
   cashReviews: CashReviewRow[];
   cashReviewDecisions: CashReviewDecisionRow[];
+  fundingRecords: FundingRecordRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   cashReplays: CashReplayRow[];
@@ -215,6 +216,7 @@ export function createMemoryStore(): MemoryStore {
   cashRuns: [],
   cashReviews: [],
   cashReviewDecisions: [],
+  fundingRecords: [],
   modelActivations: [],
   modelActivationRevocations: [],
   cashReplays: [],
@@ -396,6 +398,13 @@ export type CashRunRow = {
 };
 
 /** One immutable request to review the exact output bytes of one cash run. */
+/** One application's funding history (#1569-#1573). `record` is null only after retention deleted the content. */
+export type FundingRecordRow = {
+  id: string; organizationId: string; projectId: string; applicationId: string; sequence: number;
+  kind: "package" | "notice" | "review" | "export" | "withdrawal" | "submission" | "obligations" | "obligation";
+  actorId: string; record: unknown; recordDigest: string; previousDigest: string | null; packageDigest: string | null;
+  decision: "approve" | "reject" | null; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
 export type CashReviewRow = {
   id: string;
   organizationId: string;

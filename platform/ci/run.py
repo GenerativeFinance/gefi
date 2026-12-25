@@ -85,6 +85,11 @@ POSTGRES_FIXTURES = {
     "test-irrbb-runs.sh": {
         "postgres-irrbb": "tests/irrbb-runs.test.ts",
     },
+    # #1569-#1573: stored funding applications through the restricted application role, then a server restart.
+    "test-funding-records.sh": {
+        "postgres-funding-records": "tests/funding-records.test.ts",
+        "postgres-funding-records-restart": "tests/funding-records-restart.test.ts",
+    },
     "test-deposit-evidence.sh": {
         "postgres-deposit-evidence": "tests/deposit-retention-evidence.test.ts",
         "postgres-deposit-readback-restart": "tests/deposit-readback-restart.test.ts",
@@ -139,6 +144,25 @@ POSTGRES_EXTRA_PHASES = {
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
 POSTGRES_LIVE_CASES = {
+    "postgres-funding-records": tuple("funding records on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "takes one application from a bound calculation to an award and its obligations without changing cash",
+        "stops the export when the calculation, the notice, the reviewer or the package changes",
+        "needs a new review when the notice facts change after the approval",
+        "does not let one reviewer outvote another, or a package someone else may review",
+        "lets the reviewer read exactly what they approve",
+        "shows a changed package after a return as its own draft, linked to the first submission",
+        "makes no file after the submission was withdrawn",
+        "starts the obligations again when the funder's terms change",
+        "says nothing about an application id that another project uses",
+        "keeps the preparer, the reviewer, outsiders and the other organization apart",
+        "writes a retried request once across two processes and refuses a reused key",
+        "refuses a direct writer who skips the rules, edits history or reaches another organization",
+        "notices a stored row that was changed behind its back",
+        "lets only the operator role delete content, and keeps every digest",
+    )),
+    "postgres-funding-records-restart": (
+        "funding records after a PostgreSQL restart keeps the award, its obligations and the digests of deleted content",),
     "postgres-venture-round-pack": tuple(
         f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
         for experiment in ("GF-M31", "GF-M32", "GF-M38")),

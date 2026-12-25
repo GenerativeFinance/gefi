@@ -28,8 +28,8 @@ export const CashReviewRequest = z.object({
 export const CashReviewDecision = z.object({ decision: z.enum(["approve", "reject"]), reason }).strict();
 
 const READ = ["runs:read", "evidence:read", "models:read"] as const;
-const REVIEW = [...READ, "results:review"] as const;
-const REVIEW_ROLES = ["owner", "admin", "analyst", "developer", "regulator", "reviewer"];
+export const REVIEW = [...READ, "results:review"] as const;
+export const REVIEW_ROLES = ["owner", "admin", "analyst", "developer", "regulator", "reviewer"];
 
 export function cashReviewMethods(core: CashReviewCore) {
   const { tenant } = core;
