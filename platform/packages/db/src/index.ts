@@ -20,6 +20,8 @@ export type MemoryOrg = {
   name: string;
   slug: string;
   createdAt: Date;
+  /** The cutoff of a leaving organisation (#1518). Only an operator's database role can change it. */
+  frozenAt?: Date | null;
 };
 
 export type MemoryModel = {

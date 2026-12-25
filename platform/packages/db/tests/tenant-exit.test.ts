@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appendAuditEvent } from "@gefi/audit-events";
 import { postgresRepository } from "../src/repository";
 import { EXIT_TABLES, exportTenant } from "../src/tenant-exit";
+import { setTenantFreeze } from "../src/tenant-freeze";
 import { changedPackage, readPackage as read, sha } from "./exit-package-fixture";
 
 const url = process.env.TEST_TENANT_EXIT_DATABASE_URL;
@@ -126,6 +127,70 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
   });
 
   // Last, because the rows it writes are not valid records.
+  it("takes no new work after the cutoff, puts each change on one side of it, and needs an operator and an owner", async () => {
+    const repo = postgresRepository(url!), user = id(1, 2);
+    const freeze = (frozen: boolean, options: object = {}) => setTenantFreeze(repo, { organizationId: LEAVING, frozen, requestedBy: user, reference: "ticket-1", ...options });
+    const project = (organization: string, name: string) => sql`insert into domain_projects(organization_id, id) values (${organization}, ${name}) returning created_at`;
+    const refused = { code: "GF001", message: "organization_frozen" };
+    try {
+      await expect(freeze(true, { requestedBy: id(2, 2) })).rejects.toThrow("freeze_needs_an_owner");
+      await expect(freeze(true, { reference: "free text about a person" })).rejects.toThrow("freeze_reference_invalid");
+      const [{ id: model }] = await sql`insert into models(organization_id, name) values (${LEAVING}, 'before') returning id`;
+      await sql`insert into model_versions(model_id, version, content_hash) values (${model}, 1, 'x')`;
+      // A request that is already writing when the freeze arrives is finished first, and its work is before the cutoff.
+      let release = () => {}, started = () => {};
+      const held = new Promise<void>(resolve => { release = resolve; }), began = new Promise<void>(resolve => { started = resolve; });
+      const writing = repo.transaction(LEAVING, async state => {
+        started(); await held;
+        state.models.push({ ...state.models[0], id: id(1, 50), name: "in flight", createdAt: new Date() });
+      });
+      await began;
+      const freezing = freeze(true);
+      expect(await Promise.race([freezing.then(() => "frozen"), new Promise(resolve => setTimeout(resolve, 300, "waiting"))])).toBe("waiting");
+      release(); await writing;
+      const first = await freezing;
+      expect(first).toEqual({ changed: true, frozenAt: expect.any(Date) });
+      expect(await freeze(true, { reference: "ticket-2" })).toEqual({ changed: false, frozenAt: first.frozenAt });
+
+      await expect(project(LEAVING, "late")).rejects.toMatchObject(refused);
+      await expect(sql`insert into training_rounds(model_id, model_version_hash, protocol_version, privacy) values (${model}, 'x', 'fixture', '{}')`).rejects.toMatchObject(refused);
+      await expect(repo.transaction(LEAVING, async state => { state.models.push({ ...state.models[0], id: id(1, 51), name: "late", createdAt: new Date() }); })).rejects.toMatchObject(refused);
+      // Other changes and the other organisation go on.
+      await sql`update models set name = 'renamed' where id = ${model}`;
+      await sql`insert into memberships(id, organization_id, user_id, role) values (${id(1, 3)}, ${LEAVING}, ${user}, 'owner') on conflict (id) do update set role = excluded.role`;
+      await project(STAYING, "allowed");
+      const guarded = await sql`select tgrelid::regclass::text as name from pg_trigger where tgname = 'gefi_refuse_new_work' order by 1`;
+      expect(guarded.map(row => row.name)).toEqual(["billing_subscriptions", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_jobs", "domain_project_grants", "domain_projects",
+        "domain_run_manifests", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds", "transport_dispatch_grants", "verifier_admissions"]);
+
+      // The API's role can neither lift a freeze nor set one.
+      const role = `gefi_freeze_probe_${process.pid}`;
+      await sql.unsafe(`create role ${role}; grant usage on schema public to ${role}; grant select, update on organizations to ${role}`);
+      try {
+        for (const value of [null, "2026-12-25T00:00:00Z"]) await expect(sql.begin(async tx => {
+          await tx`select set_config('gefi.organization_id', ${LEAVING}, true)`;
+          await tx.unsafe(`set local role ${role}`);
+          await tx`update organizations set frozen_at = ${value}`;
+        })).rejects.toMatchObject({ code: "42501", message: "organization_freeze_operator_only" });
+      } finally { await sql.unsafe(`drop owned by ${role}; drop role ${role}`); }
+
+      const { folder } = await leave();
+      expect(read(folder)).toMatchObject({ status: 0, report: { ok: true } });
+      expect(JSON.parse(readFileSync(join(folder, "tables/organizations.jsonl"), "utf8")).frozen_at).toBeTruthy();
+      expect(await freeze(false)).toEqual({ changed: true, frozenAt: null });
+      const events = await sql`select kind, actor_id, payload from audit_events where organization_id = ${LEAVING} and kind like 'organization.fr%' order by sequence`;
+      expect(events.map(row => [row.kind, row.actor_id, row.payload])).toEqual(["organization.frozen", "organization.freeze_lifted"]
+        .map(kind => [kind, user, { reference: "ticket-1", cutoff: first.frozenAt!.toISOString() }]));
+      // The next test counts rows. Versions are append-only, so they are removed without their triggers.
+      await sql.begin(async tx => {
+        await tx`set local session_replication_role = replica`;
+        await tx`delete from model_versions where model_id = ${model}`;
+        await tx`delete from models where organization_id = ${LEAVING}`;
+        await tx`delete from domain_projects where organization_id = ${STAYING}`;
+      });
+    } finally { await repo.close(); }
+  });
+
   it("takes this organisation's row from every table and no other organisation's", async () => {
     await sql.unsafe(`do $$ declare c record; begin
       for c in select conrelid::regclass as t, conname from pg_constraint where contype = 'c' and connamespace = 'public'::regnamespace

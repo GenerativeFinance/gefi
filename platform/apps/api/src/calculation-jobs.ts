@@ -132,7 +132,7 @@ export async function submitCalculation(repository: Repository, principal: Verif
   }
 }
 
-const REFUSALS: Record<string, 400 | 404 | 409 | 413 | 422> = { not_found: 404, calculation_unavailable: 404,
+const REFUSALS: Record<string, 400 | 404 | 409 | 413 | 422> = { organization_frozen: 409, not_found: 404, calculation_unavailable: 404,
   idempotency_conflict: 409, job_policy_unavailable: 409, capacity_or_input_limit: 413, invalid_calculation_input: 422 };
 
 export function registerCalculationRoutes(app: Hono<AppEnv>, repository: Repository, services: CalculationServices) {

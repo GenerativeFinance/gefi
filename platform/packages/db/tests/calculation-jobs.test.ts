@@ -16,6 +16,7 @@ import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { calculationOptionsFromEnvironment } from "../../../apps/api/src/calculation-jobs.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { exportTenant } from "../src/tenant-exit.js";
+import { setTenantFreeze } from "../src/tenant-freeze";
 import { changedPackage, readPackage } from "./exit-package-fixture.js";
 
 const url = process.env.TEST_CALCULATION_JOBS_DATABASE_URL;
@@ -219,10 +220,22 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     expect((await call("viewer", `${path}/${name}/result`)).status).toBe(404);
   }, 60_000);
 
+  it("finishes accepted work after the cutoff of a leaving organisation, and refuses a new job", async () => {
+    const name = (await submit("leaving")).body.jobId as string;
+    const freeze = (frozen: boolean) => setTenantFreeze(runtime.repository, { organizationId: ORG, frozen, requestedBy: id(people.owner[0]), reference: "ticket-1" });
+    await freeze(true);
+    try {
+      expect(await submit("late")).toEqual({ status: 409, body: { error: "organization_frozen" } });
+      expect((await submit("leaving")).status).toBe(202); // The receipt of accepted work is still answered.
+      expect((await pass("first")).output.runs).toEqual([{ jobId: name, attemptId: `${name}-a1`, status: "completed", reason: null }]);
+      expect((await call("viewer", `${path}/${name}/result`)).status).toBe(200);
+    } finally { await freeze(false); }
+  });
+
   it("gives a leaving organisation its results, and the package's own reader notices a changed one", async () => {
     const { folder: whole, manifest } = await exportTenant({ url: url!, organizationId: ORG, folder: join(folder, "exit") });
     expect(manifest.withheldValues).toEqual([]);
-    expect(manifest.tables.find(row => row.name === "domain_run_output_objects")).toMatchObject({ rows: 3, section: "runs" });
+    expect(manifest.tables.find(row => row.name === "domain_run_output_objects")).toMatchObject({ rows: 4, section: "runs" });
     expect(readPackage(whole)).toMatchObject({ status: 0, report: { ok: true } });
     const edited = changedPackage(whole, join(folder, "edited"), "domain_run_output_objects", row => ({ ...row, bytes: "\\x7b7d0a" }));
     expect(readPackage(edited).report.error).toMatch(/^output_changed:/);

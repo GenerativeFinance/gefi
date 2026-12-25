@@ -2,6 +2,21 @@
 
 Work item [#1518](https://github.com/GenerativeFinance/gefi/issues/1518). This page covers the export that a leaving organisation receives. It runs on synthetic data only. [#1287](https://github.com/GenerativeFinance/gefi/issues/1287) is NO-GO, so do not run it for a customer.
 
+## Stop new work
+
+```bash
+# The reference names the request, such as a ticket. Use `lift` in place of `freeze` to undo it.
+EXIT_DATABASE_URL=postgres://<operator>@<host>/<database> \
+  pnpm --filter @gefi/api exec tsx ../../packages/db/src/tenant-freeze-cli.ts freeze <organisation id> <owner's user id> <reference>
+```
+
+It records the cutoff on the organisation and in its audit history. A change that is already being written is finished first, so each one is either before the cutoff or refused. Repeating the command keeps the first cutoff.
+
+- **Refused after the cutoff** (`organization_frozen`): new projects, models, jobs, runs, dataset snapshots, federation rounds, proposed changes, subscriptions, members, invitations and grants. Migration `0064` holds the list, and the database enforces it for every program.
+- **Still possible:** reading, finishing or cancelling accepted work, revoking access, and the export.
+
+A request cannot set or lift a freeze: the API's database role is refused. Before you export, wait until the open work has ended, or cancel it. The package lists what is still open.
+
 ## Make the package
 
 ```bash
@@ -46,7 +61,7 @@ It cannot show that the package is complete, or who made it. Without the separat
 
 | Part of #1518 | State |
 |---|---|
-| Freeze new work at the cutoff and settle work in progress once | Open work is listed, not stopped. A freeze needs a stored state, so a migration |
+| Settle work in progress | The freeze stops new work. A person must still finish or cancel each open item, and nothing checks that before the export |
 | Revoke users, connections and shares | Listed, not revoked. Member administration waits for [#1276](https://github.com/GenerativeFinance/gefi/issues/1276) |
 | Delete, keep markers for retained references, and restore an older snapshot | Waits for the retention classes in [#1253](https://github.com/GenerativeFinance/gefi/issues/1253) and #1257 |
 | Backups, object storage, downloaded copies, provider records and logs | Outside the database. The package names them. A person must account for each with an owner and a date |
