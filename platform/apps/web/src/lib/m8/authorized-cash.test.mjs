@@ -321,3 +321,48 @@ test("matched stale or undated evidence retains its revision status and simulati
   const privacy = privacyAnswers({ ...input, text: "", review: null }).find(({ id }) => id === "protections");
   assert.match(privacy.summary, /Simulation requested/);
 });
+
+import { compareCashAmount, currentCashAmount, runEntryFor } from "./authorized-cash.ts";
+
+test("a run outside the listed history is identified from its own record, and only for the selected project", () => {
+  const input = { projectId: "portfolio", modelId: crypto.randomUUID(), scenarioId: crypto.randomUUID(), modelVersion: 1 };
+  const record = { runId: crypto.randomUUID(), input, manifest: { body: { scope: { projectId: "portfolio" } } }, wire: { status: "passed" } };
+  assert.deepEqual(runEntryFor(record, "portfolio"), { state: "found",
+    entry: { runId: record.runId, modelId: input.modelId, scenarioId: input.scenarioId, status: "passed" } });
+  assert.equal(runEntryFor(record, "other").state, "other_project");
+  assert.equal(runEntryFor({ ...record, input: { ...input, projectId: "other" } }, "portfolio").state, "other_project");
+  assert.equal(runEntryFor({ ...record, manifest: { body: { scope: { projectId: "other" } } } }, "portfolio").state, "other_project");
+  assert.equal(runEntryFor({ ...record, manifest: {} }, "portfolio").state, "unconfirmed");
+  assert.equal(runEntryFor({ ...record, input: undefined }, "portfolio").state, "unconfirmed");
+});
+
+test("the current amount says whether the model version records it, and unusable records give no amount", () => {
+  const modelId = "33333333-3333-4333-8333-333333333333", scenarioId = "44444444-4444-4444-8444-444444444444";
+  const input = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 6, openingCashMinor: "1000000", thresholdMinor: "0",
+    monthlyReceiptsMinor: "100000", monthlyPaymentsMinor: "250000", growthPpm: 0, collectionDelayDays: 0, events: [] };
+  const payments = { scenarioId, key: "monthly_payments", value: 300000, unit: "currency", source: "Plan" };
+  const amount = (assumptions, key) => currentCashAmount(input, { model: { id: modelId, version: 2 }, assumptions }, scenarioId, key);
+  assert.deepEqual(amount([payments], "monthly_payments"), { state: "recorded", minor: "300000" });
+  assert.deepEqual(amount([payments], "monthly_receipts"), { state: "carried", minor: "100000" });
+  assert.deepEqual(amount([{ ...payments, scenarioId: modelId }], "monthly_payments"), { state: "carried", minor: "250000" });
+  assert.deepEqual(amount([payments, payments], "monthly_payments"), { state: "unavailable" });
+  assert.deepEqual(amount([payments, payments], "monthly_receipts"), { state: "unavailable" });
+  assert.deepEqual(currentCashAmount(null, { model: { id: modelId, version: 2 }, assumptions: [] }, scenarioId, "monthly_payments"), { state: "unavailable" });
+});
+
+test("equivalent decimal text is the same amount; unreadable text says why", () => {
+  for (const text of ["2500", "2500.0", " 2500.00 "]) assert.deepEqual(compareCashAmount(text, 2, "250000"), { state: "same" });
+  assert.deepEqual(compareCashAmount("2500.01", 2, "250000"), { state: "different" });
+  assert.deepEqual(compareCashAmount("1000", 0, "1000"), { state: "same" });
+  assert.deepEqual(compareCashAmount("  ", 2, "250000"), { state: "blank" });
+  assert.match(compareCashAmount("2,500", 2, "250000").message, /without commas/);
+});
+
+test("privacy answers do not say that no review was requested when reviews are listed but none is open", () => {
+  const run = { runId: "r", manifest: { manifestId: "m" }, receipt: null };
+  const details = (reviewsListed) => privacyAnswers({ projectId: "p", run, receiptSha: "0".repeat(64), text: "{}", document: {}, review: null, reviewsListed })
+    .find((answer) => answer.id === "recipients").details.join(" ");
+  assert.match(details(2), /none is open/);
+  assert.doesNotMatch(details(2), /No review has been requested/);
+  assert.match(details(0), /No review has been requested/);
+});

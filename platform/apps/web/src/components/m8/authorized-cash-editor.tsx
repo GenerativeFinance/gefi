@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { API_BASE } from "@/lib/utils";
-import { appliedCashChangeResponse, cashAmountMinor, cashCall, cashChangeResponse, cashSnapshotResponse, createdCashRunResponse, currentCashInput, formatMinor, sha256Hex, type CashRevision } from "@/lib/m8/authorized-cash";
+import { appliedCashChangeResponse, cashAmountMinor, cashCall, cashChangeResponse, cashSnapshotResponse, compareCashAmount, createdCashRunResponse, currentCashAmount, currentCashInput, formatMinor, sha256Hex, type CashRevision, type EditableCashKey } from "@/lib/m8/authorized-cash";
+import { hasUnsentText, markSent, textIn } from "@/lib/m8/cash-unsent-text";
 
 type Snapshot = z.infer<typeof cashSnapshotResponse>;
 type Change = z.infer<typeof cashChangeResponse>;
@@ -14,6 +15,8 @@ type Props = {
   onCalculated: (runId: string) => Promise<void>;
 };
 
+const TARGET = { minHeight: 44 };
+
 export function AuthorizedCashEditor(props: Props) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [change, setChange] = useState<Change | null>(null);
@@ -21,9 +24,12 @@ export function AuthorizedCashEditor(props: Props) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [load, setLoad] = useState(0);
+  /** What the proposal form holds now, to compare with the current amount. The form itself keeps the text. */
+  const [proposal, setProposal] = useState<{ key: EditableCashKey; text: string }>({ key: "monthly_payments", text: "" });
   const live = useRef(true);
   const status = useRef<HTMLParagraphElement>(null);
   const requests = useRef(new Map<string, string>());
+  const decision = useRef<HTMLFormElement>(null);
   const current = props.revision?.current;
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   useEffect(() => { if (error) status.current?.focus(); }, [error]);
@@ -62,13 +68,20 @@ export function AuthorizedCashEditor(props: Props) {
       throw new Error("This change belongs to another model or scenario. It has not been opened here.");
     if (live.current) setChange(value);
   }
+  /** Another change replaces the decision form, and a reason typed for this change must be neither lost nor moved to that one. */
+  function keepTypedReason() {
+    if (decision.current && hasUnsentText([decision.current]))
+      throw new Error("You typed a decision reason for the open change and have not sent it. Record that decision, or clear the reason, then try again.");
+  }
   async function propose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget, typed = textIn(form);
+    const data = new FormData(form);
     const value = String(data.get("value") ?? "").trim(), source = String(data.get("source") ?? "").trim();
     const key = String(data.get("key"));
     await perform(async () => {
       if (!snapshot || !["monthly_receipts", "monthly_payments"].includes(key)) throw new Error("Load the current input revision before proposing a change.");
+      keepTypedReason();
       const amount = cashAmountMinor(value, props.minorDigits);
       if (!source || source.length > 2000) throw new Error("Give a source for the changed assumption (up to 2000 characters).");
       const body = { modelId: props.modelId, scenarioId: props.scenarioId, key, value: amount, unit: "currency" };
@@ -78,6 +91,7 @@ export function AuthorizedCashEditor(props: Props) {
       });
       if (!response.ok) throw new Error(`Proposal not confirmed (${response.error}). Retry to recheck the same request.`);
       acceptChange(response.data);
+      markSent(form, typed);
       if (live.current) setNotice("Change proposed. The current model and historical result are unchanged until an independent review and apply.");
     });
   }
@@ -86,6 +100,7 @@ export function AuthorizedCashEditor(props: Props) {
     const id = String(new FormData(event.currentTarget).get("change") ?? "").trim();
     await perform(async () => {
       if (!z.uuid().safeParse(id).success) throw new Error("Enter the returned change ID.");
+      if (id.toLowerCase() !== change?.id.toLowerCase()) keepTypedReason();
       const response = await cashCall(`/v1/ai/changes/${id}`, cashChangeResponse);
       if (!response.ok) throw new Error(`Change unavailable (${response.error}). Recheck the ID and your current access.`);
       acceptChange(response.data);
@@ -130,33 +145,45 @@ export function AuthorizedCashEditor(props: Props) {
       if (live.current) await props.onCalculated(response.data.runId);
     });
   }
+  const inForce = snapshot && currentCashAmount(props.input, snapshot, props.scenarioId, proposal.key);
+  const compared = inForce && inForce.state !== "unavailable" ? compareCashAmount(proposal.text, props.minorDigits, inForce.minor) : null;
+  const name = proposal.key === "monthly_receipts" ? "Monthly receipts" : "Monthly payments";
   return <section className="card col" aria-label="Edit and recalculate authorized inputs" style={{ minWidth: 0 }}>
     <h2 className="b">Edit inputs and calculate a new result</h2>
     <p className="sm">Changes are proposed for this model and scenario, independently reviewed, then applied as a new version. The historical result and its approved bytes stay attached to their original version.</p>
     {error && <p className="st err sm" role="alert" tabIndex={-1} ref={status}>{error}</p>}
     {notice && <p className="sm" role="status">{notice}</p>}
-    {!snapshot ? <div className="col"><p className="sm">{current ? "Current inputs are being read, or could not be verified." : "The owner has not returned a current revision. Editing and recalculation are unavailable."}</p><button type="button" className="btn" onClick={() => setLoad(n => n + 1)}>Retry current inputs</button></div> : <>
+    {!snapshot ? <div className="col"><p className="sm">{current ? "Current inputs are being read, or could not be verified." : "The owner has not returned a current revision. Editing and recalculation are unavailable."}</p><button type="button" className="btn" style={TARGET} onClick={() => setLoad(n => n + 1)}>Retry current inputs</button></div> : <>
       <p className="sm">Current input snapshot verified · model version {snapshot.model.version} · <code>{current?.snapshotDigest}</code></p>
-      <form className="col" onSubmit={e => void propose(e)}>
-        <label className="col sm">Assumption<select name="key" className="btn" defaultValue="monthly_payments"><option value="monthly_payments">Monthly payments</option><option value="monthly_receipts">Monthly receipts</option></select></label>
+      <form className="col" data-unsent="input-change" onSubmit={e => void propose(e)}>
+        <label className="col sm">Assumption<select name="key" className="btn" style={TARGET} value={proposal.key} onChange={e => { const key = e.currentTarget.value as EditableCashKey; setProposal(now => ({ ...now, key })); }}><option value="monthly_payments">Monthly payments</option><option value="monthly_receipts">Monthly receipts</option></select></label>
+        <p className="sm" data-testid="current-amount">{!inForce || inForce.state === "unavailable"
+          ? "Current amount unavailable. The recorded assumptions are ambiguous or cannot be read, so no amount is shown."
+          : <>{name} now: <b>{formatMinor(inForce.minor, props.minorDigits, props.currency)}</b> · {inForce.state === "recorded"
+            ? `recorded in model version ${snapshot.model.version}` : "taken from this run's inputs. The current model version does not record it."}</>}</p>
         <p className="xs mu">Enter the monthly amount in {props.currency}, using up to {props.minorDigits} decimal places. Other inputs retain the verified run&apos;s values, with current recorded bindings applied.</p>
-        <label className="col sm">New monthly amount ({props.currency})<input className="btn" name="value" inputMode="decimal" required /></label>
-        <label className="col sm">Assumption source<input className="btn" name="source" required maxLength={2000} /></label>
-        <button className="btn" disabled={busy} type="submit">Propose input change</button>
+        <label className="col sm">New monthly amount ({props.currency})<input className="btn" style={TARGET} name="value" inputMode="decimal" required aria-describedby="cash-amount-state"
+          onChange={e => { const text = e.currentTarget.value; setProposal(now => ({ ...now, text })); }} /></label>
+        <p className="xs mu" role="status" id="cash-amount-state" data-testid="amount-state">{compared?.state === "unread" ? `Not read. ${compared.message}`
+          : compared?.state === "same" ? "Same as the current amount. The figure would not change. A proposal would only record this amount or its source."
+          : compared?.state === "different" ? "Different from the current amount."
+          : compared ? "Not compared yet. Enter an amount." : "Not compared. The current amount is unavailable."}</p>
+        <label className="col sm">Assumption source<input className="btn" style={TARGET} name="source" required maxLength={2000} /></label>
+        <button className="btn" style={TARGET} disabled={busy} type="submit">Propose input change</button>
       </form>
-      <button type="button" className="btn p" disabled={busy} onClick={() => void calculate()}>Calculate current version {snapshot.model.version}</button>
+      <button type="button" className="btn p" style={TARGET} disabled={busy} onClick={() => void calculate()}>Calculate current version {snapshot.model.version}</button>
       <p className="xs mu">The owner checks current access, policy and input binding on every calculation. A model edit does not itself admit its new version for execution.</p>
     </>}
     <form className="row" style={{ flexWrap: "wrap" }} onSubmit={e => void loadChange(e)}>
-      <label className="col sm" style={{ minWidth: 0, flex: 1 }}>Change ID<input className="btn" name="change" required /></label>
-      <button type="submit" className="btn" disabled={busy}>Open input change</button>
+      <label className="col sm" style={{ minWidth: 0, flex: 1 }}>Change ID<input className="btn" style={TARGET} name="change" required /></label>
+      <button type="submit" className="btn" style={TARGET} disabled={busy}>Open input change</button>
     </form>
     {change && <section className="col" aria-label="Recorded input change">
       <p className="sm" role="status">Change <code data-testid="input-change-id">{change.id}</code> · {change.state} · proposed against version {change.expectedVersion}</p>
       <p className="sm">{change.args.key}: {typeof change.args.value === "number" && Number.isSafeInteger(change.args.value) && change.args.unit === "currency" ? formatMinor(String(change.args.value), props.minorDigits, props.currency) : `${String(change.args.value)} ${change.args.unit}`} · source: {change.source ?? "not recorded"}</p>
       <p className="xs">Proposed by {change.proposedBy}; reviewed by {change.reviewedBy ?? "no reviewer yet"}.</p>
-      {change.state === "proposed" && <form className="col" onSubmit={e => void review(e)}><fieldset className="col sm"><legend>Independent input-change review</legend><label><input name="decision" type="radio" value="approve" required /> Approve input change</label><label><input name="decision" type="radio" value="reject" /> Reject input change</label><label className="col">Input-change decision reason<input className="btn" name="reason" required maxLength={2000} /></label></fieldset><button className="btn" disabled={busy}>Record input-change decision</button></form>}
-      {change.state === "approved" && <button type="button" className="btn" disabled={busy} onClick={() => void apply()}>Apply approved input change</button>}
+      {change.state === "proposed" && <form key={change.id} ref={decision} className="col" data-unsent="input-change-review" onSubmit={e => void review(e)}><fieldset className="col sm"><legend>Independent input-change review</legend><label className="row" style={TARGET}><input name="decision" type="radio" value="approve" required /> Approve input change</label><label className="row" style={TARGET}><input name="decision" type="radio" value="reject" /> Reject input change</label><label className="col">Input-change decision reason<input className="btn" style={TARGET} name="reason" required maxLength={2000} /></label></fieldset><button className="btn" style={TARGET} disabled={busy}>Record input-change decision</button></form>}
+      {change.state === "approved" && <button type="button" className="btn" style={TARGET} disabled={busy} onClick={() => void apply()}>Apply approved input change</button>}
       {change.state === "cancelled" && <p className="sm">This change was rejected or cancelled. It cannot be applied; propose a corrected change.</p>}
     </section>}
   </section>;

@@ -17,6 +17,7 @@ import {
   reportConclusion,
   runwayText,
 } from "@/lib/m8/report-format";
+import { cashReferenceHref, cashReferenceLabel } from "@/lib/m8/cash-reference";
 import styles from "./cash-report.module.css";
 
 export function CashReportBuilder({
@@ -221,7 +222,7 @@ export function CashReportBuilder({
                   {report.result.thresholdCrossing.date ??
                     "Not reached in horizon"}
                 </dd>
-                <dt>Zero-cash crossing</dt>
+                <dt>First zero cash or below</dt>
                 <dd>
                   {report.result.zeroCashCrossing.date ??
                     "Not reached in horizon"}
@@ -353,6 +354,18 @@ export function CashReportBuilder({
               </ol>
             </section>
           </article>
+          {cashReferenceHref(report.methodology.calculation) && (
+            <p className="sm">
+              <a
+                href={cashReferenceHref(report.methodology.calculation)!}
+                target="_blank"
+                rel="noreferrer"
+                style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}
+              >
+                {cashReferenceLabel(report.methodology.calculation)}
+              </a>
+            </p>
+          )}
           <div className="row">
             <button className="btn" type="button" onClick={download}>
               Download private report JSON

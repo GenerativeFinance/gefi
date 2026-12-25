@@ -107,6 +107,29 @@ export function currentCashInput(input: unknown, snapshot: z.infer<typeof cashSn
   }
   return cashInputRead.parse(next);
 }
+export type EditableCashKey = "monthly_receipts" | "monthly_payments";
+/** The amount in force for one editable assumption, and whether the current model version records it itself. */
+export function currentCashAmount(input: unknown, snapshot: z.infer<typeof cashSnapshotResponse>, scenarioId: string, key: EditableCashKey):
+  { state: "recorded" | "carried"; minor: string } | { state: "unavailable" } {
+  try {
+    const current = currentCashInput(input, snapshot, scenarioId);
+    return { state: snapshot.assumptions.some(a => a.scenarioId === scenarioId && a.key === key) ? "recorded" : "carried",
+      minor: key === "monthly_receipts" ? current.monthlyReceiptsMinor : current.monthlyPaymentsMinor };
+  } catch {
+    // An ambiguous or unusable binding on any key: no amount is guessed.
+    return { state: "unavailable" };
+  }
+}
+/** Compares typed text with the current amount in exact minor units. */
+export function compareCashAmount(text: string, digits: number, currentMinor: string):
+  { state: "blank" | "same" | "different" } | { state: "unread"; message: string } {
+  if (!text.trim()) return { state: "blank" };
+  try {
+    return { state: BigInt(cashAmountMinor(text, digits)) === BigInt(currentMinor) ? "same" : "different" };
+  } catch (error) {
+    return { state: "unread", message: error instanceof Error ? error.message : "This amount could not be read." };
+  }
+}
 const datasetBinding = z.object({ datasetId: z.string(), snapshotId: z.string(), snapshotDigest: sha, policyDigest: sha });
 const experimentStatus = z.enum(["not_run", "blocked", "failed", "passed", "inconclusive"]);
 const assuranceStates = z.object({
@@ -172,6 +195,14 @@ export const artifactResponse = z.object({
     })).min(1),
   }),
 });
+/** The history entry a run read by its ID would have. The history lists at most 100 runs, so an absent run is not an unknown one. */
+export function runEntryFor(record: z.infer<typeof runResponse>, projectId: string):
+  { state: "found"; entry: z.infer<typeof runsResponse>["runs"][number] } | { state: "other_project" | "unconfirmed" } {
+  const { input, manifest: { body } } = record;
+  if ((input?.projectId ?? projectId) !== projectId || (body?.scope.projectId ?? projectId) !== projectId) return { state: "other_project" };
+  if (!input?.projectId || !input.modelId || !input.scenarioId || !body) return { state: "unconfirmed" };
+  return { state: "found", entry: { runId: record.runId, modelId: input.modelId, scenarioId: input.scenarioId, status: record.wire.status } };
+}
 /** Historical reads do not require a currently executable model. Use the authorized
  * run identity and verified result's units; current policy must never relabel old bytes. */
 export function recordedCashContext(projectId: string, listed: z.infer<typeof runsResponse>["runs"][number],
@@ -195,7 +226,7 @@ export const reviewStatus = z.enum(["pending", "approved", "rejected", "stale"])
 export const reviewResponse = z.object({
   reviewId: z.uuid(), runId: z.uuid(), projectId: z.string(), bindingDigest: sha,
   binding: z.object({ artifact: z.object({ sha256: sha }) }),
-  reviewerIds: z.array(z.uuid()), reason: z.string(), effectiveStatus: reviewStatus, requestedBy: z.string().optional(),
+  reviewerIds: z.array(z.uuid()), reason: z.string(), effectiveStatus: reviewStatus, requestedBy: z.string().optional(), createdAt: z.string().optional(),
   decisions: z.array(z.object({ reviewerId: z.uuid(), decision: z.enum(["approve", "reject"]), reason: z.string(), counted: z.boolean() })),
   export: z.object({ uri: z.string(), sha256: sha }).nullable(),
 });
@@ -244,7 +275,7 @@ export async function cashCall<T>(path: string, parse: z.ZodType<T>, init?: Requ
 }
 
 export type Recovery = {
-  kind: "pending_approval" | "access_revoked" | "decision_not_authorized" | "sign_in" | "stale_review" | "rejected" | "integrity" | "unavailable" | "not_found" | "invalid";
+  kind: "pending_approval" | "access_revoked" | "decision_not_authorized" | "sign_in" | "stale_review" | "rejected" | "integrity" | "unavailable" | "not_found" | "invalid" | "unconfirmed_request" | "choose_review";
   title: string;
   detail: string;
   action: string;
@@ -378,6 +409,8 @@ const short = (digest: string) => digest.slice(0, 12) + "…";
  */
 export function privacyAnswers(input: {
   projectId: string; run: CashRun; receiptSha: string; text: string; document: Record<string, unknown>; review: CashReview | null;
+  /** Reviews the owner lists for this run although none is open in `review`. */
+  reviewsListed?: number;
 }): PrivacyAnswer[] {
   const { run, review } = input;
   const requestedBy = review?.requestedBy ?? null;
@@ -401,6 +434,7 @@ export function privacyAnswers(input: {
       "This page downloads only after the owner re-reads an approved review and your current access, at the moment you ask.",
       review
         ? `Approval was requested${requestedBy ? ` by ${requestedBy}` : ""} from ${review.reviewerIds.join(", ")}. Reviewers approve the bytes; they are not a list of recipients.`
+        : input.reviewsListed ? "Reviews are recorded for this run, but none is open, so nothing can be downloaded from here."
         : "No review has been requested, so nothing can be downloaded yet.",
     ] });
   const fields = Object.keys(input.document).sort().map((key) => {

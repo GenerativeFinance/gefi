@@ -296,6 +296,126 @@ try {
     journey.push("390 px: stale run, changed assumptions and first crossing fit without horizontal overflow");
     await phone.close();
     actor = "owner";
+
+    // Unsent text, unchanged amounts, a lost review answer and several reviews, at desktop and phone widths.
+    for (const width of [1440, 390, 320]) {
+      const typing = await browser.newContext({ viewport: { width, height: 900 } });
+      const tab = await typing.newPage();
+      tab.on("pageerror", (error) => errors.push(String(error)));
+      const proposals = [];
+      const reviewPosts = [];
+      let dropAnswer = false;
+      await tab.route(base + "/api/control/**", async (route) => {
+        const request = route.request();
+        const headers = { ...request.headers(), authorization: tokens.owner[0] };
+        if (request.url().endsWith("/add_assumption")) proposals.push(request.postDataJSON());
+        if (request.method() === "POST" && request.url().endsWith("/reviews")) {
+          reviewPosts.push(request.headers()["idempotency-key"]);
+          if (dropAnswer) { dropAnswer = false; await route.fetch({ headers }); return route.abort(); }
+        }
+        return route.continue({ headers });
+      });
+      region = await open(tab, ids.burnV2, recalculated.runId);
+      const dialog = tab.getByRole("dialog", { name: "Discard the text you have not sent?" });
+      const version = region.getByLabel("Returned model version");
+      const older = region.getByRole("button", { name: new RegExp(`^Open run ${historical.runId}`) });
+
+      // The current amount is shown; an equal amount is named but may still be proposed; unreadable text stays.
+      await region.getByTestId("current-amount").filter({ hasText: "3,000.00 USD" }).filter({ hasText: "recorded in model version 2" }).waitFor();
+      const amount = region.getByLabel("New monthly amount (USD)");
+      const state = region.getByTestId("amount-state");
+      await amount.fill("3,000");
+      await state.filter({ hasText: "Not read." }).waitFor();
+      assert.equal(await amount.inputValue(), "3,000");
+      await amount.fill("3000.0");
+      await state.filter({ hasText: "Same as the current amount" }).waitFor();
+      await amount.fill("3100");
+      await state.filter({ hasText: "Different from the current amount" }).waitFor();
+      assert.equal(proposals.length, 0);
+
+      // A version change asks first. Escape keeps the selection, the text and the focus.
+      await version.focus();
+      await version.selectOption("");
+      await dialog.waitFor();
+      assert.ok(await dialog.getByRole("button", { name: "Keep my text" }).evaluate((element) => element === document.activeElement));
+      await tab.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      assert.equal(await version.inputValue(), ids.burnV2);
+      assert.ok(await version.evaluate((element) => element === document.activeElement), "focus returns to the control used");
+      assert.equal(await amount.inputValue(), "3100");
+      // Another run asks too; discarding opens it.
+      await older.focus();
+      await tab.keyboard.press("Enter");
+      await dialog.waitFor();
+      assert.equal(await tab.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+      await tab.keyboard.press("Tab");
+      await tab.keyboard.press("Enter");
+      await region.getByRole("heading", { name: `2 · Result of run ${historical.runId}` }).waitFor();
+      // With no text there is no question.
+      await region.getByRole("button", { name: new RegExp(`^Open run ${recalculated.runId}`) }).click();
+      await region.getByRole("heading", { name: `2 · Result of run ${recalculated.runId}` }).waitFor();
+      assert.equal(await dialog.isVisible(), false);
+
+      // An equal amount is guidance only: a deliberate proposal posts once, and text that was sent does not ask again.
+      await amount.fill("3000.00");
+      await region.getByLabel("Assumption source").fill(`Source correction ${width}`);
+      await region.getByRole("button", { name: "Propose input change" }).click();
+      await region.getByTestId("input-change-id").waitFor();
+      assert.equal(proposals.length, 1);
+      assert.equal(proposals[0].value, 300000);
+      await version.selectOption(ids.burnV1);
+      assert.equal(await dialog.isVisible(), false);
+
+      // The first answer to a review request is lost: the retry uses the same key and records one review.
+      const fresh = await execute(`retry-${width}`, burnRequest(2, { ...burnInput, monthlyPaymentsMinor: "300000", thresholdMinor: String(400000 + width) }));
+      region = await open(tab, ids.burnV2, fresh.runId);
+      await region.getByLabel(/Reviewer member IDs/).fill(ids.reviewerOne);
+      await region.getByLabel("Reason for review").fill("Lost answer");
+      dropAnswer = true;
+      const send = region.getByRole("button", { name: `Request review of run ${fresh.runId}` });
+      await send.click();
+      const lost = tab.getByRole("alert", { name: "Recovery" });
+      await lost.getByText("The review request was not confirmed").waitFor();
+      await lost.getByRole("button", { name: "Return to the request" }).press("Enter");
+      assert.ok(await send.evaluate((element) => element === document.activeElement));
+      assert.equal(await region.getByLabel("Reason for review").inputValue(), "Lost answer");
+      await send.press("Enter");
+      await region.getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
+      assert.equal(reviewPosts.length, 2);
+      assert.equal(reviewPosts[0], reviewPosts[1]);
+      const list = async () => (await (await call("owner", `/v1/financial/cash-runs/${fresh.runId}/reviews`)).json()).reviews;
+      const [first, ...more] = await list();
+      assert.equal(more.length, 0, "the retry recorded no second review");
+
+      // Every review is listed; the newest opens, and an older one opens on request and from its link.
+      const second = await call("owner", `/v1/financial/cash-runs/${fresh.runId}/reviews`, { method: "POST", headers: { "Idempotency-Key": `second-${width}` },
+        body: JSON.stringify({ reviewerIds: [ids.reviewerTwo], reason: "Second reviewer" }) });
+      const secondId = (await second.json()).reviewId;
+      region = await open(tab, ids.burnV2, fresh.runId);
+      await region.getByTestId("review-status").filter({ hasText: secondId }).waitFor();
+      const reviewButtons = region.getByRole("list", { name: "Reviews of this run" }).getByRole("button");
+      assert.equal(await reviewButtons.count(), 2);
+      // Opening a review replaces only the review form, so an input change in progress is kept without a question.
+      await region.getByLabel("Assumption source").fill("Input change in progress");
+      await reviewButtons.filter({ hasText: first.reviewId }).press("Enter");
+      assert.equal(await dialog.isVisible(), false);
+      const shownReview = region.getByTestId("review-status").filter({ hasText: first.reviewId });
+      await shownReview.waitFor();
+      assert.ok(await shownReview.evaluate((element) => element === document.activeElement), "focus moves to the opened review");
+      assert.equal(await region.getByLabel("Assumption source").inputValue(), "Input change in progress");
+      // A half-typed decision reason does ask before another review replaces its form.
+      await region.getByLabel("Decision reason", { exact: true }).fill("Half a reason");
+      await reviewButtons.filter({ hasText: secondId }).press("Enter");
+      await dialog.waitFor();
+      await tab.keyboard.press("Escape");
+      assert.equal(await region.getByLabel("Decision reason", { exact: true }).inputValue(), "Half a reason");
+      assert.equal(new URL(tab.url()).searchParams.get("review"), first.reviewId);
+      await tab.reload();
+      await region.getByTestId("review-status").filter({ hasText: first.reviewId }).waitFor();
+      assert.equal(await tab.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+      journey.push(`${width} px: unsent text asks before a version or run change; equal amount named, one deliberate proposal; lost review answer retried with one key and one review; older review opened and restored from its link`);
+      await typing.close();
+    }
   }
   assert.deepEqual(errors, []);
   writeFileSync(`${output}/results.json`, JSON.stringify({ identity: "fixture bearer tokens (no provisioned login)", evidence, journey }, null, 2));

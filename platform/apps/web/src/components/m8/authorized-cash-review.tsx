@@ -2,6 +2,7 @@
 
 import { CashPolicyTerms } from "./cash-policy-terms";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { z } from "zod";
 import {
   artifactResponse,
@@ -23,6 +24,7 @@ import {
   registryResponse,
   reviewResponse,
   reviewsResponse,
+  runEntryFor,
   runResponse,
   runsResponse,
   sha256Hex,
@@ -35,9 +37,14 @@ import {
   type CitationCheck,
   type Recovery,
 } from "@/lib/m8/authorized-cash";
+import { ACCESS_CHECK_MS, accessGate, accessLostRecovery, projectAccess, runAccess, runWithheldRecovery, type RunAccess } from "@/lib/m8/cash-access-check";
 import { approvedCashExport, hasCashExportScope } from "@/lib/m8/cash-approved-export";
 import { API_BASE } from "@/lib/utils";
-import { notListedRecovery, parseReviewLink, reviewLinkFor, type ReviewLink } from "@/lib/m8/cash-review-link";
+import { cashReferenceHref, cashReferenceLabel, recordedNumericsVersion } from "@/lib/m8/cash-reference";
+import { notListedRecovery, parseReviewLink, reviewLinkFor, unconfirmedReviewRequest, type ReviewLink } from "@/lib/m8/cash-review-link";
+import { chooseReview, newestFirst, requestKeys, withReview, type ListedReview } from "@/lib/m8/cash-review-list";
+import { cashTiming } from "@/lib/m8/cash-timing";
+import { hasUnsentText, markSent, textIn } from "@/lib/m8/cash-unsent-text";
 import { ModelActivationPanel } from "./model-activation-panel";
 import { StatePanel } from "./state-panel";
 import { AuthorizedCashEditor } from "./authorized-cash-editor";
@@ -73,7 +80,24 @@ const statusText: Record<CashReview["effectiveStatus"], string> = {
   rejected: "Rejected · a counted reviewer rejected this result",
   stale: "Stale · the result no longer matches the review",
 };
-const key = () => crypto.randomUUID();
+const shortStatus: Record<CashReview["effectiveStatus"], string> = {
+  pending: "Pending", approved: "Approved", rejected: "Rejected", stale: "Stale",
+};
+/** Pressing these recoveries leaves the open run and its forms in place. */
+const KEEPS_FORMS = new Set<Recovery["kind"]>(["pending_approval", "invalid", "rejected", "unconfirmed_request", "choose_review"]);
+/** The forms a change replaces: opening or requesting another review keeps the input-change form. */
+const ALL_FORMS = "form[data-unsent]";
+const REVIEW_FORMS = 'form[data-unsent^="review-"]';
+const TARGET = { minHeight: 44 };
+
+/** Current access to one project: the project list, and the run list that needs the same permissions as the figures. */
+async function readProjectAccess(projectId: string, init?: RequestInit) {
+  const [projects, runs] = await Promise.all([
+    cashCall("/v1/financial/cash-projects", projectsResponse, init),
+    projectId ? cashCall(`/v1/financial/cash-runs?projectId=${encodeURIComponent(projectId)}`, runsResponse, init) : null,
+  ]);
+  return projectAccess(projectId, projects, runs);
+}
 
 export function AuthorizedCashReview() {
   const [projects, setProjects] = useState<string[] | null>(null);
@@ -86,12 +110,37 @@ export function AuthorizedCashReview() {
   const [runs, setRuns] = useState<z.infer<typeof runsResponse>["runs"]>([]);
   const [run, setRun] = useState<OpenRun | null>(null);
   const [review, setReview] = useState<CashReview | null>(null);
+  /** Every review the owner recorded for the opened run, newest first. */
+  const [reviews, setReviews] = useState<ListedReview[]>([]);
+  /** The reader asked for the request form although reviews exist. */
+  const [asking, setAsking] = useState(false);
+  const [openingReview, setOpeningReview] = useState("");
   const [recovery, setRecovery] = useState<Recovery | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [loadingRun, setLoadingRun] = useState("");
   const recoveryRegion = useRef<HTMLElement>(null);
   const projectPicker = useRef<HTMLSelectElement>(null);
+  const region = useRef<HTMLElement>(null);
+  const reviewStatus = useRef<HTMLParagraphElement>(null);
+  const reviewList = useRef<HTMLHeadingElement>(null);
+  const requestButton = useRef<HTMLButtonElement>(null);
+  const reviewersInput = useRef<HTMLInputElement>(null);
+  const [focusReview, setFocusReview] = useState(0);
+  /** The exact review a link names, until it is shown or the reader chooses another. */
+  const namedReview = useRef("");
+  const reviewAsked = useRef("");
+  const [keys] = useState(() => requestKeys());
+  /** A change of project, version, run or review that waits for the reader to decide about unsent text. */
+  const [held, setHeld] = useState<{ what: string; go: () => void; from: HTMLElement } | null>(null);
+  const discardDialog = useRef<HTMLDialogElement>(null);
+  /** Project content is covered while the tab is away and until access is confirmed again. It stays mounted, so typed text survives. */
+  const [cover, setCover] = useState<null | "checking" | "unanswered" | "retrying">(null);
+  const [gate] = useState(accessGate);
+  const awayFocus = useRef<HTMLElement | null>(null);
+  const manualCheck = useRef(false);
+  /** The next recovery comes from an automatic check: announce it without taking focus. */
+  const quiet = useRef(false);
   /** The run the analyst most recently asked to open; a slower response for any other run is discarded. */
   const opening = useRef("");
   const selection = useRef(0);
@@ -107,19 +156,24 @@ export function AuthorizedCashReview() {
   // read on page load is announced by the region without taking focus, so the first Tab still reaches the skip link (#96).
   useEffect(() => {
     if (!recovery) return;
+    if (quiet.current) { quiet.current = false; return; }
     const active = document.activeElement;
     if (acted.current || (active && active !== document.body && active !== document.documentElement)) recoveryRegion.current?.focus();
   }, [recovery]);
 
+  /** Removes everything read for the project, and with it any unsent text. */
+  const clearScoped = useCallback(() => {
+    selection.current++; opening.current = ""; namedReview.current = ""; keys.clear();
+    setLoadingRun(""); setBusy(false); setHeld(null); setMessage(""); setOpeningReview(""); setAsking(false);
+    setRun(null); setReview(null); setReviews([]); setActivations(null); setVersions([]); setContexts([]); setRuns([]); setExactCash(null); setVersionId("");
+  }, [keys]);
+
   const fail = useCallback((status: number, error: string, clear = false, operation: "read" | "decision" = "read") => {
     const next = recoveryFor(status, error, projectId || undefined, operation);
     // A refused read means the user is no longer authorized to see the values shown earlier.
-    if (clear || next.kind === "access_revoked" || next.kind === "decision_not_authorized" || next.kind === "sign_in") {
-      selection.current++; opening.current = ""; setLoadingRun(""); setBusy(false);
-      setRun(null); setReview(null); setActivations(null); setVersions([]); setContexts([]); setRuns([]); setExactCash(null); setVersionId("");
-    }
+    if (clear || next.kind === "access_revoked" || next.kind === "decision_not_authorized" || next.kind === "sign_in") clearScoped();
     setRecovery(next);
-  }, [projectId]);
+  }, [projectId, clearScoped]);
 
   const loadProjects = useCallback(async () => {
     setRecovery(null);
@@ -164,20 +218,26 @@ export function AuthorizedCashReview() {
   function restoreRun(link: ReviewLink) {
     pending.current = null;
     if (!link.run) return;
-    if (!runs.some((candidate) => candidate.runId === link.run)) return setRecovery(notListedRecovery("run", link.run, projectId));
-    void openRun(link.run);
+    // The run list holds at most 100 runs, so an unlisted run is still asked for by its ID.
+    void openRun(link.run, contexts, runs, link.review);
   }
   // Keep the address in step with what is selected, so a reload reopens the same objects.
   useEffect(() => {
     if (pending.current) return;
-    const query = reviewLinkFor({ project: projectId, version: versionId, run: run?.runId }, opening.current);
+    const query = reviewLinkFor({ project: projectId, version: versionId, run: run?.runId,
+      review: review?.reviewId ?? namedReview.current }, opening.current);
     if (window.location.search !== query) window.history.replaceState(window.history.state, "", window.location.pathname + query);
-  }, [projectId, versionId, loadingRun, run?.runId]);
+  }, [projectId, versionId, loadingRun, run?.runId, review?.reviewId]);
+
+  function clearReviews(named = "") {
+    namedReview.current = named; reviewAsked.current = "";
+    setReviews([]); setAsking(false); setOpeningReview("");
+  }
 
   async function chooseProject(id: string) {
     const epoch = ++selection.current;
     setLoadingRun(""); setBusy(false);
-    opening.current = ""; setLoadedProject(""); setLoadedVersion(""); setProjectId(id); setVersionId(""); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
+    opening.current = ""; clearReviews(); setLoadedProject(""); setLoadedVersion(""); setProjectId(id); setVersionId(""); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null); setMessage(""); setRuns([]);
     setVersions([]); setContexts([]);
     if (!id) return;
     const [registry, found, listed] = await Promise.all([
@@ -198,7 +258,7 @@ export function AuthorizedCashReview() {
   async function chooseVersion(id: string) {
     const epoch = ++selection.current;
     setLoadingRun(""); setBusy(false);
-    opening.current = ""; setLoadedVersion(""); setVersionId(id); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null);
+    opening.current = ""; clearReviews(); setLoadedVersion(""); setVersionId(id); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null); setMessage("");
     if (!id) return;
     const detail = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(id)}`, versionResponse);
     if (selection.current !== epoch) return;
@@ -210,41 +270,81 @@ export function AuthorizedCashReview() {
   }
 
   async function readReview(runId: string, reviewId: string, epoch = selection.current) {
+    reviewAsked.current = reviewId;
     const current = await cashCall(`/v1/financial/cash-runs/${runId}/reviews/${reviewId}`, reviewResponse);
-    if (opening.current !== runId || selection.current !== epoch) return;
+    if (opening.current !== runId || selection.current !== epoch || reviewAsked.current !== reviewId) return;
     if (!current.ok) return fail(current.status, current.error);
     if (current.data.runId !== runId || current.data.reviewId !== reviewId || current.data.projectId !== projectId)
       return fail(502, "unexpected_response_shape", true);
-    setReview(current.data);
+    showReview(current.data);
     return current.data;
   }
 
-  async function openRun(runId: string, availableContexts = contexts, availableRuns = runs) {
+  /** The one place a review is put on the page, so the list, the address and the open review agree. */
+  function showReview(read: CashReview) {
+    namedReview.current = ""; reviewAsked.current = read.reviewId;
+    // A request whose answer was lost turned out to be recorded: the same words may now ask for another review.
+    keys.seen(read);
+    setReview(read); setReviews((listed) => withReview(listed, read)); setAsking(false);
+  }
+
+  async function openReview(reviewId: string) {
+    if (!run) return;
+    const epoch = selection.current;
+    setBusy(true); setRecovery(null); setMessage(""); setOpeningReview(reviewId);
+    const opened = await readReview(run.runId, reviewId, epoch);
+    if (selection.current !== epoch) return;
+    setBusy(false); setOpeningReview("");
+    if (opened) setFocusReview((n) => n + 1);
+  }
+  useEffect(() => { if (focusReview) reviewStatus.current?.focus(); }, [focusReview]);
+
+  // The button that asked for the form is replaced by it.
+  useEffect(() => { if (asking) reviewersInput.current?.focus(); }, [asking]);
+
+  /** The owner refused one run. Project access is read again before deciding whether only this run is withheld. */
+  async function refusedRun(runId: string, status: number, error: string, epoch: number) {
+    const access = await readProjectAccess(projectId);
+    if (opening.current !== runId || selection.current !== epoch) return;
+    if (access.state === "signed_out") return fail(access.status, access.error, true);
+    if (access.state !== "granted") return fail(status, error, true);
+    setRun(null); setReview(null); clearReviews();
+    if (access.runs) setRuns(access.runs);
+    // A run of a project this reader cannot open reads the same as an unknown run.
+    setRecovery(error === "cash_project_permission_required" ? notListedRecovery("run", runId, projectId) : runWithheldRecovery(runId, projectId, "refused"));
+  }
+
+  async function openRun(runId: string, availableContexts = contexts, availableRuns = runs, linkedReview = "") {
     pending.current = null;
     const epoch = ++selection.current;
     opening.current = runId;
     setLoadingRun(runId); setBusy(false);
-    setRecovery(null); setReview(null); setRun(null); setMessage("");
+    setRecovery(null); setReview(null); setRun(null); setMessage(""); clearReviews(linkedReview);
     const superseded = () => opening.current !== runId || selection.current !== epoch;
     try {
       const record = await cashCall(`/v1/financial/cash-runs/${runId}`, runResponse);
       if (superseded()) return;
-      if (!record.ok) return fail(record.status, record.error);
-      if (record.data.runId !== runId || (record.data.manifest.body && record.data.manifest.body.scope.projectId !== projectId))
-        return fail(502, "unexpected_response_shape", true);
+      if (!record.ok) {
+        if (record.status === 404) return setRecovery(notListedRecovery("run", runId, projectId));
+        if (record.status === 403) return await refusedRun(runId, record.status, record.error, epoch);
+        return fail(record.status, record.error);
+      }
+      if (record.data.runId !== runId) return fail(502, "unexpected_response_shape", true);
+      const own = runEntryFor(record.data, projectId);
+      if (own.state === "other_project") return setRecovery(notListedRecovery("run", runId, projectId));
       const receipt = record.data.receipt;
       let listed = availableRuns.find((candidate) => candidate.runId === runId);
       if (!listed) {
-        // A recalculation named by a revision may be newer than the list read when the project was chosen.
+        // A recalculation may be newer than the list; an older run may be outside it. The run's own record names it either way.
         const fresh = await cashCall(`/v1/financial/cash-runs?projectId=${encodeURIComponent(projectId)}`, runsResponse);
         if (superseded()) return;
-        if (!fresh.ok) return fail(fresh.status, fresh.error);
-        setRuns(fresh.data.runs);
-        listed = fresh.data.runs.find((candidate) => candidate.runId === runId);
+        if (!fresh.ok && (fresh.status === 401 || fresh.status === 403)) return fail(fresh.status, fresh.error, true);
+        if (fresh.ok) setRuns(fresh.data.runs);
+        listed = (fresh.ok ? fresh.data.runs.find((candidate) => candidate.runId === runId) : undefined) ?? (own.state === "found" ? own.entry : undefined);
       }
       if (!listed)
-        return setRecovery({ kind: "not_found", title: "This run is not in the authorized project history",
-          detail: "The owner did not list this run for the selected project.", action: "Reload the project" });
+        return setRecovery({ kind: "not_found", title: "This run could not be matched to the selected project",
+          detail: "The owner's record does not name the run's project, model and scenario. Nothing from it is shown.", action: "Reload the project" });
       if (!receipt || record.data.wire.status !== "passed")
         return setRecovery({ kind: "not_found", title: "No exact result was recorded for this run",
           detail: `The run's status is ${record.data.wire.status}; there are no result bytes to review.`, action: "Choose another run" });
@@ -255,6 +355,7 @@ export function AuthorizedCashReview() {
         if (!response.ok) {
           const body = await response.json().catch(() => null);
           if (superseded()) return;
+          if (response.status === 403) return await refusedRun(runId, 403, body?.error ?? "unknown", epoch);
           return fail(response.status, body?.error ?? "unknown");
         }
         bytes = await response.arrayBuffer();
@@ -278,7 +379,8 @@ export function AuthorizedCashReview() {
       const explanation = await cashCall(`/v1/financial/cash-runs/${runId}/explanations/first-shortfall`, explanationResponse);
       if (superseded()) return;
       if (!explanation.ok) {
-        if (explanation.status === 401 || explanation.status === 403) return fail(explanation.status, explanation.error);
+        if (explanation.status === 403) return await refusedRun(runId, explanation.status, explanation.error, epoch);
+        if (explanation.status === 401) return fail(explanation.status, explanation.error);
         explained = { state: "unavailable", reason: explanation.error === "cash_explanation_inconsistent"
           ? "The owner found that the producer's recorded threshold crossing disagrees with the reported series, so no explanation is given."
           : explanation.status === 404 ? "The owner reports no explanation for this run (no exact result was recorded)."
@@ -293,12 +395,16 @@ export function AuthorizedCashReview() {
         modelVersion: record.data.revision?.used.modelVersion ?? record.data.input?.modelVersion ?? context.modelVersion,
         periods: parsed.data.result.periods, artifactVerified: true, revision: record.data.revision ?? null, explained,
         record: record.data, text: new TextDecoder().decode(bytes), document });
-      const reviews = await cashCall(`/v1/financial/cash-runs/${runId}/reviews`, reviewsResponse);
+      const recorded = await cashCall(`/v1/financial/cash-runs/${runId}/reviews`, reviewsResponse);
       if (superseded()) return;
-      if (!reviews.ok) return fail(reviews.status, reviews.error);
-      const latest = [...reviews.data.reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-      if (latest) await readReview(runId, latest.reviewId, epoch);
-      if (superseded()) return;
+      if (!recorded.ok) {
+        if (recorded.status === 403) return await refusedRun(runId, recorded.status, recorded.error, epoch);
+        return fail(recorded.status, recorded.error);
+      }
+      setReviews(newestFirst(recorded.data.reviews));
+      const choice = chooseReview(recorded.data.reviews, linkedReview);
+      if (choice.state === "open") await readReview(runId, choice.reviewId, epoch);
+      else if (choice.state === "unlisted") setRecovery(notListedRecovery("review", choice.reviewId, projectId));
     } catch {
       if (!superseded()) fail(502, "unexpected_response_shape", true);
     } finally {
@@ -308,7 +414,7 @@ export function AuthorizedCashReview() {
 
   async function openCalculatedRun(runId: string) {
     const epoch = ++selection.current;
-    opening.current = runId; setLoadingRun(runId); setRun(null); setReview(null);
+    opening.current = runId; setLoadingRun(runId); setRun(null); setReview(null); clearReviews();
     const [found, registry, listed] = await Promise.all([
       cashCall(`/v1/financial/cash-projects/${encodeURIComponent(projectId)}/contexts`, contextsResponse),
       cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry`, registryResponse),
@@ -334,27 +440,35 @@ export function AuthorizedCashReview() {
     event.preventDefault();
     if (!run) return;
     const form = new FormData(event.currentTarget);
+    const requestedFor = run.runId;
     const reviewerIds = String(form.get("reviewers") ?? "").split(/[\s,]+/).filter(Boolean);
     const reason = String(form.get("reason") ?? "").trim();
     const epoch = selection.current;
     setBusy(true); setRecovery(null);
     const created = await cashCall(`/v1/financial/cash-runs/${run.runId}/reviews`, reviewResponse, {
-      method: "POST", headers: { "content-type": "application/json", "idempotency-key": key() },
+      method: "POST", headers: { "content-type": "application/json", "idempotency-key": keys.keyFor(requestedFor, reviewerIds, reason, reviews.map((item) => item.reviewId)) },
       body: JSON.stringify({ reviewerIds, reason }),
     });
+    const confirmed = created.ok && created.data.runId === requestedFor && created.data.projectId === projectId;
+    if (confirmed) keys.confirmed(requestedFor, reviewerIds, reason);
     if (selection.current !== epoch || opening.current !== run.runId) return;
     setBusy(false);
-    if (!created.ok) return fail(created.status, created.error);
+    if (!created.ok) {
+      if (created.status === 0 || created.status >= 500) return setRecovery(unconfirmedReviewRequest(created.error));
+      return fail(created.status, created.error);
+    }
     if (created.data.runId !== run.runId || created.data.projectId !== projectId)
       return fail(502, "unexpected_response_shape", true);
-    setReview(created.data);
+    showReview(created.data);
+    setFocusReview((n) => n + 1);
     setMessage(`Review ${created.data.reviewId} requested for run ${run.runId}.`);
   }
 
   async function decide(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!run || !review) return;
-    const form = new FormData(event.currentTarget);
+    const element = event.currentTarget, typed = textIn(element);
+    const form = new FormData(element);
     const epoch = selection.current;
     setBusy(true); setRecovery(null);
     const decided = await cashCall(`/v1/financial/cash-runs/${run.runId}/reviews/${review.reviewId}/decisions`, reviewResponse, {
@@ -366,7 +480,8 @@ export function AuthorizedCashReview() {
     if (!decided.ok) return fail(decided.status, decided.error, false, "decision");
     if (decided.data.runId !== run.runId || decided.data.reviewId !== review.reviewId || decided.data.projectId !== projectId)
       return fail(502, "unexpected_response_shape", true);
-    setReview(decided.data);
+    markSent(element, typed);
+    showReview(decided.data);
     setMessage(`Decision recorded. Current status: ${decided.data.effectiveStatus}.`);
   }
 
@@ -411,7 +526,7 @@ export function AuthorizedCashReview() {
       if (!current.ok) return fail(current.status, current.error);
       if (current.data.runId !== run.runId || current.data.reviewId !== review.reviewId || current.data.projectId !== projectId)
         return fail(502, "unexpected_response_shape", true);
-      setReview(current.data);
+      showReview(current.data);
       if (current.data.effectiveStatus === "pending") return fail(403, "cash_review_not_approved");
       const approved = approvedCashExport(current.data, selected);
       if (!approved || !hasCashExportScope(response.headers, approved)) {
@@ -465,18 +580,153 @@ export function AuthorizedCashReview() {
       projectPicker.current?.focus();
       return;
     }
-    if (recovery.kind === "stale_review") { setReview(null); setRecovery(null); return; }
+    if (recovery.kind === "stale_review") { setReview(null); setAsking(true); setRecovery(null); return; }
+    if (recovery.kind === "unconfirmed_request") { setRecovery(null); requestButton.current?.focus(); return; }
+    if (recovery.kind === "choose_review") { setRecovery(null); reviewList.current?.focus(); return; }
     if (recovery.kind === "integrity" && run) return openRun(run.runId);
     setRecovery(null);
   }
+
+  /** Runs a change now, or asks first when it would discard text the reader has not sent. */
+  function ask(what: string, from: HTMLElement, go: () => void, forms = ALL_FORMS) {
+    if (!hasUnsentText(region.current?.querySelectorAll<HTMLFormElement>(forms) ?? [])) return go();
+    setHeld({ what, from, go });
+  }
+  useEffect(() => {
+    const dialog = discardDialog.current;
+    if (held) { if (!dialog?.open) dialog?.showModal(); }
+    else if (dialog?.open) dialog.close();
+  }, [held]);
+  function settleHeld(discard: boolean) {
+    if (!held) return;
+    discardDialog.current?.close();
+    held.from.focus();
+    setHeld(null);
+    if (discard) held.go();
+  }
+
+  /** What the page holds now, for a check that finishes later. */
+  const latest = useRef({ projects, projectId, run, held, loaded: false });
+  /**
+   * Reads access again after an absence. It never reopens the run, because that would remount the forms and lose typed text,
+   * and it leaves a request in flight alone unless access is gone.
+   */
+  async function recheck(manual: boolean) {
+    const check = gate.begin();
+    if (check === null) return;
+    manualCheck.current = manual;
+    setCover(manual ? "retrying" : "checking");
+    const before = latest.current;
+    // Nothing of a project has been read yet; the first read decides by itself.
+    if (!before.projects) { if (gate.finish(check, true)) setCover(null); return; }
+    const access = await readProjectAccess(before.projectId, { signal: AbortSignal.timeout(ACCESS_CHECK_MS) });
+    if (!gate.isCurrent(check)) return;
+    let runState: RunAccess = "kept";
+    let checked: string | undefined;
+    if (access.state === "granted") {
+      // A run that finished loading during the check is checked too, once.
+      for (let pass = 0; pass < 2 && runState === "kept"; pass++) {
+        const open = latest.current.run;
+        if (!open || open.runId === checked) break;
+        checked = open.runId;
+        runState = runAccess(open, latest.current.projectId, await cashCall(`/v1/financial/cash-runs/${open.runId}`, runResponse,
+          { signal: AbortSignal.timeout(ACCESS_CHECK_MS) }));
+        if (!gate.isCurrent(check)) return;
+        // The answer describes a run that is no longer open: it decides nothing about the one that is.
+        if (runState !== "signed_out" && latest.current.run?.runId !== open.runId) runState = "kept";
+      }
+    }
+    const now = latest.current;
+    const unchecked = !!now.run && now.run.runId !== checked;
+    if (access.state === "unanswered" || runState === "unanswered" || (access.state === "granted" && runState === "kept" && unchecked)) {
+      if (gate.finish(check, false)) setCover("unanswered");
+      return;
+    }
+    gate.finish(check, true);
+    setCover(null);
+    if (access.state === "signed_out" || runState === "signed_out") {
+      quiet.current = !manual;
+      return access.state === "signed_out" ? fail(access.status, access.error, true) : fail(401, "unauthorized", true);
+    }
+    if (access.state === "lost" || (now.projectId && !access.projectIds.includes(now.projectId))) {
+      // After an earlier refusal nothing is left to remove, and its recovery is still on the page.
+      if (!now.loaded && !now.run && recovery) return;
+      quiet.current = !manual;
+      clearScoped();
+      if (!now.projectId) setProjects([]);
+      return setRecovery(accessLostRecovery(now.projectId));
+    }
+    setProjects(access.projectIds);
+    if (access.runs && now.projectId === before.projectId) setRuns(access.runs);
+    if (runState !== "kept" && now.run) {
+      quiet.current = !manual;
+      selection.current++;
+      setBusy(false); setLoadingRun(""); setMessage(""); setRun(null); setReview(null); clearReviews();
+      setRecovery(runWithheldRecovery(now.run.runId, now.projectId, runState === "changed" ? "changed" : "refused"));
+    }
+  }
+  const recheckNow = useRef(recheck);
+  useEffect(() => {
+    latest.current = { projects, projectId, run, held, loaded: versions.length > 0 || runs.length > 0 || contexts.length > 0 };
+    recheckNow.current = recheck;
+  });
+  useEffect(() => {
+    function leave() {
+      const active = document.activeElement;
+      // An open question is closed as "keep": focus belongs to the control that raised it.
+      if (gate.leave()) awayFocus.current = latest.current.held?.from ?? (region.current?.contains(active) ? active as HTMLElement : null);
+      // Committed before the page is frozen or painted again, so an earlier value cannot flash on return.
+      flushSync(() => { setHeld(null); setCover("checking"); });
+    }
+    const onVisibility = () => { if (document.visibilityState === "visible") void recheckNow.current(false); else leave(); };
+    const onRestore = (event: PageTransitionEvent) => { if (event.persisted) void recheckNow.current(false); };
+    if (document.visibilityState === "hidden") { gate.leave(); setCover("checking"); }
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("pageshow", onRestore);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("pageshow", onRestore);
+    };
+  }, [gate]);
+  // Give focus back to the control the reader left; the automatic check moves it nowhere else.
+  useEffect(() => {
+    if (cover) return;
+    const left = awayFocus.current, manual = manualCheck.current;
+    awayFocus.current = null; manualCheck.current = false;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    if (left?.isConnected) left.focus({ preventScroll: true });
+    else if (manual) projectPicker.current?.focus();
+  }, [cover]);
 
   const closing = run?.periods.at(-1);
   const exportAvailable = run && review && approvedCashExport(review, { projectId, runId: run.runId, receiptSha: run.receiptSha });
   const counted = review?.decisions.filter((decision) => decision.counted && decision.decision === "approve").length ?? 0;
 
   return (
-    <section className="col" aria-label="Authorized cash result review"
+    <section ref={region} className="col" aria-label="Authorized cash result review"
       onClickCapture={() => { acted.current = true; }} onChangeCapture={() => { acted.current = true; }}>
+      {cover && (
+        <section className="st" aria-label="Access check">
+          <p role="status" className="sm">{cover === "unanswered"
+            ? "Your access could not be checked. The project stays hidden. Text you typed is kept."
+            : "Checking your current access before showing this project again…"}</p>
+          {cover !== "checking" && (
+            <button type="button" className="btn" style={TARGET} onClick={() => void recheck(true)}>Check access again</button>
+          )}
+        </section>
+      )}
+      <dialog ref={discardDialog} className="report-dialog" aria-labelledby="discard-text-title" aria-describedby="discard-text-detail"
+        onCancel={(event) => { event.preventDefault(); settleHeld(false); }}>
+        <h2 id="discard-text-title" className="b">Discard the text you have not sent?</h2>
+        <p id="discard-text-detail" className="sm">You typed text for an input change or a review of this run. It is only on this page. To {held?.what ?? "continue"}, the page must remove it.</p>
+        <div className="row dialog-actions" style={{ flexWrap: "wrap", gap: 8 }}>
+          <button type="button" className="btn p" onClick={() => settleHeld(false)}>Keep my text</button>
+          <button type="button" className="btn" onClick={() => settleHeld(true)}>Discard and switch</button>
+        </div>
+      </dialog>
+      <div data-testid="project-content" style={{ display: cover ? "none" : "contents" }}>
       {recovery && (
         <section ref={recoveryRegion} tabIndex={-1} role="alert" className={`st ${recovery.kind === "pending_approval" ? "warn" : "err"}`}
           aria-label="Recovery">
@@ -485,7 +735,11 @@ export function AuthorizedCashReview() {
           {recovery.kind === "pending_approval" && review && (
             <p className="sm">{counted} of {review.reviewerIds.length} assigned reviewers have a counted approval.</p>
           )}
-          <button type="button" className="btn s" onClick={() => void recover()}>{recovery.action}</button>
+          <button type="button" className="btn s" style={TARGET} onClick={(event) => {
+            if (KEEPS_FORMS.has(recovery.kind)) void recover();
+            else if (recovery.kind === "stale_review") ask("request a new review", event.currentTarget, () => void recover(), REVIEW_FORMS);
+            else ask(recovery.kind === "integrity" ? "reload the run" : "reload the project", event.currentTarget, () => void recover());
+          }}>{recovery.action}</button>
         </section>
       )}
       <section className="card col">
@@ -499,7 +753,10 @@ export function AuthorizedCashReview() {
         {!!projects?.length && (
           <label className="col sm">
             Authorized project
-            <select ref={projectPicker} className="btn" value={projectId} onChange={(event) => { pending.current = null; void chooseProject(event.target.value); }}>
+            <select ref={projectPicker} className="btn" value={projectId} style={TARGET} onChange={(event) => {
+              const id = event.target.value;
+              ask(id ? `open project ${id}` : "close this project", event.target, () => { pending.current = null; void chooseProject(id); });
+            }}>
               <option value="">Choose a project</option>
               {projects.map((id) => <option key={id} value={id}>{id}</option>)}
             </select>
@@ -508,7 +765,10 @@ export function AuthorizedCashReview() {
         {projectId && (
           <label className="col sm">
             Returned model version
-            <select className="btn" value={versionId} onChange={(event) => { pending.current = null; void chooseVersion(event.target.value); }}>
+            <select className="btn" value={versionId} style={TARGET} onChange={(event) => {
+              const id = event.target.value;
+              ask(id ? `open model version ${id}` : "close this model version", event.target, () => { pending.current = null; void chooseVersion(id); });
+            }}>
               <option value="">Choose a version</option>
               {versions.map((version) => (
                 <option key={version.id} value={version.id}>{version.definitionId} · v{version.version} · {version.id}</option>
@@ -528,12 +788,17 @@ export function AuthorizedCashReview() {
         {projectId && runs.length > 0 && <>
           <h3 className="b">Recorded project results</h3>
           <p className="sm">Historical results can be reviewed even when new calculations are unavailable. Opening a run checks current access and verifies its original version and currency against the recorded bytes.</p>
+          <p className="sm">Newest first. Shows up to 100 of the latest runs you can read. A link to an older run still opens it.</p>
+          {run && !runs.some((candidate) => candidate.runId === run.runId) && (
+            <p className="sm" data-testid="run-outside-list">Run <code>{run.runId}</code> is open below. It is not in this list.</p>
+          )}
           <ul className="col" aria-label="Recorded runs">
             {runs.map((candidate) => {
               const context = contexts.find((item) => item.modelId === candidate.modelId && item.scenarioId === candidate.scenarioId);
               return (
                 <li key={candidate.runId}>
-                  <button type="button" className="btn wrap" aria-pressed={run?.runId === candidate.runId} onClick={() => void openRun(candidate.runId)}>
+                  <button type="button" className="btn wrap" style={TARGET} aria-pressed={run?.runId === candidate.runId}
+                    onClick={(event) => ask(`open run ${candidate.runId}`, event.currentTarget, () => void openRun(candidate.runId))}>
                     Open run {candidate.runId} · {context?.modelName ?? `Model ${candidate.modelId}`} · {context?.scenarioName ?? `Scenario ${candidate.scenarioId}`} · {candidate.status}
                   </button>
                 </li>
@@ -551,10 +816,15 @@ export function AuthorizedCashReview() {
             manifest <code>{run.manifestId}</code>
           </p>
           <p className="sm">Result bytes verified against the receipt · SHA-256 <code data-testid="receipt-sha">{run.receiptSha}</code></p>
+          <CashReferenceLink document={run.document} />
+          <div className="g3">
+          <TimingTiles run={run} />
           <div className="kpi">
             <div className="kl">Closing cash · period ending {closing.endExclusive} (exclusive)</div>
             <div className="kv" data-testid="authorized-closing">{formatMinor(closing.closingMinor, run.context.minorDigits, run.context.currency)}</div>
           </div>
+          </div>
+          <TimingNotes run={run} />
           <div className="tw" style={{ maxWidth: "100%", minWidth: 0 }} tabIndex={0} role="region" aria-label="Cash result periods">
             <table className="tbl">
               <caption className="sm">Monthly periods in {run.context.currency}, exact minor units</caption>
@@ -574,7 +844,7 @@ export function AuthorizedCashReview() {
         </section>
       )}
       {run && (
-        <RevisionPanel run={run} onOpen={(id) => void openRun(id)} />
+        <RevisionPanel run={run} onOpen={(id, from) => ask(`open run ${id}`, from, () => void openRun(id))} />
       )}
       {run && !loadingRun && <AuthorizedCashEditor key={run.runId}
         projectId={projectId} modelId={run.context.modelId} scenarioId={run.context.scenarioId} runId={run.runId}
@@ -588,28 +858,48 @@ export function AuthorizedCashReview() {
       {run && (
         <ShortfallPanel run={run} />
       )}
-      {run && <PrivacyPanel key={`${projectId}:${run.runId}:${run.receiptSha}`} run={run} projectId={projectId} review={review} />}
+      {run && <PrivacyPanel key={`${projectId}:${run.runId}:${run.receiptSha}`} run={run} projectId={projectId} review={review} reviewsListed={reviews.length} />}
       {run && (
         <section className="card col" aria-label="Review of this result">
           <h2 className="b">6 · Review and approved export</h2>
           <p className="sm">Project <b>{projectId}</b> · run <code>{run.runId}</code> · model version {run.modelVersion}.</p>
           <p className="sm">The approved JSON includes every field listed under <a href="#privacy-heading">What does the export contain?</a> Field selection is fixed to the recorded result. A separate supporting-evidence export is unavailable.</p>
-          {loadingRun ? <p className="sm" role="status">Reading the current review before enabling review actions…</p> : !review ? (
-            <form className="col" onSubmit={(event) => void requestReview(event)}>
+          {reviews.length > 0 && <>
+            <h3 className="sm b" ref={reviewList} tabIndex={-1}>Every review of this run · {reviews.length}</h3>
+            <ul className="col" aria-label="Reviews of this run" style={{ listStyle: "none", padding: 0, margin: 0, gap: 8 }}>
+              {reviews.map((item) => (
+                <li key={item.reviewId}>
+                  <button type="button" className="btn wrap" style={TARGET} aria-pressed={review?.reviewId === item.reviewId} disabled={busy || !!loadingRun}
+                    onClick={(event) => review?.reviewId === item.reviewId ? void openReview(item.reviewId)
+                      : ask(`open review ${item.reviewId}`, event.currentTarget, () => void openReview(item.reviewId), REVIEW_FORMS)}>
+                    Open review {item.reviewId} · {shortStatus[item.effectiveStatus]} · requested {item.createdAt?.replace("T", " ").replace(/(\.\d+)?Z$/, " UTC") ?? "at an unreported time"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {openingReview && <p className="sm" role="status">Reading review {openingReview}…</p>}
+          </>}
+          {loadingRun ? <p className="sm" role="status">Reading the current review before enabling review actions…</p> : !review && reviews.length > 0 && !asking ? (
+            <div className="col">
+              <p className="sm">No review is open. Choose one above, or request a new one.</p>
+              <button type="button" className="btn" style={{ ...TARGET, alignSelf: "flex-start" }} onClick={() => setAsking(true)}>Request a new review</button>
+            </div>
+          ) : !review ? (
+            <form className="col" data-unsent="review-request" onSubmit={(event) => void requestReview(event)}>
               <p className="sm">Approved export unavailable. Request a review from independent project reviewers.</p>
               <label className="col sm">
                 Reviewer member IDs (comma or space separated)
-                <input className="btn" name="reviewers" required />
+                <input ref={reviewersInput} className="btn" style={TARGET} name="reviewers" required />
               </label>
               <label className="col sm">
                 Reason for review
-                <input className="btn" name="reason" required maxLength={2048} />
+                <input className="btn" style={TARGET} name="reason" required maxLength={2048} />
               </label>
-              <button type="submit" className="btn p wrap" disabled={busy}>Request review of run {run.runId}</button>
+              <button ref={requestButton} type="submit" className="btn p wrap" style={TARGET} disabled={busy}>Request review of run {run.runId}</button>
             </form>
           ) : (
             <>
-              <p className="sm" data-testid="review-status">
+              <p className="sm" data-testid="review-status" ref={reviewStatus} tabIndex={-1}>
                 <b>{statusText[review.effectiveStatus]}</b> · review <code>{review.reviewId}</code>
               </p>
               <p className="xs mu">Status as of the last owner response; it is re-read before every download.</p>
@@ -624,26 +914,26 @@ export function AuthorizedCashReview() {
                 })}
               </ul>
               {review.effectiveStatus === "pending" && (
-                <form className="col" onSubmit={(event) => void decide(event)}>
+                <form key={review.reviewId} className="col" data-unsent="review-decision" onSubmit={(event) => void decide(event)}>
                   <fieldset className="col sm">
                     <legend>Record your decision (assigned reviewers only)</legend>
-                    <label className="row"><input type="radio" name="decision" value="approve" required /> Approve this exact result</label>
-                    <label className="row"><input type="radio" name="decision" value="reject" /> Reject</label>
-                    <label className="col">Decision reason<input className="btn" name="decisionReason" required maxLength={2048} /></label>
+                    <label className="row" style={TARGET}><input type="radio" name="decision" value="approve" required /> Approve this exact result</label>
+                    <label className="row" style={TARGET}><input type="radio" name="decision" value="reject" /> Reject</label>
+                    <label className="col">Decision reason<input className="btn" style={TARGET} name="decisionReason" required maxLength={2048} /></label>
                   </fieldset>
-                  <button type="submit" className="btn" disabled={busy}>Record decision</button>
+                  <button type="submit" className="btn" style={TARGET} disabled={busy}>Record decision</button>
                 </form>
               )}
               {review.effectiveStatus === "stale" || review.effectiveStatus === "rejected" ? (
-                <button type="button" className="btn" onClick={() => setReview(null)}>Request a new review</button>
+                <button type="button" className="btn" style={TARGET} onClick={() => { setReview(null); setAsking(true); }}>Request a new review</button>
               ) : exportAvailable ? (
-                <button type="button" className="btn p" disabled={busy} onClick={() => void download()}>
+                <button type="button" className="btn p" style={TARGET} disabled={busy} onClick={() => void download()}>
                   Download approved bytes
                 </button>
               ) : review.effectiveStatus === "pending" ? (
                 <>
                   <p className="sm">Approved export unavailable while review is pending.</p>
-                  <button type="button" className="btn" disabled={busy} onClick={() => void checkExportApproval()}>
+                  <button type="button" className="btn" style={TARGET} disabled={busy} onClick={() => void checkExportApproval()}>
                     Check approval for export
                   </button>
                 </>
@@ -656,11 +946,66 @@ export function AuthorizedCashReview() {
       )}
       {run && !loadingRun && <CashReplayPanel runId={run.runId} receiptSha={run.receiptSha} />}
       {message && <p role="status" className="sm">{message}</p>}
+      </div>
     </section>
   );
 }
 
-function RevisionPanel({ run, onOpen }: { run: OpenRun; onOpen: (runId: string) => void }) {
+/** Help for the exact calculation version in the verified bytes. A new tab keeps unsent text; the link names no run or project. */
+function CashReferenceLink({ document }: { document: Record<string, unknown> }) {
+  const version = recordedNumericsVersion(document);
+  const href = cashReferenceHref(version);
+  if (!version) return <p className="sm">This result does not name its calculation version, so no reference is linked.</p>;
+  if (!href) return <p className="sm">No reference exists for calculation version {version}.</p>;
+  return (
+    <p className="sm">
+      <a href={href} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", ...TARGET }}>{cashReferenceLabel(version)}</a>
+    </p>
+  );
+}
+
+/** First date below zero and lowest dated balance, beside the closing cash, so a recovery at the end hides neither. */
+function TimingTiles({ run }: { run: OpenRun }) {
+  const timing = cashTiming(run.document);
+  const money = (minor: string) => formatMinor(minor, run.context.minorDigits, run.context.currency);
+  const below = timing.state === "read" ? timing.firstBelowZero : { state: "withheld" as const, reason: timing.reason };
+  return (
+    <>
+      <div className="kpi" data-testid="cash-first-below-zero">
+        <div className="kl">First date with a balance below zero · {run.context.currency}</div>
+        <div className="kv">{below.state === "withheld" ? "Unavailable" : below.first?.date ?? "None in this run"}</div>
+        <div className="ks">{below.state === "withheld" ? below.reason : below.first ? `Balance ${money(below.first.closingMinor)}` : "No recorded balance is below zero"}</div>
+      </div>
+      <div className="kpi" data-testid="cash-lowest">
+        <div className="kl">Lowest dated balance · {run.context.currency}</div>
+        <div className="kv">{timing.state === "read" ? money(timing.lowest.closingMinor) : "Unavailable"}</div>
+        <div className="ks">{timing.state === "read" ? `First reached on ${timing.lowest.date}` : timing.reason}</div>
+      </div>
+    </>
+  );
+}
+
+function TimingNotes({ run }: { run: OpenRun }) {
+  const timing = cashTiming(run.document);
+  if (timing.state !== "read") return null;
+  const threshold = (run.document.input as { thresholdMinor?: unknown } | undefined)?.thresholdMinor;
+  const other = typeof threshold === "string" && /^-?[1-9][0-9]*$/.test(threshold) ? threshold : null;
+  return (
+    <div className="col sm" data-testid="cash-timing-notes" style={{ gap: 6 }}>
+      <p>These dates cover this run only: {timing.startDate} up to, but not including, {timing.endExclusive}. A dated balance can fall inside a month.</p>
+      {timing.zeroOrBelow && (
+        <p>The producer records its first zero-cash date as {timing.zeroOrBelow}. That date includes cash of exactly zero.
+          {timing.zeroFirst ? " Cash is exactly zero on that date, and zero is not below zero." : ""}</p>
+      )}
+      {other && (
+        <p>This run also has a cash threshold of {formatMinor(other, run.context.minorDigits, run.context.currency)}. The date below that threshold answers a different question.{" "}
+          <a href="#shortfall-heading">When did cash first cross the threshold?</a></p>
+      )}
+    </div>
+  );
+}
+
+function RevisionPanel({ run, onOpen }: { run: OpenRun; onOpen: (runId: string, from: HTMLElement) => void }) {
   const revision = run.revision;
   return (
     <section className="card col" aria-labelledby="revision-heading" style={{ minWidth: 0 }}>
@@ -701,7 +1046,7 @@ function RevisionPanel({ run, onOpen }: { run: OpenRun; onOpen: (runId: string) 
             revision.recalculation.runId ? (
               <p className="sm">
                 A passed run at version {revision.recalculation.modelVersion} covers this change.{" "}
-                <button type="button" className="btn s wrap" onClick={() => onOpen(revision.recalculation!.runId!)}>
+                <button type="button" className="btn s wrap" style={TARGET} onClick={(event) => onOpen(revision.recalculation!.runId!, event.currentTarget)}>
                   Open recalculated run {revision.recalculation.runId}
                 </button>
               </p>
@@ -722,7 +1067,7 @@ function ShortfallPanel({ run }: { run: OpenRun }) {
   const explained = run.explained;
   return (
     <section className="card col" aria-labelledby="shortfall-heading" style={{ minWidth: 0 }}>
-      <h2 className="b" id="shortfall-heading">4 · When did cash first cross the threshold?</h2>
+      <h2 className="b" id="shortfall-heading" tabIndex={-1}>4 · When did cash first cross the threshold?</h2>
       {explained.state === "unavailable" ? (
         <StatePanel title="No explanation" tone="warning">{explained.reason}</StatePanel>
       ) : explained.state === "mismatch" ? (
@@ -769,8 +1114,8 @@ type Supporting =
   | { state: "unavailable"; reason: string };
 
 /** What an export of this exact result applies to, who can receive it, what it contains and what is not known. */
-function PrivacyPanel({ run, projectId, review }: { run: OpenRun; projectId: string; review: CashReview | null }) {
-  const answers = privacyAnswers({ projectId, run: run.record, receiptSha: run.receiptSha, text: run.text, document: run.document, review });
+function PrivacyPanel({ run, projectId, review, reviewsListed }: { run: OpenRun; projectId: string; review: CashReview | null; reviewsListed: number }) {
+  const answers = privacyAnswers({ projectId, run: run.record, receiptSha: run.receiptSha, text: run.text, document: run.document, review, reviewsListed });
   const body = run.record.manifest.body;
   const policyScope = body?.scope.tenantId && body.scope.projectId === projectId ? { tenantId: body.scope.tenantId, projectId } : null;
   const [supporting, setSupporting] = useState<Supporting>({ state: "idle" });
@@ -832,7 +1177,7 @@ function PrivacyPanel({ run, projectId, review }: { run: OpenRun; projectId: str
         ))}
       </ul>
       <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-        <button ref={opener} type="button" className="btn s" onClick={() => void inspect()} disabled={supporting.state === "loading"}>
+        <button ref={opener} type="button" className="btn s" style={TARGET} onClick={() => void inspect()} disabled={supporting.state === "loading"}>
           {supporting.state === "loading" ? "Reading supporting evidence…" : "Inspect supporting evidence"}
         </button>
       </div>
@@ -877,7 +1222,7 @@ function PrivacyPanel({ run, projectId, review }: { run: OpenRun; projectId: str
               </p>
             </>
           )}
-          <button type="button" className="btn s" onClick={() => { setSupporting({ state: "idle" }); opener.current?.focus(); }}>
+          <button type="button" className="btn s" style={TARGET} onClick={() => { setSupporting({ state: "idle" }); opener.current?.focus(); }}>
             Close evidence and return to the answers
           </button>
         </section>
