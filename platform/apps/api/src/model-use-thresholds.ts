@@ -63,7 +63,7 @@ export type Finding = { outcome: Exclude<Outcome, "within_thresholds">; reason: 
   limit?: string; operator?: string; unit?: string; sourceId?: string };
 /** Why a claim is suspended. An insufficient sample or an inconclusive interval is no evidence of a fault and suspends nothing. */
 export type Trigger = { kind: "labels_delayed" | "distribution_shift" | "revised_feed" | "stale_inputs" | "loss_limit_breached" | "deterioration"
-  | "evidence_expired" | "exception_expired" | "activation_inactive" | "manual"; detail: Record<string, unknown> };
+  | "evidence_expired" | "review_missed" | "exception_expired" | "activation_inactive" | "manual"; detail: Record<string, unknown> };
 
 export function compareDecimal(a: string, b: string): number {
   const scale = Math.max(...[a, b].map(value => value.split(".")[1]?.length ?? 0));

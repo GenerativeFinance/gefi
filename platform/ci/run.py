@@ -179,6 +179,7 @@ POSTGRES_LIVE_CASES = {
         "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
         "reinstates only after remediation, new evidence and a separate validator",
         "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
         "keeps two institutions that use the same build for different purposes apart",
         "settles races between suspension, reinstatement and release without losing either side",
         "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
