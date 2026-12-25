@@ -6,9 +6,9 @@
  * record in `evidence`; `certifications.test.mjs` enforces that, forbids "In progress", and
  * requires every row to cite #1254, the owner and counsel decision on certification wording.
  *
- * #1254 is open (no owner answer recorded on 14 Dec 2026; its default is due 29 Dec 2026). "Not
- * certified" is stated because no engagement, auditor, scope or report is recorded anywhere in the
- * repository, not because #1254 decided it. An answer changes only the entries below.
+ * The owner answered #1254 on 24 Dec 2026 and confirmed it on 25 Dec 2026: "Not certified" on every
+ * row until a dated engagement record is linked. Legal counsel has not reviewed that answer. The
+ * status itself rests on the repository: no engagement, auditor, scope or report is recorded.
  *
  * The former "GDPR · EU AI Act · Self-assessed alignment" card was removed: no dated self-assessment
  * reviewed by counsel is recorded, and #1254 question 4 keeps it off the page until one is linked.
@@ -18,8 +18,11 @@ export const CERTIFICATIONS_AS_OF = "14 Dec 2026";
 export const CERTIFICATION_DECISION = Object.freeze({
   issue: 1254,
   url: "https://github.com/GenerativeFinance/gefi/issues/1254",
-  /** Printed on /privacy as the state of the issue. "answered" once the owner confirms the answer on #1254. */
-  state: "open",
+  state: "answered",
+  answerUrl: "https://github.com/GenerativeFinance/gefi/issues/1254#issuecomment-8034925639",
+  answeredOn: "24 Dec 2026",
+  /** Turns true only when counsel's own review is recorded on #1254. */
+  counselReviewed: false,
 });
 
 export const CERTIFICATION_OWNER = "Company owner, with legal counsel";

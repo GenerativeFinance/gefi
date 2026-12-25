@@ -135,7 +135,7 @@ export default function PrivacyPage() {
 <section className="sec alt" id="security-status" aria-labelledby="sec">
 <div className="wrap">
 <h2 id="sec" className="h3">Security and certification status</h2>
-<p className="mu" style={{marginTop: "8px", maxWidth: "720px"}}>GeFi holds no security certification. No audit engagement, auditor or report is recorded for any of them. These rows are read from the certification list in <span className="mono">lib/site/certifications.ts</span>, as of {CERTIFICATIONS_AS_OF}; its owner is the {CERTIFICATION_OWNER.toLowerCase()}. Certification wording is an open decision (<a href={CERTIFICATION_DECISION.url}>issue #{CERTIFICATION_DECISION.issue}</a>).</p>
+<p className="mu" style={{marginTop: "8px", maxWidth: "720px"}}>GeFi holds no security certification. No audit engagement, auditor or report is recorded for any of them. These rows are read from the certification list in <span className="mono">lib/site/certifications.ts</span>, as of {CERTIFICATIONS_AS_OF}; its owner is the {CERTIFICATION_OWNER.toLowerCase()}. The company owner decided that every row reads “Not certified” until a dated engagement record is linked (<a href={CERTIFICATION_DECISION.answerUrl}>answer of {CERTIFICATION_DECISION.answeredOn}</a>).{CERTIFICATION_DECISION.counselReviewed ? null : " Legal counsel has not reviewed that decision."}</p>
 <h3 className="b" style={{fontSize: "17px", marginTop: "24px"}}>Check a claim</h3>
 <p className="sm mu" style={{marginTop: "4px"}}>Open a claim to see its record, what is missing, and wording you can copy.</p>
 <div className="card" style={{marginTop: "12px", paddingTop: "8px", paddingBottom: "8px"}}>
@@ -147,7 +147,7 @@ return (
 <dl className="privacy-answers sm">
 <div><dt>Record</dt><dd>{row.evidence ? <a href={row.evidence}>{row.note}</a> : row.note}</dd></div>
 <div><dt>Would need</dt><dd>{row.needs}</dd></div>
-<div><dt>Who decides the wording</dt><dd>{row.ownerRole}. <a href={CERTIFICATION_DECISION.url}>Issue #{row.decision}</a> is {CERTIFICATION_DECISION.state}.</dd></div>
+<div><dt>Who decides the wording</dt><dd>{row.ownerRole}. The owner <a href={CERTIFICATION_DECISION.answerUrl}>{CERTIFICATION_DECISION.state} issue #{row.decision}</a> on {CERTIFICATION_DECISION.answeredOn}.{CERTIFICATION_DECISION.counselReviewed ? null : " Counsel has not reviewed it."}</dd></div>
 <div><dt>As of</dt><dd>{row.asOf}</dd></div>
 </dl>
 {wording ? (

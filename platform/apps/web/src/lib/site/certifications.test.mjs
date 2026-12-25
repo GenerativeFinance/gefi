@@ -30,7 +30,9 @@ test("no row reads In progress, and any other status links a dated evidence reco
 
 test("every row cites #1254 and names its owner role and as-of date", () => {
   assert.equal(CERTIFICATION_DECISION.issue, 1254);
-  assert.notEqual(CERTIFICATION_DECISION.state, "answered", "update this test with the answer's link once #1254 is answered");
+  assert.equal(CERTIFICATION_DECISION.state, "answered");
+  assert.match(CERTIFICATION_DECISION.answerUrl, /\/issues\/1254#issuecomment-\d+$/, "the answer itself is linked");
+  assert.equal(CERTIFICATION_DECISION.answeredOn, "24 Dec 2026");
   for (const row of CERTIFICATIONS) {
     assert.equal(row.decision, 1254, row.name);
     assert.ok(row.ownerRole.length > 0, `${row.name}: owner role`);
@@ -74,14 +76,17 @@ test("the copyable wording is built from the row and never outruns its status", 
 test("each claim shows its status while closed, and its record, need, owner, decision and date when open", () => {
   const summary = securitySection.match(/<summary>.*<\/summary>/)[0];
   assert.ok(summary.includes("{row.name}") && summary.includes("{row.status}"));
-  for (const field of ["row.note", "row.needs", "row.ownerRole", "row.decision", "row.asOf", "CERTIFICATION_DECISION.url", "CERTIFICATION_DECISION.state"]) {
+  for (const field of ["row.note", "row.needs", "row.ownerRole", "row.decision", "row.asOf", "CERTIFICATION_DECISION.state", "CERTIFICATION_DECISION.answeredOn"]) {
     assert.ok(securitySection.includes(`{${field}}`), field);
   }
   assert.match(securitySection, /<CopyWording text=\{wording\} about=\{row\.name\}/);
   for (const row of CERTIFICATIONS) assert.ok(row.needs.length > 0, `${row.name}: what a record would need`);
-  assert.match(securitySection, /Certification wording is an open decision/);
-  // The rows print this after "Issue #1254 is": the issue's state only, not a claim that nobody has answered it.
-  assert.equal(CERTIFICATION_DECISION.state, "open");
+  assert.equal(securitySection.match(/href=\{CERTIFICATION_DECISION\.answerUrl\}/g).length, 2, "the intro and each row link the answer");
+  assert.doesNotMatch(securitySection, /open decision/);
+  // Counsel's review is outstanding. This fails if someone records it here without updating the page text.
+  assert.equal(CERTIFICATION_DECISION.counselReviewed, false);
+  assert.match(securitySection, /counselReviewed \? null : " Legal counsel has not reviewed that decision\."/);
+  assert.match(securitySection, /counselReviewed \? null : " Counsel has not reviewed it\."/);
 });
 
 test("the assurance report request stays unavailable, with its reason", () => {
