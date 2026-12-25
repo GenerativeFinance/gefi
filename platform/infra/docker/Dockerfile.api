@@ -7,13 +7,12 @@ COPY contracts ./contracts
 COPY apps/api ./apps/api
 RUN pnpm install --frozen-lockfile --prod --filter @gefi/api...
 
-# The runtime: the same Node.js binary on a current Debian, without npm, pnpm or any other installer.
-FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+# The runtime: the same Node.js binary on Debian's C and C++ libraries, without a shell, npm, pnpm or any other installer.
+FROM gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
-RUN groupadd --gid 1000 node && useradd --uid 1000 --gid node --create-home node
 COPY --from=build /app /app
 ENV NODE_ENV=production
-USER node
+USER 1000:1000
 WORKDIR /app/apps/api
 EXPOSE 8787
-CMD ["./node_modules/.bin/tsx", "src/serve.ts"]
+CMD ["node", "node_modules/tsx/dist/cli.mjs", "src/serve.ts"]

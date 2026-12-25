@@ -1,8 +1,21 @@
-FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+FROM python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS build
 WORKDIR /app
 COPY services/quant-engine/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall --yes pip
+# NumPy needs libffi through ctypes and the runtime image lacks it. Its Debian record comes too, so the inventory and scan see it.
+RUN set -eu; mkdir -p /runtime/var/lib/dpkg/status.d; package=libffi8; \
+    dpkg-query --listfiles "$package" | while read -r path; do if [ -L "$path" ] || [ -f "$path" ]; then cp --parents --no-dereference "$path" /runtime; fi; done; \
+    dpkg-query --status "$package" > "/runtime/var/lib/dpkg/status.d/$package"; \
+    cp "/var/lib/dpkg/info/$package:$(dpkg --print-architecture).md5sums" "/runtime/var/lib/dpkg/status.d/$package.md5sums"
+
+# The runtime: Python on Debian's C and C++ libraries, without a shell, a package manager, Kerberos, SQLite or
+# the other libraries of the Python image that this service does not use. The import below fails the build if one is missing.
+FROM gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a
+COPY --from=build /runtime/ /
+COPY --from=build /usr/local /usr/local
+WORKDIR /app
 COPY services/quant-engine/main.py .
 USER 10001:10001
+RUN ["python", "-c", "import ctypes, main, numpy, polars, pyarrow.parquet, ssl, zlib"]
 EXPOSE 8090
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8090"]

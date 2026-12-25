@@ -4,21 +4,25 @@ Every base image in `platform/infra/docker/` is written as `name:tag@sha256:<dig
 the digest; the tag is there for readers. `platform/ci/tests/test_image_pins.py` fails on any tag-only `FROM`
 or compose `image:`. It is collected by the existing `python-ci-tests` suite, so no CI file changes.
 
-## Pins (resolved 14 December 2026; Debian and Python on 24 December)
+## Pins (resolved 14 December 2026; Python for the calculation image on 24 December; the runtime base and quant on 25 December)
 
 | File | Tag | Digest (OCI image index) |
 |---|---|---|
 | `Dockerfile.api`, `Dockerfile.web` (build) | `node:24.22.3-bookworm-slim` | `sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530` |
 | `Dockerfile.calculation` | `python:3.12-slim-bookworm` | `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2` |
-| `Dockerfile.quant` | `python:3.12-slim-bookworm` | `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2` |
+| `Dockerfile.quant` (build) | `python:3.12-slim-trixie` | `sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76` |
 | `Dockerfile.verifier` (builder) | `rust:1.91.1-bookworm` | `sha256:c1e5f19e773b7878c3f7a805dd00a495e747acbdc76fb2337a4ebf0418896b33` |
-| `Dockerfile.api`, `Dockerfile.web`, `Dockerfile.verifier` (runtime) | `debian:bookworm-slim` | `sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c` |
+| `Dockerfile.api`, `Dockerfile.web`, `Dockerfile.quant`, `Dockerfile.verifier` (runtime) | `gcr.io/distroless/cc-debian13` | `sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a` |
 | `docker-compose.yml` | `postgres:16-alpine` | `sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6` |
 
 **The verifier builder.** It moves from the floating `rust:1-bookworm` to `rust:1.91.1-bookworm`. That is the version
 `platform/rust-toolchain.toml` states, so the builder is pinned at a stated Rust version, as #1286 asks.
 
 **The toolchain file.** The builder still does not copy `rust-toolchain.toml`. Moving it there stays with the native track.
+
+**The runtime base.** `gcr.io/distroless/cc-debian13` is Google's image of 13 Debian 13 packages: the C and C++ libraries, OpenSSL,
+certificates and time zones. It has no shell, package manager or Perl. It has no version tag, so the digest alone states which one it is.
+To look inside a running container, use `docker debug` or a second container in its namespaces; `docker exec ... sh` does not work.
 
 ## How each digest was verified
 
@@ -132,8 +136,29 @@ as above, on images built locally:
 | quant | 2 | 87 | 21 | 0 |
 | verifier | 1 | 11 | 10 | 0 |
 
-What is left has no fix from Debian, so it needs the owner's time-limited acceptance or a different base image. In quant, 68 of the
-high findings are Kerberos libraries that the Python image brings.
+What is left has no fix from Debian. In quant, 68 of the high findings are Kerberos libraries that the Python image brings.
+
+### After the change of runtime base, 25 December 2026
+
+Most of those findings were in packages that no service uses: Kerberos, SQLite, Perl, systemd, `dpkg` and the shell tools. All four
+images now run on the distroless base above, so the packages are absent, not ignored. Same scanner, database of 25 December, 19:14 UTC,
+images built locally:
+
+| Image | Critical | High | Severity not stated | Critical or high, with a fix |
+|---|---|---|---|---|
+| api | 0 | 1 | 0 | 0 |
+| web | 0 | 1 | 0 | 0 |
+| quant | 0 | 1 | 0 | 0 |
+| verifier | 0 | 1 | 0 | 0 |
+
+**The one advisory left is CVE-2026-146838 in `libc6`**, the C library, so changing packages cannot remove it. Debian lists it as affected,
+without a fix. The overflow is in converting text to the CP1255 character set, which only the `yi_US` locale uses. None of the four images
+has a `yi_US` locale, none sets one, and only C.UTF-8 text is converted, so no input to a service reaches the code. The scan still fails on
+it: accepting it for up to 90 days is the owner's decision (#1281), and nothing has been accepted.
+
+quant copies one Debian package beyond the base, `libffi8`, with its package record, so that the inventory and the scan both see it. Python
+modules that need the removed libraries (`sqlite3`, `lzma`, `bz2`, `curses`, `readline`, `dbm`) cannot be imported there. The service
+uses none of them, and the build imports the service once to prove that.
 
 The Debian and Python packages in each SBOM were compared with the scanner's own list and are the same. For Node, the scanner also
 lists GeFi's own workspace packages, which the SBOM holds as first-party components. The SBOM does not list what is compiled into a

@@ -12,7 +12,7 @@ regular files; they are listed in ``image-binding.json`` as excluded, not packag
 
 Components use the current inventory contract (``ComponentInventory``):
 - the image itself, a ``native_package`` that owns every file no Debian package lists;
-- each installed Debian package (``var/lib/dpkg/status``), embedded in the image, owning the files its
+- each installed Debian package (``var/lib/dpkg/status``, or ``status.d`` in a distroless image), embedded in the image, owning the files its
   ``var/lib/dpkg/info/<package>.list`` names, with ``usr/share/doc/<package>/copyright`` as its required
   license text when the image ships it. A listed file that a layer after the one that last wrote the dpkg status
   replaced keeps its package but is a finding, ``package_file_replaced_by_later_layer``, naming the layer's diff_id;
@@ -240,31 +240,39 @@ def flat_tar(files):
     return output.getvalue()
 
 
+DISTROLESS_RECORD = re.compile(r"var/lib/dpkg/status\.d/(?!.*\.md5sums$)[^/]+")
+
+
 def dpkg_packages(files, links=()):
-    """Installed packages from var/lib/dpkg/status, each with its listed regular files.
+    """Installed packages from var/lib/dpkg/status or, in a distroless image, var/lib/dpkg/status.d, each with its listed
+    regular files and the path of its record.
 
     Debian links /bin, /lib and /sbin into /usr, while some packages still list the old path. `links` names those links."""
     def located(line):
         path = canonical(line)
         return f"usr/{path}" if path not in files and path.partition("/")[0] in links else path
 
-    status = files.get("var/lib/dpkg/status")
-    if status is None:
-        return []
+    # A distroless image has one record for each package. It states no installation status and lists files as `<md5>  <path>`.
+    records = [path for path in sorted(files) if path == "var/lib/dpkg/status" or DISTROLESS_RECORD.fullmatch(path)]
     packages = []
-    for stanza in status.decode("utf-8", "replace").split("\n\n"):
+    for record, stanza in ((record, stanza) for record in records for stanza in files[record].decode("utf-8", "replace").split("\n\n")):
         fields, key = {}, None
         for line in stanza.splitlines():
             if line[:1] in (" ", "\t") and key:
                 continue
             key, _, value = line.partition(":")
             fields[key.strip()] = value.strip()
-        if not fields.get("Package") or fields.get("Status", "").split()[-1:] != ["installed"]:
+        single = record != "var/lib/dpkg/status"
+        if not fields.get("Package") or fields.get("Status", "installed" if single else "").split()[-1:] != ["installed"]:
             continue
         name, arch, version = fields["Package"], fields.get("Architecture", "all"), fields.get("Version", "")
-        listing = files.get(f"var/lib/dpkg/info/{name}:{arch}.list") or files.get(f"var/lib/dpkg/info/{name}.list") or b""
-        owned = sorted({located(line) for line in listing.decode("utf-8", "replace").splitlines() if line.strip() not in ("", "/.")} & set(files))
-        packages.append({"name": name, "architecture": arch, "version": version, "files": owned})
+        if single:
+            lines = [line.partition("  ")[2] for line in files.get(f"{record}.md5sums", b"").decode("utf-8", "replace").splitlines()]
+        else:
+            listing = files.get(f"var/lib/dpkg/info/{name}:{arch}.list") or files.get(f"var/lib/dpkg/info/{name}.list") or b""
+            lines = listing.decode("utf-8", "replace").splitlines()
+        owned = sorted({located(line) for line in lines if line.strip() not in ("", "/.")} & set(files))
+        packages.append({"name": name, "architecture": arch, "version": version, "files": owned, "record": record})
     return sorted(packages, key=lambda p: (p["name"], p["architecture"]))
 
 
@@ -640,7 +648,7 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
         # replaced one keeps the package's attribution but not its provenance, so the replacement is shown, never hidden.
         findings.extend({"component": identity, "reason": "package_file_replaced_by_later_layer", "path": path,
                          "diffId": bound["layers"][origins[path]]["diffId"]}
-                        for path in sorted(set(payload) | set(texts)) if origins[path] > origins["var/lib/dpkg/status"])
+                        for path in sorted(set(payload) | set(texts)) if origins[path] > origins[package["record"]])
         evidence.append({"componentId": identity, "name": package["name"], "version": package["version"],
                          "architecture": package["architecture"], "copyright": copyright_path if texts else None,
                          "copyrightLicenseNames": copyright_licenses(files[copyright_path]) if texts else [],

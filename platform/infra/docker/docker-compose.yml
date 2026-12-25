@@ -37,8 +37,7 @@ services:
       GEFI_MODE: demo
       ZK_VERIFIER_BIND: 0.0.0.0:8092
     healthcheck:
-      # bash alone, because curl and its libraries would be most of this image's vulnerability findings.
-      test: ["CMD", "timeout", "2", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8092 && printf 'GET /ready HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r _ status _ <&3 && [[ $$status == 200 ]]"]
+      test: ["CMD", "gefi-zk-verifier", "--health-check"]
       interval: 3s
       timeout: 3s
       retries: 20

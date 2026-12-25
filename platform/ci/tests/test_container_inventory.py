@@ -150,6 +150,19 @@ class RealLayerShapes(unittest.TestCase):
         self.assertEqual(inventory.dpkg_packages(files, ["lib"])[0]["files"], ["usr/lib/libold.so.1"])
         self.assertEqual(inventory.dpkg_packages(files)[0]["files"], [])
 
+    def test_a_distroless_image_names_its_packages_in_one_record_each(self):
+        status = b"Package: libone1\nSource: one\nVersion: 1.2-3\nArchitecture: amd64\nDescription: a library\n more text\n"
+        files = {"var/lib/dpkg/status.d/libone1": status,
+                 "var/lib/dpkg/status.d/libone1.md5sums": b"0" * 32 + b"  usr/lib/libone.so.1\n" + b"0" * 32 + b"  lib/two words\n"
+                                                          + b"0" * 32 + b"  usr/share/man/absent.gz\n",
+                 "var/lib/dpkg/status.d/libgone1": b"Package: libgone1\nStatus: deinstall ok config-files\nVersion: 1\nArchitecture: amd64\n",
+                 "usr/lib/libone.so.1": b"1", "usr/lib/two words": b"2", "usr/lib/unlisted.so": b"3"}
+        self.assertEqual(inventory.dpkg_packages(files, ["lib"]),
+                         [{"name": "libone1", "architecture": "amd64", "version": "1.2-3", "files": ["usr/lib/libone.so.1", "usr/lib/two words"],
+                           "record": "var/lib/dpkg/status.d/libone1"}])
+        # A package whose list of files is missing is still named: its component is then reported as having no files.
+        self.assertEqual(inventory.dpkg_packages({"var/lib/dpkg/status.d/libone1": status})[0]["files"], [])
+
     def test_a_lockfile_that_came_with_an_installed_package_is_not_this_images_lockfile(self):
         files = {"opt/node_modules/a/package.json": build_layout.package_json("a", "1.0.0"),
                  "opt/node_modules/a/package-lock.json": b'{"lockfileVersion": 1}'}
@@ -383,8 +396,9 @@ class QuantImage(unittest.TestCase):
         self.assertEqual(owner[f"{site}/fixture_web/__pycache__/__init__.cpython-312.pyc"], [ids["fixture-web"]])
         self.assertEqual(owner[f"{site}/fixture_unlicensed.py"], [ids["fixture-unlicensed"]])
         self.assertEqual(owner["usr/local/bin/python3.12"], [ids["quant-fixture"]])  # the CPython runtime stays with the image
-        for path in ("app/main.py", "app/requirements.txt"):  # verbatim COPYs of the context are first-party
-            self.assertEqual(owner[path], [ids["quant-fixture-first-party"]])
+        self.assertEqual(owner["app/main.py"], [ids["quant-fixture-first-party"]])  # a verbatim COPY of the context is first-party
+        # The same bytes as the context's file, but the Dockerfile's runtime stage does not copy it: nothing claims it as source.
+        self.assertEqual(owner["app/requirements.txt"], [ids["quant-fixture"]])
         web = next(c for c in declared["components"] if c["name"] == "fixture-web")
         self.assertEqual(web["requiredTexts"], [{"path": f"{build_layout.WEB_INFO}/licenses/LICENSE", "role": "license",
                                                  "sha256": hashlib.sha256(build_layout.WEB_LICENSE).hexdigest()}])
@@ -1028,12 +1042,12 @@ def dockerfile_facts(text):
     body = "\n".join(lines)
     bases = [line.split()[1] for line in lines if line.upper().startswith("FROM ")]
     runtime = bases[-1]
-    contents = {"dpkg"} if ("bookworm" in runtime or runtime.startswith("debian:")) else set()
+    contents = {"dpkg"} if re.search("bookworm|^debian:|/distroless/[a-z]+-debian", runtime) else set()
     contents |= {"python"} if re.search(r"\bpip install\b", body) else set()
     contents |= {"node"} if re.search(r"\b(?:pnpm|npm) install\b", body) else set()
     contents |= {"first_party_source"} if inventory.dockerfile_copies(text) else set()
     contents |= {"rust_binary"} if re.search(r"\bcargo build\b", body) else set()
-    contents |= {"python_runtime"} if runtime.startswith("python:") else set()
+    contents |= {"python_runtime"} if runtime.startswith("python:") or bases[0].startswith("python:") and re.search(r"^COPY --from=\S+ /usr/local /usr/local$", body, re.M) else set()
     contents |= {"node_runtime"} if runtime.startswith("node:") or re.search(r"^COPY --from=\S+ /usr/local/bin/node ", body, re.M) else set()
     return {"bases": bases, "digestPinnedBases": all("@sha256:" in base for base in bases), "contents": sorted(contents),
             "copiesRustToolchain": "rust-toolchain.toml" in body}

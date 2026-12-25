@@ -96,10 +96,14 @@ def main() -> int:
         assert ready["productionReady"] is False
         assert all(value == "ready" for value in ready["dependencies"].values())
         assert wait_ready(web)["service"] == "gefi-web"
-        command("runtime-versions", compose + ["exec", "-T", "api", "sh", "-c", "node --version"])
-        for service in ("api", "web"):
-            command(f"no-package-manager-{service}", compose + ["exec", "-T", service, "sh", "-c",
-                    "for tool in npm npx pnpm yarn corepack; do ! command -v $tool || exit 1; done; test ! -e /usr/local/lib/node_modules"])
+        command("runtime-versions", compose + ["exec", "-T", "api", "node", "--version"])
+        # Each runtime image holds only what its service runs. The interpreter it has looks for the rest.
+        extra = ["sh", "bash", "dash", "busybox", "apt", "apt-get", "dpkg", "perl", "curl", "npm", "npx", "pnpm", "yarn", "corepack", "pip", "pip3"]
+        looks = {"node": "const fs=require('fs'),p=require('path');const f=%s.filter(t=>process.env.PATH.split(':').some(d=>fs.existsSync(p.join(d,t))));if(f.length||fs.existsSync('/usr/local/lib/node_modules'))throw Error('found '+f)",
+                 "python": "import importlib.util,shutil,sys; f=[t for t in %s if shutil.which(t)]+[m for m in ('pip',) if importlib.util.find_spec(m)]; sys.exit('found '+str(f) if f else 0)"}
+        for service, interpreter in (("api", "node"), ("web", "node"), ("quant", "python")):
+            command(f"no-shell-or-installer-{service}", compose + ["exec", "-T", service, interpreter, "-e" if interpreter == "node" else "-c",
+                                                                      looks[interpreter] % json.dumps(extra)])
         command("container-dns-and-quant", compose + ["exec", "-T", "api", "node", "-e", """
           (async()=>{
             const q=await fetch('http://quant:8090/v1/models/demo/calculations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({modelId:'demo',scenarioId:'base',assumptions:[{key:'cash_on_hand',value:1000000,unit:'currency'},{key:'monthly_burn',value:100000,unit:'currency'},{key:'monthly_revenue',value:50000,unit:'currency'}]})});
