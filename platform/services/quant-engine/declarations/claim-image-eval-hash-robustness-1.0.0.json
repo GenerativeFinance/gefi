@@ -1,0 +1,863 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-claim-fraud-vision",
+  "experimentId": "GF-M12",
+  "issue": 125,
+  "producer": {
+    "version": "claim-image-eval-1.0.0",
+    "modelVersionId": "claim-image-eval-1_0_0",
+    "module": "gefi_quant.claim_image_eval",
+    "entry": "gefi_quant.claim_image_eval.evaluate_hash_robustness",
+    "path": "services/quant-engine/gefi_quant/claim_image_eval.py",
+    "sha256": "b42adb170f9aa73d728e84e8d8bd3404858bbd5c46dc88ee1af7d38014c32e3f",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/claim_anomaly.py",
+        "sha256": "6298bafdb39775c26bf2f50f7e5399d8cee17a5d132ffa51ef68692476d71101"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "operationScope": "external_perceptual_hash_retention_under_declared_edits",
+  "units": {
+    "hammingDistance": "differing bits between two hashes of hashBits length",
+    "nearDuplicateThreshold": "differing bits, 0 to hashBits/4",
+    "perceptualHash": "lowercase hex string of hashBits/4 characters",
+    "rates": "exact {numerator, denominator} ratios, including the mean distance"
+  },
+  "horizon": {
+    "scope": "One set of 1 to 2000 originals and 1 to 10000 variants per call. No dates are read, so the result has no information cutoff."
+  },
+  "rounding": "None. Every rate and mean is an exact ratio.",
+  "missingValues": {
+    "hash": "A null original or variant hash is an abstention. It is counted and left out of the rates.",
+    "rates": "A rate or distance over no evaluated variant is null. Empty groups are listed."
+  },
+  "refusals": {
+    "typed": "Invalid input raises a NumericalError with a code and a field. errors.codes lists every code this entry can raise.",
+    "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no metric. The other input fields are not validated in that case.",
+    "names": "inputSchema requires originalId and perturbationType to be ids. The producer raises an untyped TypeError when either is a list or an object."
+  },
+  "permittedUse": [
+    "Measure how often supplied hashes of edited images stay within the declared near-duplicate threshold, for a reviewer of that hash, on synthetic or permitted research images."
+  ],
+  "prohibitedUses": [
+    "Reporting the retention rate as duplicate-detection precision or recall. Distinct images are not compared.",
+    "Denying a claim, finding fraud or scoring a claimant on the result.",
+    "Choosing an operating threshold, or accepting a model or hash for use, on these figures. No acceptance threshold is registered.",
+    "Use on real claims, images or claimant data without separate authorization."
+  ],
+  "limitations": [
+    "Regions, region pairing and perceptual hashes are caller-supplied; no image is decoded, no hash or region is computed and no localisation or vision model is run here.",
+    "A predicted region is a place to look, not a proven explanation of any model decision.",
+    "Hash retention measures robustness to the declared perturbations only; the false-match rate between distinct images needs labelled negative pairs and is not computed here.",
+    "Perturbation types, categories and image-quality buckets are caller-declared; no perturbation is generated and no image is graded.",
+    "Abstentions are excluded, which can bias every metric.",
+    "The producer raises an untyped TypeError when originalId or perturbationType is a list or an object. inputSchema refuses both.",
+    "This version does not state a decisionAuthority for this entry. claim-image-eval-1.1.0 adds that field and is a separate version that this declaration does not cover."
+  ],
+  "errors": {
+    "codes": {
+      "ASSURANCE_POLICY": "requestedAssurance is not an allowed value.",
+      "BUCKET_COUNT": "A bucket list does not have 1 to 50 entries.",
+      "DUPLICATE_BUCKET": "A bucket is declared twice.",
+      "DUPLICATE_ORIGINAL_ID": "Two originals have the same id.",
+      "DUPLICATE_PERTURBATION": "A perturbation type is declared twice.",
+      "DUPLICATE_VARIANT_ID": "Two variants have the same id.",
+      "INPUT_FIELDS": "An object is missing a field, has an unknown field, or is not an object.",
+      "INVALID_HASH": "A hash is not a lowercase hex string of hashBits/4 characters.",
+      "INVALID_HASH_BITS": "hashBits is not 64, 128 or 256.",
+      "INVALID_ID": "An id is not 1 to 128 letters, digits or _ . : - characters.",
+      "INVALID_INTEGER": "An integer setting has the wrong type or is out of range.",
+      "INVALID_JSON_INPUT": "The input holds a value JSON cannot represent, such as NaN.",
+      "INVALID_PERTURBATION_CATEGORY": "A category is not compression, legitimate_edit or crop.",
+      "ORIGINAL_COUNT": "originals does not have 1 to 2000 records.",
+      "PERTURBATION_COUNT": "perturbationTypes does not have 1 to 50 entries.",
+      "UNKNOWN_BUCKET": "A record names an undeclared bucket.",
+      "UNKNOWN_ORIGINAL": "A variant names an original that is not listed.",
+      "UNKNOWN_PERTURBATION": "A variant names an undeclared perturbation type.",
+      "VARIANT_COUNT": "variants does not have 1 to 10000 records."
+    }
+  },
+  "evidence": {
+    "productAvailability": "planned",
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_claim_image_eval.py",
+      "evaluation/tests/test_evaluator_declarations_a.py"
+    ],
+    "declarationExample": {
+      "path": "services/quant-engine/declarations/claim-image-eval-hash-robustness-1.0.0-example.json",
+      "sha256": "d775c31f3090d53cd7b4b9a2d8a3f193ce5dbe7f12d80ff6f1a3fe6a2c59c08f",
+      "data": "synthetic",
+      "derivation": "The four usable distances are 0, 2, 8 and 4 bits. Three are at or below the threshold of 4, one is 0, and the mean is 14/4. V5 has no variant hash and O3 has no original hash."
+    },
+    "claimImageReuseStudy": {
+      "protocol": {
+        "path": "evaluation/protocols/gfm12-claim-image-reuse-v1.json",
+        "sha256": "c220f48df659e25774a07aaaa1efda8e83e34e81713a74b3128a09051ee032b9"
+      },
+      "finalAttempt": {
+        "path": "evaluation/results/gfm12-claim-image-reuse/final-attempt-1.json",
+        "sha256": "0fbf184795dc550e7b68b9382af56452ec88a88c5c79be5a3f8a425320ea7fca",
+        "recordedStatus": "failed"
+      },
+      "relation": "Measured claim-anomaly-1.0.0 only. It did not run this module."
+    },
+    "developmentTrace": {
+      "protocol": {
+        "path": "evaluation/protocols/gfm12-development-trace-v1.json",
+        "sha256": "35e784167bdaaff21491e03268cdd1f84e8e207acb53ec24493a0c52cfb01a34"
+      },
+      "receipts": [
+        {
+          "path": "evaluation/results/gfm12-development-trace/attempt-1/receipt.json",
+          "sha256": "137b7f138b0d42956cd8b36234e383988668a6de38215acd2f9e9dce6b005e3e",
+          "recordedStatus": "passed"
+        },
+        {
+          "path": "evaluation/results/gfm12-development-trace/attempt-2/receipt.json",
+          "sha256": "fcfb4f2e9ba483947f1af9570d872ed99769912157f1fffc9550223b9bf0af56",
+          "recordedStatus": "passed"
+        }
+      ],
+      "relation": "The trace measured claim-anomaly-1.0.0. Its receipts also record the 12 unit tests of test_claim_image_eval.py passing on these producer bytes. That is a conformance check, not an evaluation result."
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "originals",
+      "variants",
+      "perturbationTypes",
+      "imageQualityBuckets",
+      "hashBits",
+      "nearDuplicateThreshold",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "originals": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "perceptualHash",
+            "imageQuality"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "perceptualHash": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-f]{16}|[0-9a-f]{32}|[0-9a-f]{64})$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "imageQuality": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      },
+      "variants": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "originalId",
+            "perturbationType",
+            "perceptualHash"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "originalId": {
+              "$ref": "#/$defs/id"
+            },
+            "perturbationType": {
+              "$ref": "#/$defs/id"
+            },
+            "perceptualHash": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-f]{16}|[0-9a-f]{32}|[0-9a-f]{64})$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "perturbationTypes": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "category"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "category": {
+              "enum": [
+                "compression",
+                "legitimate_edit",
+                "crop"
+              ]
+            }
+          }
+        }
+      },
+      "imageQualityBuckets": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "$ref": "#/$defs/id"
+        },
+        "uniqueItems": true
+      },
+      "hashBits": {
+        "enum": [
+          64,
+          128,
+          256
+        ]
+      },
+      "nearDuplicateThreshold": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 64
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "group": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variants",
+          "abstentions",
+          "evaluated",
+          "retained",
+          "retentionRate",
+          "baselineRetained",
+          "baselineRetentionRate",
+          "minDistance",
+          "maxDistance",
+          "meanDistance"
+        ],
+        "properties": {
+          "variants": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "abstentions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "evaluated": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "retained": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "retentionRate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "baselineRetained": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "baselineRetentionRate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minDistance": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxDistance": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meanDistance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "rate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "hashSource",
+          "perturbationGeneration",
+          "thresholdSource",
+          "sharedViewPolicy",
+          "notComputed",
+          "thresholds",
+          "limitations",
+          "notClaimed",
+          "hashBits",
+          "nearDuplicateThreshold",
+          "abstentions",
+          "pooled",
+          "byPerturbationType",
+          "byCategory",
+          "byImageQuality",
+          "byTypeAndQuality",
+          "variants"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M12"
+          },
+          "modelVersion": {
+            "const": "claim-image-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "region": "normalised image coordinates [x0, y0, x1, y1] (decimal strings) in [0, 1], x0 < x1, y0 < y1",
+              "iou": "intersection area / union area of two regions, exact {numerator, denominator}",
+              "hammingDistance": "differing bits between equal-length hex perceptual hashes (integer)",
+              "timestamps": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ",
+              "rates": "exact {numerator, denominator}; null when the denominator is zero"
+            }
+          },
+          "rules": {
+            "const": {
+              "distance": "d = popcount(original_hash xor variant_hash) using slice-1 claim-anomaly hash parsing",
+              "retention": "match retained iff d <= nearDuplicateThreshold (slice-1 threshold, caller-declared in [0, hashBits/4]); retentionRate = retained / evaluated",
+              "baseline": "exact_hash_baseline: retained iff d == 0 (slice-1 evaluate_screening baseline)",
+              "abstention": "original or variant hash null -> abstention (original_hash_missing, variant_hash_missing, both_hashes_missing); counted and excluded",
+              "strata": "variants grouped by declared perturbation type, its declared category (compression, legitimate_edit, crop), the original image-quality bucket, and type x quality; empty groups listed",
+              "distanceSummary": "min, max and exact mean of d over evaluated variants; null when none",
+              "ordering": "variants by id; groups by declared id order (sorted)"
+            }
+          },
+          "hashSource": {
+            "const": "caller_supplied_not_computed_here"
+          },
+          "perturbationGeneration": {
+            "const": "not_performed"
+          },
+          "thresholdSource": {
+            "const": "claim-anomaly-1.0.0 nearDuplicateThreshold"
+          },
+          "sharedViewPolicy": {
+            "const": "raw hashes omitted; original and variant ids retained for provenance"
+          },
+          "notComputed": {
+            "const": {
+              "falseMatchRate": "requires labelled distinct-image (negative) pairs"
+            }
+          },
+          "thresholds": {
+            "const": "slice-1 threshold reused as declared; no acceptance threshold is declared or selected here"
+          },
+          "limitations": {
+            "const": [
+              "Regions, region pairing and perceptual hashes are caller-supplied; no image is decoded, no hash or region is computed and no localisation or vision model is run here.",
+              "A predicted region is a place to look, not a proven explanation of any model decision.",
+              "Hash retention measures robustness to the declared perturbations only; the false-match rate between distinct images needs labelled negative pairs and is not computed here.",
+              "Perturbation types, categories and image-quality buckets are caller-declared; no perturbation is generated and no image is graded.",
+              "Abstentions are excluded, which can bias every metric."
+            ]
+          },
+          "notClaimed": {
+            "const": "no fraud determination, no manipulation detection, no trained vision or localisation model, no threshold selection, no calibrated probability, no predictive utility; experiment GF-M12 is not_run"
+          },
+          "hashBits": {
+            "enum": [
+              64,
+              128,
+              256
+            ]
+          },
+          "nearDuplicateThreshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "abstentions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "original_hash_missing",
+              "variant_hash_missing",
+              "both_hashes_missing"
+            ],
+            "properties": {
+              "original_hash_missing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "variant_hash_missing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "both_hashes_missing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            }
+          },
+          "pooled": {
+            "$ref": "#/$defs/group"
+          },
+          "byPerturbationType": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "category",
+                "variants",
+                "abstentions",
+                "evaluated",
+                "retained",
+                "retentionRate",
+                "baselineRetained",
+                "baselineRetentionRate",
+                "minDistance",
+                "maxDistance",
+                "meanDistance"
+              ],
+              "properties": {
+                "category": {
+                  "enum": [
+                    "compression",
+                    "legitimate_edit",
+                    "crop"
+                  ]
+                },
+                "variants": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "abstentions": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "evaluated": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "retained": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "retentionRate": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/rate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "baselineRetained": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "baselineRetentionRate": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/rate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minDistance": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 256
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxDistance": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 256
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "meanDistance": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/rate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "byCategory": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "compression",
+              "legitimate_edit",
+              "crop"
+            ],
+            "properties": {
+              "compression": {
+                "$ref": "#/$defs/group"
+              },
+              "legitimate_edit": {
+                "$ref": "#/$defs/group"
+              },
+              "crop": {
+                "$ref": "#/$defs/group"
+              }
+            }
+          },
+          "byImageQuality": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/group"
+            }
+          },
+          "byTypeAndQuality": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 50,
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/group"
+              }
+            }
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10000,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "originalId",
+                    "perturbationType",
+                    "category",
+                    "imageQuality",
+                    "status",
+                    "abstention"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "originalId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "perturbationType": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "category": {
+                      "enum": [
+                        "compression",
+                        "legitimate_edit",
+                        "crop"
+                      ]
+                    },
+                    "imageQuality": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "abstained"
+                    },
+                    "abstention": {
+                      "enum": [
+                        "original_hash_missing",
+                        "variant_hash_missing",
+                        "both_hashes_missing"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "originalId",
+                    "perturbationType",
+                    "category",
+                    "imageQuality",
+                    "status",
+                    "hammingDistance",
+                    "retained"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "originalId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "perturbationType": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "category": {
+                      "enum": [
+                        "compression",
+                        "legitimate_edit",
+                        "crop"
+                      ]
+                    },
+                    "imageQuality": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "status": {
+                      "const": "evaluated"
+                    },
+                    "hammingDistance": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 256
+                    },
+                    "retained": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M12"
+          },
+          "modelVersion": {
+            "const": "claim-image-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

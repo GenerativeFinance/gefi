@@ -1,0 +1,262 @@
+{
+  "entry": "gefi_quant.macro_observed_releases.nowcast_observed_calendar",
+  "scope": "Fictional releases, all published in or after their reference month and in the target geography. The same bridge inside the release calendar.",
+  "input": {
+    "calendarVersion": "macro-release-calendar-2.0.0",
+    "nowcast": {
+      "target": {
+        "id": "gdp",
+        "kind": "gdp_growth",
+        "geography": "US",
+        "transform": "qoq_saar",
+        "annualisationFactor": 4,
+        "compounding": "compound",
+        "unit": "percent"
+      },
+      "indicators": [
+        {
+          "id": "ism",
+          "geography": "US",
+          "frequency": "monthly",
+          "transform": "level"
+        }
+      ],
+      "releases": [
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-01",
+          "value": "1",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-02",
+          "value": "1",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-03",
+          "value": "1",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "gdp",
+          "geography": "US",
+          "period": "2023Q1",
+          "value": "3",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-04",
+          "value": "2",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-05",
+          "value": "2",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-06",
+          "value": "2",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "gdp",
+          "geography": "US",
+          "period": "2023Q2",
+          "value": "5",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-07",
+          "value": "3",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-08",
+          "value": "3",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-09",
+          "value": "3",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "gdp",
+          "geography": "US",
+          "period": "2023Q3",
+          "value": "8",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-10",
+          "value": "4",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-11",
+          "value": "4",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2023-12",
+          "value": "4",
+          "publishedAt": "2024-01-15T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "gdp",
+          "geography": "US",
+          "period": "2023Q4",
+          "value": "9",
+          "publishedAt": "2024-01-30T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "gdp",
+          "geography": "US",
+          "period": "2023Q4",
+          "value": "11",
+          "publishedAt": "2024-03-01T00:00:00Z",
+          "vintage": 2
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2024-01",
+          "value": "5",
+          "publishedAt": "2024-01-20T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2024-02",
+          "value": "6",
+          "publishedAt": "2024-02-10T00:00:00Z",
+          "vintage": 1
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2024-02",
+          "value": "7",
+          "publishedAt": "2024-03-10T00:00:00Z",
+          "vintage": 2
+        },
+        {
+          "seriesId": "ism",
+          "geography": "US",
+          "period": "2024-03",
+          "value": "9",
+          "publishedAt": "2024-04-10T00:00:00Z",
+          "vintage": 1
+        }
+      ],
+      "origin": "2024-02-15T00:00:00Z",
+      "previousOrigin": null,
+      "targetPeriod": "2024Q1",
+      "trainingPeriods": [
+        "2023Q1",
+        "2023Q2",
+        "2023Q3",
+        "2023Q4"
+      ],
+      "intervalLevel": "0.8",
+      "requestedAssurance": "none"
+    }
+  },
+  "output": {
+    "calendarVersion": "macro-release-calendar-2.0.0",
+    "forecast": {
+      "model": "GF-M01",
+      "modelVersion": "macro-nowcast-2.0.0",
+      "configurationSha256": "18ea24d93459c534b6a55761ecf6c72b21249de916bdab8905467c65d0899689",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "sourceIdentityStatus": "caller_declared_not_registry_verified",
+      "computationStatus": "completed",
+      "unavailableReason": null,
+      "target": {
+        "id": "gdp",
+        "kind": "gdp_growth",
+        "geography": "US",
+        "period": "2024Q1",
+        "transform": "qoq_saar",
+        "unit": "percent"
+      },
+      "origin": "2024-02-15T00:00:00Z",
+      "targetAlreadyReleasedAtOrigin": false,
+      "horizon": {
+        "indicatorMonthsAvailable": {
+          "ism": 2
+        }
+      },
+      "estimate": "12.550000000000",
+      "interval": {
+        "level": "0.800000000000",
+        "lower": "11.850000000000",
+        "upper": "13.250000000000",
+        "method": "in-sample absolute-residual order statistic; not a coverage guarantee"
+      },
+      "benchmark": {
+        "id": "last_release",
+        "value": "9.000000000000"
+      },
+      "coefficients": {
+        "intercept": "1.000000000000",
+        "ism": "2.100000000000"
+      },
+      "informationSet": {
+        "observationsUsed": 18,
+        "laterPublicationsIgnored": 3,
+        "trainingRows": 4,
+        "trainingPeriodsExcluded": []
+      },
+      "news": null,
+      "limitations": [
+        "bridge regression on frozen vintages only",
+        "no dynamic-factor model",
+        "not investment advice or a policy forecast"
+      ]
+    }
+  }
+}

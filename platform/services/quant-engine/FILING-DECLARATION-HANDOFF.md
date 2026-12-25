@@ -87,3 +87,17 @@ probabilities stay null, calibration `unavailable_unscored_lexicon`, experiment
 training-corpus or production-availability claim is substantiated by this PR.
 Authorized shared execution/result envelopes, owner-approved corpus/evaluation
 and supported result UI remain prerequisites; #116 stays open.
+
+## Probability calibration check (`sentiment-calibration-1.0.0`)
+
+`gefi_quant.sentiment_calibration.evaluate_sentiment_calibration` checks declared class probabilities against held-out reviewer labels. It runs no classifier. The lexicon above still has no probabilities, and its calibration stays unavailable.
+
+The caller supplies documents with publication times, labelled training passages, and holdout passages with one probability for each of `negative`, `neutral` and `positive`. The result has the Brier score, the reliability of each class in the declared bins, and the calibration error. The same figures are given for a baseline that always forecasts the training class shares. All values are exact fractions.
+
+- **Time:** the classifier freeze, the registration of bins and limits, and every training publication and label must be before `holdoutStart`. Holdout publications and labels must not be after `evaluationCutoff`. A breach is refused.
+- **Separation:** an issuer, a document or an identical text on both sides is refused. Remove near duplicates first with `near_duplicate_split`.
+- **Left out of the score:** missing, ambiguous and disputed labels and missing probabilities. Each passage is listed with its reasons, and nothing is imputed.
+- **Counts:** passages of one filing are not independent, so scored passages, documents and issuers are shown together.
+- **Verdict:** `inconclusive` below any declared minimum. Otherwise `passed` needs every class within the calibration limit and a Brier score better than the baseline by more than the declared margin.
+
+A `passed` verdict describes agreement with the supplied labels. It is not a GF-M03 result and says nothing about returns. The worked example has four scored passages and is `inconclusive`. GF-M03 stays `not_run`: there is still no permitted corpus, reviewer agreement measure or registered classifier.

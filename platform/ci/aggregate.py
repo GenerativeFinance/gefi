@@ -29,6 +29,7 @@ MEASURED = {
                 "python-valuation-model-tests", "python-study-execution-declaration-tests",
                 "python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests",
                 "python-s11-version-declaration-tests",
+                "python-tax-residency-110-declaration-tests",
                 "python-gfm12-decision-authority-declaration-tests", "python-vol-arb-width-declaration-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},

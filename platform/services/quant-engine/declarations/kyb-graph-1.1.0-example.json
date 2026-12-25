@@ -1,6 +1,6 @@
 {
   "description": "Fictional synthetic KYB file (no real company or person). Two subject records share one registry identifier after normalisation (\"100-1\" -> \"1001\") and merge; Hold Co holds 0.6 of the subject on two consistent filings; Ann holds 0.5 of Hold Co and has a control edge into the subject; Bo holds 0.4 directly. Hold Co Partners is a review-band name match kept apart. The record for Cy and the edge giving Cy 0.5 of Hold Co are observed after the cutoff and withheld, so half of Hold Co stays unattributed.",
-  "entry": "gefi_quant.kyb_graph.analyse_kyb_graph",
+  "entry": "gefi_quant.kyb_graph_110.analyse_kyb_graph",
   "handDerivation": [
     "Names: \"Hold Co Ltd\" -> {hold, co}; \"Hold Co Partners\" -> {hold, co, partners}; Jaccard 2/3 lies in [0.5, 0.8): review, not merged.",
     "Identifiers: \"100-1\" and \"1001\" in reg-xa both normalise to \"1001\": merge by registry_identifier_equal, entity r-sub-a.",

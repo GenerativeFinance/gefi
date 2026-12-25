@@ -99,3 +99,19 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declarations (#126)
+
+`declarations/trade-doc-bundle-1.0.0.json` declares `check_bundle`, and `declarations/trade-doc-bundle-confidence-1.0.0.json` declares `check_bundle_with_extraction_confidence`. The producer is unchanged. The output schemas tie `bundleStatus` to the issue count, the findings and the review queue, so a bundle with open items cannot be reported as clean.
+
+Known defect: a list or object in place of a field name, or of a document id inside a party check, raises an untyped `TypeError`. The declared input schemas reject those inputs. A fix needs a new version, because `trade-document-review-1.0.0` pins this file.
+
+`evaluate_page_integrity` and `measure_latency` are not declared. No study is registered for these versions.
+
+## Version 1.1.0 and the evaluator (#126)
+
+`gefi_quant.trade_doc_110` holds `trade-doc-bundle-1.1.0` (`check_bundle`), `trade-doc-bundle-confidence-1.1.0` (`check_bundle_with_extraction_confidence`) and `trade-doc-page-integrity-evaluation-1.0.0` (`evaluate_page_integrity`). The 1.0.0 producer is unchanged, because retained results and `trade-document-review-1.0.0` pin its bytes.
+
+A list or object in place of a field name, or of a document id in a party check, is now refused with `UNKNOWN_FIELD`, `UNKNOWN_DOCUMENT` or `NOT_PARTY_FIELD`. Malformed evaluator labels get `LABEL_UNKNOWN_DOCUMENT` or `INVALID_LABEL`. Every other result is the 1.0.0 one.
+
+`measure_latency` stays undeclared. Its output is a wall-clock measurement of one machine, so no worked example of it can be replayed.

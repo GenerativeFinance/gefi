@@ -1,0 +1,1052 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-fund-cash-flow-modeler",
+  "experimentId": "GF-M39",
+  "issue": 151,
+  "producer": {
+    "version": "fund-cash-stress-1.0.0",
+    "modelVersionId": "fund-cash-stress-1_0_0",
+    "module": "gefi_quant.fund_cash_stress",
+    "entry": "gefi_quant.fund_cash_stress.fund_cash_reconciliation",
+    "path": "services/quant-engine/gefi_quant/fund_cash_stress.py",
+    "sha256": "db693d57128f963d5b492326332ceac217856c881b8ee2945de7981faf0f6a7b",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fund_cash.py",
+        "sha256": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fund_cash_scenarios.py",
+        "sha256": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/waterfall.py",
+        "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "units": {
+    "money": "integer minor units of base.currency as decimal strings",
+    "fulfillment": "parts per million of each requested call",
+    "residual": "absolute integer minor units summed over rows"
+  },
+  "horizon": "One plan of 1 to 120 periods with 1 to 100 LPs.",
+  "rounding": "Paid calls round half to even at parts per million, as fund-cash-1.0.0 does. Residuals are exact integers.",
+  "refusals": {
+    "typed": "Input that inputSchema accepts gives a result or one of the codes listed in errors. Check inputSchema first: some values it rejects, such as a list in place of an id, stop the producer with an untyped Python error.",
+    "assurance": "requestedAssurance proof_required returns a blocked result."
+  },
+  "missingValues": {
+    "plan": "Every plan field is required. A plan whose periods or LPs do not line up with the config is refused with PLAN_STRUCTURE.",
+    "mismatch": "A mismatch is reported as a failed check, not raised."
+  },
+  "permittedUse": [
+    "Check that a fund-cash-1.0.0 output agrees with its config, on synthetic or permitted plans."
+  ],
+  "prohibitedUses": [
+    "Treating passed as an audit opinion or as proof that the plan is unchanged.",
+    "Issuing capital calls or distribution notices.",
+    "Use on real fund or LP records without separate authorization."
+  ],
+  "limitations": [
+    "passed covers only the nine listed checks.",
+    "These plan fields are not checked: currency, minorDigits, endExclusive, fundingGapMinor, computationStatus, the ending totals and the residual fields. A plan with a wrong funding gap can pass.",
+    "Calls, distributions and recallable amounts are checked in total, not per LP. A plan that moves a call from one LP to another can pass if the other rows agree.",
+    "The config is validated, but its assumptions are not. The check says nothing about whether the plan will happen.",
+    "The version string fund-cash-stress-1.0.0 also covers fund_cash_stress. This declaration covers fund_cash_reconciliation only."
+  ],
+  "errors": {
+    "representation": "Raised NumericalError(code, field). It is a refusal, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY instead of a result.",
+    "modelCodes": [
+      "PLAN_STRUCTURE"
+    ],
+    "innerProducerCodes": [
+      "ALLOCATION_CONSERVATION",
+      "AMOUNT_RANGE",
+      "ASSURANCE_POLICY",
+      "CALL_CAPACITY_EXCEEDED",
+      "DATE_ORDER",
+      "DUPLICATE_LP",
+      "FUND_POLICY",
+      "FX_REQUIRED",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_DENOMINATOR",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT",
+      "INVESTMENT_PERIOD_EXCEEDED",
+      "LEDGER_ID",
+      "LP_LIMIT",
+      "NEGATIVE_DOMAIN",
+      "NO_ALLOCATION_CAPACITY",
+      "PERIOD_BOUNDARY",
+      "PERIOD_LIMIT",
+      "POSITIVE_COMMITMENT_REQUIRED",
+      "RECALLABLE_EXCEEDS_DISTRIBUTION",
+      "RECYCLING_DOUBLE_COUNT",
+      "RECYCLING_LIMIT",
+      "RECYCLING_PERIOD_EXCEEDED",
+      "RECYCLING_SOURCE_EXHAUSTED"
+    ]
+  },
+  "errorNotes": {
+    "FX_REQUIRED": "Raised by the shared money formatter only when a display currency is passed. This entry passes none.",
+    "NO_ALLOCATION_CAPACITY": "Defensive check. Earlier checks refuse a call above capacity and a zero total commitment.",
+    "ALLOCATION_CONSERVATION": "Defensive check on largest-remainder allocation. No input is known to reach it.",
+    "INVALID_DENOMINATOR": "Defensive check in the shared rounding helper. The denominator here is always 1000000.",
+    "INVALID_JSON_INPUT": "Raised only for a value JSON cannot represent, such as NaN. inputSchema excludes it."
+  },
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_fund_cash_stress.py",
+      "evaluation/tests/test_evaluator_declarations_b.py"
+    ],
+    "retainedStudies": [
+      {
+        "protocol": {
+          "path": "evaluation/protocols/gfm39-fund-cash-conformance-v1.json",
+          "sha256": "4e9ac8317fef55e36b2db8db3203b17805448dc6b4bc78946ba9567db6ee7989"
+        },
+        "result": {
+          "path": "evaluation/results/gfm39-fund-cash-conformance/final-attempt-1.json",
+          "sha256": "d66928597599e4cfb0553e0f49509c2e489643ff5478463c0937dabf720b7742"
+        },
+        "recordedStatus": "passed",
+        "recordedCriterion": {
+          "id": "stress-reconciliation",
+          "outcome": "passed",
+          "violations": 0,
+          "checks": 99
+        },
+        "scope": "22 fixed synthetic cases for the stress, scenario and dispersion entries.",
+        "relation": "The study ran the same nine checks inside fund_cash_stress. It did not call this entry with a supplied plan."
+      }
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date"
+      },
+      "lpId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "nonnegativeMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "planConfig": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "minorDigits",
+          "startDate",
+          "investmentPeriodEndExclusive",
+          "recyclingEndExclusive",
+          "recyclingLimitMinor",
+          "allocationPolicy",
+          "openingPolicy",
+          "lps",
+          "periods"
+        ],
+        "properties": {
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "startDate": {
+            "$ref": "#/$defs/date"
+          },
+          "investmentPeriodEndExclusive": {
+            "$ref": "#/$defs/date"
+          },
+          "recyclingEndExclusive": {
+            "$ref": "#/$defs/date"
+          },
+          "recyclingLimitMinor": {
+            "$ref": "#/$defs/nonnegativeMinor"
+          },
+          "allocationPolicy": {
+            "const": "remaining_uncalled_commitment_and_original_commitment_distributions"
+          },
+          "openingPolicy": {
+            "const": "new_fund_zero_prior_activity"
+          },
+          "lps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "commitmentMinor",
+                "callFulfillmentPpm"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/lpId"
+                },
+                "commitmentMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "callFulfillmentPpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              }
+            }
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 120,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "startDate",
+                "endExclusive",
+                "ordinaryCallMinor",
+                "recallCallMinor",
+                "investmentsMinor",
+                "recycledInvestmentMinor",
+                "feesMinor",
+                "expensesMinor",
+                "portfolioDistributionsMinor",
+                "lpDistributionsMinor",
+                "recallableLpDistributionsMinor",
+                "retainedForRecyclingMinor"
+              ],
+              "properties": {
+                "startDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "endExclusive": {
+                  "$ref": "#/$defs/date"
+                },
+                "ordinaryCallMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "recallCallMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "investmentsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "recycledInvestmentMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "feesMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "expensesMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "portfolioDistributionsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "lpDistributionsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "recallableLpDistributionsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "retainedForRecyclingMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "planOutput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "periods",
+          "computationStatus",
+          "endingUnfundedOriginalCommitmentMinor",
+          "endingRecallableUncalledMinor",
+          "forecastError",
+          "noticeStatus"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M39"
+          },
+          "modelVersion": {
+            "const": "fund-cash-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 120,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "startDate",
+                "endExclusive",
+                "openingCashMinor",
+                "actualContributionsMinor",
+                "closingCashMinor",
+                "closingRecyclingReserveMinor",
+                "fundingGapMinor",
+                "lps",
+                "cumulativeRecycledInvestmentMinor",
+                "cashResidualMinor",
+                "recyclingResidualMinor"
+              ],
+              "properties": {
+                "startDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "endExclusive": {
+                  "$ref": "#/$defs/date"
+                },
+                "openingCashMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "actualContributionsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "closingCashMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "closingRecyclingReserveMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "fundingGapMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "lps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "lpId",
+                      "ordinaryCallMinor",
+                      "recallCallMinor",
+                      "actualContributionMinor",
+                      "distributionMinor",
+                      "unfundedOriginalCommitmentMinor",
+                      "uncalledOriginalCommitmentMinor",
+                      "unpaidCallsMinor",
+                      "recallableUncalledMinor",
+                      "commitmentResidualMinor"
+                    ],
+                    "properties": {
+                      "lpId": {
+                        "$ref": "#/$defs/lpId"
+                      },
+                      "ordinaryCallMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "recallCallMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "actualContributionMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "distributionMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "unfundedOriginalCommitmentMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "uncalledOriginalCommitmentMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "unpaidCallsMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "recallableUncalledMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "commitmentResidualMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                      }
+                    }
+                  }
+                },
+                "cumulativeRecycledInvestmentMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "cashResidualMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "recyclingResidualMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                }
+              }
+            }
+          },
+          "computationStatus": {
+            "enum": [
+              "unfunded_plan",
+              "funded_plan"
+            ]
+          },
+          "endingUnfundedOriginalCommitmentMinor": {
+            "$ref": "#/$defs/nonnegativeMinor"
+          },
+          "endingRecallableUncalledMinor": {
+            "$ref": "#/$defs/nonnegativeMinor"
+          },
+          "forecastError": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "status": {
+                "const": "unavailable"
+              },
+              "reason": {
+                "const": "no_realised_observations"
+              }
+            }
+          },
+          "noticeStatus": {
+            "const": "simulation_only_not_issued"
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "requestedAssurance",
+      "config",
+      "plan"
+    ],
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "config": {
+        "$ref": "#/$defs/planConfig"
+      },
+      "plan": {
+        "$ref": "#/$defs/planOutput"
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "unsignedMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "reconciliationStatus",
+          "reconciliation",
+          "units"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M39"
+          },
+          "modelVersion": {
+            "const": "fund-cash-stress-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "reconciliationStatus": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          },
+          "reconciliation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "method",
+              "checks"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              "method": {
+                "const": "identities recomputed from config and plan rows; residuals summed over periods and LPs"
+              },
+              "checks": {
+                "type": "array",
+                "minItems": 9,
+                "maxItems": 9,
+                "prefixItems": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "check",
+                      "status",
+                      "absoluteResidualMinor"
+                    ],
+                    "properties": {
+                      "check": {
+                        "const": "call_allocation_conservation"
+                      },
+                      "status": {
+                        "enum": [
+                          "passed",
+                          "failed"
+                        ]
+                      },
+                      "absoluteResidualMinor": {
+                        "$ref": "#/$defs/unsignedMinor"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "passed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "const": "0"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "check",
+                      "status",
+                      "absoluteResidualMinor"
+                    ],
+                    "properties": {
+                      "check": {
+                        "const": "distribution_allocation_conservation"
+                      },
+                      "status": {
+                        "enum": [
+                          "passed",
+                          "failed"
+                        ]
+                      },
+                      "absoluteResidualMinor": {
+                        "$ref": "#/$defs/unsignedMinor"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "passed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "const": "0"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "check",
+                      "status",
+                      "absoluteResidualMinor"
+                    ],
+                    "properties": {
+                      "check": {
+                        "const": "contribution_conservation"
+                      },
+                      "status": {
+                        "enum": [
+                          "passed",
+                          "failed"
+                        ]
+                      },
+                      "absoluteResidualMinor": {
+                        "$ref": "#/$defs/unsignedMinor"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "passed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "const": "0"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "check",
+                      "status",
+                      "absoluteResidualMinor"
+                    ],
+                    "properties": {
+                      "check": {
+                        "const": "fulfillment_rule"
+                      },
+                      "status": {
+                        "enum": [
+                          "passed",
+                          "failed"
+                        ]
+                      },
+                      "absoluteResidualMinor": {
+                        "$ref": "#/$defs/unsignedMinor"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "passed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "const": "0"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "check",
+                      "status",
+                      "absoluteResidualMinor"
+                    ],
+                    "properties": {
+                      "check": {
+                        "const": "cash_roll_forward"
+                      },
+                      "status": {
+                        "enum": [
+                          "passed",
+                          "failed"
+                        ]
+                      },
+                      "absoluteResidualMinor": {
+                        "$ref": "#/$defs/unsignedMinor"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "passed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "const": "0"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "check",
+                      "status",
+                      "absoluteResidualMinor"
+                    ],
+                    "properties": {
+                      "check": {
+                        "const": "called_paid_unpaid_reconciliation"
+                      },
+                      "status": {
+                        "enum": [
+                          "passed",
+                          "failed"
+                        ]
+                      },
+                      "absoluteResidualMinor": {
+                        "$ref": "#/$defs/unsignedMinor"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "passed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "const": "0"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "check",
+                      "status",
+                      "absoluteResidualMinor"
+                    ],
+                    "properties": {
+                      "check": {
+                        "const": "commitment_reconciliation"
+                      },
+                      "status": {
+                        "enum": [
+                          "passed",
+                          "failed"
+                        ]
+                      },
+                      "absoluteResidualMinor": {
+                        "$ref": "#/$defs/unsignedMinor"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "passed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "const": "0"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "check",
+                      "status",
+                      "absoluteResidualMinor"
+                    ],
+                    "properties": {
+                      "check": {
+                        "const": "recallable_capacity_reconciliation"
+                      },
+                      "status": {
+                        "enum": [
+                          "passed",
+                          "failed"
+                        ]
+                      },
+                      "absoluteResidualMinor": {
+                        "$ref": "#/$defs/unsignedMinor"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "passed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "const": "0"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "check",
+                      "status",
+                      "absoluteResidualMinor"
+                    ],
+                    "properties": {
+                      "check": {
+                        "const": "recycling_no_double_count"
+                      },
+                      "status": {
+                        "enum": [
+                          "passed",
+                          "failed"
+                        ]
+                      },
+                      "absoluteResidualMinor": {
+                        "$ref": "#/$defs/unsignedMinor"
+                      }
+                    },
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "passed"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "const": "0"
+                        }
+                      }
+                    },
+                    "else": {
+                      "properties": {
+                        "absoluteResidualMinor": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "items": false
+              }
+            }
+          },
+          "units": {
+            "const": {
+              "residual": "absolute integer minor units summed over rows"
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M39"
+          },
+          "modelVersion": {
+            "const": "fund-cash-stress-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

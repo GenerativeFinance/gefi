@@ -1,0 +1,353 @@
+{
+  "entry": "gefi_quant.macro_freshness.factor_nowcast_with_freshness",
+  "scope": "Fictional releases. The indicator is 14 days old against a limit of 10, so the estimate is calculated and marked stale.",
+  "input": {
+    "target": {
+      "id": "gdp",
+      "kind": "gdp_growth",
+      "geography": "US",
+      "transform": "qoq_saar",
+      "annualisationFactor": 4,
+      "compounding": "compound",
+      "unit": "percent"
+    },
+    "indicators": [
+      {
+        "id": "ism",
+        "geography": "US",
+        "frequency": "monthly",
+        "transform": "level"
+      }
+    ],
+    "releases": [
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-01",
+        "value": "1",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-02",
+        "value": "1",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-03",
+        "value": "1",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "gdp",
+        "geography": "US",
+        "period": "2023Q1",
+        "value": "3",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-04",
+        "value": "2",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-05",
+        "value": "2",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-06",
+        "value": "2",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "gdp",
+        "geography": "US",
+        "period": "2023Q2",
+        "value": "5",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-07",
+        "value": "3",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-08",
+        "value": "3",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-09",
+        "value": "3",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "gdp",
+        "geography": "US",
+        "period": "2023Q3",
+        "value": "8",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-10",
+        "value": "4",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-11",
+        "value": "4",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2023-12",
+        "value": "4",
+        "publishedAt": "2024-01-15T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "gdp",
+        "geography": "US",
+        "period": "2023Q4",
+        "value": "9",
+        "publishedAt": "2024-01-30T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "gdp",
+        "geography": "US",
+        "period": "2023Q4",
+        "value": "11",
+        "publishedAt": "2024-03-01T00:00:00Z",
+        "vintage": 2
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2024-01",
+        "value": "5",
+        "publishedAt": "2024-01-20T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2024-02",
+        "value": "6",
+        "publishedAt": "2024-02-10T00:00:00Z",
+        "vintage": 1
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2024-02",
+        "value": "7",
+        "publishedAt": "2024-03-10T00:00:00Z",
+        "vintage": 2
+      },
+      {
+        "seriesId": "ism",
+        "geography": "US",
+        "period": "2024-03",
+        "value": "9",
+        "publishedAt": "2024-04-10T00:00:00Z",
+        "vintage": 1
+      }
+    ],
+    "origin": "2024-03-15T00:00:00Z",
+    "previousOrigin": null,
+    "targetPeriod": "2024Q1",
+    "trainingPeriods": [
+      "2023Q1",
+      "2023Q2",
+      "2023Q3",
+      "2023Q4"
+    ],
+    "intervalLevel": "0.8",
+    "requestedAssurance": "none",
+    "maxAgeDays": {
+      "gdp": 120,
+      "ism": 10
+    },
+    "settings": {
+      "maxImputationIterations": 100,
+      "tolerance": "0.00000001",
+      "varianceFloor": "0.00000001",
+      "maxPersistence": "0.98",
+      "minimumObservedPerIndicator": 6
+    }
+  },
+  "output": {
+    "model": "GF-M01",
+    "modelVersion": "macro-factor-bridge-1.1.0",
+    "configurationSha256": "3f5a780601cf4350595ff94ab3acff85e5f9fd2a9adcd800d47a6fd7208895e7",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "target": {
+      "id": "gdp",
+      "kind": "gdp_growth",
+      "geography": "US",
+      "transform": "qoq_saar",
+      "annualisationFactor": 4,
+      "compounding": "compound",
+      "unit": "percent",
+      "period": "2024Q1"
+    },
+    "origin": "2024-03-15T00:00:00Z",
+    "method": "two_step_one_factor_monthly_AR1_Kalman_quarter_average_bridge",
+    "numericPolicy": "NumPy_float64_estimation_12_place_half_even_display_not_exact_arithmetic",
+    "benchmark": {
+      "id": "last_release",
+      "value": "11.000000000000"
+    },
+    "intervalCalibration": "not_established",
+    "dataIdentity": "caller_declared_not_authenticated",
+    "limitations": [
+      "No joint likelihood EM, serial idiosyncratic AR, Mariano-Murasawa GDP-growth aggregation or parameter-uncertainty calibration.",
+      "Quarterly factor average is a learned proxy, not an assertion that GDP growth averages monthly growth.",
+      "Latest as-of training revisions allowed; no target-quarter outcomes in fitting.",
+      "Conditional Gaussian plug-in intervals do not establish coverage; no empirical study scored or official forecast approval."
+    ],
+    "computationStatus": "completed",
+    "unavailableReason": null,
+    "estimate": "16.623529363855",
+    "interval": {
+      "level": "0.8",
+      "lower": "15.479717644106",
+      "upper": "17.767341083604",
+      "variance": "0.796593784077",
+      "method": "conditional_Gaussian_plugin_not_calibrated"
+    },
+    "legacyBridge": {
+      "version": "macro-nowcast-1.0.0",
+      "estimate": "16.200000000000",
+      "status": "completed"
+    },
+    "parameters": {
+      "fitMethod": "training_only_rank_one_completion_PCA_then_bounded_AR1_not_likelihood_EM",
+      "trainingInformationSha256": "a2f50f8a805d905ef220bbcf045459ed3ef283f0c6d86f6556bf68ec5d0434b8",
+      "means": {
+        "ism": "2.500000000000"
+      },
+      "scales": {
+        "ism": "1.118033988750"
+      },
+      "loadings": {
+        "ism": "1.000000000000"
+      },
+      "idiosyncraticVariances": {
+        "ism": "0.000000010000"
+      },
+      "phi": "0.882352941176",
+      "unconstrainedPhi": "0.882352941176",
+      "processVariance": "0.205347593583",
+      "completionIterations": 1,
+      "excludedIndicators": [],
+      "quarterBridge": {
+        "intercept": "6.750000027298",
+        "slope": "3.018691793136",
+        "residualVariance": "0.149999986351"
+      }
+    },
+    "factor": {
+      "quarterAverage": "3.270797422581",
+      "quarterAverageVariance": "0.022816404335",
+      "endQuarterState": [
+        "3.551401993743",
+        "4.024922259575",
+        "2.236068014425"
+      ],
+      "endQuarterCovariance": [
+        [
+          "0.205347601368",
+          "0.000000008824",
+          "0.000000000000"
+        ],
+        [
+          "0.000000008824",
+          "0.000000010000",
+          "0.000000000000"
+        ],
+        [
+          "0.000000000000",
+          "0.000000000000",
+          "0.000000010000"
+        ]
+      ]
+    },
+    "informationSet": {
+      "laterPublicationsIgnored": 1,
+      "observationUpdates": 14,
+      "trainingMonths": 12,
+      "missingTrainingCells": 0,
+      "bridgeTrainingQuarters": 4,
+      "excludedTrainingPeriods": [],
+      "currentQuarterObservedMonths": {
+        "ism": 2
+      },
+      "predictionOnly": false,
+      "targetAlreadyReleasedAtOrigin": false,
+      "standardizedIndicatorLogLikelihood": "-21.956057545697"
+    },
+    "news": null,
+    "dataFreshness": {
+      "status": "stale",
+      "measuredFrom": "end_of_newest_published_period",
+      "series": [
+        {
+          "seriesId": "gdp",
+          "latestPeriod": "2023Q4",
+          "ageDays": 74,
+          "maxAgeDays": 120,
+          "status": "fresh"
+        },
+        {
+          "seriesId": "ism",
+          "latestPeriod": "2024-02",
+          "ageDays": 14,
+          "maxAgeDays": 10,
+          "status": "stale"
+        }
+      ]
+    },
+    "warnings": [
+      "stale_source_observation"
+    ]
+  }
+}

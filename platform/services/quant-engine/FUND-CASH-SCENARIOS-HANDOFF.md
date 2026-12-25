@@ -60,3 +60,11 @@ look-ahead, immutability, reference-study specs). Inputs only, receipts left to 
 integrator: `tests/reference_studies/fund-cash-s04-2026-12-04-inputs.json` (6 slice-1
 cases) and `fund-cash-scenarios-2026-12-04-inputs.json` (6 cases). Full quant suite
 observed: 398 methods before, 410 after, all passing.
+
+## Declarations
+
+`declarations/fund-cash-scenarios-forecast-error-1.0.0.json` declares `fund_cash_forecast_error`. The version `fund-cash-scenarios-1.0.0` also covers `fund_cash_scenarios`, which this declaration does not cover.
+
+`evaluation/tests/test_evaluator_declarations_b.py` replays each example, checks its values by hand arithmetic and runs seeded input changes. No accountable owner is recorded yet (#1255). GF-M39 stays `not_run`. The retained conformance study did not run this entry. It lists forecast error as unavailable.
+
+One limit is recorded in the declaration. A supplied `plan_output` can repeat a period start date. One observation is then scored once per repeat, and `LOOK_AHEAD` checks only the end date of the last repeat. A `plan_config` forecast refuses such periods. The producer is unchanged.
