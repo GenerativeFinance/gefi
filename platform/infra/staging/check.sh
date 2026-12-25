@@ -9,7 +9,7 @@ check() {
     terraform init -backend=false -input=false -lockfile=readonly -no-color >/dev/null &&
     terraform validate -no-color &&
     terraform test -no-color &&
-    bash -n start-api.sh
+    node --check start-api.mjs
 }
 
 if [ "${1:-}" != "--self-test" ]; then check; exit; fi

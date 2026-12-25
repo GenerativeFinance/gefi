@@ -25,8 +25,8 @@ resource "google_cloud_run_v2_worker_pool" "api" {
     containers {
       name    = "api"
       image   = var.images.api
-      command = ["bash"]
-      args    = ["-c", file("${path.module}/start-api.sh")]
+      command = ["node"]
+      args    = ["--input-type=module", "--eval", file("${path.module}/start-api.mjs")]
       resources { limits = { cpu = "1", memory = "2Gi" } }
       dynamic "env" {
         for_each = {
@@ -144,8 +144,8 @@ resource "google_cloud_run_v2_job" "database" {
       containers {
         image       = var.images.api
         working_dir = "/app/apps/api"
-        command     = ["./node_modules/.bin/tsx"]
-        args        = ["../../packages/db/scripts/deploy-database.ts", each.key]
+        command     = ["node"]
+        args        = ["node_modules/tsx/dist/cli.mjs", "../../packages/db/scripts/deploy-database.ts", each.key]
         resources { limits = { cpu = "1", memory = "1Gi" } }
         dynamic "env" {
           for_each = each.value.env
