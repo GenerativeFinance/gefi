@@ -159,10 +159,23 @@ describe("recipient copies", () => {
   });
 
   it("shares an entity's own figure without a contributor count, and still withholds one that was not allowed", async () => {
-    const own = [...weeks, { ...quarter, contributors: null }, { ...payroll, contributors: null }, vendor];
+    const own = [...weeks.map(w => ({ ...w, contributors: null })), { ...quarter, contributors: null }, { ...payroll, contributors: null }, vendor];
     const result = await prepareCopy(project({}, own), own, policy, now);
     expect(result).toMatchObject({ status: "prepared", projection: { sections: [{ rows: [{ figureId: "quarter" }] }, { rows: [], withheld: 2 }] } });
     expect(() => project({}, [...weeks, quarter, { ...payroll, contributors: 0 }, vendor])).toThrow();
+  });
+
+  it("refuses to call a total the entity's own when any part counts other people", async () => {
+    const total = (contributors: number | null) => fig("two-payments", "-5309641", { contributors, components: ["payroll", "vendor"] });
+    const only = { sections: [{ id: "x", title: "X", figureIds: ["two-payments"], showTotal: false }] };
+    const allow = { ...policy, allowedFigureIds: ["two-payments"] };
+    const counted = [...figures, total(2)], mislabelled = [...figures, total(null)], partly = [...weeks, { ...payroll, contributors: null }, vendor, total(null)];
+    expect(await prepareCopy(project(only, counted), counted, allow, now)).toMatchObject({ status: "prepared", projection: { sections: [{ rows: [], withheld: 1 }] } });
+    for (const list of [mislabelled, partly]) {
+      expect(() => project(only, list)).toThrow("own_figure_has_contributors");
+      // The copy reads the figures again, so relabelling after the report was built is refused too.
+      await expect(prepareCopy(project(only, counted), list, allow, now)).rejects.toThrow("own_figure_has_contributors");
+    }
   });
 
   it("refuses drafts, another audience and an expired policy", async () => {
