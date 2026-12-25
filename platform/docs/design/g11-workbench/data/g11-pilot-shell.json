@@ -1,0 +1,281 @@
+{
+ "identity": "Fictional fixture: Northwind Analytics / PRJ-014 Atlas Runway Plan",
+ "meta": {
+  "g": "G11",
+  "title": "Pilot shell and identity states",
+  "issues": [
+   "#95",
+   "#1293",
+   "#1272",
+   "#1273",
+   "#1276"
+  ],
+  "generatedBy": "apps/web/scripts/pilot-shell-board.mjs"
+ },
+ "notice": {
+  "version": "pilot-notice-1",
+  "text": "Synthetic data only. Do not enter real company figures."
+ },
+ "prototypeLabel": "Prototype",
+ "navigation": [
+  {
+   "label": "Projects",
+   "route": "`/workspace/access`",
+   "status": "Page exists"
+  },
+  {
+   "label": "Venture round pack",
+   "route": "`/venture-round-pack` (proposed)",
+   "status": "Page pending: #1294"
+  },
+  {
+   "label": "Run records",
+   "route": "`/workspace/runs` (proposed)",
+   "status": "Page pending: #1292"
+  },
+  {
+   "label": "Reviews",
+   "route": "`/reviews`",
+   "status": "Page exists"
+  },
+  {
+   "label": "Export",
+   "route": "route not chosen",
+   "status": "Page pending: #1295"
+  }
+ ],
+ "hidden": [
+  "Home",
+  "Datasets",
+  "Connections",
+  "Registry",
+  "Model Builder",
+  "Scenario Studio",
+  "Evaluation",
+  "Marketplace",
+  "Cases",
+  "Evidence & privacy",
+  "Portfolio (paper)",
+  "Reports",
+  "Collaboration",
+  "Funding & bounties",
+  "Learning & docs",
+  "Administration",
+  "Federations",
+  "Deployments",
+  "Monitoring"
+ ],
+ "states": [
+  {
+   "id": "G11-S33.signedout",
+   "state": "Signed out",
+   "answer": "401 `unauthorized`, or no session cookie",
+   "source": {
+    "file": "apps/api/src/authorization.ts",
+    "code": "unauthorized"
+   },
+   "cause": "No current sign-in",
+   "fixer": "You",
+   "action": "Sign in",
+   "message": "A current browser session is required.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S33.expired",
+   "state": "Session expired",
+   "answer": "401 after an earlier success on the page",
+   "source": {
+    "file": "apps/api/src/authorization.ts",
+    "code": "unauthorized"
+   },
+   "cause": "The sign-in ended",
+   "fixer": "You",
+   "action": "Sign in again",
+   "message": "Your session has ended.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S34.mfa",
+   "state": "MFA missing",
+   "answer": "401 `mfa_required`",
+   "source": {
+    "file": "apps/api/src/authorization.ts",
+    "code": "mfa_required"
+   },
+   "cause": "The organization requires a second factor; this sign-in did not show one",
+   "fixer": "You, or your administrator",
+   "action": "Turn it on with the identity provider, then sign in again",
+   "message": "Your organization requires multi-factor sign-in.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S34.revoked",
+   "state": "Session revoked",
+   "answer": "401 `session_revoked`",
+   "source": {
+    "file": "apps/api/src/browser-sessions.ts",
+    "code": "session_revoked"
+   },
+   "cause": "Signed out elsewhere, ended by an administrator, membership changed, or expired; the code does not say which",
+   "fixer": "You, then your administrator",
+   "action": "Sign in again",
+   "message": "This session is no longer open.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S34.provider",
+   "state": "Identity-provider outage",
+   "answer": "503 `identity_verifier_unavailable`",
+   "source": {
+    "file": "apps/api/src/authorization.ts",
+    "code": "identity_verifier_unavailable"
+   },
+   "cause": "The identity service did not answer",
+   "fixer": "GeFi operator or the provider",
+   "action": "Check access again",
+   "message": "Your sign-in could not be checked.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S34.membership",
+   "state": "Missing profile, or no organization",
+   "answer": "403 `membership_required`",
+   "source": {
+    "file": "apps/api/src/authorization.ts",
+    "code": "membership_required"
+   },
+   "cause": "One code for both; the page names both and does not guess",
+   "fixer": "Organization administrator",
+   "action": "Request access",
+   "message": "This session does not have workspace access.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S34.permission",
+   "state": "No permission for this action",
+   "answer": "403 `permission_denied`",
+   "source": null,
+   "issue": "#95, page wiring",
+   "cause": "Your role does not include the action",
+   "fixer": "Project owner",
+   "action": "Go back to the project",
+   "message": "Your role in this project does not allow this action. Nothing was changed.",
+   "status": "Code pending: #95, page wiring"
+  },
+  {
+   "id": "G11-S34.project",
+   "state": "Wrong or lost project",
+   "answer": "Project absent from the grant list",
+   "source": null,
+   "cause": "Grant removed, or a link to another project",
+   "fixer": "Project owner",
+   "action": "Choose another project",
+   "message": "Your previous project is no longer available in this session.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S34.noprojects",
+   "state": "No projects yet",
+   "answer": "200 with an empty list",
+   "source": null,
+   "cause": "No grant for you",
+   "fixer": "Project owner",
+   "action": "Ask for a grant",
+   "message": "This session has no authorized projects.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S34.service",
+   "state": "Workspace service failure",
+   "answer": "503, or an unreadable answer",
+   "source": null,
+   "cause": "The access service did not answer",
+   "fixer": "GeFi operator",
+   "action": "Check access again",
+   "message": "The workspace access service is unavailable.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S34.offline",
+   "state": "Offline",
+   "answer": "No request made",
+   "source": null,
+   "cause": "The browser has no connection",
+   "fixer": "You",
+   "action": "Reconnect, then check again",
+   "message": "You are offline.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S34.checking",
+   "state": "Checking",
+   "answer": "Pending",
+   "source": null,
+   "cause": "The answer has not arrived",
+   "fixer": "Nobody yet",
+   "action": "Wait",
+   "message": "Checking workspace access… The page is asking the access service who you are.",
+   "status": "In code"
+  },
+  {
+   "id": "G11-S35.accepted",
+   "state": "Invitation accepted",
+   "answer": "Success answer not named yet",
+   "source": null,
+   "issue": "#1276",
+   "cause": "Signed in as the invited person",
+   "fixer": "Nobody",
+   "action": "Open the named project",
+   "message": "You have joined [organization] as [role]. You can open [project].",
+   "status": "Code pending: #1276"
+  },
+  {
+   "id": "G11-S35.expired",
+   "state": "Invitation expired",
+   "answer": "`invitation_expired` (proposed)",
+   "source": null,
+   "issue": "#1276",
+   "cause": "More than 7 days since it was sent",
+   "fixer": "The person who invited you",
+   "action": "Ask for a new invitation",
+   "message": "This invitation has expired. No access was granted.",
+   "status": "Code pending: #1276"
+  },
+  {
+   "id": "G11-S35.used",
+   "state": "Invitation already used",
+   "answer": "`invitation_used` (proposed)",
+   "source": null,
+   "issue": "#1276",
+   "cause": "An invitation works once",
+   "fixer": "You, or the person who invited you",
+   "action": "Check workspace access",
+   "message": "This invitation has already been used. If you used it, check your workspace access.",
+   "status": "Code pending: #1276"
+  },
+  {
+   "id": "G11-S35.mismatch",
+   "state": "Invitation for someone else",
+   "answer": "`invitation_identity_mismatch` (proposed)",
+   "source": null,
+   "issue": "#1276",
+   "cause": "The signed-in account is not the invited one",
+   "fixer": "You",
+   "action": "Sign in with the invited account",
+   "message": "This invitation is for a different account. No access was granted, and the invitation can still be used.",
+   "status": "Code pending: #1276"
+  },
+  {
+   "id": "G11-S32.notice",
+   "state": "Notice not acknowledged",
+   "answer": "403 `pilot_notice_not_acknowledged` (proposed)",
+   "source": null,
+   "issue": "#1293",
+   "cause": "A run was asked for before the notice was accepted",
+   "fixer": "You",
+   "action": "Read and accept the notice",
+   "message": "Accept the synthetic-data notice before you calculate.",
+   "status": "Code pending: #1293"
+  }
+ ]
+}
