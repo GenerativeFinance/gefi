@@ -1,0 +1,301 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M88",
+  "version": "v3",
+  "title": "Monte Carlo simulation service: v2 with its streams typed",
+  "registeredAt": "2026-12-25T14:01:03Z",
+  "registeredBy": "Session 04 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do the simulated paths, moments and refusals of the Monte Carlo service agree with the closed forms of the declared lognormal process, at the declared seeds?",
+    "rationale": "A biased simulator or a miswired generator would corrupt every figure estimated from its paths."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, zero-volatility-violation-count, moment-tolerance-violation-count, drift-convention-ratio-error-max, covariance-misclassification-count, seed-collision-count, reexecution-mismatch-count.",
+    "null": "At least one level, moment, drift ratio, covariance classification, seed stream or replay violates its registered limit."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against independent recomputation on public synthetic cases.",
+    "prohibited": [
+      "Any financial decision",
+      "Evidence that a simulated distribution matches a real market"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "monte-carlo-2026-12-04",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cases and simulated synthetic paths (labelled synthetic); no customer, market or personal data",
+        "snapshotSha256": "21734403e3c2b08dc7c62ce48f9d0b66e4e838a8b46bb63429bb2cda0de5d1e7"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from this protocol, so no observation date applies. v1 states: Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, plus synthetic paths generated deterministically from the seeds and parameters declared in perturbationGrid; no data observed after registration enters the population."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "v1 and v2 ran on this same population before v3 was registered, and their outcome (passed) was known. v3 repeats it to record its streams; it is not a new test. Its text was drafted in pull request 1971 as another v2 and had also run there with the same outcome. Pull request 1863 had published a competing v2 of the same declaration."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid; sampled grid points are pseudo-random paths generated from the declared seeds and streams, so the whole population is fixed before execution",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those v1 registered; v2 and v3 cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen Monte Carlo reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "zero-volatility-violation-count",
+      "unit": "values",
+      "description": "zeroVolatility grid: values among every samplePaths level, every meanPath entry and terminalMean whose relative difference from the closed form 100*exp(mu*t) exceeds 1e-9. A priori bound: at most 120 steps x 3 binary64 roundings plus at most 20000 summands, each at most 2^-53 relative, is below 3e-12",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "moment-tolerance-violation-count",
+      "unit": "tests",
+      "description": "sampled grid (36 tests: 6 state results per seed x 3 seeds x 2 moments): |terminalMean - E[S]| > 5*sqrt((E[S^2]-E[S]^2)/n) or |terminalSecondMoment - E[S^2]| > 5*sqrt((E[S^4]-E[S^2]^2)/n), with every moment from the closed form (not the engine analytic fields). k = 5 matches the study registration; under the normal approximation the family-wise false-failure probability is at most 36 x 5.7e-7 = 2.1e-5",
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
+    },
+    {
+      "id": "drift-convention-ratio-error-max",
+      "unit": "ratio",
+      "description": "For each drift-convention pair at each seed (same seed and normals), max relative error of terminalMean and of every samplePaths level ratio (log_return_mean / arithmetic_sde_drift) against exp(sigma^2*T/2). Pathwise identity; the same binary64 bound as above (< 3e-12) applies",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "covariance-misclassification-count",
+      "unit": "matrices",
+      "description": "invalidCovariance grid: invalid matrices that do not return errorCode in {CORRELATION_SHAPE, INVALID_CORRELATION, CORRELATION_NOT_PSD} with field correlation, plus valid (PSD, including singular) matrices that do not compute",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "seed-collision-count",
+      "unit": "pairs",
+      "description": "pairs of sampled executions of the same variant with different seed or stream whose terminal arrays are identical (a continuous law makes equality an RNG wiring defect)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged (repeated-seed replay)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "mean-standard-error",
+      "unit": "index level",
+      "description": "meanStandardError reported for base-arithmetic, seed 42, 8192 paths",
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
+    },
+    {
+      "id": "mean-standard-error-ratio",
+      "unit": "ratio",
+      "description": "reported meanStandardError divided by the closed-form standard error sqrt((E[S^2]-E[S]^2)/n), same execution",
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
+    },
+    {
+      "id": "quantile-standard-error",
+      "unit": "index level",
+      "description": "batch standardError reported for the 0.5 quantile, base-arithmetic, seed 42, 8192 paths",
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
+    },
+    {
+      "id": "quantile-standard-error-ratio",
+      "unit": "ratio",
+      "description": "that standardError divided by the asymptotic sqrt(p(1-p)/n)/f(q_p) of the lognormal closed form",
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
+    },
+    {
+      "id": "quantile-error-z-max",
+      "unit": "standard errors",
+      "description": "max over the sampled grid and the five reported probabilities of |level - q_p| / (sqrt(p(1-p)/n)/f(q_p)) with closed-form q_p and density",
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
+    },
+    {
+      "id": "moment-error-z-max",
+      "unit": "standard errors",
+      "description": "max |z| of the 36 moment tests",
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
+    },
+    {
+      "id": "convergence-error-z-max",
+      "unit": "standard errors",
+      "description": "max over the convergence grid of |terminalMean - E[S]| / closed-form standard error",
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
+    },
+    {
+      "id": "convergence-standard-error-slope",
+      "unit": "log-log slope",
+      "description": "least-squares slope of log(reported meanStandardError) on log(paths) over the convergence grid (theory -0.5)",
+      "uncertaintyMethod": "closed-form or batch standard errors at the declared seeds, as the description states; no interval is reported"
+    },
+    {
+      "id": "simulated-path-count",
+      "unit": "paths",
+      "description": "sum of input paths over every computed execution made by the measure (grids, not the frozen study)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "simulation-runtime",
+      "unit": "seconds",
+      "description": "wall-clock perf_counter seconds of the 16384-path convergence execution, measured by the measure around the call",
+      "uncertaintyMethod": "none: one wall-clock measurement on one host"
+    },
+    {
+      "id": "failed-sample-count",
+      "unit": "samples",
+      "description": "sum of reported failedSampleCount plus non-finite or non-positive values found outside the engine in samplePaths, meanPath and quantile levels, plus valid-grid executions returning NONFINITE_SIMULATED_PATH",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-calibration-error",
+      "unit": "ratio",
+      "description": "error of simulated against realised distributions. unavailable: population is public synthetic only; no market data, and a seed does not establish real-world calibration",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "archived-replay-mismatch-count",
+      "unit": "cases",
+      "description": "frozen cases whose fresh output (canonical JSON) differs from the observed record in the archived observed file identified by population.archivedObserved.sha256 (same seed, pinned Python/platform math environment). A mismatch in another environment is reported as a failed replay, not excused Reported, not thresholded: binary64 paths replay byte-identically only in the pinned math environment that recorded the archive, and CI may run another Python build; distributional criteria above are environment-independent.",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "closed form and independent hand derivation",
+      "source": "lognormal closed forms E[S^k] = S0^k exp(k*m*T + k^2*sigma^2*T/2) and quantiles S0 exp(m*T + sigma*sqrt(T)*z_p) computed outside the engine with math and statistics.NormalDist; reference checks of monte-carlo-2026-12-04 (5 analytic standard errors, registered when the study was frozen); correlation validity by construction"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 27,
+      "description": "Every hand-derived check of the frozen Monte Carlo reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks registered when the study was frozen; every one must match"
+    },
+    {
+      "id": "zero-volatility-violation-count",
+      "metricId": "zero-volatility-violation-count",
+      "unit": "values",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "zeroVolatility grid: values among every samplePaths level, every meanPath entry and terminalMean whose relative difference from the closed form 100*exp(mu*t) exceeds 1e-9. A priori bound: at most 120 steps x 3 binary64 roundings plus at most 20000 summands, each at most 2^-53 relative, is below 3e-12",
+      "basis": "preregistered_threshold",
+      "rationale": "No level may differ from the closed form by more than 1e-9 relative; the binary64 bound stated in v1 is below 3e-12."
+    },
+    {
+      "id": "moment-tolerance-violation-count",
+      "metricId": "moment-tolerance-violation-count",
+      "unit": "tests",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "sampled grid (36 tests: 6 state results per seed x 3 seeds x 2 moments): |terminalMean - E[S]| > 5*sqrt((E[S^2]-E[S]^2)/n) or |terminalSecondMoment - E[S^2]| > 5*sqrt((E[S^4]-E[S^2]^2)/n), with every moment from the closed form (not the engine analytic fields). k = 5 matches the study registration; under the normal approximation the family-wise false-failure probability is at most 36 x 5.7e-7 = 2.1e-5",
+      "basis": "preregistered_threshold",
+      "rationale": "Each moment must lie within 5 closed-form standard errors; v1 bounds the family-wise false-failure probability at 2.1e-5."
+    },
+    {
+      "id": "drift-convention-ratio-error-max",
+      "metricId": "drift-convention-ratio-error-max",
+      "unit": "ratio",
+      "operator": "lte",
+      "threshold": 1e-09,
+      "description": "For each drift-convention pair at each seed (same seed and normals), max relative error of terminalMean and of every samplePaths level ratio (log_return_mean / arithmetic_sde_drift) against exp(sigma^2*T/2). Pathwise identity; the same binary64 bound as above (< 3e-12) applies",
+      "basis": "preregistered_threshold",
+      "rationale": "A pathwise identity; 1e-9 exceeds the binary64 bound of 3e-12 stated in v1."
+    },
+    {
+      "id": "covariance-misclassification-count",
+      "metricId": "covariance-misclassification-count",
+      "unit": "matrices",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "invalidCovariance grid: invalid matrices that do not return errorCode in {CORRELATION_SHAPE, INVALID_CORRELATION, CORRELATION_NOT_PSD} with field correlation, plus valid (PSD, including singular) matrices that do not compute",
+      "basis": "exact_invariant",
+      "rationale": "Each matrix is valid or invalid by construction."
+    },
+    {
+      "id": "seed-collision-count",
+      "metricId": "seed-collision-count",
+      "unit": "pairs",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "pairs of sampled executions of the same variant with different seed or stream whose terminal arrays are identical (a continuous law makes equality an RNG wiring defect)",
+      "basis": "exact_invariant",
+      "rationale": "A continuous law gives different paths for different seeds or streams, so equality is a wiring defect."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged (repeated-seed replay)",
+      "basis": "exact_invariant",
+      "rationale": "The same seed and stream must replay byte-identical canonical JSON and leave the input unchanged."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one v1 registered. No variant is tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.13",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M88@v3",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "seeded",
+      "seeds": [
+        42,
+        7,
+        2026
+      ],
+      "generator": "pcg32-xsh-rr-64-32-box-muller-v1",
+      "streams": [
+        54,
+        55
+      ]
+    }
+  },
+  "limitations": [
+    "Public synthetic cases only: a passed criterion is not evidence of accuracy, utility or profit in use",
+    "v1 and v2 results were known when v3 was registered, so v3 adds no independent confirmation",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against v1 and v2.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "catalogueRevision": {
+    "supersedes": {
+      "path": "evaluation/gfm_protocols/v2.GF-M88.json",
+      "version": "v2",
+      "sha256": "6a42f1e8ad59d742b4853e6b46e850af0c67e4fff62e2069922d915ed736d677"
+    },
+    "change": "v2 typed the seeds and generator but not the streams, which it left inside the perturbation grid of v1. They are now typed too: 57 of the 58 executions are given stream 54 (11 of them are invalid inputs, refused before any draw), and one replays seed 42 on stream 55 (extraStreamReplay in the grid). The streams are read from v1; seeds and generator are those of v2, as the owner confirmed (#1835). The runner refuses all of them if they differ from the seeds, rng and streams of the registered grid or of any executed input."
+  }
+}

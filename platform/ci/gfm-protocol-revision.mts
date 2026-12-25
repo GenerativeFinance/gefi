@@ -39,13 +39,20 @@ export function populationRandomness(value: unknown): FoundRandomness {
   return { seeds: [...seeds].sort(), generators: [...generators].sort(), streams: [...streams].sort() };
 }
 
+/**
+ * v2.GF-M88 was registered before streams could be typed, and v3 supersedes it to state them. Only these bytes may omit
+ * them: `STREAMS_UNSTATED` in evaluation/gfm_protocol_versions.py holds the same digest.
+ */
+const STREAMS_UNSTATED = new Set(["6a42f1e8ad59d742b4853e6b46e850af0c67e4fff62e2069922d915ed736d677"]);
+
 /** Whether the typed declaration names exactly the seeds, generator and streams found, or none for a deterministic protocol. */
-export function randomnessAgrees(declared: TypedRandomness, found: FoundRandomness): boolean {
+export function randomnessAgrees(declared: TypedRandomness, found: FoundRandomness, protocolSha256: string): boolean {
   const distinct = (values: number[]) => [...new Set(values.map(String))].sort();
   const expected = declared.kind === "seeded"
     ? { seeds: distinct(declared.seeds), generators: [declared.generator], streams: distinct(declared.streams ?? []) }
     : { seeds: [], generators: [], streams: [] };
-  return canonical(expected as never) === canonical(found as never);
+  const compared = STREAMS_UNSTATED.has(protocolSha256) ? { ...found, streams: [] } : found;
+  return canonical(expected as never) === canonical(compared as never);
 }
 
 function resolve<P>(previous: ProtocolVersion<P>, experimentId: string, version: string, bytes: Buffer, file: string): ProtocolVersion<P> {
@@ -63,7 +70,7 @@ function resolve<P>(previous: ProtocolVersion<P>, experimentId: string, version:
   const metrics = (list: { id: string; unit: string }[]) => canonical(list.map(({ id, unit }) => [id, unit]) as never);
   if (metrics(document.metrics) !== metrics([...before.criteria, ...before.descriptiveMetrics].map(m => ({ id: m.metricId, unit: m.unit })))) refuse("metrics");
   const { randomness } = document.environment;
-  if (!randomnessAgrees(randomness, populationRandomness(before.population))) refuse("randomness");
+  if (!randomnessAgrees(randomness, populationRandomness(before.population), createHash("sha256").update(bytes).digest("hex"))) refuse("randomness");
   return { bytes, file, protocol: { ...before, version, registeredAt: document.registeredAt.slice(0, 10), registeredBy: document.registeredBy, randomness } as never };
 }
 

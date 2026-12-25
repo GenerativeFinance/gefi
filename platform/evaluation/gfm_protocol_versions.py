@@ -18,6 +18,8 @@ from pathlib import Path
 import gfm_experiments as gfm
 
 PROTOCOLS = gfm.PROTOCOLS
+# v2.GF-M88 was registered before streams could be typed, and v3 supersedes it to state them. Only these bytes may omit them.
+STREAMS_UNSTATED = {'6a42f1e8ad59d742b4853e6b46e850af0c67e4fff62e2069922d915ed736d677'}
 
 
 def randomness_in(value):
@@ -40,7 +42,7 @@ def randomness_in(value):
     return seeds, generators, streams
 
 
-def check_randomness(experiment, declared, value):
+def check_randomness(experiment, declared, value, protocol_sha):
     """The typed declaration names exactly the seeds, generator and streams in `value`; a deterministic protocol has none."""
     seeded = declared.get('kind') == 'seeded'
     lists = [declared[key] for key in ('seeds', 'streams') if key in declared]
@@ -50,11 +52,14 @@ def check_randomness(experiment, declared, value):
         raise RuntimeError(f'{experiment}: declared randomness is malformed or repeats a value')
     expected = ({str(seed) for seed in declared['seeds']}, {declared['generator']},
                 {str(stream) for stream in declared.get('streams', [])}) if seeded else (set(), set(), set())
-    if randomness_in(value) != expected:
+    found = randomness_in(value)
+    if protocol_sha in STREAMS_UNSTATED:
+        expected, found = expected[:2], found[:2]
+    if found != expected:
         raise RuntimeError(f'{experiment}: declared randomness differs from the seeds, generator and streams the population uses')
 
 
-def revise(experiment, version, previous, previous_name, previous_sha, document):
+def revise(experiment, version, previous, previous_name, previous_sha, document, document_sha):
     """The superseded protocol with this revision's version, registration and typed randomness (#1835).
 
     The rules of ci/gfm-protocol-revision.mts, which also holds the document to the closed schema."""
@@ -69,7 +74,7 @@ def revise(experiment, version, previous, previous_name, previous_sha, document)
     if document['data']['priorAccess']['kind'] != 'previously_viewed':
         raise RuntimeError(f'{experiment}: protocol {version} hides that {previous["version"]} was already executed')
     randomness = document['environment']['randomness']
-    check_randomness(experiment, randomness, previous['population'])
+    check_randomness(experiment, randomness, previous['population'], document_sha)
     return {**previous, 'version': version, 'registeredAt': document['registeredAt'][:10],
             'registeredBy': document['registeredBy'], 'randomness': randomness}
 
@@ -88,8 +93,9 @@ def load_protocol(experiment, version=None):
             if version is not None:
                 raise RuntimeError(f'{experiment}: no registered protocol {version}')
             break
-        protocol = revise(experiment, f'v{number}', protocol, path.name, digest, json.loads(later.read_text()))
-        path, digest = later, gfm.sha256(later.read_bytes())
+        later_digest = gfm.sha256(later.read_bytes())
+        protocol = revise(experiment, f'v{number}', protocol, path.name, digest, json.loads(later.read_text()), later_digest)
+        path, digest = later, later_digest
     return protocol, digest
 
 
@@ -119,7 +125,8 @@ def run_experiment(experiment, version=None):
         report = gfm.run_experiment(experiment)
     if 'randomness' in selected[0]:
         # Bound to what was executed, not only to the registered text: every input the model was given.
-        check_randomness(experiment, selected[0]['randomness'], [data for run in runners for data, _, _ in run.calls])
+        check_randomness(experiment, selected[0]['randomness'], [data for run in runners for data, _, _ in run.calls],
+                         selected[1])
     return report
 
 

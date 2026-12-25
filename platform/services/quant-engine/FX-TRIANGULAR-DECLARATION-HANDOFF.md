@@ -115,3 +115,20 @@ latency, funding/settlement constraints, liquidity/partial fills and a registere
 held-out evaluation. The existing depth producer remains separately versioned
 and its accepted arithmetic is preserved. All live orders remain prohibited;
 complete-workload proof stays unsupported.
+
+## Retained-receipt readback (S15-T12, Refs #174)
+
+`platform/evaluation/gfm62_receipt_readback.py` now reads back the recorded values of
+both retained receipts. It first checks their pinned digests, then compares every
+leg, cycle, partial fill, refusal and the 25 hand checks with an independent
+exact-rational recomputation. Producer code is not imported. The readback covers
+bid/ask side, reciprocal and no-synthesis, ask-before-fee and bid limits, stale
+age with equal-to-max counted as fresh, net-after-cost and unmarked residuals.
+
+Result: 1368 fields compared, 0 mismatches, 0 pin failures. Details are in
+`platform/evaluation/GFM62-RECEIPT-READBACK.md`; the retained result is
+`platform/evaluation/results/gfm62-receipt-readback/readback.json`.
+
+This is synthetic receipt conformance only. Empirical GF-M62 stays `not_run`. No
+permitted quotes, authorized execution or realized opportunity are claimed. The
+blockers and decision owners listed above are unchanged.

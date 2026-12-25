@@ -28,6 +28,7 @@ MEASURED = {
                 "python-zk-verifier-conformance-tests", "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                 "python-valuation-model-tests", "python-study-execution-declaration-tests",
                 "python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests",
+                "python-s11-version-declaration-tests",
                 "python-gfm12-decision-authority-declaration-tests", "python-vol-arb-width-declaration-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
@@ -160,10 +161,11 @@ def classify(lane, report, result, revision, source):
 
 
 def producer_of(report, attempt, run_id=None):
-    """#1223 part A, informational: (producer, reused_from_attempt, producer_status) for a lane report.
+    """#1223: (producer, reused_from_attempt, producer_status) for a lane report.
 
     Incomplete producer metadata is unknown. An attempt is reusable only within the same workflow run.
-    These diagnostics leave the acceptance decision to the existing gate and the part B owner policy.
+    assess() refuses a report of another or an unknown run. Whether an earlier attempt of this run may be reused is
+    the part B owner decision, and it still is accepted.
     """
     value = report.get("producer") if isinstance(report, dict) else None
     if not isinstance(value, dict) or any(not isinstance(value.get(field), str) or not value[field] for field in PRODUCER_FIELDS):
@@ -175,6 +177,7 @@ def producer_of(report, attempt, run_id=None):
 
 
 def assess(reports, jobs, revision, source, tier="pr", attempt=None, run_id=None):
+    """One entry per required lane. With `run_id`, which every hosted run has, a report must come from that run."""
     checks = []
     for lane in required_lanes(tier):
         job = jobs.get(lane)
@@ -185,13 +188,17 @@ def assess(reports, jobs, revision, source, tier="pr", attempt=None, run_id=None
         if lane == "containers":
             decided, detail = containers_decision(report)
             okay = okay and decided
+        producer, reused, producer_status = producer_of(report, attempt, run_id)
+        # Otherwise good evidence that this run did not produce.
+        unproduced = okay and run_id is not None and producer_status in ("foreign_run", "producer_unknown")
+        okay = okay and not unproduced
         entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result,
                  "report": report_presence(report, lane)}
-        entry["producer"], entry["reused_from_attempt"], entry["producer_status"] = producer_of(report, attempt, run_id)
+        entry["producer"], entry["reused_from_attempt"], entry["producer_status"] = producer, reused, producer_status
         if okay:
             entry["reason"] = detail if lane == "containers" else "passed"
         else:
-            entry["reason"] = classify(lane, report, result, revision, source)
+            entry["reason"] = producer_status if unproduced else classify(lane, report, result, revision, source)
             reported = report.get("checks") if isinstance(report, dict) and isinstance(report.get("checks"), list) else []
             reasons = list(dict.fromkeys(str(c.get("reason")) for c in reported
                                          if isinstance(c, dict) and c.get("status") != "passed" and c.get("reason")))

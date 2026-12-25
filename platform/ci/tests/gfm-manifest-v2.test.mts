@@ -66,11 +66,11 @@ test("every registered protocol is classified, and the summary names each invali
   const summary = summarizeManifestV2(checks);
   assert.equal(summary.checked, protocols.length);
   assert.deepEqual(summary, { checked: 47, valid: 47, invalid: {} });
-  // Five v1 protocols mention simulation, seeds, pseudo-random paths or a stochastic model. Their v2 states the
+  // Five v1 protocols mention simulation, seeds, pseudo-random paths or a stochastic model. Their newest version states the
   // randomness in a typed field (#1835); without it, v1 is refused as before.
   const folder = new URL("../../evaluation/gfm_protocols", import.meta.url).pathname;
   for (const id of ["GF-M65", "GF-M66", "GF-M88", "GF-M90", "GF-M92"]) {
-    const [v1, v2] = protocolVersions<GfmProtocol>(folder, id);
+    const versions = protocolVersions<GfmProtocol>(folder, id), v1 = versions[0], v2 = versions.at(-1)!;
     assert.deepEqual(await check(v1.protocol, v1.bytes), { experimentId: id, error: "manifest_randomness_undeclared" });
     assert.deepEqual(declaredRandomness(v2.protocol), id === "GF-M88" ? { kind: "seeded", seeds: [42, 7, 2026] } : { kind: "deterministic" });
     const { randomness: _randomness, ...untyped } = v2.protocol;
@@ -89,41 +89,45 @@ const REVISED = {
 const registered = new URL("../../evaluation/gfm_protocols", import.meta.url).pathname;
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 type Document = Record<string, any>;
+const newest = (id: string) => id === "GF-M88" ? "v3" : "v2";
 
-test("each v2 executes v1's population, criteria and measures, from v1 bytes that did not change", () => {
+test("each later version executes v1's population, criteria and measures, from v1 bytes that did not change", () => {
   assert.deepEqual(protocols.filter(p => p.protocol.version !== "v1").map(p => p.protocol.experimentId), Object.keys(REVISED));
   for (const [id, digest] of Object.entries(REVISED)) {
     const versions = protocolVersions<Document>(registered, id);
-    assert.deepEqual(versions.map(v => v.protocol.version), ["v1", "v2"], id);
-    const [v1, v2] = versions, document = JSON.parse(v2.bytes.toString("utf8")) as Document;
-    assert.equal(sha(v1.bytes), digest, id);
-    const { version: _a, registeredAt: _b, registeredBy: _c, ...before } = v1.protocol;
-    const { version: _d, registeredAt: _e, registeredBy: _f, randomness, ...after } = v2.protocol;
-    assert.deepEqual(after, before, id);
-    assert.deepEqual(randomness, document.environment.randomness, id);
-    assert.deepEqual(document.criteria.map(({ basis, rationale, ...criterion }: Document) => criterion), v1.protocol.criteria, id);
-    assert.deepEqual(document.data.sources.map((s: Document) => [s.name, s.snapshotSha256]),
-      [v1.protocol.population, ...(v1.protocol.population.additionalStudies ?? [])].map((s: Document) => [s.study, s.inputSha256]), id);
-    assert.deepEqual([document.data.priorAccess.kind, document.data.priorAccess.designation], ["previously_viewed", "exploratory"], id);
-    // A declaration that pins v1 (GF-M90's) still describes what v2 executes, and nothing else.
-    assert.ok(sameExecutedProtocol(v1.protocol, v2.protocol), id);
-    assert.ok(!sameExecutedProtocol({ ...v1.protocol, proofStatus: "x" }, v2.protocol), id);
-    assert.ok(!sameExecutedProtocol(v1.protocol, { ...v2.protocol, extra: 1 }), id);
+    assert.deepEqual(versions.map(v => v.protocol.version), id === "GF-M88" ? ["v1", "v2", "v3"] : ["v1", "v2"], id);
+    const v1 = versions[0];
+    for (const v2 of versions.slice(1)) {
+      const document = JSON.parse(v2.bytes.toString("utf8")) as Document;
+      assert.equal(sha(v1.bytes), digest, id);
+      const { version: _a, registeredAt: _b, registeredBy: _c, ...before } = v1.protocol;
+      const { version: _d, registeredAt: _e, registeredBy: _f, randomness, ...after } = v2.protocol;
+      assert.deepEqual(after, before, id);
+      assert.deepEqual(randomness, document.environment.randomness, id);
+      assert.deepEqual(document.criteria.map(({ basis, rationale, ...criterion }: Document) => criterion), v1.protocol.criteria, id);
+      assert.deepEqual(document.data.sources.map((s: Document) => [s.name, s.snapshotSha256]),
+        [v1.protocol.population, ...(v1.protocol.population.additionalStudies ?? [])].map((s: Document) => [s.study, s.inputSha256]), id);
+      assert.deepEqual([document.data.priorAccess.kind, document.data.priorAccess.designation], ["previously_viewed", "exploratory"], id);
+      // A declaration that pins v1 (GF-M90's) still describes what v2 executes, and nothing else.
+      assert.ok(sameExecutedProtocol(v1.protocol, v2.protocol), id);
+      assert.ok(!sameExecutedProtocol({ ...v1.protocol, proofStatus: "x" }, v2.protocol), id);
+      assert.ok(!sameExecutedProtocol(v1.protocol, { ...v2.protocol, extra: 1 }), id);
+    }
   }
 });
 
 test("a revision that changes what v1 executes, or misstates its randomness, is refused by name", () => {
   const folder = mkdtempSync(join(tmpdir(), "gfm-revision-"));
   try {
-    const refused = (id: string, reason: string, edit: (d: Document) => void, name = `v2.${id}.json`) => {
+    const refused = (id: string, reason: string, edit: (d: Document) => void, name = `${newest(id)}.${id}.json`) => {
       cpSync(registered, folder, { recursive: true });
-      const path = join(folder, name), document = JSON.parse(readFileSync(join(registered, `v2.${id}.json`), "utf8")) as Document;
+      const path = join(folder, name), document = JSON.parse(readFileSync(join(registered, `${newest(id)}.${id}.json`), "utf8")) as Document;
       edit(document);
       writeFileSync(path, JSON.stringify(document));
       assert.throws(() => loadProtocols(folder), new RegExp(`^Error: ${reason}$`), `${id} ${reason}`);
       rmSync(path);
     };
-    const revision = (reason: string, id = "GF-M88") => `gfm_protocol_revision_${reason}:${id}:v2`;
+    const revision = (reason: string, id = "GF-M88") => `gfm_protocol_revision_${reason}:${id}:${newest(id)}`;
     const seeds = (list: number[]) => (d: Document) => { d.environment.randomness.seeds = list; };
     refused("GF-M88", revision("randomness"), seeds([42, 7]));
     refused("GF-M88", revision("randomness"), seeds([42, 7, 2027]));
@@ -140,7 +144,7 @@ test("a revision that changes what v1 executes, or misstates its randomness, is 
     refused("GF-M88", revision("invalid_data.priorAccess.kind"), d => { d.data.priorAccess = { kind: "not_viewed", designation: "exploratory", statement: "x" }; });
     refused("GF-M88", revision("invalid_population"), d => { d.population = {}; });
     refused("GF-M88", revision("undeclared"), d => { delete d.catalogueRevision; });
-    refused("GF-M88", revision("identity"), d => { d.version = "v3"; });
+    refused("GF-M88", revision("identity"), d => { d.version = "v4"; });
     refused("GF-M88", revision("identity"), d => { d.experimentId = "GF-M89"; });
     refused("GF-M88", revision("supersedes"), d => { d.catalogueRevision.supersedes.sha256 = "0".repeat(64); });
     refused("GF-M88", revision("supersedes"), d => { d.catalogueRevision.supersedes.path = "evaluation/gfm_protocols/GF-M89.json"; });
@@ -148,8 +152,12 @@ test("a revision that changes what v1 executes, or misstates its randomness, is 
     refused("GF-M88", revision("criteria"), d => { d.criteria.pop(); });
     refused("GF-M88", revision("metrics"), d => { d.metrics.pop(); });
     // A version with no predecessor, or a file named outside the scheme, is not silently ignored.
-    refused("GF-M88", "gfm_protocol_unregistered:v4.GF-M88", () => {}, "v4.GF-M88.json");
+    refused("GF-M88", "gfm_protocol_unregistered:v5.GF-M88", () => {}, "v5.GF-M88.json");
     refused("GF-M88", "gfm_protocol_unregistered:GF-M88-v2", () => {}, "GF-M88-v2.json");
+    // GF-M88's v2 may omit its streams only as registered.
+    cpSync(registered, folder, { recursive: true });
+    writeFileSync(join(folder, "v2.GF-M88.json"), readFileSync(join(registered, "v2.GF-M88.json"), "utf8") + " ");
+    assert.throws(() => loadProtocols(folder), /gfm_protocol_revision_randomness:GF-M88:v2$/);
     // An edited v1 is refused by the revision that pins it.
     cpSync(registered, folder, { recursive: true });
     writeFileSync(join(folder, "GF-M88.json"), readFileSync(join(registered, "GF-M88.json"), "utf8") + " ");
@@ -157,7 +165,7 @@ test("a revision that changes what v1 executes, or misstates its randomness, is 
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 
-test("GF-M88's v2 manifest records its seeds, and a different seed gives another manifest", async () => {
+test("GF-M88's manifest records its seeds, and a different seed gives another manifest", async () => {
   const { protocol, bytes } = entry("GF-M88");
   const base = await check(protocol as unknown as GfmProtocol, bytes) as { manifestId: string };
   const reseeded = { ...protocol, randomness: { kind: "seeded", seeds: [42, 7, 2027], generator: "pcg32-xsh-rr-64-32-box-muller-v1" } };

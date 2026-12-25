@@ -25,8 +25,11 @@ A study registered after this change must state, before its first attempt, every
 | `grandfather_entry_added:<file>` | The grandfather list may only shrink |
 | `grandfather_entry_stale:<file>` | The listed file is gone, so its entry must go too |
 | `grandfather_repair_*:<file>` | The entry is not the #1226 repair it claims to be |
-| `benchmark_results_unchecked:<folder>` | #1269 must first define how a suite's result binds its protocol |
 | `study_protocol_history_unavailable` | The checkout is shallow, so the history rules cannot be decided |
+| `benchmark_result_missing:<suite>` | A benchmark suite has no result file. Register one with `pnpm evidence:benchmark <suite> --register` |
+| `benchmark_result_unbound:<file>` | The result records other suite bytes |
+| `benchmark_result_invalid:<file>`, `benchmark_result_without_suite:<file>` | The result is malformed, or its suite is gone |
+| `benchmark_suite_changed_after_run:<suite>:<commit>` | The suite changed after the commit that first ran it |
 
 ## Protocols registered earlier
 
@@ -49,7 +52,7 @@ The #1226 repair (adding `experimentId`, or renaming the file) keeps a protocol 
 - `environment.randomness` is what the run manifest records. For a seeded study it names the `generator` and, where that generator has them, its `streams`. Its seeds, generator and streams must be exactly those in the previous version's population and in every input the runner passes to the model, or it is refused.
 - `data.priorAccess` is `previously_viewed`, because the previous version has already run.
 
-The first five (GF-M65, GF-M66, GF-M88, GF-M90 and GF-M92, #1835) only type their randomness. To change a population or a threshold, register a separate study instead.
+The first five (GF-M65, GF-M66, GF-M88, GF-M90 and GF-M92, #1835) only type their randomness. GF-M88 has a v3: its v2 named the seeds and generator but not the streams, and is kept as registered. To change a population or a threshold, register a separate study instead.
 
 `python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M88@v1` runs an earlier version. `gfm_experiments.py` still measures every version and must stay byte-identical, because retained results record its digest, and `pnpm evidence:reproduce` picks the version a bundle records.
 
