@@ -75,6 +75,19 @@ class OperatingCoverageTests(unittest.TestCase):
         result = coverage(c)
         self.assertEqual(result["coverage"]["periods"][1]["reported"], result["coverage"]["periods"][1]["operating"])
 
+    def test_a_concession_ended_before_operation_keeps_its_loan_life_ratio_at_zero(self):
+        # Completed on the day it ends, so every period is construction and none counts toward loan-life cash flow. The
+        # 40 of compensation was never in that ratio. It is in the last period's DSCR: 40/40, and 0/40 without it.
+        c = terminated("40")
+        c["completionDate"], c["concessionEndExclusive"] = "2028-12-31", "2029-12-31"
+        c["project"]["openingCashMinor"] = "200"
+        rows = coverage(c)["coverage"]["periods"]
+        self.assertEqual([row["phase"] for row in rows], ["construction"] * 3)
+        for row in rows:
+            self.assertEqual((number(row["reported"]["llcr"]), number(row["operating"]["llcr"])), (0, 0))
+        self.assertEqual((number(rows[2]["reported"]["dscr"]), number(rows[2]["operating"]["dscr"])), (1, 0))
+        self.assertEqual({row["operating"]["covenantStatus"] for row in rows}, {"not_tested_construction"})
+
     def test_breach_shows_when_the_other_ratio_is_unavailable(self):
         # Ended a year before the loan's maturity: 60 of revenue and 40 of compensation against 80 repaid, no LLCR.
         c = deepcopy(CASES["early-termination-compensation"])
