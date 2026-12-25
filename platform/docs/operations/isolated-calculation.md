@@ -24,6 +24,8 @@ The interpreter version matters. The stat-arb reference is bit-identical on Pyth
 | Wall time and grant expiry | supervisor | `wall_limit`, `grant_expired` |
 | Output | supervisor, from the announced length | `output_limit` |
 
+The engine can report a memory kill after the exit itself. After exit code 137 the supervisor therefore asks again for up to 2 seconds. If the engine still names no memory kill, the reason stays `worker_exit:137`.
+
 The workspace is memory-backed, so files in it also count towards the memory ceiling. If the host's counters cannot be read, usage is recorded as `null`, never as zero, and the whole-container CPU check does not apply.
 
 ## Stops and restarts

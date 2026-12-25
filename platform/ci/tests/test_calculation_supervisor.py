@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 PLATFORM = Path(__file__).resolve().parents[2]
 FOLDER = PLATFORM / "services/calculation-supervisor"
@@ -192,6 +193,30 @@ class SupervisorTest(unittest.TestCase):
         engine.remove = slow_remove
         self.assertEqual(self.run_one(supervisor, make(attemptId="late"))["reason"], "grant_expired")
         self.assertEqual(self.published, [])
+
+    def test_a_memory_kill_reported_after_the_exit_is_still_one(self):
+        killed = [sys.executable, "-c", "import os; os.kill(os.getpid(), 9)"]
+        for name, reported_at, reason in (("late", 3, "memory_limit"), ("never", None, "worker_exit:137")):
+            with self.subTest(name), mock.patch.object(runner, "MEMORY_REPORT_SECONDS", 0.5):
+                engine, asked = Engine(killed), []
+
+                def state(container):
+                    engine.process.wait()
+                    asked.append(container)
+                    return {"running": False, "exitCode": 137, "outOfMemory": len(asked) == reported_at, "pid": 0}
+                engine.state = state
+                supervisor = self.open(engine)
+                record = self.run_one(supervisor, make(attemptId=name))
+                self.assertEqual((record["status"], record["reason"], record["output"]), ("failed", reason, None))
+                supervisor.close()
+        self.assertEqual(self.published, [])
+
+    def test_only_a_kill_waits_for_the_memory_report(self):
+        engine, asked = Engine([sys.executable, "-c", "import sys; sys.exit(4)"]), []
+        state = engine.state
+        engine.state = lambda container: asked.append(container) or state(container)
+        self.assertEqual(self.run_one(self.open(engine))["reason"], "worker_exit:4")
+        self.assertEqual(len(asked), 1)
 
     def test_cpu_over_the_ceiling_is_refused_even_if_the_kernel_did_not_stop_it(self):
         engine = Engine()

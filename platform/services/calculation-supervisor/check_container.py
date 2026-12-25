@@ -30,6 +30,7 @@ PROFILE = {"cpus": 1, "cpuSeconds": 60, "memoryBytes": 512 * MIB, "workspaceByte
            "totalCpus": 2, "totalMemoryBytes": 640 * MIB}
 LIMITS = {"cpus": 1, "cpuSeconds": 30, "memoryBytes": 128 * MIB, "workspaceBytes": 8 * MIB, "wallSeconds": 30,
           "outputBytes": 4 * MIB, "processes": 16}
+MEMORY_KILLS = 20
 counter = iter(range(10**6))
 
 
@@ -96,7 +97,21 @@ def references(runs, image):
     return rows
 
 
-def memory(runs, image):
+class Watched(runner.Docker):
+    """Notes, for each attempt, whether the engine already reported the memory kill the first time it was asked after the exit."""
+
+    def __init__(self):
+        super().__init__()
+        self.first = {}
+
+    def state(self, container):
+        found = super().state(container)
+        if not found["running"]:
+            self.first.setdefault(container, found["outOfMemory"])
+        return found
+
+
+def memory(state, runs, image):
     request = json.loads((STUDIES / f"{FROZEN['monte-carlo']}-inputs.json").read_text())["cases"][2]["input"]
     request = {**request, "paths": 20_000, "steps": 1,
                "states": [{**request["states"][0], "id": f"state-{index}"} for index in range(8)],
@@ -109,8 +124,16 @@ def memory(runs, image):
     print(f"    peak memory: {fits['usage']}", flush=True)
     tight = runs.go(make_spec(image, "monte-carlo", data, limits={"memoryBytes": 12 * MIB}), data)
     expect("the same run is killed at 12 MiB", (tight["status"], tight["reason"], runs.output(tight)), ("failed", "memory_limit", None))
-    return [{"memoryLimit": record["spec"]["limits"]["memoryBytes"], "status": record["status"], "reason": record["reason"],
+    # The engine can report the kill after the exit. One run rarely shows that, so repeat it and count.
+    watched = Watched()
+    repeated = Runs(state / "memory", watched)
+    reasons = [repeated.go(make_spec(image, "monte-carlo", data, limits={"memoryBytes": 12 * MIB}), data)["reason"] for _ in range(MEMORY_KILLS)]
+    late = sum(not reported for reported in watched.first.values())
+    print(f"    memory kills reported after the exit: {late} of {len(watched.first)}", flush=True)
+    expect("every repeated kill is recorded as one of memory", reasons, ["memory_limit"] * MEMORY_KILLS)
+    rows = [{"memoryLimit": record["spec"]["limits"]["memoryBytes"], "status": record["status"], "reason": record["reason"],
              "wallSeconds": record["wallSeconds"], **record["usage"]} for record in (fits, again, tight)]
+    return {"runs": rows, "repeatedKills": {"attempts": len(watched.first), "reportedAfterExit": late}}
 
 
 def isolation(runs, probe):
@@ -241,7 +264,7 @@ def main():
             report = {"schema": "gefi.isolated-calculation-check/v1", "sourceSha256": runner.source_digest(), "imageId": image["Id"],
                       "architecture": image["Architecture"], "engine": subprocess.check_output(["docker", "version", "--format", "{{.Server.Version}}"], text=True).strip(),
                       "host": f"{machine.system()} {machine.release()}", "limits": LIMITS,
-                      "references": references(runs, image), "memory": memory(runs, image), "isolation": isolation(runs, probe)}
+                      "references": references(runs, image), "memory": memory(state, runs, image), "isolation": isolation(runs, probe)}
             ceilings(runs, probe)
             interruptions(state, probe)
         finally:

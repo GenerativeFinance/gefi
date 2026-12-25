@@ -41,6 +41,8 @@ ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
 SHA = re.compile(r"[0-9a-f]{64}")
 CODE = re.compile(rb"[A-Z][A-Z0-9_]{0,63}")
 STOP_SECONDS = 10
+KILLED = 137  # The kernel killed the calculation: over its memory, or over its CPU time.
+MEMORY_REPORT_SECONDS = 2
 
 
 class Refused(Exception):
@@ -362,6 +364,11 @@ class Supervisor:
             with suppress(subprocess.TimeoutExpired):
                 process.wait(timeout=STOP_SECONDS)
             state = self.engine.state(container)
+            # The engine records the exit and the out-of-memory kill separately, so the second can follow the first.
+            late = time.monotonic() + MEMORY_REPORT_SECONDS
+            while state["exitCode"] == KILLED and not state["outOfMemory"] and time.monotonic() < late:
+                time.sleep(0.05)
+                state = self.engine.state(container)
             if state["outOfMemory"]:
                 return "memory_limit", None
             if state["running"]:
