@@ -21,6 +21,7 @@ import {
 } from "@/lib/m8/model-workspace";
 import { RESULT_KINDS } from "@/lib/m8/result-kind";
 import { calculateRunwayForm } from "@/lib/site/runway-inputs";
+import { handOffRun } from "@/lib/site/runway-handoff";
 import {
   changedFrom,
   CURRENT_MODEL_VERSION,
@@ -547,10 +548,16 @@ export function RunwayTry() {
         </div>
         {run && !stale && (
           <div className="card" style={{ padding: 18 }} data-testid="local-run">
-            <p className="b sm">This result exists only in this tab</p>
+            <p className="b sm">In this tab · unsaved</p>
             <p className="xs mu" style={{ marginTop: 6 }}>
               Run <span className="mono" style={{ overflowWrap: "anywhere" }}>{run.id}</span> was calculated here from the inputs you typed. It was not sent anywhere. Keeping work in an account needs access.
             </p>
+            <p className="xs mu" style={{ marginTop: 6 }} data-testid="save-copy-note">
+              Save to My workspace would copy the six inputs and the name of this example (example-runway-1) to My workspace, which only you can open. This result is not copied: the workspace service calculates its own. Nothing is copied until you confirm on the next page. If this deployment does not offer saving, that page says so and nothing is copied. Synthetic data only. Do not enter real company figures.
+            </p>
+            <Link className="sm b" href="/workspace/personal?step=save" onClick={() => { handOffRun(run); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, marginTop: 4, marginRight: 16 }}>
+              Save to My workspace <SiteIcon name="arrow" size={14} />
+            </Link>
             <Link className="sm b" href="/contact?topic=access" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, marginTop: 4 }}>
               I want to keep work like this <SiteIcon name="arrow" size={14} />
             </Link>

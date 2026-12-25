@@ -167,6 +167,15 @@ export const CAPABILITIES: Capability[] = [
     environment: "local Next.js + synthetic owner upstream",
     operatorAction: "The subject-scoped feed (#1085) and the /admin entry link (#1194) are on main. Needs a provisioned owner API with browser sign-in (#61); the check injects a bearer credential for synthetic identities against the real GET /v1/audit handler on an in-memory store.",
   },
+  {
+    id: "personal-workspace",
+    operation: "Create My workspace (Only you), save a run of the six-input runway example with consent, list saved runs, reopen one and save a new version; say that saving is not offered when the deployment refuses",
+    route: "/workspace/personal",
+    endpoint: "/api/control/v1/personal/** (proposed personal workspace routes; no deployment switches them on)",
+    evidence: "scripts/personal-workspace-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Not offered on any deployment: personal workspaces are a proposal awaiting the owner under #1256 (docs/personal-workspace.md) and no deployment switches them on, so the page answers that saving is not available. The check runs against a fake owner held to the shared contract, with a simulated identity and synthetic figures only; it does not exercise the owner API or a sign-in.",
+  },
 ];
 
 export const OBSERVATIONS = observations as Observation[];
