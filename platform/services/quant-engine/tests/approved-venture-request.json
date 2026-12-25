@@ -1,0 +1,164 @@
+{
+  "body": {
+    "schemaVersion": "gefi.model-definition-body.v1",
+    "name": "Synthetic venture valuation",
+    "notes": [
+      "Synthetic example."
+    ],
+    "templateId": "venture-valuation",
+    "inputs": [
+      {
+        "id": "exit-revenue",
+        "label": "Exit revenue",
+        "unit": {
+          "kind": "money",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "sign": "nonnegative",
+        "timing": "instant",
+        "minimum": "0",
+        "maximum": "1000000000",
+        "uncertainty": {
+          "kind": "exact"
+        },
+        "source": {
+          "kind": "caller_supplied"
+        }
+      },
+      {
+        "id": "multiple",
+        "label": "Exit multiple",
+        "unit": {
+          "kind": "rate"
+        },
+        "sign": "nonnegative",
+        "timing": "instant",
+        "minimum": "0",
+        "maximum": "100",
+        "uncertainty": {
+          "kind": "exact"
+        },
+        "source": {
+          "kind": "assumption",
+          "reason": "Synthetic multiple"
+        }
+      },
+      {
+        "id": "net-debt",
+        "label": "Net debt at exit",
+        "unit": {
+          "kind": "money",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "sign": "nonnegative",
+        "timing": "instant",
+        "minimum": "0",
+        "maximum": "1000000000",
+        "uncertainty": {
+          "kind": "exact"
+        },
+        "source": {
+          "kind": "caller_supplied"
+        }
+      },
+      {
+        "id": "nothing",
+        "label": "Lowest exit equity",
+        "unit": {
+          "kind": "money",
+          "currency": "USD",
+          "minorDigits": 2
+        },
+        "sign": "nonnegative",
+        "timing": "instant",
+        "minimum": "0",
+        "maximum": "0",
+        "uncertainty": {
+          "kind": "exact"
+        },
+        "source": {
+          "kind": "assumption",
+          "reason": "Equity cannot be negative"
+        }
+      }
+    ],
+    "formulas": [
+      {
+        "id": "exit-value",
+        "label": "Exit value",
+        "operation": "scale",
+        "arguments": [
+          "exit-revenue",
+          "multiple"
+        ]
+      },
+      {
+        "id": "after-debt",
+        "label": "Exit value less net debt",
+        "operation": "subtract",
+        "arguments": [
+          "exit-value",
+          "net-debt"
+        ]
+      },
+      {
+        "id": "exit-equity",
+        "label": "Exit equity",
+        "operation": "maximum",
+        "arguments": [
+          "after-debt",
+          "nothing"
+        ]
+      }
+    ],
+    "constraints": [],
+    "outputs": [
+      "exit-value",
+      "exit-equity"
+    ],
+    "dependencies": [
+      {
+        "id": "vc-valuation-input",
+        "version": "vc-valuation-1.0.0",
+        "sha256": "7f1380a4627352879f24e3768c423fa7a60e4ccfec46ce314017faa192d1ce97"
+      }
+    ]
+  },
+  "request": {
+    "schemaVersion": "gefi.approved-calculation-input.v1",
+    "projectId": "p1",
+    "definitionId": "venture",
+    "version": 2,
+    "materialSha256": "f71c34ae76b50e168dc7a16167f65c88050e37351780d9e0f38d8150613a695f",
+    "approvedOnVersion": 1,
+    "reviewerId": "15420000-0000-4000-8000-000000000103",
+    "dependencyId": "vc-valuation-input",
+    "modelVersion": "vc-valuation-1.0.0",
+    "inputSha256": "7f1380a4627352879f24e3768c423fa7a60e4ccfec46ce314017faa192d1ce97",
+    "input": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "valuationDate": "2026-01-01",
+      "exitDate": "2028-01-01",
+      "investmentMinor": "100",
+      "exitMetricMinor": "1000",
+      "metricBasis": "revenue",
+      "exitMultiplePpm": 10000000,
+      "exitNetDebtMinor": "0",
+      "equityPolicy": "enterprise_less_net_debt_floor_zero",
+      "target": {
+        "kind": "annual_rate",
+        "valuePpm": 1000000,
+        "dayCount": "ACT/365F_whole_years"
+      },
+      "dilutionRounds": [
+        {
+          "date": "2026-07-01",
+          "dilutionPpm": 200000
+        }
+      ]
+    }
+  }
+}

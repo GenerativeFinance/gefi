@@ -6,7 +6,9 @@ import hashlib
 import inspect
 import io
 import json
+import os
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,6 +17,7 @@ from .admission import HEX, REVISION, Refused, matches
 
 ROOT = Path(__file__).resolve().parents[4]
 MAX_PATCH_BYTES = 1024 * 1024
+SOURCE_PATHS = (":(top)platform/ci", ":(top).github/workflows")
 
 # One independent hand-declared positive and negative fixture per control.
 CONTROLS = {
@@ -83,18 +86,36 @@ def run_case(name: str, root: Path = ROOT) -> dict:
             "executed": result.testsRun, **counts}
 
 
-def git(root: Path, *args: str) -> str:
+def git(root: Path, *args: str, index: str | None = None, check: bool = True) -> str:
     try:
-        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=10,
-                              check=True).stdout.strip()
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=60, check=check,
+                              env={**os.environ, "GIT_INDEX_FILE": index} if index else None).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         raise Refused("candidate_git_unavailable") from None
 
 
-def qualify(expected_sha: str, root: Path = ROOT) -> dict:
+def verify_source(expected_sha: str, root: Path) -> None:
+    """The working tree must hold exactly the named commit.
+
+    `git status` trusts per-file flags such as `assume-unchanged`, which hide an edit. A new index has no flags and no
+    cached file times, so Git reads and hashes every file again.
+    """
     if (not matches(REVISION, expected_sha) or git(root, "rev-parse", "HEAD") != expected_sha
             or git(root, "status", "--porcelain")):
         raise Refused("qualification_source_unverified")
+    with tempfile.TemporaryDirectory() as directory:
+        index = str(Path(directory) / "index")
+        git(root, "read-tree", expected_sha, index=index)
+        git(root, "update-index", "-q", "--refresh", index=index, check=False)  # exits 1 when a file differs
+        if git(root, "diff-files", "--name-only", "--", *SOURCE_PATHS, index=index):
+            raise Refused("qualification_source_unverified")
+    # An ignored module could still be imported in place of a tracked one.
+    if any(name.endswith((".py", ".so")) for name in git(root, "ls-files", "--others", "--", *SOURCE_PATHS).splitlines()):
+        raise Refused("qualification_source_unverified")
+
+
+def qualify(expected_sha: str, root: Path = ROOT) -> dict:
+    verify_source(expected_sha, root)
     cases = {}
     receipts = []
     for control, (positive, negative) in CONTROLS.items():
@@ -104,8 +125,7 @@ def qualify(expected_sha: str, root: Path = ROOT) -> dict:
         body = {"control": control, "source_sha": expected_sha, "positive": cases[positive], "negative": cases[negative],
                 "outcome": "passed" if cases[positive]["outcome"] == cases[negative]["outcome"] == "passed" else "blocked"}
         receipts.append({**body, "receipt_sha256": canonical.digest(body)})
-    if git(root, "rev-parse", "HEAD") != expected_sha or git(root, "status", "--porcelain"):
-        raise Refused("qualification_source_unverified")
+    verify_source(expected_sha, root)
     return {"contract": "gefi.intel-ci24.local-evidence.v1", "source_sha": expected_sha, "controls": receipts,
             "unique_test_cases": len(cases), "executed_test_cases": sum(case["executed"] for case in cases.values()),
             "all_controls_passed": all(receipt["outcome"] == "passed" for receipt in receipts),
