@@ -14,6 +14,13 @@
       "critical"
     ],
     "dispositions_may_waive": false,
+    "image_exception": {
+      "decided": "2026-12-24",
+      "decision": "https://github.com/GenerativeFinance/gefi/issues/1281#issuecomment-8028954584",
+      "rule": "A container image finding without a fix may pass only while a disposition with an owner, a reason and an expiry accepts it. A finding with a fix always fails. JavaScript dependencies have no exception.",
+      "longest_acceptance_days": 90,
+      "enforced_by": "platform/ci/image_scan_policy.py"
+    },
     "basis": "https://github.com/GenerativeFinance/gefi/blob/7ea8ec5531817c3022e870ff180d952d09533ff6/platform/scripts/audit-dependencies.mjs#L67-L72"
   },
   "rows": [
