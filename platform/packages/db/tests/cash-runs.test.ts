@@ -22,6 +22,7 @@ import { admitNewRunManifest } from "../../../apps/api/src/run-input-origin.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
+import { verifyAuditChains } from "../src/audit-chain";
 import { postgresRepository } from "../src/repository.js";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
 import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
@@ -522,6 +523,30 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(audit.items.some((event: { kind: string }) => event.kind.startsWith("financial.cash.review"))).toBe(false);
     expect((await sql`select kind from audit_events where subject_id=${row.id} and kind like 'financial.cash.review.%'`).length).toBe(6);
   }, 30_000);
+
+  // Each phase needs its own name: CI counts a name that passes in both as a failure.
+  for (const phase of ["live", "after restore"]) it.runIf(restored === (phase === "after restore"))(`keeps an audit chain that verifies and names an edited or missing review decision, ${phase} (#1275)`, async () => {
+    const url = process.env.TEST_CASH_DATABASE_URL!;
+    const chain = async () => (await verifyAuditChains(url)).organizations.find(row => row.organizationId === org)!;
+    const clean = await chain();
+    expect(clean, JSON.stringify(clean)).toMatchObject({ ok: true, unchained: 0 });
+    const [decision] = await sql`select a.sequence, d.id, d.reason from audit_events a join domain_cash_review_decisions d
+      on d.id::text = a.payload->'record'->>'id' where a.payload->'record'->>'table' = 'domain_cash_review_decisions' order by a.sequence limit 1`;
+    const asSuperuser = (edit: (tx: postgres.TransactionSql) => Promise<unknown>) => sql.begin(async tx => {
+      await tx`set local session_replication_role = replica`;
+      await edit(tx);
+    });
+    try {
+      await asSuperuser(tx => tx`update domain_cash_review_decisions set reason = 'edited' where id = ${decision.id}`);
+      expect((await chain()).broken).toMatchObject({ sequence: decision.sequence, reason: "record_changed" });
+      await asSuperuser(tx => tx`update domain_cash_review_decisions set id = ${randomUUID()}, reason = ${decision.reason} where id = ${decision.id}`)
+        .then(async () => expect((await chain()).broken).toMatchObject({ sequence: decision.sequence, reason: "record_missing" }));
+    } finally {
+      await asSuperuser(tx => tx`update domain_cash_review_decisions set id = ${decision.id}, reason = ${decision.reason}
+        where id = ${decision.id} or id::text not in (select payload->'record'->>'id' from audit_events where payload ? 'record')`);
+    }
+    expect((await chain()).ok).toBe(true);
+  });
 
   it.runIf(!restored)("activates one admitted runway capability per project and blocks it on revocation or supersession", async () => {
     const registry = `/v1/projects/${project}/model-registry`;

@@ -1,5 +1,6 @@
 // The model-use register (#1543): who relies on which activated model version, for what, under which pre-registered
 // thresholds, and whether its claims may still be shown. History is append-only; a status is always derived from it.
+import { appendAuditEvent } from "@gefi/audit-events";
 import { randomUUID } from "node:crypto";
 import type { MemoryStore, ModelUseEventRow, ModelUseReleaseRow, ModelUseRow, Repository } from "@gefi/db";
 import { authorize, digest, Digest, Id, Timestamp, type Admission, type Scope } from "@gefi/schemas/domain/common";
@@ -115,7 +116,7 @@ export function createModelUses(repository: Repository, principal: VerifiedDomai
 
   /** Audit payloads carry identifiers only: reasons, people and restrictions stay in the register. */
   const audit = (context: Context, actorId: string | null, kind: string, useId: string, payload: Record<string, unknown>) =>
-    context.state.auditEvents.push({ id: randomUUID(), organizationId: context.scope.tenantId, actorId, kind: `models.use.${kind}`,
+    appendAuditEvent(context.state, { organizationId: context.scope.tenantId, actorId, kind: `models.use.${kind}`,
       subjectType: "model_use", subjectId: useId, payload, createdAt: context.now });
 
   function append(context: Context, use: ModelUseRow, kind: string, actorId: string | null, body: Record<string, unknown>,
