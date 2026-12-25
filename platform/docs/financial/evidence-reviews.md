@@ -31,6 +31,12 @@ rejection always counts.
 The caller needs `models:read`, `runs:read` and `evidence:read`, plus `datasets:read` when the run used a dataset snapshot.
 Without them every route answers 404. Requesting also needs `evidence:write`, and deciding needs `results:review`.
 
+A **pilot reviewer** also gets `replay:read`, `replay:run` and `runs:write` on that project, so they can
+[replay a run](valuation-api.md) before they decide (owner decision, 24 December 2026, #1265). The operator grants these per
+project; no role carries them. A replay does not make the reviewer the run's creator, and one made after a decision leaves the
+approval standing. A replay needs `runs:write`, but the `reviewer` role still cannot start a new run. A member with another role who
+starts one cannot review it.
+
 | Code (403) | The reviewer |
 | --- | --- |
 | `reviewer_is_requester` | asked for the review |
