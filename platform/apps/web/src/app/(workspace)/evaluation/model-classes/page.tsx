@@ -10,7 +10,7 @@ const gfm67 = retainedStudy(rankingBacktest, "/evaluation/ranking-backtest");
 
 export const metadata = { title: "Evaluation evidence by model class — GeFi" };
 
-// #103: an entry by model class into the recorded studies. Not linked from /evaluation until its open PRs converge.
+// #103: an entry by model class into the recorded studies. Linked first under the recorded references on /evaluation.
 export default function ModelClassesPage() {
   return (
     <Shell project="Atlas Runway Plan" active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation", "By model class"]} axes={[
