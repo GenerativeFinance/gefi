@@ -13,17 +13,22 @@ An outcome record has exactly these fields:
     revision    1, 2, ...; the highest revision of an id is the current one
     party       the rated party's id
     partyKind   "developer" or "data_vendor"
+    subject     what was evaluated, a non-empty name
     metric      what `value` measures
+    direction   "higher" or "lower": which end of the metric is better
     outcomeAt   the outcome's time, ISO 8601 with an offset
     status      "admitted", "withdrawn", "missing" or "unadmitted" (sample, demo or fixture data)
     value       an exact number as a string for an admitted outcome, otherwise None
     admissionRef  where it was admitted; required for an admitted outcome, otherwise None
 
-Two readings the contract leaves open, fixed here:
+Readings the contract leaves open, fixed here:
 - Developers and data vendors share one window, metric and policy, but are ranked in separate
   lists. A rank between a developer and a data vendor has no stated meaning.
 - `window_mismatch` means that a party has admitted outcomes and none is in the window. A party
   with some outcomes in the window is rated on those alone.
+- A party whose outcomes are all under another metric is `not_comparable` with reason `metric_mismatch`.
+  A metric that no outcome in the log has is refused, because it is more likely mistyped.
+- An outcome under the rated metric that states the other direction is refused, not reordered.
 """
 from __future__ import annotations
 
@@ -34,8 +39,11 @@ import math
 import random
 
 KINDS = ("data_vendor", "developer")
+DIRECTIONS = ("higher", "lower")
 STATUSES = ("admitted", "withdrawn", "missing", "unadmitted")
-FIELDS = {"id", "revision", "party", "partyKind", "metric", "outcomeAt", "status", "value", "admissionRef"}
+FIELDS = {"id", "revision", "party", "partyKind", "subject", "metric", "direction", "outcomeAt", "status",
+          "value", "admissionRef"}
+OWNED = ("party", "partyKind", "subject", "metric", "direction")  # no revision may change these
 INTERVALS = {"wilson": {"method", "z"}, "bootstrap_percentile": {"method", "level", "replicates", "seed"}}
 
 
@@ -74,7 +82,7 @@ def _policy(window_start, window_end, metric, direction, n_min, interval):
     start, end = _instant(window_start), _instant(window_end)
     if not start < end:
         raise CohortError("empty_window")
-    if direction not in ("higher", "lower"):
+    if direction not in DIRECTIONS:
         raise CohortError("bad_direction", [str(direction)])
     if type(n_min) is not int or n_min < 1:
         raise CohortError("bad_n_min")
@@ -99,6 +107,8 @@ def _current(records):
         name = record["id"]
         if record["partyKind"] not in KINDS or record["status"] not in STATUSES:
             raise CohortError("bad_record", [name])
+        if not isinstance(record["subject"], str) or not record["subject"] or record["direction"] not in DIRECTIONS:
+            raise CohortError("bad_record", [name])
         if type(record["revision"]) is not int or record["revision"] < 1:
             raise CohortError("bad_revision", [name])
         given = (record["value"] is not None, bool(record["admissionRef"]))
@@ -109,7 +119,7 @@ def _current(records):
             raise CohortError("conflicting_revision", [name])
     current, superseded = {}, {}
     for name, seen in revisions.items():
-        if len({(r["party"], r["partyKind"], r["metric"]) for r in seen.values()}) != 1:
+        if len({tuple(r[k] for k in OWNED) for r in seen.values()}) != 1:
             raise CohortError("outcome_changed_owner", [name])
         *old, latest = sorted(seen)
         current[name] = seen[latest]
@@ -147,18 +157,26 @@ def rate_parties(records, *, window_start, window_end, metric, direction, n_min,
     """One entry per party, unranked. A party without a publishable rating says why."""
     policy, start, end = _policy(window_start, window_end, metric, direction, n_min, interval)
     current, superseded = _current(records)
-    parties = {}
+    measured = [name for name in current if current[name]["metric"] == metric]
+    if current and not measured:
+        raise CohortError("unknown_metric", [str(metric)])
+    opposite = [name for name in measured if current[name]["direction"] != direction]
+    if opposite:
+        raise CohortError("direction_mismatch", opposite)
+    parties, kinds = {}, {}
     for name in sorted(current):
         record = current[name]
+        kinds[record["party"]] = record["partyKind"]
+        mine = parties.setdefault(record["party"], [])
         if record["metric"] == metric:
-            parties.setdefault(record["party"], []).append(record)
+            mine.append(record)
     entries = []
     for party in sorted(parties):
         mine = parties[party]
         inside = [r for r in mine if start <= _instant(r["outcomeAt"]) < end]
         counted = [r for r in inside if r["status"] == "admitted"]
         n = len(counted)
-        entry = {"party": party, "partyKind": mine[0]["partyKind"], "n": n, "policy": policy,
+        entry = {"party": party, "partyKind": kinds[party], "n": n, "policy": policy,
                  "missing": sum(r["status"] == "missing" for r in inside),
                  "withdrawn": sum(r["status"] == "withdrawn" for r in inside),
                  "counted": {r["id"]: r["revision"] for r in counted},
@@ -172,6 +190,8 @@ def rate_parties(records, *, window_start, window_end, metric, direction, n_min,
             entry["interval"] = list(_interval(values, interval, party))
         elif n:
             entry["status"] = "insufficient_sample"
+        elif not mine:
+            entry["status"], entry["reason"] = "not_comparable", "metric_mismatch"
         elif any(r["status"] == "admitted" for r in mine):
             entry["status"], entry["reason"] = "not_comparable", "window_mismatch"
         else:
@@ -210,7 +230,7 @@ def rate_cohort(records, **policy):
     return rank(rate_parties(records, **policy))
 
 
-def _causes(before, after, current, moved):
+def _causes(before, after, current, windows):
     """Why one party's counted outcomes differ between two runs."""
     old, new, causes = (before or {}).get("counted", {}), (after or {}).get("counted", {}), set()
     for name in set(old) | set(new):
@@ -224,7 +244,9 @@ def _causes(before, after, current, moved):
         elif name in old and latest["revision"] != old[name]:
             causes.add("revision")
         else:
-            causes.add("window_shift" if moved else "new_outcomes")
+            at = _instant(latest["outcomeAt"])
+            in_both = all(_instant(p["windowStart"]) <= at < _instant(p["windowEnd"]) for p in windows)
+            causes.add("new_outcomes" if in_both else "window_shift")
     was, now = (before or {}).get("status") == "rated", (after or {}).get("status") == "rated"
     if was != now:
         causes.add("entered_cohort" if now else "left_cohort")
@@ -246,9 +268,8 @@ def rank_changes(records_before, policy_before, records_after, policy_after):
     windows = ("windowStart", "windowEnd")
     if any(p1[k] != p2[k] for k in p1 if k not in windows):
         raise CohortError("mixed_policy")
-    moved = any(p1[k] != p2[k] for k in windows)
     current, _ = _current(records_after)
-    causes = {p: _causes(before.get(p), after.get(p), current, moved) for p in set(before) | set(after)}
+    causes = {p: _causes(before.get(p), after.get(p), current, (p1, p2)) for p in set(before) | set(after)}
     kind = {p: e["partyKind"] for p, e in {**before, **after}.items()}
     changes = []
     for party in sorted(set(old_ranks) | set(new_ranks)):
