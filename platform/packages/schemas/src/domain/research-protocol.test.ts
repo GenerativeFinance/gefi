@@ -69,6 +69,14 @@ describe("research protocol schema (#1268)", () => {
     expect(edited(p => { p.environment.randomness.generator = "pcg32"; })).toBeNull();
     expect(edited(p => { p.environment.randomness.generator = " "; })).toBe("environment.randomness.generator");
     expect(edited(p => { p.environment.randomness = { kind: "deterministic", generator: "pcg32" }; })).toBe("environment.randomness.generator");
+    expect(revised(p => { p.environment.randomness.streams = [54, 55]; })).toBeNull();
+    expect(revised(p => { p.environment.randomness.streams = []; })).toBe("environment.randomness.streams");
+    expect(revised(p => { p.environment.randomness.streams = [54, 55, 55]; })).toBe("environment.randomness.streams");
+    expect(edited(p => { p.environment.randomness.seeds = [42, 7, 42]; })).toBe("environment.randomness.seeds");
+    for (const key of ["seeds", "streams"]) for (const bad of [-1, true, 1.5]) {
+      expect(revised(p => { p.environment.randomness[key] = [bad]; })).toBe(`environment.randomness.${key}.0`);
+    }
+    expect(edited(p => { p.environment.randomness = { kind: "deterministic", streams: [54] }; })).toBe("environment.randomness.streams");
     expect(revised(p => { p.catalogueRevision.population = {}; })).toBe("catalogueRevision.population");
     expect(revised(p => { p.catalogueRevision.supersedes.note = "x"; })).toBe("catalogueRevision.supersedes.note");
     for (const key of ["path", "version", "sha256"]) expect(revised(p => { delete p.catalogueRevision.supersedes[key]; })).toBe(`catalogueRevision.supersedes.${key}`);

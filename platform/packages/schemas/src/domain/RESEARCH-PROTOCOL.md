@@ -49,10 +49,10 @@ The #1226 repair (adding `experimentId`, or renaming the file) keeps a protocol 
 
 - `catalogueRevision.supersedes` names the previous version's path, version and SHA-256. The population, grid, baseline, descriptive metrics, compute bounds and producer are executed from those bytes. The new version cannot restate or change them.
 - `criteria` and `metrics` must equal the previous version's, or it is refused (`gfm_protocol_revision_criteria`, `gfm_protocol_revision_metrics`).
-- `environment.randomness` is what the run manifest records. For a seeded study it names the `generator`. Its seeds and generator must be exactly those in the previous version's population and in every input the runner passes to the model, or it is refused.
+- `environment.randomness` is what the run manifest records. For a seeded study it names the `generator` and, where that generator has them, its `streams`. Its seeds, generator and streams must be exactly those in the previous version's population and in every input the runner passes to the model, or it is refused.
 - `data.priorAccess` is `previously_viewed`, because the previous version has already run.
 
-The first five (GF-M65, GF-M66, GF-M88, GF-M90 and GF-M92, #1835) only type their randomness. To change a population or a threshold, register a separate study instead.
+The first five (GF-M65, GF-M66, GF-M88, GF-M90 and GF-M92, #1835) only type their randomness. GF-M88 has a v3: its v2 named the seeds and generator but not the streams, and is kept as registered. To change a population or a threshold, register a separate study instead.
 
 `python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M88@v1` runs an earlier version. `gfm_experiments.py` still measures every version and must stay byte-identical, because retained results record its digest, and `pnpm evidence:reproduce` picks the version a bundle records.
 
