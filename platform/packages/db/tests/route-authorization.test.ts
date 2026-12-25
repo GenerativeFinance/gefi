@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { postgresRepository } from "../src/repository";
 import { DATABASE_ROLES } from "../src/row-level-security";
 import { createApp } from "../../../apps/api/src/index";
+import { insertAuditEvents } from "./audit-event-fixture";
 
 const url = process.env.TEST_AUTH_DATABASE_URL;
 // #1274: with TEST_AUTH_APPLICATION_ROLE=1 the URL must name a superuser; the suite then creates the restricted roles
@@ -52,6 +53,7 @@ const TENANT = [
   "GET /v1/projects/:projectId/datasets/:datasetId?",
   "POST /v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations",
   "POST /v1/projects/:projectId/model-evidence/admission-bundles",
+  "GET /v1/projects/:projectId/approved-model-versions", "POST /v1/projects/:projectId/model-registry/:versionId",
   "POST /v1/projects/:projectId/model-registry/:versionId/runs",
   "GET /v1/projects/:projectId/model-registry/:versionId/runs",
   "GET /v1/projects/:projectId/jobs/:jobId/observations", "POST /v1/projects/:projectId/jobs/:jobId/observations",
@@ -97,8 +99,8 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
     await admin`insert into model_versions(model_id,version,content_hash) values(${modelA},1,${"a".repeat(64)}),(${modelB},1,${"b".repeat(64)})`;
     await admin`insert into training_rounds(id,model_id,model_version_hash,protocol_version,privacy) values
       (${roundA},${modelA},${"a".repeat(64)},'fixture','{}'),(${roundB},${modelB},${"b".repeat(64)},'fixture','{}')`;
-    await admin`insert into audit_events(organization_id,kind,subject_type,subject_id,payload) values
-      (${orgA},'fixture.a','model',${modelA},'{}'),(${orgB},'fixture.b','model',${modelB},${JSON.stringify({ roundB })})`;
+    await insertAuditEvents(admin, [{ organizationId: orgA, kind: "fixture.a", subjectType: "model", subjectId: modelA },
+      { organizationId: orgB, kind: "fixture.b", subjectType: "model", subjectId: modelB, payload: { roundB } }]);
     let repoUrl = url!;
     if (applicationRole) {
       await admin.unsafe(readFileSync(fileURLToPath(new URL("../scripts/setup-database-roles.sql", import.meta.url)), "utf8"));
