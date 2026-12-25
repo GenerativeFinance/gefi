@@ -19,7 +19,7 @@ export type Figure = z.infer<typeof Figure>;
 
 export const ReportDefinition = z.strictObject({
   id: Id, institutionId: Id, entityId: Id, audience: z.enum(["board", "investment_committee", "risk"]), templateRevision: Id,
-  periodFrom: z.iso.date(), periodTo: z.iso.date(), cutoff: Timestamp, currency: Currency, minorDigits: z.number().int().min(0).max(4),
+  periodFrom: z.iso.date(), periodTo: z.iso.date(), cutoff: Timestamp, currency: Currency, minorDigits: z.number().int().min(0).max(6),
   sections: z.array(z.strictObject({ id: Id, title: Text, figureIds: z.array(Id).min(1), showTotal: z.boolean() })).min(1),
 }).refine(d => d.periodFrom <= d.periodTo, "period is reversed");
 export type ReportDefinition = z.infer<typeof ReportDefinition>;
@@ -193,8 +193,9 @@ function smallGroup(shown: readonly bigint[][], leaves: readonly Figure[], minim
 
 export type CopyResult = { status: "prepared"; projection: Projection; package: ReportPackage; copyDigest: string; policy: DisclosurePolicy; /** What each shown row was reviewed as. */ reviewed: ReviewedInput[] } | { status: "refused"; reason: string; /** For the preparer, who may see every figure: what the shown ones would give away. */ figureIds?: string[] };
 
-/** A new projection for one recipient. Withheld rows leave only a count; their labels, runs and caveats are not in it. */
-export async function prepareCopy(source: Projection, figureInput: unknown, policyInput: unknown, now: string): Promise<CopyResult> {
+/** A new projection for one recipient. Withheld rows leave only a count; their labels, runs and caveats are not in it.
+ * `alreadyShown` names the figures this recipient has from earlier copies, so two copies cannot give away together what one may not. */
+export async function prepareCopy(source: Projection, figureInput: unknown, policyInput: unknown, now: string, alreadyShown: readonly string[] = []): Promise<CopyResult> {
   const policy = DisclosurePolicy.parse(policyInput);
   const figures = readFigures(figureInput);
   if (source.label !== "REVIEWED") return { status: "refused", reason: "source_not_reviewed" };
@@ -213,9 +214,10 @@ export async function prepareCopy(source: Projection, figureInput: unknown, poli
   });
   const leafFigures = [...figures.values()].filter(f => !f.components.length), leaves = leafFigures.map(f => f.id);
   const vector = (id: string) => { const parts = figures.get(id)!.components; const own = new Set(parts.length ? parts : [id]); return leaves.map(leaf => own.has(leaf) ? 1n : 0n); };
-  const shown = present.filter(id => allowed(id) && figures.get(id)!.minor !== null).map(vector);
+  // What the recipient holds once this copy is opened.
+  const has = [...new Set([...present.filter(allowed), ...alreadyShown.filter(id => figures.has(id))])].filter(id => figures.get(id)!.minor !== null), shown = has.map(vector);
   // Every figure the recipient may not see counts, including one the report never listed.
-  const span = spanOf(shown), revealed = [...figures.keys()].filter(id => !allowed(id) && span.holds(vector(id)));
+  const span = spanOf(shown), revealed = [...figures.keys()].filter(id => !allowed(id) && !has.includes(id) && span.holds(vector(id)));
   if (revealed.length) return { status: "refused", reason: "withheld_value_derivable", figureIds: revealed };
   const group = smallGroup(shown, leafFigures, policy.minimumContributors);
   if (group === null) return { status: "refused", reason: "too_many_groups_to_check" };
