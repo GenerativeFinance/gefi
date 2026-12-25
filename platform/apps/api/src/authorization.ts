@@ -78,6 +78,21 @@ export function isCashReviewRoute(method: string, path: string) {
     method === "POST" && new RegExp(review.source + "(?:\\/[^/]+\\/decisions)?$").test(path);
 }
 
+/** Stored institutional reports (#1551-#1553, #1556). Project grants decide what a member may do in a project; a named
+ * recipient reaches only their own approved copies. */
+export function isReportRoute(method: string, path: string) {
+  const report = /^\/v1\/projects\/[^/]+\/reports/.source, copies = /^\/v1\/report-copies/.source;
+  return method === "GET" && new RegExp(`${report}(?:/[^/]+(?:/files|/copies/[^/]+)?)?$|${copies}$|^/v1/report-questions$|^/v1/projects/[^/]+/report-schedules$|^/v1/projects/[^/]+/run-impacts/[^/]+$`).test(path) ||
+    method === "POST" && new RegExp(`${report}(?:/[^/]+/(?:decisions|revisions|withdrawal|copies|questions)|/[^/]+/copies/[^/]+/(?:decisions|revocation))?$|${copies}/[^/]+/(?:openings|acknowledgment)$|^/v1/projects/[^/]+/run-impacts/[^/]+/(?:holds|releases)$|^/v1/projects/[^/]+/report-schedules(?:/[^/]+/(?:versions|due-periods|periods(?:/[^/]+/copies)?))?$`).test(path);
+}
+
+/** The stored control register of one project (#1555). The service checks project grants; the route only keeps support staff out. */
+export function isControlRoute(method: string, path: string) {
+  const register = /^\/v1\/projects\/[^/]+\/control-register/.source;
+  return method === "GET" && new RegExp(`${register}(?:/audit)?$`).test(path) ||
+    method === "POST" && new RegExp(`${register}/(?:obligations|controls|readers/[^/]+|controls/[^/]+/(?:evidence|evidence-withdrawals|tests|exceptions|case-steps))$`).test(path);
+}
+
 /** Project-scoped activation and revocation of one admitted model version capability. */
 export function isModelActivationRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/activations(?:\/[^/]+\/revocations)?$/.test(path);
@@ -155,6 +170,17 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     const decision = method === "POST" && path.endsWith("/decisions");
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isControlRoute(method, path)) {
+    if (principal.role === "support") throw new AccessError(403, "permission_denied");
+    return;
+  }
+  if (isReportRoute(method, path)) {
+    if (principal.role === "support") throw new AccessError(403, "permission_denied");
+    // Reading, a recipient's own copy, and a reviewer's decision, revocation or error record need no authoring role.
+    const reviewing = /\/(?:decisions|questions|holds|releases)$/.test(path), own = path.startsWith("/v1/report-copies");
+    if (method === "GET" || reviewing || own || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isModelActivationRoute(method, path) || isModelVersionRoute(method, path) || isEvidenceAdoptionRoute(method, path) || isProjectAdministrationRoute(method, path) || isMemberAdministrationRoute(method, path)) {
