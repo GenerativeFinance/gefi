@@ -1,5 +1,5 @@
 // Stops new work of a leaving organisation at a recorded cutoff (#1518). Work already accepted may finish or be cancelled, and
-// reading stays possible. Migration 0053 enforces it. docs/operations/customer-exit.md says how to use it.
+// reading stays possible. Migration 0064 enforces it. docs/operations/customer-exit.md says how to use it.
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { Repository } from "./repository";
 

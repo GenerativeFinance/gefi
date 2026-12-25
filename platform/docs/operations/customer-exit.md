@@ -12,7 +12,7 @@ EXIT_DATABASE_URL=postgres://<operator>@<host>/<database> \
 
 It records the cutoff on the organisation and in its audit history. A change that is already being written is finished first, so each one is either before the cutoff or refused. Repeating the command keeps the first cutoff.
 
-- **Refused after the cutoff** (`organization_frozen`): new projects, models, jobs, runs, dataset snapshots, federation rounds, proposed changes, payments, members, invitations and grants. A changed role, a wider or longer grant and the return of a removed person or grant are refused too. Migration `0053` holds the list, and the database enforces it for every program.
+- **Refused after the cutoff** (`organization_frozen`): new projects, models, jobs, runs, dataset snapshots, federation rounds, proposed changes, payments, members, invitations and grants. A changed role, a wider or longer grant and the return of a removed person or grant are refused too. Migration `0064` holds the list, and the database enforces it for every program.
 - **Still possible:** reading, finishing or cancelling accepted work, recording a payment that was already started, revoking access, and the export.
 - **Not finished:** a proposed change that would create a model and was not applied before the cutoff.
 - **Not covered:** experiment plans, holdout studies, dataset registrations and versions of existing model definitions.
