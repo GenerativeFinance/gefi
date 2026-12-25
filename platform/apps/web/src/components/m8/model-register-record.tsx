@@ -1,0 +1,93 @@
+import Link from "next/link";
+import { LEGEND_PATH, type ChipTone, type EvidenceChip } from "@/lib/site/model-evidence";
+import { NOT_CONNECTED, REGISTER_HREF, UNRECORDED_FIELDS, runRecords, type RegisterRecord } from "@/lib/m8/model-register-record";
+
+const TONE: Record<ChipTone, string> = {
+  passed: "ok", failed: "bad", inconclusive: "wa", blocked: "wa", not_run: "ol", absent: "ol", unavailable: "wa",
+};
+
+const TARGET = { display: "inline-flex", alignItems: "center", minHeight: 44 } as const;
+
+/** A register label in the workspace theme. Always printed in words; the colour only repeats it. */
+export function RegisterChip({ chip }: { chip: Pick<EvidenceChip, "label" | "tone"> }) {
+  return <span className={`chip ${TONE[chip.tone]}`} data-register-label>{chip.label}</span>;
+}
+
+/** Why this page cannot start the model: the service it lacks, then the records that are missing. */
+export function RegisterRunReason({ record }: { record: RegisterRecord }) {
+  const { missing, routed } = runRecords(record);
+  return <div className="col" data-run-reason>
+    <p>{NOT_CONNECTED}</p>
+    {routed && <p>{routed}</p>}
+    {missing.length > 0 && <>
+      <p>{missing.length === 1 ? "One record is" : `${missing.length} records are`} also missing:</p>
+      <ol style={{ margin: 0, paddingLeft: 20 }}>{missing.map((reason) => <li key={reason}>{reason}</li>)}</ol>
+    </>}
+  </div>;
+}
+
+/** What the evidence register records for this definition, and what it does not. `showReason` is for pages with no run panel. */
+export function ModelRegisterRecord({ record, showReason = false }: { record: RegisterRecord; showReason?: boolean }) {
+  const { evidence, versions } = record;
+  return <section className="card col" aria-labelledby="register-heading" data-register-slug={record.slug}>
+    <h2 id="register-heading">Evidence register record</h2>
+    <p className="sm">Read from the <a href={REGISTER_HREF}>model evidence register</a> at the last build. <Link href={LEGEND_PATH}>What these labels mean</Link></p>
+    <dl className="kvs">
+      <dt>Recorded evidence</dt>
+      <dd><RegisterChip chip={evidence.headline} /><div className="sm" style={{ marginTop: 4 }}>{evidence.sentence.replace(`Recorded evidence: ${evidence.headline.label}. `, "")}</div></dd>
+      {record.loaded && <>
+        <dt>Implementation issue</dt>
+        <dd>{record.issue ? <a href={record.issue.href}>#{record.issue.number}</a> : "Not recorded"}</dd>
+        <dt>Monitoring owner</dt><dd>{record.owner ?? "Nobody is assigned"}</dd>
+        <dt>Routed API version</dt>
+        <dd>{record.routedApiVersions.length ? <>{record.routedApiVersions.map((version) => <code key={version} className="any">{version}</code>)}<div className="sm">Recorded as routed. This is not permission to use it.</div></> : "None recorded"}</dd>
+      </>}
+    </dl>
+    {evidence.pairs.length > 0 && <>
+      <h3 className="b">Where the experiment and a study disagree</h3>
+      <ul className="col" style={{ listStyle: "none", margin: 0, padding: 0 }}>{evidence.pairs.map((pair) => <li key={pair.studyId} className="col" data-register-disagreement>
+        <div className="row"><span className="sm">Experiment {evidence.experimentId}</span><RegisterChip chip={pair.experiment} /></div>
+        <div className="row"><span className="sm any">Study {pair.studyId}</span><RegisterChip chip={pair.study} /></div>
+        <p className="sm">Neither outcome replaces the other.</p>
+      </li>)}</ul>
+    </>}
+    {evidence.items.length > 0 && <>
+      <h3 className="b">Experiment and studies</h3>
+      <div className="tw" role="region" aria-label="Experiment and studies table" tabIndex={0}>
+        <table className="tbl">
+          <caption>Each item keeps its own outcome</caption>
+          <thead><tr><th scope="col">Record</th><th scope="col">Type</th><th scope="col">Outcome</th><th scope="col">Files</th></tr></thead>
+          <tbody>{evidence.items.map((item) => <tr key={`${item.kind}:${item.id}`}>
+            <th scope="row" className="mono">{item.id}</th><td>{item.kindLabel}</td><td><RegisterChip chip={item.chip} /></td>
+            <td><a href={item.record.href} style={TARGET} aria-label={`Open the record of ${item.id}`}>Record</a>
+              {item.result && <>{" "}<a href={item.result.href} style={{ ...TARGET, marginLeft: 12 }}>{item.result.label}</a></>}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </>}
+    {record.loaded && <>
+      <h3 className="b">Declared versions</h3>
+      {versions.length ? <>
+        <p className="sm">A declared version is a written description of a build. It is not a version you can start here. Its file holds any limits and permitted uses recorded for it.</p>
+        <div className="tw" role="region" aria-label="Declared versions table" tabIndex={0}>
+          <table className="tbl">
+            <caption>Declared versions and how each relates to the experiment</caption>
+            <thead><tr><th scope="col">Version</th><th scope="col">Relation to the experiment</th><th scope="col">Declaration file</th><th scope="col">File hash (SHA-256)</th></tr></thead>
+            <tbody>{versions.map((version) => <tr key={version.file}>
+              <th scope="row" className="mono">{version.version}</th><td>{version.meaning}</td>
+              <td><a href={version.href} style={TARGET} aria-label={`Read declaration ${version.file}`}>Read declaration</a><div className="sm mono">{version.file}</div></td>
+              <td className="mono" style={{ minWidth: 260, overflowWrap: "anywhere" }}>{version.sha256}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </> : <p>No version of this model is declared.</p>}
+      <h3 className="b">What the register does not record</h3>
+      <ul style={{ margin: 0, paddingLeft: 20 }}>{UNRECORDED_FIELDS.map((field) => <li key={field}>{field}</li>)}</ul>
+    </>}
+    {showReason && <>
+      <h3 className="b">Why this page cannot run it</h3>
+      <RegisterRunReason record={record} />
+      {record.routedApiVersions.length > 0 && <Link className="btn wrap" style={{ minHeight: 44 }} href="/workspace/models">Check authorized model versions</Link>}
+    </>}
+  </section>;
+}

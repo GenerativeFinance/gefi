@@ -24,7 +24,7 @@ export default async function RegistryPage({ searchParams }: {
       <Link className="btn" href="/models?source=demo" aria-current={source === "demo" ? "page" : undefined}>Demo workspace</Link>
       <Link className="btn" href="/models?source=persisted" aria-current={source === "persisted" ? "page" : undefined}>Tenant workspace</Link>
     </nav>
-    {source === "catalogue" ? <Catalogue query={value("q") ?? ""} family={value("family") ?? ""} />
+    {source === "catalogue" ? <Catalogue query={value("q") ?? ""} family={value("family") ?? ""} evidence={value("evidence") ?? ""} />
       : source === "demo" ? <>
         <RegistrySummary />
         <Registry source="demo" query={{ q: value("q"), class: value("class"), project, sort: value("sort") }} />

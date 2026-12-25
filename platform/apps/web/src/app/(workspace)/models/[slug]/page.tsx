@@ -18,8 +18,11 @@ import { leaseBuyCases } from "@/lib/m8/lease-buy-cases";
 import { VendorAlertReadback } from "@/components/m8/vendor-alert-readback";
 import { purchaseReviewHref } from "@/lib/m8/purchase-review";
 import { resultsHref, resultsLinkFor } from "@/lib/m8/model-results";
+import { ModelRegisterRecord, RegisterRunReason } from "@/components/m8/model-register-record";
+import { catalogueReturn } from "@/lib/m8/model-register-filter";
+import { registerRecordFor } from "@/lib/m8/model-register-record";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ settlement?: string | string[]; quote?: string | string[]; comparison?: string | string[] }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Partial<Record<"settlement" | "quote" | "comparison" | "q" | "family" | "evidence", string | string[]>>> };
 
 export async function generateMetadata({ params }: Props) {
   const model = findDefinition((await params).slug);
@@ -35,6 +38,8 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
   const receiptCases = leaseBuy ? await leaseReferenceReceipts() : [];
   const cases = [leaseBuyCases[0], ...leaseBuyCases.slice(1), ...receiptCases, legacyLeaseArtifact()] as const;
   const selected = parseLeaseComparison((await searchParams).comparison, cases.map(item => item.id));
+  const record = registerRecordFor(model.slug);
+  const back = catalogueReturn(await searchParams);
   return <Shell active="registry" crumbs={["Models", model.name]} axes={vc ? [
     { icon: "db", label: "Data", value: "Public synthetic" },
     { icon: "cpu", label: "Compute", value: "Recorded" },
@@ -55,6 +60,8 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       {model.experimentId === "GF-M28" && <Link className="btn" href={purchaseReviewHref}>Review recorded purchase price allocation</Link>}
       {model.experimentId === "GF-M10" && <Link className="btn" href="/models/fraud-graph/alert-history">Inspect retained alert decision histories</Link>}
     </section>
+    {/* The VC page has no "Executable version unavailable" panel, so the record itself gives the reason there. */}
+    <ModelRegisterRecord record={record} showReason={vc} />
     {model.experimentId === "GF-M09" && <VendorAlertReadback />}
     {model.experimentId === "GF-M12" && <Link className="btn" href="/models/claim-fraud-vision/screening">Inspect retained claim screening states</Link>}
     {model.slug === "renewable-project-modeler" && <section className="card col" aria-labelledby="renewable-recorded-results">
@@ -70,7 +77,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       <dl className="kvs">
         <dt>Definition availability</dt><dd>{definition.availability}</dd>
         <dt>Permitted use</dt><dd>{definition.permittedUse.join(", ")}</dd>
-        <dt>Initial experiment status</dt><dd>{definition.initialExperimentStatus.replaceAll("_", " ")}</dd>
+        <dt>Catalogue definition, initial status</dt><dd>{definition.initialExperimentStatus.replaceAll("_", " ")}</dd>
       </dl>
       <ul>{definition.evaluationRequirements.map(requirement => <li key={requirement}>{requirement}</li>)}</ul>
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare local version records</Link>
@@ -82,8 +89,9 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
     {model.experimentId === "GF-M14" && <PaymentQuoteRecovery />}
     {model.slug === "momentum-factor-screener" && <MomentumExclusions />}
     {!vc && <StatePanel title="Executable version unavailable" tone="warning"
-      action={leaseBuy ? { href: "/workspace/models", label: "Check authorized model versions" } : undefined}>
+      action={leaseBuy || record.routedApiVersions.length ? { href: "/workspace/models", label: "Check authorized model versions" } : undefined}>
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
+      <RegisterRunReason record={record} />
     </StatePanel>}
     {leaseBuy && <LeaseBuyResults key={selected ?? "invalid"} cases={cases} initialSelection={selected} />}
     {model.experimentId === "GF-M45" && (
@@ -95,7 +103,8 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       {model.experimentId === "GF-M30" && (
         <Link className="btn" href="/evaluation/owner-reference?ipoScenario=mixed-conversion-endpoints">Review recorded IPO scenarios</Link>
       )}
-      <Link className="btn" href="/models">Back to the catalogue</Link>
+      <Link className="btn" style={{ minHeight: 44 }} href={back.href}>Back to the catalogue</Link>
+      {back.kept.length > 0 && <p className="sm">Keeps your {back.kept.join(", ")}.</p>}
     </section>
   </Shell>;
 }

@@ -1,0 +1,100 @@
+/**
+ * #1541: what the model evidence register records for one workspace definition, what it does not record, and which
+ * records are missing before a run could be considered. Read from the committed register by slug, never by number.
+ * Server only: the register is a large file and must not reach the browser bundle.
+ *
+ * Nothing here says that a model can run. The page has no capability service and no project, so the strongest
+ * statement it can make is that a routed API version is recorded.
+ */
+import { MODEL_EVIDENCE_REGISTER, REGISTER_PATH, modelEvidenceFor, type ModelEvidence, type RegisterFile } from "../site/model-evidence.ts";
+import { evidenceStateLabel } from "./model-register-filter.ts";
+
+const REPOSITORY = "https://github.com/GenerativeFinance/gefi";
+const BLOB = `${REPOSITORY}/blob/main/`;
+export const REGISTER_HREF = BLOB + REGISTER_PATH;
+
+/** How a declared version relates to the registered experiment (ci/model-declarations.mts, docs/financial/experiment-coverage.md). */
+export const VERSION_RELATIONS: Readonly<Record<string, string>> = Object.freeze({
+  admitted_version: "The experiment measured this version",
+  revision_of_admitted: "Another version of the measured module. The experiment did not measure this one",
+  separate_producer: "A separate module. The experiment says nothing about it",
+  no_registered_experiment: "No result is admitted for the experiment that this file names",
+});
+
+export type DeclaredVersion = Readonly<{ version: string; file: string; sha256: string; relation: string; meaning: string; href: string }>;
+
+export type RegisterRecord = Readonly<{
+  slug: string;
+  /** False when the register has no row for the slug; then nothing else is assumed. */
+  loaded: boolean;
+  evidence: ModelEvidence;
+  /** The evidence state's own label, when the headline label comes from the catalogue entry instead. */
+  stateLabel: string | null;
+  versions: readonly DeclaredVersion[];
+  routedApiVersions: readonly string[];
+  issue: Readonly<{ number: number; href: string }> | null;
+  /** Null when nobody is assigned. */
+  owner: string | null;
+}>;
+
+/** Things #1541 asks an entry to state that the register has no field for. */
+export const UNRECORDED_FIELDS: readonly string[] = ["The decision the model is meant to support", "The datasets it depends on", "A user guide"];
+
+export function registerRecordFor(slug: string, source: RegisterFile | null = MODEL_EVIDENCE_REGISTER): RegisterRecord {
+  const row = source?.models.find((model) => model.slug === slug) ?? null;
+  const evidence = modelEvidenceFor(slug, source);
+  if (!row) return { slug, loaded: false, evidence, stateLabel: null, versions: [], routedApiVersions: [], issue: null, owner: null };
+  const facts = row as typeof row & { routedApiVersions: string[]; issue: number | null; owner: string };
+  const stateLabel = evidenceStateLabel(row.evidenceState);
+  return {
+    slug, loaded: true, evidence,
+    stateLabel: stateLabel === evidence.headline.label ? null : stateLabel,
+    versions: (row.declaredVersions as unknown as { version: string; file: string; sha256: string; relation: string }[]).map((declared) => {
+      const meaning = VERSION_RELATIONS[declared.relation];
+      if (!meaning) throw new Error(`register_relation_unknown:${slug}:${declared.relation}`);
+      return { version: declared.version, file: declared.file, sha256: declared.sha256, relation: declared.relation, meaning,
+        href: `${BLOB}platform/services/quant-engine/declarations/${declared.file}` };
+    }),
+    routedApiVersions: facts.routedApiVersions,
+    issue: facts.issue === null ? null : { number: facts.issue, href: `${REPOSITORY}/issues/${facts.issue}` },
+    owner: facts.owner === "unassigned" ? null : facts.owner,
+  };
+}
+
+export type RunRecords = Readonly<{
+  /** Missing records in the order they are needed; the first is the one to name first. */
+  missing: readonly string[];
+  /** Said when a routed version is recorded. It is not an approval. */
+  routed: string | null;
+}>;
+
+export const NOT_CONNECTED = "This page is not connected to the capability service and cannot read project approval, so it cannot start a model.";
+
+export function runRecords(record: RegisterRecord): RunRecords {
+  if (!record.loaded) return { missing: ["The register row for this model could not be read, so nothing is assumed."], routed: null };
+  const label = record.stateLabel ?? record.evidence.headline.label;
+  const passed = record.evidence.headline.label === "Synthetic experiment passed";
+  const missing = [
+    record.versions.length === 0 && "No version of this model is declared.",
+    !passed && `No passed experiment is recorded. The register says: ${label}.`,
+    passed && record.versions.length > 0 && !record.versions.some((version) => version.relation === "admitted_version")
+      && "The passed experiment did not measure any version declared here.",
+    record.routedApiVersions.length === 0 && "No API version is routed for this model.",
+  ].filter((reason): reason is string => Boolean(reason));
+  return {
+    missing,
+    routed: record.routedApiVersions.length
+      ? `A routed API version is recorded: ${record.routedApiVersions.join(", ")}. This page cannot read whether a project may use it.` : null,
+  };
+}
+
+/** Catalogue-wide figures, counted from the rows. The register file's own totals are not used. */
+export function registerCoverage(source: RegisterFile = MODEL_EVIDENCE_REGISTER) {
+  const records = source.models.map((model) => registerRecordFor(model.slug, source));
+  return {
+    total: records.length,
+    withDeclaredVersion: records.filter((record) => record.versions.length > 0).length,
+    withRoutedApiVersion: records.filter((record) => record.routedApiVersions.length > 0).length,
+    withOwner: records.filter((record) => record.owner !== null).length,
+  };
+}
