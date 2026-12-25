@@ -242,7 +242,7 @@ if (url) describe("forced row-level security through the restricted application 
     expect(await unprotectedTables(admin)).toEqual([]);
     const counted = await admin`select count(*)::int as n from pg_class c join pg_namespace n on n.oid=c.relnamespace
       where n.nspname='public' and c.relforcerowsecurity`;
-    expect(counted[0]!.n).toBe(83);
+    expect(counted[0]!.n).toBe(89);
   });
 
   it("the catalogue test fails for a table added without a policy", async () => {

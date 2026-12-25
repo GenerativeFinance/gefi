@@ -1,6 +1,6 @@
 # Saved model definitions (#1542)
 
-`createModelDefinitions` (`apps/api/src/model-definition-versions.ts`) saves versions of a model definition for one project, on migration `0042`. The project backtest routes use it (`project-backtests.md`).
+`createModelDefinitions` (`apps/api/src/model-definition-versions.ts`) saves versions of a model definition for one project, on migration `0051`. The project backtest routes use it (`project-backtests.md`).
 
 **What a definition says.** Typed inputs (currency and minor units or a rate, sign, timing, range, uncertainty, source), formulas from a closed list of operations, constraints, outputs and pinned dependencies. There is no field for code, a script or a file. A formula uses inputs and earlier formulas only, so it cannot loop, and it cannot mix currencies or scales.
 
@@ -14,7 +14,7 @@
 
 ## Saved runs
 
-`createApprovedRuns` in `apps/api/src/approved-runs.ts` runs a pinned calculation and saves the result (migration 0043).
+`createApprovedRuns` in `apps/api/src/approved-runs.ts` runs a pinned calculation and saves the result (migration 0052).
 
 - The caller sends a request key, a definition version, the input and the changes. Any other field is refused, so a caller cannot send its own approved request. The server builds that from the stored definition.
 - The approval is checked in the transaction that records the attempt, and the calculation starts straight after it commits. Retries go through the same check.
