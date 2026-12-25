@@ -1,0 +1,798 @@
+{
+ "schema": "gefi-declared-version-replays-v1",
+ "about": "#1240 step 4. One row per model-version declaration: the evidence retained for it and one test that re-executes its declared entry point against that evidence. Each row was accepted only after the named test passed unchanged, opened the evidence file, and failed when the numbers returned by that entry point were altered. kind: retained-output is a recorded study or attempt; worked-example is the published input and output; hand-fixture holds expected values worked by hand, and its row says why nothing stronger exists. ci/model-example-inventory.json lists every worked example (#1232); this file answers which test would notice a version computing something else.",
+ "rows": [
+  {
+   "version": "avellaneda-stoikov-replay-1.0.0",
+   "entry": "gefi_quant.market_making.market_making",
+   "evidence": "services/quant-engine/tests/reference_studies/market-making-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_m61_s06_reference_studies.py::Session06ReferenceStudies.test_every_study_replays"
+  },
+  {
+   "version": "basel-rwa-1.0.0",
+   "entry": "gefi_quant.basel_rwa.basel_rwa",
+   "evidence": "services/quant-engine/tests/reference_studies/basel-rwa-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_basel_rwa.py::BaselRwaTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "basel-rwa-1.0.1",
+   "entry": "gefi_quant.basel_rwa_101.basel_rwa",
+   "evidence": "services/quant-engine/declarations/basel-rwa-1.0.1-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_s11_version_declarations.py::S11VersionDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
+   "version": "basel-rwa-controls-1.0.0",
+   "entry": "gefi_quant.basel_rwa_controls.basel_rwa_controls",
+   "evidence": "evaluation/results/basel-controls-2026-12-07/references.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_basel_controls_declaration.py::BaselControlsDeclarationTests.test_independent_exact_grid_and_retained_complete_observations"
+  },
+  {
+   "version": "black76-forward-greeks-1.0.0",
+   "entry": "gefi_quant.black76_greeks.black76_greeks",
+   "evidence": "services/quant-engine/tests/reference_studies/black76-greeks-independent-2026-12-07.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_m64_black76_greeks.py::Black76GreekTests.test_seventy_two_frozen_high_precision_price_and_derivative_references"
+  },
+  {
+   "version": "breakout-1.0.0",
+   "entry": "gefi_quant.breakout.breakout_signals",
+   "evidence": "services/quant-engine/declarations/breakout-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_breakout_declaration.py::BreakoutDeclarationTests.test_worked_example_reproduces_with_failed_and_unobserved_outcomes"
+  },
+  {
+   "version": "carry-trade-1.0.0",
+   "entry": "gefi_quant.carry_trade.carry_trade",
+   "evidence": "services/quant-engine/tests/reference_studies/carry-trade-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_carry_trade.py::CarryTradeTests.test_independent_versioned_reference_outputs"
+  },
+  {
+   "version": "carry-trade-1.1.0",
+   "entry": "gefi_quant.carry_trade_110.carry_trade",
+   "evidence": "services/quant-engine/tests/reference_studies/carry-trade-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_carry_trade_positive_accrual.py::PositiveAccrualTests.test_the_recorded_1_0_0_study_reproduces_except_for_its_version"
+  },
+  {
+   "version": "carve-out-1.0.0",
+   "entry": "gefi_quant.carve_out.carve_out",
+   "evidence": "services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_carve_out.py::CarveTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "carve-out-1.1.0",
+   "entry": "gefi_quant.carve_out_bridge.carve_out_monthly_bridge",
+   "evidence": "services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_carve_out_bridge_declaration.py::CarveOutBridgeDeclaration.test_frozen_gf_m26_cases_replay_and_conform_through_1_1_0"
+  },
+  {
+   "version": "carve-out-intercompany-1.0.0",
+   "entry": "gefi_quant.carve_out_intercompany.carve_out_intercompany",
+   "evidence": "services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_carve_out_intercompany_declaration.py::CarveOutIntercompanyDeclaration.test_frozen_gf_m26_cases_replay_and_conform"
+  },
+  {
+   "version": "claim-anomaly-1.0.0",
+   "entry": "gefi_quant.claim_anomaly.screen_claims",
+   "evidence": "services/quant-engine/declarations/claim-anomaly-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_claim_anomaly_declaration.py::ClaimAnomalyDeclaration.test_schemas_example_and_blocked_output"
+  },
+  {
+   "version": "claim-anomaly-1.1.0",
+   "entry": "gefi_quant.claim_anomaly_110.screen_claims",
+   "evidence": "services/quant-engine/declarations/claim-anomaly-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_gfm12_decision_authority_110.py::Gfm12DecisionAuthority110Tests.test_claim_anomaly_declaration_is_rebuilt_and_describes_live_output"
+  },
+  {
+   "version": "commodity-flow-interface-1.0.0",
+   "entry": "gefi_quant.commodity_flow_interface.estimate_observed_flows",
+   "evidence": "evaluation/results/gfm05-source-vintage/attempt-1.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_gfm05_source_vintage.py::CommoditySourceVintageTests.test_all_registered_probes_and_retained_observations_reproduce"
+  },
+  {
+   "version": "convertible-arb-1.0.0",
+   "entry": "gefi_quant.convertible_arb.convertible_arb",
+   "evidence": "services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_convertible_arb.py::ConvertibleArbTests.test_independent_versioned_reference_outputs"
+  },
+  {
+   "version": "credit-memo-facts-1.1.0",
+   "entry": "gefi_quant.credit_memo_thresholds.credit_memo_thresholds",
+   "evidence": "services/quant-engine/tests/reference_studies/credit-memo-facts-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_credit_memo_thresholds_declaration.py::CreditMemoThresholdsDeclaration.test_eight_frozen_gf_m77_cases_replay_and_conform_through_1_1_0"
+  },
+  {
+   "version": "credit-oracle-1.0.0",
+   "entry": "gefi_quant.credit_oracle.score_borrower",
+   "evidence": "services/quant-engine/declarations/credit-oracle-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_credit_calibration_experiment.py::ProducerDeclaration.test_request_response_and_required_proof"
+  },
+  {
+   "version": "credit-oracle-missing-1.0.0",
+   "entry": "gefi_quant.credit_oracle_missing.score_borrower_consistent_missing",
+   "evidence": "evaluation/results/credit-missingness-2026-12-07/references.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_credit_missing_declaration.py::CreditMissingDeclarationTests.test_independent_complete_grid_conforms_and_retains_observations"
+  },
+  {
+   "version": "cross-sectional-reversion-1.0.0",
+   "entry": "gefi_quant.cross_sectional_reversion.cross_sectional_reversion",
+   "evidence": "evaluation/results/gfm52-exposure-check/output.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_gfm52_exposure_check.py::ReversionExposureCheckTests.test_all_frozen_references_and_retained_numeric_records_match"
+  },
+  {
+   "version": "debt-1.0.0",
+   "entry": "gefi_quant.debt.debt_schedule",
+   "evidence": "services/quant-engine/tests/reference_studies/debt-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_debt.py::DebtTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "deposit-behavior-1.0.0",
+   "entry": "gefi_quant.deposit_behavior.deposit_behavior",
+   "evidence": "services/quant-engine/tests/reference_studies/deposit-behavior-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_deposit_behavior.py::DepositBehaviorTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "deposit-retention-grouped-1.0.0",
+   "entry": "gefi_quant.deposit_retention.deposit_retention",
+   "evidence": "evaluation/results/deposit-retention-2026-12-07/references.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_deposit_retention_declaration.py::DepositRetentionDeclarationTests.test_independent_complete_references_closed_schemas"
+  },
+  {
+   "version": "disclosure-facts-1.1.0",
+   "entry": "gefi_quant.disclosure_facts.disclosure_facts",
+   "evidence": "services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_disclosure_facts_supersession.py::SupersessionThroughDrafts.test_correction_study_replays"
+  },
+  {
+   "version": "ecl-1.0.0",
+   "entry": "gefi_quant.ecl.ecl",
+   "evidence": "services/quant-engine/tests/reference_studies/ecl-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_ecl.py::EclTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "execution-completion-policy-1.0.0",
+   "entry": "gefi_quant.execution_completion_policy.train_completion_policy",
+   "evidence": "services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_execution_completion_declaration.py::CompletionPolicyDeclarationTests.test_complete_worked_replay_and_blocked_shape"
+  },
+  {
+   "version": "filing-sentiment-1.0.0",
+   "entry": "gefi_quant.filing_sentiment.analyse_filing",
+   "evidence": "services/quant-engine/declarations/filing-sentiment-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_gfm03_filing_declaration.py::FilingDeclarationTests.test_all_pins_complete_imports_schemas_and_worked_interfaces"
+  },
+  {
+   "version": "financed-startup-1.0.0",
+   "entry": "gefi_quant.financed_startup.financed_startup_model",
+   "evidence": "services/quant-engine/tests/reference_studies/financed-startup-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_financed_startup.py::FinancedStartupTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "fixed-income-arb-1.0.0",
+   "entry": "gefi_quant.fixed_income_arb.fixed_income_arb",
+   "evidence": "services/quant-engine/tests/reference_studies/fixed-income-arb-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_fixed_income_arb.py::FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+  },
+  {
+   "version": "fraud-graph-1.0.0",
+   "entry": "gefi_quant.fraud_graph.build_graph_features",
+   "evidence": "evaluation/results/gfm10-fraud-graph/development-attempt-1.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_fraud_graph_declaration.py::FraudGraphDeclaration.test_features_example_reconciles_with_hand_arithmetic"
+  },
+  {
+   "version": "fraud-graph-transaction-1.0.0",
+   "entry": "gefi_quant.fraud_graph_transaction.score_transaction",
+   "evidence": "services/quant-engine/declarations/fraud-graph-transaction-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_s11_version_declarations.py::S11VersionDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
+   "version": "fund-cash-dispersion-1.0.0",
+   "entry": "gefi_quant.fund_cash_dispersion.fund_cash_dispersion",
+   "evidence": "services/quant-engine/tests/reference_studies/fund-cash-dispersion-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_session04_reopened_receipts.py::Session04ReopenedReceiptTests.test_receipts_passed_and_replay_unchanged"
+  },
+  {
+   "version": "fund-cash-dispersion-1.1.0",
+   "entry": "gefi_quant.fund_cash_dispersion_text_seed.fund_cash_dispersion_text_seed",
+   "evidence": "services/quant-engine/tests/reference_studies/fund-cash-dispersion-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_fund_cash_text_seed.py::FundCashTextSeedTests.test_archived_evidence_is_unchanged_and_remains_attributed_to_v1"
+  },
+  {
+   "version": "fund-cash-model-1.0.0",
+   "entry": "gefi_quant.fund_cash_model.fund_cash_model",
+   "evidence": "services/quant-engine/declarations/fund-cash-model-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_fund_cash_model_example_replay.py::FundCashModelExampleReplay.test_retained_example_reproduces_exactly"
+  },
+  {
+   "version": "fund-performance-1.0.1",
+   "entry": "gefi_quant.fund_performance_101.fund_performance",
+   "evidence": "services/quant-engine/declarations/fund-performance-1.0.1-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_fund_performance_101_declaration.py::FundPerformance101DeclarationTests.test_example_and_every_retained_case_meet_the_schemas"
+  },
+  {
+   "version": "futures-calendar-marks-1.0.0",
+   "entry": "gefi_quant.futures_calendar_marks.futures_calendar_marks",
+   "evidence": "services/quant-engine/declarations/futures-calendar-marks-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_futures_calendar_marks_declaration.py::FuturesCalendarMarksDeclarationTests.test_signed_observed_example_and_proof_block_conform"
+  },
+  {
+   "version": "fx-triangular-cycle-1.0.0",
+   "entry": "gefi_quant.fx_triangular.fx_triangular",
+   "evidence": "services/quant-engine/tests/reference_studies/fx-triangular-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_m61_s06_reference_studies.py::Session06ReferenceStudies.test_every_study_replays"
+  },
+  {
+   "version": "growth-equity-1.0.0",
+   "entry": "gefi_quant.growth_equity.growth_equity",
+   "evidence": "services/quant-engine/tests/reference_studies/growth-equity-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_growth_equity.py::GrowthEquityTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "growth-equity-exit-1.0.0",
+   "entry": "gefi_quant.growth_equity_exit.growth_equity_exit_scenarios",
+   "evidence": "services/quant-engine/tests/reference_studies/growth-equity-exit-2026-12-07-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_growth_equity_exit_declaration.py::GrowthEquityExitDeclaration.test_reference_study_is_measured_at_the_declared_bytes"
+  },
+  {
+   "version": "infrastructure-1.0.0",
+   "entry": "gefi_quant.infrastructure.infrastructure",
+   "evidence": "services/quant-engine/tests/reference_studies/infrastructure-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_infrastructure.py::InfraTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "infrastructure-indexed-tariffs-1.0.0",
+   "entry": "gefi_quant.infrastructure_indexed_tariffs.infrastructure_indexed_tariffs",
+   "evidence": "services/quant-engine/tests/reference_studies/infrastructure-indexed-tariffs-2026-12-07-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_infrastructure_indexed_tariffs_declaration.py::Evidence.test_recorded_observation_replays_and_is_not_admitted"
+  },
+  {
+   "version": "ipo-1.0.0",
+   "entry": "gefi_quant.ipo.ipo",
+   "evidence": "services/quant-engine/tests/reference_studies/ipo-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_ipo.py::IPOTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "ipo-comparables-1.0.0",
+   "entry": "gefi_quant.ipo_comparables.ipo_comparables",
+   "evidence": "services/quant-engine/tests/reference_studies/ipo-comparables-2026-12-07-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_ipo_comparables_declaration.py::Evidence.test_recorded_observation_replays_and_is_not_admitted"
+  },
+  {
+   "version": "irrbb-1.0.0",
+   "entry": "gefi_quant.irrbb.irrbb",
+   "evidence": "services/quant-engine/tests/reference_studies/irrbb-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_irrbb.py::IrrbbTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "irrbb-gap-ledger-1.0.0",
+   "entry": "gefi_quant.irrbb_gap_ledger.irrbb_gap_ledger",
+   "evidence": "evaluation/results/irrbb-gap-ledger-2026-12-07/references.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_irrbb_gap_ledger_declaration.py::IrrbbGapDeclarationTests.test_retained_independent_references_and_integer_wire_interfaces"
+  },
+  {
+   "version": "kyb-graph-1.0.0",
+   "entry": "gefi_quant.kyb_graph.analyse_kyb_graph",
+   "evidence": "services/quant-engine/declarations/kyb-graph-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_kyb_graph_declaration.py::KybGraphDeclaration.test_example_reconciles_with_hand_arithmetic"
+  },
+  {
+   "version": "kyb-graph-1.1.0",
+   "entry": "gefi_quant.kyb_graph_110.analyse_kyb_graph",
+   "evidence": "services/quant-engine/declarations/kyb-graph-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_s11_version_declarations.py::S11VersionDeclarationTests.test_stored_files_are_what_the_builder_produces"
+  },
+  {
+   "version": "l2-replay-exact-clock-1.0.0",
+   "entry": "gefi_quant.hft_exact_clock.hft_exact_clock",
+   "evidence": "services/quant-engine/tests/reference_studies/hft-exact-clock-2026-12-07/observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_hft_exact_clock_declaration.py::HftExactClockDeclarationTests.test_retained_independent_references_replay_without_using_observed_as_oracle"
+  },
+  {
+   "version": "lease-buy-1.0.0",
+   "entry": "gefi_quant.lease_buy.lease_vs_buy",
+   "evidence": "services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_lease_buy.py::LeaseBuyTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "liquidation-1.0.0",
+   "entry": "gefi_quant.liquidation.liquidation",
+   "evidence": "services/quant-engine/tests/reference_studies/liquidation-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_s02_liquidation_reference_study.py::LiquidationReferenceStudyTests.test_versioned_reference_study_replays_exactly"
+  },
+  {
+   "version": "liquidity-stress-1.0.0",
+   "entry": "gefi_quant.liquidity_stress.liquidity_stress",
+   "evidence": "services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_liquidity_stress.py::LiquidityTests.test_independent_references_and_complete_replay"
+  },
+  {
+   "version": "lp-report-facts-1.0.0",
+   "entry": "gefi_quant.lp_report_facts.lp_report_facts",
+   "evidence": "services/quant-engine/tests/reference_studies/lp-report-facts-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_lp_report_facts.py::LpReportFactsTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "lp-treasury-1.0.0",
+   "entry": "gefi_quant.lp_treasury.lp_treasury",
+   "evidence": "services/quant-engine/tests/reference_studies/treasury-2026-12-03-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/declaration-tests/test_lp_treasury_declaration.py::TreasuryDeclarationTests.test_all_computed_and_blocked_archived_cases_fit_and_replay"
+  },
+  {
+   "version": "macro-factor-bridge-1.0.0",
+   "entry": "gefi_quant.macro_factor_bridge.factor_nowcast",
+   "evidence": "services/quant-engine/declarations/macro-factor-bridge-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_gfm01_factor_declaration.py::FactorDeclaration.test_complete_source_pins_schemas_and_eight_worked_interfaces"
+  },
+  {
+   "version": "macro-signal-1.0.0",
+   "entry": "gefi_quant.macro_signal.macro_signal",
+   "evidence": "services/quant-engine/tests/reference_studies/macro-signal-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_macro_signal.py::MacroSignalTests.test_independent_versioned_reference_outputs"
+  },
+  {
+   "version": "mbo-1.1.0",
+   "entry": "gefi_quant.mbo.mbo_dated_vesting",
+   "evidence": "services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_mbo_dated_declaration.py::DatedMboDeclarationTests.test_equivalent_award_schedules_preserve_archived_economics"
+  },
+  {
+   "version": "merger-arbitrage-spread-1.0.0",
+   "entry": "gefi_quant.merger_arbitrage.merger_arbitrage",
+   "evidence": "services/quant-engine/tests/reference_studies/merger-arbitrage-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_m61_s06_reference_studies.py::Session06ReferenceStudies.test_every_study_replays"
+  },
+  {
+   "version": "momentum-pit-availability-1.0.0",
+   "entry": "gefi_quant.momentum_point_in_time.prepare",
+   "evidence": "services/quant-engine/declarations/momentum-pit-availability-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_momentum_screener_declarations.py::MomentumScreenerDeclarationTests.test_guard_example_reproduces_and_feeds_the_screener"
+  },
+  {
+   "version": "momentum-screener-1.0.0",
+   "entry": "gefi_quant.momentum_screener.momentum_screener",
+   "evidence": "services/quant-engine/tests/reference_studies/momentum-screener-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_m61_s06_reference_studies.py::Session06ReferenceStudies.test_every_study_replays"
+  },
+  {
+   "version": "monte-carlo-run-1.0.0",
+   "entry": "gefi_quant.monte_carlo_run.run_monte_carlo",
+   "evidence": "services/quant-engine/declarations/monte-carlo-run-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/tests/test_monte_carlo_run.py::MonteCarloExecutionTests.test_replays_the_published_1_0_0_example"
+  },
+  {
+   "version": "mortgage-hazard-1.0.0",
+   "entry": "gefi_quant.mortgage_hazard.project_mortgage",
+   "evidence": "services/quant-engine/declarations/mortgage-hazard-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_mortgage_competing_risk_experiment.py::ProducerDeclaration.test_request_response_and_required_proof"
+  },
+  {
+   "version": "multifactor-ranking-1.0.0",
+   "entry": "gefi_quant.multifactor_ranking.multifactor_ranking",
+   "evidence": "services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_m61_s06_reference_studies.py::Session06ReferenceStudies.test_every_study_replays"
+  },
+  {
+   "version": "pairs-financing-ledger-1.0.0",
+   "entry": "gefi_quant.pairs_financing.pairs_financing",
+   "evidence": "services/quant-engine/declarations/pairs-financing-ledger-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_pairs_financing_declaration.py::PairsFinancingDeclarationTests.test_closed_schema_and_observed_example"
+  },
+  {
+   "version": "paper-book-execution-1.0.0",
+   "entry": "gefi_quant.paper_book_execution.replay_paper_execution",
+   "evidence": "services/quant-engine/declarations/paper-book-execution-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_paper_book_declaration.py::PaperBookDeclarationTests.test_complete_worked_interface_and_blocked_shape"
+  },
+  {
+   "version": "payment-router-1.0.0",
+   "entry": "gefi_quant.payment_router.recommend_route",
+   "evidence": "services/quant-engine/declarations/payment-router-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_payment_router_declaration.py::PaymentRouterDeclaration.test_schemas_example_and_blocked_output"
+  },
+  {
+   "version": "portfolio-optimiser-1.0.0",
+   "entry": "gefi_quant.portfolio_optimiser.portfolio_optimiser",
+   "evidence": "services/quant-engine/tests/reference_studies/portfolio-2026-12-03-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_portfolio_optimiser.py::PortfolioTests.test_versioned_independent_references"
+  },
+  {
+   "version": "project-finance-1.0.0",
+   "entry": "gefi_quant.project_finance.project_finance",
+   "evidence": "services/quant-engine/tests/reference_studies/project-finance-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_project_finance.py::ProjectFinanceTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "project-finance-joint-stress-1.0.0",
+   "entry": "gefi_quant.project_finance_joint_stress.project_finance_joint_stress",
+   "evidence": "services/quant-engine/tests/reference_studies/project-finance-joint-stress-2026-12-07-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_project_finance_sensitivity_joint_declarations.py::ClosureAndEvidence.test_joint_stress_observation_is_recorded_not_admitted"
+  },
+  {
+   "version": "project-finance-sensitivity-1.0.0",
+   "entry": "gefi_quant.project_finance_sensitivity.project_finance_sensitivity",
+   "evidence": "services/quant-engine/tests/reference_studies/project-finance-sensitivity-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_project_finance_sensitivity_joint_declarations.py::ClosureAndEvidence.test_sensitivity_owner_reference_replays_at_the_declared_bytes"
+  },
+  {
+   "version": "purchase-allocation-1.0.0",
+   "entry": "gefi_quant.purchase_allocation.purchase_allocation",
+   "evidence": "services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_purchase_allocation.py::PPATests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "purchase-allocation-stepup-1.0.0",
+   "entry": "gefi_quant.purchase_allocation_stepup.purchase_allocation_stepup",
+   "evidence": "services/quant-engine/tests/reference_studies/merger-forecast-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_merger_forecast.py::ForecastTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "purchase-policy-journals-1.0.0",
+   "entry": "gefi_quant.purchase_journals.purchase_accounting_journals",
+   "evidence": "services/quant-engine/tests/reference_studies/purchase-journals-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_purchase_journals.py::PurchaseJournalTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "re-development-1.0.0",
+   "entry": "gefi_quant.re_development.re_development",
+   "evidence": "services/quant-engine/tests/reference_studies/re-development-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_re_development.py::DevelopmentTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "re-development-appraisal-1.0.0",
+   "entry": "gefi_quant.re_development_appraisal.re_development_appraisal",
+   "evidence": "services/quant-engine/tests/reference_studies/re-development-appraisal-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_re_development_appraisal_stress_declarations.py::ClosureAndEvidence.test_appraisal_owner_reference_replays_at_the_declared_bytes"
+  },
+  {
+   "version": "re-development-phase-stress-1.0.0",
+   "entry": "gefi_quant.re_development_phase_stress.re_development_phase_stress",
+   "evidence": "services/quant-engine/tests/reference_studies/re-development-phase-stress-2026-12-07-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_re_development_appraisal_stress_declarations.py::ClosureAndEvidence.test_phase_stress_observation_is_recorded_not_admitted"
+  },
+  {
+   "version": "re-underwriting-1.0.0",
+   "entry": "gefi_quant.real_estate.underwrite_acquisition",
+   "evidence": "services/quant-engine/tests/reference_studies/real-estate-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_real_estate.py::RealEstateTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "re-underwriting-comparables-1.0.0",
+   "entry": "gefi_quant.real_estate_comparables.underwrite_acquisition_comparables",
+   "evidence": "services/quant-engine/tests/reference_studies/real-estate-comparables-2026-12-07-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_re_comparables_declaration.py::ReComparablesDeclaration.test_reference_study_is_measured_at_the_declared_bytes"
+  },
+  {
+   "version": "re-underwriting-comparables-1.1.0",
+   "entry": "gefi_quant.real_estate_comparable_corrections.underwrite_acquisition_comparable_corrections",
+   "evidence": "services/quant-engine/declarations/re-underwriting-comparables-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_re_comparable_corrections_declaration.py::ReComparableCorrectionsDeclaration.test_example_replays_and_retains_the_superseded_original"
+  },
+  {
+   "version": "real-options-1.0.0",
+   "entry": "gefi_quant.real_options.real_options",
+   "evidence": "services/quant-engine/tests/reference_studies/real-options-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_s02_real_options_reference_study.py::RealOptionsReferenceStudyTests.test_versioned_tolerance_reference_study"
+  },
+  {
+   "version": "recapitalization-1.0.0",
+   "entry": "gefi_quant.recapitalization.recapitalization",
+   "evidence": "services/quant-engine/tests/reference_studies/recapitalization-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_recapitalization.py::RecapTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "recapitalization-1.1.0",
+   "entry": "gefi_quant.recapitalization.recapitalization_funding_priority",
+   "evidence": "evaluation/results/gfm27-funding-priority/attempt-1.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_recapitalization_funding_priority_study.py::FundingPriorityStudy.test_attempt_replays_to_identical_bytes"
+  },
+  {
+   "version": "recapitalization-equity-rounds-1.0.0",
+   "entry": "gefi_quant.recapitalization_equity_rounds.recapitalization_equity_rounds",
+   "evidence": "services/quant-engine/declarations/recapitalization-equity-rounds-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_recapitalization_equity_rounds_declaration.py::RecapitalizationEquityRoundsDeclaration.test_example_replays_and_reconciles"
+  },
+  {
+   "version": "renewable-1.1.0",
+   "entry": "gefi_quant.renewable.renewable_v1_1",
+   "evidence": "services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_gfm44_v11.py::GfM44V11Tests.test_reference_study_replays_its_archive_and_matches_its_plan"
+  },
+  {
+   "version": "renewable-ppa-project-1.0.0",
+   "entry": "gefi_quant.renewable_ppa_project.renewable_ppa_project",
+   "evidence": "services/quant-engine/tests/reference_studies/renewable-ppa-project-2026-12-07-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_renewable_ppa_project_declaration.py::Evidence.test_recorded_cases_replay_and_are_not_admitted"
+  },
+  {
+   "version": "reserving-intervals-1.0.0",
+   "entry": "gefi_quant.reserving_intervals.reserve_interval",
+   "evidence": "services/quant-engine/declarations/reserving-intervals-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_reserving_interval_declaration.py::ReservingIntervalDeclarationTest.test_worked_signed_bounds"
+  },
+  {
+   "version": "reversal-detector-1.0.0",
+   "entry": "gefi_quant.reversal_detector.reversal_detector",
+   "evidence": "services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_reversal_detector.py::ReversalDetectorTests.test_independent_versioned_reference_outputs"
+  },
+  {
+   "version": "runway-1.0.0",
+   "entry": "gefi_quant.runway.plan_runway",
+   "evidence": "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_runway.py::RunwayTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "scenario-comparison-1.0.0",
+   "entry": "gefi_quant.scenario_comparison.scenario_comparison",
+   "evidence": "services/quant-engine/tests/reference_studies/scenario-comparison-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_scenario_comparison.py::ScenarioComparisonTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "scenario-comparison-1.1.0",
+   "entry": "gefi_quant.scenario_comparison_bound.scenario_comparison_bound",
+   "evidence": "services/quant-engine/tests/reference_studies/scenario-comparison-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_scenario_comparison_bound_declaration.py::ScenarioComparisonBoundDeclaration.test_frozen_gf_m79_cases_replay_and_conform_through_1_1_0"
+  },
+  {
+   "version": "securitization-stress-1.1.0",
+   "entry": "gefi_quant.securitization.stress_securitization",
+   "evidence": "docs/financial/examples/gfm50-sc-stress-worked.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_study_execution_declarations.py::SupplementalStudyExecutionTests.test_worked_inputs_and_exact_outputs"
+  },
+  {
+   "version": "securitization-waterfall-1.1.0",
+   "entry": "gefi_quant.securitization.model_securitization",
+   "evidence": "services/quant-engine/tests/securitization-fixtures.json",
+   "kind": "hand-fixture",
+   "test": "services/quant-engine/tests/test_securitization.py::SecuritizationTests.test_hand_solvable_deals",
+   "reason": "No output is retained for this version: its 2026-12-07 study stores inputs only. The named test compares hand-solved amounts."
+  },
+  {
+   "version": "signal-composition-1.0.0",
+   "entry": "gefi_quant.signal_composition.compose_signals",
+   "evidence": "services/quant-engine/declarations/signal-composition-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_signal_composition_declaration.py::SignalCompositionDeclarationTests.test_worked_output_and_existing_constructor_readback"
+  },
+  {
+   "version": "spin-off-1.0.0",
+   "entry": "gefi_quant.spin_off.spin_off",
+   "evidence": "services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_spin_off.py::SpinTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "spin-off-1.1.0",
+   "entry": "gefi_quant.spin_off_perimeter.spin_off_perimeter",
+   "evidence": "services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_spin_off_perimeter_declaration.py::SpinOffPerimeterDeclaration.test_frozen_gf_m25_cases_replay_and_conform_through_1_1_0"
+  },
+  {
+   "version": "startup-1.0.0",
+   "entry": "gefi_quant.startup.startup_model",
+   "evidence": "services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_startup.py::StartupTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "startup-unit-economics-1.0.0",
+   "entry": "gefi_quant.startup_unit_economics.project_startup_unit_economics",
+   "evidence": "services/quant-engine/declarations/startup-unit-economics-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_startup_unit_economics_declaration.py::StartupUnitEconomicsDeclarationTests.test_pins_and_exact_worked_output"
+  },
+  {
+   "version": "stat-arb-causal-1.0.0",
+   "entry": "gefi_quant.stat_arb_causal.stat_arb_causal",
+   "evidence": "services/quant-engine/declarations/stat-arb-causal-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_stat_arb_causal_declaration.py::StatArbCausalDeclarationTests.test_shapes_observed_example_and_blocked_capability"
+  },
+  {
+   "version": "strategy-joint-lots-1.0.0",
+   "entry": "gefi_quant.strategy_joint_lots.construct_joint_lots",
+   "evidence": "services/quant-engine/declarations/strategy-joint-lots-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_gfm75_joint_lot_declaration.py::JointLotDeclaration.test_closed_schemas_and_fourteen_complete_worked_interfaces"
+  },
+  {
+   "version": "strategy-nonlinear-costs-1.0.0",
+   "entry": "gefi_quant.strategy_nonlinear_costs.construct_with_convex_costs",
+   "evidence": "services/quant-engine/tests/reference_studies/strategy-nonlinear-costs-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_session04_reopened_receipts.py::Session04ReopenedReceiptTests.test_receipts_passed_and_replay_unchanged"
+  },
+  {
+   "version": "tax-residency-1.0.0",
+   "entry": "gefi_quant.tax_residency.classify_tax_residency",
+   "evidence": "services/quant-engine/declarations/tax-residency-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_tax_residency_declaration.py::TaxResidencyDeclaration.test_example_reconciles_with_hand_arithmetic"
+  },
+  {
+   "version": "tm-explainer-claim-review-1.0.0",
+   "entry": "gefi_quant.tm_claim_review.explain_alert_with_claim_review",
+   "evidence": "services/quant-engine/declarations/tm-explainer-claim-review-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_gfm11_claim_review_declaration.py::ClaimReviewDeclaration.test_closed_schemas_example_and_complete_source_closure"
+  },
+  {
+   "version": "trade-doc-ocr-recovery-1.0.0",
+   "entry": "gefi_quant.trade_doc_ocr_recovery.capture_review_packet",
+   "evidence": "services/quant-engine/declarations/trade-doc-ocr-recovery-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_gfm13_ocr_recovery_declaration.py::OcrRecoveryDeclaration.test_declaration_example_and_original_evidence_pins"
+  },
+  {
+   "version": "trade-document-review-1.0.0",
+   "entry": "gefi_quant.trade_document_review.review_documents",
+   "evidence": "services/quant-engine/declarations/trade-document-review-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_gfm13_review_declaration.py::TradeReviewDeclaration.test_closed_interface_example_and_complete_source_pins"
+  },
+  {
+   "version": "trend-following-1.0.0",
+   "entry": "gefi_quant.trend_following.trend_following",
+   "evidence": "evaluation/results/gfm51-roll-development/development-1.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_gfm51_roll_development.py::TrendRollDevelopmentTests.test_complete_retained_exercise_reproduces_without_the_registered_runner"
+  },
+  {
+   "version": "underwriting-pricing-1.0.0",
+   "entry": "gefi_quant.underwriting_pricing.underwriting_pricing",
+   "evidence": "services/quant-engine/tests/reference_studies/underwriting-pricing-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_underwriting_pricing.py::UnderwritingPricingTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "vc-valuation-1.0.0",
+   "entry": "gefi_quant.vc_valuation.vc_valuation",
+   "evidence": "services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_vc_valuation.py::VCTests.test_versioned_reference_study_replays"
+  },
+  {
+   "version": "vendor-dependencies-1.0.0",
+   "entry": "gefi_quant.vendor_dependencies.analyse_dependencies",
+   "evidence": "services/quant-engine/declarations/vendor-dependencies-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_vendor_dependencies_declaration.py::VendorDependenciesDeclaration.test_identity_schemas_and_examples_equal_producer_output"
+  },
+  {
+   "version": "vendor-identity-review-1.0.0",
+   "entry": "gefi_quant.vendor_identity_review.build_identity_review",
+   "evidence": "evaluation/results/gfm09-reviewer-case/attempt-1.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_gfm09_reviewer_case_evidence.py::VendorReviewerCaseEvidenceTests.test_retained_baseline_miss_and_all_other_frozen_checks_are_reproducible"
+  },
+  {
+   "version": "vendor-risk-1.0.0",
+   "entry": "gefi_quant.vendor_risk.assess_vendors",
+   "evidence": "evaluation/results/gfm09-reviewer-case/attempt-1.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_gfm09_reviewer_case_evidence.py::VendorReviewerCaseEvidenceTests.test_retained_baseline_miss_and_all_other_frozen_checks_are_reproducible"
+  },
+  {
+   "version": "vol-arb-black76-residual-1.0.0",
+   "entry": "gefi_quant.vol_arb.vol_arb",
+   "evidence": "services/quant-engine/tests/reference_studies/vol-arb-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_m61_s06_reference_studies.py::Session06ReferenceStudies.test_every_study_replays"
+  },
+  {
+   "version": "vol-arb-black76-residual-1.1.0",
+   "entry": "gefi_quant.vol_arb_width.vol_arb_width",
+   "evidence": "services/quant-engine/declarations/vol-arb-black76-residual-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_vol_arb_width_declaration.py::VolArbWidthDeclaration.test_schemas_and_worked_example"
+  },
+  {
+   "version": "working-capital-accounting-1.0.0",
+   "entry": "gefi_quant.working_capital.forecast_working_capital",
+   "evidence": "services/quant-engine/tests/reference_studies/working-capital-forecast-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "services/quant-engine/tests/test_working_capital.py::WorkingCapitalTests.test_versioned_forecast_reference_study_replays"
+  },
+  {
+   "version": "working-capital-schedule-1.0.0",
+   "entry": "gefi_quant.working_capital.schedule_collections",
+   "evidence": "docs/financial/examples/gfm49-fa-schedule-worked.json",
+   "kind": "worked-example",
+   "test": "services/quant-engine/declaration-tests/test_study_execution_declarations.py::SupplementalStudyExecutionTests.test_worked_inputs_and_exact_outputs"
+  },
+  {
+   "version": "yield-curve-1.0.0",
+   "entry": "gefi_quant.yield_curve.curve_snapshot",
+   "evidence": "services/quant-engine/declarations/yield-curve-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_yield_curve_declaration.py::YieldCurveDeclarationTests.test_worked_example_reproduces_with_declared_units"
+  }
+ ]
+}
