@@ -52,9 +52,9 @@ referenced — never deployed.
   `CNAME`, or `.github/workflows/deploy-pages.yml`. The apex DNS no
   longer points at the four `185.199.10[8-9].153` / `185.199.11[0-1].153`
   GH Pages IPs.
-- **Cloudflare backend:** the Workers under `infrastructure/cloudflare/`
-  ARE in production (api.gefi.io). They are deployed by
-  `.github/workflows/deploy-cloudflare.yml` — separate from the Pages site.
+- **Cloudflare backend:** `.github/workflows/deploy-cloudflare.yml` deploys
+  `gefi-auth` only, by manual dispatch, separate from the Pages site. The
+  `gefi-api` and `gefi-compliance` deploys are retired (#1256).
 - **Replit hosting:** **none.** The Replit workflow runs
   `bundle exec jekyll serve` on port 5000 for local preview only.
 - **No Replit `[deployment]` in `.replit`.** Do not add one.
