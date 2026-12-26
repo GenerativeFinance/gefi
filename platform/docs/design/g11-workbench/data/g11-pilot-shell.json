@@ -20,39 +20,36 @@
  "navigation": [
   {
    "label": "Projects",
-   "route": "`/workspace/access`",
-   "status": "Page exists"
+   "route": "`/workspace/access`"
   },
   {
    "label": "Venture round pack",
-   "route": "`/venture-round-pack` (proposed)",
-   "status": "Page pending: #1294"
+   "route": "`/venture-round-pack`"
   },
   {
-   "label": "Run records",
-   "route": "`/workspace/runs` (proposed)",
-   "status": "Page pending: #1292"
+   "label": "Run record",
+   "route": "`/workspace/runs`"
   },
   {
-   "label": "Reviews",
-   "route": "`/reviews`",
-   "status": "Page exists"
-  },
-  {
-   "label": "Export",
-   "route": "route not chosen",
-   "status": "Page pending: #1295"
+   "label": "Evidence review",
+   "route": "`/reviews/bundle`"
   }
  ],
  "hidden": [
   "Home",
   "Datasets",
   "Connections",
+  "Provider proposals",
+  "Dataset rights",
+  "Connector recovery",
   "Registry",
+  "Authorized models",
   "Model Builder",
   "Scenario Studio",
   "Evaluation",
   "Marketplace",
+  "Reviews",
+  "Authorized cash review",
   "Cases",
   "Evidence & privacy",
   "Portfolio (paper)",
@@ -61,8 +58,10 @@
   "Funding & bounties",
   "Learning & docs",
   "Administration",
+  "Activity",
   "Federations",
   "Deployments",
+  "Job history",
   "Monitoring"
  ],
  "states": [
@@ -220,62 +219,88 @@
   {
    "id": "G11-S35.accepted",
    "state": "Invitation accepted",
-   "answer": "Success answer not named yet",
+   "answer": "201 with the organization and role, and no project",
    "source": null,
    "issue": "#1276",
    "cause": "Signed in as the invited person",
    "fixer": "Nobody",
-   "action": "Open the named project",
-   "message": "You have joined [organization] as [role]. You can open [project].",
-   "status": "Code pending: #1276"
+   "action": "Open Projects",
+   "message": "You have joined [organization] as [role].",
+   "status": "Page pending: #1276"
   },
   {
    "id": "G11-S35.expired",
    "state": "Invitation expired",
-   "answer": "`invitation_expired` (proposed)",
-   "source": null,
+   "answer": "409 `invitation_expired`",
+   "source": {
+    "file": "apps/api/src/member-routes.ts",
+    "code": "invitation_expired"
+   },
    "issue": "#1276",
    "cause": "More than 7 days since it was sent",
    "fixer": "The person who invited you",
    "action": "Ask for a new invitation",
    "message": "This invitation has expired. No access was granted.",
-   "status": "Code pending: #1276"
+   "status": "Page pending: #1276"
   },
   {
    "id": "G11-S35.used",
    "state": "Invitation already used",
-   "answer": "`invitation_used` (proposed)",
-   "source": null,
+   "answer": "409 `invitation_used`",
+   "source": {
+    "file": "apps/api/src/member-routes.ts",
+    "code": "invitation_used"
+   },
    "issue": "#1276",
    "cause": "An invitation works once",
    "fixer": "You, or the person who invited you",
    "action": "Check workspace access",
    "message": "This invitation has already been used. If you used it, check your workspace access.",
-   "status": "Code pending: #1276"
+   "status": "Page pending: #1276"
+  },
+  {
+   "id": "G11-S35.revoked",
+   "state": "Invitation withdrawn",
+   "answer": "409 `invitation_revoked`",
+   "source": {
+    "file": "apps/api/src/member-routes.ts",
+    "code": "invitation_revoked"
+   },
+   "issue": "#1276",
+   "cause": "Withdrawn, or the person who sent it can no longer give this role; the code does not say which",
+   "fixer": "The person who invited you",
+   "action": "Ask for a new invitation",
+   "message": "This invitation is no longer valid. No access was granted.",
+   "status": "Page pending: #1276"
   },
   {
    "id": "G11-S35.mismatch",
    "state": "Invitation for someone else",
-   "answer": "`invitation_identity_mismatch` (proposed)",
-   "source": null,
+   "answer": "403 `invitation_identity_mismatch`",
+   "source": {
+    "file": "apps/api/src/member-routes.ts",
+    "code": "invitation_identity_mismatch"
+   },
    "issue": "#1276",
    "cause": "The signed-in account is not the invited one",
    "fixer": "You",
    "action": "Sign in with the invited account",
    "message": "This invitation is for a different account. No access was granted, and the invitation can still be used.",
-   "status": "Code pending: #1276"
+   "status": "Page pending: #1276"
   },
   {
    "id": "G11-S32.notice",
    "state": "Notice not acknowledged",
-   "answer": "403 `pilot_notice_not_acknowledged` (proposed)",
-   "source": null,
-   "issue": "#1293",
+   "answer": "403 `pilot_notice_not_acknowledged`",
+   "source": {
+    "file": "apps/api/src/pilot-notice.ts",
+    "code": "pilot_notice_not_acknowledged"
+   },
    "cause": "A run was asked for before the notice was accepted",
    "fixer": "You",
    "action": "Read and accept the notice",
-   "message": "Accept the synthetic-data notice before you calculate.",
-   "status": "Code pending: #1293"
+   "message": "Accept the synthetic-data notice at the top of the page first, then try again.",
+   "status": "In code"
   }
  ]
 }
