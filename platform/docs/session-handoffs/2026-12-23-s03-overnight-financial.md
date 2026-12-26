@@ -10,11 +10,10 @@ Passing tests show that the arithmetic and the refusals work as specified, on sy
 
 ## What the owner needs to do
 
-1. **Merge #2112 into the branch of #1970, then #1970, then #2147.** #2147 combines 21 of the PRs below and regenerates the register once. Use "Create a merge commit".
-   Older note on #2112: #2112 brings it up to date with `main`. #1970 combines 17 PRs, and #2005, which fixes defects in seven of them, is now part of it. Most declaration PRs below wait for it.
+1. **Merge #2147.** #2112 and #1970 were merged on 26 December. #2147 combines 21 of the PRs below and regenerates the register once. Use "Create a merge commit". Its Python check may reach the 15-minute limit; #2151 raises it to 25.
 2. **Merge the other fix PRs into the branches they correct** (table below).
 3. **Merge `main` into #1865, #1867, #1891 and #1923.** When reviewed, their only failures were three page-template tests that #1842 corrected.
-4. **Start the cancelled "Platform / Python" job of #1970 again.** It reached its 15-minute limit; no test had failed. #2082 makes three slow test files faster.
+4. **Merge #2149, #2150, #2056 and #2062** after that, in any order.
 5. **Decide the questions in "Owner decisions".**
 
 ## Night of 25 December
@@ -24,7 +23,7 @@ Work of the session that took over this pack. `main` was at `63aeb9c7c`.
 | PR | Head | What it does | Local tests at that head |
 |---|---|---|---|
 | #2112 | `7d8ed36a4` | #1970 with the current `main` | All checks of the financial (105 TypeScript, 3,164 Python), Python and TypeScript lanes, with the evaluation tests and 14 PostgreSQL scripts run outside the lane command |
-| #2147 | `befe80dac` | 21 PRs on top of #2112, one register with 192 declared versions, and a proven replay test for each version | Financial lane (122 TypeScript, 3,278 Python), 2,658 evaluation, 2,205 CI and 64 declaration tests |
+| #2147 | `335e5941a` (with `main` of 26 December) | 21 PRs on top of #2112, one register with 192 declared versions, and a proven replay test for each version | Financial lane, 2,667 evaluation and 2,290 CI tests; 64 declaration tests at `befe80dac` |
 | #2149 | `de0ae7b5a` | Tests for two faults that had been accepted by mistake, and two tools | 3,021 engine and 2,207 CI tests |
 | #2150 | `6767d5b3b` | GF-M51 and GF-M63 mark old prices (1.2.0 of both), and the GF-M06 missing-value variant refuses an overflow (1.1.0). Not declared yet, because a declaration changes the register | 3,027 engine and 2,202 CI tests |
 | #2056 | `aa3886cbf` | Correction: undoing a forecast edit brought back the old sign-off, even that of a person who had since edited the forecast | The 16 tests of its file |
