@@ -224,6 +224,7 @@ POSTGRES_LIVE_CASES = {
     ),
     "postgres-debt-runtime-boundary": (
         "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
+        "runs debt-1.0.0 in a project on adopted evidence and an activation, and stores the recorded study's results",
     ),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",

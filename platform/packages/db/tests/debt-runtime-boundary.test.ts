@@ -120,7 +120,8 @@ if (database) it("retains v1 through the PostgreSQL API while the separate const
     const v1Input = JSON.parse(read("services/quant-engine/tests/reference_studies/debt-2026-12-04-inputs.json").toString()).cases[0].input;
     const unavailableV1 = await post(v1.id, v1Input);
     expect(unavailableV1.status).toBe(409);
-    expect(await unavailableV1.json()).toEqual({ error: "valuation_version_unsupported" });
+    // debt-1.0.0 can run (next test), but not from this historical descriptor: it names a protocol, not the declaration.
+    expect(await unavailableV1.json()).toEqual({ error: "valuation_version_binding_mismatch" });
     const unavailableConstruction = await post(candidateId, JSON.parse(construction.toString()).cases[0].input);
     expect(unavailableConstruction.status).toBe(404);
     expect(await unavailableConstruction.json()).toEqual({ error: "not_found" });
@@ -142,9 +143,102 @@ if (database) it("retains v1 through the PostgreSQL API while the separate const
       construction: { producerTag: candidateTag, registryCandidateId: candidateId, archiveSha256: hash(construction),
         admittedEvidence: false, newServiceReceipt: null, registryAppendError: "model_version_evidence_unavailable",
         runStatus: unavailableConstruction.status, runError: "not_found", stage: "model_registry_lookup", executionBegan: false },
-      v1Run: { status: unavailableV1.status, error: "valuation_version_unsupported", stage: "execution_eligibility", executionBegan: false },
+      v1Run: { status: unavailableV1.status, error: "valuation_version_binding_mismatch", stage: "execution_eligibility", executionBegan: false },
       beforeCounts, afterCounts, limits: ["Repository reopen is not PostgreSQL restart or restore.",
         "Fixture identity verifier and permitted invented inputs; no production identity or deployed execution claim."] };
     if (process.env.TEST_DEBT_OBSERVATION) writeFileSync(process.env.TEST_DEBT_OBSERVATION, JSON.stringify(record, null, 2) + "\n");
   } finally { await Promise.all([repo.close(), reopened.close(), sql.end()]); }
 }, 60_000);
+
+// GF-M48 (#160): `debt-1.0.0` in one project, from adopted evidence to stored results, on the recorded synthetic study.
+if (database) it("runs debt-1.0.0 in a project on adopted evidence and an activation, and stores the recorded study's results", async () => {
+  const sql = postgres(database), repo = postgresRepository(database);
+  const org = randomUUID(), user = randomUUID(), model = randomUUID(), versionId = "debt-1_0_0";
+  const subject = `github|${BigInt("0x" + user.replaceAll("-", ""))}`;
+  const headers = { Authorization: "Bearer gho_debtRunFixture", "Content-Type": "application/json" };
+  const security: ApiSecurity = { mode: "authenticated", audience: "debt-run", verifyIdentity: async request =>
+    request.headers.get("authorization") !== headers.Authorization ? { active: false }
+      : { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "debt-run",
+        iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } } };
+  type Case = { id: string; input: Record<string, unknown>; observed: Record<string, unknown> };
+  const cases: Case[] = JSON.parse(read("services/quant-engine/tests/reference_studies/debt-2026-12-04-observed.json").toString()).cases;
+  try {
+    const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_DEBT_PYTHON });
+    const producer = producers!.get(versionId)!;
+    await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
+    await sql`insert into organizations(id,name,slug) values (${org},'Debt runs',${`debt-runs-${org}`})`;
+    await sql`insert into users(id,email,display_name,identity_subject) values (${user},${user + "@example.test"},'Fixture',${subject})`;
+    await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
+    const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
+    const app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
+    const post = (path: string, key: string, body: unknown) =>
+      app.request(path, { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(body) });
+    const created = await post("/v1/projects", "debt-runs", { name: "Debt runs" });
+    expect(created.status).toBe(201);
+    const { projectId } = await created.json();
+    const content = '{"fixture":"debt-runs"}', stamp = new Date(), snapshot = randomUUID();
+    await repo.transaction(org, async state => {
+      state.models.push({ id: model, organizationId: org, projectId, name: "Debt runs", version: 1, status: "draft",
+        contentHash: hash(content), createdAt: stamp, updatedAt: stamp });
+      state.artifacts.push({ id: snapshot, organizationId: org, modelId: model, modelVersion: 1, kind: "version_snapshot",
+        content, sha256: hash(content), mediaType: "application/json", createdBy: user, createdAt: stamp });
+      state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: hash(content),
+        artifactUri: `/v1/artifacts/${snapshot}`, createdAt: stamp });
+    });
+    const base = `/v1/projects/${projectId}/model-registry/${versionId}`;
+    let sent = 0;
+    const run = (input: unknown, proofRequired = false) => post(`${base}/runs`, `debt-${++sent}`, { modelId: model, modelVersion: 1, input, proofRequired });
+
+    // Evidence, version and activation are three separate steps. None of them can be skipped.
+    expect((await run(cases[0]!.input)).status).toBe(404);
+    const adopted = await app.request(`/v1/projects/${projectId}/model-evidence/admission-bundles`, {
+      method: "POST", headers: { ...headers, "X-Content-SHA256": hash(archived) }, body: new Uint8Array(archived) });
+    expect(adopted.status).toBe(201);
+    const { resultId } = await adopted.json();
+    const added = await post(base, "", { experimentResultId: resultId });
+    expect({ status: added.status, body: await added.json() }).toMatchObject({ status: 201,
+      body: { id: versionId, engine: producer.engine, configuration: producer.configuration } });
+    const early = await run(cases[0]!.input);
+    expect({ status: early.status, body: await early.json() }).toEqual({ status: 409, body: { error: "valuation_activation_unavailable" } });
+    const activation = await post(`${base}/activations`, "debt-activation", { capability: "deterministic", experimentResultId: resultId,
+      permittedUse: ["Reproduce the recorded debt schedule study"], limitations: ["Synthetic terms; no lender approval"], reason: "Registered GF-M48 evidence" });
+    expect(activation.status).toBe(201);
+
+    const outputOf = async (response: Response) => {
+      const body = await response.json();
+      const download = await app.request(body.artifact.uri, { headers });
+      const bytes = Buffer.from(await download.arrayBuffer());
+      expect(hash(bytes)).toBe(body.receipt.artifact.sha256);
+      return { wire: body.result.wire, output: JSON.parse(bytes.toString("utf8")).output };
+    };
+    // Every recorded case returns its recorded result: a schedule, or the producer's own refusal code and no artifact.
+    let schedules = 0, refusals = 0;
+    for (const entry of cases) {
+      const response = await run(entry.input);
+      expect(response.status, entry.id).toBe(201);
+      if ("errorCode" in entry.observed) {
+        expect(await response.json(), entry.id).toMatchObject({ result: { wire: { status: "failed", reason: entry.observed.errorCode } }, receipt: null });
+        refusals++;
+      } else {
+        expect(await outputOf(response), entry.id).toMatchObject({ wire: { status: "passed", reason: "valuation_output_recorded" }, output: entry.observed });
+        schedules++;
+      }
+    }
+    expect({ schedules, refusals }).toEqual({ schedules: 5, refusals: 2 });
+
+    // No cash at all: January's interest is missed, so February is not calculated and the run does not pass.
+    const terms = structuredClone(cases[0]!.input) as { openingCashMinor: string;
+      periods: { startDate: string; endExclusive: string; operatingCashFlowMinor: string; actions: { drawMinor: string }[] }[] };
+    terms.openingCashMinor = "0";
+    terms.periods.push({ ...structuredClone(terms.periods[0]!), startDate: "2026-02-01", endExclusive: "2026-03-01" });
+    for (const period of terms.periods) {
+      period.operatingCashFlowMinor = "0";
+      for (const action of period.actions) action.drawMinor = "0";
+    }
+    const missed = await outputOf(await run(terms));
+    expect(missed).toMatchObject({ wire: { status: "blocked", reason: "DEFAULT_OR_ARREARS_TERMS_REQUIRED" },
+      output: { computationStatus: "blocked", fundingStatus: "shortfall", blockedPeriodIndex: 1 } });
+    expect(missed.output.periods).toHaveLength(1);
+    expect(await (await run(cases[0]!.input, true)).json()).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
+  } finally { await Promise.all([repo.close(), sql.end()]); }
+}, 120_000);

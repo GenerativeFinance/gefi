@@ -50,6 +50,13 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "89ebe4b7c47ddbfca5d9c8d940134fe79850358634224356017b640ee34445e8",
     dependencies: ["debt", "cap_table", "discounting"],
   },
+  "debt-1_0_0": {
+    // GF-M48's admitted producer (entry `debt_schedule`). `debt` is the module itself, so it is not a dependency here.
+    sourceRevision: "5bcc8c735e2a1d8481d52874b7691a35f0bcc721",
+    definitionId: "model-debt-schedule-engine", module: "debt", entry: "debt_schedule", tag: "debt-1.0.0",
+    declarationDigest: "faf50ffcd564ab5130707b3aba532ca498077b41a2a51b0382115180e4ecece2",
+    dependencies: [],
+  },
   "runway-1_0_0": {
     sourceRevision: "05364875563f2dff947689bfa979229f56c0136e",
     definitionId: "model-startup-runway-tracker", module: "runway", tag: "runway-1.0.0",

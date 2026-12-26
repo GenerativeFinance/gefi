@@ -37,7 +37,7 @@ const runwayIdentity = z.object({
   alertDeliveryStatus: z.literal("not_measured"),
   assurance: z.literal("unsupported_complete_workload"),
 });
-const vcIdentity = moneyContext.extend({ modelVersion: z.string() });
+const versionIdentity = moneyContext.extend({ modelVersion: z.string() });
 const vcOutput = z.discriminatedUnion("computationStatus", [
   z.object({ computationStatus: z.literal("computed"), feasibility: z.enum(["feasible", "infeasible_ownership_above_one"]) }),
   z.object({ computationStatus: z.literal("undefined"), reason: z.enum(["no_exit_equity", "full_future_dilution"]) }),
@@ -52,6 +52,12 @@ const startupIdentity = moneyContext.extend({
   assurance: z.literal("unsupported_complete_workload"),
 });
 
+// GF-M48 stops at the first missed mandatory payment and says which terms it would need to go on.
+const debtOutput = z.discriminatedUnion("computationStatus", [
+  z.object({ computationStatus: z.literal("computed"), fundingStatus: z.enum(["covered", "shortfall"]) }),
+  z.object({ computationStatus: z.literal("blocked"), fundingStatus: z.literal("shortfall"), reason: z.literal("DEFAULT_OR_ARREARS_TERMS_REQUIRED") }),
+]);
+
 function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   if (versionId === "runway-1_0_0") {
     const expected = moneyContext.parse(input.cash);
@@ -63,7 +69,7 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (tag === "vc-valuation-1.0.0") {
-    const summary = vcIdentity.parse(output);
+    const summary = versionIdentity.parse(output);
     if (summary.modelVersion !== tag || summary.currency !== input.currency || summary.minorDigits !== input.minorDigits) {
       throw new Error("valuation_output_identity_mismatch");
     }
@@ -84,6 +90,16 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
       throw new Error("valuation_output_identity_mismatch");
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "debt-1_0_0") {
+    const summary = versionIdentity.parse(output);
+    if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    const observed = debtOutput.parse(output);
+    return observed.computationStatus === "blocked"
+      ? { status: "blocked", reason: observed.reason } as const
+      : { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   const summary = outputIdentity.parse(output);
   if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
